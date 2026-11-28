@@ -351,3 +351,49 @@ describe("clause questions answered from the tenant's page, Your account and the
     expect(d({ entity: { facts: { generalExciseTaxNumber: "GE-111" } } }).generalExciseTaxNumber.value).toBe("GE-111");
   });
 });
+
+describe("quick wins: clause answers already stored elsewhere (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext } = require("./clauseVariables");
+  const d = ({ property = {}, lease = {}, tenants = [{ firstName: "A", lastName: "B", role: "PRIMARY" }], entity = null }) =>
+    derivedFacts(buildVariableContext({ lease: { facts: lease }, property: { state: "IL", facts: property }, entity, tenants }));
+
+  it("reads condo or co-op from the Association answer", () => {
+    expect(d({ property: { associationType: "COOP" } }).condoOrCoop.value).toBe("cooperative");
+    expect(d({ property: { associationType: "HOA" } }).condoOrCoop).toBeUndefined();
+  });
+
+  it("answers the meth and Illinois lead-notice choices only from a No", () => {
+    expect(d({ property: { drugContamination: false, leadHazardOrder: false } })).toMatchObject({ methKnowledge: { value: "none" }, leadMitigationStatus: { value: "none" } });
+    const yes = d({ property: { drugContamination: true, leadHazardOrder: true } });
+    expect(yes.methKnowledge).toBeUndefined();
+    expect(yes.leadMitigationStatus).toBeUndefined();
+  });
+
+  it("names the nonresident-alien tenants, with addresses only when each has one", () => {
+    const tenants = [
+      { firstName: "A", lastName: "B", role: "PRIMARY", nonresidentAlien: true, mailingAddress: "1 Elm St" },
+      { firstName: "C", lastName: "D", role: "CO_TENANT", nonresidentAlien: false },
+      { firstName: "E", lastName: "F", role: "CO_TENANT", nonresidentAlien: true },
+    ];
+    const r = d({ tenants });
+    expect(r.nonresidentAlienTenants.value).toBe("A B and E F");
+    expect(r.nonresidentAlienAddress).toBeUndefined();
+    expect(d({ tenants: [tenants[0]] }).nonresidentAlienAddress.value).toBe("1 Elm St");
+    expect(d({}).nonresidentAlienTenants).toBeUndefined();
+  });
+
+  it("fills storage, the service agent, the building manager and Illinois's renewal address", () => {
+    const r = d({
+      lease: { storageUnitAssigned: "Locker 4", noticeAddress: "PO Box 1" },
+      property: { serviceAgentName: "Agent Co", serviceAgentAddress: "2 Oak", managerCompany: "PM Inc", managerName: "Pat", managerAddress: "3 Main", managerPhone: "555" },
+      entity: { contactEmail: "owner@example.com" },
+    });
+    expect(r).toMatchObject({
+      storageSpaceDescription: { value: "Locker 4" },
+      serviceRecipient: { value: "agent" },
+      buildingManagerContact: { value: "PM Inc, Pat, 3 Main, 555" },
+      renewalCancelAddress: { value: "PO Box 1, or by email to owner@example.com" },
+    });
+    expect(d({ lease: { noticeAddress: "PO Box 1" } }).renewalCancelAddress).toBeUndefined();
+  });
+});

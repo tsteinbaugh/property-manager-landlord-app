@@ -301,9 +301,12 @@ function andList(items) {
   return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 const applianceName = (kind) => APPLIANCE_KINDS.find((a) => a.value === kind).label.toLowerCase();
+function renters(tenants = []) {
+  return tenants.filter((t) => t.role !== "GUARANTOR");
+}
 function primaryTenant(tenants = []) {
-  const renters = tenants.filter((t) => t.role !== "GUARANTOR");
-  return renters.find((t) => t.role === "PRIMARY") || renters[0] || null;
+  const r = renters(tenants);
+  return r.find((t) => t.role === "PRIMARY") || r[0] || null;
 }
 // The emergency contact when the tenant said it's the same person, else the
 // one they named instead; `full` wants a name, address and phone.
@@ -390,6 +393,51 @@ Object.assign(DERIVE, {
       const part = nonrefundablePart(lease);
       const total = lease.securityDepositAmount == null || lease.securityDepositAmount === "" ? null : Number(lease.securityDepositAmount);
       return part == null || total == null || part > total ? null : (total - part).toFixed(2);
+    },
+  },
+  // Quick wins (Taylor, 2026-11-28): answers already stored elsewhere.
+  condoOrCoop: {
+    from: "the property's Association answer",
+    get: ({ property }) => ({ CONDO: "condominium", COOP: "cooperative" })[property?.facts?.associationType] || null,
+  },
+  // A No to "made or used meth or other drugs, to your best knowledge" means no
+  // actual knowledge it was made there; a Yes is still asked (use isn't making).
+  methKnowledge: { from: "the property's disclosures", get: ({ property }) => (property?.facts?.drugContamination === false ? "none" : null) },
+  // A No to "lead hazard order or mitigation notice issued" is Illinois's
+  // "none"; a Yes is still asked (mitigated or renewal).
+  leadMitigationStatus: { from: "the property's disclosures", get: ({ property }) => (property?.facts?.leadHazardOrder === false ? "none" : null) },
+  nonresidentAlienTenants: {
+    from: "the tenant's page",
+    get: ({ tenants }) => andList(renters(tenants).filter((t) => t.nonresidentAlien === true).map((t) => `${t.firstName} ${t.lastName}`)) || null,
+  },
+  nonresidentAlienAddress: {
+    from: "the tenant's page",
+    get: ({ tenants }) => {
+      const marked = renters(tenants).filter((t) => t.nonresidentAlien === true);
+      return marked.length && marked.every((t) => t.mailingAddress) ? marked.map((t) => t.mailingAddress).join("; ") : null;
+    },
+  },
+  storageSpaceDescription: { from: "the lease's Parking and storage", get: ({ lease }) => lease.facts?.storageUnitAssigned || null },
+  // The agent only when one is named; otherwise you still choose.
+  serviceRecipient: {
+    from: "the property's Property manager",
+    get: ({ property }) => (property?.facts?.serviceAgentName && property.facts.serviceAgentAddress ? "agent" : null),
+  },
+  buildingManagerContact: {
+    from: "the property's Property manager",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      if (!f.managerCompany && !f.managerName) return null;
+      return [[f.managerCompany, f.managerName].filter(Boolean).join(", "), f.managerAddress, f.managerPhone].filter(Boolean).join(", ");
+    },
+  },
+  // Illinois: the notice address, with an email (always give one if the
+  // tenant signs online), so filled only when the owner has an email.
+  renewalCancelAddress: {
+    from: "the lease's Notices and the owner's page",
+    get: ({ lease, entity }) => {
+      const address = lease.facts?.noticeAddress || entity?.mailingAddress;
+      return address && entity?.contactEmail ? `${address}, or by email to ${entity.contactEmail}` : null;
     },
   },
   // From the tenant's page (Taylor, 2026-11-28): the primary tenant's.
