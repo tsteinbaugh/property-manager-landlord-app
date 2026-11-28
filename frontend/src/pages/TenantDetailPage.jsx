@@ -6,8 +6,10 @@ import BackLink from "../components/BackLink";
 import YesNo from "../components/YesNo";
 import { formatDay } from "../lib/dates";
 import TextsQuestion, { withTexts } from "../components/TextsQuestion";
+import { CardFrame, SectionedLayout, StatusChip, editButton, primaryButton, secondaryButton, scrollToId } from "../components/PageSections";
 
 const APPLICATION_STATUSES = ["PENDING", "APPROVED", "REJECTED"];
+const STATUS_LABELS = { PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected" };
 
 const TEXT_FIELDS = [
   "phone",
@@ -257,70 +259,354 @@ export default function TenantDetailPage() {
     }
   }
 
-  if (loading) return <p className="text-sm text-stone-500">Loading...</p>;
+  if (loading && !tenant) return <p className="text-sm text-stone-500">Loading...</p>;
   if (!tenant) return <p className="text-sm text-red-700">{error || "Tenant not found."}</p>;
 
   // Occupants/Pets/Vehicles link to a single tenant — always just this one
   // here, so SimpleRecordSection never shows a "which tenant" picker on this
   // page (that only matters on a Lease page with co-tenants).
   const tenantOptions = [{ id: tenant.id, firstName: tenant.firstName, lastName: tenant.lastName }];
+  const isAK = tenant.property?.state === "AK";
+  const yesNoText = (v) => (v === true ? "Yes" : v === false ? "No" : null);
+  const money = (v) => (v ? `$${Number(v).toLocaleString()}` : null);
+
+  const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
+  const field = (key, label, { type = "text", span = "", required = false, extra = {} } = {}) => (
+    <label className={`block text-sm ${span}`}>
+      <span className="mb-1 block font-medium text-stone-700">
+        {label}
+        {required ? " *" : ""}
+      </span>
+      <input required={required} type={type} {...extra} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={input} />
+    </label>
+  );
+  const yesNo = (key, label, { help, span = "" } = {}) => (
+    <div className={`text-sm ${span}`}>
+      <span className="mb-1 block font-medium text-stone-700">{label}</span>
+      {help && <p className="mb-2 text-xs text-stone-500">{help}</p>}
+      <YesNo value={form[key]} onChange={(v) => setForm({ ...form, [key]: v })} />
+    </div>
+  );
+  const check = (key, label) => (
+    <label className="flex items-center gap-2 self-end pb-2 text-sm">
+      <input type="checkbox" checked={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.checked })} className="h-4 w-4 rounded border-stone-300" />
+      <span className="font-medium text-stone-700">{label}</span>
+    </label>
+  );
+
+  // The tenant's details as cards (layout redo, Taylor, 2026-11-28). "Left"
+  // counts the Yes/No questions still blank (every one starts blank).
+  const blank = (v) => v === null || v === undefined;
+  const cards = [
+    {
+      key: "contact",
+      group: "about",
+      title: "Contact",
+      left: tenant.phone && blank(tenant.phoneTexts) ? 1 : 0,
+      rows: [
+        <DetailRow key="p" label="Phone" value={withTexts(tenant.phone, tenant.phoneTexts)} />,
+        <DetailRow key="e" label="Email" value={tenant.email} />,
+        <DetailRow key="m" label="Mailing address" value={tenant.mailingAddress} />,
+      ],
+      edit: (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {field("firstName", "First name", { required: true })}
+          {field("lastName", "Last name", { required: true })}
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-stone-700">Application status</span>
+            <select value={form.applicationStatus} onChange={(e) => setForm({ ...form, applicationStatus: e.target.value })} className={input}>
+              {APPLICATION_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div>
+            {field("phone", "Phone")}
+            <TextsQuestion value={form.phoneTexts} onChange={(v) => setForm({ ...form, phoneTexts: v })} />
+          </div>
+          {field("email", "Email", { type: "email" })}
+          {field("mailingAddress", "Mailing address, if not the rental")}
+        </div>
+      ),
+    },
+    {
+      key: "about-tenant",
+      group: "about",
+      title: "About the tenant",
+      left: [tenant.isServicemember, tenant.isStudent, ...(isAK ? [tenant.nonresidentAlien] : [])].filter(blank).length,
+      rows: [
+        <DetailRow key="d" label="Date of birth" value={tenant.dateOfBirth ? formatDay(tenant.dateOfBirth) : null} />,
+        <DetailRow key="s" label="Active-duty servicemember" value={yesNoText(tenant.isServicemember)} />,
+        <DetailRow key="t" label="Full-time student" value={yesNoText(tenant.isStudent)} />,
+        <DetailRow key="i" label="ID verified" value={tenant.idVerified ? "Yes" : "No"} />,
+        isAK && <DetailRow key="n" label="Nonresident alien (tax)" value={yesNoText(tenant.nonresidentAlien)} />,
+      ],
+      edit: (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {field("dateOfBirth", "Date of birth", { type: "date" })}
+          {check("idVerified", "ID verified")}
+          {yesNo("isServicemember", "Is the tenant an active-duty servicemember?")}
+          {yesNo("isStudent", "Is the tenant a full-time student?")}
+          {(isAK || form.nonresidentAlien !== null) && yesNo("nonresidentAlien", "Is the tenant a nonresident alien for U.S. tax purposes?")}
+        </div>
+      ),
+    },
+    {
+      key: "screening",
+      group: "screening",
+      title: "Screening",
+      rows: [
+        <DetailRow key="c" label="Credit check" value={[tenant.creditCheckStatus, tenant.creditCheckDate && formatDay(tenant.creditCheckDate)].filter(Boolean).join(", ")} />,
+        <DetailRow key="b" label="Background check" value={[tenant.backgroundCheckStatus, tenant.backgroundCheckDate && formatDay(tenant.backgroundCheckDate)].filter(Boolean).join(", ")} />,
+        <DetailRow key="e" label="Employer" value={tenant.employer} />,
+        <DetailRow key="s" label="Employment status" value={tenant.employmentStatus} />,
+        <DetailRow key="i" label="Monthly income" value={money(tenant.monthlyIncome)} />,
+      ],
+      edit: (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {field("creditCheckStatus", "Credit check result")}
+          {field("creditCheckDate", "Credit check date", { type: "date" })}
+          {field("backgroundCheckStatus", "Background check result")}
+          {field("backgroundCheckDate", "Background check date", { type: "date" })}
+          {field("employer", "Employer")}
+          {field("employmentStatus", "Employment status")}
+          {field("monthlyIncome", "Monthly income", { type: "number", extra: { min: "0", step: "0.01" } })}
+        </div>
+      ),
+    },
+    { key: "documents", group: "screening", title: "Documents", special: "documents" },
+    {
+      key: "emergency",
+      group: "contacts",
+      title: "Emergency contact",
+      left: [blank(tenant.emergencyContactIsDeathContact), tenant.emergencyContactPhone && blank(tenant.emergencyContactPhoneTexts)].filter(Boolean).length,
+      rows: [
+        <DetailRow key="n" label="Name" value={[tenant.emergencyContactName, tenant.emergencyContactRelation && `(${tenant.emergencyContactRelation})`].filter(Boolean).join(" ")} />,
+        <DetailRow key="p" label="Phone" value={withTexts(tenant.emergencyContactPhone, tenant.emergencyContactPhoneTexts)} />,
+        <DetailRow key="a" label="Address" value={tenant.emergencyContactAddress} />,
+        <DetailRow
+          key="d"
+          label="If the tenant dies or can't act"
+          value={tenant.emergencyContactIsDeathContact === true ? "The emergency contact" : tenant.emergencyContactIsDeathContact === false ? tenant.deathContact || "Someone else (not named yet)" : null}
+        />,
+        <DetailRow key="c" label="Pet caretaker" value={tenant.petCaretaker} />,
+      ],
+      edit: (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {field("emergencyContactName", "Name")}
+          <div>
+            {field("emergencyContactPhone", "Phone")}
+            <TextsQuestion value={form.emergencyContactPhoneTexts} onChange={(v) => setForm({ ...form, emergencyContactPhoneTexts: v })} />
+          </div>
+          {field("emergencyContactRelation", "Relation")}
+          {field("emergencyContactAddress", "Address", { span: "sm:col-span-3" })}
+          {yesNo("emergencyContactIsDeathContact", "Is this also who to contact if the tenant dies or can't act for themselves?", {
+            span: "sm:col-span-3",
+            help: "The tenant's choice. In some states this person can also receive the deposit refund and remove the tenant's belongings.",
+          })}
+          {form.emergencyContactIsDeathContact === false && field("deathContact", 'Who to contact instead (name, address and phone), or "none"', { span: "sm:col-span-3" })}
+          {field("petCaretaker", "Who cares for the tenant's pets if the tenant can't (name and phone)", { span: "sm:col-span-3" })}
+        </div>
+      ),
+    },
+    {
+      key: "insurance",
+      group: "contacts",
+      title: "Renter's insurance",
+      rows: [
+        <DetailRow key="i" label="Insurer" value={tenant.rentersInsuranceInsurer} />,
+        <DetailRow key="p" label="Policy number" value={tenant.rentersInsurancePolicyNumber} />,
+        <DetailRow key="c" label="Coverage amount" value={money(tenant.rentersInsuranceCoverageAmount)} />,
+        <DetailRow key="x" label="Expires" value={tenant.rentersInsuranceExpirationDate ? formatDay(tenant.rentersInsuranceExpirationDate) : null} />,
+        tenant.rentersInsuranceLandlordAdditionalInsured && <DetailRow key="a" label="Landlord listed as additional insured" value="Yes" />,
+        tenant.rentersInsuranceCertificateOnFile && <DetailRow key="f" label="Certificate on file" value="Yes" />,
+      ],
+      edit: (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {field("rentersInsuranceInsurer", "Insurer")}
+          {field("rentersInsurancePolicyNumber", "Policy number")}
+          {field("rentersInsuranceCoverageAmount", "Coverage amount", { type: "number", extra: { min: "0", step: "0.01" } })}
+          {field("rentersInsuranceExpirationDate", "Expiration date", { type: "date" })}
+          {check("rentersInsuranceLandlordAdditionalInsured", "Landlord listed as additional insured")}
+          {check("rentersInsuranceCertificateOnFile", "Certificate on file")}
+        </div>
+      ),
+    },
+  ];
+  const left = cards.reduce((n, c) => n + (c.left || 0), 0);
+  const canEdit = !editing && !tenant.deleted;
+  const cancel = () => {
+    setForm(toForm(tenant));
+    setEditing(false);
+  };
+
+  const documentsCard = (
+    <CardFrame key="documents" id="documents" title="Documents">
+      <div className="flex flex-wrap gap-x-5 gap-y-1">
+        {DOCUMENT_CATEGORIES.map(({ value, label }) => (
+          <UploadButton key={value} label={value === "ID" ? "ID" : label.toLowerCase()} category={value} activeCategory={activeUploadCategory} uploading={uploading} count={documentCountFor(value)} onClick={triggerUpload} disabled={tenant.deleted} />
+        ))}
+      </div>
+      {documents.length === 0 ? (
+        <p className="text-stone-500">No documents uploaded yet.</p>
+      ) : (
+        <div className="space-y-2">
+          {DOCUMENT_CATEGORIES.map(({ value, label }) => {
+            const docsForCategory = documents.filter((d) => d.category === value);
+            if (docsForCategory.length === 0) return null;
+            return (
+              <div key={value}>
+                <p className="text-xs font-semibold text-stone-500">{label}</p>
+                <div className="mt-1 space-y-1">
+                  {docsForCategory.map((doc) => (
+                    <div key={doc.id} className="flex items-center justify-between rounded-lg border border-stone-200 px-3 py-2">
+                      <button onClick={() => handleViewDocument(doc.id)} disabled={documentBusyId === doc.id} className="text-emerald-700 hover:underline disabled:opacity-50">
+                        {doc.fileName}
+                      </button>
+                      <button onClick={() => handleDeleteDocument(doc.id)} disabled={documentBusyId === doc.id} className="text-red-600 hover:underline disabled:opacity-50">
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </CardFrame>
+  );
+
+  const renderCard = (card) => {
+    if (card.special === "documents") return documentsCard;
+    const open = editing === card.key || editing === "main";
+    const rows = card.rows.filter(Boolean).filter((r) => r.props.value);
+    return (
+      <CardFrame
+        key={card.key}
+        id={card.key}
+        title={card.title}
+        left={card.left}
+        action={
+          canEdit && (
+            <button
+              onClick={() => {
+                setForm(toForm(tenant));
+                setEditing(card.key);
+              }}
+              className={editButton}
+            >
+              {rows.length ? "Edit" : "Answer"}
+            </button>
+          )
+        }
+      >
+        {open ? (
+          <form onSubmit={handleSave} className="space-y-4">
+            {card.edit}
+            <div className="flex gap-2">
+              <button type="submit" disabled={submitting} className={primaryButton}>
+                {submitting ? "Saving..." : "Save"}
+              </button>
+              <button type="button" onClick={cancel} className={secondaryButton}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : rows.length ? (
+          <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">{rows}</div>
+        ) : (
+          <p className="text-stone-500">Nothing entered yet.</p>
+        )}
+      </CardFrame>
+    );
+  };
+
+  const groupOf = (key) => cards.filter((c) => c.group === key);
+  const sum = (list) => list.reduce((n, c) => n + (c.left || 0), 0);
+  const record = (props) => <SimpleRecordSection tenantOptions={tenantOptions} defaultTenantId={tenant.id} showTenantLabel={false} onChange={load} {...props} />;
+  const sections = [
+    { key: "about", title: "About", left: sum(groupOf("about")), body: groupOf("about").map(renderCard) },
+    { key: "household", title: "Household", links: [["occupants", "Occupants"], ["pets", "Pets"], ["vehicles", "Vehicles"]], body: [
+      <div key="o">{record({
+        anchor: "occupants",
+        title: "Occupants",
+        addLabel: "Add occupant",
+        emptyLabel: "None yet: anyone who'll live here who isn't a tenant on the lease (kids, an aging parent). You can add them before a lease exists.",
+        items: occupants,
+        fields: OCCUPANT_FIELDS,
+        apiPath: "/api/occupants",
+        renderSummary: (o) =>
+          [o.name, o.dateOfBirth ? `born ${formatDay(o.dateOfBirth)}` : null, [withTexts(o.phone, o.phoneTexts), o.email].filter(Boolean).join(", ") || null, o.isStudent === true ? "student" : null, o.isServicemember === true ? "servicemember" : null]
+            .filter(Boolean)
+            .join(" · "),
+      })}</div>,
+      <div key="p">{record({
+        anchor: "pets",
+        title: "Pets",
+        addLabel: "Add pet",
+        emptyLabel: "None yet. You can add them before a lease exists.",
+        items: pets,
+        fields: PET_FIELDS,
+        apiPath: "/api/pets",
+        renderSummary: (p) => [p.name, p.type, p.breed, p.license ? `license ${p.license}` : null, p.age ? `age ${p.age}` : null].filter(Boolean).join(" · "),
+      })}</div>,
+      <div key="v">{record({
+        anchor: "vehicles",
+        title: "Vehicles",
+        addLabel: "Add vehicle",
+        emptyLabel: "None yet. You can add them before a lease exists.",
+        items: vehicles,
+        fields: VEHICLE_FIELDS,
+        apiPath: "/api/vehicles",
+        renderSummary: (v) =>
+          [[v.year, v.color, v.make, v.model].filter(Boolean).join(" ") || null, v.licensePlate ? `${v.licensePlate}${v.state ? ` (${v.state})` : ""}` : null, v.vin ? `VIN ${v.vin}` : null, v.parkingSpot ? `spot ${v.parkingSpot}` : null]
+            .filter(Boolean)
+            .join(" · ") || "No details yet",
+      })}</div>,
+    ] },
+    { key: "screening-section", title: "Screening", body: groupOf("screening").map(renderCard) },
+    { key: "contacts", title: "Emergency contact and insurance", left: sum(groupOf("contacts")), body: groupOf("contacts").map(renderCard) },
+  ];
+  const statusClass =
+    tenant.applicationStatus === "APPROVED" ? "bg-emerald-100 text-emerald-800" : tenant.applicationStatus === "REJECTED" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800";
 
   return (
     <div className="space-y-6">
       <BackLink fallback={`/properties/${tenant.propertyId}`} />
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-      )}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+      <input ref={fileInputRef} type="file" accept="application/pdf,image/jpeg,image/png" onChange={handleFileSelected} className="hidden" />
 
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         {tenant.deleted && (
           <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            <p>
-              Deleted {tenant.deletedAt ? new Date(tenant.deletedAt).toLocaleDateString() : ""} — hidden from normal
-              browsing, still fully recoverable.
-            </p>
-            <button
-              onClick={handleRestore}
-              className="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-100"
-            >
+            <p>Deleted {tenant.deletedAt ? new Date(tenant.deletedAt).toLocaleDateString() : ""}: hidden from normal browsing, still recoverable.</p>
+            <button onClick={handleRestore} className="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-100">
               Restore
             </button>
           </div>
         )}
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h1 className="text-2xl text-stone-900">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="flex items-center gap-3 text-2xl text-stone-900">
               {tenant.firstName} {tenant.lastName}
+              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass}`}>{STATUS_LABELS[tenant.applicationStatus] || tenant.applicationStatus}</span>
             </h1>
-            <span
-              className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                tenant.applicationStatus === "APPROVED"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : tenant.applicationStatus === "REJECTED"
-                    ? "bg-red-100 text-red-800"
-                    : "bg-amber-100 text-amber-800"
-              }`}
-            >
-              {tenant.applicationStatus}
-            </span>
-          </div>
-          {!editing && !tenant.deleted && (
-            <div className="flex shrink-0 gap-3 text-sm">
-              <button onClick={() => setEditing(true)} className="text-emerald-700 hover:underline">
-                Edit
-              </button>
-              <button onClick={handleDelete} className="text-red-600 hover:underline">
-                Delete
-              </button>
-            </div>
-          )}
-        </div>
-
-        {(tenant.previousTenant || tenant.nextTenants?.length > 0) && (
-          <div className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm text-stone-500">
+            {tenant.property && (
+              <p className="text-sm text-stone-600">
+                Applied for{" "}
+                <Link to={`/properties/${tenant.propertyId}`} className="text-emerald-700 hover:underline">
+                  {tenant.property.name || tenant.property.address1}
+                </Link>
+              </p>
+            )}
+            <p className="text-sm text-stone-600">{[withTexts(tenant.phone, tenant.phoneTexts), tenant.email].filter(Boolean).join(" · ")}</p>
             {tenant.previousTenant && (
-              <p>
+              <p className="text-sm text-stone-600">
                 Copied from{" "}
                 <Link to={`/tenants/${tenant.previousTenant.id}`} className="text-emerald-700 hover:underline">
                   {tenant.previousTenant.firstName} {tenant.previousTenant.lastName}
@@ -329,7 +615,7 @@ export default function TenantDetailPage() {
               </p>
             )}
             {tenant.nextTenants?.map((next) => (
-              <p key={next.id}>
+              <p key={next.id} className="text-sm text-stone-600">
                 Later became a tenant at{" "}
                 <Link to={`/tenants/${next.id}`} className="text-emerald-700 hover:underline">
                   {next.property?.name || next.property?.address1 || "another property"}
@@ -337,560 +623,45 @@ export default function TenantDetailPage() {
               </p>
             ))}
           </div>
-        )}
-
-        {editing ? (
-          <form onSubmit={handleSave} className="mt-4 space-y-5 border-t border-stone-200 pt-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">First name *</span>
-                <input
-                  required
-                  value={form.firstName}
-                  onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Last name *</span>
-                <input
-                  required
-                  value={form.lastName}
-                  onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Application status</span>
-                <select
-                  value={form.applicationStatus}
-                  onChange={(e) => setForm({ ...form, applicationStatus: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                >
-                  {APPLICATION_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Phone</span>
-                  <input
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <TextsQuestion value={form.phoneTexts} onChange={(v) => setForm({ ...form, phoneTexts: v })} />
-              </div>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Email</span>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Mailing address, if not the rental</span>
-                <input
-                  value={form.mailingAddress}
-                  onChange={(e) => setForm({ ...form, mailingAddress: e.target.value })}
-                  placeholder="Street, city, state and ZIP"
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Date of birth</span>
-                <input
-                  type="date"
-                  value={form.dateOfBirth}
-                  onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <div className="text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Is the tenant an active-duty servicemember?</span>
-                <YesNo value={form.isServicemember} onChange={(v) => setForm({ ...form, isServicemember: v })} />
-              </div>
-              <div className="text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Is the tenant a full-time student?</span>
-                <YesNo value={form.isStudent} onChange={(v) => setForm({ ...form, isStudent: v })} />
-              </div>
-              <label className="flex items-center gap-2 self-end pb-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.idVerified}
-                  onChange={(e) => setForm({ ...form, idVerified: e.target.checked })}
-                  className="h-4 w-4 rounded border-stone-300"
-                />
-                <span className="font-medium text-stone-700">ID verified</span>
-              </label>
-              {(tenant.property?.state === "AK" || form.nonresidentAlien !== null) && (
-                <div className="text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Is the tenant a nonresident alien for U.S. tax purposes?</span>
-                  <YesNo value={form.nonresidentAlien} onChange={(v) => setForm({ ...form, nonresidentAlien: v })} />
-                </div>
-              )}
-              <UploadButton
-                label="ID"
-                category="ID"
-                activeCategory={activeUploadCategory}
-                uploading={uploading}
-                count={documentCountFor("ID")}
-                onClick={triggerUpload}
-              />
-            </div>
-
-            <div>
-              <h2 className="mb-2 text-sm font-semibold text-stone-700">Screening</h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Credit check status</span>
-                  <input
-                    value={form.creditCheckStatus}
-                    onChange={(e) => setForm({ ...form, creditCheckStatus: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                    placeholder="Passed, pending, etc."
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Credit check date</span>
-                  <input
-                    type="date"
-                    value={form.creditCheckDate}
-                    onChange={(e) => setForm({ ...form, creditCheckDate: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <UploadButton
-                  label="credit report"
-                  category="CREDIT_REPORT"
-                  activeCategory={activeUploadCategory}
-                  uploading={uploading}
-                  count={documentCountFor("CREDIT_REPORT")}
-                  onClick={triggerUpload}
-                />
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Background check status</span>
-                  <input
-                    value={form.backgroundCheckStatus}
-                    onChange={(e) => setForm({ ...form, backgroundCheckStatus: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                    placeholder="Clear, flagged, pending, etc."
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Background check date</span>
-                  <input
-                    type="date"
-                    value={form.backgroundCheckDate}
-                    onChange={(e) => setForm({ ...form, backgroundCheckDate: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <UploadButton
-                  label="background check"
-                  category="BACKGROUND_CHECK"
-                  activeCategory={activeUploadCategory}
-                  uploading={uploading}
-                  count={documentCountFor("BACKGROUND_CHECK")}
-                  onClick={triggerUpload}
-                />
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Employer</span>
-                  <input
-                    value={form.employer}
-                    onChange={(e) => setForm({ ...form, employer: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Employment status</span>
-                  <input
-                    value={form.employmentStatus}
-                    onChange={(e) => setForm({ ...form, employmentStatus: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Monthly income</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.monthlyIncome}
-                    onChange={(e) => setForm({ ...form, monthlyIncome: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <UploadButton
-                  label="income verification"
-                  category="INCOME_VERIFICATION"
-                  activeCategory={activeUploadCategory}
-                  uploading={uploading}
-                  count={documentCountFor("INCOME_VERIFICATION")}
-                  onClick={triggerUpload}
-                />
-              </div>
-            </div>
-
-            <div>
-              <h2 className="mb-2 text-sm font-semibold text-stone-700">Emergency contact</h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Name</span>
-                  <input
-                    value={form.emergencyContactName}
-                    onChange={(e) => setForm({ ...form, emergencyContactName: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <div>
-                  <label className="block text-sm">
-                    <span className="mb-1 block font-medium text-stone-700">Phone</span>
-                    <input
-                      value={form.emergencyContactPhone}
-                      onChange={(e) => setForm({ ...form, emergencyContactPhone: e.target.value })}
-                      className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                    />
-                  </label>
-                  <TextsQuestion value={form.emergencyContactPhoneTexts} onChange={(v) => setForm({ ...form, emergencyContactPhoneTexts: v })} />
-                </div>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Relation</span>
-                  <input
-                    value={form.emergencyContactRelation}
-                    onChange={(e) => setForm({ ...form, emergencyContactRelation: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <label className="block text-sm sm:col-span-3">
-                  <span className="mb-1 block font-medium text-stone-700">Address</span>
-                  <input
-                    value={form.emergencyContactAddress}
-                    onChange={(e) => setForm({ ...form, emergencyContactAddress: e.target.value })}
-                    placeholder="Street, city, state and ZIP"
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <div className="text-sm sm:col-span-3">
-                  <span className="mb-1 block font-medium text-stone-700">Is this also who to contact if the tenant dies or can't act for themselves?</span>
-                  <p className="mb-2 text-xs text-stone-500">The tenant's choice. In some states this person can also receive the deposit refund and remove the tenant's belongings.</p>
-                  <YesNo value={form.emergencyContactIsDeathContact} onChange={(v) => setForm({ ...form, emergencyContactIsDeathContact: v })} />
-                </div>
-                {form.emergencyContactIsDeathContact === false && (
-                  <label className="block text-sm sm:col-span-3">
-                    <span className="mb-1 block font-medium text-stone-700">Who to contact instead (name, address and phone), or "none"</span>
-                    <input
-                      value={form.deathContact}
-                      onChange={(e) => setForm({ ...form, deathContact: e.target.value })}
-                      className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                    />
-                  </label>
+          <div className="flex flex-col items-end gap-2">
+            <StatusChip left={left} leftText={`${left} question${left === 1 ? "" : "s"} left`} doneText="All questions answered" />
+            {canEdit && (
+              <div className="flex flex-wrap justify-end gap-2">
+                {left > 0 && (
+                  <button onClick={() => scrollToId(cards.find((c) => c.left > 0)?.key)} className={editButton}>
+                    Show what's left
+                  </button>
                 )}
-                <label className="block text-sm sm:col-span-3">
-                  <span className="mb-1 block font-medium text-stone-700">Who cares for the tenant's pets if the tenant can't (name and phone)</span>
-                  <input
-                    value={form.petCaretaker}
-                    onChange={(e) => setForm({ ...form, petCaretaker: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
+                <button
+                  onClick={() => {
+                    setForm(toForm(tenant));
+                    setEditing("main");
+                  }}
+                  className={editButton}
+                >
+                  Edit everything
+                </button>
+                <button onClick={handleDelete} className="px-2 text-sm text-red-600 hover:underline">
+                  Delete
+                </button>
               </div>
-            </div>
-
-            <div>
-              <h2 className="mb-2 text-sm font-semibold text-stone-700">Renter's insurance</h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Insurer</span>
-                  <input
-                    value={form.rentersInsuranceInsurer}
-                    onChange={(e) => setForm({ ...form, rentersInsuranceInsurer: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Policy number</span>
-                  <input
-                    value={form.rentersInsurancePolicyNumber}
-                    onChange={(e) => setForm({ ...form, rentersInsurancePolicyNumber: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Coverage amount</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.rentersInsuranceCoverageAmount}
-                    onChange={(e) => setForm({ ...form, rentersInsuranceCoverageAmount: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Expiration date</span>
-                  <input
-                    type="date"
-                    value={form.rentersInsuranceExpirationDate}
-                    onChange={(e) => setForm({ ...form, rentersInsuranceExpirationDate: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={form.rentersInsuranceLandlordAdditionalInsured}
-                    onChange={(e) => setForm({ ...form, rentersInsuranceLandlordAdditionalInsured: e.target.checked })}
-                    className="h-4 w-4 rounded border-stone-300"
-                  />
-                  <span className="font-medium text-stone-700">Landlord listed as additional insured</span>
-                </label>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={form.rentersInsuranceCertificateOnFile}
-                    onChange={(e) => setForm({ ...form, rentersInsuranceCertificateOnFile: e.target.checked })}
-                    className="h-4 w-4 rounded border-stone-300"
-                  />
-                  <span className="font-medium text-stone-700">Certificate on file</span>
-                </label>
-              </div>
-            </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/pdf,image/jpeg,image/png"
-              onChange={handleFileSelected}
-              className="hidden"
-            />
-
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
-              >
-                {submitting ? "Saving..." : "Save changes"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setForm(toForm(tenant));
-                  setEditing(false);
-                }}
-                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 border-t border-stone-200 pt-4 text-sm sm:grid-cols-2">
-            <DetailRow label="Phone" value={withTexts(tenant.phone, tenant.phoneTexts)} />
-            <DetailRow label="Email" value={tenant.email} />
-            <DetailRow label="Mailing address" value={tenant.mailingAddress} />
-            <DetailRow
-              label="Date of birth"
-              value={tenant.dateOfBirth ? formatDay(tenant.dateOfBirth) : null}
-            />
-            <DetailRow
-              label="Active-duty servicemember"
-              value={tenant.isServicemember === true ? "Yes" : tenant.isServicemember === false ? "No" : null}
-            />
-            <DetailRow
-              label="Full-time student"
-              value={tenant.isStudent === true ? "Yes" : tenant.isStudent === false ? "No" : null}
-            />
-            <DetailRow label="ID verified" value={tenant.idVerified ? "Yes" : "No"} />
-            {tenant.property?.state === "AK" && (
-              <DetailRow
-                label="Nonresident alien (tax)"
-                value={tenant.nonresidentAlien === true ? "Yes" : tenant.nonresidentAlien === false ? "No" : null}
-              />
             )}
-            <DetailRow label="Credit check" value={tenant.creditCheckStatus} />
-            <DetailRow
-              label="Credit check date"
-              value={tenant.creditCheckDate ? formatDay(tenant.creditCheckDate) : null}
-            />
-            <DetailRow label="Background check" value={tenant.backgroundCheckStatus} />
-            <DetailRow
-              label="Background check date"
-              value={tenant.backgroundCheckDate ? formatDay(tenant.backgroundCheckDate) : null}
-            />
-            <DetailRow label="Employer" value={tenant.employer} />
-            <DetailRow label="Employment status" value={tenant.employmentStatus} />
-            <DetailRow
-              label="Monthly income"
-              value={tenant.monthlyIncome ? `$${Number(tenant.monthlyIncome).toLocaleString()}` : null}
-            />
-            <DetailRow label="Emergency contact" value={tenant.emergencyContactName} />
-            <DetailRow
-              label="Emergency phone"
-              value={
-                tenant.emergencyContactPhone
-                  ? `${withTexts(tenant.emergencyContactPhone, tenant.emergencyContactPhoneTexts)}${tenant.emergencyContactRelation ? ` (${tenant.emergencyContactRelation})` : ""}`
-                  : null
-              }
-            />
-            <DetailRow label="Emergency contact's address" value={tenant.emergencyContactAddress} />
-            <DetailRow
-              label="If the tenant dies or can't act"
-              value={tenant.emergencyContactIsDeathContact === true ? "The emergency contact" : tenant.emergencyContactIsDeathContact === false ? tenant.deathContact || "Someone else (not named yet)" : null}
-            />
-            <DetailRow label="Pet caretaker" value={tenant.petCaretaker} />
-            <DetailRow label="Renter's insurer" value={tenant.rentersInsuranceInsurer} />
-            <DetailRow label="Policy number" value={tenant.rentersInsurancePolicyNumber} />
-            <DetailRow
-              label="Coverage amount"
-              value={tenant.rentersInsuranceCoverageAmount ? `$${Number(tenant.rentersInsuranceCoverageAmount).toLocaleString()}` : null}
-            />
-            <DetailRow
-              label="Insurance expires"
-              value={
-                tenant.rentersInsuranceExpirationDate
-                  ? formatDay(tenant.rentersInsuranceExpirationDate)
-                  : null
-              }
-            />
           </div>
-        )}
+        </div>
       </div>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Documents</h2>
-        <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-          {documents.length === 0 ? (
-            <p className="text-sm text-stone-500">
-              No documents uploaded yet. Click Edit above, then use the upload link next to Credit check,
-              Background check, Income, or ID verified.
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {DOCUMENT_CATEGORIES.map(({ value, label }) => {
-                const docsForCategory = documents.filter((d) => d.category === value);
-                if (docsForCategory.length === 0) return null;
-                return (
-                  <div key={value}>
-                    <p className="text-xs font-semibold text-stone-500">{label}</p>
-                    <div className="mt-1 space-y-1">
-                      {docsForCategory.map((doc) => (
-                        <div
-                          key={doc.id}
-                          className="flex items-center justify-between rounded-lg border border-stone-200 px-3 py-2 text-sm"
-                        >
-                          <button
-                            onClick={() => handleViewDocument(doc.id)}
-                            disabled={documentBusyId === doc.id}
-                            className="text-emerald-700 hover:underline disabled:opacity-50"
-                          >
-                            {doc.fileName}
-                          </button>
-                          <button
-                            onClick={() => handleDeleteDocument(doc.id)}
-                            disabled={documentBusyId === doc.id}
-                            className="text-red-600 hover:underline disabled:opacity-50"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <SimpleRecordSection
-        title="Occupants"
-        addLabel="Add occupant"
-        emptyLabel="No occupants yet — anyone who'll be living here who isn't a tenant on the lease (kids, an aging parent, etc.). Can be filled in now, even before a lease exists."
-        items={occupants}
-        fields={OCCUPANT_FIELDS}
-        apiPath="/api/occupants"
-        tenantOptions={tenantOptions}
-        defaultTenantId={tenant.id}
-        showTenantLabel={false}
-        onChange={load}
-        renderSummary={(o) =>
-          [
-            o.name,
-            o.dateOfBirth ? `born ${formatDay(o.dateOfBirth)}` : null,
-            [withTexts(o.phone, o.phoneTexts), o.email].filter(Boolean).join(", ") || null,
-            o.isStudent === true ? "student" : null,
-            o.isServicemember === true ? "servicemember" : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")
-        }
-      />
-
-      <SimpleRecordSection
-        title="Pets"
-        addLabel="Add pet"
-        emptyLabel="No pets yet. Can be filled in now, even before a lease exists."
-        items={pets}
-        fields={PET_FIELDS}
-        apiPath="/api/pets"
-        tenantOptions={tenantOptions}
-        defaultTenantId={tenant.id}
-        showTenantLabel={false}
-        onChange={load}
-        renderSummary={(p) =>
-          [p.name, p.type, p.breed, p.license ? `license ${p.license}` : null, p.age ? `age ${p.age}` : null]
-            .filter(Boolean)
-            .join(" · ")
-        }
-      />
-
-      <SimpleRecordSection
-        title="Vehicles"
-        addLabel="Add vehicle"
-        emptyLabel="No vehicles yet. Can be filled in now, even before a lease exists."
-        items={vehicles}
-        fields={VEHICLE_FIELDS}
-        apiPath="/api/vehicles"
-        tenantOptions={tenantOptions}
-        defaultTenantId={tenant.id}
-        showTenantLabel={false}
-        onChange={load}
-        renderSummary={(v) =>
-          [
-            [v.year, v.color, v.make, v.model].filter(Boolean).join(" ") || null,
-            v.licensePlate ? `${v.licensePlate}${v.state ? ` (${v.state})` : ""}` : null,
-            v.vin ? `VIN ${v.vin}` : null,
-            v.parkingSpot ? `spot ${v.parkingSpot}` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ") || "No details yet"
-        }
-      />
+      <SectionedLayout sections={sections} />
     </div>
   );
 }
 
-function UploadButton({ label, category, activeCategory, uploading, count, onClick }) {
+function UploadButton({ label, category, activeCategory, uploading, count, onClick, disabled }) {
   return (
-    <div className="flex items-center gap-2 text-xs sm:col-span-2">
-      <button
-        type="button"
-        onClick={() => onClick(category)}
-        disabled={uploading}
-        className="text-emerald-700 hover:underline disabled:opacity-50"
-      >
+    <div className="flex items-center gap-2">
+      <button type="button" onClick={() => onClick(category)} disabled={uploading || disabled} className="text-emerald-700 hover:underline disabled:opacity-50">
         {uploading && activeCategory === category ? "Uploading..." : `Upload ${label}`}
       </button>
-      {count > 0 && <span className="text-stone-400">({count} uploaded)</span>}
+      {count > 0 && <span className="text-stone-500">({count} uploaded)</span>}
     </div>
   );
 }
@@ -898,9 +669,8 @@ function UploadButton({ label, category, activeCategory, uploading, count, onCli
 function DetailRow({ label, value }) {
   if (!value) return null;
   return (
-    <div>
-      <span className="text-stone-400">{label}: </span>
-      <span className="text-stone-700">{value}</span>
-    </div>
+    <p className="text-stone-600">
+      <span className="font-medium text-stone-700">{label}:</span> {value}
+    </p>
   );
 }

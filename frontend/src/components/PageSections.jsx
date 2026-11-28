@@ -63,7 +63,7 @@ export function SectionedLayout({ sections }) {
           <div key={s.key}>
             <MenuLink id={s.key}>
               {s.title}
-              {s.left > 0 && <span title={`${s.left} left`} aria-label={`${s.left} left`} className="h-2 w-2 rounded-full bg-amber-500" />}
+              {s.left > 0 && <span title={`${s.left} left`} aria-label={`${s.left} left`} className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />}
             </MenuLink>
             {(s.links || []).map(([anchor, label]) => (
               <MenuLink key={anchor} id={anchor} sub>

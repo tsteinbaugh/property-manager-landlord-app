@@ -152,7 +152,7 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
       include: {
         previousTenant: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
         nextTenants: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
-        property: { select: { state: true } },
+        property: { select: { state: true, name: true, address1: true } },
       },
     });
     if (!tenant || tenant.userId !== req.currentUser.id) {
