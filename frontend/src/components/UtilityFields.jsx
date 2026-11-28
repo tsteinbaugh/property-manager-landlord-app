@@ -32,6 +32,7 @@ export function UtilityRowsEdit({ catalog, states, form, setForm }) {
   const setPays = (kind, patch) => {
     const entry = { ...(utilities[kind] || {}), ...patch };
     if (entry.whoPays !== "CHARGED_BACK") delete entry.method;
+    if (entry.method !== "FLAT") delete entry.flatAmount;
     setFacts({ utilities: { ...utilities, [kind]: entry } });
   };
 
@@ -70,6 +71,12 @@ export function UtilityRowsEdit({ catalog, states, form, setForm }) {
                       </option>
                     ))}
                   </select>
+                </label>
+              )}
+              {pays?.whoPays === "CHARGED_BACK" && pays.method === "FLAT" && (
+                <label className="block text-sm">
+                  <span className="mb-1 block font-medium text-stone-700">Flat charge per month</span>
+                  <input type="number" min="0" step="0.01" value={pays.flatAmount ?? ""} onChange={(e) => setPays(row.kind, { flatAmount: e.target.value === "" ? null : Number(e.target.value) })} className={inputClass} />
                 </label>
               )}
               {extras.map((extra) => (
@@ -112,7 +119,8 @@ export function utilityViewRows({ catalog, states, property }) {
       if (pays?.whoPays) {
         const who = catalog.utilityWhoPays.find((o) => o.value === pays.whoPays)?.label;
         const how = catalog.utilityMethods.find((o) => o.value === pays.method)?.label;
-        parts.push(how ? `${who} (${how.toLowerCase()})` : who);
+        const amount = pays.method === "FLAT" && pays.flatAmount != null ? `, $${Number(pays.flatAmount).toFixed(2)} a month` : "";
+        parts.push(how ? `${who} (${how.toLowerCase()}${amount})` : who);
       }
     }
     const notProvided = row.kind && facts.utilities?.[row.kind]?.whoPays === "NOT_PROVIDED";

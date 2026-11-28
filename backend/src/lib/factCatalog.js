@@ -1041,6 +1041,10 @@ function validateFacts(target, patch, state = null, context = {}) {
           if (!UTILITY_KINDS.some((u) => u.value === kind) || typeof entry !== "object" || entry === null) return bad();
           if (entry.whoPays != null && !UTILITY_WHO_PAYS.some((o) => o.value === entry.whoPays)) return bad();
           if (entry.method != null && !UTILITY_METHODS.some((o) => o.value === entry.method)) return bad();
+          // A flat charge's monthly amount (Taylor, 2026-11-28).
+          if (entry.flatAmount != null && !(Number.isFinite(Number(entry.flatAmount)) && Number(entry.flatAmount) >= 0)) return bad();
+          if (entry.method !== "FLAT") delete entry.flatAmount;
+          else if (entry.flatAmount != null) entry.flatAmount = Number(entry.flatAmount);
         }
         break;
       case "appliances":

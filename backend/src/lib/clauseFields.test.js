@@ -562,6 +562,20 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
     expect(d({ facts: {}, fees: [{ ...rows[0], purpose: null }] }, "AZ").nonrefundableFees).toBeUndefined();
   });
 
+  it("lists charges owed only if something happens, and keeps them out of the scheduled lists", () => {
+    const rows = [...fees, { name: "Lockout fee", amount: "50.00", frequency: "ONE_TIME", required: true, refundable: null, due: "IF_EVENT", dueNote: "Landlord lets Tenant in after a lockout" }];
+    const il = d({ facts: {}, fees: rows }, "IL");
+    expect(il.conditionalChargesList.value).toBe("Lockout fee of $50.00, owed only if Landlord lets Tenant in after a lockout");
+    expect(il.nonoptionalFeesList.value).not.toContain("Lockout");
+    expect(d({ facts: {}, fees }, "IL").conditionalChargesList.value).toBe("no other charges");
+    expect(d({ facts: {}, fees }, "MN").conditionalChargesList.value).toBe("None");
+  });
+
+  it("adds a flat utility charge to Virginia's rent breakdown", () => {
+    const r = d({ facts: { chargesFees: false }, fees: [] }, "VA", { utilities: { trash: { whoPays: "CHARGED_BACK", method: "FLAT", flatAmount: 30 } } });
+    expect(r.rentItemization.value).toBe("base rent $1,500.00; pet rent $25.00; trash $30.00; total $1,555.00");
+  });
+
   it("works out Minnesota's prorated months", () => {
     const r = d({ facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN");
     expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");

@@ -236,6 +236,7 @@ const LEASE = {
   ],
   "lease.clause": [
     // Filled from the lease page's Fees rows (Taylor, 2026-11-28).
+    ["conditionalChargesList", "longtext", "Charges and the condition that makes each one due", "conditional_charges_list"],
     ["nonrefundableFees", "text", "Other fees, each with its amount and purpose", "nonrefundable_fees_and_purposes"],
     ["additionalSecurity", "money", "Security above your standard amount", "additional_security_amount"],
     ["additionalSecurityReturn", "date", "Date it will be returned", "additional_security_return_date", { help: "No more than six months after the tenant moves in, under this clause." }],
@@ -514,7 +515,6 @@ const LEASE = {
     ["sharedAreasList", "longtext", "Areas the two households share", "shared_areas_list", { help: "For example: the driveway, the backyard and the laundry room. Or \"None\"." }],
     ["carpetCleaningConsideration", "text", "What you give the tenant for this promise", "carpet_cleaning_consideration", { help: "Reads after \"In exchange for\": for example, \"a $10 monthly rent reduction\" or \"a $100 credit against the first month's Rent\". Give something real." }],
     ["cureNoticeOffered", "pickOne", "Do you offer a written notice and chance to fix a breach before evicting?", "cure_notice_offered", { help: "Not for unpaid Rent. Minnesota requires no chance to fix any other breach, so this is your choice; if you pick Yes, the days to fix it are asked too.", ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
-    ["conditionalChargesList", "longtext", "Charges and the condition that makes each one due", "conditional_charges_list", { help: "For example: replacing a key or entry device the tenant does not return; cleaning a carpet soiled beyond ordinary wear and tear. Each charge is limited to what is reasonably needed." }],
     ["emergencyRepairProvision", "pickOne", "Let the tenant act in an emergency when you can't be reached?", "emergency_repair_provision", { help: "If yes, the tenant may take reasonable steps when a condition poses an immediate risk and you have not responded, and you reimburse the documented costs. The response hours and reimbursement days are asked too.", ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
     ["shelterAreaLocation", "text", "Where the severe-weather shelter area is", "shelter_area_location", { help: "For example: the basement laundry room of Building B." }],
     ["electricitySupply", "pickOne", "How is electricity supplied?", "electricity_supply", { help: "Never split (apportion) an electricity bill among units: Minnesota prohibits it.", ...choice(["tenant", "The tenant holds the account and pays the provider", "the tenant pays the provider directly"], ["included", "You hold the account and electricity is included in rent", "included in Rent"], ["submeter", "You hold the account and bill the tenant from a submeter for this unit only", "billed by submeter"]) }],

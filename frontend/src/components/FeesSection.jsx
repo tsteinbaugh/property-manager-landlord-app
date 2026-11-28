@@ -9,7 +9,7 @@ import YesNo from "./YesNo";
 // amounts due at signing, Virginia's statement, Minnesota's Total Monthly
 // Payment, Maine's recurring fees) are worked out from these.
 
-const DUE_LABELS = { SIGNING: "At signing", MOVE_IN: "On or before the start date", WITH_RENT: "With rent", OTHER: "Other" };
+const DUE_LABELS = { SIGNING: "At signing", MOVE_IN: "On or before the start date", WITH_RENT: "With rent", IF_EVENT: "Only if something happens", OTHER: "Other" };
 const money = (n) => `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
 const blankFee = { name: "", amount: "", amountNote: "", frequency: "ONE_TIME", required: null, refundable: null, due: "SIGNING", dueNote: "", purpose: "" };
@@ -58,16 +58,16 @@ function FeeForm({ initial, onSave, onCancel, saving, state }) {
           <span className="mb-1 block font-medium text-stone-700">Or, if it isn't a set amount, how it's figured</span>
           <input value={fee.amountNote ?? ""} onChange={(e) => set({ amountNote: e.target.value })} className={input} />
         </label>
-        <label className="block">
+        {fee.due !== "IF_EVENT" && <label className="block">
           <span className="mb-1 block font-medium text-stone-700">How often</span>
           <select value={fee.frequency} onChange={(e) => set({ frequency: e.target.value, refundable: e.target.value === "MONTHLY" ? null : fee.refundable })} className={input}>
             <option value="ONE_TIME">One time</option>
             <option value="MONTHLY">Every month</option>
           </select>
-        </label>
+        </label>}
         <label className="block">
           <span className="mb-1 block font-medium text-stone-700">When it's due</span>
-          <select value={fee.due} onChange={(e) => set({ due: e.target.value })} className={input}>
+          <select value={fee.due} onChange={(e) => set(e.target.value === "IF_EVENT" ? { due: "IF_EVENT", frequency: "ONE_TIME", required: true, refundable: null } : { due: e.target.value })} className={input}>
             {Object.entries(DUE_LABELS).map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
@@ -75,18 +75,25 @@ function FeeForm({ initial, onSave, onCancel, saving, state }) {
             ))}
           </select>
         </label>
+        {fee.due === "IF_EVENT" && (
+          <label className="block sm:col-span-2">
+            <span className="mb-1 block font-medium text-stone-700">It's owed if...</span>
+            <input value={fee.dueNote ?? ""} onChange={(e) => set({ dueNote: e.target.value })} className={input} />
+            <span className="mt-1 block text-xs text-stone-500">Only for a charge with a set price. Damage is charged at its actual repair cost, so it isn't listed here.</span>
+          </label>
+        )}
         {fee.due === "OTHER" && (
           <label className="block sm:col-span-2">
             <span className="mb-1 block font-medium text-stone-700">When, then</span>
             <input value={fee.dueNote ?? ""} onChange={(e) => set({ dueNote: e.target.value })} className={input} />
           </label>
         )}
-        <div>
+        {fee.due !== "IF_EVENT" && <div>
           <span className="mb-1 block font-medium text-stone-700">Must the tenant pay it?</span>
           <p className="mb-1 text-xs text-stone-500">No if the tenant can choose not to (an optional service).</p>
           <YesNo value={fee.required} onChange={(v) => set({ required: v })} />
-        </div>
-        {fee.frequency === "ONE_TIME" && (
+        </div>}
+        {fee.frequency === "ONE_TIME" && fee.due !== "IF_EVENT" && (
           <div>
             <span className="mb-1 block font-medium text-stone-700">Is it refundable?</span>
             <YesNo value={fee.refundable} onChange={(v) => set({ refundable: v })} />
@@ -217,9 +224,9 @@ export default function FeesSection({ lease, onSaved }) {
                         {f.amount != null ? money(f.amount) : f.amountNote}
                         {f.frequency === "MONTHLY" ? " per month" : ""}
                       </td>
-                      <td className="py-2 pr-3">{f.required ? "Yes" : "No, optional"}</td>
-                      <td className="py-2 pr-3">{f.frequency === "MONTHLY" ? "-" : f.refundable === true ? "Yes" : f.refundable === false ? "No" : "Not answered"}</td>
-                      <td className="py-2 pr-3">{f.due === "OTHER" ? f.dueNote : DUE_LABELS[f.due]}</td>
+                      <td className="py-2 pr-3">{f.due === "IF_EVENT" ? "If it happens" : f.required ? "Yes" : "No, optional"}</td>
+                      <td className="py-2 pr-3">{f.frequency === "MONTHLY" || f.due === "IF_EVENT" ? "-" : f.refundable === true ? "Yes" : f.refundable === false ? "No" : "Not answered"}</td>
+                      <td className="py-2 pr-3">{f.due === "OTHER" ? f.dueNote : f.due === "IF_EVENT" ? `If ${f.dueNote}` : DUE_LABELS[f.due]}</td>
                       <td className="whitespace-nowrap py-2 text-right">
                         <button type="button" onClick={() => setEditingFee(f.id)} className="mr-3 text-emerald-700 hover:underline">
                           Edit

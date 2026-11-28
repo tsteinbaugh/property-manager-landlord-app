@@ -166,7 +166,7 @@ const leaseInclude = {
 
 // A fee row on the lease page's Fees section (Taylor, 2026-11-28).
 const FEE_FREQUENCIES = ["ONE_TIME", "MONTHLY"];
-const FEE_DUE = ["SIGNING", "MOVE_IN", "WITH_RENT", "OTHER"];
+const FEE_DUE = ["SIGNING", "MOVE_IN", "WITH_RENT", "OTHER", "IF_EVENT"];
 function validateFee(body, existing = {}) {
   const fee = { ...existing };
   for (const k of ["name", "amount", "amountNote", "frequency", "required", "refundable", "due", "dueNote", "purpose", "sortOrder"]) {
@@ -181,12 +181,16 @@ function validateFee(body, existing = {}) {
   }
   if ((fee.amount === null || fee.amount === undefined) && !fee.amountNote) return { error: "Give the fee an amount, or say how it's figured" };
   if (!FEE_FREQUENCIES.includes(fee.frequency)) return { error: `frequency must be one of: ${FEE_FREQUENCIES.join(", ")}` };
+  // A charge owed only if something happens (a lockout, a lost key) is one
+  // time, owed whenever its event happens, and not refundable.
+  if (fee.due === "IF_EVENT") Object.assign(fee, { frequency: "ONE_TIME", required: true, refundable: null });
   if (typeof fee.required !== "boolean") return { error: "required must be true or false" };
   if (fee.refundable !== null && fee.refundable !== undefined && typeof fee.refundable !== "boolean") return { error: "refundable must be true, false or blank" };
   if (fee.frequency === "MONTHLY") fee.refundable = null;
   if (!FEE_DUE.includes(fee.due)) return { error: `due must be one of: ${FEE_DUE.join(", ")}` };
   if (fee.due === "OTHER" && !fee.dueNote) return { error: "Say when the fee is due" };
-  if (fee.due !== "OTHER") fee.dueNote = null;
+  if (fee.due === "IF_EVENT" && !fee.dueNote) return { error: "Say what makes the charge owed" };
+  if (!["OTHER", "IF_EVENT"].includes(fee.due)) fee.dueNote = null;
   const { id, leaseId, createdAt, updatedAt, ...data } = fee;
   return { data };
 }

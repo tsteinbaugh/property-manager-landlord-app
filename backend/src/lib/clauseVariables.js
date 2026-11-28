@@ -326,10 +326,13 @@ function storedMonthlyFees({ lease }) {
   if (Number(f.storageUnitFee) > 0) out.push({ name: "storage unit fee", amount: Number(f.storageUnitFee), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the storage unit" });
   return out;
 }
+// Charges owed only if something happens are kept out of the scheduled lists.
+const scheduled = (fees) => fees.filter((x) => x.due !== "IF_EVENT");
 const VA_BILLED = { SUBMETER: "billed each month from this unit's own meter", SHARED_SPLIT: "this unit's share of the building's bill each month, split by the formula in this Lease" };
 const DUE_TEXT = { SIGNING: "due at signing", MOVE_IN: "due on or before the start date" };
 function dueText(x) {
   if (x.due === "OTHER") return `due ${x.dueNote}`;
+  if (x.due === "IF_EVENT") return `owed only if ${x.dueNote}`;
   if (x.due === "WITH_RENT") return x.frequency === "MONTHLY" ? "due with each month's Rent" : "due with the first month's Rent";
   return DUE_TEXT[x.due];
 }
@@ -519,7 +522,7 @@ Object.assign(DERIVE, {
     get: (src) => {
       const fees = feeList(src);
       if (!fees) return null;
-      const list = fees.filter((x) => x.frequency === "ONE_TIME" && x.refundable === false).map(feeName);
+      const list = scheduled(fees).filter((x) => x.frequency === "ONE_TIME" && x.refundable === false).map(feeName);
       if (Number(src.lease.facts?.nonrefundablePetFee) > 0) list.unshift(`a nonrefundable pet fee of ${money(src.lease.facts.nonrefundablePetFee)}`);
       return list.length ? list.join("; ") : "None";
     },
@@ -529,7 +532,7 @@ Object.assign(DERIVE, {
     get: (src) => {
       const fees = feeList(src);
       if (!fees) return null;
-      const list = [...storedMonthlyFees(src), ...fees.filter((x) => x.required)].map((x) => `${feeName(x)}, ${dueText(x)}`);
+      const list = [...storedMonthlyFees(src), ...scheduled(fees).filter((x) => x.required)].map((x) => `${feeName(x)}, ${dueText(x)}`);
       return list.length ? list.join("; ") : "None";
     },
   },
@@ -564,12 +567,18 @@ Object.assign(DERIVE, {
       // lease, so a charged-back utility is itemized too, by how it's figured
       // (its amount changes each month). A flat charge's amount isn't stored.
       const billed = [];
+      const flat = [];
       for (const [k, x] of Object.entries(src.property?.facts?.utilities || {})) {
         if (x?.whoPays !== "CHARGED_BACK") continue;
+        if (x.method === "FLAT") {
+          if (x.flatAmount == null) return null;
+          flat.push({ name: UTILITY_LABELS[k] || k, amount: Number(x.flatAmount) });
+          continue;
+        }
         if (!VA_BILLED[x.method]) return null;
         billed.push(`${UTILITY_LABELS[k] || k}, ${VA_BILLED[x.method]}`);
       }
-      const extra = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY")];
+      const extra = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY"), ...flat];
       if (extra.some((x) => x.amount == null)) return null;
       if (extra.length === 0 && billed.length === 0) return "base rent only";
       const total = Number(src.lease.monthlyRent) + extra.reduce((n, x) => n + Number(x.amount), 0);
@@ -589,9 +598,22 @@ Object.assign(DERIVE, {
       const st = src.property?.state;
       const fees = feeList(src);
       if (!fees || !["AZ", "ND"].includes(st)) return null;
-      const rows = st === "AZ" ? fees.filter((x) => x.frequency === "ONE_TIME" && x.refundable === false) : [...storedMonthlyFees(src), ...fees];
+      const rows = st === "AZ" ? scheduled(fees).filter((x) => x.frequency === "ONE_TIME" && x.refundable === false) : [...storedMonthlyFees(src), ...fees];
       if (rows.some((x) => !x.purpose)) return null;
+      if (st === "ND") return rows.length ? rows.map((x) => `${feeName(x)}, ${x.purpose}${x.due === "IF_EVENT" ? `, ${dueText(x)}` : ""}`).join("; ") : "None";
       return rows.length ? rows.map((x) => `${feeName(x)}, ${x.purpose}`).join("; ") : "None";
+    },
+  },
+  // Illinois and Minnesota: set charges owed only if something happens (a
+  // lockout, a lost key). Damage is charged at its actual cost elsewhere.
+  conditionalChargesList: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const fees = feeList(src);
+      if (!fees) return null;
+      const list = fees.filter((x) => x.due === "IF_EVENT").map((x) => `${feeName(x)}, ${dueText(x)}`);
+      if (list.length) return list.join("; ");
+      return src.property?.state === "IL" ? "no other charges" : "None";
     },
   },
   depositItemization: {
@@ -608,7 +630,7 @@ Object.assign(DERIVE, {
     get: (src) => {
       const fees = feeList(src);
       if (!fees) return null;
-      const list = fees.filter((x) => x.frequency === "ONE_TIME").map((x) => `${feeName(x)}, ${dueText(x)}`);
+      const list = scheduled(fees).filter((x) => x.frequency === "ONE_TIME").map((x) => `${feeName(x)}, ${dueText(x)}`);
       const f = src.lease.facts || {};
       if (f.firstMonthRent === "PRORATED") {
         if (f.firstMonthAmount == null) return null;

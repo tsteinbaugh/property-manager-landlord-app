@@ -362,6 +362,9 @@ describe("leases routes", () => {
       expect((await post({ required: null })).status).toBe(400);
       expect((await post({ due: "SOMETIME" })).status).toBe(400);
       expect((await post({ due: "OTHER" })).status).toBe(400);
+      expect((await post({ due: "IF_EVENT" })).status).toBe(400);
+      const ev = await post({ due: "IF_EVENT", dueNote: "a key is lost", frequency: "MONTHLY", required: false });
+      expect([ev.status, ev.body.frequency, ev.body.required]).toEqual([201, "ONE_TIME", true]);
     });
   });
 

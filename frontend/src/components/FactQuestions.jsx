@@ -170,6 +170,7 @@ export function Question({ question, value, onChange, catalog }) {
       const set = (kind, patch) => {
         const entry = { ...(current[kind] || {}), ...patch };
         if (entry.whoPays !== "CHARGED_BACK") delete entry.method;
+        if (entry.method !== "FLAT") delete entry.flatAmount;
         onChange({ ...current, [kind]: entry });
       };
       return (
@@ -186,14 +187,19 @@ export function Question({ question, value, onChange, catalog }) {
                 ))}
               </select>
               {current[u.value]?.whoPays === "CHARGED_BACK" ? (
-                <select value={current[u.value]?.method ?? ""} onChange={(e) => set(u.value, { method: e.target.value || null })} className={inputClass}>
-                  <option value="">Select…</option>
-                  {catalog.utilityMethods.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex gap-2">
+                  <select value={current[u.value]?.method ?? ""} onChange={(e) => set(u.value, { method: e.target.value || null })} className={inputClass}>
+                    <option value="">Select…</option>
+                    {catalog.utilityMethods.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  {current[u.value]?.method === "FLAT" && (
+                    <input type="number" min="0" step="0.01" aria-label="Flat charge per month" placeholder="$ per month" value={current[u.value]?.flatAmount ?? ""} onChange={(e) => set(u.value, { flatAmount: e.target.value === "" ? null : Number(e.target.value) })} className={inputClass} />
+                  )}
+                </div>
               ) : (
                 <span />
               )}
