@@ -58,7 +58,7 @@ function LeaseFieldSection({ lease, catalog, place, title, note, exclude, onSave
             ) : (
               <p className="text-stone-500">Nothing entered yet.</p>
             )}
-            <button type="button" onClick={() => setDraft({ ...(lease.facts || {}) })} className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+            <button type="button" onClick={() => setDraft(withSuggestions(catalog, place, states, lease.facts, exclude))} className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
               Edit
             </button>
           </div>
@@ -66,6 +66,16 @@ function LeaseFieldSection({ lease, catalog, place, title, note, exclude, onSave
       </div>
     </section>
   );
+}
+
+// A blank question with a suggested value starts from it when the section
+// opens; it's saved only if the landlord keeps it and saves (Taylor, 2026-11-28).
+function withSuggestions(catalog, place, states, facts, exclude) {
+  const draft = { ...(facts || {}) };
+  for (const q of questionsAt(catalog, "lease", place, states, draft, exclude)) {
+    if (q.suggested !== undefined && (draft[q.id] === undefined || draft[q.id] === null || draft[q.id] === "")) draft[q.id] = q.suggested;
+  }
+  return draft;
 }
 
 const FILLS = "The lease clauses fill these in. Leave a field blank if its clause isn't in this lease.";
@@ -81,8 +91,9 @@ export default function LeaseFieldSections({ lease, onSaved }) {
   return (
     <>
       {section("lease.fees", "Fees and charges")}
-      {lease.securityDepositTaken !== false && section("lease.deposit", "Holding the deposit")}
+      {lease.securityDepositTaken !== false && section("lease.deposit", "Security deposit terms")}
       {section("lease.noticePeriods", "Notice periods")}
+      {section("lease.rules", "House rules")}
       {section("lease.maintenance", "Tenant maintenance")}
       {section("lease.contacts", hasGuarantor ? "Guarantor and authorized contact" : "Authorized contact", hasGuarantor ? [] : guarantorFields)}
     </>

@@ -105,7 +105,7 @@ export function ClauseBlanksPanel({ lease, onSaved }) {
               )}
             </p>
             {b.question?.derivedOnly ? (
-              <p className="text-sm text-stone-600">Worked out from your answers under the clause, once they're all in.</p>
+              <p className="text-sm text-stone-600">{b.question.derivedNote || "Worked out from your answers under the clause, once they're all in."}</p>
             ) : b.question ? (
               <>
                 {helpFor(b.question, state) && <p className="mb-2 text-xs text-stone-500">{helpFor(b.question, state)}</p>}
@@ -215,7 +215,7 @@ export function ClauseTerms({ clause, lease, onSaved }) {
                 {derived[q.id] && <span className="text-xs text-stone-400">(from {derived[q.id].from}) </span>}
                 {displayValue(q, facts[q.id], catalog) ?? (
                   q.derivedOnly ? (
-                    <span className="text-amber-700">worked out once the questions here are answered</span>
+                    <span className="text-amber-700">{q.derivedNote || "worked out once the questions here are answered"}</span>
                   ) : (
                     <span className={q.choice || clause.required ? "text-red-700" : "text-amber-700"}>
                       {q.choice ? "choose before generating the PDF" : clause.required ? "fill in before generating the PDF" : "blank"}

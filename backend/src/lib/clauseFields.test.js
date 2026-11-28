@@ -262,3 +262,36 @@ describe("clause questions answered from the property's pages (Taylor, 2026-11-2
     expect(isVisible(q, ["CO"], { guestParking: false })).toBe(false);
   });
 });
+
+describe("the security deposit terms on the lease page (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext, substituteVariables } = require("./clauseVariables");
+  const ctx = (state, leaseFacts, securityDepositAmount = "1000") => buildVariableContext({ lease: { facts: leaseFacts, securityDepositAmount }, property: { state, facts: {} }, entity: null, tenants: [] });
+  const q = (id) => LEASE_FIELDS.find((x) => x.id === id);
+
+  it("asks the nonrefundable part once and works out the rest from it", () => {
+    expect(derivedFacts(ctx("WY", { nonrefundableDeposit: 200 }))).toMatchObject({ depositNonrefundable: { value: "part" }, refundableDepositAmount: { value: "800.00" } });
+    expect(derivedFacts(ctx("WY", { nonrefundableDeposit: 0 })).depositNonrefundable.value).toBe("none");
+    expect(derivedFacts(ctx("WY", {})).depositNonrefundable).toBeUndefined();
+    expect(derivedFacts(ctx("WY", { nonrefundableDeposit: 2000 })).refundableDepositAmount).toBeUndefined();
+    const t = CLAUSE_TEMPLATES.find((x) => x.id === "nonrefundable-deposit-disclosure-wy");
+    expect(substituteVariables(t.bodyText, ctx("WY", { nonrefundableDeposit: 200 }))).toContain("the sum of $200.00 is NONREFUNDABLE");
+    for (const id of ["depositNonrefundable", "nonrefundableCleaningCharge", "refundableDepositAmount"]) expect(q(id).derivedOnly, id).toBe(true);
+  });
+
+  it("asks Nevada for the cleaning charge its clause prints", () => {
+    expect(q("nonrefundableDeposit").states).toEqual(expect.arrayContaining(["NV", "WY"]));
+    const t = CLAUSE_TEMPLATES.find((x) => x.id === "security-deposit-return-nv");
+    expect(substituteVariables(t.bodyText, ctx("NV", { nonrefundableDeposit: 75 }))).toContain("cleaning charge of $75.00");
+  });
+
+  it("asks for the bank wherever a holding answer prints its name", () => {
+    expect(q("depositBankName").states).toEqual(expect.arrayContaining(["GA", "MI", "NC", "NH", "PA"]));
+  });
+
+  it("puts the holding questions and house rules on the lease page, with suggestions", () => {
+    for (const id of ["nonrefundableDeposit", "depositBankCity", "brokerHoldsDeposit", "miDepositHeldBy", "gaDepositHeldBy", "depositInterestHandling"]) expect(q(id).place, id).toBe("lease.deposit");
+    expect(q("entryNoticeHours")).toMatchObject({ place: "lease.noticePeriods", suggested: 24 });
+    expect(q("guestConsecutiveNights")).toMatchObject({ place: "lease.rules", suggested: 14 });
+    expect(q("smokingPolicy")).toMatchObject({ place: "lease.rules", suggested: "smokefree" });
+  });
+});

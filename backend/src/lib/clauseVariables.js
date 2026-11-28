@@ -301,6 +301,10 @@ function andList(items) {
   return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 const applianceName = (kind) => APPLIANCE_KINDS.find((a) => a.value === kind).label.toLowerCase();
+function nonrefundablePart(lease) {
+  const v = lease.facts?.nonrefundableDeposit;
+  return v == null || v === "" || Number.isNaN(Number(v)) ? null : Number(v);
+}
 function waterCharge(property) {
   const w = property?.facts?.utilities?.water;
   if (!w?.whoPays) return null;
@@ -355,6 +359,23 @@ Object.assign(DERIVE, {
     get: ({ lease }) => {
       const v = lease.facts?.utilityDepositAmount;
       return v == null || v === "" ? null : Number(v) > 0 ? "yes" : "no";
+    },
+  },
+  // The nonrefundable part, asked once on the lease page (Taylor, 2026-11-28).
+  depositNonrefundable: {
+    from: "this lease's Security deposit terms",
+    get: ({ lease }) => (nonrefundablePart(lease) == null ? null : nonrefundablePart(lease) > 0 ? "part" : "none"),
+  },
+  nonrefundableCleaningCharge: {
+    from: "this lease's Security deposit terms",
+    get: ({ lease }) => (nonrefundablePart(lease) == null ? null : nonrefundablePart(lease) > 0 ? "charge" : "none"),
+  },
+  refundableDepositAmount: {
+    from: "this lease's security deposit",
+    get: ({ lease }) => {
+      const part = nonrefundablePart(lease);
+      const total = lease.securityDepositAmount == null || lease.securityDepositAmount === "" ? null : Number(lease.securityDepositAmount);
+      return part == null || total == null || part > total ? null : (total - part).toFixed(2);
     },
   },
   // Wyoming's guest clause prints "designated guest parking" or "on the
