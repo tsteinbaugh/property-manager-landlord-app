@@ -397,3 +397,34 @@ describe("quick wins: clause answers already stored elsewhere (Taylor, 2026-11-2
     expect(d({ lease: { noticeAddress: "PO Box 1" } }).renewalCancelAddress).toBeUndefined();
   });
 });
+
+describe("utility clause answers from the property's Utilities (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext } = require("./clauseVariables");
+  const d = (state, facts) => derivedFacts(buildVariableContext({ lease: { facts: {} }, property: { state, facts }, entity: null, tenants: [] }));
+  const u = (o) => ({ utilities: { electric: { whoPays: "TENANT_DIRECT" }, gas: { whoPays: "INCLUDED" }, water: { whoPays: "TENANT_DIRECT" }, sewer: { whoPays: "TENANT_DIRECT" }, trash: { whoPays: "NOT_PROVIDED" }, ...o } });
+
+  it("lists the master-metered and shared services, only once every utility is answered", () => {
+    const f = u({ water: { whoPays: "CHARGED_BACK", method: "SHARED_SPLIT" }, gas: { whoPays: "CHARGED_BACK", method: "SHARED_SPLIT" }, sewer: { whoPays: "CHARGED_BACK", method: "SUBMETER" } });
+    expect(d("IL", f).masterMeteredServices.value).toBe("gas and water");
+    expect(d("FL", f).masterMeteredServices.value).toBe("gas, water and sewer");
+    expect(d("UT", f).sharedUtilityServices.value).toBe("water");
+    expect(d("IL", { utilities: { water: { whoPays: "CHARGED_BACK", method: "SHARED_SPLIT" } } }).masterMeteredServices).toBeUndefined();
+    expect(d("IL", u({})).masterMeteredServices).toBeUndefined();
+  });
+
+  it("names Illinois's tenant-meter service only when exactly one meter serves outside", () => {
+    expect(d("IL", { gasMeterOutsideUnit: true, electricMeterOutsideUnit: false }).tenantMeterUtility.value).toBe("gas");
+    expect(d("IL", { gasMeterOutsideUnit: true, electricMeterOutsideUnit: true }).tenantMeterUtility).toBeUndefined();
+  });
+
+  it("reads Minnesota's electricity supply, never a split bill", () => {
+    expect(d("MN", u({})).electricitySupply.value).toBe("tenant");
+    expect(d("MN", u({ electric: { whoPays: "CHARGED_BACK", method: "SUBMETER" } })).electricitySupply.value).toBe("submeter");
+    expect(d("MN", u({ electric: { whoPays: "CHARGED_BACK", method: "SHARED_SPLIT" } })).electricitySupply).toBeUndefined();
+  });
+
+  it("answers Nevada's exception \"none\" only when nothing is charged back", () => {
+    expect(d("NV", u({})).utilityRentException.value).toBe("none");
+    expect(d("NV", u({ water: { whoPays: "CHARGED_BACK", method: "SUBMETER" } })).utilityRentException).toBeUndefined();
+  });
+});

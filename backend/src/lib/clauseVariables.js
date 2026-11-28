@@ -301,6 +301,14 @@ function andList(items) {
   return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 const applianceName = (kind) => APPLIANCE_KINDS.find((a) => a.value === kind).label.toLowerCase();
+// Utilities charged back by one of `methods`, among `only`, once every
+// utility is answered; null when none (the clause then doesn't apply).
+function sharedList(property, methods, only = Object.keys(UTILITY_LABELS)) {
+  const u = property?.facts?.utilities || {};
+  if (Object.keys(UTILITY_LABELS).some((k) => !u[k]?.whoPays)) return null;
+  const ks = only.filter((k) => u[k].whoPays === "CHARGED_BACK" && methods.includes(u[k].method));
+  return ks.length ? andList(ks.map((k) => UTILITY_LABELS[k])) : null;
+}
 function renters(tenants = []) {
   return tenants.filter((t) => t.role !== "GUARANTOR");
 }
@@ -438,6 +446,48 @@ Object.assign(DERIVE, {
     get: ({ lease, entity }) => {
       const address = lease.facts?.noticeAddress || entity?.mailingAddress;
       return address && entity?.contactEmail ? `${address}, or by email to ${entity.contactEmail}` : null;
+    },
+  },
+  // Utilities batch (Taylor, 2026-11-28), from the property's Utilities answers.
+  // A list waits until every utility is answered, like the other utility lists.
+  // Florida's master account may be measured by submeter; elsewhere a master
+  // meter's share is split by formula.
+  masterMeteredServices: {
+    from: "the property's Utilities",
+    get: ({ property }) => sharedList(property, property?.state === "FL" ? ["SHARED_SPLIT", "SUBMETER"] : ["SHARED_SPLIT"]),
+  },
+  // Montana and Utah allow only water, sewer and trash on a shared account.
+  sharedUtilityServices: { from: "the property's Utilities", get: ({ property }) => sharedList(property, ["SHARED_SPLIT"], ["water", "sewer", "trash"]) },
+  // Illinois names one service; filled when exactly one meter serves outside.
+  tenantMeterUtility: {
+    from: "the property's Utilities",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      const ids = { electric: "electricMeterOutsideUnit", gas: "gasMeterOutsideUnit", water: "waterMeterOutsideUnit" };
+      const yes = Object.keys(ids).filter((k) => f[ids[k]] === true);
+      return yes.length === 1 ? yes[0] : null;
+    },
+  },
+  // Minnesota forbids splitting an electric bill, so a split or flat charge
+  // is left for the question (and its warning) to catch.
+  electricitySupply: {
+    from: "the property's Utilities",
+    get: ({ property }) => {
+      const e = property?.facts?.utilities?.electric;
+      if (e?.whoPays === "TENANT_DIRECT") return "tenant";
+      if (e?.whoPays === "INCLUDED") return "included";
+      return e?.whoPays === "CHARGED_BACK" && e.method === "SUBMETER" ? "submeter" : null;
+    },
+  },
+  // Nevada: "none" when nothing is charged back; which exception applies is
+  // still asked.
+  utilityRentException: {
+    from: "the property's Utilities",
+    get: ({ property }) => {
+      const u = property?.facts?.utilities || {};
+      const kinds = Object.keys(UTILITY_LABELS);
+      if (kinds.some((k) => !u[k]?.whoPays)) return null;
+      return kinds.some((k) => u[k].whoPays === "CHARGED_BACK") ? null : "none";
     },
   },
   // From the tenant's page (Taylor, 2026-11-28): the primary tenant's.
