@@ -366,6 +366,23 @@ export default function EntityDetailPage() {
               : "Some states' leases depend on whether the owner is in the same state, or on the same island, as the rental."
           }
           target="owner"
+          places={["owner.location", "owner.rentals"]}
+          ownerKind={isPerson ? "person" : "business"}
+          states={ownerFacts.propertyStates}
+          answers={ownerFacts.facts}
+          onSave={async (facts) => {
+            const updated = await api.put(`/api/entities/${id}/facts`, { facts });
+            setOwnerFacts({ ...ownerFacts, facts: updated.facts });
+          }}
+        />
+      )}
+
+      {ownerFacts?.propertyStates.includes("HI") && (
+        <FactQuestionsCard
+          title="Tax and license numbers"
+          intro="Numbers that belong to this owner, which some states' leases print."
+          target="owner"
+          places={["owner.taxNumbers"]}
           ownerKind={isPerson ? "person" : "business"}
           states={ownerFacts.propertyStates}
           answers={ownerFacts.facts}

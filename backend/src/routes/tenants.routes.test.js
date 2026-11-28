@@ -127,6 +127,19 @@ describe("tenants routes", () => {
     expect(res.body.applicationStatus).toBe("PENDING");
   });
 
+  it("saves the emergency contact's address, the death contact, a mailing address and the pet caretaker (2026-11-28)", async () => {
+    const created = await request(app).post("/api/tenants").send({ firstName: "Lee", lastName: "Park", propertyId: property.id });
+    const res = await request(app).put(`/api/tenants/${created.body.id}`).send({
+      emergencyContactAddress: "1 Elm St, Laramie, WY 82070",
+      emergencyContactIsDeathContact: false,
+      deathContact: "Sam Park, 2 Oak St, Cheyenne, WY, 307-555-0100",
+      mailingAddress: "PO Box 9, Laramie, WY 82073",
+      petCaretaker: "Jo Kim, 307-555-0101",
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ emergencyContactIsDeathContact: false, deathContact: "Sam Park, 2 Oak St, Cheyenne, WY, 307-555-0100", mailingAddress: "PO Box 9, Laramie, WY 82073", petCaretaker: "Jo Kim, 307-555-0101" });
+  });
+
   it("rejects a tenant missing required fields", async () => {
     const res = await request(app).post("/api/tenants").send({
       firstName: "Jamie",

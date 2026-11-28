@@ -301,6 +301,20 @@ function andList(items) {
   return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 const applianceName = (kind) => APPLIANCE_KINDS.find((a) => a.value === kind).label.toLowerCase();
+function primaryTenant(tenants = []) {
+  const renters = tenants.filter((t) => t.role !== "GUARANTOR");
+  return renters.find((t) => t.role === "PRIMARY") || renters[0] || null;
+}
+// The emergency contact when the tenant said it's the same person, else the
+// one they named instead; `full` wants a name, address and phone.
+function deathContact(t, full = false) {
+  if (!t) return null;
+  if (t.emergencyContactIsDeathContact === false) return t.deathContact || null;
+  if (t.emergencyContactIsDeathContact !== true || !t.emergencyContactName) return null;
+  const parts = [t.emergencyContactName, t.emergencyContactAddress, t.emergencyContactPhone];
+  if (full && parts.some((x) => !x)) return null;
+  return parts.filter(Boolean).join(", ");
+}
 function nonrefundablePart(lease) {
   const v = lease.facts?.nonrefundableDeposit;
   return v == null || v === "" || Number.isNaN(Number(v)) ? null : Number(v);
@@ -378,6 +392,41 @@ Object.assign(DERIVE, {
       return part == null || total == null || part > total ? null : (total - part).toFixed(2);
     },
   },
+  // From the tenant's page (Taylor, 2026-11-28): the primary tenant's.
+  tenantEmergencyContactAddress: {
+    from: "the tenant's page",
+    get: ({ tenants }) => (primaryTenant(tenants)?.emergencyContactName && primaryTenant(tenants).emergencyContactAddress) || null,
+  },
+  tenantEmergencyContactRelationship: {
+    from: "the tenant's page",
+    get: ({ tenants }) => (primaryTenant(tenants)?.emergencyContactName && primaryTenant(tenants).emergencyContactRelation) || null,
+  },
+  tenantMailingAddress: { from: "the tenant's page", get: ({ tenants }) => primaryTenant(tenants)?.mailingAddress || null },
+  deathContactInfo: { from: "the tenant's page", get: ({ tenants }) => deathContact(primaryTenant(tenants)) },
+  // Indiana's representative needs a name, address and phone.
+  tenantRepresentative: { from: "the tenant's page", get: ({ tenants }) => deathContact(primaryTenant(tenants), true) },
+  animalCaretaker: {
+    from: "the tenant's page",
+    get: ({ tenants }) => tenants.filter((t) => t.role !== "GUARANTOR").map((t) => t.petCaretaker).find(Boolean) || null,
+  },
+  // From Your account, only where the clause says the licensee is you.
+  licenseeLicenseNumber: {
+    from: "Your account",
+    get: ({ account, lease }) => (account?.landlordLicensed === true && lease.facts?.licenseeRole === "owner" ? account.landlordLicenseNumber || null : null),
+  },
+  scLicenseType: {
+    from: "Your account",
+    get: ({ account, lease }) =>
+      account?.landlordLicensed === true && lease.facts?.licenseeParty === "landlord" && ["broker", "associate", "property_manager"].includes(account.landlordLicenseType) ? account.landlordLicenseType : null,
+  },
+  // Illinois names the licensee without saying who; filled only when you are
+  // licensed and no manager is.
+  licenseeLicenseType: {
+    from: "Your account",
+    get: ({ account, property }) =>
+      account?.landlordLicensed === true && property?.facts?.managerLicensed !== true && ["broker", "managing_broker", "leasing_agent"].includes(account.landlordLicenseType) ? account.landlordLicenseType : null,
+  },
+  generalExciseTaxNumber: { from: "the owner's page", get: ({ entity }) => entity?.facts?.generalExciseTaxNumber || null },
   // Wyoming's guest clause prints "designated guest parking" or "on the
   // street"; a mix of the two is still asked.
   guestParkingLocation: {
@@ -464,13 +513,13 @@ function registeredAgentFor(entity, property) {
 // structured fields invented just to back a variable. Anything not already
 // modeled (smoking policy, acceptable payment methods, etc.) simply has no
 // variable and stays as plain clause text a landlord edits by hand.
-function buildVariableContext({ lease, property, entity, tenants, occupants = [], appliances = [], petDepositAmount = null }) {
+function buildVariableContext({ lease, property, entity, tenants, occupants = [], appliances = [], petDepositAmount = null, account = {} }) {
   // Guarantors sign the lease but aren't tenants.
   const renters = tenants.filter((t) => t.role !== "GUARANTOR");
   const guarantors = tenants.filter((t) => t.role === "GUARANTOR");
   const fullName = (t) => `${t.firstName} ${t.lastName}`;
   const primary = renters.find((t) => t.role === "PRIMARY") || renters[0];
-  const derived = derivedAnswers({ lease, property, entity, tenants, occupants, deposits: lease.deposits || [] });
+  const derived = derivedAnswers({ lease, property, entity, tenants, occupants, deposits: lease.deposits || [], account });
   const answered = Object.fromEntries(Object.entries(derived).map(([id, d]) => [id, d.value]));
   const pf = { ...(property?.facts || {}), ...answered };
   const managerName = pf.managerName || pf.managerCompany || null;

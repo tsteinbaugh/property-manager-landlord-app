@@ -313,3 +313,41 @@ describe("the lease page's other deposits, rent terms and parking charges (Taylo
     }
   });
 });
+
+describe("clause questions answered from the tenant's page, Your account and the owner (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext } = require("./clauseVariables");
+  const d = ({ tenant = {}, lease = {}, account = {}, entity = null, property = {} }) =>
+    derivedFacts(buildVariableContext({ lease: { facts: lease }, property: { state: "OK", facts: property }, entity, account, tenants: [{ firstName: "A", lastName: "B", role: "PRIMARY", ...tenant }] }));
+  const ec = { emergencyContactName: "Bo Lee", emergencyContactPhone: "555-0100", emergencyContactAddress: "1 Elm St", emergencyContactRelation: "brother" };
+
+  it("fills the emergency contact's address and relationship, and the mailing address", () => {
+    expect(d({ tenant: { ...ec, mailingAddress: "PO Box 9" } })).toMatchObject({
+      tenantEmergencyContactAddress: { value: "1 Elm St" }, tenantEmergencyContactRelationship: { value: "brother" }, tenantMailingAddress: { value: "PO Box 9" },
+    });
+  });
+
+  it("uses the emergency contact for death or incapacity only when the tenant says so", () => {
+    expect(d({ tenant: ec }).deathContactInfo).toBeUndefined();
+    expect(d({ tenant: { ...ec, emergencyContactIsDeathContact: true } })).toMatchObject({ deathContactInfo: { value: "Bo Lee, 1 Elm St, 555-0100" }, tenantRepresentative: { value: "Bo Lee, 1 Elm St, 555-0100" } });
+    expect(d({ tenant: { ...ec, emergencyContactAddress: null, emergencyContactIsDeathContact: true } }).tenantRepresentative).toBeUndefined();
+    expect(d({ tenant: { ...ec, emergencyContactIsDeathContact: false, deathContact: "Sam Park, 2 Oak St, 555-0102" } }).deathContactInfo.value).toBe("Sam Park, 2 Oak St, 555-0102");
+  });
+
+  it("fills the pet caretaker", () => {
+    expect(d({ tenant: { petCaretaker: "Jo Kim, 555-0103" } }).animalCaretaker.value).toBe("Jo Kim, 555-0103");
+  });
+
+  it("fills license details from Your account only where the licensee is you", () => {
+    const account = { landlordLicensed: true, landlordLicenseNumber: "OK-123", landlordLicenseType: "broker" };
+    expect(d({ account, lease: { licenseeRole: "owner" } }).licenseeLicenseNumber.value).toBe("OK-123");
+    expect(d({ account, lease: { licenseeRole: "poa" } }).licenseeLicenseNumber).toBeUndefined();
+    expect(d({ account, lease: { licenseeParty: "landlord" } }).scLicenseType.value).toBe("broker");
+    expect(d({ account, lease: { licenseeParty: "owner" } }).scLicenseType).toBeUndefined();
+    expect(d({ account }).licenseeLicenseType.value).toBe("broker");
+    expect(d({ account, property: { managerLicensed: true } }).licenseeLicenseType).toBeUndefined();
+  });
+
+  it("fills Hawaii's excise tax number from the owner", () => {
+    expect(d({ entity: { facts: { generalExciseTaxNumber: "GE-111" } } }).generalExciseTaxNumber.value).toBe("GE-111");
+  });
+});

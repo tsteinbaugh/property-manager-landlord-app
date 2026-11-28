@@ -19,6 +19,10 @@ const TEXT_FIELDS = [
   "emergencyContactName",
   "emergencyContactPhone",
   "emergencyContactRelation",
+  "emergencyContactAddress",
+  "deathContact",
+  "mailingAddress",
+  "petCaretaker",
   "rentersInsuranceInsurer",
   "rentersInsurancePolicyNumber",
 ];
@@ -81,6 +85,7 @@ function toForm(tenant) {
   form.isStudent = tenant.isStudent ?? null;
   form.phoneTexts = tenant.phoneTexts ?? null;
   form.emergencyContactPhoneTexts = tenant.emergencyContactPhoneTexts ?? null;
+  form.emergencyContactIsDeathContact = tenant.emergencyContactIsDeathContact ?? null;
   form.isServicemember = tenant.isServicemember ?? null;
   return form;
 }
@@ -390,6 +395,15 @@ export default function TenantDetailPage() {
                 />
               </label>
               <label className="block text-sm">
+                <span className="mb-1 block font-medium text-stone-700">Mailing address, if not the rental</span>
+                <input
+                  value={form.mailingAddress}
+                  onChange={(e) => setForm({ ...form, mailingAddress: e.target.value })}
+                  placeholder="Street, city, state and ZIP"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                />
+              </label>
+              <label className="block text-sm">
                 <span className="mb-1 block font-medium text-stone-700">Date of birth</span>
                 <input
                   type="date"
@@ -554,6 +568,38 @@ export default function TenantDetailPage() {
                     className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
                   />
                 </label>
+                <label className="block text-sm sm:col-span-3">
+                  <span className="mb-1 block font-medium text-stone-700">Address</span>
+                  <input
+                    value={form.emergencyContactAddress}
+                    onChange={(e) => setForm({ ...form, emergencyContactAddress: e.target.value })}
+                    placeholder="Street, city, state and ZIP"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                  />
+                </label>
+                <div className="text-sm sm:col-span-3">
+                  <span className="mb-1 block font-medium text-stone-700">Is this also who to contact if the tenant dies or can't act for themselves?</span>
+                  <p className="mb-2 text-xs text-stone-500">The tenant's choice. In some states this person can also receive the deposit refund and remove the tenant's belongings.</p>
+                  <YesNo value={form.emergencyContactIsDeathContact} onChange={(v) => setForm({ ...form, emergencyContactIsDeathContact: v })} />
+                </div>
+                {form.emergencyContactIsDeathContact === false && (
+                  <label className="block text-sm sm:col-span-3">
+                    <span className="mb-1 block font-medium text-stone-700">Who to contact instead (name, address and phone), or "none"</span>
+                    <input
+                      value={form.deathContact}
+                      onChange={(e) => setForm({ ...form, deathContact: e.target.value })}
+                      className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                    />
+                  </label>
+                )}
+                <label className="block text-sm sm:col-span-3">
+                  <span className="mb-1 block font-medium text-stone-700">Who cares for the tenant's pets if the tenant can't (name and phone)</span>
+                  <input
+                    value={form.petCaretaker}
+                    onChange={(e) => setForm({ ...form, petCaretaker: e.target.value })}
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                  />
+                </label>
               </div>
             </div>
 
@@ -649,6 +695,7 @@ export default function TenantDetailPage() {
           <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 border-t border-stone-200 pt-4 text-sm sm:grid-cols-2">
             <DetailRow label="Phone" value={withTexts(tenant.phone, tenant.phoneTexts)} />
             <DetailRow label="Email" value={tenant.email} />
+            <DetailRow label="Mailing address" value={tenant.mailingAddress} />
             <DetailRow
               label="Date of birth"
               value={tenant.dateOfBirth ? formatDay(tenant.dateOfBirth) : null}
@@ -693,6 +740,12 @@ export default function TenantDetailPage() {
                   : null
               }
             />
+            <DetailRow label="Emergency contact's address" value={tenant.emergencyContactAddress} />
+            <DetailRow
+              label="If the tenant dies or can't act"
+              value={tenant.emergencyContactIsDeathContact === true ? "The emergency contact" : tenant.emergencyContactIsDeathContact === false ? tenant.deathContact || "Someone else (not named yet)" : null}
+            />
+            <DetailRow label="Pet caretaker" value={tenant.petCaretaker} />
             <DetailRow label="Renter's insurer" value={tenant.rentersInsuranceInsurer} />
             <DetailRow label="Policy number" value={tenant.rentersInsurancePolicyNumber} />
             <DetailRow

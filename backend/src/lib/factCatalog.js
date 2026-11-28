@@ -578,6 +578,26 @@ const HAWAII_ISLANDS = ["Hawaiʻi", "Maui", "Oʻahu", "Kauaʻi", "Molokaʻi", "L
 // in `states`.
 const ACCOUNT = [
   { id: "landlordLicensed", section: "About you", type: "yesno", label: "Do you hold a real estate license?", states: ["IL", "IN", "OK", "SC", "WI", "LA"] },
+  // The license is the person's, so it's on Your account beside the question
+  // above, not on an owner (Taylor, 2026-11-28).
+  {
+    id: "landlordLicenseType",
+    section: "About you",
+    type: "pickOne",
+    label: "Which license do you hold?",
+    help: "As your state names it.",
+    counts: false,
+    states: ["IL", "OK", "SC"],
+    showIf: { id: "landlordLicensed", in: [true] },
+    options: [
+      { value: "broker", label: "Broker" },
+      { value: "managing_broker", label: "Managing broker" },
+      { value: "associate", label: "Associate or salesperson" },
+      { value: "leasing_agent", label: "Residential leasing agent" },
+      { value: "property_manager", label: "Property manager" },
+    ],
+  },
+  { id: "landlordLicenseNumber", section: "About you", type: "text", label: "Your real estate license number", counts: false, states: ["IL", "IN", "OK", "SC"], showIf: { id: "landlordLicensed", in: [true] } },
   {
     id: "offersTenantPortal",
     section: "How you run your rentals",
@@ -632,6 +652,8 @@ const OWNER = [
     options: HAWAII_ISLANDS,
     showIf: { id: "officeState", in: ["HI"] },
   },
+  // Each owner, a person or an LLC, has its own Hawaii license (Taylor, 2026-11-28).
+  { id: "generalExciseTaxNumber", section: "Tax and license numbers", type: "text", label: "Hawaii general excise tax license number", help: "As it appears on this owner's license from the Hawaii Department of Taxation.", counts: false, states: ["HI"] },
   {"id": "moreThanTenRentalUnits", "section": "Rentals this owner has", "kind": "person", "type": "yesno", "label": "Counting rental units owned by this owner, their spouse and their minor children, do they own more than 10 rental units?", "help": "Count every rental unit, including ones not entered in this app.", "states": ["GA"], "builderOnly": true},
   {"id": "ownsSixPlusUnitsMD", "section": "Rentals this owner has", "type": "yesno", "label": "Does this owner own six or more residential rental units in Maryland?", "help": "Count every unit this owner has in Maryland, including any not set up in Steinoak.", "states": ["MD"], "builderOnly": true},
 ];
@@ -713,6 +735,7 @@ const PLACE_BY_SECTION = {
   "Where this owner lives": "owner.location",
   "Principal office": "owner.location",
   "Rentals this owner has": "owner.rentals",
+  "Tax and license numbers": "owner.taxNumbers",
 };
 const PLACE_BY_ID = {
   county: "property.address",
@@ -879,6 +902,9 @@ const SHORT_LABELS = {
   officeState: "Principal office state",
   officeIsland: "Principal office island",
   landlordLicensed: "Real estate license",
+  landlordLicenseType: "License type",
+  landlordLicenseNumber: "License number",
+  generalExciseTaxNumber: "Hawaii excise tax number",
   offersTenantPortal: "Online tenant portal",
 };
 
