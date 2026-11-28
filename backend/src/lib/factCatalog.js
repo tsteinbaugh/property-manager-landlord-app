@@ -526,6 +526,11 @@ const LEASE = [
   { id: "parkingCharged", section: "This lease", type: "yesno", label: "Do you charge for parking separately from rent?" },
   { id: "parkingFeePerSpace", section: "This lease", type: "number", label: "Monthly parking fee per space", counts: false, showIf: { id: "parkingCharged", in: [true] } },
   { id: "storageUnitAssigned", section: "This lease", type: "text", label: "Storage unit assigned to this lease", counts: false },
+  // The lease page's Fees section (Taylor, 2026-11-28): when the move-in amounts
+  // are due, and whether any other fee is charged (each one is a LeaseFee row).
+  { id: "firstRentDue", section: "Fees", type: "pickOne", label: "When is the first month's rent due?", counts: false, options: [{ value: "SIGNING", label: "At signing" }, { value: "MOVE_IN", label: "On or before the start date" }] },
+  { id: "depositsDue", section: "Fees", type: "pickOne", label: "When are the deposits due?", counts: false, options: [{ value: "SIGNING", label: "At signing" }, { value: "MOVE_IN", label: "On or before the start date" }] },
+  { id: "chargesFees", section: "Fees", type: "yesno", label: "Do you charge any other fees?", help: "Besides rent, pet rent, parking, storage and the deposits: for example an application, cleaning, amenity or administrative fee.", counts: false },
   { id: "storageUnitFee", section: "This lease", type: "number", label: "Storage unit monthly fee", counts: false },
   {
     id: "yardCare",
@@ -741,6 +746,7 @@ const PLACE_BY_SECTION = {
   "Principal office": "owner.location",
   "Rentals this owner has": "owner.rentals",
   "Tax and license numbers": "owner.taxNumbers",
+  Fees: "lease.feeList",
 };
 const PLACE_BY_ID = {
   county: "property.address",
@@ -892,6 +898,9 @@ const SHORT_LABELS = {
   parkingCharged: "Parking charged separately",
   parkingFeePerSpace: "Parking fee per space",
   storageUnitAssigned: "Storage unit",
+  firstRentDue: "First month's rent due",
+  depositsDue: "Deposits due",
+  chargesFees: "Other fees",
   storageUnitFee: "Storage unit fee",
   yardCare: "Yard care",
   snowRemoval: "Snow removal",

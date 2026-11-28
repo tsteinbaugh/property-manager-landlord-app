@@ -497,3 +497,56 @@ describe("disclosures decided by the facts: Maine, New Jersey, Montana, Washingt
     expect(d("WA", { property: { propertyType: "APARTMENT" } }).fireNoticeDetail).toBeUndefined();
   });
 });
+
+describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext, substituteVariables } = require("./clauseVariables");
+  const base = {
+    startDate: new Date("2027-06-10T00:00:00Z"),
+    endDate: new Date("2028-06-20T00:00:00Z"),
+    monthlyRent: "1500.00",
+    securityDepositAmount: "1500.00",
+    petPolicy: true,
+    petRentAmount: "25.00",
+    deposits: [{ type: "PET", amountHeld: "300.00" }],
+  };
+  const ctx = (lease, state = "IL", property = {}) =>
+    buildVariableContext({ lease: { ...base, ...lease }, property: { state, facts: property }, entity: null, tenants: [], petDepositAmount: "300.00" });
+  const d = (...a) => derivedFacts(ctx(...a));
+  const fees = [
+    { name: "Application fee", amount: "50.00", frequency: "ONE_TIME", required: true, refundable: false, due: "SIGNING" },
+    { name: "Amenity fee", amount: "40.00", frequency: "MONTHLY", required: true, due: "WITH_RENT" },
+    { name: "Gym membership", amount: "20.00", frequency: "MONTHLY", required: false, due: "WITH_RENT" },
+  ];
+
+  it("waits until you say whether you charge other fees", () => {
+    expect(d({ facts: {} }).nonrefundableFeesList).toBeUndefined();
+    expect(d({ facts: { chargesFees: false } }).nonrefundableFeesList.value).toBe("None");
+  });
+
+  it("lists the move-in amounts with when each is due", () => {
+    const r = d({ facts: { firstRentDue: "SIGNING", depositsDue: "MOVE_IN", firstMonthRent: "PRORATED", firstMonthAmount: 1050 }, fees });
+    expect(r.amountsDueAtSigning.value).toBe(
+      "the first month's Rent of $1,050.00, due at signing; the security deposit of $1,500.00, due on or before the start date; the pet deposit of $300.00, due on or before the start date; Application fee of $50.00, due at signing",
+    );
+  });
+
+  it("lists required fees (with pet rent), nonrefundable fees, and Minnesota's total", () => {
+    const r = d({ facts: {}, fees }, "MN");
+    expect(r.nonoptionalFeesList.value).toBe("pet rent of $25.00 per month, due with each month's Rent; Application fee of $50.00, due at signing; Amenity fee of $40.00 per month, due with each month's Rent");
+    expect(r.nonrefundableFeesList.value).toBe("Application fee of $50.00");
+    expect(r.totalMonthlyPayment.value).toBe("1565.00");
+  });
+
+  it("builds Virginia's rent and deposit breakdowns and one-time charges", () => {
+    const r = d({ facts: {}, fees }, "VA");
+    expect(r.rentItemization.value).toBe("base rent $1,500.00; pet rent $25.00; Amenity fee $40.00; total $1,565.00");
+    expect(r.depositItemization.value).toBe("security deposit $1,500.00; pet deposit $300.00; total $1,800.00");
+    expect(r.oneTimeChargesList.value).toBe("Application fee of $50.00, due at signing");
+  });
+
+  it("works out Minnesota's prorated months", () => {
+    const r = d({ facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN");
+    expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");
+    expect(d({ rentDueDay: 5, facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN").proratedRentList).toBeUndefined();
+  });
+});

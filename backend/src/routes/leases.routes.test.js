@@ -333,6 +333,38 @@ describe("leases routes", () => {
     expect(all.body.map((l) => l.id).sort()).toEqual([deleted.id, kept.id].sort());
   });
 
+  describe("Fees and the rent due day (Taylor, 2026-11-28)", () => {
+    async function newLease() {
+      return prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1500.00" } });
+    }
+
+    it("saves the day rent is due, 1 to 28 only", async () => {
+      const lease = await newLease();
+      expect((await request(app).put(`/api/leases/${lease.id}`).send({ rentDueDay: 5 })).body.rentDueDay).toBe(5);
+      expect((await request(app).put(`/api/leases/${lease.id}`).send({ rentDueDay: 31 })).status).toBe(400);
+    });
+
+    it("adds, changes and removes a fee, and the lease lists it", async () => {
+      const lease = await newLease();
+      const created = await request(app).post(`/api/leases/${lease.id}/fees`).send({ name: "Application fee", amount: 50, frequency: "ONE_TIME", required: true, refundable: false, due: "SIGNING" });
+      expect(created.status).toBe(201);
+      const updated = await request(app).put(`/api/leases/${lease.id}/fees/${created.body.id}`).send({ amount: 45 });
+      expect(Number(updated.body.amount)).toBe(45);
+      const got = await request(app).get(`/api/leases/${lease.id}`);
+      expect(got.body.fees.map((f) => f.name)).toEqual(["Application fee"]);
+      expect((await request(app).delete(`/api/leases/${lease.id}/fees/${created.body.id}`)).status).toBe(204);
+    });
+
+    it("refuses a fee with no amount, no answer on whether it's required, or an unknown due time", async () => {
+      const lease = await newLease();
+      const post = (body) => request(app).post(`/api/leases/${lease.id}/fees`).send({ name: "Fee", amount: 10, frequency: "ONE_TIME", required: true, due: "SIGNING", ...body });
+      expect((await post({ amount: null })).status).toBe(400);
+      expect((await post({ required: null })).status).toBe(400);
+      expect((await post({ due: "SOMETIME" })).status).toBe(400);
+      expect((await post({ due: "OTHER" })).status).toBe(400);
+    });
+  });
+
   describe("Known conditions: still true? (Taylor, 2026-11-28)", () => {
     async function wiLease() {
       await prisma.property.update({

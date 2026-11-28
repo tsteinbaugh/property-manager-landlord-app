@@ -266,3 +266,13 @@ describe("summarizeRentStatus", () => {
     expect(summarizeRentStatus([{ status: "PAID" }, { status: "PAID_LATE" }, { status: "UPCOMING" }])).toBe("PAID");
   });
 });
+
+describe("rent due day (Taylor, 2026-11-28)", () => {
+  const { buildRentTracker } = require("./rentTracker");
+  it("dates each period's due date on the lease's due day", () => {
+    const lease = { id: "l1", startDate: new Date("2027-01-01"), endDate: new Date("2027-02-28"), monthlyRent: "1000", rentDueDay: 5, lateFeeGraceDays: 0, status: "ACTIVE" };
+    const rows = buildRentTracker({ lease, incomes: [], today: new Date("2027-03-01") });
+    expect(rows[0].dueDate).toBe("2027-01-05T00:00:00.000Z");
+  });
+});
+

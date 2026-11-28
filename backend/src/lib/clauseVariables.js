@@ -309,6 +309,41 @@ function sharedList(property, methods, only = Object.keys(UTILITY_LABELS)) {
   const ks = only.filter((k) => u[k].whoPays === "CHARGED_BACK" && methods.includes(u[k].method));
   return ks.length ? andList(ks.map((k) => UTILITY_LABELS[k])) : null;
 }
+// The lease's fee rows, once the landlord has said whether there are any:
+// null until "Do you charge any other fees?" is answered (or a row exists).
+function feeList({ lease }) {
+  const rows = (lease.fees || []).map((x) => ({ ...x, amount: x.amount == null ? null : Number(x.amount) }));
+  if (rows.length) return rows;
+  return lease.facts?.chargesFees === false ? [] : null;
+}
+// Pet rent, parking and storage, kept in their own sections, as fee rows.
+function storedMonthlyFees({ lease }) {
+  const f = lease.facts || {};
+  const out = [];
+  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push({ name: "pet rent", amount: Number(lease.petRentAmount), frequency: "MONTHLY", required: true, due: "WITH_RENT" });
+  if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
+    out.push({ name: "parking fee", amount: Number(f.parkingFeePerSpace) * Number(f.parkingAssigned), frequency: "MONTHLY", required: true, due: "WITH_RENT" });
+  if (Number(f.storageUnitFee) > 0) out.push({ name: "storage unit fee", amount: Number(f.storageUnitFee), frequency: "MONTHLY", required: true, due: "WITH_RENT" });
+  return out;
+}
+const DUE_TEXT = { SIGNING: "due at signing", MOVE_IN: "due on or before the start date" };
+function dueText(x) {
+  if (x.due === "OTHER") return `due ${x.dueNote}`;
+  if (x.due === "WITH_RENT") return x.frequency === "MONTHLY" ? "due with each month's Rent" : "due with the first month's Rent";
+  return DUE_TEXT[x.due];
+}
+function feeName(x) {
+  const amount = x.amount != null ? money(x.amount) : x.amountNote;
+  return `${x.name} of ${amount}${x.frequency === "MONTHLY" ? " per month" : ""}`;
+}
+function firstRentAmount(lease) {
+  const f = lease.facts || {};
+  if (f.firstMonthRent === "PRORATED") return f.firstMonthAmount == null ? null : f.firstMonthAmount;
+  return lease.monthlyRent;
+}
+const lastDay = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+const dayRange = (d, from, to) => `${d.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })} ${from} to ${to}`;
+const monthName = (d) => d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const MAINE_GIVE = { value: "yes", note: "Maine requires it for this lease: give it to the tenant before signing" };
 function renters(tenants = []) {
   return tenants.filter((t) => t.role !== "GUARANTOR");
@@ -432,7 +467,7 @@ Object.assign(DERIVE, {
     from: "this lease's fees",
     get: ({ lease }) => {
       const f = lease.facts || {};
-      const fee = Number(lease.petRentAmount) > 0 || (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0) || Number(f.storageUnitFee) > 0;
+      const fee = Number(lease.petRentAmount) > 0 || (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0) || Number(f.storageUnitFee) > 0 || (lease.fees || []).some((x) => x.frequency === "MONTHLY");
       return fee ? { value: "yes", note: "Maine requires it for this lease (it has a recurring fee): sign it with the tenant before the lease" } : null;
     },
   },
@@ -460,6 +495,127 @@ Object.assign(DERIVE, {
   associationDocumentsGiven: { from: "the property's Association answer", get: ({ property }) => (property?.facts?.associationType === "NONE" ? "no" : null) },
   // Washington: a single-family house gives the short notice (RCW 59.18.060(12)(a)).
   fireNoticeDetail: { from: "the property's type", get: ({ property }) => (property?.facts?.propertyType === "SINGLE_FAMILY" ? "single" : null) },
+  // Fee lists, from the lease page's Fees section (Taylor, 2026-11-28).
+  amountsDueAtSigning: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const f = src.lease.facts || {};
+      const fees = feeList(src);
+      if (!fees || !f.firstRentDue || !f.depositsDue) return null;
+      const items = [];
+      const rent = firstRentAmount(src.lease);
+      if (rent == null) return null;
+      items.push(`${f.firstMonthRent === "WAIVED" ? "the first full month's Rent" : "the first month's Rent"} of ${money(rent)}, ${DUE_TEXT[f.firstRentDue]}`);
+      if (Number(src.lease.securityDepositAmount) > 0) items.push(`the security deposit of ${money(src.lease.securityDepositAmount)}, ${DUE_TEXT[f.depositsDue]}`);
+      const pet = (src.deposits || []).find((d) => d.type === "PET");
+      if (Number(pet?.amountHeld) > 0) items.push(`the pet deposit of ${money(pet.amountHeld)}, ${DUE_TEXT[f.depositsDue]}`);
+      for (const x of fees.filter((x) => x.frequency === "ONE_TIME" && ["SIGNING", "MOVE_IN"].includes(x.due))) items.push(`${feeName(x)}, ${dueText(x)}`);
+      return items.join("; ");
+    },
+  },
+  nonrefundableFeesList: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const fees = feeList(src);
+      if (!fees) return null;
+      const list = fees.filter((x) => x.frequency === "ONE_TIME" && x.refundable === false).map(feeName);
+      if (Number(src.lease.facts?.nonrefundablePetFee) > 0) list.unshift(`a nonrefundable pet fee of ${money(src.lease.facts.nonrefundablePetFee)}`);
+      return list.length ? list.join("; ") : "None";
+    },
+  },
+  nonoptionalFeesList: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const fees = feeList(src);
+      if (!fees) return null;
+      const list = [...storedMonthlyFees(src), ...fees.filter((x) => x.required)].map((x) => `${feeName(x)}, ${dueText(x)}`);
+      return list.length ? list.join("; ") : "None";
+    },
+  },
+  // Minnesota: Monthly Rent plus every nonoptional monthly fee.
+  totalMonthlyPayment: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const fees = feeList(src);
+      if (!fees || src.lease.monthlyRent == null) return null;
+      const monthly = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY")];
+      if (monthly.some((x) => x.amount == null)) return null;
+      return (Number(src.lease.monthlyRent) + monthly.reduce((n, x) => n + Number(x.amount), 0)).toFixed(2);
+    },
+  },
+  // Maine: the mandatory recurring fees (14 M.R.S. § 6000(1-A): not rent or utilities).
+  mandatoryRecurringFees: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const fees = feeList(src);
+      if (!fees) return null;
+      const list = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY")].map(feeName);
+      return list.length ? list.join("; ") : "none";
+    },
+  },
+  // Virginia's statement (Va. Code § 55.1-1204.1); a charged-back utility's
+  // amount isn't known ahead, so the rent itemization is then still asked.
+  rentItemization: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const fees = feeList(src);
+      const u = src.property?.facts?.utilities || {};
+      if (!fees || src.lease.monthlyRent == null || Object.values(u).some((x) => x?.whoPays === "CHARGED_BACK")) return null;
+      const extra = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY")];
+      if (extra.length === 0) return "base rent only";
+      if (extra.some((x) => x.amount == null)) return null;
+      const total = Number(src.lease.monthlyRent) + extra.reduce((n, x) => n + Number(x.amount), 0);
+      return [`base rent ${money(src.lease.monthlyRent)}`, ...extra.map((x) => `${x.name} ${money(x.amount)}`), `total ${money(total)}`].join("; ");
+    },
+  },
+  depositItemization: {
+    from: "the lease's deposits",
+    get: (src) => {
+      const sec = Number(src.lease.securityDepositAmount) || 0;
+      const pet = Number((src.deposits || []).find((d) => d.type === "PET")?.amountHeld) || 0;
+      if (!sec) return null;
+      return pet ? `security deposit ${money(sec)}; pet deposit ${money(pet)}; total ${money(sec + pet)}` : "security deposit only";
+    },
+  },
+  oneTimeChargesList: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const fees = feeList(src);
+      if (!fees) return null;
+      const list = fees.filter((x) => x.frequency === "ONE_TIME").map((x) => `${feeName(x)}, ${dueText(x)}`);
+      const f = src.lease.facts || {};
+      if (f.firstMonthRent === "PRORATED") {
+        if (f.firstMonthAmount == null) return null;
+        list.unshift(`prorated rent from ${formatDate(src.lease.startDate)} to the end of that month, ${money(f.firstMonthAmount)}`);
+      }
+      return list.length ? list.join("; ") : "None";
+    },
+  },
+  // Minnesota (Minn. Stat. § 504B.146): each partial month's prorated rent;
+  // the last month at the average daily rate for that month's actual days, as
+  // the clause says. Worked out only for rent due on the 1st.
+  proratedRentList: {
+    from: "the lease's dates and rent",
+    get: ({ lease }) => {
+      if ((lease.rentDueDay || 1) !== 1 || lease.monthlyRent == null || !lease.startDate) return null;
+      const f = lease.facts || {};
+      const start = new Date(lease.startDate);
+      const items = [];
+      if (start.getUTCDate() !== 1) {
+        if (f.firstMonthRent === "PRORATED") {
+          if (f.firstMonthAmount == null) return null;
+          items.push(`${monthName(start)} (${dayRange(start, start.getUTCDate(), lastDay(start))}), ${money(f.firstMonthAmount)}`);
+        } else if (f.firstMonthRent === "WAIVED") items.push(`${monthName(start)} (${dayRange(start, start.getUTCDate(), lastDay(start))}), no rent`);
+        else if (f.firstMonthRent !== "FULL") return null;
+      }
+      if (lease.endDate) {
+        const end = new Date(lease.endDate);
+        const days = lastDay(end);
+        if (end.getUTCDate() !== days) items.push(`${monthName(end)} (${dayRange(end, 1, end.getUTCDate())}), ${money((Number(lease.monthlyRent) * end.getUTCDate()) / days)}`);
+      }
+      return items.length ? items.join("; ") : null;
+    },
+  },
   // Quick wins (Taylor, 2026-11-28): answers already stored elsewhere.
   condoOrCoop: {
     from: "the property's Association answer",

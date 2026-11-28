@@ -1,0 +1,244 @@
+import { useState } from "react";
+import { useApi } from "../hooks/useApi";
+import { useFactCatalog } from "./FactQuestions";
+import { FactFieldsEdit, factPatch, factViewRows } from "./FactFields";
+import YesNo from "./YesNo";
+
+// The lease page's Fees section (Taylor, 2026-11-28): when the move-in amounts
+// are due, and one row per fee besides rent, pet rent, parking, storage and the
+// deposits. The clause lists (fees the tenant must pay, nonrefundable fees,
+// amounts due at signing, Virginia's statement, Minnesota's Total Monthly
+// Payment, Maine's recurring fees) are worked out from these.
+
+const PLACE = "lease.feeList";
+const DUE_LABELS = { SIGNING: "At signing", MOVE_IN: "On or before the start date", WITH_RENT: "With rent", OTHER: "Other" };
+const money = (n) => `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
+const blankFee = { name: "", amount: "", amountNote: "", frequency: "ONE_TIME", required: null, refundable: null, due: "SIGNING", dueNote: "" };
+
+function storedFees(lease) {
+  const f = lease.facts || {};
+  const out = [];
+  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push(["Pet rent", `${money(lease.petRentAmount)} per month`, "this lease's pet terms"]);
+  if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
+    out.push(["Parking fee", `${money(Number(f.parkingFeePerSpace) * Number(f.parkingAssigned))} per month`, "Parking"]);
+  if (Number(f.storageUnitFee) > 0) out.push(["Storage unit fee", `${money(f.storageUnitFee)} per month`, "Parking and storage"]);
+  return out;
+}
+
+function FeeForm({ initial, onSave, onCancel, saving }) {
+  const [fee, setFee] = useState(initial);
+  const set = (patch) => setFee({ ...fee, ...patch });
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(fee);
+      }}
+      className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-4"
+    >
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1 block font-medium text-stone-700">Fee name</span>
+          <input value={fee.name} onChange={(e) => set({ name: e.target.value })} placeholder="For example: Application fee" className={input} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block font-medium text-stone-700">Amount</span>
+          <input type="number" min="0" step="0.01" value={fee.amount ?? ""} onChange={(e) => set({ amount: e.target.value })} className={input} />
+        </label>
+        <label className="block sm:col-span-2">
+          <span className="mb-1 block font-medium text-stone-700">Or, if it isn't a set amount, how it's figured</span>
+          <input value={fee.amountNote ?? ""} onChange={(e) => set({ amountNote: e.target.value })} placeholder="For example: the actual cost of the background check, up to $50" className={input} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block font-medium text-stone-700">How often</span>
+          <select value={fee.frequency} onChange={(e) => set({ frequency: e.target.value, refundable: e.target.value === "MONTHLY" ? null : fee.refundable })} className={input}>
+            <option value="ONE_TIME">One time</option>
+            <option value="MONTHLY">Every month</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1 block font-medium text-stone-700">When it's due</span>
+          <select value={fee.due} onChange={(e) => set({ due: e.target.value })} className={input}>
+            {Object.entries(DUE_LABELS).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+        {fee.due === "OTHER" && (
+          <label className="block sm:col-span-2">
+            <span className="mb-1 block font-medium text-stone-700">When, then</span>
+            <input value={fee.dueNote ?? ""} onChange={(e) => set({ dueNote: e.target.value })} placeholder="For example: when the tenant asks for a replacement key" className={input} />
+          </label>
+        )}
+        <div>
+          <span className="mb-1 block font-medium text-stone-700">Must the tenant pay it?</span>
+          <p className="mb-1 text-xs text-stone-500">No if the tenant can choose not to (an optional service).</p>
+          <YesNo value={fee.required} onChange={(v) => set({ required: v })} />
+        </div>
+        {fee.frequency === "ONE_TIME" && (
+          <div>
+            <span className="mb-1 block font-medium text-stone-700">Is it refundable?</span>
+            <YesNo value={fee.refundable} onChange={(v) => set({ refundable: v })} />
+          </div>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+          {saving ? "Saving..." : "Save fee"}
+        </button>
+        <button type="button" onClick={onCancel} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export default function FeesSection({ lease, onSaved }) {
+  const api = useApi();
+  const catalog = useFactCatalog();
+  const [draft, setDraft] = useState(null);
+  const [editingFee, setEditingFee] = useState(null); // "new" or a fee id
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  if (!catalog) return null;
+  const states = lease.property?.state ? [lease.property.state] : [];
+  const props = { catalog, target: "lease", place: PLACE, states };
+  const rows = factViewRows({ ...props, answers: lease.facts });
+  const fees = lease.fees || [];
+  const stored = storedFees(lease);
+  const showTable = lease.facts?.chargesFees === true || fees.length > 0;
+
+  async function run(fn) {
+    setSaving(true);
+    setError(null);
+    try {
+      await fn();
+      await onSaved();
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+  const saveAnswers = (e) => {
+    e.preventDefault();
+    run(async () => {
+      const patch = factPatch(catalog, "lease", lease.facts, draft, [PLACE]);
+      if (Object.keys(patch).length) await api.put(`/api/leases/${lease.id}/facts`, { facts: patch });
+      setDraft(null);
+    });
+  };
+  const saveFee = (fee) =>
+    run(async () => {
+      const body = { ...fee, amount: fee.amount === "" ? null : fee.amount };
+      if (editingFee === "new") await api.post(`/api/leases/${lease.id}/fees`, body);
+      else await api.put(`/api/leases/${lease.id}/fees/${editingFee}`, body);
+      setEditingFee(null);
+    });
+  const removeFee = (id) => run(() => api.del(`/api/leases/${lease.id}/fees/${id}`));
+
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-medium text-stone-900">Fees</h2>
+      <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
+        <p className="text-stone-600">
+          Every amount the tenant pays besides rent. The lease clauses that list fees, nonrefundable fees and what's due at signing are filled in from here.
+        </p>
+        {error && <p className="text-red-700">{error}</p>}
+
+        {draft ? (
+          <form onSubmit={saveAnswers} className="space-y-4">
+            <FactFieldsEdit {...props} answers={draft} onChange={setDraft} />
+            <div className="flex gap-2">
+              <button type="submit" disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                {saving ? "Saving..." : "Save"}
+              </button>
+              <button type="button" onClick={() => setDraft(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex items-start justify-between gap-4">
+            {rows.length > 0 ? <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">{rows}</div> : <p className="text-stone-500">Nothing entered yet.</p>}
+            <button type="button" onClick={() => setDraft({ ...(lease.facts || {}) })} className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+              Edit
+            </button>
+          </div>
+        )}
+
+        {(stored.length > 0 || showTable) && (
+          <div className="overflow-x-auto border-t border-stone-200 pt-4">
+            <table className="w-full text-left">
+              <thead className="text-xs uppercase tracking-wide text-stone-500">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">Fee</th>
+                  <th className="py-2 pr-3 font-medium">Amount</th>
+                  <th className="py-2 pr-3 font-medium">Required</th>
+                  <th className="py-2 pr-3 font-medium">Refundable</th>
+                  <th className="py-2 pr-3 font-medium">Due</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {stored.map(([name, amount, where]) => (
+                  <tr key={name} className="text-stone-500">
+                    <td className="py-2 pr-3">{name}</td>
+                    <td className="py-2 pr-3">{amount}</td>
+                    <td className="py-2 pr-3">Yes</td>
+                    <td className="py-2 pr-3">-</td>
+                    <td className="py-2 pr-3">With rent</td>
+                    <td className="py-2 text-xs">Change it in {where}</td>
+                  </tr>
+                ))}
+                {fees.map((f) =>
+                  editingFee === f.id ? (
+                    <tr key={f.id}>
+                      <td colSpan={6} className="py-2">
+                        <FeeForm initial={{ ...blankFee, ...f, amount: f.amount ?? "" }} onSave={saveFee} onCancel={() => setEditingFee(null)} saving={saving} />
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr key={f.id} className="text-stone-700">
+                      <td className="py-2 pr-3 font-medium">{f.name}</td>
+                      <td className="py-2 pr-3">
+                        {f.amount != null ? money(f.amount) : f.amountNote}
+                        {f.frequency === "MONTHLY" ? " per month" : ""}
+                      </td>
+                      <td className="py-2 pr-3">{f.required ? "Yes" : "No, optional"}</td>
+                      <td className="py-2 pr-3">{f.frequency === "MONTHLY" ? "-" : f.refundable === true ? "Yes" : f.refundable === false ? "No" : "Not answered"}</td>
+                      <td className="py-2 pr-3">{f.due === "OTHER" ? f.dueNote : DUE_LABELS[f.due]}</td>
+                      <td className="whitespace-nowrap py-2 text-right">
+                        <button type="button" onClick={() => setEditingFee(f.id)} className="mr-3 text-emerald-700 hover:underline">
+                          Edit
+                        </button>
+                        <button type="button" onClick={() => removeFee(f.id)} className="text-red-600 hover:underline">
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {showTable &&
+          (editingFee === "new" ? (
+            <FeeForm initial={blankFee} onSave={saveFee} onCancel={() => setEditingFee(null)} saving={saving} />
+          ) : (
+            <button type="button" onClick={() => setEditingFee("new")} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+              Add a fee
+            </button>
+          ))}
+      </div>
+    </section>
+  );
+}

@@ -6,9 +6,9 @@
 // is loaded.
 //
 // A period is that calendar month's 1st (UTC), matching Income.appliesToPeriod
-// and LateFeeWaiver.period's convention. Rent is assumed due on the 1st of
-// each period — Lease has no separate "day of month due" field to do
-// otherwise.
+// and LateFeeWaiver.period's convention. Rent is due on the lease's rent due
+// day in each period (Lease.rentDueDay, 1 to 28; blank means the 1st,
+// Taylor 2026-11-28).
 //
 // Late fee accrual (per period, independent of other periods): a period's
 // late fee is triggered — and stays triggered permanently, even once rent
@@ -98,7 +98,7 @@ function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) 
     const collectedPetRent = sum(petRentRows);
     const collectedLateFeePaid = sum(lateFeeRows);
 
-    const dueDate = period;
+    const dueDate = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth(), lease.rentDueDay || 1));
     const deadline = new Date(dueDate.getTime() + graceDays * 24 * 60 * 60 * 1000);
     const isWaived = waivedPeriods.has(periodKey);
 

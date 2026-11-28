@@ -342,6 +342,8 @@ model Lease {
   endDate   DateTime?
 
   monthlyRent           Decimal  @db.Decimal(10, 2)
+  // Day of the month rent is due, 1 to 28 (Taylor, 2026-11-28); blank means the 1st.
+  rentDueDay            Int?
   securityDepositAmount Decimal? @db.Decimal(10, 2)
   // Yes/No that starts blank (null = not answered); true needs an amount over $0 (2026-11-22).
   securityDepositTaken  Boolean?
@@ -389,6 +391,7 @@ model Lease {
   deposits       Deposit[]
   leaseClauses   LeaseClause[]
   attachments    LeaseAttachment[]
+  fees           LeaseFee[]
   lateFeeWaivers LateFeeWaiver[]
 
   @@index([userId])
@@ -483,6 +486,31 @@ model LeaseClause {
 // Free-text category (not an enum, unlike TenantDocumentCategory) since these are open-ended,
 // landlord-defined attachments rather than a fixed set of screening-document types. Same
 // private-bucket/presigned-URL R2 pattern as every other document model in this app.
+// One fee the lease charges besides rent, pet rent, parking, storage and the
+// deposits (Taylor, 2026-11-28). The clause lists (fees the tenant must pay,
+// nonrefundable fees, amounts due at signing, Virginia's statement, Minnesota's
+// Total Monthly Payment, Maine's recurring fees) are worked out from these.
+model LeaseFee {
+  id         String   @id @default(cuid())
+  leaseId    String
+  name       String
+  amount     Decimal? @db.Decimal(10, 2)
+  // How it's figured, when it isn't a fixed amount.
+  amountNote String?
+  frequency  String // ONE_TIME or MONTHLY
+  required   Boolean
+  refundable Boolean?
+  due        String // SIGNING, MOVE_IN, WITH_RENT or OTHER
+  dueNote    String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  @@index([leaseId])
+}
+
 model LeaseAttachment {
   id          String   @id @default(cuid())
   leaseId     String

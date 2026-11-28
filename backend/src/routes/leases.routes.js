@@ -65,6 +65,7 @@ const ASSIGNABLE_FIELDS = [
   "startDate",
   "endDate",
   "monthlyRent",
+  "rentDueDay",
   "securityDepositAmount",
   "securityDepositTaken",
   "lateFeeCharged",
@@ -95,6 +96,11 @@ const LEASE_TYPES = ["FIXED", "MONTH_TO_MONTH"];
 // an amount over $0, No clears the amount, and an amount of $0 is never stored
 // (it means No). An amount over $0 with no answer yet answers Yes.
 function normalizeLeaseAnswers(data, existing = null) {
+  if (data.rentDueDay !== undefined && data.rentDueDay !== null && data.rentDueDay !== "") {
+    const day = Number(data.rentDueDay);
+    if (!Number.isInteger(day) || day < 1 || day > 28) return { error: "rentDueDay must be a whole number from 1 to 28" };
+    data.rentDueDay = day;
+  } else if (data.rentDueDay === "") data.rentDueDay = null;
   if (data.leaseType !== undefined && data.leaseType !== null && !LEASE_TYPES.includes(data.leaseType)) {
     return { error: `leaseType must be one of: ${LEASE_TYPES.join(", ")}` };
   }
@@ -155,7 +161,35 @@ const leaseInclude = {
   // answers a receipt clause (2026-11-27).
   deposits: { where: { type: { in: ["PET", "SECURITY"] } } },
   attachments: { orderBy: { createdAt: "asc" } },
+  fees: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
 };
+
+// A fee row on the lease page's Fees section (Taylor, 2026-11-28).
+const FEE_FREQUENCIES = ["ONE_TIME", "MONTHLY"];
+const FEE_DUE = ["SIGNING", "MOVE_IN", "WITH_RENT", "OTHER"];
+function validateFee(body, existing = {}) {
+  const fee = { ...existing };
+  for (const k of ["name", "amount", "amountNote", "frequency", "required", "refundable", "due", "dueNote", "sortOrder"]) {
+    if (body[k] !== undefined) fee[k] = body[k] === "" ? null : body[k];
+  }
+  if (!fee.name || typeof fee.name !== "string" || !fee.name.trim()) return { error: "A fee needs a name" };
+  fee.name = fee.name.trim();
+  if (fee.amount !== null && fee.amount !== undefined) {
+    const n = Number(fee.amount);
+    if (!Number.isFinite(n) || n < 0) return { error: "amount must be a positive amount" };
+    fee.amount = n;
+  }
+  if ((fee.amount === null || fee.amount === undefined) && !fee.amountNote) return { error: "Give the fee an amount, or say how it's figured" };
+  if (!FEE_FREQUENCIES.includes(fee.frequency)) return { error: `frequency must be one of: ${FEE_FREQUENCIES.join(", ")}` };
+  if (typeof fee.required !== "boolean") return { error: "required must be true or false" };
+  if (fee.refundable !== null && fee.refundable !== undefined && typeof fee.refundable !== "boolean") return { error: "refundable must be true, false or blank" };
+  if (fee.frequency === "MONTHLY") fee.refundable = null;
+  if (!FEE_DUE.includes(fee.due)) return { error: `due must be one of: ${FEE_DUE.join(", ")}` };
+  if (fee.due === "OTHER" && !fee.dueNote) return { error: "Say when the fee is due" };
+  if (fee.due !== "OTHER") fee.dueNote = null;
+  const { id, leaseId, createdAt, updatedAt, ...data } = fee;
+  return { data };
+}
 
 const CLAUSE_REQUIRED_FIELDS = ["title", "bodyText", "group"];
 const CLAUSE_ASSIGNABLE_FIELDS = ["title", "bodyText", "group", "order"];
@@ -917,6 +951,41 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // way document-confirm does. The result then shows up in the same
   // Document section as an uploaded PDF, downloaded through the same
   // presigned-GET flow.
+  // The lease's fee rows (Taylor, 2026-11-28).
+  async function ownedLease(req, res) {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    if (!lease || lease.userId !== req.currentUser.id) {
+      res.status(404).json({ error: "Lease not found" });
+      return null;
+    }
+    return lease;
+  }
+  router.post("/:id/fees", async (req, res) => {
+    const lease = await ownedLease(req, res);
+    if (!lease) return;
+    const { data, error } = validateFee(req.body || {});
+    if (error) return res.status(400).json({ error });
+    const fee = await prisma.leaseFee.create({ data: { ...data, leaseId: lease.id } });
+    res.status(201).json(fee);
+  });
+  router.put("/:id/fees/:feeId", async (req, res) => {
+    const lease = await ownedLease(req, res);
+    if (!lease) return;
+    const existing = await prisma.leaseFee.findUnique({ where: { id: req.params.feeId } });
+    if (!existing || existing.leaseId !== lease.id) return res.status(404).json({ error: "Fee not found" });
+    const { data, error } = validateFee(req.body || {}, { ...existing, amount: existing.amount === null ? null : Number(existing.amount) });
+    if (error) return res.status(400).json({ error });
+    res.json(await prisma.leaseFee.update({ where: { id: existing.id }, data }));
+  });
+  router.delete("/:id/fees/:feeId", async (req, res) => {
+    const lease = await ownedLease(req, res);
+    if (!lease) return;
+    const existing = await prisma.leaseFee.findUnique({ where: { id: req.params.feeId } });
+    if (!existing || existing.leaseId !== lease.id) return res.status(404).json({ error: "Fee not found" });
+    await prisma.leaseFee.delete({ where: { id: existing.id } });
+    res.status(204).send();
+  });
+
   // "Still true" for the property's changeable answers (Known conditions,
   // Taylor, 2026-11-28): records the time for each id given.
   router.post("/:id/confirm-conditions", async (req, res) => {

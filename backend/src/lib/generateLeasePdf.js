@@ -10,6 +10,13 @@ const SVGtoPDF = require("svg-to-pdfkit");
 // page without needing to rasterize it first.
 const LOGO_SVG = fs.readFileSync(path.join(__dirname, "../assets/logo.svg"), "utf8");
 
+// 1 -> "1st", 22 -> "22nd" (the rent due day, Taylor 2026-11-28).
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
 function money(amount) {
   if (amount === null || amount === undefined) return null;
   return `$${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -147,6 +154,7 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses }) {
       ["Start date", formatDate(lease.startDate)],
       ["End date", formatDate(lease.endDate) || "Month-to-month / not specified"],
       ["Monthly rent", money(lease.monthlyRent)],
+      ["Rent due", `the ${ordinal(lease.rentDueDay || 1)} of each month`],
       ["Security deposit", money(lease.securityDepositAmount)],
       ["Late fee", lease.lateFeeAmount ? `${money(lease.lateFeeAmount)} after ${lease.lateFeeGraceDays ?? 0} day(s)` : null],
       ["Pet policy", lease.petPolicy ? `Allowed${lease.petRentAmount ? `, pet rent ${money(lease.petRentAmount)}` : ""}` : "Not allowed"],
