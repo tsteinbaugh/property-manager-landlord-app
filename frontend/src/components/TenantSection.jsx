@@ -126,10 +126,10 @@ export default function TenantSection({ items, onChange, propertyId, properties,
                 value={copyFromId}
                 onChange={handleCopyFromChange}
                 options={copySourceOptions}
-                placeholder="e.g. a tenant moving from another property you own..."
+                placeholder="Search your tenants"
               />
-              <span className="mt-1 block text-xs text-stone-400">
-                Fills in name/phone/email below and links back to their prior record — this still starts a fresh
+              <span className="mt-1 block text-xs text-stone-500">
+                Useful for a tenant moving from another property you own. Fills in name/phone/email below and links back to their prior record — this still starts a fresh
                 application, not a copy of their screening status.
               </span>
             </label>

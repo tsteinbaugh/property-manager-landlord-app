@@ -390,9 +390,9 @@ export default function ClauseLibraryPage() {
               <input
                 value={form.states}
                 onChange={(e) => setForm({ ...form, states: e.target.value })}
-                placeholder="e.g. CO, or HI, KY, RI — leave blank to apply everywhere"
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm uppercase focus:border-emerald-600 focus:outline-none"
               />
+              <span className="mt-1 block text-xs text-stone-500">State abbreviations, separated by commas. Leave it blank to use the clause everywhere.</span>
             </label>
             <label className="block text-sm sm:col-span-2">
               <span className="mb-1 block font-medium text-stone-700">Clause text (verbatim) *</span>
