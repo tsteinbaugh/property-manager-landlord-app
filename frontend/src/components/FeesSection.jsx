@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { useFactCatalog } from "./FactQuestions";
-import { FactFieldsEdit, factPatch, factViewRows } from "./FactFields";
 import YesNo from "./YesNo";
 
 // The lease page's Fees section (Taylor, 2026-11-28): when the move-in amounts
@@ -10,7 +9,6 @@ import YesNo from "./YesNo";
 // amounts due at signing, Virginia's statement, Minnesota's Total Monthly
 // Payment, Maine's recurring fees) are worked out from these.
 
-const PLACE = "lease.feeList";
 const DUE_LABELS = { SIGNING: "At signing", MOVE_IN: "On or before the start date", WITH_RENT: "With rent", OTHER: "Other" };
 const money = (n) => `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
@@ -100,17 +98,14 @@ function FeeForm({ initial, onSave, onCancel, saving }) {
 export default function FeesSection({ lease, onSaved }) {
   const api = useApi();
   const catalog = useFactCatalog();
-  const [draft, setDraft] = useState(null);
   const [editingFee, setEditingFee] = useState(null); // "new" or a fee id
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   if (!catalog) return null;
-  const states = lease.property?.state ? [lease.property.state] : [];
-  const props = { catalog, target: "lease", place: PLACE, states };
-  const rows = factViewRows({ ...props, answers: lease.facts });
   const fees = lease.fees || [];
   const stored = storedFees(lease);
-  const showTable = lease.facts?.chargesFees === true || fees.length > 0;
+  const chargesFees = fees.length > 0 ? true : (lease.facts?.chargesFees ?? null);
+  const showTable = chargesFees === true;
 
   async function run(fn) {
     setSaving(true);
@@ -126,12 +121,12 @@ export default function FeesSection({ lease, onSaved }) {
       setSaving(false);
     }
   }
-  const saveAnswers = (e) => {
-    e.preventDefault();
+  // Saves as soon as it's clicked; Yes opens the fee table (Taylor, 2026-11-28).
+  const setChargesFees = (v) => {
+    if (v === false && fees.length > 0) return;
     run(async () => {
-      const patch = factPatch(catalog, "lease", lease.facts, draft, [PLACE]);
-      if (Object.keys(patch).length) await api.put(`/api/leases/${lease.id}/facts`, { facts: patch });
-      setDraft(null);
+      await api.put(`/api/leases/${lease.id}/facts`, { facts: { chargesFees: v } });
+      if (v === true && fees.length === 0) setEditingFee("new");
     });
   };
   const saveFee = (fee) =>
@@ -152,26 +147,14 @@ export default function FeesSection({ lease, onSaved }) {
         </p>
         {error && <p className="text-red-700">{error}</p>}
 
-        {draft ? (
-          <form onSubmit={saveAnswers} className="space-y-4">
-            <FactFieldsEdit {...props} answers={draft} onChange={setDraft} />
-            <div className="flex gap-2">
-              <button type="submit" disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
-                {saving ? "Saving..." : "Save"}
-              </button>
-              <button type="button" onClick={() => setDraft(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="flex items-start justify-between gap-4">
-            {rows.length > 0 ? <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">{rows}</div> : <p className="text-stone-500">Nothing entered yet.</p>}
-            <button type="button" onClick={() => setDraft({ ...(lease.facts || {}) })} className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
-              Edit
-            </button>
-          </div>
-        )}
+        <div>
+          <p className="mb-1 font-medium text-stone-700">Do you charge any other fees?</p>
+          <p className="mb-2 text-xs text-stone-500">
+            Besides rent, pet rent, parking, storage and the deposits: for example an application, cleaning, amenity or administrative fee.
+          </p>
+          <YesNo value={chargesFees} onChange={(v) => setChargesFees(v)} />
+          {fees.length > 0 && chargesFees === false && <p className="mt-1 text-xs text-amber-700">Remove the fees below first.</p>}
+        </div>
 
         {(stored.length > 0 || showTable) && (
           <div className="overflow-x-auto border-t border-stone-200 pt-4">

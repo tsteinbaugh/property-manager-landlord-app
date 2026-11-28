@@ -31,6 +31,11 @@ const CHOICES = [
   { value: "WAIVED", label: "Free: no rent for the days before the first full month" },
 ];
 
+const RENT_DUE = [
+  { value: "SIGNING", label: "At signing" },
+  { value: "MOVE_IN", label: "On or before the start date" },
+];
+
 export function FirstMonthSection({ lease, onSaved }) {
   const api = useApi();
   const facts = lease.facts || {};
@@ -38,6 +43,7 @@ export function FirstMonthSection({ lease, onSaved }) {
   const [editing, setEditing] = useState(false);
   const [choice, setChoice] = useState(facts.firstMonthRent ?? "");
   const [amount, setAmount] = useState(facts.firstMonthAmount ?? "");
+  const [due, setDue] = useState(facts.firstRentDue ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   if (!info) return null;
@@ -53,6 +59,7 @@ export function FirstMonthSection({ lease, onSaved }) {
         facts: {
           firstMonthRent: choice || null,
           firstMonthAmount: choice === "PRORATED" && amount !== "" ? Number(amount) : null,
+          firstRentDue: due || null,
         },
       });
       setEditing(false);
@@ -107,6 +114,13 @@ export function FirstMonthSection({ lease, onSaved }) {
                 </span>
               </label>
             )}
+            <p className="pt-2 font-medium text-stone-700">When is the first month's rent due?</p>
+            {RENT_DUE.map((c) => (
+              <label key={c.value} className="flex items-start gap-2">
+                <input type="radio" checked={due === c.value} onChange={() => setDue(c.value)} className="mt-0.5 h-4 w-4 border-stone-300" />
+                <span className="text-stone-700">{c.label}</span>
+              </label>
+            ))}
             <div className="flex gap-2">
               <button type="submit" disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
                 {saving ? "Saving..." : "Save"}
@@ -130,12 +144,18 @@ export function FirstMonthSection({ lease, onSaved }) {
                   {suggested === "PRORATED" && ` (${money(info.prorated)})`}.
                 </p>
               )}
+              {facts.firstRentDue ? (
+                <p className="mt-1 text-stone-800">Due {RENT_DUE.find((c) => c.value === facts.firstRentDue).label.toLowerCase()}</p>
+              ) : (
+                <p className="mt-1 text-amber-700">When it's due: not answered yet</p>
+              )}
             </div>
             <button
               type="button"
               onClick={() => {
                 setChoice(facts.firstMonthRent ?? suggested);
                 setAmount(facts.firstMonthAmount ?? "");
+                setDue(facts.firstRentDue ?? "");
                 setEditing(true);
               }}
               className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
@@ -368,3 +388,39 @@ export function RentPaymentSection({ lease, onSaved }) {
     </section>
   );
 }
+
+// When the deposits are due, asked in the Deposits section (Taylor, 2026-11-28).
+// Saves as soon as it's picked.
+export function DepositsDue({ lease, onSaved }) {
+  const api = useApi();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const value = lease.facts?.depositsDue ?? null;
+  async function pick(v) {
+    setSaving(true);
+    setError(null);
+    try {
+      await api.put(`/api/leases/${lease.id}/facts`, { facts: { depositsDue: v } });
+      await onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <div className="rounded-xl border border-stone-200 bg-white p-4 text-sm shadow-sm">
+      <p className="mb-2 font-medium text-stone-700">When are the deposits due?</p>
+      {error && <p className="mb-2 text-red-700">{error}</p>}
+      <div className="flex flex-wrap gap-4">
+        {RENT_DUE.map((c) => (
+          <label key={c.value} className="flex items-center gap-2">
+            <input type="radio" name={`deposits-due-${lease.id}`} checked={value === c.value} disabled={saving} onChange={() => pick(c.value)} className="h-4 w-4 border-stone-300" />
+            <span className="text-stone-700">{c.label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+

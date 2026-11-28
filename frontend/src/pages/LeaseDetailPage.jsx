@@ -7,7 +7,7 @@ import FeesSection from "../components/FeesSection";
 import LeaseBuilderSection from "../components/LeaseBuilderSection";
 import { useFactCatalog, YesNo } from "../components/FactQuestions";
 import { FactFieldsEdit, FactFieldsView, factPatch } from "../components/FactFields";
-import { FirstMonthSection, NoticesSection, RentPaymentSection } from "../components/LeaseTermsSections";
+import { DepositsDue, FirstMonthSection, NoticesSection, RentPaymentSection } from "../components/LeaseTermsSections";
 import { formatDay } from "../lib/dates";
 
 const LEASE_STATUSES = ["ACTIVE", "EXPIRED", "MONTH_TO_MONTH", "TERMINATED"];
@@ -604,6 +604,7 @@ export default function LeaseDetailPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium text-stone-900">Deposits</h2>
+        <DepositsDue lease={lease} onSaved={load} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <DepositCard
             leaseId={id}
