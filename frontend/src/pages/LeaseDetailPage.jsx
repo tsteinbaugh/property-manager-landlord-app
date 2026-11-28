@@ -2,67 +2,36 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import BackLink from "../components/BackLink";
-import LeaseFieldSections from "../components/LeaseFieldSections";
 import FeesSection from "../components/FeesSection";
 import LeaseBuilderSection from "../components/LeaseBuilderSection";
-import { useFactCatalog, YesNo } from "../components/FactQuestions";
-import { FactFieldsEdit, FactFieldsView, factPatch } from "../components/FactFields";
+import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
+import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
+import { useFactCatalog } from "../components/FactQuestions";
 import { DepositsDue, FirstMonthSection, NoticesSection, RentPaymentSection } from "../components/LeaseTermsSections";
 import { formatDay } from "../lib/dates";
 
-const LEASE_STATUSES = ["ACTIVE", "EXPIRED", "MONTH_TO_MONTH", "TERMINATED"];
+// The lease page (layout redo, Taylor, 2026-11-28): a summary card, a menu of
+// sections, and the sections in leaseLayout.js, each a set of headed cards
+// with their own Edit. The Lease Builder is near the bottom (Taylor's call).
+
 const LEASE_TENANT_ROLES = ["PRIMARY", "CO_TENANT", "GUARANTOR"];
+const ROLE_LABELS = { PRIMARY: "Primary", CO_TENANT: "Co-tenant", GUARANTOR: "Guarantor" };
 
-const TEXT_FIELDS = ["renewalRentIncreaseCap", "notes"];
-const NUMBER_FIELDS = [
-  "monthlyRent",
-  "rentDueDay",
-  "securityDepositAmount",
-  "lateFeeAmount",
-  "lateFeeGraceDays",
-  "petRentAmount",
-  "tenantInsuranceMinimumCoverage",
-];
-const DATE_FIELDS = ["startDate", "endDate"];
-// Fields a lease can't be saved without: a cleared one is left as it was.
-// Any other cleared field is saved as empty (null), not kept.
-const REQUIRED_FIELDS = ["startDate", "monthlyRent"];
-
-const LEASE_TYPE_LABELS = { FIXED: "Fixed term", MONTH_TO_MONTH: "Month-to-month" };
-
-function toForm(lease) {
-  const form = {
-    status: lease.status,
-    petPolicy: !!lease.petPolicy,
-    securityDepositTaken: lease.securityDepositTaken ?? null,
-    lateFeeCharged: lease.lateFeeCharged ?? null,
-    leaseType: lease.leaseType ?? "",
-    facts: lease.facts || {},
-  };
-  for (const f of TEXT_FIELDS) form[f] = lease[f] || "";
-  for (const f of NUMBER_FIELDS) form[f] = lease[f] ?? "";
-  for (const f of DATE_FIELDS) form[f] = lease[f] ? lease[f].slice(0, 10) : "";
-  return form;
-}
-
-function money(amount) {
-  if (amount === null || amount === undefined) return null;
-  return `$${Number(amount).toLocaleString()}`;
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 export default function LeaseDetailPage() {
   const { id } = useParams();
   const api = useApi();
   const fileInputRef = useRef(null);
+  const catalog = useFactCatalog();
 
   const [lease, setLease] = useState(null);
+  const [applicability, setApplicability] = useState(null);
   const [propertyTenants, setPropertyTenants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState(null);
-  const catalog = useFactCatalog();
-  const [submitting, setSubmitting] = useState(false);
 
   const [attachTenantId, setAttachTenantId] = useState("");
   const [attachRole, setAttachRole] = useState("PRIMARY");
@@ -74,19 +43,22 @@ export default function LeaseDetailPage() {
   const [pets, setPets] = useState([]);
   const [vehicles, setVehicles] = useState([]);
 
+  // Reloads in place: only the first load shows "Loading...", so saving a card
+  // never sends the page back to the top.
   async function load() {
     setLoading(true);
     try {
       const data = await api.get(`/api/leases/${id}`);
-      setLease(data);
-      setForm(toForm(data));
-      const [tenants, depositData, occupantData, petData, vehicleData] = await Promise.all([
+      const [tenants, depositData, occupantData, petData, vehicleData, applies] = await Promise.all([
         api.get(`/api/tenants?propertyId=${data.propertyId}`),
         api.get(`/api/deposits?leaseId=${id}`),
         api.get(`/api/occupants?leaseId=${id}`),
         api.get(`/api/pets?leaseId=${id}`),
         api.get(`/api/vehicles?leaseId=${id}`),
+        api.get(`/api/leases/${id}/applicability`).catch(() => null),
       ]);
+      setLease(data);
+      setApplicability(applies);
       setPropertyTenants(tenants);
       setDeposits(depositData);
       setOccupants(occupantData);
@@ -105,69 +77,18 @@ export default function LeaseDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  async function handleSave(e) {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
-
-    if (form.securityDepositTaken === true && !(Number(form.securityDepositAmount) > 0)) {
-      setError("Enter the security deposit amount (more than $0), or answer No.");
-      setSubmitting(false);
-      return;
-    }
-
-    if (form.lateFeeCharged === true && !(Number(form.lateFeeAmount) > 0)) {
-      setError("Enter the late fee amount (more than $0), or answer No.");
-      setSubmitting(false);
-      return;
-    }
-
-    // Checked before anything saves, so the lease isn't half saved (the server checks too).
-    const spaces = lease.property?.facts?.parkingSpaces;
-    const assigned = form.facts?.parkingAssigned;
-    if (spaces != null && assigned !== "" && assigned != null && Number(assigned) > Number(spaces)) {
-      setError(`The property has ${spaces} parking space${Number(spaces) === 1 ? "" : "s"}, so this lease can't assign more.`);
-      setSubmitting(false);
-      return;
-    }
-
-    const body = { ...form, leaseType: form.leaseType || null };
-    delete body.facts;
-    for (const key of [...TEXT_FIELDS, ...NUMBER_FIELDS, ...DATE_FIELDS]) {
-      if (body[key] === "") {
-        if (REQUIRED_FIELDS.includes(key)) delete body[key];
-        else body[key] = null;
-      }
-    }
-    for (const key of NUMBER_FIELDS) {
-      if (body[key] !== undefined && body[key] !== null) body[key] = Number(body[key]);
-    }
-    if (body.securityDepositTaken === false) body.securityDepositAmount = null;
-    if (body.lateFeeCharged === false) {
-      body.lateFeeAmount = null;
-      body.lateFeeGraceDays = null;
-    }
-
-    try {
-      let updated = await api.put(`/api/leases/${id}`, body);
-      const patch = factPatch(catalog, "lease", lease.facts, form.facts, ["lease.details"]);
-      if (Object.keys(patch).length) updated = await api.put(`/api/leases/${id}/facts`, { facts: patch });
-      setLease(updated);
-      setForm(toForm(updated));
-      setEditing(false);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  // Defaults the Role picker to Primary for the first tenant on a lease and
+  // Co-tenant after that; the landlord can change it before attaching.
+  useEffect(() => {
+    if (!lease) return;
+    setAttachRole(lease.leaseTenants.length === 0 ? "PRIMARY" : "CO_TENANT");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lease?.leaseTenants?.length]);
 
   async function handleDelete() {
     if (!confirm('Delete this lease? It\'ll be hidden but recoverable via "View deleted" on the Leases page.')) return;
     try {
       await api.del(`/api/leases/${id}`);
-      // Soft delete — stay on this page (it still resolves fine) and show the "Deleted"
-      // banner + Restore button, rather than navigating away as if the record were gone.
       await load();
     } catch (err) {
       setError(err.message);
@@ -183,17 +104,6 @@ export default function LeaseDetailPage() {
     }
   }
 
-  // Defaults the Role picker to Primary for the first tenant on a lease
-  // (there's no primary yet) and Co-Tenant after that — re-derived any time
-  // the attached-tenant count changes (initial load, after an attach, after
-  // a detach), so it's always the right guess for whoever's added next.
-  // Still just a default: the landlord can override it before submitting.
-  useEffect(() => {
-    if (!lease) return;
-    setAttachRole(lease.leaseTenants.length === 0 ? "PRIMARY" : "CO_TENANT");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lease?.leaseTenants?.length]);
-
   async function handleAttachTenant(e) {
     e.preventDefault();
     if (!attachTenantId) return;
@@ -201,10 +111,7 @@ export default function LeaseDetailPage() {
     try {
       await api.post(`/api/leases/${id}/tenants`, { tenantId: attachTenantId, role: attachRole });
       setAttachTenantId("");
-      // Occupants/Pets/Vehicles are keyed off which tenants are on this
-      // lease, so a full reload is needed here too (not just setLease) —
-      // otherwise the newly-attached tenant's records only show up after a
-      // manual refresh.
+      // Occupants, pets and vehicles come from the tenants on the lease, so reload them all.
       await load();
     } catch (err) {
       setError(err.message);
@@ -225,29 +132,18 @@ export default function LeaseDetailPage() {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
-
     if (file.type !== "application/pdf") {
       setError("Only PDF files are supported for lease documents.");
       return;
     }
-
     setUploading(true);
     setError(null);
     try {
-      const { uploadUrl, key } = await api.post(`/api/leases/${id}/document-upload-url`, {
-        fileName: file.name,
-        contentType: file.type,
-      });
-
-      const putRes = await fetch(uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
+      const { uploadUrl, key } = await api.post(`/api/leases/${id}/document-upload-url`, { fileName: file.name, contentType: file.type });
+      const putRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
       if (!putRes.ok) throw new Error("Upload to storage failed");
-
-      const updated = await api.post(`/api/leases/${id}/document-confirm`, { key });
-      setLease(updated);
+      await api.post(`/api/leases/${id}/document-confirm`, { key });
+      await load();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -282,509 +178,308 @@ export default function LeaseDetailPage() {
     }
   }
 
-  if (loading) return <p className="text-sm text-stone-500">Loading...</p>;
+  if (loading && !lease) return <p className="text-sm text-stone-500">Loading...</p>;
   if (!lease) return <p className="text-sm text-red-700">{error || "Lease not found."}</p>;
 
-  const attachableTenants = propertyTenants.filter(
-    (t) => t.applicationStatus === "APPROVED" && !lease.leaseTenants.some((lt) => lt.tenantId === t.id),
-  );
-  const hasUnapprovedTenants = propertyTenants.some(
-    (t) => t.applicationStatus !== "APPROVED" && !lease.leaseTenants.some((lt) => lt.tenantId === t.id),
-  );
+  const attachableTenants = propertyTenants.filter((t) => t.applicationStatus === "APPROVED" && !lease.leaseTenants.some((lt) => lt.tenantId === t.id));
+  const hasUnapprovedTenants = propertyTenants.some((t) => t.applicationStatus !== "APPROVED" && !lease.leaseTenants.some((lt) => lt.tenantId === t.id));
 
+  // What's left: blanks the PDF waits for, "Needed for the lease" questions,
+  // and Required clauses not yet on the lease (the Lease Builder's own checks).
+  const blanks = lease.clauseBlanks || [];
+  const blocking = (applicability?.questions || []).filter((q) => q.blocks).length;
+  const missingRequired = (applicability?.clauses?.required || []).filter((c) => !c.attached).length;
+  const holding = blanks.filter((b) => b.holds).length + blocking + missingRequired;
+  const warnOnly = blanks.filter((b) => !b.holds).length;
+  const hasClauses = lease.leaseClauses.length > 0;
+
+  const sections = SECTIONS.map((s) => {
+    if (s.key !== "rules") return s;
+    const other = otherCard(catalog);
+    return other.ids.length ? { ...s, cards: [...s.cards, other] } : s;
+  });
+  // Blanks answered under a clause (or from another page) count toward Clauses.
+  const pageIds = new Set(sections.flatMap((s) => s.cards.flatMap((c) => c.ids || [])));
+  const pageCore = new Set(sections.flatMap((s) => s.cards.flatMap((c) => c.core || [])));
+  const sectionLeft = (s) => {
+    if (s.key === "clauses")
+      return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired;
+    let n = s.cards.reduce((sum, c) => sum + ((c.kind !== "fields" || cardShows(catalog, lease, c)) ? cardLeft(lease, c) : 0), 0);
+    if (s.key === "money" && lease.facts?.chargesFees == null && !(lease.fees || []).length) n += 1;
+    return n;
+  };
+
+  const tenantNames = lease.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
+  const p = lease.property || {};
+  const address = [p.address1, p.address2].filter(Boolean).join(", ");
+
+  function renderCard(card, i) {
+    switch (card.kind) {
+      case "fields":
+        return <LeaseCard key={card.anchor} lease={lease} catalog={catalog} card={card} onSaved={load} />;
+      case "firstMonth":
+        return <FirstMonthSection key="first-month" lease={lease} onSaved={load} />;
+      case "rentPayment":
+        return <RentPaymentSection key="rent-payment" lease={lease} onSaved={load} />;
+      case "fees":
+        return <FeesSection key="fees" lease={lease} onSaved={load} />;
+      case "depositsDue":
+        return (
+          <div key="deposits" id="deposits" className="scroll-mt-4">
+            <DepositsDue lease={lease} onSaved={load} />
+          </div>
+        );
+      case "depositsHeld":
+        return (
+          <div key="deposits-held" className="space-y-3">
+            <h3 className="text-base font-semibold text-stone-900">Deposits held</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <DepositCard leaseId={id} type="SECURITY" label="Security deposit" deposit={deposits.find((d) => d.type === "SECURITY") || null} onChange={load} />
+              <DepositCard leaseId={id} type="PET" label="Pet deposit" deposit={deposits.find((d) => d.type === "PET") || null} onChange={load} />
+            </div>
+          </div>
+        );
+      case "tenants":
+        return (
+          <CardFrame key="tenants" id="tenants" title="Tenants on this lease">
+            {lease.leaseTenants.length === 0 ? (
+              <p className="text-stone-500">No tenants attached yet.</p>
+            ) : (
+              <div className="divide-y divide-stone-100">
+                {lease.leaseTenants.map((lt) => (
+                  <div key={lt.id} className="flex items-center justify-between py-2">
+                    <div>
+                      <Link to={`/tenants/${lt.tenant.id}`} className="font-medium text-emerald-700 hover:underline">
+                        {lt.tenant.firstName} {lt.tenant.lastName}
+                      </Link>
+                      <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">{ROLE_LABELS[lt.role] || lt.role}</span>
+                    </div>
+                    <button onClick={() => handleDetachTenant(lt.tenant.id)} className="text-sm text-red-600 hover:underline">
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {attachableTenants.length > 0 && (
+              <form onSubmit={handleAttachTenant} className="flex flex-wrap items-end gap-3 border-t border-stone-200 pt-3">
+                <label className="block">
+                  <span className="mb-1 block font-medium text-stone-700">Tenant</span>
+                  <select value={attachTenantId} onChange={(e) => setAttachTenantId(e.target.value)} className="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                    <option value="">Select a tenant</option>
+                    {attachableTenants.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.firstName} {t.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="mb-1 block font-medium text-stone-700">Role</span>
+                  <select value={attachRole} onChange={(e) => setAttachRole(e.target.value)} className="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                    {LEASE_TENANT_ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {ROLE_LABELS[r]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="submit" disabled={!attachTenantId} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                  Attach
+                </button>
+              </form>
+            )}
+            {hasUnapprovedTenants && <p className="text-xs text-stone-500">Some applicants on this property aren't shown here: only approved tenants can be attached to a lease.</p>}
+          </CardFrame>
+        );
+      case "household":
+        return (
+          <div key="household" className="space-y-4">
+            <LeaseCard lease={lease} catalog={catalog} card={{ anchor: "occupants", title: "Occupants", ids: ["childUnder6"] }} onSaved={load}>
+              <RecordList
+                items={occupants}
+                empty="None yet. Add them from the tenant's page: anyone living here who isn't a tenant on the lease."
+                summary={(o) => [o.name, o.dateOfBirth ? `born ${formatDay(o.dateOfBirth)}` : null].filter(Boolean).join(" · ")}
+              />
+            </LeaseCard>
+            <LeaseCard lease={lease} catalog={catalog} card={{ anchor: "pets", title: "Pets", core: ["petPolicy", "petRentAmount"], ids: ["nonrefundablePetFee"] }} onSaved={load}>
+              <RecordList items={pets} empty="None yet. Add them from the tenant's page." summary={(x) => [x.name, x.type, x.breed].filter(Boolean).join(" · ")} />
+            </LeaseCard>
+            <CardFrame id="vehicles" title="Vehicles">
+              <RecordList
+                items={vehicles}
+                empty="None yet. Add them from the tenant's page."
+                summary={(v) =>
+                  [[v.year, v.color, v.make, v.model].filter(Boolean).join(" ") || null, v.licensePlate ? `${v.licensePlate}${v.state ? ` (${v.state})` : ""}` : null, v.parkingSpot ? `spot ${v.parkingSpot}` : null]
+                    .filter(Boolean)
+                    .join(" · ") || "No details yet"
+                }
+              />
+            </CardFrame>
+          </div>
+        );
+      case "notices":
+        return <NoticesSection key="notices" lease={lease} onSaved={load} />;
+      case "builder":
+        return <LeaseBuilderSection key="builder" lease={lease} onChange={load} applicability={applicability} />;
+      case "document":
+        return (
+          <CardFrame key="document" id="lease-pdf" title="Lease PDF on file">
+            {lease.documentKey ? (
+              <div className="flex items-center gap-4">
+                <button onClick={handleViewDocument} disabled={documentBusy} className="text-emerald-700 hover:underline disabled:opacity-50">
+                  View lease PDF
+                </button>
+                <button onClick={handleDeleteDocument} disabled={documentBusy} className="text-red-600 hover:underline disabled:opacity-50">
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <p className="text-stone-500">No lease PDF uploaded yet. Upload the signed copy once it's signed.</p>
+            )}
+            <input ref={fileInputRef} type="file" accept="application/pdf" onChange={handleFileSelected} className="hidden" />
+            <button onClick={() => fileInputRef.current?.click()} disabled={uploading} className={editButton}>
+              {uploading ? "Uploading..." : lease.documentKey ? "Replace PDF" : "Upload PDF"}
+            </button>
+          </CardFrame>
+        );
+      default:
+        return <div key={i} />;
+    }
+  }
 
   return (
     <div className="space-y-6">
       <BackLink fallback={`/properties/${lease.propertyId}`} />
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-      )}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         {lease.deleted && (
           <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            <p>
-              Deleted {lease.deletedAt ? new Date(lease.deletedAt).toLocaleDateString() : ""} — hidden from normal
-              browsing, still fully recoverable.
-            </p>
-            <button
-              onClick={handleRestore}
-              className="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-100"
-            >
+            <p>Deleted {lease.deletedAt ? new Date(lease.deletedAt).toLocaleDateString() : ""}: hidden from normal browsing, still fully recoverable.</p>
+            <button onClick={handleRestore} className="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-100">
               Restore
             </button>
           </div>
         )}
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h1 className="text-2xl text-stone-900">{money(lease.monthlyRent)}/mo</h1>
-            <p className="text-sm text-stone-600">Due on the {ordinal(lease.rentDueDay || 1)} of each month</p>
-            <p className="text-sm text-stone-500">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl text-stone-900">
+              {money(lease.monthlyRent)}/mo, due the {ordinal(lease.rentDueDay || 1)}
+            </h1>
+            <p className="text-sm text-stone-600">
               {formatDay(lease.startDate)}
-              {lease.endDate ? ` – ${formatDay(lease.endDate)}` : " – open"}
+              {lease.endDate ? ` – ${formatDay(lease.endDate)}` : " – open-ended"}
+              {lease.leaseType ? ` · ${LEASE_TYPE_LABELS[lease.leaseType]}` : ""} · {STATUS_LABELS[lease.status] || lease.status}
+            </p>
+            <p className="text-sm text-stone-600">
+              {tenantNames.length ? tenantNames.join(" and ") : "No tenants yet"}
+              {address ? ` · ${address}` : ""}
+              {p.state ? `, ${p.state}` : ""}
             </p>
           </div>
-          {!editing && !lease.deleted && (
-            <div className="flex shrink-0 gap-3 text-sm">
-              <button onClick={() => setEditing(true)} className="text-emerald-700 hover:underline">
-                Edit
-              </button>
-              <button onClick={handleDelete} className="text-red-600 hover:underline">
-                Delete
-              </button>
-            </div>
-          )}
-        </div>
-
-        {editing ? (
-          <form onSubmit={handleSave} className="mt-4 space-y-4 border-t border-stone-200 pt-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Start date</span>
-                <input
-                  type="date"
-                  value={form.startDate}
-                  onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">End date</span>
-                <input
-                  type="date"
-                  value={form.endDate}
-                  onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Monthly rent</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.monthlyRent}
-                  onChange={(e) => setForm({ ...form, monthlyRent: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Day of the month rent is due</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="28"
-                  step="1"
-                  value={form.rentDueDay}
-                  onChange={(e) => setForm({ ...form, rentDueDay: e.target.value })}
-                  placeholder="1"
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-                <span className="mt-1 block text-xs text-stone-500">1 to 28. Blank means the 1st.</span>
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Status</span>
-                <select
-                  value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                >
-                  {LEASE_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Lease type</span>
-                <select
-                  value={form.leaseType}
-                  onChange={(e) => setForm({ ...form, leaseType: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                >
-                  <option value="">Select…</option>
-                  <option value="FIXED">Fixed term</option>
-                  <option value="MONTH_TO_MONTH">Month-to-month</option>
-                </select>
-              </label>
-              <div className="text-sm sm:col-span-2">
-                <span className="mb-1 block font-medium text-stone-700">Do you take a security deposit?</span>
-                <div className="flex flex-wrap items-center gap-4">
-                  <YesNo
-                    value={form.securityDepositTaken}
-                    onChange={(v) =>
-                      setForm(v === true ? { ...form, securityDepositTaken: true } : { ...form, securityDepositTaken: v, securityDepositAmount: "" })
-                    }
-                  />
-                  {form.securityDepositTaken === true && (
-                    <input
-                      type="number"
-                      min="0.01"
-                      step="0.01"
-                      required
-                      placeholder="Amount"
-                      value={form.securityDepositAmount}
-                      onChange={(e) => setForm({ ...form, securityDepositAmount: e.target.value })}
-                      className="w-40 rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                    />
-                  )}
-                </div>
-              </div>
-              <div className="text-sm sm:col-span-2">
-                <span className="mb-1 block font-medium text-stone-700">Do you charge a late fee?</span>
-                <div className="flex flex-wrap items-center gap-4">
-                  <YesNo
-                    value={form.lateFeeCharged}
-                    onChange={(v) =>
-                      setForm(v === true ? { ...form, lateFeeCharged: true } : { ...form, lateFeeCharged: v, lateFeeAmount: "", lateFeeGraceDays: "" })
-                    }
-                  />
-                </div>
-                {form.lateFeeCharged === true && (
-                  <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1 block text-stone-600">Late fee amount</span>
-                      <input
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        required
-                        value={form.lateFeeAmount}
-                        onChange={(e) => setForm({ ...form, lateFeeAmount: e.target.value })}
-                        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1 block text-stone-600">Grace days before it's charged</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={form.lateFeeGraceDays}
-                        onChange={(e) => setForm({ ...form, lateFeeGraceDays: e.target.value })}
-                        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                      />
-                    </label>
-                  </div>
-                )}
-              </div>
-              <label className="flex items-center gap-2 self-end pb-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.petPolicy}
-                  onChange={(e) => setForm({ ...form, petPolicy: e.target.checked })}
-                  className="h-4 w-4 rounded border-stone-300"
-                />
-                <span className="font-medium text-stone-700">Pets allowed</span>
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Pet rent</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.petRentAmount}
-                  onChange={(e) => setForm({ ...form, petRentAmount: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Tenant insurance minimum coverage</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.tenantInsuranceMinimumCoverage}
-                  onChange={(e) => setForm({ ...form, tenantInsuranceMinimumCoverage: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  placeholder="e.g. 100000"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Renewal rent increase cap</span>
-                <input
-                  value={form.renewalRentIncreaseCap}
-                  onChange={(e) => setForm({ ...form, renewalRentIncreaseCap: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  placeholder="e.g. 3% max annually"
-                />
-              </label>
-              <FactFieldsEdit
-                catalog={catalog}
-                target="lease"
-                place="lease.details"
-                states={lease.property?.state ? [lease.property.state] : []}
-                answers={form.facts}
-                onChange={(facts) => setForm({ ...form, facts })}
-                flow
-              />
-              <label className="block text-sm sm:col-span-2">
-                <span className="mb-1 block font-medium text-stone-700">Notes</span>
-                <textarea
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  rows={3}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
-              >
-                {submitting ? "Saving..." : "Save changes"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setForm(toForm(lease));
-                  setEditing(false);
-                }}
-                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 border-t border-stone-200 pt-4 text-sm sm:grid-cols-2">
-            <DetailRow label="Status" value={lease.status} />
-            <DetailRow label="Lease type" value={LEASE_TYPE_LABELS[lease.leaseType]} />
-            <DetailRow
-              label="Security deposit"
-              value={
-                lease.securityDepositTaken === false
-                  ? "None"
-                  : lease.securityDepositTaken === true
-                    ? money(lease.securityDepositAmount) ?? "Yes (amount not entered)"
-                    : null
-              }
-            />
-            <DetailRow
-              label="Late fee"
-              value={
-                lease.lateFeeCharged === false
-                  ? "None"
-                  : lease.lateFeeCharged === true
-                    ? money(lease.lateFeeAmount) ?? "Yes (amount not entered)"
-                    : null
-              }
-            />
-            {lease.lateFeeCharged === true && <DetailRow label="Late fee grace days" value={lease.lateFeeGraceDays} />}
-            <DetailRow label="Pets allowed" value={lease.petPolicy ? "Yes" : "No"} />
-            <DetailRow label="Pet rent" value={money(lease.petRentAmount)} />
-            <DetailRow label="Tenant insurance minimum coverage" value={money(lease.tenantInsuranceMinimumCoverage)} />
-            <DetailRow label="Renewal rent increase cap" value={lease.renewalRentIncreaseCap} />
-            <FactFieldsView
-              catalog={catalog}
-              target="lease"
-              place="lease.details"
-              states={lease.property?.state ? [lease.property.state] : []}
-              answers={lease.facts}
-            />
-            {lease.notes && (
-              <div className="sm:col-span-2">
-                <span className="text-stone-400">Notes: </span>
-                <span className="text-stone-700">{lease.notes}</span>
-              </div>
+          <div className="flex flex-col items-end gap-2">
+            {!hasClauses ? (
+              <span className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-sm text-stone-600">No clauses yet</span>
+            ) : holding > 0 ? (
+              <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-sm text-amber-800">
+                {holding} {holding === 1 ? "thing" : "things"} left before the PDF
+              </span>
+            ) : (
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm text-emerald-800">Ready for the PDF</span>
             )}
+            {hasClauses && holding === 0 && warnOnly > 0 && (
+              <span className="text-xs text-stone-500">
+                {warnOnly} blank{warnOnly === 1 ? "" : "s"} will print as a line
+              </span>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              {!hasClauses || holding > 0 ? (
+                <button onClick={() => scrollTo("clauses")} className={editButton}>
+                  {hasClauses ? "Show what's left" : "Go to clauses"}
+                </button>
+              ) : (
+                <button onClick={() => scrollTo("generate")} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800">
+                  Generate PDF
+                </button>
+              )}
+              {!lease.deleted && (
+                <button onClick={handleDelete} className="px-2 text-sm text-red-600 hover:underline">
+                  Delete lease
+                </button>
+              )}
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
-      <FirstMonthSection lease={lease} onSaved={load} />
-      <NoticesSection lease={lease} onSaved={load} />
-      <RentPaymentSection lease={lease} onSaved={load} />
-      <FeesSection lease={lease} onSaved={load} />
-      <LeaseFieldSections lease={lease} onSaved={load} />
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Deposits</h2>
-        <DepositsDue lease={lease} onSaved={load} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <DepositCard
-            leaseId={id}
-            type="SECURITY"
-            label="Security deposit"
-            deposit={deposits.find((d) => d.type === "SECURITY") || null}
-            onChange={load}
-          />
-          <DepositCard
-            leaseId={id}
-            type="PET"
-            label="Pet deposit"
-            deposit={deposits.find((d) => d.type === "PET") || null}
-            onChange={load}
-          />
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Tenants on this lease</h2>
-
-        {lease.leaseTenants.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
-            No tenants attached yet.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {lease.leaseTenants.map((lt) => (
-              <div
-                key={lt.id}
-                className="flex items-center justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm"
-              >
-                <div>
-                  <Link to={`/tenants/${lt.tenant.id}`} className="font-medium text-emerald-700 hover:underline">
-                    {lt.tenant.firstName} {lt.tenant.lastName}
-                  </Link>
-                  <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-                    {lt.role}
-                  </span>
-                </div>
-                <button onClick={() => handleDetachTenant(lt.tenant.id)} className="text-sm text-red-600 hover:underline">
-                  Remove
-                </button>
+      <div className="lg:flex lg:items-start lg:gap-6">
+        <nav aria-label="Lease sections" className="hidden w-52 shrink-0 space-y-1 rounded-xl border border-stone-200 bg-white p-3 text-sm shadow-sm lg:sticky lg:top-4 lg:block">
+          {sections.map((s) => {
+            const left = sectionLeft(s);
+            return (
+              <div key={s.key}>
+                <a
+                  href={`#${s.key}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo(s.key);
+                  }}
+                  className="flex items-center justify-between rounded-md px-2 py-1.5 font-medium text-stone-700 hover:bg-stone-50"
+                >
+                  {s.title}
+                  {left > 0 && <span title={`${left} left`} aria-label={`${left} left`} className="h-2 w-2 rounded-full bg-amber-500" />}
+                </a>
+                {(s.links || []).map(([anchor, label]) => (
+                  <a
+                    key={anchor}
+                    href={`#${anchor}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollTo(anchor);
+                    }}
+                    className="block rounded-md py-0.5 pl-5 pr-2 text-xs text-stone-600 hover:bg-stone-50"
+                  >
+                    {label}
+                  </a>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            );
+          })}
+          <p className="px-2 pt-2 text-xs text-stone-500">An orange dot marks a section with questions left.</p>
+        </nav>
 
-        {attachableTenants.length > 0 && (
-          <form onSubmit={handleAttachTenant} className="flex flex-wrap items-end gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-stone-700">Tenant</span>
-              <select
-                value={attachTenantId}
-                onChange={(e) => setAttachTenantId(e.target.value)}
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="">Select a tenant</option>
-                {attachableTenants.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.firstName} {t.lastName}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-stone-700">Role</span>
-              <select
-                value={attachRole}
-                onChange={(e) => setAttachRole(e.target.value)}
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-              >
-                {LEASE_TENANT_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="submit"
-              disabled={!attachTenantId}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
-            >
-              Attach
-            </button>
-          </form>
-        )}
-
-        {hasUnapprovedTenants && (
-          <p className="text-xs text-stone-400">
-            Some applicants on this property aren't shown here — only approved tenants can be attached to a
-            lease.
-          </p>
-        )}
-      </section>
-
-      <LinkedRecordsSection
-        title="Occupants"
-        emptyLabel="No occupants linked to a tenant on this lease yet — add them from the tenant's page (anyone living here who isn't a tenant on the lease: kids, an aging parent, etc.)."
-        items={occupants}
-        renderSummary={(o) =>
-          [o.name, o.dateOfBirth ? `born ${formatDay(o.dateOfBirth)}` : null, [o.phone, o.email].filter(Boolean).join(", ") || null]
-            .filter(Boolean)
-            .join(" · ")
-        }
-      />
-
-      <LinkedRecordsSection
-        title="Pets"
-        emptyLabel="No pets linked to a tenant on this lease yet — add them from the tenant's page."
-        items={pets}
-        renderSummary={(p) =>
-          [p.name, p.type, p.breed, p.license ? `license ${p.license}` : null, p.age ? `age ${p.age}` : null]
-            .filter(Boolean)
-            .join(" · ")
-        }
-      />
-
-      <LinkedRecordsSection
-        title="Vehicles"
-        emptyLabel="No vehicles linked to a tenant on this lease yet — add them from the tenant's page."
-        items={vehicles}
-        renderSummary={(v) =>
-          [
-            [v.year, v.color, v.make, v.model].filter(Boolean).join(" ") || null,
-            v.licensePlate ? `${v.licensePlate}${v.state ? ` (${v.state})` : ""}` : null,
-            v.vin ? `VIN ${v.vin}` : null,
-            v.parkingSpot ? `spot ${v.parkingSpot}` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ") || "No details yet"
-        }
-      />
-
-
-      <LeaseBuilderSection lease={lease} onChange={load} />
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Document</h2>
-        <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-          {lease.documentKey ? (
-            <div className="flex items-center gap-4 text-sm">
-              <button
-                onClick={handleViewDocument}
-                disabled={documentBusy}
-                className="text-emerald-700 hover:underline disabled:opacity-50"
-              >
-                View lease PDF
-              </button>
-              <button
-                onClick={handleDeleteDocument}
-                disabled={documentBusy}
-                className="text-red-600 hover:underline disabled:opacity-50"
-              >
-                Remove
-              </button>
-            </div>
-          ) : (
-            <p className="text-sm text-stone-500">No lease PDF uploaded yet.</p>
-          )}
-          <div className="mt-3">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/pdf"
-              onChange={handleFileSelected}
-              className="hidden"
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
-              className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50"
-            >
-              {uploading ? "Uploading..." : lease.documentKey ? "Replace PDF" : "Upload PDF"}
-            </button>
-          </div>
+        <div className="min-w-0 flex-1 space-y-10">
+          {sections.map((s) => (
+            <section key={s.key} id={s.key} className="scroll-mt-4 space-y-4">
+              <h2 className="text-xl font-semibold text-stone-900">{s.title}</h2>
+              {s.cards.map(renderCard)}
+            </section>
+          ))}
         </div>
-      </section>
+      </div>
     </div>
+  );
+}
+
+// Occupants, pets and vehicles belong to the tenant and are added on the
+// tenant's page; the lease lists everything linked to its tenants.
+function RecordList({ items, empty, summary }) {
+  if (items.length === 0) return <p className="text-stone-500">{empty}</p>;
+  return (
+    <ul className="space-y-2 border-t border-stone-100 pt-2">
+      {items.map((item) => (
+        <li key={item.id}>
+          <p className="text-stone-700">{summary(item)}</p>
+          {item.tenant && (
+            <Link to={`/tenants/${item.tenant.id}`} className="text-xs text-emerald-700 hover:underline">
+              {item.tenant.firstName} {item.tenant.lastName}'s, edit there
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -1067,44 +762,4 @@ function DepositCard({ leaseId, type, label, deposit, onChange }) {
       )}
     </div>
   );
-}
-
-// Occupants/Pets/Vehicles are linked to a Tenant now, not this Lease — the
-// Tenant page is where they're added/edited (available even pre-lease,
-// during application). This section is a read-only rollup of everything
-// linked to a tenant currently on this lease, linking back to that tenant's
-// page for any changes — same "detail page edits, rollup links back" pattern
-// CLAUDE.md already uses for the top-level Tenants/Leases/Finances nav.
-function LinkedRecordsSection({ title, emptyLabel, items, renderSummary }) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium text-stone-900">{title}</h2>
-
-      {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
-          {emptyLabel}
-        </p>
-      ) : (
-        <div className="space-y-2">
-          {items.map((item) => (
-            <div key={item.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-              <p className="text-sm text-stone-700">{renderSummary(item)}</p>
-              {item.tenant && (
-                <Link to={`/tenants/${item.tenant.id}`} className="text-xs text-emerald-700 hover:underline">
-                  Linked to {item.tenant.firstName} {item.tenant.lastName} — edit there
-                </Link>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
-// 1 -> "1st", 22 -> "22nd".
-function ordinal(n) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }

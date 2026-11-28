@@ -1,0 +1,142 @@
+// The lease page's layout (redo, Taylor, 2026-11-28): sections in order, each
+// a list of cards. A "fields" card is a LeaseCard (its lease fields `core` and
+// Lease questions `ids`); any other `kind` is drawn by LeaseDetailPage itself.
+// A question on a lease-page place that no card lists shows in "Other lease
+// questions", so nothing is ever left off the page.
+
+const DEPOSIT_TERMS = [
+  "advanceRent", "nonrefundableDeposit", "nonrefundableDepositsList", "depositHoldingMethod", "depositLocation", "depositAccount", "depositAccountNumber",
+  "depositBankName", "depositBankAddress", "depositBankCity", "depositBondInsurer", "depositBondClerkOffice", "depositSuretyName", "depositSuretyAddress",
+  "depositProtection", "miDepositHeldBy", "gaDepositHeldBy", "ncDepositHeldBy", "nhDepositHeldAt", "brokerHoldsDeposit", "brokerUsesFundsHolder", "fundsHolderName",
+  "depositInterest", "depositInterestAgreement", "depositInterestPayout", "depositInterestAccount", "depositInterestTiming", "depositInterestHandling",
+];
+const GUARANTOR = ["guarantyMax", "guarantyEnd", "guarantorNoticeAddress"];
+
+export const SECTIONS = [
+  {
+    key: "basics",
+    title: "Basics",
+    cards: [
+      { kind: "fields", anchor: "term", title: "Term", core: ["startDate", "endDate", "leaseType", "status"], blanks: ["Start date", "End date"], ids: ["seasonal", "seasonalDescription", "tenantOtherResidence", "holdoverDailyRate"] },
+      { kind: "fields", anchor: "renewal", title: "Renewal", core: ["renewalRentIncreaseCap"], blanks: ["Renewal rent increase cap"], ids: ["renewalNoticeDays"] },
+      { kind: "fields", anchor: "situations", title: "Special situations", ids: ["foreclosureUnderway", "foreclosureContact", "foreclosureSale", "contractForDeedCancellation", "brokerInvolved"] },
+    ],
+  },
+  {
+    key: "money",
+    title: "Money",
+    links: [["rent", "Rent"], ["fees", "Fees"], ["late", "Late fees and payment charges"], ["deposits", "Deposits"]],
+    cards: [
+      {
+        kind: "fields",
+        anchor: "rent",
+        title: "Rent",
+        core: ["monthlyRent", "rentDueDay"],
+        blanks: ["Monthly rent"],
+        ids: ["rentPaidWeekly", "promptPayDiscountDay", "promptPayDiscountAmount", "concessionDescription", "concessionValue", "concessionApplication", "prRentSubsidy"],
+      },
+      { kind: "firstMonth", ids: ["firstMonthRent", "firstMonthAmount", "firstRentDue"] },
+      { kind: "rentPayment", blanks: ["Rent payee", "Rent payment address", "Phone for rent", "Forms of payment", "In-person payment days and hours"], ids: ["rentPayeeName", "rentPaymentAddress", "rentPayeePhone", "rentPaymentForms", "rentPaymentDaysHours", "nonelectronicPayment", "paymentPortalUrl"] },
+      { kind: "fees", anchor: "fees", ids: ["chargesFees", "totalMonthlyPayment"] },
+      {
+        kind: "fields",
+        anchor: "late",
+        title: "Late fees and payment charges",
+        core: ["lateFeeCharged", "lateFeeAmount", "lateFeeGraceDays"],
+        blanks: ["Late fee", "Late fee grace days"],
+        ids: ["lateFeeDaily", "lateFeeMonthlyMax", "returnedPaymentFee", "interestRate", "portalFee", "portalFeeMethod"],
+        validate: (d) => (d.core.lateFeeCharged === true && !(Number(d.core.lateFeeAmount) > 0) ? "Enter the late fee amount (more than $0), or answer No." : null),
+      },
+      { kind: "depositsDue", anchor: "deposits", ids: ["depositsDue"] },
+      {
+        kind: "fields",
+        anchor: "security-deposit",
+        title: "Security deposit",
+        core: ["securityDepositTaken", "securityDepositAmount"],
+        blanks: ["Security deposit"],
+        ids: DEPOSIT_TERMS,
+        exclude: (lease) => (lease.securityDepositTaken === false ? DEPOSIT_TERMS : []),
+        validate: (d) => (d.core.securityDepositTaken === true && !(Number(d.core.securityDepositAmount) > 0) ? "Enter the security deposit amount (more than $0), or answer No." : null),
+      },
+      { kind: "fields", anchor: "holding-deposit", title: "Holding deposit", ids: ["holdingDeposit", "holdingDepositAmount", "holdingDepositDate"] },
+      {
+        kind: "fields",
+        anchor: "other-deposits",
+        title: "Other deposits",
+        ids: ["keyDepositTaken", "keyDeposit", "keyEquipmentDepositTaken", "keyEquipmentDeposit", "keyEquipmentDescription", "furnitureDepositTaken", "furnitureDeposit", "utilityDeposit", "utilityDepositAmount"],
+      },
+      { kind: "depositsHeld", blanks: ["Pet deposit"] },
+    ],
+  },
+  {
+    key: "people",
+    title: "People",
+    cards: [
+      { kind: "tenants", blanks: ["Tenant names", "Guarantor"] },
+      { kind: "household", core: ["petPolicy", "petRentAmount"], ids: ["childUnder6", "nonrefundablePetFee"] },
+      {
+        kind: "fields",
+        anchor: "contacts",
+        title: "Guarantor and authorized contact",
+        ids: ["authorizedPerson", ...GUARANTOR],
+        exclude: (lease) => ((lease.leaseTenants || []).some((lt) => lt.role === "GUARANTOR") ? [] : GUARANTOR),
+      },
+      { kind: "fields", anchor: "employee", title: "Employee housing", ids: ["tenantIsEmployee", "employeeHousingLink", "employmentPosition", "employeeDuties", "employeeHousingConsideration", "employeeHousingValue"] },
+    ],
+  },
+  {
+    key: "use",
+    title: "Using the property",
+    cards: [
+      {
+        kind: "fields",
+        anchor: "parking",
+        title: "Parking, storage and keys",
+        blanks: ["Parking fee", "Parking spaces"],
+        ids: ["parkingAssigned", "parkingSpaceNumbers", "parkingCharged", "parkingFeePerSpace", "storageUnitAssigned", "storageUnitFee", "credentialCount", "parkingDeviceFee", "parkingDeviceReplacementFee"],
+        validate: (d, lease) => {
+          const spaces = lease.property?.facts?.parkingSpaces;
+          const assigned = d.facts.parkingAssigned;
+          if (spaces != null && assigned !== "" && assigned != null && Number(assigned) > Number(spaces))
+            return `The property has ${spaces} parking space${Number(spaces) === 1 ? "" : "s"}, so this lease can't assign more.`;
+          return null;
+        },
+      },
+      {
+        kind: "fields",
+        anchor: "upkeep",
+        title: "Upkeep, utilities and insurance",
+        core: ["tenantInsuranceMinimumCoverage"],
+        blanks: ["Renter's insurance minimum"],
+        ids: ["yardCare", "snowRemoval", "tenantMaintainedItems", "maintenanceConsideration", "tenantMaintenanceScope", "maintenanceRentCredit", "utilityAllowance"],
+      },
+    ],
+  },
+  {
+    key: "rules",
+    title: "Rules and notices",
+    cards: [
+      { kind: "fields", anchor: "house-rules", title: "House rules", ids: ["guestConsecutiveNights", "smokingPolicy", "smokingArea"] },
+      { kind: "notices", blanks: ["Notice address"], ids: ["noticeAddress"] },
+      { kind: "fields", anchor: "notice-periods", title: "Notice periods", ids: ["entryNoticeHours", "escalationNoticeDays", "ruleChangeNoticeDays", "surrenderNoticeDays"] },
+    ],
+  },
+  { key: "clauses", title: "Clauses", cards: [{ kind: "builder" }] },
+  {
+    key: "document",
+    title: "Lease document",
+    cards: [{ kind: "document" }, { kind: "fields", anchor: "notes", title: "Notes", core: ["notes"] }],
+  },
+];
+
+// Every question id some card holds.
+// Blanks for the lease's own fields carry no question, only a label.
+export const PLACED_BLANKS = new Set(SECTIONS.flatMap((s) => s.cards.flatMap((c) => c.blanks || [])));
+
+export const PLACED_IDS = new Set(SECTIONS.flatMap((s) => s.cards.flatMap((c) => c.ids || [])));
+
+// The catch-all card: lease-page questions (not asked under a clause) no card lists.
+export function otherCard(catalog) {
+  const ids = (catalog?.questions.lease || []).filter((q) => q.place !== "lease.clause" && !PLACED_IDS.has(q.id)).map((q) => q.id);
+  return { kind: "fields", anchor: "other", title: "Other lease questions", ids };
+}

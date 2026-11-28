@@ -26,7 +26,7 @@ function decodeOption(value) {
 // The clauses attached to one lease, in order — the v2 Lease Builder.
 // Sits between the Tenants section and Document (generating a PDF here
 // updates the same Document section a v1 upload would).
-export default function LeaseBuilderSection({ lease, onChange }) {
+export default function LeaseBuilderSection({ lease, onChange, applicability }) {
   const api = useApi();
   const [library, setLibrary] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -44,15 +44,8 @@ export default function LeaseBuilderSection({ lease, onChange }) {
   const stateFilter = lease.property?.state || null;
 
   // The fill-in-the-gaps questions and the clauses the law requires for this
-  // lease now (GET /api/leases/:id/applicability), refreshed whenever the lease changes.
-  const [applicability, setApplicability] = useState(null);
-  useEffect(() => {
-    api
-      .get(`/api/leases/${lease.id}/applicability`)
-      .then(setApplicability)
-      .catch(() => setApplicability(null));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lease]);
+  // lease now (GET /api/leases/:id/applicability), fetched by the lease page
+  // whenever the lease changes (its summary card counts them too).
   const lockedTemplateIds = new Set((applicability?.clauses.required || []).map((c) => c.templateId));
   const missingRequired = (applicability?.clauses.required || []).filter((c) => !c.attached);
   const missingLegalDuty = (applicability?.clauses.legalDuty || []).filter((c) => !c.attached);
@@ -537,7 +530,7 @@ export default function LeaseBuilderSection({ lease, onChange }) {
 
       <LeaseAttachmentsPanel api={api} leaseId={lease.id} />
 
-      <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+      <div id="generate" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
         <button
           onClick={handleGenerate}
           disabled={generating || lease.leaseClauses.length === 0 || missingRequired.length > 0 || blockingQuestions.length > 0}

@@ -75,9 +75,8 @@ export function FirstMonthSection({ lease, onSaved }) {
   const shownAmount = facts.firstMonthAmount ?? info.prorated;
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium text-stone-900">First month</h2>
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
+    <div id="first-month" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
+      <h3 className="mb-2 text-base font-semibold text-stone-900">First month</h3>
         <p className="text-stone-600">
           {info.startsOnFirst
             ? `The lease starts on ${info.monthName} 1st, so the first month is a full month.`
@@ -164,8 +163,7 @@ export function FirstMonthSection({ lease, onSaved }) {
             </button>
           </div>
         )}
-      </div>
-    </section>
+    </div>
   );
 }
 
@@ -193,9 +191,8 @@ export function NoticesSection({ lease, onSaved }) {
   }
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium text-stone-900">Notices</h2>
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
+    <div id="notices" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
+      <h3 className="mb-2 text-base font-semibold text-stone-900">Where notices go</h3>
         <p className="text-stone-600">Where the tenant sends notices to you under this lease. The lease clauses fill it in.</p>
         {error && <p className="mt-2 text-red-700">{error}</p>}
         {editing ? (
@@ -255,8 +252,7 @@ export function NoticesSection({ lease, onSaved }) {
             </div>
           </div>
         )}
-      </div>
-    </section>
+    </div>
   );
 }
 
@@ -267,9 +263,9 @@ const RENT_PAYMENT_FIELDS = [
   { id: "rentPayeeName", label: "Rent is paid to", defaultOf: (l, e) => e?.legalName, placeholder: "Name" },
   { id: "rentPaymentAddress", label: "Where rent is paid", defaultOf: (l, e) => l.facts?.noticeAddress || e?.mailingAddress, placeholder: "Street, city, state and ZIP", rows: 2 },
   { id: "rentPayeePhone", label: "Phone for rent", defaultOf: (l, e) => e?.contactPhone, placeholder: "Phone" },
-  { id: "rentPaymentForms", label: "Forms of payment accepted", placeholder: "For example: check, money order or online portal" },
-  { id: "rentPaymentDaysHours", label: "Days and hours rent can be paid in person", placeholder: "For example: weekdays 9 a.m. to 5 p.m. (leave blank if not paid in person)" },
-  { id: "nonelectronicPayment", label: "Non-electronic way to pay rent", placeholder: "For example: check or money order by mail" },
+  { id: "rentPaymentForms", label: "Forms of payment accepted" },
+  { id: "rentPaymentDaysHours", label: "Days and hours rent can be paid in person" },
+  { id: "nonelectronicPayment", label: "Non-electronic way to pay rent" },
   { id: "paymentPortalUrl", label: "Payment portal web address", placeholder: "https://" },
 ];
 
@@ -317,9 +313,8 @@ export function RentPaymentSection({ lease, onSaved }) {
   const anything = rows.some((r) => r.value);
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium text-stone-900">Rent payment</h2>
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
+    <div id="rent-payment" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
+      <h3 className="mb-2 text-base font-semibold text-stone-900">How rent is paid</h3>
         <p className="text-stone-600">Who the tenant pays, where and how. The lease clauses fill it in; a blank uses the default shown.</p>
         {error && <p className="mt-2 text-red-700">{error}</p>}
         {editing ? (
@@ -384,8 +379,7 @@ export function RentPaymentSection({ lease, onSaved }) {
             </button>
           </div>
         )}
-      </div>
-    </section>
+    </div>
   );
 }
 

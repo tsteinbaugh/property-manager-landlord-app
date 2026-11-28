@@ -25,11 +25,11 @@ function purposeNeeded(state, fee) {
 function storedFees(lease) {
   const f = lease.facts || {};
   const out = [];
-  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push(["Pet rent", `${money(lease.petRentAmount)} per month`, "this lease's pet terms"]);
+  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push(["Pet rent", `${money(lease.petRentAmount)} per month`, "Pets"]);
   if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
-    out.push(["Parking fee", `${money(Number(f.parkingFeePerSpace) * Number(f.parkingAssigned))} per month`, "Parking"]);
-  if (Number(f.storageUnitFee) > 0) out.push(["Storage unit fee", `${money(f.storageUnitFee)} per month`, "Parking and storage"]);
-  if (Number(f.nonrefundablePetFee) > 0) out.push(["Nonrefundable pet fee", money(f.nonrefundablePetFee), "Fees and charges", "One time", "No"]);
+    out.push(["Parking fee", `${money(Number(f.parkingFeePerSpace) * Number(f.parkingAssigned))} per month`, "Parking, storage and keys"]);
+  if (Number(f.storageUnitFee) > 0) out.push(["Storage unit fee", `${money(f.storageUnitFee)} per month`, "Parking, storage and keys"]);
+  if (Number(f.nonrefundablePetFee) > 0) out.push(["Nonrefundable pet fee", money(f.nonrefundablePetFee), "Pets", "One time", "No"]);
   return out;
 }
 
@@ -133,6 +133,7 @@ export default function FeesSection({ lease, onSaved }) {
   const stored = storedFees(lease);
   const chargesFees = fees.length > 0 ? true : (lease.facts?.chargesFees ?? null);
   const showTable = chargesFees === true;
+  const total = lease.derivedFacts?.totalMonthlyPayment;
 
   async function run(fn) {
     setSaving(true);
@@ -166,9 +167,11 @@ export default function FeesSection({ lease, onSaved }) {
   const removeFee = (id) => run(() => api.del(`/api/leases/${lease.id}/fees/${id}`));
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium text-stone-900">Fees</h2>
-      <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
+    <div id="fees" className="scroll-mt-4 space-y-4 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
+      <h3 className="flex items-center gap-2 text-base font-semibold text-stone-900">
+        Fees
+        {chargesFees === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">1 left</span>}
+      </h3>
         <p className="text-stone-600">
           Every amount the tenant pays besides rent. The lease clauses that list fees, nonrefundable fees and what's due at signing are filled in from here.
         </p>
@@ -204,7 +207,7 @@ export default function FeesSection({ lease, onSaved }) {
                     <td className="py-2 pr-3">Yes</td>
                     <td className="py-2 pr-3">{refundable}</td>
                     <td className="py-2 pr-3">{when}</td>
-                    <td className="py-2 text-xs">Change it in {where}</td>
+                    <td className="py-2 text-xs">From {where}</td>
                   </tr>
                 ))}
                 {fees.map((f) =>
@@ -251,7 +254,11 @@ export default function FeesSection({ lease, onSaved }) {
               Add a fee
             </button>
           ))}
-      </div>
-    </section>
+      {total && (
+        <p className="border-t border-stone-200 pt-3 text-stone-600">
+          <span className="font-medium text-stone-700">Total monthly payment:</span> {money(total.value)} <span className="text-xs text-stone-500">(rent plus the required monthly fees, worked out)</span>
+        </p>
+      )}
+    </div>
   );
 }
