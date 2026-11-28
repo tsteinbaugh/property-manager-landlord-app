@@ -1,7 +1,7 @@
 import AboutClause from "../components/AboutClause";
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
-import { PageHeader } from "../components/PageSections";
+import { CardFrame, PageHeader, SectionedLayout, editButton, scrollToId } from "../components/PageSections";
 import BackLink from "../components/BackLink";
 import { sortJurisdictions, sortClausesForDisplay } from "../lib/jurisdictions";
 
@@ -175,6 +175,8 @@ export default function ClauseLibraryPage() {
     });
     setEditingId(null);
     setFormOpen(true);
+    // The form is in "Your clauses" at the top; take the landlord there.
+    setTimeout(() => scrollToId("your-clauses"), 0);
   }
 
   // Only the states the landlord's own properties are in (Taylor, 2026-11-21). In development,
@@ -275,30 +277,17 @@ export default function ClauseLibraryPage() {
 
   if (loading) return <p className="text-sm text-stone-500">Loading...</p>;
 
+  const providedGroups = groupByGroup(visibleTemplates(), groups, templates);
+  const groupAnchor = (group) => `group-${group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
   return (
     <div className="space-y-6">
       <BackLink fallback="/leases" />
 
-      <PageHeader title="Clause Library">
-        <p className="text-sm text-stone-600">
-          You can't change the wording of a provided clause, but you can copy it and edit your copy. Your own
-          clauses are fully editable. Either kind can be attached to a lease from the Lease Builder, or check "Include by default"
-          to have it added whenever you click "Add my default clauses" on a lease. To write your own clause from
-          scratch, click "Add clause".
-        </p>
-      </PageHeader>
-
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          onClick={() => openForm(null)}
-          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
-        >
-          Add clause
-        </button>
+      <PageHeader
+        title="Clause Library"
+        actions={
+          <>
         <label className="flex items-center gap-2 text-sm">
           <span className="font-medium text-stone-700">State</span>
           <select
@@ -322,7 +311,20 @@ export default function ClauseLibraryPage() {
                 ))}
           </select>
         </label>
-      </div>
+          </>
+        }
+      >
+        <p className="text-sm text-stone-600">
+          You can't change the wording of a provided clause, but you can copy it and edit your copy. Your own
+          clauses are fully editable. Either kind can be attached to a lease from the Lease Builder, or check "Include by default"
+          to have it added whenever you click "Add my default clauses" on a lease. To write your own clause from
+          scratch, click "Add clause".
+        </p>
+      </PageHeader>
+
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+      )}
 
       {availableStates.length === 0 && (
         <p className="text-sm text-amber-700">
@@ -330,8 +332,26 @@ export default function ClauseLibraryPage() {
         </p>
       )}
 
+      <SectionedLayout
+        sections={[
+          {
+            key: "yours",
+            title: "Your clauses",
+            hideTitle: true,
+            body: (
+              <CardFrame
+                id="your-clauses"
+                title="Your clauses"
+                action={
+                  !formOpen && (
+                    <button onClick={() => openForm(null)} className={editButton}>
+                      Add clause
+                    </button>
+                  )
+                }
+              >
       {formOpen && (
-        <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
           {editingId && (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
               Editing here only affects future attachments — leases this clause is already attached to keep
@@ -407,10 +427,8 @@ export default function ClauseLibraryPage() {
         </form>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Your Clauses</h2>
         {clauses.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+          <p className="text-stone-500">
             No clauses yet — add one, or copy a provided clause below to customize it.
           </p>
         ) : (
@@ -419,7 +437,7 @@ export default function ClauseLibraryPage() {
               <div key={group} className="space-y-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-400">{group}</h3>
                 {items.map((clause) => (
-                  <div key={clause.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+                  <div key={clause.id} className="rounded-lg border border-stone-200 p-3">
                     <p className="text-sm font-medium text-stone-900">{clause.title}</p>
                     {stateFilter === ALL_STATES && <StateTags states={clause.states} />}
                     <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(clause.bodyText)}</p>
@@ -446,20 +464,24 @@ export default function ClauseLibraryPage() {
             ))}
           </div>
         )}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Provided Clauses</h2>
+              </CardFrame>
+            ),
+          },
+          {
+            key: "provided",
+            title: "Provided clauses",
+            links: providedGroups.map(({ group }) => [groupAnchor(group), group]),
+            body: [
+              <div key="note">
         <p className="text-xs text-stone-500">
           Generic starting points, not legal advice — locked as shipped; copy one to edit it for your lease and
           state.
         </p>
-        <div className="space-y-4">
-          {groupByGroup(visibleTemplates(), groups, templates).map(({ group, items }) => (
-            <div key={group} className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-400">{group}</h3>
-              {items.map((template) => (
-                <div key={template.id} className="rounded-xl border border-stone-200 bg-stone-50 p-4">
+              </div>,
+              ...providedGroups.map(({ group, items }) => (
+                <CardFrame key={group} id={groupAnchor(group)} title={group}>
+                  {items.map((template) => (
+                    <div key={template.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3">
                   <p className="text-sm font-medium text-stone-900">
                     {template.title}
                     <ClauseTag tag={dutyHere(template) ? template.tag : template.tagElsewhere} />
@@ -500,12 +522,14 @@ export default function ClauseLibraryPage() {
                       </div>
                     }
                   />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+                    </div>
+                  ))}
+                </CardFrame>
+              )),
+            ],
+          },
+        ]}
+      />
     </div>
   );
 }

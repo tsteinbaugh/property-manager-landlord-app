@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { useApi } from "../hooks/useApi";
-import { PageHeader } from "../components/PageSections";
+import { CardFrame, PageHeader, StatusChip } from "../components/PageSections";
 import { rentSeverity, maintenanceSeverity, severityStyle, buildFlags } from "../lib/domainStatus";
 
 export default function DashboardPage() {
@@ -49,55 +49,65 @@ export default function DashboardPage() {
     })
     .sort((a, b) => b.severity - a.severity);
 
+  const attention = propertyCards.filter((c) => c.flags.length > 0).length;
+
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome${user?.firstName ? `, ${user.firstName}` : ""}`} subtitle="Your portfolio at a glance." />
+      <PageHeader
+        title={`Welcome${user?.firstName ? `, ${user.firstName}` : ""}`}
+        subtitle={loading ? "Your portfolio at a glance." : `${properties.length} propert${properties.length === 1 ? "y" : "ies"} · ${entities.length} owner${entities.length === 1 ? "" : "s"}`}
+        actions={!loading && properties.length > 0 && <StatusChip left={attention} leftText={`${attention} need${attention === 1 ? "s" : ""} attention`} doneText="All clear" />}
+      />
 
       {loading ? (
         <p className="text-sm text-stone-500">Loading...</p>
       ) : (
-        <>
-          {propertyCards.length > 0 && (
-            <div className="space-y-2">
-              <h2 className="text-sm font-medium text-stone-700">Your properties</h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {propertyCards.map(({ property, severity, flags }) => {
-                  const style = severityStyle(severity);
-                  return (
-                    <Link
-                      key={property.id}
-                      to={`/properties/${property.id}`}
-                      className={`block space-y-2 rounded-xl border p-4 shadow-sm hover:opacity-90 ${style.card}`}
-                    >
-                      <h3 className="font-medium text-stone-900">{property.name || property.address1}</h3>
-                      {flags.length === 0 ? (
-                        <p className="text-xs text-stone-400">All clear</p>
-                      ) : (
-                        <ul className="space-y-0.5">
-                          {flags.map((flag) => (
-                            <li key={flag.text} className={`text-xs font-medium ${severityStyle(flag.severity).flag}`}>
-                              {flag.text}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
+        propertyCards.length > 0 && (
+          <CardFrame
+            id="your-properties"
+            title="Your properties"
+            note="Worst first. Each shows rent and maintenance that need you."
+            action={
+              <Link to="/properties" className="text-sm text-emerald-700 hover:underline">
+                All properties →
+              </Link>
+            }
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {propertyCards.map(({ property, severity, flags }) => {
+                const style = severityStyle(severity);
+                return (
+                  <Link key={property.id} to={`/properties/${property.id}`} className={`block space-y-1 rounded-lg border p-3 hover:opacity-90 ${style.card}`}>
+                    <p className="font-medium text-stone-900">{property.name || property.address1}</p>
+                    {flags.length === 0 ? (
+                      <p className="text-xs text-stone-500">All clear</p>
+                    ) : (
+                      <ul className="space-y-0.5">
+                        {flags.map((flag) => (
+                          <li key={flag.text} className={`text-xs font-medium ${severityStyle(flag.severity).flag}`}>
+                            {flag.text}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Link>
+                );
+              })}
             </div>
-          )}
-        </>
+          </CardFrame>
+        )
       )}
 
       {!loading && entities.length === 0 && (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
-          Start by adding an{" "}
-          <Link to="/entities" className="text-emerald-700 hover:underline">
-            owner
-          </Link>{" "}
-          (you personally, or the LLC or other business that owns your properties).
-        </p>
+        <CardFrame id="get-started" title="Get started">
+          <p className="text-stone-600">
+            Start by adding an{" "}
+            <Link to="/entities" className="text-emerald-700 hover:underline">
+              owner
+            </Link>{" "}
+            (you personally, or the LLC or other business that owns your properties).
+          </p>
+        </CardFrame>
       )}
     </div>
   );
