@@ -524,6 +524,18 @@ Object.assign(DERIVE, {
     get: ({ account, property }) =>
       account?.landlordLicensed === true && property?.facts?.managerLicensed !== true && ["broker", "managing_broker", "leasing_agent"].includes(account.landlordLicenseType) ? account.landlordLicenseType : null,
   },
+  // The licensee is you (a license is a person's): your name on Your account,
+  // where the clause's own answers say the licensee is you.
+  licenseeName: {
+    from: "Your account",
+    get: ({ account, accountName, lease, property }) => {
+      if (account?.landlordLicensed !== true || !accountName) return null;
+      const st = property?.state;
+      if (st === "OK") return lease.facts?.licenseeRole === "owner" ? accountName : null;
+      if (st === "IL") return property?.facts?.managerLicensed !== true ? accountName : null;
+      return st === "IN" ? accountName : null;
+    },
+  },
   generalExciseTaxNumber: { from: "the owner's page", get: ({ entity }) => entity?.facts?.generalExciseTaxNumber || null },
   // Wyoming's guest clause prints "designated guest parking" or "on the
   // street"; a mix of the two is still asked.
@@ -611,13 +623,13 @@ function registeredAgentFor(entity, property) {
 // structured fields invented just to back a variable. Anything not already
 // modeled (smoking policy, acceptable payment methods, etc.) simply has no
 // variable and stays as plain clause text a landlord edits by hand.
-function buildVariableContext({ lease, property, entity, tenants, occupants = [], appliances = [], petDepositAmount = null, account = {} }) {
+function buildVariableContext({ lease, property, entity, tenants, occupants = [], appliances = [], petDepositAmount = null, account = {}, accountName = null }) {
   // Guarantors sign the lease but aren't tenants.
   const renters = tenants.filter((t) => t.role !== "GUARANTOR");
   const guarantors = tenants.filter((t) => t.role === "GUARANTOR");
   const fullName = (t) => `${t.firstName} ${t.lastName}`;
   const primary = renters.find((t) => t.role === "PRIMARY") || renters[0];
-  const derived = derivedAnswers({ lease, property, entity, tenants, occupants, deposits: lease.deposits || [], account });
+  const derived = derivedAnswers({ lease, property, entity, tenants, occupants, deposits: lease.deposits || [], account, accountName });
   const answered = Object.fromEntries(Object.entries(derived).map(([id, d]) => [id, d.value]));
   const pf = { ...(property?.facts || {}), ...answered };
   const managerName = pf.managerName || pf.managerCompany || null;

@@ -148,7 +148,7 @@ const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
   leaseClauses: true,
   property: {
-    include: { entity: { include: { user: { select: { facts: true } } } }, appliances: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
+    include: { entity: { include: { user: { select: { facts: true, name: true } } } }, appliances: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
   },
   // The pet deposit fills its amount; the security deposit's received date
   // answers a receipt clause (2026-11-27).
@@ -184,6 +184,7 @@ function withComputedLeaseFields(lease) {
     occupants,
     appliances: lease.property?.appliances || [],
     account: lease.property?.entity?.user?.facts || {},
+    accountName: lease.property?.entity?.user?.name || null,
     petDepositAmount: petDeposit?.amountHeld ?? null,
   });
   const leaseClauses = orderAndLabelClauses(lease.leaseClauses || []).map((clause) => ({
@@ -953,6 +954,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       occupants,
       appliances: property?.appliances || [],
       account: entity?.user?.facts || {},
+      accountName: entity?.user?.name || null,
       petDepositAmount: petDeposit?.amountHeld ?? null,
     });
     const holding = blanksHoldingPdf(lease.leaseClauses, context);

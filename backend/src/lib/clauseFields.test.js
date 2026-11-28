@@ -428,3 +428,21 @@ describe("utility clause answers from the property's Utilities (Taylor, 2026-11-
     expect(d("NV", u({ water: { whoPays: "CHARGED_BACK", method: "SUBMETER" } })).utilityRentException).toBeUndefined();
   });
 });
+
+describe("the licensee's name from Your account (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext } = require("./clauseVariables");
+  const d = (state, { lease = {}, property = {}, licensed = true } = {}) =>
+    derivedFacts(buildVariableContext({ lease: { facts: lease }, property: { state, facts: property }, entity: null, tenants: [], account: { landlordLicensed: licensed }, accountName: "Taylor Example" })).licenseeName;
+
+  it("fills it where the licensee is you", () => {
+    expect(d("IN").value).toBe("Taylor Example");
+    expect(d("IL").value).toBe("Taylor Example");
+    expect(d("OK", { lease: { licenseeRole: "owner" } }).value).toBe("Taylor Example");
+  });
+
+  it("leaves it asked otherwise", () => {
+    expect(d("IN", { licensed: false })).toBeUndefined();
+    expect(d("IL", { property: { managerLicensed: true } })).toBeUndefined();
+    expect(d("OK", { lease: { licenseeRole: "poa" } })).toBeUndefined();
+  });
+});
