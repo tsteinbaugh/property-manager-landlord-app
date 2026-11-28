@@ -294,6 +294,82 @@ Object.assign(DERIVE, {
     },
   },
 });
+// Clause questions answered from the property's own pages (Taylor, 2026-11-28).
+const { APPLIANCE_KINDS } = require("./factCatalog");
+const COOLING = ["centralAir", "windowAc", "evaporativeCooler"];
+function andList(items) {
+  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+const applianceName = (kind) => APPLIANCE_KINDS.find((a) => a.value === kind).label.toLowerCase();
+function waterCharge(property) {
+  const w = property?.facts?.utilities?.water;
+  if (!w?.whoPays) return null;
+  if (w.whoPays !== "CHARGED_BACK") return "none";
+  return w.method || null;
+}
+Object.assign(DERIVE, {
+  // "Only the following": listed only once every appliance is answered, so
+  // an unanswered one is never left out by accident.
+  maintainedAppliances: {
+    from: "the property's appliances",
+    get: ({ property }) => {
+      const a = property?.facts?.appliancesProvided || {};
+      if (!APPLIANCE_KINDS.every((k) => a[k.value])) return null;
+      const covered = APPLIANCE_KINDS.filter((k) => a[k.value] === "COVERED").map((k) => applianceName(k.value));
+      return covered.length ? andList(covered) : "none";
+    },
+  },
+  // A cooling unit left as-is is there but not maintained, which these
+  // clauses don't describe, so it's asked.
+  suppliedCoolingEquipment: {
+    from: "the property's appliances",
+    get: ({ property }) => {
+      const a = property?.facts?.appliancesProvided || {};
+      if (!COOLING.every((k) => a[k]) || COOLING.some((k) => a[k] === "AS_IS")) return null;
+      const covered = COOLING.filter((k) => a[k] === "COVERED").map(applianceName);
+      return covered.length ? andList(covered) : "none";
+    },
+  },
+  // A manager named on the property page means there is one; no name is
+  // not a No, so that is still asked.
+  hasManagingAgent: {
+    from: "the property's Property manager",
+    get: ({ property }) => (property?.facts?.managerCompany || property?.facts?.managerName ? "yes" : null),
+  },
+  waterAllocated: {
+    from: "the property's Utilities",
+    get: ({ property }) => {
+      const c = waterCharge(property);
+      return c == null ? null : c === "SHARED_SPLIT" ? "yes" : "no";
+    },
+  },
+  waterSubmetered: {
+    from: "the property's Utilities",
+    get: ({ property }) => {
+      const c = waterCharge(property);
+      return c == null ? null : c === "SUBMETER" ? "yes" : "no";
+    },
+  },
+  utilityDepositTaken: {
+    from: "this lease's utility deposit",
+    get: ({ lease }) => {
+      const v = lease.facts?.utilityDepositAmount;
+      return v == null || v === "" ? null : Number(v) > 0 ? "yes" : "no";
+    },
+  },
+  // Wyoming's guest clause prints "designated guest parking" or "on the
+  // street"; a mix of the two is still asked.
+  guestParkingLocation: {
+    from: "the property's Parking",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      const types = f.guestParking === true ? f.guestParkingTypes || [] : [];
+      if (types.length === 0) return null;
+      if (types.every((t) => t === "STREET")) return "street";
+      return types.includes("STREET") ? null : "designated";
+    },
+  },
+});
 // Answers worked out from the others, stored and typed alike.
 const COMPUTE = {
   goodCauseCovered: {

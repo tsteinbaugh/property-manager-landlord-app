@@ -209,3 +209,56 @@ describe("conclusions worked out from facts (2026-11-27)", () => {
     expect(d("CO", { propertyType: "SINGLE_FAMILY", coOwnerResides: "here" }).forCauseExemption?.value).toBe("b");
   });
 });
+
+describe("clause questions answered from the property's pages (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext, substituteVariables } = require("./clauseVariables");
+  const { APPLIANCE_KINDS } = require("./factCatalog");
+  const ctx = (propertyFacts, leaseFacts = {}) => buildVariableContext({ lease: { facts: leaseFacts }, property: { state: "WY", facts: propertyFacts }, entity: null, tenants: [] });
+  const d = (pf, lf) => derivedFacts(ctx(pf, lf));
+  const all = (term) => Object.fromEntries(APPLIANCE_KINDS.map((k) => [k.value, term]));
+
+  it("lists the appliances you maintain only once every one is answered", () => {
+    expect(d({ appliancesProvided: { refrigerator: "COVERED" } }).maintainedAppliances).toBeUndefined();
+    const a = { ...all("NOT_PROVIDED"), refrigerator: "COVERED", dishwasher: "COVERED", centralAir: "COVERED", washer: "AS_IS" };
+    expect(d({ appliancesProvided: a }).maintainedAppliances.value).toBe("refrigerator, dishwasher and central air conditioning");
+    expect(d({ appliancesProvided: all("NOT_PROVIDED") }).maintainedAppliances.value).toBe("none");
+    const t = CLAUSE_TEMPLATES.find((x) => x.id === "promised-repairs-wy");
+    expect(substituteVariables(t.bodyText, ctx({ appliancesProvided: a }))).toContain("refrigerator, dishwasher and central air conditioning");
+  });
+
+  it("fills the cooling equipment, and asks when a cooling unit is left as-is", () => {
+    expect(d({ appliancesProvided: { ...all("NOT_PROVIDED"), windowAc: "COVERED" } }).suppliedCoolingEquipment.value).toBe("window or wall air conditioner");
+    expect(d({ appliancesProvided: all("NOT_PROVIDED") }).suppliedCoolingEquipment.value).toBe("none");
+    expect(d({ appliancesProvided: { ...all("NOT_PROVIDED"), centralAir: "AS_IS" } }).suppliedCoolingEquipment).toBeUndefined();
+  });
+
+  it("knows there is a manager when one is named, and still asks otherwise", () => {
+    expect(d({ managerCompany: "Acme Rentals" }).hasManagingAgent.value).toBe("yes");
+    expect(d({}).hasManagingAgent).toBeUndefined();
+    const q = CATALOG.property.find((x) => x.id === "agentReceivesNotice");
+    expect(q.place).toBe("property.manager");
+    expect(isVisible(q, ["WY"], {})).toBe(false);
+    expect(isVisible(q, ["WY"], { managerName: "Pat" })).toBe(true);
+  });
+
+  it("reads Wyoming's water and utility-deposit questions from the Utilities and the deposit amount", () => {
+    const water = (whoPays, method) => d({ utilities: { water: { whoPays, method } } });
+    expect(water("CHARGED_BACK", "SHARED_SPLIT")).toMatchObject({ waterAllocated: { value: "yes" }, waterSubmetered: { value: "no" } });
+    expect(water("CHARGED_BACK", "SUBMETER")).toMatchObject({ waterAllocated: { value: "no" }, waterSubmetered: { value: "yes" } });
+    expect(water("TENANT_DIRECT")).toMatchObject({ waterAllocated: { value: "no" }, waterSubmetered: { value: "no" } });
+    expect(water("CHARGED_BACK").waterAllocated).toBeUndefined();
+    expect(d({}, { utilityDepositAmount: 150 }).utilityDepositTaken.value).toBe("yes");
+    expect(d({}, { utilityDepositAmount: 0 }).utilityDepositTaken.value).toBe("no");
+    expect(d({}, {}).utilityDepositTaken).toBeUndefined();
+  });
+
+  it("works out where guests park from the property's Parking", () => {
+    expect(d({ guestParking: true, guestParkingTypes: ["STREET"] }).guestParkingLocation.value).toBe("street");
+    expect(d({ guestParking: true, guestParkingTypes: ["LOT", "DRIVEWAY"] }).guestParkingLocation.value).toBe("designated");
+    expect(d({ guestParking: true, guestParkingTypes: ["LOT", "STREET"] }).guestParkingLocation).toBeUndefined();
+    expect(d({ guestParking: false }).guestParkingLocation).toBeUndefined();
+    const q = CATALOG.property.find((x) => x.id === "guestParkingLimits");
+    expect(isVisible(q, ["CO"], { guestParking: true })).toBe(true);
+    expect(isVisible(q, ["CO"], { guestParking: false })).toBe(false);
+  });
+});
