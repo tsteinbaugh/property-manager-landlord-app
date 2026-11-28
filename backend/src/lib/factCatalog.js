@@ -726,7 +726,7 @@ const STATE_CODES = [
 // pages, not a separate Lease questions card). `place` is
 // "<page>.<section>": property.address, property.structural,
 // property.parking, property.utilities, property.legal, property.manager,
-// property.disclosures, specs.furnishings, specs.flooring, lease.details,
+// property.disclosures, property.conditions, property.flood, specs.furnishings, specs.flooring, lease.details,
 // lease.firstMonth, lease.notices, lease.rentPayment, account.about, account.rentals,
 // owner.location, owner.rentals.
 const PLACE_BY_SECTION = {

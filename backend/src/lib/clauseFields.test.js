@@ -163,6 +163,27 @@ describe("clauseFields", () => {
     expect(blanks.filter((b) => STATEWIDE.includes(b.question?.id))).toEqual([]);
   });
 
+  it("asks the flood questions once on the property, and old flood history waits for Still true (2026-11-28)", () => {
+    const { gateConditions, RECHECK_IDS } = require("./conditionChecks");
+    for (const id of ["floodZoneAwareness", "propertyFloodCount", "floodSfhaMap", "floodEventHistory", "priorFloodDamage", "femaMapNumber", "floodFiveYearAwareness", "floodAreaKnowledge", "floodKnowledge", "floodDisclosureDetails", "floodDamageKnown", "floodClaimFiled", "floodAssistanceReceived"]) {
+      expect(PROPERTY_FIELDS.find((q) => q.id === id)?.place, id).toBe("property.flood");
+    }
+    // The only flood question left on the lease is Vermont's form date.
+    expect(LEASE_FIELDS.filter((q) => /flood|fema/i.test(q.id)).map((q) => q.id)).toEqual(["floodFormDate"]);
+    expect(RECHECK_IDS.has("propertyFloodCount")).toBe(true);
+    expect(RECHECK_IDS.has("floodZoneAwareness")).toBe(false);
+    const t = CLAUSE_TEMPLATES.find((x) => x.id === "flood-disclosure-il");
+    const lease = {
+      createdAt: "2026-11-20T00:00:00Z", facts: {}, confirmedConditions: {},
+      property: { state: "IL", address1: "1 A St", city: "Peoria", zip: "61602", facts: { floodZoneAwareness: "is not", propertyFloodCount: 2 }, factDates: { propertyFloodCount: "2026-01-01T00:00:00Z" } },
+    };
+    const text = (l) => substituteVariables(t.bodyText, buildVariableContext({ lease: gateConditions(l), property: gateConditions(l).property, entity: null, tenants: [] }));
+    // The map answer lasts; the count, given before this lease, waits.
+    expect(text(lease)).toContain(") is not aware that the rental property is located");
+    expect(text(lease)).not.toContain("flooding 2 times");
+    expect(text({ ...lease, confirmedConditions: { propertyFloodCount: "2026-11-21T00:00:00Z" } })).toContain("experienced flooding 2 times in the last 10 years");
+  });
+
   it("asks Wisconsin's reused follow-ups only when their answer calls for them (2026-11-28)", () => {
     const wi = (facts) => buildVariableContext({ lease: { facts }, property: { state: "WI", address1: "1 A St", city: "X", zip: "00000", facts: {} }, entity: null, tenants: [] });
     const ids = (id, facts) => clauseBlanks([CLAUSE_TEMPLATES.find((t) => t.id === id)], wi(facts)).map((b) => b.question?.id);

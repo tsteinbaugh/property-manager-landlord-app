@@ -26,6 +26,7 @@ const PROPERTY_PLACES = [
   "property.facilities",
   "property.disclosures",
   "property.conditions",
+  "property.flood",
 ];
 
 // amenities is edited as a comma-separated text field, same convention as
@@ -192,6 +193,14 @@ function propertyCards(property, catalog, entities) {
       places: ["property.conditions"],
       note: "What you know about the property that can change between tenants. Each new lease asks you to confirm these are still true before using them.",
       items: [view("property.conditions")],
+    },
+    has("property.flood") && {
+      key: "flood",
+      group: "legal",
+      title: "Flood",
+      places: ["property.flood"],
+      note: "What you know about flood risk and past flooding, for the lease's flood notice. Each new lease asks you to confirm the flood history is still true.",
+      items: [view("property.flood")],
     },
   ]
     .filter(Boolean)
@@ -485,6 +494,7 @@ export default function PropertyDetailPage() {
     facilities: <FactFieldsEdit {...factProps("property.facilities")} />,
     disclosures: <FactFieldsEdit {...factProps("property.disclosures")} />,
     conditions: <FactFieldsEdit {...factProps("property.conditions")} />,
+    flood: <FactFieldsEdit {...factProps("property.flood")} />,
   };
 
   const cards = catalog ? propertyCards(property, catalog, entities) : [];
