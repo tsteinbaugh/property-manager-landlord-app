@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PropertySpecSection from "../components/PropertySpecSection";
 import SpecItemDetailFields from "../components/SpecItemDetailFields";
 import BackLink from "../components/BackLink";
 import { formatDay } from "../lib/dates";
-import FactQuestionsCard from "../components/FactQuestions";
+import FactQuestionsCard, { factQuestionsLeft, useFactCatalog } from "../components/FactQuestions";
+import { CardFrame, SectionedLayout, StatusChip } from "../components/PageSections";
 
 function money(amount) {
   if (amount === null || amount === undefined) return null;
@@ -173,6 +174,7 @@ export default function PropertySpecsPage() {
   const { id } = useParams();
   const api = useApi();
 
+  const catalog = useFactCatalog();
   const [property, setProperty] = useState(null);
   const [paintSpecs, setPaintSpecs] = useState([]);
   const [flooringSpecs, setFlooringSpecs] = useState([]);
@@ -226,7 +228,7 @@ export default function PropertySpecsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, showRetired]);
 
-  if (loading) return <p className="text-sm text-stone-500">Loading...</p>;
+  if (loading && !property) return <p className="text-sm text-stone-500">Loading...</p>;
   if (!property) return <p className="text-sm text-red-700">{error || "Property not found."}</p>;
 
   const allItems = [
@@ -274,125 +276,16 @@ export default function PropertySpecsPage() {
     return a.label.localeCompare(b.label, undefined, { numeric: true });
   });
 
-  return (
-    <div className="space-y-6">
-      <BackLink fallback={`/properties/${id}`} />
-
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-      )}
-
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl text-stone-900">Property Specs</h1>
-          <p className="text-sm text-stone-500">{property.name || property.address1}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-stone-600">
-            <input
-              type="checkbox"
-              checked={showRetired}
-              onChange={(e) => setShowRetired(e.target.checked)}
-              className="h-4 w-4 rounded border-stone-300"
-            />
-            Show retired
-          </label>
-          <div className="flex rounded-lg border border-stone-300 bg-white p-1 text-sm">
-            <button
-              onClick={() => setView("room")}
-              className={`rounded-md px-3 py-1.5 font-medium ${view === "room" ? "bg-emerald-700 text-white" : "text-stone-600 hover:bg-stone-100"}`}
-            >
-              By Room
-            </button>
-            <button
-              onClick={() => setView("category")}
-              className={`rounded-md px-3 py-1.5 font-medium ${view === "category" ? "bg-emerald-700 text-white" : "text-stone-600 hover:bg-stone-100"}`}
-            >
-              By Category
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* The furnishings, appliance and carpet questions live here (Taylor, 2026-11-22). */}
-      <FactQuestionsCard
-        title="Furnishings, appliances and carpet"
-        intro="The lease builder uses these answers to decide which clauses this property's leases need."
-        target="property"
-        places={["specs.furnishings", "specs.flooring"]}
-        states={[property.state]}
-        answers={property.facts}
-        fromSpecs={property.factsFromSpecs}
-        disabled={property.archived}
-        onSave={async (facts) => {
-          const updated = await api.put(`/api/properties/${id}/facts`, { facts });
-          setProperty(updated);
-        }}
-      />
-
-      {view === "room" ? (
-        <div className="space-y-6">
-          <p className="text-xs text-stone-400">
-            Read-only browse view — click a card for details, switch to By Category to add or edit.
-          </p>
-          {rooms.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
-              No specs recorded for this property yet. Switch to By Category to add some.
-            </p>
-          ) : (
-            rooms.map((room) => (
-              <div key={room.label} className="space-y-3">
-                <h2 className="text-lg font-medium text-stone-900">{room.label}</h2>
-                <div className="space-y-2">
-                  {room.items.length === 0 && (
-                    <p className="rounded-xl border border-dashed border-stone-200 bg-white px-4 py-3 text-sm text-stone-400">
-                      No specs recorded yet.
-                    </p>
-                  )}
-                  {room.items.map((item) => {
-                    const itemKey = `${item.category}-${item.id}`;
-                    const expanded = expandedItem === itemKey;
-                    return (
-                      <div
-                        key={itemKey}
-                        onClick={() => setExpandedItem(expanded ? null : itemKey)}
-                        className="cursor-pointer rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-emerald-300"
-                      >
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm text-stone-700">{roomSummary(item)}</p>
-                          <div className="flex items-center gap-2 text-xs">
-                            {!item.active && (
-                              <span className="rounded-full bg-stone-200 px-2 py-0.5 font-medium text-stone-500">Retired</span>
-                            )}
-                            {item.lowStock && (
-                              <span className="rounded-full bg-red-100 px-2 py-0.5 font-medium text-red-800">Low stock</span>
-                            )}
-                            {item.warrantyExpiringSoon && (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800">
-                                Warranty expiring
-                              </span>
-                            )}
-                            <span className="rounded-full bg-stone-100 px-2 py-0.5 font-medium text-stone-600">
-                              {item.category}
-                            </span>
-                          </div>
-                        </div>
-                        {expanded && (
-                          <div className="mt-3 border-t border-stone-200 pt-3">
-                            <SpecItemDetailFields item={item} fields={fieldsByCategory[item.category]} />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      ) : (
-        <div className="space-y-8">
+  const facts = {
+    places: ["specs.furnishings", "specs.flooring"],
+  };
+  const left = factQuestionsLeft(catalog, "property", [property.state], property.facts, facts.places);
+  const group = (keys) => keys.map((k) => SPEC_CARDS[k]);
+  const SPEC_CARDS = {
+    paint: (
           <PropertySpecSection
+            key="paint"
+            anchor="paint"
             title="Paint"
             addLabel="Add paint"
             emptyLabel="No paint specs yet."
@@ -407,8 +300,11 @@ export default function PropertySpecsPage() {
                 .join(" · ")
             }
           />
-
+    ),
+    flooring: (
           <PropertySpecSection
+            key="flooring"
+            anchor="flooring"
             title="Flooring"
             addLabel="Add flooring"
             emptyLabel="No flooring specs yet."
@@ -426,8 +322,11 @@ export default function PropertySpecsPage() {
               </>
             )}
           />
-
+    ),
+    countertops: (
           <PropertySpecSection
+            key="countertops"
+            anchor="countertops"
             title="Countertops"
             addLabel="Add countertop"
             emptyLabel="No countertop specs yet."
@@ -440,8 +339,11 @@ export default function PropertySpecsPage() {
               [c.location, c.brand, c.material, c.expense ? money(c.expense.amount) : null].filter(Boolean).join(" · ")
             }
           />
-
+    ),
+    fixtures: (
           <PropertySpecSection
+            key="fixtures"
+            anchor="fixtures"
             title="Fixtures"
             addLabel="Add fixture"
             emptyLabel="No fixtures yet."
@@ -456,8 +358,11 @@ export default function PropertySpecsPage() {
                 .join(" · ")
             }
           />
-
+    ),
+    appliances: (
           <PropertySpecSection
+            key="appliances"
+            anchor="appliances"
             title="Appliances & Systems"
             addLabel="Add appliance"
             emptyLabel="No appliances or systems yet."
@@ -477,8 +382,11 @@ export default function PropertySpecsPage() {
               </>
             )}
           />
-
+    ),
+    backsplash: (
           <PropertySpecSection
+            key="backsplash"
+            anchor="backsplash"
             title="Backsplash"
             addLabel="Add backsplash"
             emptyLabel="No backsplash specs yet."
@@ -491,8 +399,11 @@ export default function PropertySpecsPage() {
               [b.location, b.brand, b.material, b.expense ? money(b.expense.amount) : null].filter(Boolean).join(" · ")
             }
           />
-
+    ),
+    exterior: (
           <PropertySpecSection
+            key="exterior"
+            anchor="exterior"
             title="Exterior / Grounds"
             addLabel="Add exterior feature"
             emptyLabel="No exterior features yet."
@@ -503,8 +414,113 @@ export default function PropertySpecsPage() {
             onChange={load}
             renderSummary={(e) => [e.location, e.name, e.size].filter(Boolean).join(" · ")}
           />
+    )
+  };
+  const roomCard = (room) => (
+    <CardFrame key={room.label} id={`room-${room.label}`} title={room.label}>
+      {room.items.length === 0 && <p className="text-stone-500">No specs recorded yet.</p>}
+      {room.items.map((item) => {
+        const itemKey = `${item.category}-${item.id}`;
+        const expanded = expandedItem === itemKey;
+        return (
+          <div key={itemKey} onClick={() => setExpandedItem(expanded ? null : itemKey)} className="cursor-pointer rounded-lg border border-stone-200 px-3 py-2 hover:border-emerald-300">
+            <div className="flex items-center justify-between">
+              <p className="text-stone-700">{roomSummary(item)}</p>
+              <div className="flex items-center gap-2 text-xs">
+                {!item.active && <span className="rounded-full bg-stone-200 px-2 py-0.5 font-medium text-stone-500">Retired</span>}
+                {item.lowStock && <span className="rounded-full bg-red-100 px-2 py-0.5 font-medium text-red-800">Low stock</span>}
+                {item.warrantyExpiringSoon && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800">Warranty expiring</span>}
+                <span className="rounded-full bg-stone-100 px-2 py-0.5 font-medium text-stone-600">{item.category}</span>
+              </div>
+            </div>
+            {expanded && (
+              <div className="mt-3 border-t border-stone-200 pt-3">
+                <SpecItemDetailFields item={item} fields={fieldsByCategory[item.category]} />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </CardFrame>
+  );
+  const sections = [
+    {
+      key: "lease-questions",
+      title: "For the leases",
+      left,
+      body: (
+        /* The furnishings, appliance and carpet questions live here (Taylor, 2026-11-22). */
+        <FactQuestionsCard
+          id="furnishings"
+          title="Furnishings, appliances and carpet"
+          intro="The lease builder uses these answers to decide which clauses this property's leases need."
+          target="property"
+          places={facts.places}
+          states={[property.state]}
+          answers={property.facts}
+          fromSpecs={property.factsFromSpecs}
+          disabled={property.archived}
+          onSave={async (answers) => {
+            const updated = await api.put(`/api/properties/${id}/facts`, { facts: answers });
+            setProperty(updated);
+          }}
+        />
+      ),
+    },
+    ...(view === "room"
+      ? [
+          {
+            key: "rooms",
+            title: "By room",
+            links: rooms.map((r) => [`room-${r.label}`, r.label]),
+            body: rooms.length ? rooms.map(roomCard) : <p className="text-sm text-stone-500">No specs recorded for this property yet. Switch to By category to add some.</p>,
+          },
+        ]
+      : [
+          { key: "finishes", title: "Finishes", links: [["paint", "Paint"], ["flooring", "Flooring"], ["countertops", "Countertops"], ["backsplash", "Backsplash"]], body: group(["paint", "flooring", "countertops", "backsplash"]) },
+          { key: "equipment", title: "Fixtures and appliances", links: [["fixtures", "Fixtures"], ["appliances", "Appliances and systems"]], body: group(["fixtures", "appliances"]) },
+          { key: "outside", title: "Exterior and grounds", body: group(["exterior"]) },
+        ]),
+  ];
+  const toggle = (value, label) => (
+    <button onClick={() => setView(value)} className={`rounded-md px-3 py-1.5 font-medium ${view === value ? "bg-emerald-700 text-white" : "text-stone-600 hover:bg-stone-100"}`}>
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="space-y-6">
+      <BackLink fallback={`/properties/${id}`} />
+
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <div className="space-y-1">
+          <h1 className="text-2xl text-stone-900">Property Specs</h1>
+          <p className="text-sm text-stone-600">
+            <Link to={`/properties/${id}`} className="text-emerald-700 hover:underline">
+              {property.name || property.address1}
+            </Link>{" "}
+            · {allItems.length} item{allItems.length === 1 ? "" : "s"} recorded
+          </p>
+          <p className="text-sm text-stone-600">{view === "room" ? "By room is for browsing: click an item for its details. Switch to By category to add or edit." : "Add, edit and retire items by category."}</p>
         </div>
-      )}
+        <div className="flex flex-col items-end gap-2">
+          {catalog && <StatusChip left={left} leftText={`${left} question${left === 1 ? "" : "s"} left`} doneText="All questions answered" />}
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-stone-600">
+              <input type="checkbox" checked={showRetired} onChange={(e) => setShowRetired(e.target.checked)} className="h-4 w-4 rounded border-stone-300" />
+              Show retired
+            </label>
+            <div className="flex rounded-lg border border-stone-300 bg-white p-1 text-sm">
+              {toggle("room", "By room")}
+              {toggle("category", "By category")}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <SectionedLayout sections={sections} />
     </div>
   );
 }

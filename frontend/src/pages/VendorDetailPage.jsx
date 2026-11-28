@@ -4,6 +4,7 @@ import { useApi } from "../hooks/useApi";
 import BackLink from "../components/BackLink";
 import { formatDay } from "../lib/dates";
 import TextsQuestion, { withTexts } from "../components/TextsQuestion";
+import { CardFrame, SectionedLayout, StatusChip, editButton, primaryButton, secondaryButton } from "../components/PageSections";
 
 const STATUS_STYLES = {
   OPEN: "bg-amber-100 text-amber-800",
@@ -91,192 +92,165 @@ export default function VendorDetailPage() {
 
   const totalSpent = requests.reduce((sum, r) => sum + Number(r.actualCost || 0), 0);
 
-  if (loading) return <p className="text-sm text-stone-500">Loading...</p>;
+  if (loading && !vendor) return <p className="text-sm text-stone-500">Loading...</p>;
   if (!vendor) return <p className="text-sm text-red-700">{error || "Vendor not found."}</p>;
+
+  const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
+  const field = (key, label, { type = "text", span = "", required = false } = {}) => (
+    <label className={`block text-sm ${span}`}>
+      <span className="mb-1 block font-medium text-stone-700">
+        {label}
+        {required ? " *" : ""}
+      </span>
+      <input required={required} type={type} value={form[key] || ""} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={input} />
+    </label>
+  );
+  const cancel = () => {
+    setForm(vendor);
+    setEditing(false);
+  };
+  const phoneLeft = vendor.phone && (vendor.phoneTexts === null || vendor.phoneTexts === undefined) ? 1 : 0;
+  const rows = [
+    ["Trade", vendor.trade],
+    ["Phone", withTexts(vendor.phone, vendor.phoneTexts)],
+    ["Email", vendor.email],
+    ["Preferred", vendor.preferred ? "Yes" : null],
+    ["Notes", vendor.notes],
+  ].filter(([, v]) => v);
+
+  const contactCard = (
+    <CardFrame
+      id="contact"
+      title="Contact"
+      left={phoneLeft}
+      action={
+        !editing && (
+          <button onClick={() => setEditing(true)} className={editButton}>
+            Edit
+          </button>
+        )
+      }
+    >
+      {editing ? (
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {field("name", "Name", { required: true })}
+            {field("trade", "Trade")}
+            <div>
+              {field("phone", "Phone")}
+              <TextsQuestion value={form.phoneTexts} onChange={(v) => setForm({ ...form, phoneTexts: v })} />
+            </div>
+            {field("email", "Email", { type: "email" })}
+            <label className="flex items-center gap-2 self-end pb-2 text-sm">
+              <input type="checkbox" checked={form.preferred} onChange={(e) => setForm({ ...form, preferred: e.target.checked })} className="h-4 w-4 rounded border-stone-300" />
+              <span className="font-medium text-stone-700">Preferred</span>
+            </label>
+            {field("notes", "Notes", { span: "sm:col-span-2" })}
+          </div>
+          <div className="flex gap-2">
+            <button type="submit" disabled={submitting} className={primaryButton}>
+              {submitting ? "Saving..." : "Save"}
+            </button>
+            <button type="button" onClick={cancel} className={secondaryButton}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : rows.length ? (
+        <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+          {rows.map(([label, value]) => (
+            <p key={label} className={`text-stone-600 ${label === "Notes" ? "sm:col-span-2" : ""}`}>
+              <span className="font-medium text-stone-700">{label}:</span> {value}
+            </p>
+          ))}
+        </div>
+      ) : (
+        <p className="text-stone-500">Nothing entered yet.</p>
+      )}
+    </CardFrame>
+  );
+
+  const historyCard = (
+    <CardFrame key="history" id="history" title="Maintenance history" action={requests.length > 0 && <span className="text-stone-600">Total spent: {money(totalSpent)}</span>}>
+      {requests.length === 0 ? (
+        <p className="text-stone-500">No maintenance requests assigned to this vendor yet.</p>
+      ) : (
+        <ul className="divide-y divide-stone-100">
+          {requests.map((request) => (
+            <li key={request.id} className="py-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-stone-900">{request.title}</span>
+                  <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">{propertyLabel(request.propertyId)}</span>
+                </div>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[request.status]}`}>{request.status.replace("_", " ")}</span>
+              </div>
+              <p className="text-xs text-stone-500">
+                {formatDay(request.reportedDate)}
+                {request.actualCost ? ` · ${money(request.actualCost)}` : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </CardFrame>
+  );
+
+  const schedulesCard = (
+    <CardFrame key="schedules" id="schedules" title="Recurring schedules">
+      {schedules.length === 0 ? (
+        <p className="text-stone-500">No recurring schedules assigned to this vendor.</p>
+      ) : (
+        <ul className="divide-y divide-stone-100">
+          {schedules.map((schedule) => (
+            <li key={schedule.id} className="py-2">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-stone-900">{schedule.title}</span>
+                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">{propertyLabel(schedule.propertyId)}</span>
+                {schedule.overdue && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Overdue</span>}
+              </div>
+              <p className="text-xs text-stone-500">Every {schedule.intervalDays} days</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </CardFrame>
+  );
+
+  const sections = [
+    { key: "basics", title: "Basics", left: phoneLeft, body: contactCard },
+    { key: "work", title: "Work", body: [historyCard, schedulesCard] },
+  ];
 
   return (
     <div className="space-y-6">
       <BackLink fallback="/maintenance" />
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-      )}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl text-stone-900">{vendor.name}</h1>
-              {vendor.preferred && (
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-                  Preferred
-                </span>
-              )}
-            </div>
-            {vendor.trade && <p className="text-sm text-stone-500">{vendor.trade}</p>}
-          </div>
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <div className="space-y-1">
+          <h1 className="flex items-center gap-3 text-2xl text-stone-900">
+            {vendor.name}
+            {vendor.preferred && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Preferred</span>}
+          </h1>
+          <p className="text-sm text-stone-600">{[vendor.trade, withTexts(vendor.phone, vendor.phoneTexts), vendor.email].filter(Boolean).join(" · ")}</p>
+          <p className="text-sm text-stone-600">
+            {requests.length} request{requests.length === 1 ? "" : "s"}
+            {requests.length > 0 ? `, ${money(totalSpent)} spent` : ""}
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <StatusChip left={phoneLeft} leftText="1 question left" doneText="All questions answered" />
           {!editing && (
-            <div className="flex shrink-0 gap-3 text-sm">
-              <button onClick={() => setEditing(true)} className="text-emerald-700 hover:underline">
-                Edit
-              </button>
-              <button onClick={handleDelete} className="text-red-600 hover:underline">
-                Delete
-              </button>
-            </div>
+            <button onClick={handleDelete} className="px-2 text-sm text-red-600 hover:underline">
+              Delete
+            </button>
           )}
         </div>
-
-        {editing ? (
-          <form onSubmit={handleSave} className="mt-4 space-y-4 border-t border-stone-200 pt-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Name *</span>
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Trade</span>
-                <input
-                  value={form.trade || ""}
-                  onChange={(e) => setForm({ ...form, trade: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <div>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Phone</span>
-                  <input
-                    value={form.phone || ""}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  />
-                </label>
-                <TextsQuestion value={form.phoneTexts} onChange={(v) => setForm({ ...form, phoneTexts: v })} />
-              </div>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-stone-700">Email</span>
-                <input
-                  type="email"
-                  value={form.email || ""}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-              <label className="flex items-center gap-2 self-end pb-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.preferred}
-                  onChange={(e) => setForm({ ...form, preferred: e.target.checked })}
-                  className="h-4 w-4 rounded border-stone-300"
-                />
-                <span className="font-medium text-stone-700">Preferred</span>
-              </label>
-              <label className="block text-sm sm:col-span-2">
-                <span className="mb-1 block font-medium text-stone-700">Notes</span>
-                <input
-                  value={form.notes || ""}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                />
-              </label>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
-              >
-                {submitting ? "Saving..." : "Save changes"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setForm(vendor);
-                  setEditing(false);
-                }}
-                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="mt-4 space-y-1 border-t border-stone-200 pt-4 text-sm">
-            {vendor.phone && <p className="text-stone-700">{withTexts(vendor.phone, vendor.phoneTexts)}</p>}
-            {vendor.email && <p className="text-stone-700">{vendor.email}</p>}
-            {vendor.notes && <p className="text-stone-500">{vendor.notes}</p>}
-          </div>
-        )}
       </div>
 
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium text-stone-900">Maintenance history</h2>
-          {requests.length > 0 && (
-            <p className="text-sm text-stone-500">Total spent: {money(totalSpent)}</p>
-          )}
-        </div>
-        {requests.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
-            No maintenance requests assigned to this vendor yet.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {requests.map((request) => (
-              <div key={request.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-stone-900">{request.title}</span>
-                    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-                      {propertyLabel(request.propertyId)}
-                    </span>
-                  </div>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[request.status]}`}>
-                    {request.status.replace("_", " ")}
-                  </span>
-                </div>
-                <p className="text-xs text-stone-400">
-                  {formatDay(request.reportedDate)}
-                  {request.actualCost ? ` · ${money(request.actualCost)}` : ""}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Recurring schedules</h2>
-        {schedules.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
-            No recurring schedules assigned to this vendor.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {schedules.map((schedule) => (
-              <div key={schedule.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-stone-900">{schedule.title}</span>
-                  <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-                    {propertyLabel(schedule.propertyId)}
-                  </span>
-                  {schedule.overdue && (
-                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">
-                      Overdue
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-stone-400">every {schedule.intervalDays} days</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <SectionedLayout sections={sections} />
     </div>
   );
 }

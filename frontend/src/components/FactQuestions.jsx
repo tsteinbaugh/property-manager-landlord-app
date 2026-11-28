@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { formatDay } from "../lib/dates";
 import { JURISDICTION_NAMES as STATE_NAMES } from "../lib/jurisdictions";
+import { CardFrame, editButton, primaryButton, secondaryButton } from "./PageSections";
 
 // The applicability questions (backend/src/lib/factCatalog.js) for one record:
 // a property, a lease, a property's owner or the landlord's account. Mirrors the backend's
@@ -285,7 +286,22 @@ export function displayValue(q, value, catalog) {
 // fromSpecs: answers Property Specs supply when the landlord hasn't answered
 // (carpet flooring answers "Does the rental have carpet?"), shown but not saved.
 // places: show only the questions that live in these page sections (factCatalog.js `place`).
-export default function FactQuestionsCard({ title, target, states, answers, onSave, disabled, intro, fromSpecs = {}, places = null, ownerKind = null }) {
+// How many questions a FactQuestionsCard shows that still need an answer (the
+// backend's isUnanswered test): its "N left" tag and the page's menu dots.
+export function factQuestionsLeft(catalog, target, states, answers, places = null, ownerKind = null) {
+  if (!catalog) return 0;
+  return catalog.questions[target].filter((q) => {
+    if (places && !places.includes(q.place)) return false;
+    if (!isVisible(q, states, answers || {}, ownerKind)) return false;
+    if (q.counts === false || q.type === "checkbox" || q.type === "appliances") return false;
+    const v = answers?.[q.id];
+    if (q.type === "pickAny") return !Array.isArray(v) || v.length === 0;
+    if (q.type === "utilities") return catalog.utilityKinds.some((u) => !v?.[u.value]?.whoPays);
+    return v === undefined || v === null || v === "";
+  }).length;
+}
+
+export default function FactQuestionsCard({ id, title, target, states, answers, onSave, disabled, intro, fromSpecs = {}, places = null, ownerKind = null }) {
   const catalog = useFactCatalog();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(answers || {});
@@ -342,27 +358,28 @@ export default function FactQuestionsCard({ title, target, states, answers, onSa
     }
   }
 
+  const left = factQuestionsLeft(catalog, target, states, answers, places, ownerKind);
+  if (questions.length === 0) return null;
+
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
-          {intro && <p className="mt-1 text-sm text-stone-500">{intro}</p>}
-        </div>
-        {!editing && !disabled && (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
-          >
-            Edit
+    <CardFrame
+      id={id}
+      title={title}
+      left={left}
+      note={intro}
+      action={
+        !editing &&
+        !disabled && (
+          <button type="button" onClick={() => setEditing(true)} className={editButton}>
+            {questions.some(rowFor) ? "Edit" : "Answer"}
           </button>
-        )}
-      </div>
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        )
+      }
+    >
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       {editing ? (
-        <form onSubmit={handleSave} className="mt-4 space-y-6 border-t border-stone-200 pt-4">
+        <form onSubmit={handleSave} className="space-y-6">
           {sections.map((section) => (
             <div key={section}>
               {!(sections.length === 1 && section === title) && (
@@ -399,9 +416,9 @@ export default function FactQuestionsCard({ title, target, states, answers, onSa
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+              className={primaryButton}
             >
-              {saving ? "Saving..." : "Save answers"}
+              {saving ? "Saving..." : "Save"}
             </button>
             <button
               type="button"
@@ -409,14 +426,14 @@ export default function FactQuestionsCard({ title, target, states, answers, onSa
                 setDraft(answers || {});
                 setEditing(false);
               }}
-              className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              className={secondaryButton}
             >
               Cancel
             </button>
           </div>
         </form>
       ) : (
-        <dl className="mt-4 space-y-4 border-t border-stone-200 pt-4 text-sm">
+        <dl className="space-y-4">
           {!questions.some(rowFor) && <p className="text-stone-500">Nothing answered yet.</p>}
           {sections.map((section) => {
             // Answered rows only; an unticked checkbox and an ordinary No aren't shown.
@@ -443,6 +460,6 @@ export default function FactQuestionsCard({ title, target, states, answers, onSa
           })}
         </dl>
       )}
-    </div>
+    </CardFrame>
   );
 }

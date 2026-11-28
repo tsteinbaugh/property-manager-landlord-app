@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
-import FactQuestionsCard from "../components/FactQuestions";
+import FactQuestionsCard, { factQuestionsLeft, useFactCatalog } from "../components/FactQuestions";
+import { StatusChip } from "../components/PageSections";
 
 // The landlord's own answers that apply to every property, whichever owner
 // holds it: questions about the user personally (a real estate license, a
@@ -10,6 +11,7 @@ export default function AccountPage() {
   const api = useApi();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const catalog = useFactCatalog();
 
   useEffect(() => {
     api.get("/api/me/facts").then(setData).catch((err) => setError(err.message));
@@ -19,15 +21,19 @@ export default function AccountPage() {
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!data) return <p className="text-sm text-stone-500">Loading...</p>;
 
+  const left = factQuestionsLeft(catalog, "account", data.propertyStates, data.facts);
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Your account</h1>
-        <p className="mt-1 text-sm text-stone-500">
-          Your name and email are in the account menu (top right). The answers below apply to all of your properties.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <div className="space-y-1">
+          <h1 className="text-2xl text-stone-900">Your account</h1>
+          <p className="text-sm text-stone-600">Your name and email are in the account menu (top right). The answers below apply to all of your properties.</p>
+        </div>
+        {catalog && <StatusChip left={left} leftText={`${left} question${left === 1 ? "" : "s"} left`} doneText="All questions answered" />}
       </div>
       <FactQuestionsCard
+        id="about-you"
         title="About you"
         intro="How you run your rentals. Some states' leases depend on these. Where an owner lives (or a business's principal office) is on each owner's page."
         target="account"

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useApi } from "../hooks/useApi";
 import SearchableSelect from "./SearchableSelect";
 import SpecItemDetailFields from "./SpecItemDetailFields";
+import { CardFrame, editButton } from "./PageSections";
 
 function emptyFormFor(fields) {
   return Object.fromEntries(fields.map((f) => [f.key, f.type === "select" ? f.options[0]?.value || "" : ""]));
@@ -13,7 +14,7 @@ function emptyFormFor(fields) {
 // Specs is always property-scoped, no cross-property picker needed), combined with
 // SimpleRecordSection's fields-array-driven form rendering, extended with
 // `select`/`searchable-select` field types.
-export default function PropertySpecSection({ title, addLabel, emptyLabel, items, fields, apiPath, propertyId, onChange, renderSummary }) {
+export default function PropertySpecSection({ anchor, title, addLabel, emptyLabel, items, fields, apiPath, propertyId, onChange, renderSummary }) {
   const api = useApi();
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(() => emptyFormFor(fields));
@@ -86,21 +87,21 @@ export default function PropertySpecSection({ title, addLabel, emptyLabel, items
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-stone-900">{title}</h2>
-        <button
-          onClick={() => openForm(null)}
-          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
-        >
-          {addLabel}
-        </button>
-      </div>
-
+    <CardFrame
+      id={anchor}
+      title={title}
+      action={
+        !formOpen && (
+          <button onClick={() => openForm(null)} className={editButton}>
+            {addLabel}
+          </button>
+        )
+      }
+    >
       {error && <p className="text-sm text-red-700">{error}</p>}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {fields.map((field) => (
               <label key={field.key} className="block text-sm">
@@ -161,7 +162,7 @@ export default function PropertySpecSection({ title, addLabel, emptyLabel, items
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">{emptyLabel}</p>
+        <p className="text-stone-500">{emptyLabel}</p>
       ) : (
         <div className="space-y-2">
           {items.map((item) => {
@@ -170,7 +171,7 @@ export default function PropertySpecSection({ title, addLabel, emptyLabel, items
               <div
                 key={item.id}
                 onClick={() => setExpandedId(expanded ? null : item.id)}
-                className={`cursor-pointer rounded-xl border bg-white p-4 shadow-sm hover:border-emerald-300 ${item.active === false ? "border-stone-200 opacity-60" : "border-stone-200"}`}
+                className={`cursor-pointer rounded-lg border bg-white px-3 py-2 hover:border-emerald-300 ${item.active === false ? "border-stone-200 opacity-60" : "border-stone-200"}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -231,6 +232,6 @@ export default function PropertySpecSection({ title, addLabel, emptyLabel, items
           })}
         </div>
       )}
-    </section>
+    </CardFrame>
   );
 }
