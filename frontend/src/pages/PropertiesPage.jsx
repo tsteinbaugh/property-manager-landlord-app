@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
-import { PageHeader } from "../components/PageSections";
+import { CardFrame, PageHeader } from "../components/PageSections";
 import RentStatusPill from "../components/RentStatusPill";
 
 const EMPTY_FORM = {
@@ -130,28 +130,12 @@ export default function PropertiesPage() {
         title={showArchived ? "Archived properties" : "Properties"}
         subtitle={showArchived ? "Locked and hidden from normal browsing. Unarchive one to bring it back." : "Every property is owned by one of your owners."}
         actions={
-        !showArchived && (
-          <button
-            onClick={openCreateForm}
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
-          >
-            Add property
-          </button>
-        )
-        }
-      />
-
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-      )}
-
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <label className="block max-w-xs text-sm">
-          <span className="mb-1 block font-medium text-stone-700">Filter by owner</span>
+          <>
           <select
             value={entityFilter}
             onChange={(e) => setEntityFilter(e.target.value)}
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            aria-label="Filter by owner"
+            className="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
           >
             <option value="">All owners</option>
             {entities.map((entity) => (
@@ -160,19 +144,30 @@ export default function PropertiesPage() {
               </option>
             ))}
           </select>
-        </label>
         <button
           type="button"
           onClick={() => setShowArchived((v) => !v)}
-          className="text-sm font-medium text-stone-500 hover:text-stone-700 hover:underline"
+          className="whitespace-nowrap text-sm font-medium text-stone-600 hover:text-stone-800 hover:underline"
         >
           {showArchived ? "← Back to active properties" : "View archived properties"}
         </button>
-      </div>
+
+            {!showArchived && (
+              <button onClick={openCreateForm} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+                Add property
+              </button>
+            )}
+          </>
+        }
+      />
+
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+      )}
 
       {formOpen && (
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-medium text-stone-900">New property</h2>
+        <CardFrame id="new-property" title="New property">
+        <form onSubmit={handleSubmit} className="space-y-4">
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block text-sm">
@@ -197,7 +192,6 @@ export default function PropertiesPage() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="Maple St"
               />
             </label>
 
@@ -208,7 +202,6 @@ export default function PropertiesPage() {
                 value={form.address1}
                 onChange={(e) => setForm({ ...form, address1: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="123 Maple St"
               />
             </label>
 
@@ -218,7 +211,6 @@ export default function PropertiesPage() {
                 value={form.address2}
                 onChange={(e) => setForm({ ...form, address2: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="Unit, apt, etc."
               />
             </label>
 
@@ -229,7 +221,6 @@ export default function PropertiesPage() {
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="Frederick"
               />
             </label>
 
@@ -241,7 +232,6 @@ export default function PropertiesPage() {
                   value={form.state}
                   onChange={(e) => setForm({ ...form, state: e.target.value })}
                   className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  placeholder="CO"
                 />
               </label>
 
@@ -252,7 +242,6 @@ export default function PropertiesPage() {
                   value={form.zip}
                   onChange={(e) => setForm({ ...form, zip: e.target.value })}
                   className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                  placeholder="80530"
                 />
               </label>
             </div>
@@ -264,7 +253,6 @@ export default function PropertiesPage() {
                 value={form.yearBuilt}
                 onChange={(e) => setForm({ ...form, yearBuilt: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="1998"
               />
             </label>
 
@@ -275,7 +263,6 @@ export default function PropertiesPage() {
                 value={form.sqFt}
                 onChange={(e) => setForm({ ...form, sqFt: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="1800"
               />
             </label>
 
@@ -287,7 +274,6 @@ export default function PropertiesPage() {
                 value={form.bedrooms}
                 onChange={(e) => setForm({ ...form, bedrooms: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="3"
               />
             </label>
 
@@ -300,7 +286,6 @@ export default function PropertiesPage() {
                 value={form.bathrooms}
                 onChange={(e) => setForm({ ...form, bathrooms: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="2.5"
               />
             </label>
 
@@ -310,9 +295,8 @@ export default function PropertiesPage() {
                 value={form.amenities}
                 onChange={(e) => setForm({ ...form, amenities: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="Garage, Fenced yard, Central AC"
               />
-              <span className="mt-1 block text-xs text-stone-400">Comma-separated</span>
+              <span className="mt-1 block text-xs text-stone-500">Separate them with commas.</span>
             </label>
           </div>
 
@@ -333,21 +317,24 @@ export default function PropertiesPage() {
             </button>
           </div>
         </form>
+        </CardFrame>
       )}
 
       {loading ? (
         <p className="text-sm text-stone-500">Loading...</p>
-      ) : properties.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+      ) : (
+        <CardFrame id="property-list" title={`${showArchived ? "Archived properties" : "Your properties"} (${properties.length})`}>
+          {properties.length === 0 ? (
+        <p className="text-stone-500">
           {showArchived ? "No archived properties." : "No properties yet."}
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {properties.map((property) => (
             <Link
               key={property.id}
               to={`/properties/${property.id}`}
-              className="block space-y-2 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-emerald-300"
+              className="block space-y-1 rounded-lg border border-stone-200 p-3 hover:border-emerald-300"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-medium text-stone-900">{property.name || property.address1}</h3>
@@ -371,6 +358,8 @@ export default function PropertiesPage() {
             </Link>
           ))}
         </div>
+      )}
+        </CardFrame>
       )}
     </div>
   );

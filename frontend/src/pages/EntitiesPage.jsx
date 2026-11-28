@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
-import { PageHeader } from "../components/PageSections";
+import { CardFrame, PageHeader } from "../components/PageSections";
 import { formatDay } from "../lib/dates";
 
 const ENTITY_TYPES = [
@@ -89,8 +89,8 @@ export default function EntitiesPage() {
       )}
 
       {formOpen && (
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-medium text-stone-900">New owner</h2>
+        <CardFrame id="new-owner" title="New owner">
+        <form onSubmit={handleSubmit} className="space-y-4">
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block text-sm">
@@ -100,7 +100,6 @@ export default function EntitiesPage() {
                 value={form.legalName}
                 onChange={(e) => setForm({ ...form, legalName: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                placeholder="Steinbaugh Estates LLC"
               />
             </label>
 
@@ -142,21 +141,24 @@ export default function EntitiesPage() {
             </button>
           </div>
         </form>
+        </CardFrame>
       )}
 
       {loading ? (
         <p className="text-sm text-stone-500">Loading...</p>
-      ) : entities.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+      ) : (
+        <CardFrame id="owner-list" title={`Your owners (${entities.length})`}>
+          {entities.length === 0 ? (
+        <p className="text-stone-500">
           No owners yet. Add one to start attaching properties to it.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {entities.map((entity) => (
             <Link
               key={entity.id}
               to={`/entities/${entity.id}`}
-              className="block space-y-2 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-emerald-300"
+              className="block space-y-1 rounded-lg border border-stone-200 p-3 hover:border-emerald-300"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-medium text-stone-900">{entity.legalName}</h3>
@@ -181,6 +183,8 @@ export default function EntitiesPage() {
             </Link>
           ))}
         </div>
+      )}
+        </CardFrame>
       )}
     </div>
   );

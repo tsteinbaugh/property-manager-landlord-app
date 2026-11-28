@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
-import { PageHeader } from "../components/PageSections";
+import { CardFrame, PageHeader } from "../components/PageSections";
 
 export default function FinancesPage() {
   const api = useApi();
@@ -35,16 +35,17 @@ export default function FinancesPage() {
       {loading ? (
         <p className="text-sm text-stone-500">Loading...</p>
       ) : properties.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+        <p className="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-600 shadow-sm">
           No properties yet.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <CardFrame id="ledgers" title="Property ledgers">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {properties.map((property) => (
             <Link
               key={property.id}
               to={`/finances/${property.id}`}
-              className="block space-y-1 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-emerald-300"
+              className="block space-y-1 rounded-lg border border-stone-200 p-3 hover:border-emerald-300"
             >
               <h3 className="font-medium text-stone-900">{property.name || property.address1}</h3>
               <p className="text-sm text-stone-500">
@@ -57,6 +58,7 @@ export default function FinancesPage() {
             </Link>
           ))}
         </div>
+        </CardFrame>
       )}
     </div>
   );
