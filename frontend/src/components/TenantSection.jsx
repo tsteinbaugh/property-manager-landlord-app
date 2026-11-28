@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import { CardFrame, editButton } from "./PageSections";
 import SearchableSelect from "./SearchableSelect";
 import TextsQuestion from "./TextsQuestion";
 
@@ -100,23 +101,22 @@ export default function TenantSection({ items, onChange, propertyId, properties,
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-stone-900">Tenants</h2>
-        {!hideAddForm && (
-          <button
-            onClick={openForm}
-            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
-          >
+    <CardFrame
+      id="tenant-list"
+      title={`Tenants${items.length ? ` (${items.length})` : ""}`}
+      action={
+        !hideAddForm &&
+        !formOpen && (
+          <button onClick={openForm} className={editButton}>
             Add tenant
           </button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {error && <p className="text-sm text-red-700">{error}</p>}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
           {copySourceOptions.length > 0 && (
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-stone-700">
@@ -216,7 +216,7 @@ export default function TenantSection({ items, onChange, propertyId, properties,
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+        <p className="text-stone-500">
           {hideAddForm
             ? "No deleted tenants."
             : isPickerMode
@@ -224,12 +224,12 @@ export default function TenantSection({ items, onChange, propertyId, properties,
               : "No tenants or applicants for this property yet."}
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((tenant) => (
             <Link
               key={tenant.id}
               to={`/tenants/${tenant.id}`}
-              className="block space-y-2 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-emerald-300"
+              className="block space-y-1 rounded-lg border border-stone-200 p-3 hover:border-emerald-300"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-medium text-stone-900">
@@ -238,7 +238,7 @@ export default function TenantSection({ items, onChange, propertyId, properties,
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${APPLICATION_STATUS_STYLES[tenant.applicationStatus] || "bg-stone-100 text-stone-600"}`}
                 >
-                  {tenant.applicationStatus}
+                  {tenant.applicationStatus.charAt(0) + tenant.applicationStatus.slice(1).toLowerCase()}
                 </span>
               </div>
               {isPickerMode && <p className="text-xs text-stone-400">{propertyLabel(tenant.propertyId)}</p>}
@@ -254,6 +254,6 @@ export default function TenantSection({ items, onChange, propertyId, properties,
           ))}
         </div>
       )}
-    </section>
+    </CardFrame>
   );
 }

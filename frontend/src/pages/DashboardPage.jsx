@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 import { rentSeverity, maintenanceSeverity, severityStyle, buildFlags } from "../lib/domainStatus";
 
 export default function DashboardPage() {
@@ -50,10 +51,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl text-stone-900">Welcome{user?.firstName ? `, ${user.firstName}` : ""}</h1>
-        <p className="text-sm text-stone-500">Your portfolio at a glance.</p>
-      </div>
+      <PageHeader title={`Welcome${user?.firstName ? `, ${user.firstName}` : ""}`} subtitle="Your portfolio at a glance." />
 
       {loading ? (
         <p className="text-sm text-stone-500">Loading...</p>

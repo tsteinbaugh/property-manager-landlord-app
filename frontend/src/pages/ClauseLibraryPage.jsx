@@ -1,6 +1,7 @@
 import AboutClause from "../components/AboutClause";
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 import BackLink from "../components/BackLink";
 import { sortJurisdictions, sortClausesForDisplay } from "../lib/jurisdictions";
 
@@ -278,15 +279,14 @@ export default function ClauseLibraryPage() {
     <div className="space-y-6">
       <BackLink fallback="/leases" />
 
-      <div>
-        <h1 className="text-2xl text-stone-900">Clause Library</h1>
-        <p className="text-sm text-stone-500">
+      <PageHeader title="Clause Library">
+        <p className="text-sm text-stone-600">
           You can't change the wording of a provided clause, but you can copy it and edit your copy. Your own
           clauses are fully editable. Either kind can be attached to a lease from the Lease Builder, or check "Include by default"
           to have it added whenever you click "Add my default clauses" on a lease. To write your own clause from
           scratch, click "Add clause".
         </p>
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>

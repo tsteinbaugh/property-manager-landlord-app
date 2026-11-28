@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 import { formatDay } from "../lib/dates";
 
 const ENTITY_TYPES = [
@@ -65,26 +66,23 @@ export default function EntitiesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl text-stone-900">Owners</h1>
-          <p className="text-sm text-stone-500">The legal owner behind each of your properties.</p>
-        </div>
-        <button
-          onClick={() => setFormOpen(true)}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
-        >
-          Add owner
-        </button>
-      </div>
-
-      <p className="rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-600">
+      <PageHeader
+        title="Owners"
+        subtitle="The legal owner behind each of your properties."
+        actions={
+          <button onClick={() => setFormOpen(true)} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+            Add owner
+          </button>
+        }
+      >
+      <p className="text-sm text-stone-600">
         An owner is who legally owns a property on paper: you personally, or an LLC or other business
         that owns a property. You were set up with a default Self / Personal owner (you) when you signed up,
         so you don't need to add one to add a property. If you form an LLC later, add it here as a new
         owner, then go to that property and reassign it to the LLC. Don't try to convert your Self /
         Personal owner into the LLC, since that would carry over any other properties still using it.
       </p>
+      </PageHeader>
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>

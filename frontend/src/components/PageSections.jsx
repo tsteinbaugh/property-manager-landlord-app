@@ -85,3 +85,19 @@ export function SectionedLayout({ sections }) {
     </div>
   );
 }
+
+// A list page's top card: title, a line under it, and its actions on the right.
+export function PageHeader({ title, subtitle, actions, children }) {
+  return (
+    <div className="space-y-3 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl text-stone-900">{title}</h1>
+          {subtitle && <p className="text-sm text-stone-600">{subtitle}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap items-center justify-end gap-3">{actions}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}

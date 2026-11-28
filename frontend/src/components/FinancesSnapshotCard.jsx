@@ -15,9 +15,9 @@ export default function FinancesSnapshotCard({ propertyId, incomes, expenses }) 
   const net = totalIncome - totalExpenses;
 
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+    <section id="finances-card" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-stone-900">Finances</h2>
+        <h3 className="text-base font-semibold text-stone-900">Finances</h3>
         <Link to={`/finances/${propertyId}`} className="text-sm text-emerald-700 hover:underline">
           View full ledger →
         </Link>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 import TenantSection from "../components/TenantSection";
 
 export default function TenantsPage() {
@@ -36,23 +37,15 @@ export default function TenantsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl text-stone-900">{showDeleted ? "Deleted tenants" : "Tenants"}</h1>
-          <p className="text-sm text-stone-500">
-            {showDeleted
-              ? "Hidden from normal browsing — open one to restore it."
-              : "Every tenant and applicant across all your properties."}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowDeleted((v) => !v)}
-          className="text-sm font-medium text-stone-500 hover:text-stone-700 hover:underline"
-        >
-          {showDeleted ? "← Back to tenants" : "View deleted"}
-        </button>
-      </div>
+      <PageHeader
+        title={showDeleted ? "Deleted tenants" : "Tenants"}
+        subtitle={showDeleted ? "Hidden from normal browsing. Open one to restore it." : "Every tenant and applicant across all your properties."}
+        actions={
+          <button type="button" onClick={() => setShowDeleted((v) => !v)} className="whitespace-nowrap text-sm font-medium text-stone-600 hover:text-stone-800 hover:underline">
+            {showDeleted ? "← Back to tenants" : "View deleted"}
+          </button>
+        }
+      />
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>

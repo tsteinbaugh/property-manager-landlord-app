@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 import RentStatusPill from "../components/RentStatusPill";
 
 const EMPTY_FORM = {
@@ -111,8 +112,8 @@ export default function PropertiesPage() {
   if (!loading && entities.length === 0) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl text-stone-900">Properties</h1>
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+        <PageHeader title="Properties" />
+        <p className="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-600 shadow-sm">
           You need at least one owner before adding a property.{" "}
           <Link to="/entities" className="text-emerald-700 hover:underline">
             Add one first
@@ -125,24 +126,20 @@ export default function PropertiesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl text-stone-900">{showArchived ? "Archived properties" : "Properties"}</h1>
-          <p className="text-sm text-stone-500">
-            {showArchived
-              ? "Locked and hidden from normal browsing — unarchive one to bring it back."
-              : "Every property is owned by one of your owners."}
-          </p>
-        </div>
-        {!showArchived && (
+      <PageHeader
+        title={showArchived ? "Archived properties" : "Properties"}
+        subtitle={showArchived ? "Locked and hidden from normal browsing. Unarchive one to bring it back." : "Every property is owned by one of your owners."}
+        actions={
+        !showArchived && (
           <button
             onClick={openCreateForm}
             className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
           >
             Add property
           </button>
-        )}
-      </div>
+        )
+        }
+      />
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>

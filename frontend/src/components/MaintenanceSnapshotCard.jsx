@@ -15,9 +15,9 @@ export default function MaintenanceSnapshotCard({ propertyId, requests, schedule
   const overdueSchedules = schedules.filter((s) => s.overdue);
 
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+    <section id="maintenance-card" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-stone-900">Maintenance</h2>
+        <h3 className="text-base font-semibold text-stone-900">Maintenance</h3>
         <Link to={`/maintenance?propertyId=${propertyId}`} className="text-sm text-emerald-700 hover:underline">
           View maintenance →
         </Link>

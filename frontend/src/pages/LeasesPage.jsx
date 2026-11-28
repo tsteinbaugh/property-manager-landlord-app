@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 import LeaseSection from "../components/LeaseSection";
 
 export default function LeasesPage() {
@@ -37,14 +38,11 @@ export default function LeasesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h1 className="text-2xl text-stone-900">{showDeleted ? "Deleted leases" : "Leases"}</h1>
-          <p className="text-sm text-stone-500">
-            {showDeleted ? "Hidden from normal browsing — open one to restore it." : "Every lease across all your properties."}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-4">
+      <PageHeader
+        title={showDeleted ? "Deleted leases" : "Leases"}
+        subtitle={showDeleted ? "Hidden from normal browsing. Open one to restore it." : "Every lease across all your properties."}
+        actions={
+          <>
           {!showDeleted && (
             <Link to="/clauses" className="whitespace-nowrap text-sm text-emerald-700 hover:underline">
               Manage clause library →
@@ -53,12 +51,13 @@ export default function LeasesPage() {
           <button
             type="button"
             onClick={() => setShowDeleted((v) => !v)}
-            className="whitespace-nowrap text-sm font-medium text-stone-500 hover:text-stone-700 hover:underline"
+            className="whitespace-nowrap text-sm font-medium text-stone-600 hover:text-stone-800 hover:underline"
           >
             {showDeleted ? "← Back to leases" : "View deleted"}
           </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>

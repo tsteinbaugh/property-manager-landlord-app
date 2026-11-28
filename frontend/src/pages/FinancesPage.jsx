@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 
 export default function FinancesPage() {
   const api = useApi();
@@ -25,10 +26,7 @@ export default function FinancesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl text-stone-900">Finances</h1>
-        <p className="text-sm text-stone-500">Pick a property to see its full income and expense ledger.</p>
-      </div>
+      <PageHeader title="Finances" subtitle="Pick a property to see its full income and expense ledger." />
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>

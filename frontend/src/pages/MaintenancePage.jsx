@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import { CardFrame, PageHeader, editButton } from "../components/PageSections";
 import MaintenanceRequestSection from "../components/MaintenanceRequestSection";
 import MaintenanceScheduleSection from "../components/MaintenanceScheduleSection";
 import BackLink from "../components/BackLink";
@@ -94,37 +95,29 @@ export default function MaintenancePage() {
   if (loading) return <p className="text-sm text-stone-500">Loading...</p>;
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-start justify-between gap-2">
-        {filterProperty ? (
-          <div>
-            <BackLink fallback={`/properties/${filterProperty.id}`} />
-            <h1 className="mt-2 text-2xl text-stone-900">{filterProperty.name || filterProperty.address1}</h1>
-            <p className="text-sm text-stone-500">
-              {filterProperty.address1}, {filterProperty.city}, {filterProperty.state} {filterProperty.zip}
-            </p>
-            <Link to={`/properties/${filterProperty.id}`} className="text-xs text-emerald-700 hover:underline">
-              View this property's full page →
-            </Link>
-          </div>
-        ) : (
-          <div>
-            <h1 className="text-2xl text-stone-900">{showDeleted ? "Deleted maintenance items" : "Maintenance"}</h1>
-            <p className="text-sm text-stone-500">
-              {showDeleted
-                ? "Hidden from normal browsing — open one to restore it."
-                : "Open tickets, upcoming preventive work, and your vendor directory."}
-            </p>
-          </div>
+    <div className="space-y-6">
+      {filterProperty && <BackLink fallback={`/properties/${filterProperty.id}`} />}
+      <PageHeader
+        title={filterProperty ? filterProperty.name || filterProperty.address1 : showDeleted ? "Deleted maintenance items" : "Maintenance"}
+        subtitle={
+          filterProperty
+            ? `${filterProperty.address1}, ${filterProperty.city}, ${filterProperty.state} ${filterProperty.zip}`
+            : showDeleted
+              ? "Hidden from normal browsing. Open one to restore it."
+              : "Open tickets, upcoming preventive work, and your vendor directory."
+        }
+        actions={
+          <button type="button" onClick={() => setShowDeleted((v) => !v)} className="whitespace-nowrap text-sm font-medium text-stone-600 hover:text-stone-800 hover:underline">
+            {showDeleted ? "← Back to maintenance" : "View deleted"}
+          </button>
+        }
+      >
+        {filterProperty && (
+          <Link to={`/properties/${filterProperty.id}`} className="text-sm text-emerald-700 hover:underline">
+            View this property's full page →
+          </Link>
         )}
-        <button
-          type="button"
-          onClick={() => setShowDeleted((v) => !v)}
-          className="shrink-0 whitespace-nowrap text-sm font-medium text-stone-500 hover:text-stone-700 hover:underline"
-        >
-          {showDeleted ? "← Back to maintenance" : "View deleted"}
-        </button>
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
@@ -147,21 +140,22 @@ export default function MaintenancePage() {
       />
 
       {!showDeleted && (
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium text-stone-900">Vendors</h2>
-          <button
-            onClick={() => setVendorFormOpen(true)}
-            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
-          >
-            Add vendor
-          </button>
-        </div>
+      <CardFrame
+        id="vendors"
+        title="Vendors"
+        action={
+          !vendorFormOpen && (
+            <button onClick={() => setVendorFormOpen(true)} className={editButton}>
+              Add vendor
+            </button>
+          )
+        }
+      >
 
         {vendorFormOpen && (
           <form
             onSubmit={handleAddVendor}
-            className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm"
+            className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-4"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block text-sm">
@@ -241,7 +235,7 @@ export default function MaintenancePage() {
         )}
 
         {vendors.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+          <p className="text-stone-500">
             No vendors yet.
           </p>
         ) : (
@@ -250,7 +244,7 @@ export default function MaintenancePage() {
               <Link
                 key={vendor.id}
                 to={`/vendors/${vendor.id}`}
-                className="block space-y-1 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-emerald-300"
+                className="block space-y-1 rounded-lg border border-stone-200 p-3 hover:border-emerald-300"
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-medium text-stone-900">{vendor.name}</h3>
@@ -270,7 +264,7 @@ export default function MaintenancePage() {
             ))}
           </div>
         )}
-      </section>
+      </CardFrame>
       )}
     </div>
   );

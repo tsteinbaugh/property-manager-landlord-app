@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
+import { CardFrame, editButton } from "./PageSections";
 import { SPEC_LINK_FIELD_NAMES, fetchSpecLinkOptions, encodeSpecLink, decodeSpecLink } from "../lib/specLinks";
 import { formatDay } from "../lib/dates";
 
@@ -170,23 +171,22 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-stone-900">Maintenance requests</h2>
-        {!hideAddForm && (
-          <button
-            onClick={() => openForm(null)}
-            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
-          >
+    <CardFrame
+      id="requests"
+      title="Maintenance requests"
+      action={
+        !hideAddForm && !formOpen && (
+          <button onClick={() => openForm(null)} className={editButton}>
             Add request
           </button>
-        )}
-      </div>
+        )
+      }
+    >
 
       {error && <p className="text-sm text-red-700">{error}</p>}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+        <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {isPickerMode && (
               <label className="block text-sm">
@@ -366,7 +366,7 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
+        <p className="text-stone-500">
           {hideAddForm
             ? "No deleted maintenance requests."
             : isPickerMode
@@ -376,7 +376,7 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
       ) : (
         <div className="space-y-2">
           {items.map((request) => (
-            <div key={request.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+            <div key={request.id} className="rounded-lg border border-stone-200 p-3">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="font-medium text-stone-900">{request.title}</span>
@@ -443,6 +443,6 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
           ))}
         </div>
       )}
-    </section>
+    </CardFrame>
   );
 }

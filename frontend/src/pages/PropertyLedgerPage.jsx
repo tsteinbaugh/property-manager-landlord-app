@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import { PageHeader } from "../components/PageSections";
 import ReceiptsPanel from "../components/ReceiptsPanel";
 import RentTrackerSection from "../components/RentTrackerSection";
 import { categoryLabel, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from "../lib/financeLabels";
@@ -228,15 +229,11 @@ export default function PropertyLedgerPage() {
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
       )}
 
-      <div>
-        <h1 className="text-2xl text-stone-900">{property.name || property.address1}</h1>
-        <p className="text-sm text-stone-500">
-          {property.address1}, {property.city}, {property.state} {property.zip}
-        </p>
-        <Link to={`/properties/${property.id}`} className="text-xs text-emerald-700 hover:underline">
+      <PageHeader title={property.name || property.address1} subtitle={`${property.address1}, ${property.city}, ${property.state} ${property.zip}`}>
+        <Link to={`/properties/${property.id}`} className="text-sm text-emerald-700 hover:underline">
           View this property's full page →
         </Link>
-      </div>
+      </PageHeader>
 
       <div className="flex items-center justify-between border-b border-stone-200">
         <div className="flex gap-1">
