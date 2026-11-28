@@ -403,6 +403,11 @@ Object.assign(DERIVE, {
       return part == null || total == null || part > total ? null : (total - part).toFixed(2);
     },
   },
+  // Known conditions (2026-11-28): a No on the property's Yes/No answers its
+  // follow-up, which is asked only on a Yes.
+  knownCodeViolations: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.codeViolations === false ? "None" : null) },
+  adjacentBedBugUnits: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.bedBugs === false ? "none" : null) },
+  moldKnowledge: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.mold === false ? "none" : null) },
   // Quick wins (Taylor, 2026-11-28): answers already stored elsewhere.
   condoOrCoop: {
     from: "the property's Association answer",

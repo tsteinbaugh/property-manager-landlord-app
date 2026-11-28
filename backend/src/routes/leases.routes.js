@@ -1,4 +1,5 @@
 const express = require("express");
+const { RECHECK_IDS, conditionsToConfirm, gateConditions } = require("../lib/conditionChecks");
 const { tagIn } = require("../lib/stateScopedTags");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
@@ -173,12 +174,14 @@ function sanitizeFileName(fileName) {
 // substitution the generated PDF uses, so on-screen display can never drift
 // from what generate-document actually produces.
 function withComputedLeaseFields(lease) {
+  // Changeable property answers count only once confirmed for this lease.
+  const gated = gateConditions(lease);
   const tenants = (lease.leaseTenants || []).map((lt) => ({ ...lt.tenant, role: lt.role }));
   const occupants = (lease.leaseTenants || []).flatMap((lt) => lt.tenant.occupants || []);
   const petDeposit = (lease.deposits || []).find((d) => d.type === "PET");
   const context = buildVariableContext({
     lease,
-    property: lease.property,
+    property: gated.property,
     entity: lease.property?.entity,
     tenants,
     occupants,
@@ -193,7 +196,13 @@ function withComputedLeaseFields(lease) {
     terms: clauseTerms(clause.bodyText),
     required: isRequiredClause(clause),
   }));
-  return { ...lease, leaseClauses, clauseBlanks: clauseBlanks(leaseClauses, context), derivedFacts: derivedFacts(context) };
+  return {
+    ...lease,
+    leaseClauses,
+    clauseBlanks: clauseBlanks(leaseClauses, context),
+    derivedFacts: derivedFacts(context),
+    conditionsToConfirm: conditionsToConfirm(lease),
+  };
 }
 
 // What the applicability rules can see about a lease: its property, the
@@ -207,7 +216,7 @@ async function ruleContext(lease, userId) {
   const propertyCountByState = {};
   for (const { state } of ownedStates) propertyCountByState[state] = (propertyCountByState[state] || 0) + 1;
   return {
-    property: lease.property,
+    property: gateConditions(lease).property,
     lease,
     account: owner?.facts || {},
     landlord: { propertyCount: ownedStates.length, propertyCountByState },
@@ -908,6 +917,24 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // way document-confirm does. The result then shows up in the same
   // Document section as an uploaded PDF, downloaded through the same
   // presigned-GET flow.
+  // "Still true" for the property's changeable answers (Known conditions,
+  // Taylor, 2026-11-28): records the time for each id given.
+  router.post("/:id/confirm-conditions", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    if (!lease || lease.userId !== req.currentUser.id) {
+      return res.status(404).json({ error: "Lease not found" });
+    }
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids : [];
+    if (ids.length === 0 || ids.some((id) => !RECHECK_IDS.has(id))) {
+      return res.status(400).json({ error: "ids must list the property answers being confirmed" });
+    }
+    const now = new Date().toISOString();
+    const confirmedConditions = { ...(lease.confirmedConditions || {}), ...Object.fromEntries(ids.map((id) => [id, now])) };
+    await prisma.lease.update({ where: { id: lease.id }, data: { confirmedConditions } });
+    const full = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    res.json(withComputedLeaseFields(full));
+  });
+
   router.post("/:id/generate-document", async (req, res) => {
     const lease = await prisma.lease.findUnique({
       where: { id: req.params.id },
@@ -939,7 +966,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       });
     }
 
-    const property = lease.property;
+    const property = gateConditions(lease).property;
     const entity = property.entity;
 
     const tenants = lease.leaseTenants.map((lt) => ({ ...lt.tenant, role: lt.role }));

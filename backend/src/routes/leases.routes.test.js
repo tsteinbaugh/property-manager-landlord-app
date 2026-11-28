@@ -333,6 +333,38 @@ describe("leases routes", () => {
     expect(all.body.map((l) => l.id).sort()).toEqual([deleted.id, kept.id].sort());
   });
 
+  describe("Known conditions: still true? (Taylor, 2026-11-28)", () => {
+    async function wiLease() {
+      await prisma.property.update({
+        where: { id: property.id },
+        data: { state: "WI", facts: { codeViolations: true, knownCodeViolations: "Loose stair rail" }, factDates: { codeViolations: "2026-01-01T00:00:00.000Z", knownCodeViolations: "2026-01-01T00:00:00.000Z" } },
+      });
+      return prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1500.00" } });
+    }
+
+    it("asks to confirm answers given before the lease, and stops once confirmed", async () => {
+      const lease = await wiLease();
+      const before = await request(app).get(`/api/leases/${lease.id}`);
+      expect(before.body.conditionsToConfirm.map((c) => c.id).sort()).toEqual(["codeViolations", "knownCodeViolations"]);
+      const res = await request(app).post(`/api/leases/${lease.id}/confirm-conditions`).send({ ids: ["codeViolations", "knownCodeViolations"] });
+      expect(res.status).toBe(200);
+      expect(res.body.conditionsToConfirm).toEqual([]);
+    });
+
+    it("counts an answer changed after the lease was created as current", async () => {
+      const lease = await wiLease();
+      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { knownCodeViolations: "None now" } });
+      const res = await request(app).get(`/api/leases/${lease.id}`);
+      expect(res.body.conditionsToConfirm.map((c) => c.id)).toEqual(["codeViolations"]);
+    });
+
+    it("refuses an id that isn't a changeable property answer", async () => {
+      const lease = await wiLease();
+      const res = await request(app).post(`/api/leases/${lease.id}/confirm-conditions`).send({ ids: ["yearBuilt"] });
+      expect(res.status).toBe(400);
+    });
+  });
+
   it("?deleted=all finds a lease even when its property is archived", async () => {
     const lease = await prisma.lease.create({
       data: { propertyId: property.id, userId: property.userId, startDate: new Date("2026-09-01"), monthlyRent: "1800.00" },
@@ -1323,10 +1355,10 @@ describe("leases routes", () => {
       );
       if (Object.keys(facts).length) await request(app).put(`/api/properties/${property.id}/facts`).send({ facts });
       await request(app).post(`/api/leases/${lease.id}/clauses/add-defaults`);
-      // The 1950 house gets the Required federal lead disclosure, whose questions must be answered.
-      await request(app).put(`/api/leases/${lease.id}/facts`).send({
-        facts: { noticePortal: "none", leadPaintKnowledge: "none", leadPaintRecords: "none", leasingAgentInvolved: "no" },
-      });
+      // The 1950 house gets the Required federal lead disclosure, whose questions must be answered
+      // (what you know about lead is on the property since 2026-11-28).
+      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { leadPaintKnowledge: "none", leadPaintRecords: "none" } });
+      await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { noticePortal: "none", leasingAgentInvolved: "no" } });
       // The Required habitability notice prints the owner's notice address and email.
       await prisma.entity.update({
         where: { id: property.entityId },

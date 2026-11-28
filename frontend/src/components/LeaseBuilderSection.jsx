@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import MissingFactsPanel from "./MissingFactsPanel";
+import ConditionsCheck from "./ConditionsCheck";
 import AboutClause from "./AboutClause";
 import { ClauseBlanksPanel, ClauseTerms } from "./ClauseBlanks";
 import { Link } from "react-router-dom";
@@ -251,6 +252,7 @@ export default function LeaseBuilderSection({ lease, onChange }) {
 
       {error && <p className="text-sm text-red-700">{error}</p>}
 
+      <ConditionsCheck lease={lease} onSaved={onChange} />
       {applicability?.questions.length > 0 && (
         <MissingFactsPanel lease={lease} questions={applicability.questions} onSaved={onChange} />
       )}

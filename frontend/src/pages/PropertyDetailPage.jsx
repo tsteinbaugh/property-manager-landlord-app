@@ -24,6 +24,7 @@ const PROPERTY_PLACES = [
   "property.access",
   "property.facilities",
   "property.disclosures",
+  "property.conditions",
 ];
 
 // amenities is edited as a comma-separated text field, same convention as
@@ -164,6 +165,14 @@ function propertySections(property, catalog) {
       title: "Disclosures",
       note: `What you know about the property that the law in ${property.state} makes you tell a tenant.`,
       items: [view("property.disclosures")],
+    });
+  }
+  if (questionsAt(catalog, "property", "property.conditions", states, property.facts).length > 0) {
+    sections.push({
+      key: "conditions",
+      title: "Known conditions",
+      note: "What you know about the property that can change between tenants. Each new lease asks you to confirm these are still true before using them.",
+      items: [view("property.conditions")],
     });
   }
   return sections;
@@ -442,6 +451,7 @@ export default function PropertyDetailPage() {
               <FactFieldsEdit {...factProps("property.disclosures")} />
       </>
     ),
+    conditions: <FactFieldsEdit {...factProps("property.conditions")} />,
   };
 
   return (

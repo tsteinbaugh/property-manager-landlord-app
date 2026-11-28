@@ -1,4 +1,5 @@
 const express = require("express");
+const { stampFactDates } = require("../lib/conditionChecks");
 const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const { validateFacts, mergeFacts } = require("../lib/factCatalog");
@@ -334,7 +335,7 @@ router.put("/:id/facts", async (req, res) => {
   }
   const property = await prisma.property.update({
     where: { id: existing.id },
-    data: { facts: merged },
+    data: { facts: merged, factDates: stampFactDates(existing.facts || {}, merged, existing.factDates || {}) },
   });
   res.json({ ...property, factsFromSpecs: await factsFromSpecs(property.id) });
 });

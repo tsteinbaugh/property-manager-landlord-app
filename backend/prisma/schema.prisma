@@ -160,6 +160,9 @@ model Property {
   // Answers to the applicability questions (src/lib/factCatalog.js), keyed by
   // question id; the lease builder's rules read them (2026-11-22).
   facts Json @default("{}")
+  // When each answer that can change between leases was last given (Known
+  // conditions, 2026-11-28): { questionId: ISO time }.
+  factDates              Json       @default("{}")
 
   // Utilities (2026-08-20 follow-up) — each split into provider name + a contact/account
   // field, replacing the earlier single freeform `utilityProviders` blob. Telephone/cable
@@ -346,6 +349,9 @@ model Lease {
   leaseType             String?
   // Answers to the lease's applicability questions (src/lib/factCatalog.js).
   facts                 Json     @default("{}")
+  // When each changeable property answer was confirmed still true for this
+  // lease (2026-11-28): { questionId: ISO time }.
+  confirmedConditions   Json     @default("{}")
 
   // Yes/No that starts blank, like the deposit: true needs an amount over $0 (2026-11-22).
   lateFeeCharged   Boolean?

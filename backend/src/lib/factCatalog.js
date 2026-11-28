@@ -263,19 +263,19 @@ const PROPERTY = [
   },
   {
     id: "drugContamination",
-    section: "What you know about the property",
+    section: "Known conditions", recheck: true,
     type: "yesno",
     label: `${KNOW}was the property used to make or use meth or other illegal drugs, or has a health officer ordered a cleanup?`,
     states: ["CA", "IA", "KY", "MI", "MO", "NH", "OK", "UT", "WV", "VA"],
   },
-  { id: "mold", section: "What you know about the property", type: "yesno", label: `${KNOW}is there mold, or has the building been tested for mold?`, states: ["MT"] },
-  { id: "codeViolations", section: "What you know about the property", type: "yesno", label: `${KNOW}are there open housing or building code violations at the property?`, states: ["RI", "WI"] },
-  { id: "leadHazardOrder", section: "What you know about the property", type: "yesno", label: "Has a lead hazard order or lead mitigation notice been issued for the property?", states: ["NH", "IL"] },
+  { id: "mold", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}is there mold, or has the building been tested for mold?`, states: ["MT"] },
+  { id: "codeViolations", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}are there open housing or building code violations at the property?`, states: ["RI", "WI"] },
+  { id: "leadHazardOrder", section: "Known conditions", recheck: true, type: "yesno", label: "Has a lead hazard order or lead mitigation notice been issued for the property?", states: ["NH", "IL"] },
   // Every state since 2026-11-23: a unit found lead-based paint free by a
   // certified inspector is exempt from the federal lead disclosure (40 C.F.R.
   // § 745.101(b)); Maryland and New Jersey rules read it too.
-  { id: "certifiedLeadFree", section: "What you know about the property", type: "yesno", label: "Has the unit been certified lead-free by an accredited inspector?" },
-  { id: "leadServiceLineNotice", section: "What you know about the property", type: "yesno", label: "Has your water system sent you a notice that the property has a lead service line?", states: ["NJ"] },
+  { id: "certifiedLeadFree", section: "Known conditions", type: "yesno", label: "Has the unit been certified lead-free by an accredited inspector?" },
+  { id: "leadServiceLineNotice", section: "Known conditions", recheck: true, type: "yesno", label: "Has your water system sent you a notice that the property has a lead service line?", states: ["NJ"] },
   { id: "floodZone", section: "What you know about the property", type: "yesno", label: "Is the property in a FEMA special flood hazard area?", help: "FEMA's flood map: msc.fema.gov.", states: ["OR"] },
   {
     id: "belowFloodElevationIN",
@@ -294,7 +294,7 @@ const PROPERTY = [
     states: ["PR"],
   },
   { id: "floodedRecently", section: "What you know about the property", type: "yesno", label: `${KNOW}has the property flooded in the last 5 years?`, states: ["OK", "GA"] },
-  { id: "bedBugs", section: "What you know about the property", type: "yesno", label: `${KNOW}does this unit, or a unit next to it, have bed bugs, or is one being treated now?`, states: ["ME"] },
+  { id: "bedBugs", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}does this unit, or a unit next to it, have bed bugs, or is one being treated now?`, states: ["ME"] },
   {
     id: "pestControlContract",
     section: "What you know about the property",
@@ -726,6 +726,7 @@ const PLACE_BY_SECTION = {
   "Water, sewer and site": "property.structural",
   "Heat, appliances and furnishings": "specs.furnishings",
   "What you know about the property": "property.disclosures",
+  "Known conditions": "property.conditions",
   "Program housing": "property.legal",
   "Property manager": "property.manager",
   Utilities: "property.utilities",
