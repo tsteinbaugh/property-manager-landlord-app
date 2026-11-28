@@ -103,3 +103,19 @@ export function factViewRows({ catalog, target, place, states, answers, fromSpec
     </p>
   ));
 }
+
+// How many shown questions at these places still need an answer (the same test
+// as the backend's isUnanswered): the "N left" tags and menu dots.
+export function unansweredCount(catalog, target, places, states, answers, exclude = []) {
+  if (!catalog) return 0;
+  const kinds = catalog.utilityKinds || [];
+  return places
+    .flatMap((place) => questionsAt(catalog, target, place, states, answers, exclude))
+    .filter((q) => {
+      if (q.counts === false || q.type === "checkbox" || q.type === "appliances" || q.derivedOnly) return false;
+      const v = answers?.[q.id];
+      if (q.type === "pickAny") return !Array.isArray(v) || v.length === 0;
+      if (q.type === "utilities") return kinds.some((u) => !v?.[u.value]?.whoPays);
+      return v === undefined || v === null || v === "";
+    }).length;
+}

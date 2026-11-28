@@ -4,6 +4,9 @@ import { Question, displayValue, helpFor, isVisible, warningFor } from "./FactQu
 import { viewLabel } from "./FactFields";
 import YesNo from "./YesNo";
 import { formatDay } from "../lib/dates";
+import { CardFrame, editButton } from "./PageSections";
+
+export { CardFrame, editButton };
 
 // One headed card on the lease page (layout redo, Taylor, 2026-11-28): some of
 // the lease's own fields (`core`, saved with PUT /api/leases/:id) and some
@@ -136,22 +139,6 @@ export function cardShows(catalog, lease, card) {
   return (card.core || []).length > 0 || cardQuestions(catalog, lease, card, lease.facts).length > 0;
 }
 
-export function CardFrame({ id, title, left = 0, action, children }) {
-  return (
-    <div id={id} className="scroll-mt-4 space-y-3 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-stone-900">
-          {title}
-          {left > 0 && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">{left} left</span>}
-        </h3>
-        {action}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-export const editButton = "shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50";
 
 function CoreInput({ k, form, setForm }) {
   const f = CORE[k];

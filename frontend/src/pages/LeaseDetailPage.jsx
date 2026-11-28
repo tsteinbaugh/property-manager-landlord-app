@@ -9,6 +9,7 @@ import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
 import { DepositsDue, FirstMonthSection, NoticesSection, RentPaymentSection } from "../components/LeaseTermsSections";
 import { formatDay } from "../lib/dates";
+import { SectionedLayout, scrollToId as scrollTo } from "../components/PageSections";
 
 // The lease page (layout redo, Taylor, 2026-11-28): a summary card, a menu of
 // sections, and the sections in leaseLayout.js, each a set of headed cards
@@ -16,10 +17,6 @@ import { formatDay } from "../lib/dates";
 
 const LEASE_TENANT_ROLES = ["PRIMARY", "CO_TENANT", "GUARANTOR"];
 const ROLE_LABELS = { PRIMARY: "Primary", CO_TENANT: "Co-tenant", GUARANTOR: "Guarantor" };
-
-function scrollTo(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
 export default function LeaseDetailPage() {
   const { id } = useParams();
@@ -414,51 +411,7 @@ export default function LeaseDetailPage() {
         </div>
       </div>
 
-      <div className="lg:flex lg:items-start lg:gap-6">
-        <nav aria-label="Lease sections" className="hidden w-52 shrink-0 space-y-1 rounded-xl border border-stone-200 bg-white p-3 text-sm shadow-sm lg:sticky lg:top-4 lg:block">
-          {sections.map((s) => {
-            const left = sectionLeft(s);
-            return (
-              <div key={s.key}>
-                <a
-                  href={`#${s.key}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollTo(s.key);
-                  }}
-                  className="flex items-center justify-between rounded-md px-2 py-1.5 font-medium text-stone-700 hover:bg-stone-50"
-                >
-                  {s.title}
-                  {left > 0 && <span title={`${left} left`} aria-label={`${left} left`} className="h-2 w-2 rounded-full bg-amber-500" />}
-                </a>
-                {(s.links || []).map(([anchor, label]) => (
-                  <a
-                    key={anchor}
-                    href={`#${anchor}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo(anchor);
-                    }}
-                    className="block rounded-md py-0.5 pl-5 pr-2 text-xs text-stone-600 hover:bg-stone-50"
-                  >
-                    {label}
-                  </a>
-                ))}
-              </div>
-            );
-          })}
-          <p className="px-2 pt-2 text-xs text-stone-500">An orange dot marks a section with questions left.</p>
-        </nav>
-
-        <div className="min-w-0 flex-1 space-y-10">
-          {sections.map((s) => (
-            <section key={s.key} id={s.key} className="scroll-mt-4 space-y-4">
-              <h2 className="text-xl font-semibold text-stone-900">{s.title}</h2>
-              {s.cards.map(renderCard)}
-            </section>
-          ))}
-        </div>
-      </div>
+      <SectionedLayout sections={sections.map((s) => ({ key: s.key, title: s.title, links: s.links, left: sectionLeft(s), body: s.cards.map(renderCard) }))} />
     </div>
   );
 }
