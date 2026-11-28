@@ -276,6 +276,10 @@ const PROPERTY = [
   // § 745.101(b)); Maryland and New Jersey rules read it too.
   { id: "certifiedLeadFree", section: "Known conditions", type: "yesno", label: "Has the unit been certified lead-free by an accredited inspector?" },
   { id: "leadServiceLineNotice", section: "Known conditions", recheck: true, type: "yesno", label: "Has your water system sent you a notice that the property has a lead service line?", states: ["NJ"] },
+  // New Jersey's lead in drinking water disclosure attaches these (N.J.S.A. 58:12A-12.3c; Taylor, 2026-11-28).
+  { id: "leadExceedanceNoticeNJ", section: "Known conditions", recheck: true, type: "yesno", label: "In the past 3 years, has your water system sent you a formal notice that a lead action level exceedance was detected in the property's water service area?", states: ["NJ"] },
+  { id: "leadExceedanceCorrectedNJ", section: "Known conditions", recheck: true, type: "yesno", label: "Did you receive that notice more than 12 months ago, and has the water system since corrected the exceedance?", help: "If yes to both, you don't attach it.", states: ["NJ"], showIf: { id: "leadExceedanceNoticeNJ", in: [true] } },
+  { id: "leadPenaltyCitationNJ", section: "Known conditions", recheck: true, type: "yesno", label: "In the past 12 months, were you cited for violating New Jersey's Lead In Drinking Water Disclosure law, with a penalty?", states: ["NJ"] },
   { id: "floodZone", section: "What you know about the property", type: "yesno", label: "Is the property in a FEMA special flood hazard area?", help: "FEMA's flood map: msc.fema.gov.", states: ["OR"] },
   {
     id: "belowFloodElevationIN",
@@ -819,6 +823,9 @@ const SHORT_LABELS = {
   leadHazardOrder: "Lead hazard order",
   certifiedLeadFree: "Certified lead-free",
   leadServiceLineNotice: "Lead service line notice",
+  leadExceedanceNoticeNJ: "Lead exceedance notice",
+  leadExceedanceCorrectedNJ: "Exceedance notice old and corrected",
+  leadPenaltyCitationNJ: "Lead disclosure penalty citation",
   floodZone: "FEMA flood hazard area",
   belowFloodElevationIN: "Lowest floor at or below 100-year flood elevation",
   floodProneZonePR: "Flood-prone zone",

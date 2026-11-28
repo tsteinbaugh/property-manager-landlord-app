@@ -459,3 +459,41 @@ describe("D.C.'s lead document follows from who will live in or visit the rental
     expect(d.leadClearanceDocument.value).toBe("lead_free");
   });
 });
+
+describe("disclosures decided by the facts: Maine, New Jersey, Montana, Washington (Taylor, 2026-11-28)", () => {
+  const { derivedFacts, buildVariableContext } = require("./clauseVariables");
+  const d = (state, { property = {}, lease = {}, leaseCols = {} } = {}) =>
+    derivedFacts(buildVariableContext({ lease: { facts: lease, ...leaseCols }, property: { state, facts: property }, entity: null, tenants: [] }));
+
+  it("Maine: radon and smoking always, energy off when the tenant pays no energy, total price with a recurring fee, wells by water source", () => {
+    const r = d("ME", {
+      property: { utilities: { electric: { whoPays: "INCLUDED" }, gas: { whoPays: "NOT_PROVIDED" } }, heatingFuel: "electric", waterSource: "PUBLIC", bedBugs: false },
+      leaseCols: { petRentAmount: "25.00" },
+    });
+    expect(r.radonDisclosureGiven).toMatchObject({ value: "yes", note: expect.stringContaining("Maine requires it") });
+    expect(r.smokingPolicyGiven.value).toBe("yes");
+    expect(r.energyDisclosureGiven.value).toBe("no");
+    expect(r.totalPriceDisclosureGiven.value).toBe("yes");
+    expect(r.wellResultsGiven.value).toBe("no");
+    expect(r.bedBugDisclosureGiven).toBeUndefined();
+    const tenantPays = d("ME", { property: { utilities: { electric: { whoPays: "TENANT_DIRECT" } }, waterSource: "WELL", bedBugs: true } });
+    expect(tenantPays.energyDisclosureGiven).toBeUndefined();
+    expect(tenantPays.totalPriceDisclosureGiven).toBeUndefined();
+    expect(tenantPays.wellResultsGiven.value).toBe("yes");
+    expect(tenantPays.bedBugDisclosureGiven.value).toBe("yes");
+  });
+
+  it("New Jersey: the attachments follow the water-system notice and citation answers", () => {
+    expect(d("NJ", { property: { leadExceedanceNoticeNJ: false, leadPenaltyCitationNJ: false } }).leadWaterAttachments.value).toBe("none");
+    expect(d("NJ", { property: { leadExceedanceNoticeNJ: true, leadExceedanceCorrectedNJ: false, leadPenaltyCitationNJ: true } }).leadWaterAttachments.value).toBe("both");
+    expect(d("NJ", { property: { leadExceedanceNoticeNJ: true, leadExceedanceCorrectedNJ: true, leadPenaltyCitationNJ: false } }).leadWaterAttachments.value).toBe("none");
+    expect(d("NJ", { property: { leadExceedanceNoticeNJ: true, leadPenaltyCitationNJ: false } }).leadWaterAttachments).toBeUndefined();
+  });
+
+  it("Montana's association paragraph is off with no association; Washington's single-family notice comes from the type", () => {
+    expect(d("MT", { property: { associationType: "NONE" } }).associationDocumentsGiven.value).toBe("no");
+    expect(d("MT", { property: { associationType: "HOA" } }).associationDocumentsGiven).toBeUndefined();
+    expect(d("WA", { property: { propertyType: "SINGLE_FAMILY" } }).fireNoticeDetail.value).toBe("single");
+    expect(d("WA", { property: { propertyType: "APARTMENT" } }).fireNoticeDetail).toBeUndefined();
+  });
+});

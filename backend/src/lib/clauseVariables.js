@@ -309,6 +309,7 @@ function sharedList(property, methods, only = Object.keys(UTILITY_LABELS)) {
   const ks = only.filter((k) => u[k].whoPays === "CHARGED_BACK" && methods.includes(u[k].method));
   return ks.length ? andList(ks.map((k) => UTILITY_LABELS[k])) : null;
 }
+const MAINE_GIVE = { value: "yes", note: "Maine requires it for this lease: give it to the tenant before signing" };
 function renters(tenants = []) {
   return tenants.filter((t) => t.role !== "GUARANTOR");
 }
@@ -411,6 +412,54 @@ Object.assign(DERIVE, {
   // D.C.: a unit certified lead-free gives that certification instead of a
   // clearance report, whoever lives there (D.C. Code § 8-231.04(d)(1)).
   leadClearanceDocument: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.certifiedLeadFree === true ? "lead_free" : null) },
+  // Maine's required disclosures (14 M.R.S. §§ 6030-C, 6030-D, 6030-E, 6030-J,
+  // 6021-A(2)(D); 22 M.R.S. § 2660-Y; read 2026-11-28): where this lease
+  // needs one the builder says to give it, where it doesn't the line is off,
+  // and where the facts don't settle it, it is still asked (Taylor, 2026-11-28).
+  radonDisclosureGiven: { from: "Maine's law", get: ({ lease, property }) => (property?.state !== "ME" || lease.facts?.seasonal === true ? null : MAINE_GIVE) },
+  smokingPolicyGiven: { from: "Maine's law", get: ({ lease, property }) => (property?.state !== "ME" || lease.facts?.seasonal === true ? null : { value: "yes", note: "Maine requires it for this lease: state your smoking policy (the smoking policy clause does) and get the tenant's written acknowledgment before signing" }) },
+  energyDisclosureGiven: {
+    from: "the property's Utilities",
+    get: ({ property }) => {
+      const u = property?.facts?.utilities || {};
+      const covered = (k) => ["INCLUDED", "NOT_PROVIDED"].includes(u[k]?.whoPays);
+      return covered("electric") && covered("gas") && ["gas", "electric"].includes(property?.facts?.heatingFuel) ? { value: "no", note: "not needed: the tenant pays for no energy supply" } : null;
+    },
+  },
+  // Required when the tenant pays a recurring fee other than rent or utilities
+  // (§ 6000(1-A), § 6030-I(1)); with none stored it is still asked.
+  totalPriceDisclosureGiven: {
+    from: "this lease's fees",
+    get: ({ lease }) => {
+      const f = lease.facts || {};
+      const fee = Number(lease.petRentAmount) > 0 || (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0) || Number(f.storageUnitFee) > 0;
+      return fee ? { value: "yes", note: "Maine requires it for this lease (it has a recurring fee): sign it with the tenant before the lease" } : null;
+    },
+  },
+  bedBugDisclosureGiven: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.bedBugs === true ? MAINE_GIVE : null) },
+  wellResultsGiven: {
+    from: "the property's water source",
+    get: ({ property }) => {
+      const w = property?.facts?.waterSource;
+      if (w === "WELL") return { value: "yes", note: "Maine requires it for this lease: give the latest well test results before signing" };
+      return w === "PUBLIC" ? { value: "no", note: "not needed: the property is on public water" } : null;
+    },
+  },
+  // New Jersey's attachments, from the property's Known conditions.
+  leadWaterAttachments: {
+    from: "the property's Known conditions",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      if (typeof f.leadExceedanceNoticeNJ !== "boolean" || typeof f.leadPenaltyCitationNJ !== "boolean") return null;
+      if (f.leadExceedanceNoticeNJ && typeof f.leadExceedanceCorrectedNJ !== "boolean") return null;
+      const exceed = f.leadExceedanceNoticeNJ && !f.leadExceedanceCorrectedNJ;
+      return exceed && f.leadPenaltyCitationNJ ? "both" : exceed ? "exceedance" : f.leadPenaltyCitationNJ ? "citation" : "none";
+    },
+  },
+  // Montana's optional association paragraph can't apply without an association.
+  associationDocumentsGiven: { from: "the property's Association answer", get: ({ property }) => (property?.facts?.associationType === "NONE" ? "no" : null) },
+  // Washington: a single-family house gives the short notice (RCW 59.18.060(12)(a)).
+  fireNoticeDetail: { from: "the property's type", get: ({ property }) => (property?.facts?.propertyType === "SINGLE_FAMILY" ? "single" : null) },
   // Quick wins (Taylor, 2026-11-28): answers already stored elsewhere.
   condoOrCoop: {
     from: "the property's Association answer",
@@ -575,8 +624,10 @@ const COMPUTE = {
 function derivedAnswers(sources) {
   const out = {};
   for (const [id, d] of Object.entries(DERIVE)) {
-    const value = d.get(sources);
-    if (value !== null && value !== undefined && value !== "") out[id] = { value, from: d.from };
+    // A rule may return { value, note }: the note replaces "from ..." on screen.
+    const got = d.get(sources);
+    const value = got && typeof got === "object" && "value" in got ? got.value : got;
+    if (value !== null && value !== undefined && value !== "") out[id] = { value, from: d.from, ...(got?.note ? { note: got.note } : {}) };
   }
   const answers = { ...(sources.property?.facts || {}), ...(sources.lease.facts || {}), ...Object.fromEntries(Object.entries(out).map(([id, d]) => [id, d.value])) };
   for (const [id, d] of Object.entries(COMPUTE)) {

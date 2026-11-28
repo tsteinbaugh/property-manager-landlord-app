@@ -212,7 +212,12 @@ export function ClauseTerms({ clause, lease, onSaved }) {
             {shownNow(facts).map((q) => (
               <p key={q.id} className="text-stone-600">
                 <span className="font-medium text-stone-700">{q.label}:</span>{" "}
-                {derived[q.id] && <span className="text-xs text-stone-400">(from {derived[q.id].from}) </span>}
+                {derived[q.id] &&
+                  (derived[q.id].note ? (
+                    <span className="text-xs text-amber-700">({derived[q.id].note}) </span>
+                  ) : (
+                    <span className="text-xs text-stone-400">(from {derived[q.id].from}) </span>
+                  ))}
                 {displayValue(q, facts[q.id], catalog) ?? (
                   q.derivedOnly ? (
                     <span className="text-amber-700">{q.derivedNote || "worked out once the questions here are answered"}</span>
