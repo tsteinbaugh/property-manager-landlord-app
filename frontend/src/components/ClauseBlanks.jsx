@@ -56,7 +56,7 @@ export function ClauseBlanksPanel({ lease, onSaved }) {
     if (!b.question?.choice) return [];
     const seen = new Set();
     return allTerms
-      .filter((t) => t.showIf?.id === b.question.id && !seen.has(t.id) && seen.add(t.id))
+      .filter((t) => t.showIf && [].concat(t.showIf.id).includes(b.question.id) && !seen.has(t.id) && seen.add(t.id))
       .filter((t) => t.showIf.in.includes(draft[b.key]))
       .map((t) => ({ key: `${b.target}.${t.id}`, target: b.target, question: t }));
   };
