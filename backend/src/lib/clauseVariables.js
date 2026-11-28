@@ -130,6 +130,27 @@ function petList(tenants) {
   return pets.map((p) => [`a ${p.type}`, p.name, p.breed].filter(Boolean).join(", ")).join("; ");
 }
 const DERIVE = {
+  // Statewide values the app supplies itself, read from the agency's own site
+  // (Taylor, 2026-11-28: "do 5", the bracket sweep's statewide text).
+  // Md. Real Prop. § 14-804: a link to the fact sheet the Department of
+  // Agriculture publishes under § 14-803. Its "Protect your pets during
+  // eviction" PDF, listed for property owners and landlords on
+  // mda.maryland.gov/animals/pet-owner-resources/help-pets-displaced-eviction (read 2026-11-28).
+  petEvictionFactSheetLink: { from: "the Maryland Department of Agriculture's website", get: () => "https://mda.maryland.gov/media/1241" },
+  // Wis. Stat. § 704.50(3): the Department of Corrections' "appropriate telephone
+  // number and Internet site". doc.wi.gov's Contact Us page (read 2026-11-28)
+  // links the registry site (wistaysafe.gov) and gives (608) 240-5830 as the
+  // registry's line.
+  sexOffenderRegistryPhone: { from: "the Wisconsin Department of Corrections' website", get: () => "(608) 240-5830" },
+  sexOffenderRegistryWebsite: { from: "the Wisconsin Department of Corrections' website", get: () => "https://wistaysafe.gov" },
+  // N.J.S.A. 55:13A-7.19(b)(2), 30:1-1.1: the statutes give no number. The
+  // Department of Human Services' New Jersey Resources 2026-2027 guide (read
+  // 2026-11-28) names NJ 2-1-1, run with the State, as the 24/7 line:
+  // "Dial 2-1-1 OR text your zip code to 898-211 or visit their website at: www.nj211.org".
+  socialServicesHotlineInstructions: {
+    from: "the New Jersey Department of Human Services",
+    get: () => "dial 2-1-1, or text your ZIP code to 898-211, or visit www.nj211.org",
+  },
   landlordPhone: { from: "the owner's page", get: ({ entity }) => entity?.contactPhone || null },
   // Only a number known to take texts (Taylor, 2026-11-27).
   landlordMobileNumber: { from: "the owner's page", get: ({ entity }) => (entity?.contactPhoneTexts === true ? entity.contactPhone || null : null) },
@@ -1162,7 +1183,7 @@ function clauseTerms(bodyText) {
   const add = (q) => {
     if (terms.includes(q)) return;
     terms.push(q);
-    for (const f of LEASE_FIELDS) if (f.showIf?.id === q.id && f.place === "lease.clause" && !ids.has(f.id)) add(f);
+    for (const f of LEASE_FIELDS) if (f.showIf && [].concat(f.showIf.id).includes(q.id) && f.place === "lease.clause" && !ids.has(f.id)) add(f);
   };
   order.forEach(add);
   return terms;

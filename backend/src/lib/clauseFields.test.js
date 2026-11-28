@@ -8,6 +8,8 @@ const inOptions = [...PROPERTY_FIELDS, ...LEASE_FIELDS].flatMap((q) => (q.option
 const context = (propertyFacts = {}, leaseFacts = {}) =>
   buildVariableContext({ lease: { facts: leaseFacts }, property: { facts: propertyFacts }, entity: null, tenants: [] });
 
+const STATEWIDE = ["petEvictionFactSheetLink", "sexOffenderRegistryPhone", "sexOffenderRegistryWebsite", "socialServicesHotlineInstructions"];
+
 describe("clauseFields", () => {
   it("gives every variable in the provided clauses a field or a known source", () => {
     const always = ["occupant_names", "myhazards_url"];
@@ -146,8 +148,31 @@ describe("clauseFields", () => {
       tenants: [{ role: "PRIMARY", firstName: "A", lastName: "B", phone: "970-555-0101", phoneTexts: true }],
     });
     expect(derivedFacts(texts)).toMatchObject({ landlordMobileNumber: { value: "970-555-0100" }, tenantMobileNumber: { value: "970-555-0101" }, heatPayer: { value: "tenant" } });
-    // Nothing stored: nothing derived, so each is asked as before.
-    expect(derivedFacts(context())).toEqual({});
+    // Nothing stored: nothing derived but the statewide values, so each is asked as before.
+    expect(Object.keys(derivedFacts(context())).sort()).toEqual(STATEWIDE.slice().sort());
+  });
+
+  it("fills statewide text from the agencies' own sites, never asking it (MD, WI, NJ; 2026-11-28)", () => {
+    const at = (state) => buildVariableContext({ lease: { facts: {} }, property: { state, address1: "1 A St", city: "X", zip: "00000", facts: {} }, entity: null, tenants: [] });
+    for (const id of STATEWIDE) expect(LEASE_FIELDS.find((q) => q.id === id).derivedOnly, id).toBe(true);
+    const text = (id, state) => substituteVariables(CLAUSE_TEMPLATES.find((t) => t.id === id).bodyText, at(state));
+    expect(text("pet-eviction-fact-sheet-md", "MD")).toContain("https://mda.maryland.gov/media/1241");
+    expect(text("sex-offender-registry-notice-wi", "WI")).toContain("at (608) 240-5830 or https://wistaysafe.gov.");
+    expect(text("social-services-hotline-lease-notice-nj", "NJ")).toContain("To use the hotline: dial 2-1-1, or text your ZIP code to 898-211, or visit www.nj211.org.");
+    const blanks = clauseBlanks(["pet-eviction-fact-sheet-md", "sex-offender-registry-notice-wi"].map((id) => CLAUSE_TEMPLATES.find((t) => t.id === id)), at("WI"));
+    expect(blanks.filter((b) => STATEWIDE.includes(b.question?.id))).toEqual([]);
+  });
+
+  it("asks Wisconsin's reused follow-ups only when their answer calls for them (2026-11-28)", () => {
+    const wi = (facts) => buildVariableContext({ lease: { facts }, property: { state: "WI", address1: "1 A St", city: "X", zip: "00000", facts: {} }, entity: null, tenants: [] });
+    const ids = (id, facts) => clauseBlanks([CLAUSE_TEMPLATES.find((t) => t.id === id)], wi(facts)).map((b) => b.question?.id);
+    expect(ids("electronic-delivery-wi", { electronicDeliveryChannel: "email" })).not.toContain("tenantPortalUrl");
+    expect(ids("electronic-delivery-wi", { electronicDeliveryChannel: "portal" })).toContain("tenantPortalUrl");
+    expect(ids("electric-account-charge-notice-wi", { projectChargeEndKnown: "no" })).not.toContain("projectChargeEnd");
+    expect(ids("electric-account-charge-notice-wi", { projectChargeEndKnown: "yes" })).toContain("projectChargeEnd");
+    // Elsewhere the end date has no such question and is always asked.
+    const ny = buildVariableContext({ lease: { facts: {} }, property: { state: "NY", address1: "1 A St", city: "X", zip: "00000", facts: {} }, entity: null, tenants: [] });
+    expect(clauseBlanks([CLAUSE_TEMPLATES.find((t) => t.id === "gjgny-charge-notice-ny")], ny).map((b) => b.question?.id)).toContain("projectChargeEnd");
   });
 
   it("prints only the picked option, asking its follow-up once picked", () => {
