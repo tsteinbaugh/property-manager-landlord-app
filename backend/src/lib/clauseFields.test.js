@@ -446,3 +446,16 @@ describe("the licensee's name from Your account (Taylor, 2026-11-28)", () => {
     expect(d("OK", { lease: { licenseeRole: "poa" } })).toBeUndefined();
   });
 });
+
+describe("D.C.'s lead document follows from who will live in or visit the rental (Taylor, 2026-11-28)", () => {
+  const { FIELD_BY_VARIABLE, derivedFacts, buildVariableContext } = require("./clauseVariables");
+  it("asks about a child under 6 or a pregnant woman, and each Yes names the document", () => {
+    const q = FIELD_BY_VARIABLE.lead_clearance_document.q;
+    expect(q.label).toBe("Will a child under 6 or a pregnant woman live in or regularly visit the rental?");
+    expect(q.options.map((o) => o.value)).toEqual(["none", "clearance", "lead_free", "three_reports"]);
+  });
+  it("uses the lead-free certification when the unit is certified", () => {
+    const d = derivedFacts(buildVariableContext({ lease: { facts: {} }, property: { state: "DC", facts: { certifiedLeadFree: true } }, entity: null, tenants: [] }));
+    expect(d.leadClearanceDocument.value).toBe("lead_free");
+  });
+});

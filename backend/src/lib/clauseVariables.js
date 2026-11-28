@@ -408,6 +408,9 @@ Object.assign(DERIVE, {
   knownCodeViolations: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.codeViolations === false ? "None" : null) },
   adjacentBedBugUnits: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.bedBugs === false ? "none" : null) },
   moldKnowledge: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.mold === false ? "none" : null) },
+  // D.C.: a unit certified lead-free gives that certification instead of a
+  // clearance report, whoever lives there (D.C. Code § 8-231.04(d)(1)).
+  leadClearanceDocument: { from: "the property's Known conditions", get: ({ property }) => (property?.facts?.certifiedLeadFree === true ? "lead_free" : null) },
   // Quick wins (Taylor, 2026-11-28): answers already stored elsewhere.
   condoOrCoop: {
     from: "the property's Association answer",
