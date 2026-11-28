@@ -544,6 +544,24 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
     expect(r.oneTimeChargesList.value).toBe("Application fee of $50.00, due at signing");
   });
 
+  it("itemizes a charged-back utility in Virginia by how it's figured", () => {
+    const r = d({ facts: { chargesFees: false }, fees: [] }, "VA", { utilities: { water: { whoPays: "CHARGED_BACK", method: "SUBMETER" } } });
+    expect(r.rentItemization.value).toBe("base rent $1,500.00; pet rent $25.00; water, billed each month from this unit's own meter; total $1,525.00 plus the utility charges listed");
+    expect(d({ facts: { chargesFees: false }, fees: [] }, "VA", { utilities: { water: { whoPays: "CHARGED_BACK", method: "FLAT" } } }).rentItemization).toBeUndefined();
+  });
+
+  it("lists Arizona's nonrefundable fees and North Dakota's fees with what each pays for", () => {
+    const rows = [
+      { name: "Cleaning fee", amount: "150.00", frequency: "ONE_TIME", required: true, refundable: false, due: "MOVE_IN", purpose: "to clean the property after move-out" },
+      { name: "Amenity fee", amount: "40.00", frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the pool and gym" },
+    ];
+    expect(d({ facts: {}, fees: rows }, "AZ").nonrefundableFees.value).toBe("Cleaning fee of $150.00, to clean the property after move-out");
+    expect(d({ facts: {}, fees: rows }, "ND").nonrefundableFees.value).toBe(
+      "pet rent of $25.00 per month, for keeping the approved pets; Cleaning fee of $150.00, to clean the property after move-out; Amenity fee of $40.00 per month, for the pool and gym",
+    );
+    expect(d({ facts: {}, fees: [{ ...rows[0], purpose: null }] }, "AZ").nonrefundableFees).toBeUndefined();
+  });
+
   it("works out Minnesota's prorated months", () => {
     const r = d({ facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN");
     expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");

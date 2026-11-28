@@ -530,7 +530,7 @@ const LEASE = [
   // are due, and whether any other fee is charged (each one is a LeaseFee row).
   { id: "firstRentDue", section: "Fees", type: "pickOne", label: "When is the first month's rent due?", counts: false, options: [{ value: "SIGNING", label: "At signing" }, { value: "MOVE_IN", label: "On or before the start date" }] },
   { id: "depositsDue", section: "Fees", type: "pickOne", label: "When are the deposits due?", counts: false, options: [{ value: "SIGNING", label: "At signing" }, { value: "MOVE_IN", label: "On or before the start date" }] },
-  { id: "chargesFees", section: "Fees", type: "yesno", label: "Do you charge any other fees?", help: "Besides rent, pet rent, parking, storage and the deposits: for example an application, cleaning, amenity or administrative fee.", counts: false },
+  { id: "chargesFees", section: "Fees", type: "yesno", label: "Do you charge any other fees?", help: "Besides rent, pet rent, parking, storage and the deposits.", counts: false },
   { id: "storageUnitFee", section: "This lease", type: "number", label: "Storage unit monthly fee", counts: false },
   {
     id: "yardCare",

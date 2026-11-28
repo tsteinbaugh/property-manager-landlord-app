@@ -12,7 +12,15 @@ import YesNo from "./YesNo";
 const DUE_LABELS = { SIGNING: "At signing", MOVE_IN: "On or before the start date", WITH_RENT: "With rent", OTHER: "Other" };
 const money = (n) => `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
-const blankFee = { name: "", amount: "", amountNote: "", frequency: "ONE_TIME", required: null, refundable: null, due: "SIGNING", dueNote: "" };
+const blankFee = { name: "", amount: "", amountNote: "", frequency: "ONE_TIME", required: null, refundable: null, due: "SIGNING", dueNote: "", purpose: "" };
+
+// Arizona states each nonrefundable fee's purpose (A.R.S. § 33-1321(B)); North
+// Dakota's lease lists every fee with what it covers.
+function purposeNeeded(state, fee) {
+  if (state === "ND") return true;
+  if (state === "AZ") return fee.frequency === "ONE_TIME" && fee.refundable === false;
+  return false;
+}
 
 function storedFees(lease) {
   const f = lease.facts || {};
@@ -21,12 +29,14 @@ function storedFees(lease) {
   if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
     out.push(["Parking fee", `${money(Number(f.parkingFeePerSpace) * Number(f.parkingAssigned))} per month`, "Parking"]);
   if (Number(f.storageUnitFee) > 0) out.push(["Storage unit fee", `${money(f.storageUnitFee)} per month`, "Parking and storage"]);
+  if (Number(f.nonrefundablePetFee) > 0) out.push(["Nonrefundable pet fee", money(f.nonrefundablePetFee), "Fees and charges", "One time", "No"]);
   return out;
 }
 
-function FeeForm({ initial, onSave, onCancel, saving }) {
+function FeeForm({ initial, onSave, onCancel, saving, state }) {
   const [fee, setFee] = useState(initial);
   const set = (patch) => setFee({ ...fee, ...patch });
+  const needsPurpose = purposeNeeded(state, fee);
   return (
     <form
       onSubmit={(e) => {
@@ -38,7 +48,7 @@ function FeeForm({ initial, onSave, onCancel, saving }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1 block font-medium text-stone-700">Fee name</span>
-          <input value={fee.name} onChange={(e) => set({ name: e.target.value })} placeholder="For example: Application fee" className={input} />
+          <input value={fee.name} onChange={(e) => set({ name: e.target.value })} className={input} />
         </label>
         <label className="block">
           <span className="mb-1 block font-medium text-stone-700">Amount</span>
@@ -46,7 +56,7 @@ function FeeForm({ initial, onSave, onCancel, saving }) {
         </label>
         <label className="block sm:col-span-2">
           <span className="mb-1 block font-medium text-stone-700">Or, if it isn't a set amount, how it's figured</span>
-          <input value={fee.amountNote ?? ""} onChange={(e) => set({ amountNote: e.target.value })} placeholder="For example: the actual cost of the background check, up to $50" className={input} />
+          <input value={fee.amountNote ?? ""} onChange={(e) => set({ amountNote: e.target.value })} className={input} />
         </label>
         <label className="block">
           <span className="mb-1 block font-medium text-stone-700">How often</span>
@@ -68,7 +78,7 @@ function FeeForm({ initial, onSave, onCancel, saving }) {
         {fee.due === "OTHER" && (
           <label className="block sm:col-span-2">
             <span className="mb-1 block font-medium text-stone-700">When, then</span>
-            <input value={fee.dueNote ?? ""} onChange={(e) => set({ dueNote: e.target.value })} placeholder="For example: when the tenant asks for a replacement key" className={input} />
+            <input value={fee.dueNote ?? ""} onChange={(e) => set({ dueNote: e.target.value })} className={input} />
           </label>
         )}
         <div>
@@ -83,8 +93,17 @@ function FeeForm({ initial, onSave, onCancel, saving }) {
           </div>
         )}
       </div>
+      {needsPurpose && (
+        <label className="block">
+          <span className="mb-1 block font-medium text-stone-700">What it pays for</span>
+          <input value={fee.purpose ?? ""} onChange={(e) => set({ purpose: e.target.value })} className={input} />
+          <span className="mt-1 block text-xs text-stone-500">
+            {state === "AZ" ? "Arizona leases state the purpose of every nonrefundable fee." : "North Dakota leases list every fee with what it covers."}
+          </span>
+        </label>
+      )}
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+        <button type="submit" disabled={saving || (needsPurpose && !fee.purpose?.trim())} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
           {saving ? "Saving..." : "Save fee"}
         </button>
         <button type="button" onClick={onCancel} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
@@ -103,6 +122,7 @@ export default function FeesSection({ lease, onSaved }) {
   const [error, setError] = useState(null);
   if (!catalog) return null;
   const fees = lease.fees || [];
+  const state = lease.property?.state;
   const stored = storedFees(lease);
   const chargesFees = fees.length > 0 ? true : (lease.facts?.chargesFees ?? null);
   const showTable = chargesFees === true;
@@ -150,7 +170,7 @@ export default function FeesSection({ lease, onSaved }) {
         <div>
           <p className="mb-1 font-medium text-stone-700">Do you charge any other fees?</p>
           <p className="mb-2 text-xs text-stone-500">
-            Besides rent, pet rent, parking, storage and the deposits: for example an application, cleaning, amenity or administrative fee.
+            Besides rent, pet rent, parking, storage and the deposits.
           </p>
           <YesNo value={chargesFees} onChange={(v) => setChargesFees(v)} />
           {fees.length > 0 && chargesFees === false && <p className="mt-1 text-xs text-amber-700">Remove the fees below first.</p>}
@@ -170,13 +190,13 @@ export default function FeesSection({ lease, onSaved }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {stored.map(([name, amount, where]) => (
+                {stored.map(([name, amount, where, when = "With rent", refundable = "-"]) => (
                   <tr key={name} className="text-stone-500">
                     <td className="py-2 pr-3">{name}</td>
                     <td className="py-2 pr-3">{amount}</td>
                     <td className="py-2 pr-3">Yes</td>
-                    <td className="py-2 pr-3">-</td>
-                    <td className="py-2 pr-3">With rent</td>
+                    <td className="py-2 pr-3">{refundable}</td>
+                    <td className="py-2 pr-3">{when}</td>
                     <td className="py-2 text-xs">Change it in {where}</td>
                   </tr>
                 ))}
@@ -184,12 +204,15 @@ export default function FeesSection({ lease, onSaved }) {
                   editingFee === f.id ? (
                     <tr key={f.id}>
                       <td colSpan={6} className="py-2">
-                        <FeeForm initial={{ ...blankFee, ...f, amount: f.amount ?? "" }} onSave={saveFee} onCancel={() => setEditingFee(null)} saving={saving} />
+                        <FeeForm initial={{ ...blankFee, ...f, amount: f.amount ?? "" }} onSave={saveFee} onCancel={() => setEditingFee(null)} saving={saving} state={state} />
                       </td>
                     </tr>
                   ) : (
                     <tr key={f.id} className="text-stone-700">
-                      <td className="py-2 pr-3 font-medium">{f.name}</td>
+                      <td className="py-2 pr-3 font-medium">
+                        {f.name}
+                        {f.purpose && <span className="block text-xs font-normal text-stone-500">{f.purpose}</span>}
+                      </td>
                       <td className="py-2 pr-3">
                         {f.amount != null ? money(f.amount) : f.amountNote}
                         {f.frequency === "MONTHLY" ? " per month" : ""}
@@ -215,7 +238,7 @@ export default function FeesSection({ lease, onSaved }) {
 
         {showTable &&
           (editingFee === "new" ? (
-            <FeeForm initial={blankFee} onSave={saveFee} onCancel={() => setEditingFee(null)} saving={saving} />
+            <FeeForm initial={blankFee} onSave={saveFee} onCancel={() => setEditingFee(null)} saving={saving} state={state} />
           ) : (
             <button type="button" onClick={() => setEditingFee("new")} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
               Add a fee

@@ -169,7 +169,7 @@ const FEE_FREQUENCIES = ["ONE_TIME", "MONTHLY"];
 const FEE_DUE = ["SIGNING", "MOVE_IN", "WITH_RENT", "OTHER"];
 function validateFee(body, existing = {}) {
   const fee = { ...existing };
-  for (const k of ["name", "amount", "amountNote", "frequency", "required", "refundable", "due", "dueNote", "sortOrder"]) {
+  for (const k of ["name", "amount", "amountNote", "frequency", "required", "refundable", "due", "dueNote", "purpose", "sortOrder"]) {
     if (body[k] !== undefined) fee[k] = body[k] === "" ? null : body[k];
   }
   if (!fee.name || typeof fee.name !== "string" || !fee.name.trim()) return { error: "A fee needs a name" };

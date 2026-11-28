@@ -138,7 +138,6 @@ const LEASE = {
     ["utilityDepositAmount", "money", "Utility deposit amount", "utility_deposit"],
     ["utilityAllowance", "money", "Utility allowance you cover", "utility_allowance_amount"],
     ["nonrefundablePetFee", "money", "Nonrefundable pet fee", "nonrefundable_pet_fee"],
-    ["nonrefundableFees", "text", "Other fees, each with its amount and purpose", "nonrefundable_fees_and_purposes", { helpByState: { AZ: "List each nonrefundable fee or deposit, its amount and its purpose, for example: a cleaning fee of $150 to clean the property after the tenant moves out. Or write \"None\". In Arizona a fee not listed here as nonrefundable is refundable." } }],
     ["totalMonthlyPayment", "money", "Total monthly payment (rent plus required fees)", "total_monthly_payment"],
     ["concessionDescription", "text", "Rent concession", "concession_description", { help: "Each concession, its amount or value and the rental periods it covers. For example: the first month's rent is free.", helpByState: { MA: "Each period of free or reduced rent, credit or other concession, with its amount or value and the rental periods it applies to.", CA: "Each discount, incentive, concession or credit for this tenancy, or \"none\". California requires them to be listed separately from the rent.", AZ: "The free or reduced rent, move-in allowance or other concession, and its dollar value. For example: the first month's rent free, a value of $1,200." } }],
     ["concessionValue", "money", "Rent concession: total value", "concession_total_value"],
@@ -236,6 +235,8 @@ const LEASE = {
     ["promptPayDiscountAmount", "money", "Discount for paying the full rent on time", "prompt_pay_discount_amount", { help: "The amount the tenant may take off that month's rent.", helpByState: { LA: "Keep it modest: Louisiana courts may cut down a stipulated amount that is so manifestly unreasonable as to be contrary to public policy." } }],
   ],
   "lease.clause": [
+    // Filled from the lease page's Fees rows (Taylor, 2026-11-28).
+    ["nonrefundableFees", "text", "Other fees, each with its amount and purpose", "nonrefundable_fees_and_purposes"],
     ["additionalSecurity", "money", "Security above your standard amount", "additional_security_amount"],
     ["additionalSecurityReturn", "date", "Date it will be returned", "additional_security_return_date", { help: "No more than six months after the tenant moves in, under this clause." }],
     ["alarmTamperingFee", "money", "Charge for each alarm tampered with", "alarm_tampering_fee", { limits: { OR: { max: 250, why: "Oregon caps the fee for removing or tampering with a working smoke or carbon monoxide alarm at $250." } }, helpByState: { OR: "No more than $250." } }],

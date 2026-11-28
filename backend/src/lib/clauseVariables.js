@@ -320,12 +320,13 @@ function feeList({ lease }) {
 function storedMonthlyFees({ lease }) {
   const f = lease.facts || {};
   const out = [];
-  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push({ name: "pet rent", amount: Number(lease.petRentAmount), frequency: "MONTHLY", required: true, due: "WITH_RENT" });
+  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push({ name: "pet rent", amount: Number(lease.petRentAmount), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for keeping the approved pets" });
   if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
-    out.push({ name: "parking fee", amount: Number(f.parkingFeePerSpace) * Number(f.parkingAssigned), frequency: "MONTHLY", required: true, due: "WITH_RENT" });
-  if (Number(f.storageUnitFee) > 0) out.push({ name: "storage unit fee", amount: Number(f.storageUnitFee), frequency: "MONTHLY", required: true, due: "WITH_RENT" });
+    out.push({ name: "parking fee", amount: Number(f.parkingFeePerSpace) * Number(f.parkingAssigned), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the assigned parking" });
+  if (Number(f.storageUnitFee) > 0) out.push({ name: "storage unit fee", amount: Number(f.storageUnitFee), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the storage unit" });
   return out;
 }
+const VA_BILLED = { SUBMETER: "billed each month from this unit's own meter", SHARED_SPLIT: "this unit's share of the building's bill each month, split by the formula in this Lease" };
 const DUE_TEXT = { SIGNING: "due at signing", MOVE_IN: "due on or before the start date" };
 function dueText(x) {
   if (x.due === "OTHER") return `due ${x.dueNote}`;
@@ -553,19 +554,44 @@ Object.assign(DERIVE, {
       return list.length ? list.join("; ") : "none";
     },
   },
-  // Virginia's statement (Va. Code § 55.1-1204.1); a charged-back utility's
-  // amount isn't known ahead, so the rent itemization is then still asked.
+  // Virginia's statement (Va. Code § 55.1-1204.1).
   rentItemization: {
     from: "the lease's Fees",
     get: (src) => {
       const fees = feeList(src);
-      const u = src.property?.facts?.utilities || {};
-      if (!fees || src.lease.monthlyRent == null || Object.values(u).some((x) => x?.whoPays === "CHARGED_BACK")) return null;
+      if (!fees || src.lease.monthlyRent == null) return null;
+      // Va. Code § 55.1-1200: "rent" is all money owed to the landlord under the
+      // lease, so a charged-back utility is itemized too, by how it's figured
+      // (its amount changes each month). A flat charge's amount isn't stored.
+      const billed = [];
+      for (const [k, x] of Object.entries(src.property?.facts?.utilities || {})) {
+        if (x?.whoPays !== "CHARGED_BACK") continue;
+        if (!VA_BILLED[x.method]) return null;
+        billed.push(`${UTILITY_LABELS[k] || k}, ${VA_BILLED[x.method]}`);
+      }
       const extra = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY")];
-      if (extra.length === 0) return "base rent only";
       if (extra.some((x) => x.amount == null)) return null;
+      if (extra.length === 0 && billed.length === 0) return "base rent only";
       const total = Number(src.lease.monthlyRent) + extra.reduce((n, x) => n + Number(x.amount), 0);
-      return [`base rent ${money(src.lease.monthlyRent)}`, ...extra.map((x) => `${x.name} ${money(x.amount)}`), `total ${money(total)}`].join("; ");
+      return [
+        `base rent ${money(src.lease.monthlyRent)}`,
+        ...extra.map((x) => `${x.name} ${money(x.amount)}`),
+        ...billed,
+        billed.length ? `total ${money(total)} plus the utility charges listed` : `total ${money(total)}`,
+      ].join("; ");
+    },
+  },
+  // Arizona: each nonrefundable fee and its purpose (A.R.S. § 33-1321(B)).
+  // North Dakota: every fee and charge besides rent, with its purpose.
+  nonrefundableFees: {
+    from: "the lease's Fees",
+    get: (src) => {
+      const st = src.property?.state;
+      const fees = feeList(src);
+      if (!fees || !["AZ", "ND"].includes(st)) return null;
+      const rows = st === "AZ" ? fees.filter((x) => x.frequency === "ONE_TIME" && x.refundable === false) : [...storedMonthlyFees(src), ...fees];
+      if (rows.some((x) => !x.purpose)) return null;
+      return rows.length ? rows.map((x) => `${feeName(x)}, ${x.purpose}`).join("; ") : "None";
     },
   },
   depositItemization: {
