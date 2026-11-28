@@ -92,6 +92,8 @@ export default function LeaseFieldSections({ lease, onSaved }) {
     <>
       {section("lease.fees", "Fees and charges")}
       {lease.securityDepositTaken !== false && section("lease.deposit", "Security deposit terms")}
+      {section("lease.otherDeposits", "Other deposits")}
+      {section("lease.rentTerms", "Rent terms")}
       {section("lease.noticePeriods", "Notice periods")}
       {section("lease.rules", "House rules")}
       {section("lease.maintenance", "Tenant maintenance")}

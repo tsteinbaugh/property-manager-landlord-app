@@ -295,3 +295,21 @@ describe("the security deposit terms on the lease page (Taylor, 2026-11-28)", ()
     expect(q("smokingPolicy")).toMatchObject({ place: "lease.rules", suggested: "smokefree" });
   });
 });
+
+describe("the lease page's other deposits, rent terms and parking charges (Taylor, 2026-11-28)", () => {
+  const q = (id) => LEASE_FIELDS.find((x) => x.id === id);
+  it("puts each on its lease page section", () => {
+    for (const id of ["keyDepositTaken", "keyDeposit", "keyEquipmentDepositTaken", "keyEquipmentDeposit", "keyEquipmentDescription", "furnitureDepositTaken", "furnitureDeposit"]) expect(q(id).place, id).toBe("lease.otherDeposits");
+    for (const id of ["rentPaidWeekly", "promptPayDiscountDay", "promptPayDiscountAmount"]) expect(q(id).place, id).toBe("lease.rentTerms");
+    for (const id of ["parkingDeviceFee", "parkingDeviceReplacementFee"]) expect(q(id).place, id).toBe("lease.details");
+  });
+  it("never names a section twice in one list (a repeated key silently drops the first)", () => {
+    const src = require("fs").readFileSync(require("path").join(__dirname, "clauseFields.js"), "utf8");
+    for (const list of ["PROPERTY", "LEASE"]) {
+      const body = src.split(`const ${list} = {`)[1].split("\n};")[0];
+      const keys = [...body.matchAll(/^ {2}"([a-zA-Z.]+)": \[/gm)].map((m) => m[1]);
+      expect(keys.length, list).toBeGreaterThan(0);
+      expect(keys.filter((k, i) => keys.indexOf(k) !== i), list).toEqual([]);
+    }
+  });
+});
