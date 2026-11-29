@@ -372,7 +372,9 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
 
   const source = editing ? draft : answers || {};
   const inPlace = (q) => !places || places.includes(q.place);
-  const questions = catalog.questions[target].filter((q) => inPlace(q) && isVisible(q, states, source, ownerKind));
+  // An answer Property Specs supply opens its follow-ups too (a sprinkler
+  // system item asks when it was last inspected).
+  const questions = catalog.questions[target].filter((q) => inPlace(q) && isVisible(q, states, { ...fromSpecs, ...source }, ownerKind));
   const sections = [...new Set(questions.map((q) => q.section))];
 
   function valueOf(q) {

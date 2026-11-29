@@ -490,6 +490,9 @@ Object.assign(DERIVE, {
   excludedAppliances: { from: "the appliances marked \"There as-is\" on Property Specs", get: ({ property }) => specFacts.excludedAppliances(property) },
   landlordFurniture: { from: "the furniture on Property Specs", get: ({ property }) => specFacts.furnitureList(property) },
   alarmList: { from: "the alarms under Systems on Property Specs", get: ({ property }) => specFacts.alarmList(property) },
+  // The landlord's own answer first (it can say a listed system isn't working).
+  buildingFireSprinkler: { from: "the systems on Property Specs", get: ({ property }) => property?.facts?.buildingFireSprinkler ?? specFacts.fireSafetyFromItems(property).buildingFireSprinkler ?? null },
+  buildingFireAlarm: { from: "the systems on Property Specs", get: ({ property }) => property?.facts?.buildingFireAlarm ?? specFacts.fireSafetyFromItems(property).buildingFireAlarm ?? null },
   // A manager named on the property page means there is one; no name is
   // not a No, so that is still asked.
   hasManagingAgent: {

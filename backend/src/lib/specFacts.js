@@ -65,6 +65,24 @@ function furnitureList(property) {
   return names.length ? joinList(names) : null;
 }
 
+// "Does the building have a working fire sprinkler system?" and "a fire alarm
+// system?" from the Systems items (Taylor, 2026-11-29: "yes, connect them that
+// way"): an item means "has"; no item means "does not have" only once "Is
+// every system at the rental listed here?" is Yes; otherwise null (asked).
+// The items only, never the landlord's own answer, which callers put first.
+// New York's in-the-unit question and Maryland's and Connecticut's "complete
+// sprinkler system" stay asked: a listed system needn't be either.
+function fireSafetyFromItems(property) {
+  const items = active(property?.appliances);
+  const listed = property?.facts?.systemsListed === true;
+  const out = {};
+  for (const [id, kind] of [["buildingFireSprinkler", "sprinklerSystem"], ["buildingFireAlarm", "fireAlarmSystem"]]) {
+    if (items.some((i) => i.kind === kind)) out[id] = "has";
+    else if (listed) out[id] = "does not have";
+  }
+  return out;
+}
+
 // Each smoke and carbon monoxide alarm and where it is.
 function alarmList(property) {
   const names = active(property?.appliances)
@@ -91,4 +109,4 @@ function suppliedEquipmentList(appliances) {
   return names.length ? names.join("; ") : null;
 }
 
-module.exports = { appliancesProvided, excludedAppliances, furnitureList, alarmList, suppliedEquipmentList, COOLING };
+module.exports = { appliancesProvided, excludedAppliances, furnitureList, alarmList, fireSafetyFromItems, suppliedEquipmentList, COOLING };

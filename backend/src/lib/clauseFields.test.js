@@ -737,3 +737,21 @@ describe("Wyoming's charged-back utility warning", () => {
     expect(w.WY.values).toEqual(["CHARGED_BACK"]);
   });
 });
+
+// The Systems items answer the building's sprinkler and fire alarm questions
+// (Taylor, 2026-11-29: "yes, connect them that way").
+describe("fire sprinkler and fire alarm answers from Property Specs", () => {
+  const { fireSafetyFromItems } = require("./specFacts");
+  const { buildVariableContext } = require("./clauseVariables");
+  const sprinkler = { kind: "sprinklerSystem", active: true };
+  it("an item means has; no item means does not have only once every system is listed", () => {
+    expect(fireSafetyFromItems({ appliances: [sprinkler], facts: {} })).toEqual({ buildingFireSprinkler: "has" });
+    expect(fireSafetyFromItems({ appliances: [], facts: {} })).toEqual({});
+    expect(fireSafetyFromItems({ appliances: [{ ...sprinkler, active: false }], facts: { systemsListed: true } })).toEqual({ buildingFireSprinkler: "does not have", buildingFireAlarm: "does not have" });
+  });
+  it("prints in the clause, and the landlord's own answer wins", () => {
+    const ctx = (facts) => buildVariableContext({ lease: { facts: {} }, property: { state: "CT", facts, appliances: [sprinkler] }, entity: null, tenants: [] });
+    expect(ctx({}).building_fire_sprinkler).toBe("has");
+    expect(ctx({ buildingFireSprinkler: "does not have" }).building_fire_sprinkler).toBe("does not have");
+  });
+});

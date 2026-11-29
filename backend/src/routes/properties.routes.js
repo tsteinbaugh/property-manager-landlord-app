@@ -4,6 +4,7 @@ const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const { validateFacts, mergeFacts } = require("../lib/factCatalog");
 const { carpetInSpecs } = require("../lib/ruleConditions");
+const { fireSafetyFromItems } = require("../lib/specFacts");
 
 const REQUIRED_FIELDS = ["entityId", "address1", "city", "state", "zip"];
 
@@ -122,9 +123,18 @@ router.get("/", async (req, res) => {
 
 // Lease-question answers Property Specs supply when the landlord hasn't answered
 // them (carpet flooring means "Does the rental have carpet?" is Yes).
+// The fire sprinkler and fire alarm system items answer the building's two
+// questions (specFacts.fireSafetyFromItems).
 async function factsFromSpecs(propertyId) {
   const flooring = await prisma.flooringSpec.findMany({ where: { propertyId, active: true }, select: { type: true } });
-  return carpetInSpecs(flooring) ? { hasCarpet: true } : {};
+  const [appliances, property] = await Promise.all([
+    prisma.appliance.findMany({ where: { propertyId, active: true }, select: { kind: true, active: true } }),
+    prisma.property.findUnique({ where: { id: propertyId }, select: { facts: true } }),
+  ]);
+  return {
+    ...(carpetInSpecs(flooring) ? { hasCarpet: true } : {}),
+    ...fireSafetyFromItems({ appliances, facts: property?.facts || {} }),
+  };
 }
 
 router.get("/:id", async (req, res) => {
