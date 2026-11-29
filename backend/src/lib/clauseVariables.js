@@ -441,6 +441,29 @@ Object.assign(DERIVE, {
       return f.hasWrittenRules === true && (f.propertyRulesList || []).some((r) => r.trim()) ? "listed" : null;
     },
   },
+  // The Smoking card (Taylor, 2026-11-28). West Virginia's smoke-drift notice
+  // is about other units and buildings too, so it is still asked there.
+  smokingAllowedAreas: {
+    from: "the property's Smoking card",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      if (property?.state === "WV" || f.smokingAllowed !== "DESIGNATED") return null;
+      const areas = typeof f.smokingAreas === "string" ? f.smokingAreas.trim().replace(/[.;]+$/, "") : "";
+      return areas || null;
+    },
+  },
+  // Wyoming's smoking clause: smoke-free, or smoking only in set areas.
+  smokingPolicy: {
+    from: "the property's Smoking card",
+    get: ({ property }) => ({ SMOKE_FREE: "smokefree", DESIGNATED: "outdoor" })[property?.facts?.smokingAllowed] || null,
+  },
+  smokingArea: {
+    from: "the property's Smoking card",
+    get: (sources) => {
+      const areas = DERIVE.smokingAllowedAreas.get(sources);
+      return areas ? `in these areas: ${areas}` : null;
+    },
+  },
   // Recycling is kept with the trash unless the landlord says otherwise.
   recyclingLocation: {
     from: "where the trash and recycling containers are kept",

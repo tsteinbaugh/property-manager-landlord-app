@@ -12,7 +12,8 @@ const { buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, bl
 const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
-const { ruleApplies, applicabilityNote } = require("../lib/clauseApplicability");
+const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
+const { picked, pickedState, PICKED_RULES } = require("../lib/pickedClauses");
 const { validateFacts, mergeFacts } = require("../lib/factCatalog");
 const { missingFacts } = require("../lib/missingFacts");
 const { hiddenTemplates } = require("../lib/pickerRules");
@@ -273,10 +274,17 @@ async function requiredClauses(lease, userId, ctx) {
   const links = await prisma.defaultClauseTemplate.findMany({ where: { userId, excluded: true } });
   const excludedIds = new Set(links.map((l) => l.templateId));
   const attachedIds = new Set((lease.leaseClauses || []).map((lc) => lc.sourceTemplateId).filter(Boolean));
-  const attachedGroups = new Set([...attachedIds].map(choiceGroupOf).filter(Boolean));
-  const has = (t) => attachedIds.has(t.id) || (t.choiceGroup && attachedGroups.has(t.choiceGroup));
+  // Another member of the clause's pick-one group counts, unless the facts rule
+  // that member out (the property is now smoke-free but the lease has the
+  // designated-areas version, 2026-11-28).
+  const ruledOutHere = (id) => (APPLICABILITY_RULE_IDS.includes(id) && ruleState(id, ctx) === false) || pickedState(id, ctx) === false;
+  const has = (t) =>
+    attachedIds.has(t.id) || (t.choiceGroup && [...attachedIds].some((a) => a !== t.id && choiceGroupOf(a) === t.choiceGroup && !ruledOutHere(a)));
   const required = [];
   const legalDuty = [];
+  // Recommended clauses the property's answers pick: added by default and
+  // removable, with a warning when missing.
+  const recommended = [];
   for (const t of forThisState) {
     if (supersededHere.has(t.id) || isWrongForCauseVariant(t.id, coForCauseExemption(lease.property, lease))) continue;
     const applies = ruleApplies(t.id, ctx);
@@ -284,8 +292,9 @@ async function requiredClauses(lease, userId, ctx) {
     const entry = { templateId: t.id, title: t.title, note: applicabilityNote(t.id), attached: Boolean(has(t)) };
     if (t.alwaysDefault || (applies && tag === "REQUIRED")) required.push(entry);
     else if (["REQUIRED", "LEGAL_DUTY"].includes(tag) && (applies || t.defaultOn) && !excludedIds.has(t.id)) legalDuty.push(entry);
+    else if (picked(t.id, ctx)) recommended.push({ ...entry, note: PICKED_RULES[t.id].warning });
   }
-  return { required, legalDuty };
+  return { required, legalDuty, recommended };
 }
 
 function createLeasesRoutes({ r2 = defaultR2 } = {}) {
@@ -831,6 +840,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       if (t.alwaysDefault) return true;
       const optedOut = excludedIds.has(t.id);
       if (ruleApplies(t.id, ctx)) return tagIn(t, lease.property?.state) === "REQUIRED" || !optedOut;
+      // A Recommended clause the property's answers pick (its smoking clause).
+      if (picked(t.id, ctx)) return !optedOut;
       return Boolean(t.defaultOn) && !optedOut;
     };
     const requiredIds = forThisState

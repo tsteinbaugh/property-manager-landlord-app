@@ -1747,6 +1747,43 @@ describe("leases routes", () => {
     });
   });
 
+  describe("the property's Smoking card picks the smoking clause (2026-11-28)", () => {
+    const templateIds = (res) => res.body.leaseClauses.map((c) => c.sourceTemplateId);
+    it("adds the matching version, and warns once it's removed or the answer changes", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CO" } });
+      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { smokingAllowed: "SMOKE_FREE" } });
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1800.00" } });
+      // Answered before this lease, so it counts once confirmed for it ("Still true?").
+      let res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(res.body.clauses.recommended).toEqual([]);
+      expect((await request(app).post(`/api/leases/${lease.id}/confirm-conditions`).send({ ids: ["smokingAllowed"] })).status).toBe(200);
+      await request(app).post(`/api/leases/${lease.id}/clauses/add-defaults`);
+      let full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).toContain("smoking-policy");
+      expect(templateIds(full)).not.toContain("smoking-designated-areas");
+      res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "smoking-policy", attached: true })]);
+
+      // Recommended, so it can be removed; the builder then warns.
+      const clause = full.body.leaseClauses.find((c) => c.sourceTemplateId === "smoking-policy");
+      expect((await request(app).delete(`/api/leases/${lease.id}/clauses/${clause.id}`)).status).toBe(204);
+      res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "smoking-policy", attached: false, note: "This property is smoke-free, but the lease has no smoking clause." })]);
+
+      // Designated areas: the other version is picked, and the old one no longer counts.
+      await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "smoking-policy" });
+      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { smokingAllowed: "DESIGNATED", smokingAreas: "the back patio" } });
+      res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "smoking-designated-areas", attached: false })]);
+      expect(res.body.hidden.map((h) => h.templateId)).toContain("smoking-policy");
+
+      // Allowed: no smoking clause is picked or offered.
+      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { smokingAllowed: "ALLOWED" } });
+      res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(res.body.clauses.recommended).toEqual([]);
+    });
+  });
+
   describe("required clauses are locked in", () => {
     it("won't remove a clause the law requires for this lease, but removes it once it no longer applies", async () => {
       const lease = await prisma.lease.create({

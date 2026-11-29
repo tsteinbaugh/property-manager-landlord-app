@@ -623,3 +623,7 @@ Taylor's decision: ask the facts a legal conclusion turns on, never the conclusi
 ## 2026-11-27: energy benchmarking asked as its size test (Claude Code; Taylor's decision 2026-11-27)
 
 Taylor's decision: ask the facts a legal conclusion turns on, never the conclusion. The property question "Is the building covered by an energy benchmarking law?" (which decides whether `energy-data-release-dc` is offered) now asks whether the building meets the size test, and its District help gives the test. Read the same day on code.dccouncil.gov: D.C. Code § 6-1451.03(c)(1) applies the benchmarking duty to buildings "of a building type for which Energy Star® tools are available", and (c)(2)(B)(vi) extends it from January 1, 2025 to "a building with 10,000 square feet of gross floor area, or more". The clause and its condition are unchanged.
+
+## Smoking policy picked on the property (Claude Code, 2026-11-28)
+
+Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, designated areas, or allowed), and each lease gets the matching version. Added `smoking-designated-areas` (Recommended): its smoke-free version word for word except where smoking is allowed, plus 'Smoking in a listed area is still not permitted where the law prohibits it.' The smoke-free version is now the default of the same pick-one group (a choice_group added to it; text unchanged). Research basis: this jurisdiction's smoking-policy and cannabis education rows; none ties a landlord's power to limit smoking to a total ban.

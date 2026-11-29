@@ -419,11 +419,12 @@ describe("the security deposit terms on the lease page (Taylor, 2026-11-28)", ()
     expect(q("depositBankName").states).toEqual(expect.arrayContaining(["GA", "MI", "NC", "NH", "PA"]));
   });
 
-  it("puts the holding questions and house rules on the lease page, with suggestions", () => {
+  it("puts the holding questions on the lease page, and Wyoming's guest and smoking questions under their clauses, with suggestions", () => {
     for (const id of ["nonrefundableDeposit", "depositBankCity", "brokerHoldsDeposit", "miDepositHeldBy", "gaDepositHeldBy", "depositInterestHandling"]) expect(q(id).place, id).toBe("lease.deposit");
     expect(q("entryNoticeHours")).toMatchObject({ place: "lease.noticePeriods", suggested: 24 });
-    expect(q("guestConsecutiveNights")).toMatchObject({ place: "lease.rules", suggested: 14 });
-    expect(q("smokingPolicy")).toMatchObject({ place: "lease.rules", suggested: "smokefree" });
+    // The House rules card left the lease page with the Smoking card (2026-11-28).
+    expect(q("guestConsecutiveNights")).toMatchObject({ place: "lease.clause", suggested: 14 });
+    expect(q("smokingPolicy")).toMatchObject({ place: "lease.clause", suggested: "smokefree" });
   });
 });
 

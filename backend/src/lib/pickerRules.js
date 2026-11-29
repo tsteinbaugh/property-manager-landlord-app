@@ -1700,6 +1700,116 @@ const PICKER_RULES = {
     condition: {"fact":"account.offersTenantPortal","op":"eq","value":true},
     note: "when you don’t offer tenants an online portal",
   },
+  // The property's Smoking card picks one smoking clause (Taylor, 2026-11-28; pickedClauses.js).
+  "smoking-policy": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-id": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-mo": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-mi": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-mt": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-ny": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-wi": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-ma": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-nh": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-vt": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-hi": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-ar": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-policy-ut": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},
+    note: "when the property isn’t smoke-free",
+  },
+  "smoking-designated-areas": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-id": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-mo": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-mi": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-mt": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-ny": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-wi": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-ma": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-nh": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-vt": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-hi": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-ar": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  "smoking-designated-areas-ut": {
+    condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
+    note: "when the property doesn’t limit smoking to designated areas",
+  },
+  // Its policy section reads smoke-free or set areas only.
+  "smoke-drift-waiver-wy": {
+    condition: {"fact":"property.smokingAllowed","op":"ne","value":"ALLOWED"},
+    note: "when smoking is allowed at the property",
+  },
 };
 
 // The provided clauses in `templates` that this lease's answers rule out.

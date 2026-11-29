@@ -49,6 +49,8 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   const lockedTemplateIds = new Set((applicability?.clauses.required || []).map((c) => c.templateId));
   const missingRequired = (applicability?.clauses.required || []).filter((c) => !c.attached);
   const missingLegalDuty = (applicability?.clauses.legalDuty || []).filter((c) => !c.attached);
+  // The smoking clause the property's Smoking card picks, if removed (2026-11-28).
+  const missingPicked = (applicability?.clauses.recommended || []).filter((c) => !c.attached);
   const blockingQuestions = (applicability?.questions || []).filter((q) => q.blocks);
   // Recommended and Optional clauses this lease's answers rule out (pool rules
   // without a pool) are hidden from the picker unless the landlord asks to see them.
@@ -251,10 +253,11 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
       )}
       <ClauseBlanksPanel lease={lease} onSaved={onChange} />
 
-      {lease.leaseClauses.length > 0 && (missingRequired.length > 0 || missingLegalDuty.length > 0) && (
+      {lease.leaseClauses.length > 0 && (missingRequired.length > 0 || missingLegalDuty.length > 0 || missingPicked.length > 0) && (
         <MissingClausesNotice
           required={missingRequired}
           legalDuty={missingLegalDuty}
+          picked={missingPicked}
           disabled={submitting}
           onAdd={handleAddMissing}
         />
@@ -565,12 +568,20 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
 // The clauses the law requires for this lease now that it doesn't have, for
 // example after an answer changed once clauses were added (Taylor, 2026-11-22):
 // a missing Required clause blocks the PDF, a missing Legal duty clause warns.
-function MissingClausesNotice({ required, legalDuty, disabled, onAdd }) {
-  const row = (c) => (
+function MissingClausesNotice({ required, legalDuty, picked = [], disabled, onAdd }) {
+  const row = (c, warning = false) => (
     <li key={c.templateId} className="flex items-start justify-between gap-3">
       <span>
-        <span className="font-medium">{c.title}</span>
-        {c.note && <span className="text-stone-600">: applies {c.note}</span>}
+        {warning ? (
+          <>
+            {c.note} <span className="font-medium">{c.title}</span> matches it.
+          </>
+        ) : (
+          <>
+            <span className="font-medium">{c.title}</span>
+            {c.note && <span className="text-stone-600">: applies {c.note}</span>}
+          </>
+        )}
       </span>
       <button
         type="button"
@@ -588,7 +599,7 @@ function MissingClausesNotice({ required, legalDuty, disabled, onAdd }) {
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
           <p className="font-semibold">This lease is missing {required.length === 1 ? "a clause" : "clauses"} the law requires for it</p>
           <p className="mt-1 text-xs">The lease PDF can't be generated until {required.length === 1 ? "it's" : "they're"} added.</p>
-          <ul className="mt-2 space-y-2">{required.map(row)}</ul>
+          <ul className="mt-2 space-y-2">{required.map((c) => row(c))}</ul>
         </div>
       )}
       {legalDuty.length > 0 && (
@@ -597,7 +608,14 @@ function MissingClausesNotice({ required, legalDuty, disabled, onAdd }) {
           <p className="mt-1 text-xs">
             Add the clause, or untick it in the Clause Library if you give the tenant this another way.
           </p>
-          <ul className="mt-2 space-y-2">{legalDuty.map(row)}</ul>
+          <ul className="mt-2 space-y-2">{legalDuty.map((c) => row(c))}</ul>
+        </div>
+      )}
+      {picked.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">Check the smoking clause</p>
+          <p className="mt-1 text-xs">From the property's Smoking card. If the lease has another smoking clause, remove it first.</p>
+          <ul className="mt-2 space-y-2">{picked.map((c) => row(c, true))}</ul>
         </div>
       )}
     </div>

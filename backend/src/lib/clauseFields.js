@@ -359,11 +359,7 @@ const LEASE = {
     ["guarantorNoticeAddress", "text", "Guarantor's address for notices", "guarantor_notice_address", { guarantor: true }],
   ],
   // House rules the landlord picks; each starts from a suggested value (Taylor, 2026-11-28).
-  "lease.rules": [
-    ["guestConsecutiveNights", "number", "Most nights in a row a guest may stay", "guest_consecutive_nights", { suggested: 14, help: "For example: 14." }],
-    ["smokingPolicy", "pickOne", "Smoking policy", "smoking_policy", { suggested: "smokefree", ...choice(["smokefree", "Smoke-free property", "smoke-free"], ["outdoor", "Smoking outdoors only, in a set area", "outdoors only"]) }],
-    ["smokingArea", "text", "Where smoking is allowed outdoors", "smoking_area", { ...when("smokingPolicy", "outdoor"), help: "Reads after \"Smoking is permitted only\": for example, \"on the back patio\"." }],
-  ],
+
   // Lease page sections (Taylor, 2026-11-28).
   "lease.otherDeposits": [
     ["keyDepositTaken", "pickOne", "Do you take a key deposit?", "key_deposit_taken", { ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
@@ -380,6 +376,12 @@ const LEASE = {
     ["promptPayDiscountAmount", "money", "Discount for paying the full rent on time", "prompt_pay_discount_amount", { help: "The amount the tenant may take off that month's rent.", helpByState: { LA: "Keep it modest: Louisiana courts may cut down a stipulated amount that is so manifestly unreasonable as to be contrary to public policy." } }],
   ],
   "lease.clause": [
+    // Wyoming's guest and smoking questions, asked under their clauses (the lease
+    // page's House rules card is gone, 2026-11-28); the smoking two come from the
+    // property's Smoking card when it's answered.
+    ["guestConsecutiveNights", "number", "Most nights in a row a guest may stay", "guest_consecutive_nights", { suggested: 14, help: "For example: 14." }],
+    ["smokingPolicy", "pickOne", "Smoking policy", "smoking_policy", { suggested: "smokefree", ...choice(["smokefree", "Smoke-free property", "smoke-free"], ["outdoor", "Smoking outdoors only, in a set area", "outdoors only"]) }],
+    ["smokingArea", "text", "Where smoking is allowed outdoors", "smoking_area", { ...when("smokingPolicy", "outdoor"), help: "Reads after \"Smoking is permitted only\": for example, \"on the back patio\"." }],
     // Utah's window air conditioner rule stays with its notice question (2026-11-28).
     ["windowAcRule", "pickOne", "Window air conditioners", "window_ac_rule", { help: "Either way, the tenant may use a free-standing portable unit that vents through a window kit.", ...choice(["conditions", "The tenant may install one, on the conditions listed", "conditions"], ["consent", "Only with your written consent", "consent"]) }],
     // Filled from the lease page's Fees rows (Taylor, 2026-11-28).

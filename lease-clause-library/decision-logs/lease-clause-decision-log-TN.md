@@ -1530,3 +1530,7 @@ Clauses: `due-at-signing`, `acceptable-payment-methods`, `utilities-paid-by-land
 
 ## 2026-11-27 limits from the bracket sweep (Claude Code)
 - `returnedPaymentFee` limit ($30) now enforced: 2005 Pub. Acts ch. 349 (SB 2142), read on publications.tnsosfiles.com in Chrome (the shell gets 403), amended § 47-29-102 by "deleting the language 'twenty dollars ($20.00)' and substituting instead the language 'thirty dollars ($30.00)'"; it is the only act in the section's history, and the official Lexis result list showed the $30 text on 2026-09-30. Lexis itself still returns an error page.
+
+## Smoking policy picked on the property (Claude Code, 2026-11-28)
+
+Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, designated areas, or allowed), and each lease gets the matching version. Added `smoking-designated-areas` (Recommended): its smoke-free version word for word except where smoking is allowed, plus 'Smoking in a listed area is still not permitted where the law prohibits it.' The smoke-free version is now the default of the same pick-one group (a choice_group added to it; text unchanged). Research basis: this jurisdiction's smoking-policy and cannabis education rows; none ties a landlord's power to limit smoking to a total ban.

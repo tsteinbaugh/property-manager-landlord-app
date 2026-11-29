@@ -2209,3 +2209,7 @@ Taylor approved. Every bracket in the clauses this state shares with others was 
 Clauses: `due-at-signing`, `acceptable-payment-methods`, `utilities-paid-by-landlord`, `assigned-parking-space`, `lead-based-paint`, `storage-space-ks-oh-ca`, `rent-installments-or`, `ev-charger-installation-hi`, `lease-copy-receipt-hi`, `rent-escalation-la`, `tax-insurance-escalation-la`, `furnishings-included-la`, `carpet-cleaning-ar`, `owner-occupancy-termination-ar`, `guaranty-as`, `emergency-contact-co`, `waterbed-mn`.
 
 - 2026-11-27, later (Taylor): reversed. Arizona blanks print as lines and only warn, as in every other state: filling them in is the landlord's job, not the app's to enforce. § 33-1322(E) stays a fact for the landlord to know.
+
+## Smoking policy picked on the property (Claude Code, 2026-11-28)
+
+Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, designated areas, or allowed), and each lease gets the matching version. Added `smoking-designated-areas` (Recommended): its smoke-free version word for word except where smoking is allowed, plus 'Smoking in a listed area is still not permitted where the law prohibits it.' The smoke-free version is now the default of the same pick-one group (a choice_group added to it; text unchanged). Research basis: this jurisdiction's smoking-policy and cannabis education rows; none ties a landlord's power to limit smoking to a total ban.

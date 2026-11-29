@@ -3205,3 +3205,7 @@ Clauses: `due-at-signing`, `acceptable-payment-methods`, `utilities-paid-by-land
 
 ## 2026-11-27 limits spot-check (Claude Code, after the bracket sweep)
 - `endOfTermDays` limit: Fla. Stat. § 83.575(1) (through ch. 2025-16) reads "may not require less than 30 days' notice or more than 60 days' notice from either the tenant or the landlord"; the field enforced only the floor, now both. `earlyTerminationFee`'s reason no longer calls § 83.595(4) a cap: it is the addendum remedy, up to 2 months' rent, only if the tenant signs it.
+
+## Smoking policy picked on the property (Claude Code, 2026-11-28)
+
+Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, designated areas, or allowed), and each lease gets the matching version. Added `smoking-designated-areas` (Recommended): its smoke-free version word for word except where smoking is allowed, plus 'Smoking in a listed area is still not permitted where the law prohibits it.' The smoke-free version is now the default of the same pick-one group (a choice_group added to it; text unchanged). Research basis: this jurisdiction's smoking-policy and cannabis education rows; none ties a landlord's power to limit smoking to a total ban.

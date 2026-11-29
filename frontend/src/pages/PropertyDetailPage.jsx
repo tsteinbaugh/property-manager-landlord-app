@@ -24,6 +24,7 @@ const PROPERTY_PLACES = [
   "property.repairs",
   "property.trash",
   "property.rules",
+  "property.smoking",
   "property.facilities",
   "property.disclosures",
   "property.conditions",
@@ -174,6 +175,14 @@ function propertyCards(property, catalog, entities) {
       places: ["property.rules"],
       note: "Everyday rules for the property. Every lease for it ties them in, numbered. Each new lease asks you to confirm they're still the same.",
       items: [view("property.rules")],
+    },
+    {
+      key: "smoking",
+      group: "services",
+      title: "Smoking",
+      places: ["property.smoking"],
+      note: "Each lease gets the smoking clause that matches. Each new lease asks you to confirm it's still the same.",
+      items: [view("property.smoking")],
     },
     { key: "parking", group: "services", title: "Parking and storage", places: ["property.parking"], items: [view("property.parking")] },
     has("property.facilities") && { key: "facilities", group: "services", title: "Shared facilities", places: ["property.facilities"], items: [view("property.facilities")] },
@@ -507,6 +516,7 @@ export default function PropertyDetailPage() {
       </div>
     ),
     rules: <FactFieldsEdit {...factProps("property.rules")} />,
+    smoking: <FactFieldsEdit {...factProps("property.smoking")} />,
     legal: (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FactFieldsEdit {...factProps("property.legal")} flow />

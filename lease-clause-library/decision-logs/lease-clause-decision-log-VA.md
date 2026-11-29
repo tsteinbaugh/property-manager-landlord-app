@@ -3797,3 +3797,7 @@ Clauses: `due-at-signing`, `utilities-paid-by-landlord`, `assigned-parking-space
 
 ## 2026-11-27 limits spot-check (Claude Code, after the bracket sweep)
 - `utilityReimbursementDays` limit (15 days): kept, its reason now says Va. Code § 55.1-1212(C)-(D) is the submetering and ratio-billing rule, applied to every utility bill as the cautious course.
+
+## Smoking policy picked on the property (Claude Code, 2026-11-28)
+
+Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, designated areas, or allowed), and each lease gets the matching version. Added `smoking-designated-areas` (Recommended): its smoke-free version word for word except where smoking is allowed, plus 'Smoking in a listed area is still not permitted where the law prohibits it.' The smoke-free version is now the default of the same pick-one group (a choice_group added to it; text unchanged). Research basis: this jurisdiction's smoking-policy and cannabis education rows; none ties a landlord's power to limit smoking to a total ban.

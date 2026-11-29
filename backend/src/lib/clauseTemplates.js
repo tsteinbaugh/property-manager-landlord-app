@@ -497,8 +497,21 @@ const CLAUSE_TEMPLATES = [
     group: "Tenant Responsibilities",
     states: ["CO", "WY", "KS", "NE", "MN", "ND", "SD", "OH", "CA", "NV", "TX", "NJ", "FL", "AZ", "GA", "NC", "SC", "TN", "VA", "AL", "PA", "IL", "IN", "OK", "IA", "NM", "WA", "KY", "WV", "MD", "CT", "RI", "DE", "AK", "LA", "MS", "DC", "PR", "GU", "VI", "AS", "MP"],
     tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including tobacco, marijuana, and vaping, is not permitted anywhere on the property, including inside the dwelling, on porches, balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining, or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease.",
+  },
+  {
+    id: "smoking-designated-areas",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["CO", "WY", "KS", "NE", "MN", "ND", "SD", "OH", "CA", "NV", "TX", "NJ", "FL", "AZ", "GA", "NC", "SC", "TN", "VA", "AL", "PA", "IL", "IN", "OK", "IA", "NM", "WA", "KY", "WV", "MD", "CT", "RI", "DE", "AK", "LA", "MS", "DC", "PR", "GU", "VI", "AS", "MP"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including tobacco, marijuana, and vaping, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches, balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining, or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease.",
   },
   {
     id: "smoking-policy-id",
@@ -507,8 +520,21 @@ const CLAUSE_TEMPLATES = [
     states: ["ID"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-id",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including tobacco, marijuana, and vaping, is not permitted anywhere on the property, including inside the dwelling, on porches, balconies, or in any common area. If smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section causes odor, staining or damage, Tenant will pay Landlord, as damages, the amount a cleaning, painting, repair or other contractor bills Landlord to remediate it or, if Landlord does the work itself, the price Landlord paid for the materials used, with no markup, labor charge or added fee, and Landlord will give Tenant a copy of the bill or receipt when Landlord charges Tenant. A violation may be treated as a default under this Lease. This Section restricts smoking at the property; it is not a promise that the property will be free of smoke drifting from elsewhere.",
+  },
+  {
+    id: "smoking-designated-areas-id",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["ID"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-id",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including tobacco, marijuana, and vaping, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches, balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. If smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section causes odor, staining or damage, Tenant will pay Landlord, as damages, the amount a cleaning, painting, repair or other contractor bills Landlord to remediate it or, if Landlord does the work itself, the price Landlord paid for the materials used, with no markup, labor charge or added fee, and Landlord will give Tenant a copy of the bill or receipt when Landlord charges Tenant. A violation may be treated as a default under this Lease. This Section restricts smoking at the property; it is not a promise that the property will be free of smoke drifting from elsewhere.",
   },
   {
     id: "utilities-responsibility",
@@ -5393,8 +5419,21 @@ const CLAUSE_TEMPLATES = [
     states: ["MO"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-mo",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is not permitted anywhere on the property, including inside the dwelling, on porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As the Missouri Constitution requires, this Section does not prohibit Tenant from lawfully possessing marijuana or consuming it by means other than smoking.",
+  },
+  {
+    id: "smoking-designated-areas-mo",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["MO"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-mo",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As the Missouri Constitution requires, this Section does not prohibit Tenant from lawfully possessing marijuana or consuming it by means other than smoking.",
   },
   // Default & Termination
   {
@@ -6099,8 +6138,21 @@ const CLAUSE_TEMPLATES = [
     states: ["MI"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-mi",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including smoking tobacco or marihuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is not permitted anywhere on the property, including inside the dwelling, on porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As Michigan law requires, this Section does not prohibit Tenant from lawfully possessing marihuana or consuming it by means other than smoking.",
+  },
+  {
+    id: "smoking-designated-areas-mi",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["MI"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-mi",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including smoking tobacco or marihuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As Michigan law requires, this Section does not prohibit Tenant from lawfully possessing marihuana or consuming it by means other than smoking.",
   },
   // Pets
   {
@@ -7032,8 +7084,21 @@ const CLAUSE_TEMPLATES = [
     states: ["MT"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-mt",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is not permitted anywhere on the property, including inside the dwelling, on porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As Montana law requires, this Section does not prohibit Tenant from lawfully possessing marijuana or consuming it by means other than smoking.",
+  },
+  {
+    id: "smoking-designated-areas-mt",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["MT"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-mt",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As Montana law requires, this Section does not prohibit Tenant from lawfully possessing marijuana or consuming it by means other than smoking.",
   },
   // Rules & Regulations
   {
@@ -7371,8 +7436,21 @@ const CLAUSE_TEMPLATES = [
     states: ["NY"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-ny",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking is not permitted anywhere on the property, including inside the dwelling, on porches or balconies and in common areas. For this Section, smoking means burning a lighted cigar, cigarette, pipe or any other matter or substance that contains tobacco, cannabis or cannabinoid hemp. Vaping tobacco or nicotine products is also not permitted on the property. This Section does not limit any certified medical use of cannabis, and Landlord will not otherwise penalize Tenant for conduct New York's Cannabis Law permits. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease.",
+  },
+  {
+    id: "smoking-designated-areas-ny",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["NY"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-ny",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies and in common areas, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. For this Section, smoking means burning a lighted cigar, cigarette, pipe or any other matter or substance that contains tobacco, cannabis or cannabinoid hemp. Vaping tobacco or nicotine products is also permitted only in those areas. This Section does not limit any certified medical use of cannabis, and Landlord will not otherwise penalize Tenant for conduct New York's Cannabis Law permits. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease.",
   },
   // Rules & Regulations
   {
@@ -7901,8 +7979,21 @@ const CLAUSE_TEMPLATES = [
     states: ["WI"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-wi",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is not permitted anywhere on the property, including inside the dwelling, on porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping by Tenant or Tenant's guests or invitees in violation of this Section, and a violation may be treated as a default under this Lease.",
+  },
+  {
+    id: "smoking-designated-areas-wi",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["WI"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-wi",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping by Tenant or Tenant's guests or invitees in violation of this Section, and a violation may be treated as a default under this Lease.",
   },
   // Default & Termination
   {
@@ -9506,8 +9597,21 @@ const CLAUSE_TEMPLATES = [
     states: ["MA"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-ma",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is not permitted anywhere on the property, including inside the dwelling, on porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As Massachusetts law requires, this Section does not prohibit Tenant from consuming marijuana by means other than smoking.",
+  },
+  {
+    id: "smoking-designated-areas-ma",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["MA"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-ma",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As Massachusetts law requires, this Section does not prohibit Tenant from consuming marijuana by means other than smoking.",
   },
   {
     id: "existing-condition-ma",
@@ -10506,8 +10610,21 @@ const CLAUSE_TEMPLATES = [
     states: ["NH"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-nh",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is not permitted anywhere on the property, including inside the dwelling, on porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As New Hampshire law provides, this Section does not prohibit a qualifying patient under New Hampshire's therapeutic cannabis law from using cannabis at the property by ingestion or by vaporization.",
+  },
+  {
+    id: "smoking-designated-areas-nh",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["NH"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-nh",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As New Hampshire law provides, this Section does not prohibit a qualifying patient under New Hampshire's therapeutic cannabis law from using cannabis at the property by ingestion or by vaporization.",
   },
   // Pets
   {
@@ -10743,10 +10860,33 @@ const CLAUSE_TEMPLATES = [
     group: "Tenant Responsibilities",
     states: ["ME"],
     tag: "LEGAL_DUTY",
-    defaultOn: true,
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-me",
+    choiceGroupDefault: true,
     bodyText:
       "Landlord's smoking policy for the property: smoking of any kind, including smoking tobacco or cannabis (marijuana) and using an electronic cigarette or other vaping device, is prohibited anywhere on the property, including inside the dwelling, on porches or balconies, and in any common area. Landlord will post notice on the premises that smoking is prohibited. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. This Section does not stop a qualifying patient under Maine's medical cannabis law from using cannabis at the property in a form that is not smoked or vaped, and it limits a qualifying patient's vaping of medical cannabis only as far as that law allows a landlord to.",
+  },
+  {
+    id: "smoking-designated-areas-me",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["ME"],
+    tag: "LEGAL_DUTY",
+    choiceGroup: "smoking-policy-me",
+    choiceGroupDefault: false,
+    bodyText:
+      "Landlord's smoking policy for the property: smoking of any kind, including smoking tobacco or cannabis (marijuana) and using an electronic cigarette or other vaping device, is allowed only in these limited areas of the property: {{smoking_allowed_areas}}. It is prohibited everywhere else on the property, including inside the dwelling, on porches or balconies, and in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. This Section does not stop a qualifying patient under Maine's medical cannabis law from using cannabis at the property in a form that is not smoked or vaped, and it limits a qualifying patient's smoking or vaping of medical cannabis only as far as that law allows a landlord to.",
+  },
+  {
+    id: "smoking-allowed-me",
+    title: "Smoking Policy (Allowed)",
+    group: "Tenant Responsibilities",
+    states: ["ME"],
+    tag: "LEGAL_DUTY",
+    choiceGroup: "smoking-policy-me",
+    choiceGroupDefault: false,
+    bodyText:
+      "Landlord's smoking policy for the property: smoking, including smoking tobacco or cannabis (marijuana) and using an electronic cigarette or other vaping device, is allowed on the entire property, except where the law prohibits it. Tenant will be responsible for any damage beyond ordinary wear and tear caused by smoking.",
   },
   {
     id: "utilities-responsibility-me",
@@ -11217,8 +11357,21 @@ const CLAUSE_TEMPLATES = [
     states: ["VT"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-vt",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including tobacco, marijuana, and vaping, is not permitted anywhere on the property, including inside the dwelling, on porches, balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining, or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease. This Section does not prohibit possessing cannabis on the property or using cannabis inside the dwelling in a form that is neither lit nor inhaled, and it prohibits vaping cannabis only as far as Vermont law allows a rental agreement to.",
+  },
+  {
+    id: "smoking-designated-areas-vt",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["VT"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-vt",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including tobacco, marijuana, and vaping, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches, balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining, or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease. This Section does not prohibit possessing cannabis on the property or using cannabis inside the dwelling in a form that is neither lit nor inhaled, and it prohibits vaping cannabis only as far as Vermont law allows a rental agreement to.",
   },
   // Access & Entry
   {
@@ -12000,8 +12153,21 @@ const CLAUSE_TEMPLATES = [
     states: ["HI"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-hi",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including tobacco, marijuana and vaping, is not permitted anywhere on the property, including inside the dwelling, on lanais, porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease. However, Landlord will not seek to evict, or end this Lease against, a Tenant or occupant who holds a valid certificate for the medical use of cannabis under Hawaii law because of the medical use of cannabis by any means other than smoking it, and for this purpose using a vaporizer or electronic smoking device is not treated as smoking; this exception does not apply if the property is in a condominium or planned community whose governing documents prohibit the medical use of cannabis.",
+  },
+  {
+    id: "smoking-designated-areas-hi",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["HI"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-hi",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including tobacco, marijuana and vaping, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on lanais, porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section, and a violation may be treated as a default under this Lease. However, Landlord will not seek to evict, or end this Lease against, a Tenant or occupant who holds a valid certificate for the medical use of cannabis under Hawaii law because of the medical use of cannabis by any means other than smoking it, and for this purpose using a vaporizer or electronic smoking device is not treated as smoking; this exception does not apply if the property is in a condominium or planned community whose governing documents prohibit the medical use of cannabis.",
   },
   // Rent & Payment
   {
@@ -12822,8 +12988,21 @@ const CLAUSE_TEMPLATES = [
     states: ["AR"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-ar",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is not permitted anywhere on the property, including inside the dwelling, on porches or balconies, or in any common area. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As the Arkansas Constitution requires, this Section does not prohibit a qualifying patient under Arkansas's medical marijuana amendment from the medical use of marijuana at the property by means other than smoking, and for that purpose using a vaporizer is not treated as smoking.",
+  },
+  {
+    id: "smoking-designated-areas-ar",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Rules & Regulations",
+    states: ["AR"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-ar",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including smoking tobacco or marijuana, and vaping tobacco or nicotine products with an electronic cigarette or similar device, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches or balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. Tenant will be responsible for any cost Landlord incurs to remediate odor, staining or damage caused by smoking or vaping in violation of this Section, and a violation may be treated as a default under this Lease. As the Arkansas Constitution requires, this Section does not prohibit a qualifying patient under Arkansas's medical marijuana amendment from the medical use of marijuana at the property by means other than smoking, and for that purpose using a vaporizer is not treated as smoking.",
   },
   // Tenant Responsibilities
   {
@@ -12833,8 +13012,21 @@ const CLAUSE_TEMPLATES = [
     states: ["UT"],
     tag: "RECOMMENDED",
     supersedes: "smoking-policy",
+    choiceGroup: "smoking-policy-ut",
+    choiceGroupDefault: true,
     bodyText:
       "Smoking of any kind, including tobacco, marijuana, and vaping, is not permitted anywhere on the property, including inside the dwelling, on porches, balconies, or in any common area. If smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section causes odor, staining or damage, Tenant will pay Landlord, as damages, the amount a cleaning, painting, repair or other contractor bills Landlord to remediate it or, if Landlord does the work itself, the price Landlord paid for the materials used, with no markup, labor charge or added fee, and Landlord will give Tenant a copy of the bill or receipt when Landlord charges Tenant. A violation may be treated as a default under this Lease. This Section restricts smoking at the property; it is not a promise that the property will be free of smoke drifting from elsewhere.",
+  },
+  {
+    id: "smoking-designated-areas-ut",
+    title: "Smoking Policy (Designated Areas)",
+    group: "Tenant Responsibilities",
+    states: ["UT"],
+    tag: "RECOMMENDED",
+    choiceGroup: "smoking-policy-ut",
+    choiceGroupDefault: false,
+    bodyText:
+      "Smoking of any kind, including tobacco, marijuana, and vaping, is permitted on the property only in these areas: {{smoking_allowed_areas}}. It is not permitted anywhere else on the property, including inside the dwelling, on porches, balconies, or in any common area, unless that place is listed. Smoking in a listed area is still not permitted where the law prohibits it. If smoking by Tenant, an occupant, or a guest or invitee of Tenant in violation of this Section causes odor, staining or damage, Tenant will pay Landlord, as damages, the amount a cleaning, painting, repair or other contractor bills Landlord to remediate it or, if Landlord does the work itself, the price Landlord paid for the materials used, with no markup, labor charge or added fee, and Landlord will give Tenant a copy of the bill or receipt when Landlord charges Tenant. A violation may be treated as a default under this Lease. This Section restricts smoking at the property; it is not a promise that the property will be free of smoke drifting from elsewhere.",
   },
   // Landlord Responsibilities
   {

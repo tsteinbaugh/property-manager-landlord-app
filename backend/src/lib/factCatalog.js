@@ -229,7 +229,33 @@ const PROPERTY = [
     recheck: true,
     label: "The rules",
     showIf: { id: "hasWrittenRules", in: [true] },
-    help: "One rule per box, in the order you want them. Pets, guests and parking are covered by their own lease clauses and questions, so leave them out here and the two won't disagree.",
+    help: "One rule per box, in the order you want them. Smoking, pets, guests and parking are covered by their own clauses and questions, so leave them out here and the two won't disagree.",
+  },
+  // The Smoking card (Taylor, 2026-11-28): the property's smoking policy,
+  // asked once; it picks the smoking clause each lease gets (pickedClauses.js,
+  // factRules.js for Oregon and Maine, where the law requires the statement).
+  {
+    id: "smokingAllowed",
+    section: "Smoking",
+    type: "pickOne",
+    recheck: true,
+    label: "What is the smoking policy for this property?",
+    help: "Each lease gets the smoking clause that matches. Smoking covers tobacco, marijuana and vaping.",
+    options: [
+      { value: "SMOKE_FREE", label: "Smoke-free" },
+      { value: "DESIGNATED", label: "Smoking only in designated areas" },
+      { value: "ALLOWED", label: "Smoking allowed" },
+    ],
+  },
+  {
+    id: "smokingAreas",
+    section: "Smoking",
+    type: "text",
+    recheck: true,
+    label: "Where is smoking allowed?",
+    showIf: { id: "smokingAllowed", in: ["DESIGNATED"] },
+    help: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it.",
+    helpByState: { RI: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Rhode Island law bans smoking in the lobbies, hallways and other common areas of a building with more than four units, so don't list those.", DE: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Delaware law bans smoking in the lobbies, hallways and other common areas of apartment buildings, condominiums and other multi-unit buildings, so don't list those.", AK: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Alaska law bans smoking in an enclosed common area of an apartment building or multiple-family dwelling, and within 20 feet of an entrance, open window or air intake vent of an enclosed area where smoking is banned, so don't list those.", HI: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Hawaii law bans smoking in the common areas of a building with more than two units, and within 20 feet of the entrances, exits, opening windows and air intakes of an enclosed or partly enclosed area where smoking is banned (covered lanais, patios and walkways count), so don't list those.", MP: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Northern Mariana Islands law bans smoking in the enclosed lobbies, hallways and other common areas of apartment buildings, condominiums and other multi-unit buildings, so don't list those.", PR: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Puerto Rico law bans smoking in the elevators of residential buildings, and in the indoor common areas of a multi-unit building where someone works (a doorman, guard, cleaner or maintenance worker), so don't list those.", WA: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Washington law bans smoking in places open to the public and places where staff work, and within 25 feet of their entrances, windows and air intakes, so don't list those.", VT: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Vermont law bans smoking in the common areas of places open to the public and in enclosed workplaces, and towns may be stricter, so don't list those." },
   },
   // Trash and recycling (Taylor, 2026-11-28): one place for both unless the
   // recycling is kept somewhere else.
@@ -753,7 +779,7 @@ for (const q of PROPERTY) if (q.allStatesExcept) q.states = STATE_CODES.filter((
 // pages, not a separate Lease questions card). `place` is
 // "<page>.<section>": property.address, property.structural,
 // property.parking, property.utilities, property.legal, property.manager,
-// property.disclosures, property.conditions, property.flood, property.condo, property.rules, property.trash, specs.furniture, specs.flooring, specs.fixtures, specs.appliances, specs.systems, lease.details,
+// property.disclosures, property.conditions, property.flood, property.condo, property.rules, property.smoking, property.trash, specs.furniture, specs.flooring, specs.fixtures, specs.appliances, specs.systems, lease.details,
 // lease.firstMonth, lease.notices, lease.rentPayment, account.about, account.rentals,
 // owner.location, owner.rentals.
 const PLACE_BY_SECTION = {
@@ -793,6 +819,8 @@ const PLACE_BY_ID = {
   storageUnitCount: "property.parking",
   // The Rules and Trash and recycling cards (Taylor, 2026-11-28).
   hasWrittenRules: "property.rules",
+  smokingAllowed: "property.smoking",
+  smokingAreas: "property.smoking",
   propertyRulesList: "property.rules",
   recyclingElsewhere: "property.trash",
   trashHauling: "property.trash",
@@ -916,6 +944,8 @@ const SHORT_LABELS = {
   sellsOnsitePower: "Sells on-site power to the tenant",
   trashHauling: "Trash removal",
   hasWrittenRules: "Written rules",
+  smokingAllowed: "Smoking policy",
+  smokingAreas: "Smoking areas",
   propertyRulesList: "Rules",
   recyclingElsewhere: "Recycling kept elsewhere",
   landlordCosignsUtility: "You co-sign the utility account",

@@ -1358,3 +1358,7 @@ Clauses: `due-at-signing`, `acceptable-payment-methods`, `utilities-paid-by-land
 
 ## 2026-11-27 limits from the bracket sweep (Claude Code)
 - `periodicNoticeDays` (30) and `weeklyTenancyNoticeDays` (7) limits now enforced from Miss. Code Ann. § 89-8-19(2)-(3), read section-open on the official Lexis code on 2026-10-20 (current through the 2026 Regular and First Extraordinary Sessions; no session since). Lexis now returns an error page, so the bracket sweep had marked these unread.
+
+## Smoking policy picked on the property (Claude Code, 2026-11-28)
+
+Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, designated areas, or allowed), and each lease gets the matching version. Added `smoking-designated-areas` (Recommended): its smoke-free version word for word except where smoking is allowed, plus 'Smoking in a listed area is still not permitted where the law prohibits it.' The smoke-free version is now the default of the same pick-one group (a choice_group added to it; text unchanged). Research basis: this jurisdiction's smoking-policy and cannabis education rows; none ties a landlord's power to limit smoking to a total ban.

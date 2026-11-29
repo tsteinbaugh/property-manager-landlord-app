@@ -15,6 +15,38 @@
 // reviewed by Claude Code. The last three without a rule got one 2026-11-23.
 
 const FACT_RULES = {
+  // The smoking policy disclosure Oregon and Maine require in every lease
+  // (ORS 479.305; Me. Rev. Stat. tit. 14, § 6030-E(3)): the property's Smoking
+  // card picks the version (Taylor, 2026-11-28). Until it's answered the
+  // smoke-free version counts as needed, so the builder asks.
+  "smoking-policy-or": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "OR" }, { fact: "property.smokingAllowed", op: "eq", value: "SMOKE_FREE" }] },
+    note: "in Oregon, when the property is smoke-free (the lease must state the smoking policy)",
+  },
+  "smoking-limited-areas-or": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "OR" }, { fact: "property.smokingAllowed", op: "eq", value: "DESIGNATED" }] },
+    unknownMeans: false,
+    note: "in Oregon, when smoking is allowed only in designated areas (the lease must state the smoking policy)",
+  },
+  "smoking-allowed-or": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "OR" }, { fact: "property.smokingAllowed", op: "eq", value: "ALLOWED" }] },
+    unknownMeans: false,
+    note: "in Oregon, when smoking is allowed (the lease must state the smoking policy)",
+  },
+  "smoking-policy-me": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "ME" }, { fact: "property.smokingAllowed", op: "eq", value: "SMOKE_FREE" }] },
+    note: "in Maine, when the property is smoke-free (the tenant must be told the smoking policy)",
+  },
+  "smoking-designated-areas-me": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "ME" }, { fact: "property.smokingAllowed", op: "eq", value: "DESIGNATED" }] },
+    unknownMeans: false,
+    note: "in Maine, when smoking is allowed only in designated areas (the tenant must be told the smoking policy)",
+  },
+  "smoking-allowed-me": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "ME" }, { fact: "property.smokingAllowed", op: "eq", value: "ALLOWED" }] },
+    unknownMeans: false,
+    note: "in Maine, when smoking is allowed (the tenant must be told the smoking policy)",
+  },
   // NRS 118A.275(1): a written disclosure to a prospective tenant if the
   // property is the subject of any foreclosure proceedings. Nevada only: the
   // clause's other states record no duty (stateScopedTags.js). A blank answer
