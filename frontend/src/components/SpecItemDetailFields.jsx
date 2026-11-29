@@ -17,7 +17,7 @@ export default function SpecItemDetailFields({ item, fields }) {
         <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
           {populated.map((f) => (
             <div key={f.key}>
-              <dt className="inline text-stone-400">{f.label}: </dt>
+              <dt className="inline text-stone-400">{typeof f.label === "function" ? f.label(item) : f.label}: </dt>
               <dd className="inline text-stone-700">{formatFieldValue(f, item)}</dd>
             </div>
           ))}

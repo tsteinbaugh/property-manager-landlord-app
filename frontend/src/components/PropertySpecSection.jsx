@@ -150,7 +150,7 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
             {fields.filter((field) => !field.showIf || field.showIf(form)).map((field) => (
               <label key={field.key} className="block text-sm">
                 <span className="mb-1 block font-medium text-stone-700">
-                  {field.label}
+                  {typeof field.label === "function" ? field.label(form) : field.label}
                   {field.required ? " *" : ""}
                 </span>
                 {field.type === "searchable-select" ? (

@@ -122,9 +122,17 @@ const APPLIANCE_DETAIL_FIELDS = [
 ];
 const FURNITURE_DETAIL_FIELDS = [
   { key: "location", label: "Location" },
-  { key: "quantity", label: "How many", type: "number" },
+  // A dining set's count is its chairs (Taylor, 2026-11-29: "like the chairs,
+  // we can have a quantity field to indicate number of chairs").
+  { key: "quantity", label: (f) => (f?.kind === "diningSet" ? "How many chairs" : "How many"), type: "number" },
   { key: "notes", label: "Notes" },
 ];
+
+// "Dining set (table and 4 chairs)", "4 Dining chairs", "Couch or sofa".
+function furnitureName(f) {
+  if (f.kind === "diningSet") return f.quantity > 0 ? `Dining set (table and ${f.quantity} chair${f.quantity === 1 ? "" : "s"})` : "Dining set (table and chairs)";
+  return f.quantity > 1 ? `${f.quantity} ${f.kindName}` : f.kindName;
+}
 
 function backsplashFields(expenseOptions) {
   return [
@@ -179,9 +187,10 @@ function roomSummary(item) {
       return [item.brand, item.material].filter(Boolean).join(" · ") || "Countertop";
     case "Fixtures":
       return [item.fixtureType?.replace("_", "/"), item.brand, item.model].filter(Boolean).join(" · ") || "Fixture";
+    case "Furniture":
+      return furnitureName(item) || "Furniture";
     case "Appliances":
     case "Systems":
-    case "Furniture":
       return [item.kindName, item.make, item.model].filter(Boolean).join(" · ") || item.category;
     case "Backsplash":
       return [item.brand, item.material].filter(Boolean).join(" · ") || "Backsplash";
@@ -495,7 +504,7 @@ export default function PropertySpecsPage() {
             apiPath="/api/furniture-items"
             propertyId={id}
             onChange={load}
-            renderSummary={(f) => [f.quantity > 1 ? `${f.quantity} × ${f.kindName}` : f.kindName, f.location].filter(Boolean).join(" · ")}
+            renderSummary={(f) => [furnitureName(f), f.location].filter(Boolean).join(" · ")}
           />
     ),
     backsplash: (

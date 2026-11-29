@@ -53,13 +53,15 @@ function excludedAppliances(property) {
   return f.appliancesListed === true && f.systemsListed === true ? "none" : null;
 }
 
-// The furniture provided: "2 dining chairs (Dining room)".
+// The furniture provided: "4 dining chairs (Dining room)"; a dining set's
+// count is its chairs: "dining set with a table and 4 chairs (Dining room)".
 function furnitureList(property) {
   const names = active(property?.furnitureItems)
     .map((i) => {
+      if (i.kind === "diningSet") return withRoom(i.quantity > 0 ? `dining set with a table and ${i.quantity} chair${i.quantity === 1 ? "" : "s"}` : "dining set with a table and chairs", i);
       const name = itemName(i);
       if (!name) return null;
-      return withRoom(i.quantity > 1 ? `${i.quantity} × ${name}` : name, i);
+      return withRoom(i.quantity > 1 ? `${i.quantity} ${name}` : name, i);
     })
     .filter(Boolean);
   return names.length ? joinList(names) : null;

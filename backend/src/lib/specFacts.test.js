@@ -25,7 +25,9 @@ describe("lease answers from Property Specs items", () => {
     expect(excludedAppliances({ appliances: [fridge, oldWasher], facts: {} })).toBe("washer (Garage)");
     expect(excludedAppliances({ appliances: [fridge], facts: {} })).toBeNull();
     expect(excludedAppliances({ appliances: [fridge], facts: { appliancesListed: true, systemsListed: true } })).toBe("none");
-    expect(furnitureList({ furnitureItems: [{ kind: "diningChairs", quantity: 4, location: "Dining room" }, { kind: "other", description: "Piano" }] })).toBe("4 × dining chairs (Dining room) and Piano");
+    expect(furnitureList({ furnitureItems: [{ kind: "diningChairs", quantity: 4, location: "Dining room" }, { kind: "other", description: "Piano" }] })).toBe("4 dining chairs (Dining room) and Piano");
+    expect(furnitureList({ furnitureItems: [{ kind: "diningSet", quantity: 6, location: "Dining room" }] })).toBe("dining set with a table and 6 chairs (Dining room)");
+    expect(furnitureList({ furnitureItems: [{ kind: "diningSet" }] })).toBe("dining set with a table and chairs");
     expect(alarmList({ appliances: [{ kind: "smokeAlarm", location: "Bedroom 1" }, { kind: "coAlarm", location: "Hallway" }, fridge] })).toBe("smoke alarm (Bedroom 1) and carbon monoxide alarm (Hallway)");
     expect(furnitureList({ furnitureItems: [] })).toBeNull();
   });
