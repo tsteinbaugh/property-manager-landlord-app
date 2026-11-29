@@ -714,3 +714,14 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
     expect(d({ rentDueDay: 5, facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN").proratedRentList).toBeUndefined();
   });
 });
+
+// Fla. Stat. § 83.595(4): an early termination fee only with no more than 60
+// days' notice; capped on every Florida lease (Taylor, 2026-11-29).
+describe("Florida's early termination notice", () => {
+  const { validateFacts } = require("./factCatalog");
+  it("is at most 60 days in Florida only", () => {
+    expect(validateFacts("lease", { earlyTerminationDays: 61 }, "FL").error).toMatch(/60 days/);
+    expect(validateFacts("lease", { earlyTerminationDays: 60 }, "FL").error).toBeUndefined();
+    expect(validateFacts("lease", { earlyTerminationDays: 90 }, "CO").error).toBeUndefined();
+  });
+});
