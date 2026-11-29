@@ -725,3 +725,15 @@ describe("Florida's early termination notice", () => {
     expect(validateFacts("lease", { earlyTerminationDays: 90 }, "CO").error).toBeUndefined();
   });
 });
+
+// Wyo. Stat. § 37-1-101(a)(vi)(H)(VI): metered or other direct sales of a
+// utility to tenants aren't exempt; water alone has a carve-back (2026-11-29).
+describe("Wyoming's charged-back utility warning", () => {
+  const { CATALOG } = require("./factCatalog");
+  it("names electricity and gas when charged back, in Wyoming only", () => {
+    const w = CATALOG.property.find((q) => q.id === "utilities").warnWhen;
+    expect(Object.keys(w)).toEqual(["WY"]);
+    expect(w.WY.utilities).toEqual(["electric", "gas"]);
+    expect(w.WY.values).toEqual(["CHARGED_BACK"]);
+  });
+});

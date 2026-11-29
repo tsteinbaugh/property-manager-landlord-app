@@ -469,7 +469,25 @@ const PROPERTY = [
   },
 
   // Utilities
-  { id: "utilities", section: "Utilities", type: "utilities", label: "Who pays each utility?" },
+  {
+    id: "utilities",
+    section: "Utilities",
+    type: "utilities",
+    label: "Who pays each utility?",
+    // Wyo. Stat. § 37-1-101(a)(vi)(H)(VI), read 2026-11-29 (wyoleg.gov, Title 37):
+    // furnishing a utility for tenants' use is exempt from utility regulation,
+    // but "Such exemptions shall not apply to metered or other direct sales of a
+    // utility commodity by a producer or other person to his tenants"; water
+    // alone has a carve-back, (H)(VIII). A warning only: whether a billing setup
+    // is a direct sale is for the Public Service Commission or a court.
+    warnWhen: {
+      WY: {
+        utilities: ["electric", "gas"],
+        values: ["CHARGED_BACK"],
+        text: "In Wyoming, billing a tenant for electricity or gas can make you a regulated public utility. Including it in the rent, or having the tenant pay the utility company directly, doesn't.",
+      },
+    },
+  },
   // How the property is heated, so "who pays for heat" comes from the payer of
   // that fuel (Maryland's utilities clause; Taylor, 2026-11-27).
   {

@@ -1,4 +1,12 @@
-import { Question, displayValue, isVisible } from "./FactQuestions";
+import { Question, displayValue, isVisible, warningFor } from "./FactQuestions";
+
+// A state's warning about how one utility is paid (Wyoming: electricity or gas
+// charged back, 2026-11-29), from the utilities question's warnWhen.
+function utilityWarning(catalog, states, kind, pays) {
+  const q = catalog.questions.property.find((x) => x.id === "utilities");
+  return kind && pays?.whoPays ? warningFor(q, states, { [kind]: pays }) : null;
+}
+const warnClass = "rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900";
 
 // The property's utilities, one block per utility (Taylor, 2026-11-22): who pays
 // (and how, when it's charged back), the question that belongs to that utility
@@ -79,6 +87,9 @@ export function UtilityRowsEdit({ catalog, states, form, setForm }) {
                   <input type="number" min="0" step="0.01" value={pays.flatAmount ?? ""} onChange={(e) => setPays(row.kind, { flatAmount: e.target.value === "" ? null : Number(e.target.value) })} className={inputClass} />
                 </label>
               )}
+              {utilityWarning(catalog, states, row.kind, pays) && (
+                <p className={`sm:col-span-2 ${warnClass}`}>{utilityWarning(catalog, states, row.kind, pays)}</p>
+              )}
               {extras.map((extra) => (
                 <div key={extra.id} className={`text-sm ${extra.label.length > 60 ? "sm:col-span-2" : ""}`}>
                   <p className="mb-1 font-medium text-stone-700">
@@ -138,6 +149,9 @@ export function utilityViewRows({ catalog, states, property }) {
     return (
       <p key={row.label} className="text-stone-600 sm:col-span-2">
         <span className="font-medium text-stone-700">{row.label}:</span> {parts.join(" · ")}
+        {utilityWarning(catalog, states, row.kind, facts.utilities?.[row.kind]) && (
+          <span className={`mt-1 block ${warnClass}`}>{utilityWarning(catalog, states, row.kind, facts.utilities?.[row.kind])}</span>
+        )}
       </p>
     );
   }).filter(Boolean);

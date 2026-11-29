@@ -36,11 +36,13 @@ export function helpFor(q, states) {
 // A warning shown under a question when the answer picks a value that a
 // state's rule flags (`warnWhen: { ST: { values, text } }`, Taylor, 2026-11-27:
 // New York's rent-stabilized units need the state's own lease forms).
+// A utilities warning names the utilities it's about; its values are who pays.
 export function warningFor(q, states, value) {
-  const picked = [].concat(value ?? []);
   for (const s of [].concat(states || [])) {
     const w = q?.warnWhen?.[s];
-    if (w && w.values.some((v) => picked.includes(v))) return w.text;
+    if (!w) continue;
+    const picked = w.utilities ? w.utilities.map((u) => value?.[u]?.whoPays).filter(Boolean) : [].concat(value ?? []);
+    if (w.values.some((v) => picked.includes(v))) return w.text;
   }
   return null;
 }

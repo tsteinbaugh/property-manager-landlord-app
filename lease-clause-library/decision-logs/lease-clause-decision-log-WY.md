@@ -3452,3 +3452,10 @@ Clauses: `due-at-signing`, `acceptable-payment-methods`, `utilities-paid-by-land
 ## Smoking policy picked on the property (Claude Code, 2026-11-28)
 
 Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, designated areas, or allowed), and each lease gets the matching version. Added `smoking-designated-areas` (Recommended): its smoke-free version word for word except where smoking is allowed, plus 'Smoking in a listed area is still not permitted where the law prohibits it.' The smoke-free version is now the default of the same pick-one group (a choice_group added to it; text unchanged). Research basis: this jurisdiction's smoking-policy and cannabis education rows; none ties a landlord's power to limit smoking to a total ban. Wyoming's `smoke-drift-waiver-wy` takes its smoking choice and area from the card and is hidden in the picker when smoking is allowed.
+
+## Two targeted fixes (Claude Code, 2026-11-29)
+
+Taylor: "yes, do both".
+
+1. `nonrefundable-deposit-disclosure-wy`: the words "(date)" after `{{nonrefundable_notice_date}}` removed. They labeled the blank in the original template and printed after the filled-in date ("on January 1, 2027 (date)"). No other change; the clause's meaning is unchanged.
+2. Property Utilities card: a warning (not a block) when electricity or gas is "Landlord pays and charges the tenant back". Wyo. Stat. § 37-1-101(a)(vi)(H)(VI), read 2026-11-29 in the Legislature's Title 37 (wyoleg.gov): furnishing a utility "for the use of tenants ... and not for sale to others" is exempt, but "Such exemptions shall not apply to metered or other direct sales of a utility commodity by a producer or other person to his tenants"; (H)(VIII) carves back only water sold solely to allocate usage among tenants with no added fees. Whether a particular billing setup is a direct sale is for the Public Service Commission or a court, so the choice can still be saved. Water and sewer get no warning.
