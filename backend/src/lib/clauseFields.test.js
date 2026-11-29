@@ -184,6 +184,40 @@ describe("clauseFields", () => {
     expect(text({ ...lease, confirmedConditions: { propertyFloodCount: "2026-11-21T00:00:00Z" } })).toContain("experienced flooding 2 times in the last 10 years");
   });
 
+  it("asks the condo particulars once on the property, only for a condo unit, and the clause is added for a condo (2026-11-28)", () => {
+    const { ruleApplies } = require("./clauseApplicability");
+    const q = PROPERTY_FIELDS.find((x) => x.id === "condoPropertyName");
+    expect(q.place).toBe("property.condo");
+    expect(isVisible(q, ["NY"], { propertyType: "SINGLE_FAMILY" })).toBe(false);
+    expect(isVisible(q, ["NY"], { propertyType: "CONDO" })).toBe(true);
+    expect(isVisible(q, ["WV"], { propertyType: "TOWNHOUSE", associationType: "CONDO" })).toBe(true);
+    expect(isVisible(PROPERTY_FIELDS.find((x) => x.id === "condoLandDescription"), ["MT"], { propertyType: "CONDO" })).toBe(false); // waits for the Unit Ownership Act answer
+    expect(LEASE_FIELDS.filter((f) => /^condo/.test(f.id)).map((f) => f.id)).toEqual(["condoOrCoop"]);
+    const at = (facts) => ({ property: { facts } });
+    for (const id of ["condo-unit-particulars-ny", "condominium-unit-identification-wv", "condominium-apartment-particulars-gu", "condo-repair-contact-ma"]) {
+      expect(ruleApplies(id, at({ propertyType: "CONDO" })), id).toBe(true);
+      expect(ruleApplies(id, at({ propertyType: "SINGLE_FAMILY" })), id).toBe(false);
+      expect(ruleApplies(id, at({})), id).toBe(false);
+    }
+    // Montana's also waits for a Yes to the Unit Ownership Act question.
+    const mt = "condominium-unit-lease-contents-mt";
+    expect(ruleApplies(mt, at({ propertyType: "CONDO" }))).toBe(false);
+    expect(ruleApplies(mt, at({ propertyType: "CONDO", uoaCondoUnit: "no" }))).toBe(false);
+    expect(ruleApplies(mt, at({ propertyType: "CONDO", uoaCondoUnit: "yes" }))).toBe(true);
+    expect(ruleApplies(mt, at({ propertyType: "SINGLE_FAMILY", uoaCondoUnit: "yes" }))).toBe(false);
+    // Every condo gets the name, unit and recording, in any state (New York has its own recording questions).
+    expect(isVisible(q, ["CO"], { propertyType: "CONDO" })).toBe(true);
+    expect(isVisible(q, ["CO"], { propertyType: "APARTMENT" })).toBe(false);
+    expect(isVisible(PROPERTY_FIELDS.find((x) => x.id === "condoRecordingNumbers"), ["NY"], { propertyType: "CONDO" })).toBe(false);
+    // The unit designation comes from the address unless the declaration's differs.
+    const unit = (address2, facts = {}) => buildVariableContext({ lease: { facts: {} }, property: { state: "WV", address1: "1 A St", address2, city: "X", zip: "1", facts: { propertyType: "CONDO", ...facts } }, entity: null, tenants: [] }).condo_unit_designation;
+    expect(unit("Unit 4B")).toBe("4B");
+    expect(unit("#12")).toBe("12");
+    expect(unit("Unit 4B", { condoUnitDesignation: "402, Building C" })).toBe("402, Building C");
+    // Colorado's conversion notice keeps its own date, asked under the clause.
+    expect(LEASE_FIELDS.find((f) => f.id === "conversionDeclarationDate").place).toBe("lease.clause");
+  });
+
   it("asks Wisconsin's reused follow-ups only when their answer calls for them (2026-11-28)", () => {
     const wi = (facts) => buildVariableContext({ lease: { facts }, property: { state: "WI", address1: "1 A St", city: "X", zip: "00000", facts: {} }, entity: null, tenants: [] });
     const ids = (id, facts) => clauseBlanks([CLAUSE_TEMPLATES.find((t) => t.id === id)], wi(facts)).map((b) => b.question?.id);

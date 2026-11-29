@@ -33,6 +33,18 @@ const choice = (...rows) => ({
 // `limits`: a legal limit by state, refused with its reason. Read the statute first.
 const CO_BILLING_FEE = { CO: { max: 10, why: "Colorado limits this fee to $10.00 a month (or 2% instead)." } }; // C.R.S. 38-12-801(3)(a)(VI)
 
+// Every jurisdiction the app covers (the same list as factCatalog.js's
+// STATE_CODES, which requires this file, so it can't be read from there).
+const ALL_JURISDICTIONS = [
+  "AK", "AL", "AR", "AZ", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "IA", "ID", "IL", "IN", "KS", "KY", "LA",
+  "MA", "MD", "ME", "MI", "MN", "MO", "MS", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY", "OH", "OK",
+  "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VT", "WA", "WI", "WV", "WY", "DC", "AS", "GU", "MP",
+  "PR", "VI",
+];
+
+// Shown only for a condo unit: the property type, or a condo association.
+const CONDO_UNIT = { id: ["propertyType", "associationType"], in: ["CONDO"] };
+
 const PROPERTY = {
   // Known conditions (Taylor, 2026-11-28): what you know about the property
   // that can change between leases (`recheck`), asked once on the property and
@@ -88,6 +100,31 @@ const PROPERTY = {
     ["floodDamageKnown", "pickOne", "Do you know of flooding that damaged the unit while you have owned it?", "flood_damage_known", { recheck: true, ...choice(["yes", "Yes", "has"], ["no", "No", "has no"]) }],
     ["floodClaimFiled", "pickOne", "Have you filed an insurance claim for flood damage to the unit (including with the National Flood Insurance Program)?", "flood_claim_filed", { recheck: true, ...choice(["yes", "Yes", "has"], ["no", "No", "has not"]) }],
     ["floodAssistanceReceived", "pickOne", "Have you received assistance for flood damage to the unit (including from FEMA)?", "flood_assistance_received", { recheck: true, ...choice(["yes", "Yes", "has"], ["no", "No", "has not"]) }],
+  ],
+  // Condominium (Taylor, 2026-11-28): the particulars a condo unit's lease
+  // must carry (GU, MT, NY, WV; MA's repair contact), asked once on the
+  // property and shown only for a condo unit. The condominium's name and its
+  // declaration are the same for every unit in it (building-level, for the
+  // planned complexes); the rest are the unit's own.
+  "property.condo": [
+    ["uoaCondoUnit", "pickOne", "Is the property a unit in a condominium created under Montana's Unit Ownership Act?", "uoa_condo_unit", { alsoIf: CONDO_UNIT, help: "If so, the lease must give the unit particulars. Fill them in from the recorded declaration.", ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
+    ["condoPropertyName", "text", "Name of the condominium property", "condo_property_name", { alsoIf: CONDO_UNIT, everywhere: true, help: "The condominium's name, as its recorded declaration gives it.", helpByState: { WV: "The name by which the declaration identifies the condominium or community." } }],
+    ["condoUnitDesignation", "text", "Unit designation, if the declaration names the unit differently from the address", "condo_unit_designation", { alsoIf: CONDO_UNIT, everywhere: true, help: "The unit's number or letter in the condo's recorded declaration. Leave it blank if it is the unit number in the address; Steinoak then uses that.", helpByState: { GU: "The apartment number in the declaration. Leave it blank if it is the unit number in the address; Steinoak then uses that." } }],
+    ["condoExtraIdentification", "pickOne", "Is any other information needed to identify the unit?", "condo_extra_identification", { alsoIf: CONDO_UNIT, ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
+    ["condoIdentificationDetails", "longtext", "Other information that identifies the unit", "condo_identification_details", { alsoIf: CONDO_UNIT, ...when("condoExtraIdentification", "yes"), help: "A full sentence. For example: The unit includes storage locker 12." }],
+    ["condoLandDescription", "longtext", "Description of the land", "condo_land_description", { alsoIf: CONDO_UNIT, ...when("uoaCondoUnit", "yes"), help: "From the recorded declaration." }],
+    ["condoMunicipalityKind", "pickOne", "Kind of municipality the condominium is in", "condo_municipality_kind", { alsoIf: CONDO_UNIT, ...choice(["city", "City", "city"], ["village", "Village", "village"], ["town", "Town", "town"]) }],
+    ["condoMunicipalityName", "text", "Name of the city, village or town", "condo_municipality_name", { alsoIf: CONDO_UNIT, help: "The name only. For example: Rye." }],
+    ["condoRecordingOffice", "pickOne", "Office where the declaration is recorded", "condo_recording_office", { alsoIf: CONDO_UNIT, help: "In New York City, the City Register; elsewhere, the county clerk.", ...choice(["clerk", "County clerk", "county clerk"], ["register", "City register", "register"]) }],
+    ["condoRecordingNumbers", "text", "Where the declaration is recorded (its recording numbers)", "condo_recording_numbers", { alsoIf: CONDO_UNIT, everywhere: true, except: ["NY"], help: "The county's reference for the recorded declaration: a book and page, or a reception or instrument number. It is printed on the recorded declaration; the county clerk and recorder can look it up.", helpByState: { WV: "Where the declaration is recorded in the county: the book and page, or the instrument number. For example: Book 1234, Page 56.", GU: "The recording reference for the declaration at the Department of Land Management. For example: Instrument No. 123456." } }],
+    ["condoDeclarationLiber", "text", "Declaration's liber (book)", "condo_declaration_liber", { alsoIf: CONDO_UNIT }],
+    ["condoDeclarationPage", "text", "Declaration's page", "condo_declaration_page", { alsoIf: CONDO_UNIT }],
+    ["condoDeclarationDate", "date", "Date the condominium declaration was recorded", "condo_declaration_date", { alsoIf: CONDO_UNIT, helpByState: { NY: "The date the declaration was recorded, from the recorded declaration." } }],
+    ["condoUnitUse", "text", "Use the unit is intended for", "condo_unit_use", { alsoIf: CONDO_UNIT, ...when("uoaCondoUnit", "yes"), help: "As the declaration states it. For example: a single-family residence." }],
+    ["condoCommonInterestPercent", "number", "Unit's percentage of undivided interest in the common elements", "condo_common_interest_percent", { alsoIf: CONDO_UNIT, ...when("uoaCondoUnit", "yes") }],
+    ["condoUseRestrictions", "longtext", "Restrictions on the apartment's use", "condo_use_restrictions", { alsoIf: CONDO_UNIT, help: "As the declaration and bylaws state them. For example: residential use only; no more than two pets; no short-term rentals." }],
+    ["condoEncumbrances", "longtext", "Encumbrances on the apartment", "condo_encumbrances", { alsoIf: CONDO_UNIT, recheck: true, help: "Each mortgage, lien, easement or other encumbrance of record. Or \"none known to Landlord\"." }],
+    ["condoCommonAreaDesignee", "text", "Association's designee for common-area maintenance and repair: name and phone", "condo_common_area_designee", { alsoIf: CONDO_UNIT, recheck: true }],
   ],
   "property.manager": [
     ["serviceAgentName", "text", "Agent for service of legal papers: name", "owner_agent_name va_resident_agent_name", { help: "The person in the state authorized to accept legal papers and notices for the owner.", helpByState: { MA: "The person authorized to receive notices of violations of law and to accept service of process for the owner. It may be the owner.", WA: "A person who lives in the county where the property is and is authorized to accept notices and legal papers for you." } }],
@@ -356,7 +393,9 @@ const LEASE = {
     ["renewalTerm", "text", "Length of each renewal term", "renewal_term", { help: "For example: six months." }],
     ["renewalCancelMethod", "text", "Simplest way to cancel a renewal", "renewal_cancel_method", { help: "For example: a reply to the reminder email.", helpByState: { ID: "Each way the tenant may cancel at no cost, including an online method. For example: by e-mail to rentals@example.com or through the online form at example.com/cancel." } }],
     ["workNoticeDays", "number", "Days' notice before the tenant's work begins", "work_notice_days"],
-    ["condoDeclarationDate", "date", "Date the condominium declaration was recorded", "condo_declaration_date", { helpByState: { NY: "The date the declaration was recorded, from the recorded declaration." } }],
+    // Colorado's conversion notice: a building being converted, often not yet
+    // a condo unit on the property page, so asked under the clause (2026-11-28).
+    ["conversionDeclarationDate", "date", "Date the condominium declaration was recorded", "conversion_declaration_date", { helpByState: { NY: "The date the declaration was recorded, from the recorded declaration." } }],
     ["conversionNoticeDays", "number", "Days' notice to move out for a conversion", "conversion_notice_days"],
     ["depositCharges", "longtext", "Charges that can come out of the deposit", "deposit_charge_list", { help: "For example: unpaid rent; unpaid utility charges; the late fee in this Lease; replacing keys not returned." }],
     ["accommodationContact", "text", "Where to send accommodation requests", "accommodation_contact", { help: "A mailing address, email or portal; not only a phone number." }],
@@ -698,13 +737,6 @@ const LEASE = {
     ["tenantTaskLightBulbs", "pickOne", "Tenant does: replacing light bulbs?", "tenant_task_light_bulbs", { ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
     ["homeBusinessRules", "longtext", "Your reasonable rules for a home business", "home_business_rules", { help: "For example: limits on customer and delivery traffic, parking, signs, noise and hours; required licences and permits; liability insurance; repairing damage the business causes. Or \"none\"." }],
     ["moldStatement", "pickOne", "Include Montana's mold disclosure statement?", "mold_statement", { help: "The statement prints word for word as the statute gives it, and the tenant signs to acknowledge receipt.", ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
-    ["uoaCondoUnit", "pickOne", "Is the property a unit in a condominium created under Montana's Unit Ownership Act?", "uoa_condo_unit", { help: "If so, the lease must give the unit particulars. Fill them in from the recorded declaration.", ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
-    ["condoUnitDesignation", "text", "Unit designation", "condo_unit_designation", { ...when("uoaCondoUnit", "yes"), help: "As the declaration gives it. For example: 2B.", helpByState: { WV: "The unit designation or identifying number in the recorded declaration. For example: 2B.", GU: "The apartment number, as the declaration gives it. For example: 2B." } }],
-    ["condoPropertyName", "text", "Name of the condominium property", "condo_property_name", { ...when("uoaCondoUnit", "yes"), helpByState: { WV: "The name by which the declaration identifies the condominium or community." } }],
-    ["condoLandDescription", "longtext", "Description of the land", "condo_land_description", { ...when("uoaCondoUnit", "yes"), help: "From the recorded declaration." }],
-    ["condoRecordingNumbers", "text", "Declaration's recording index numbers", "condo_recording_numbers", { ...when("uoaCondoUnit", "yes"), helpByState: { WV: "Where the declaration is recorded in the county: the book and page, or the instrument number. For example: Book 1234, Page 56.", GU: "The recording reference for the declaration at the Department of Land Management. For example: Instrument No. 123456." } }],
-    ["condoUnitUse", "text", "Use the unit is intended for", "condo_unit_use", { ...when("uoaCondoUnit", "yes"), help: "As the declaration states it. For example: a single-family residence." }],
-    ["condoCommonInterestPercent", "number", "Unit's percentage of undivided interest in the common elements", "condo_common_interest_percent", { ...when("uoaCondoUnit", "yes") }],
     ["associationDocumentsGiven", "pickOne", "Did you give the tenant the association's declaration, bylaws, rules and recorded restrictions before signing?", "association_documents_given", { help: "Yes adds a paragraph recording that you did and promising copies of later changes.", ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
     ["evTenantInsurance", "pickOne", "Must the tenant carry liability insurance for the charging system and name you to get notice of cancellation?", "ev_tenant_insurance", { help: "This names you as an interested party, not as an additional insured.", ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
     ["evPowerBilling", "pickOne", "How the tenant pays for charging electricity", "ev_power_billing", { ...choice(["tenant_service", "On the tenant's own electric service", "The system will be connected only to electric service in Tenant's own name, and Tenant will pay the utility directly."], ["included", "Included in the rent", "The electricity the system uses is included in the Rent, and Landlord will make no separate charge for it."], ["meter", "The tenant reimburses you by a separate meter", "Tenant will reimburse Landlord, within {{ev_power_payment_days}} days after Landlord's bill, for the electricity measured by a separate meter that serves only the system and is suitable and maintained for commercial measurement under Montana's weights and measures law, at the per-kilowatt-hour rates on Landlord's utility bill for the same period, with no markup or added fee; Landlord's bill will show the meter readings and include a copy of the utility bill."]) }],
@@ -834,13 +866,6 @@ const LEASE = {
     ["sprinklerLastInspected", "date", "Date the sprinkler system was last maintained and inspected", "sprinkler_last_inspected", { ...when("sprinklerSystem", "yes"), helpByState: { CT: "The date prints only when the building has an operative system." } }],
     ["certificateOfOccupancyStatus", "pickOne", "Certificate of occupancy for the unit", "certificate_of_occupancy_status", { help: "You may also give the tenant a copy of the valid certificate.", ...choice(["valid", "Required, and currently valid", "A certificate of occupancy is required by law for this dwelling unit and is currently valid."], ["not_valid", "Required, but not currently valid", "A certificate of occupancy is required by law for this dwelling unit and is NOT currently valid."], ["not_required", "Not required by law", "A certificate of occupancy is not required by law for this dwelling unit."]) }],
     ["upfrontDueDates", "longtext", "When each upfront amount is due", "upfront_due_dates", { help: "A full sentence. For example: The first month's Rent and the Security Deposit are due when this Lease is signed.", helpByState: { RI: "A full sentence on when the first month's rent and the security deposit are due. For example: Both are due when this Lease is signed.", CT: "A full sentence on when the first month's rent and the security deposit are due. For example: Both are due when this Lease is signed." } }],
-    ["condoMunicipalityKind", "pickOne", "Kind of municipality the condominium is in", "condo_municipality_kind", { ...choice(["city", "City", "city"], ["village", "Village", "village"], ["town", "Town", "town"]) }],
-    ["condoMunicipalityName", "text", "Name of the city, village or town", "condo_municipality_name", { help: "The name only. For example: Rye." }],
-    ["condoRecordingOffice", "pickOne", "Office where the declaration is recorded", "condo_recording_office", { help: "In New York City, the City Register; elsewhere, the county clerk.", ...choice(["clerk", "County clerk", "county clerk"], ["register", "City register", "register"]) }],
-    ["condoDeclarationLiber", "text", "Declaration's liber (book)", "condo_declaration_liber"],
-    ["condoDeclarationPage", "text", "Declaration's page", "condo_declaration_page"],
-    ["condoExtraIdentification", "pickOne", "Is any other information needed to identify the unit?", "condo_extra_identification", { ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
-    ["condoIdentificationDetails", "longtext", "Other information that identifies the unit", "condo_identification_details", { ...when("condoExtraIdentification", "yes"), help: "A full sentence. For example: The unit includes storage locker 12." }],
     ["sharedMeterService", "pickOne", "Service on the tenant's shared meter", "shared_meter_service", { ...choice(["gas", "Gas", "gas"], ["electric", "Electric", "electric"], ["steam", "Steam", "steam"]) }],
     ["sharedMeterTenantPercent", "number", "Tenant's share of each bill, in percent", "shared_meter_tenant_percent", { help: "Only the estimated service used in the apartment." }],
     ["sharedMeterBasis", "text", "What the share is based on", "shared_meter_basis", { help: "Reads after \"based on\": for example, \"the utility's written determination\"." }],
@@ -970,8 +995,6 @@ const LEASE = {
     ["moveInDefectListDays", "number", "Days after move-in for the tenant to list further defects", "move_in_defect_list_days", { help: "Counted from when the tenant takes possession. For example: 7." }],
     ["lastMonthDepositNoticeDays", "number", "Days' notice to use the deposit as last month's rent", "last_month_deposit_notice_days", { help: "Counted back from the first day of the last month. For example: 30." }],
     ["commonAreaFirearmBan", "pickOne", "Do you ban firearms in the common areas and post the ban?", "common_area_firearm_ban", { help: "Pick Yes only if there are common areas and you will post the prohibition there.", helpByState: { MP: "Post signs at least 11 by 14 inches, with letters at least one inch high, saying the property is a Gun Free Zone and that it is a felony to possess a firearm there. A tenant who lawfully lives there may still keep firearms at home.", GU: "Guam's carry law lets you prohibit carrying on your property if the prohibition is posted on the premises. A licensee may still carry or store a firearm in a vehicle, and the tenant may keep a lawfully possessed firearm inside the unit." }, ...choice(["no", "No", "no"], ["yes", "Yes", "yes"]) }],
-    ["condoUseRestrictions", "longtext", "Restrictions on the apartment's use", "condo_use_restrictions", { help: "As the declaration and bylaws state them. For example: residential use only; no more than two pets; no short-term rentals." }],
-    ["condoEncumbrances", "longtext", "Encumbrances on the apartment", "condo_encumbrances", { help: "Each mortgage, lien, easement or other encumbrance of record. Or \"none known to Landlord\"." }],
     ["shorelineAccessDescription", "text", "The trail, path or right-of-way to the shore", "shoreline_access_description", { help: "Reads before \"crosses or adjoins the property\", as the start of a sentence. For example: \"The traditional footpath along the north boundary\"." }],
     ["waterAvailabilityStatement", "pickOne", "Is water immediately available on the property or within 100 feet?", "water_availability_statement", { helpByState: { GU: "Immediately available means a hookup can be applied for at the utility's office and made within 90 days, no more than 100 feet from the property line. Pick a promise only if you have in fact promised to make the service available within one year. The statement prints in the statute's own words." }, ...choice(["available", "Yes", "available"], ["tenant_hookup", "No, and the tenant pays for any hookup", "tenant_hookup"], ["landlord_promise", "No, but you have promised to make it available within one year", "landlord_promise"]) }],
     ["powerAvailabilityStatement", "pickOne", "Is power (electricity) immediately available on the property or within 100 feet?", "power_availability_statement", { helpByState: { GU: "Immediately available means a hookup can be applied for at the utility's office and made within 90 days, no more than 100 feet from the property line. Pick a promise only if you have in fact promised to make the service available within one year. The statement prints in the statute's own words." }, ...choice(["available", "Yes", "available"], ["tenant_hookup", "No, and the tenant pays for any hookup", "tenant_hookup"], ["landlord_promise", "No, but you have promised to make it available within one year", "landlord_promise"]) }],
@@ -1194,7 +1217,6 @@ const LEASE = {
     ["tenantSuppliedKitchenAppliances", "pickOne", "Which appliances the tenant supplies", "tenant_supplied_kitchen_appliances", { ...choice(["stove", "The cooktop and oven", "a conventional cooktop and oven with at least 1.7 cubic feet of oven area"], ["refrigerator", "The refrigerator", "a refrigerator with freezer of at least 11.0 cubic feet combined"], ["both", "Both", "a conventional cooktop and oven with at least 1.7 cubic feet of oven area, and a refrigerator with freezer of at least 11.0 cubic feet combined"]) }],
     ["rentChangeTerms", "longtext", "How the monthly rent changes during the term", "rent_change_terms", { help: "Each new amount and the date it takes effect, or the exact formula and the conditions that trigger and measure each increase. For example: $1,850 from June 1, 2027." }],
     ["unitRepairDesignee", "text", "Person you designate to oversee the unit's maintenance and repair: name and phone", "unit_repair_designee", { helpByState: { MA: "Also tell the condominium association this name and phone number in writing at the start of the tenancy." } }],
-    ["condoCommonAreaDesignee", "text", "Association's designee for common-area maintenance and repair: name and phone", "condo_common_area_designee"],
     ["registryOfDeedsName", "text", "Registry of Deeds where the notice is recorded", "registry_of_deeds_name", { help: "The registry's name only, as it reads before \"Registry of Deeds\". For example: Middlesex South." }],
     ["tenantSnowAreas", "longtext", "Areas the tenant clears of snow and ice", "tenant_snow_areas", { help: "Name each area specifically. For example: the front walk, the back steps and the driveway.", helpByState: { MA: "Only walkways, steps, porches, decks, driveways, parking spaces and other exits used only by the tenant; never an area shared with other residents." } }],
     // RI's bracketed prompts (Taylor, 2026-11-27).
@@ -1245,7 +1267,11 @@ function build(byPlace) {
       const [id, type, label, vars, extra = {}] = row;
       const list = vars.split(" ");
       const named = list.some((v) => statesByVariable[v]) ? list : varsOf[extra.showIf?.id] || [];
-      const states = [...new Set(named.flatMap((v) => [...(statesByVariable[v] || [])]))].sort();
+      let states = [...new Set(named.flatMap((v) => [...(statesByVariable[v] || [])]))].sort();
+      // `everywhere`: kept on every property it shows for, in every state but
+      // `except`, even where no clause reads it (Taylor, 2026-11-28: the
+      // condominium's name, unit and recording for every condo).
+      if (extra.everywhere) states = ALL_JURISDICTIONS.filter((st) => !(extra.except || []).includes(st));
       return {
         id, type, label, short: label.replace(/\?$/, ""), place, section: "Clause fields", counts: false,
         states, vars: list, ...extra, ...(place === "lease.clause" ? { builderOnly: true } : {}),

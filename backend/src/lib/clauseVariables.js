@@ -130,6 +130,17 @@ function petList(tenants) {
   return pets.map((p) => [`a ${p.type}`, p.name, p.breed].filter(Boolean).join(", ")).join("; ");
 }
 const DERIVE = {
+  // A condo unit's designation is usually the address's unit number ("Unit 4B"
+  // prints as "4B"); an answer on the property, for a declaration that names
+  // the unit differently, wins (Taylor, 2026-11-28).
+  condoUnitDesignation: {
+    from: "the unit number in the property's address",
+    get: ({ property }) => {
+      if (property?.facts?.condoUnitDesignation) return null;
+      const unit = String(property?.address2 || "").trim().replace(/^(unit|apt\.?|apartment|suite|ste\.?|no\.?|#)\s*/i, "").trim();
+      return unit || null;
+    },
+  },
   // Statewide values the app supplies itself, read from the agency's own site
   // (Taylor, 2026-11-28: "do 5", the bracket sweep's statewide text).
   // Md. Real Prop. § 14-804: a link to the fact sheet the Department of

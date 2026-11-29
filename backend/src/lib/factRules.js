@@ -436,22 +436,22 @@ const FACT_RULES = {
     note: "when the property is a condominium unit",
     unknownMeans: false,
   },
+  // Montana's chapter reaches only property submitted by a recorded
+  // declaration (Mont. Code Ann. § 70-23-103(1)), so the clause also waits for
+  // a Yes to the Unit Ownership Act question (Taylor, 2026-11-28).
   "condominium-unit-lease-contents-mt": {
     condition: {
-      any: [
+      all: [
         {
-          fact: "property.propertyType",
-          op: "eq",
-          value: "CONDO",
+          any: [
+            { fact: "property.propertyType", op: "eq", value: "CONDO" },
+            { fact: "property.associationType", op: "eq", value: "CONDO" },
+          ],
         },
-        {
-          fact: "property.associationType",
-          op: "eq",
-          value: "CONDO",
-        },
+        { fact: "property.uoaCondoUnit", op: "eq", value: "yes" },
       ],
     },
-    note: "when the property is a condominium unit",
+    note: "when the unit is in a condominium created under Montana's Unit Ownership Act",
     unknownMeans: false,
   },
   "contamination-disclosure-mo": {

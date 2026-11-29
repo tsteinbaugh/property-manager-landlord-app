@@ -944,6 +944,9 @@ const CATALOG = { property: PROPERTY, lease: LEASE, account: ACCOUNT, owner: OWN
 // Whether `question` shows for these states and these answers.
 function isVisible(question, states, answers) {
   if (question.states && !question.states.some((s) => states.includes(s))) return false;
+  // `alsoIf`: a second condition a whole card's questions share (the Condominium
+  // card shows only for a condo unit), on top of a question's own `showIf`.
+  if (question.alsoIf && !isVisible({ showIf: question.alsoIf }, states, answers)) return false;
   if (question.showIf && (!question.showIf.states || question.showIf.states.some((s) => states.includes(s)))) {
     if (question.showIf.isSet) {
       const ids = [].concat(question.showIf.id);

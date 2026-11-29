@@ -46,6 +46,8 @@ export function warningFor(q, states, value) {
 }
 
 export function isVisible(question, states, answers, ownerKind = null) {
+  // `alsoIf`: a condition a whole card shares (Condominium: only for a condo unit).
+  if (question.alsoIf && !isVisible({ showIf: question.alsoIf }, states, answers, ownerKind)) return false;
   if (question.builderOnly || question.ownSection) return false;
   if (question.kind && question.kind !== ownerKind) return false;
   if (question.states && !question.states.some((s) => states.includes(s))) return false;
