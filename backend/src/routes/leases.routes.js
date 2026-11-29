@@ -13,7 +13,7 @@ const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
-const { picked, pickedState, PICKED_RULES } = require("../lib/pickedClauses");
+const { picked, pickedState, PICKED_RULES, LATE_FEE_IDS } = require("../lib/pickedClauses");
 const { validateFacts, mergeFacts } = require("../lib/factCatalog");
 const { missingFacts } = require("../lib/missingFacts");
 const { hiddenTemplates } = require("../lib/pickerRules");
@@ -297,6 +297,33 @@ async function requiredClauses(lease, userId, ctx) {
   return { required, legalDuty, recommended };
 }
 
+// The late fee clause follows the lease's "Do you charge a late fee?" (Taylor,
+// 2026-11-28): a Yes adds the state's late fee clause (the version its county
+// needs, in Tennessee) unless the lease has one or the landlord unticked it in
+// the Clause Library; a No takes the provided late fee clause off. Provided
+// clauses can't be edited, so removing one loses nothing the landlord wrote.
+async function syncLateFeeClause(leaseId, userId) {
+  const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: leaseInclude });
+  const onLease = lease.leaseClauses.filter((c) => LATE_FEE_IDS.includes(c.sourceTemplateId));
+  if (lease.lateFeeCharged === false) {
+    if (onLease.length) await prisma.leaseClause.deleteMany({ where: { id: { in: onLease.map((c) => c.id) } } });
+    return;
+  }
+  if (lease.lateFeeCharged !== true || onLease.length) return;
+  const state = lease.property?.state;
+  const ctx = await ruleContext(lease, userId);
+  const excluded = await prisma.defaultClauseTemplate.findMany({ where: { userId, excluded: true }, select: { templateId: true } });
+  const optedOut = new Set(excluded.map((l) => l.templateId));
+  const here = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(state));
+  const superseded = new Set(here.map((t) => t.supersedes).filter(Boolean));
+  const template = here.find((t) => LATE_FEE_IDS.includes(t.id) && !superseded.has(t.id) && !optedOut.has(t.id) && picked(t.id, ctx));
+  if (!template) return;
+  const { _max } = await prisma.leaseClause.aggregate({ where: { leaseId }, _max: { order: true } });
+  await prisma.leaseClause.create({
+    data: { leaseId, order: (_max.order ?? 0) + 1, sourceTemplateId: template.id, title: template.title, bodyText: template.bodyText, group: template.group },
+  });
+}
+
 function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   const router = express.Router();
 
@@ -319,7 +346,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const answers = normalizeLeaseAnswers(pickAssignableFields(req.body));
     if (answers.error) return res.status(400).json({ error: answers.error });
 
-    const lease = await prisma.lease.create({
+    let lease = await prisma.lease.create({
       data: {
         propertyId,
         userId: req.currentUser.id,
@@ -327,6 +354,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       },
       include: leaseInclude,
     });
+    if (lease.lateFeeCharged === true) {
+      await syncLateFeeClause(lease.id, req.currentUser.id);
+      lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    }
 
     res.status(201).json(withComputedLeaseFields(lease));
   });
@@ -376,11 +407,15 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const answers = normalizeLeaseAnswers(pickAssignableFields(req.body), existing);
     if (answers.error) return res.status(400).json({ error: answers.error });
 
-    const lease = await prisma.lease.update({
+    let lease = await prisma.lease.update({
       where: { id: req.params.id },
       data: answers.data,
       include: leaseInclude,
     });
+    if (lease.lateFeeCharged !== existing.lateFeeCharged) {
+      await syncLateFeeClause(lease.id, req.currentUser.id);
+      lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    }
 
     res.json(withComputedLeaseFields(lease));
   });

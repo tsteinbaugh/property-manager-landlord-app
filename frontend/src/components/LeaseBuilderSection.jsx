@@ -49,7 +49,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   const lockedTemplateIds = new Set((applicability?.clauses.required || []).map((c) => c.templateId));
   const missingRequired = (applicability?.clauses.required || []).filter((c) => !c.attached);
   const missingLegalDuty = (applicability?.clauses.legalDuty || []).filter((c) => !c.attached);
-  // The smoking clause the property's Smoking card picks, if removed (2026-11-28).
+  // A clause the answers pick (the smoking clause, the late fee clause), if removed (2026-11-28).
   const missingPicked = (applicability?.clauses.recommended || []).filter((c) => !c.attached);
   const blockingQuestions = (applicability?.questions || []).filter((q) => q.blocks);
   // Recommended and Optional clauses this lease's answers rule out (pool rules
@@ -613,8 +613,8 @@ function MissingClausesNotice({ required, legalDuty, picked = [], disabled, onAd
       )}
       {picked.length > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <p className="font-semibold">Check the smoking clause</p>
-          <p className="mt-1 text-xs">From the property's Smoking card. If the lease has another smoking clause, remove it first.</p>
+          <p className="font-semibold">Your answers call for {picked.length === 1 ? "this clause" : "these clauses"}</p>
+          <p className="mt-1 text-xs">If the lease has another version of {picked.length === 1 ? "it" : "one"}, remove that first.</p>
           <ul className="mt-2 space-y-2">{picked.map((c) => row(c, true))}</ul>
         </div>
       )}

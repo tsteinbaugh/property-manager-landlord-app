@@ -1747,6 +1747,36 @@ describe("leases routes", () => {
     });
   });
 
+  describe("the late fee clause follows the lease's late fee answer (2026-11-28)", () => {
+    const lateFee = (res) => res.body.leaseClauses.filter((c) => c.sourceTemplateId === "late-fee");
+    it("adds it on a Yes, takes it off on a No, and warns if it's removed while the lease charges one", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CO" } });
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      expect(lateFee(created)).toHaveLength(0);
+      let res = await request(app).put(`/api/leases/${created.body.id}`).send({ lateFeeCharged: true, lateFeeAmount: "50.00", lateFeeGraceDays: 5 });
+      expect(res.status).toBe(200);
+      expect(lateFee(res)).toHaveLength(1);
+      expect(lateFee(res)[0].resolvedBodyText).toContain("$50.00");
+      // Saving again doesn't add a second one.
+      res = await request(app).put(`/api/leases/${created.body.id}`).send({ lateFeeAmount: "60.00" });
+      expect(lateFee(res)).toHaveLength(1);
+
+      await request(app).delete(`/api/leases/${created.body.id}/clauses/${lateFee(res)[0].id}`);
+      const app2 = await request(app).get(`/api/leases/${created.body.id}/applicability`);
+      expect(app2.body.clauses.recommended).toEqual(expect.arrayContaining([expect.objectContaining({ templateId: "late-fee", attached: false, note: "This lease charges a late fee, but has no late fee clause." })]));
+
+      await request(app).post(`/api/leases/${created.body.id}/clauses`).send({ templateId: "late-fee" });
+      res = await request(app).put(`/api/leases/${created.body.id}`).send({ lateFeeCharged: false });
+      expect(lateFee(res)).toHaveLength(0);
+    });
+
+    it("adds it when the lease is created with a late fee", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CO" } });
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00", lateFeeCharged: true, lateFeeAmount: "50.00" });
+      expect(lateFee(created)).toHaveLength(1);
+    });
+  });
+
   describe("the property's Smoking card picks the smoking clause (2026-11-28)", () => {
     const templateIds = (res) => res.body.leaseClauses.map((c) => c.sourceTemplateId);
     it("adds the matching version, and warns once it's removed or the answer changes", async () => {
