@@ -1,6 +1,7 @@
 const express = require("express");
 const { RECHECK_IDS, conditionsToConfirm, gateConditions } = require("../lib/conditionChecks");
 const { isFrozen, currentClauses, clausesNeedingReview, frozenError, TEMPLATE_BY_ID } = require("../lib/leaseStage");
+const { templateIdOf, versionsInUse, snapshotFor } = require("../lib/yourVersions");
 const { tagIn } = require("../lib/stateScopedTags");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
@@ -311,7 +312,8 @@ async function requiredClauses(lease, userId, ctx) {
   const supersededHere = new Set(forThisState.map((t) => t.supersedes).filter(Boolean));
   const links = await prisma.defaultClauseTemplate.findMany({ where: { userId, excluded: true } });
   const excludedIds = new Set(links.map((l) => l.templateId));
-  const attachedIds = new Set((lease.leaseClauses || []).map((lc) => lc.sourceTemplateId).filter(Boolean));
+  // Your version of a clause counts as that clause (2026-11-29).
+  const attachedIds = new Set((lease.leaseClauses || []).map(templateIdOf).filter(Boolean));
   // Another member of the clause's pick-one group counts, unless the facts rule
   // that member out (the property is now smoke-free but the lease has the
   // designated-areas version, 2026-11-28).
@@ -342,7 +344,7 @@ async function requiredClauses(lease, userId, ctx) {
 // clauses can't be edited, so removing one loses nothing the landlord wrote.
 async function syncLateFeeClause(leaseId, userId) {
   const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: leaseInclude });
-  const onLease = lease.leaseClauses.filter((c) => LATE_FEE_IDS.includes(c.sourceTemplateId));
+  const onLease = lease.leaseClauses.filter((c) => LATE_FEE_IDS.includes(templateIdOf(c)));
   if (lease.lateFeeCharged === false) {
     if (onLease.length) await prisma.leaseClause.deleteMany({ where: { id: { in: onLease.map((c) => c.id) } } });
     return;
@@ -358,7 +360,7 @@ async function syncLateFeeClause(leaseId, userId) {
   if (!template) return;
   const { _max } = await prisma.leaseClause.aggregate({ where: { leaseId }, _max: { order: true } });
   await prisma.leaseClause.create({
-    data: { leaseId, order: (_max.order ?? 0) + 1, sourceTemplateId: template.id, title: template.title, bodyText: template.bodyText, group: template.group },
+    data: { leaseId, order: (_max.order ?? 0) + 1, ...snapshotFor(template, await versionsInUse(userId)) },
   });
 }
 
@@ -810,10 +812,21 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       }
       snapshot = {
         sourceClauseId: clause.id,
+        // Your version of a provided clause stands in for it on the lease.
+        ...(clause.replacesTemplateId ? { standsInFor: clause.replacesTemplateId } : {}),
         title: clause.title,
         bodyText: clause.bodyText,
         group: clause.group,
       };
+      if (clause.replacesTemplateId) {
+        const attached = await prisma.leaseClause.findMany({ where: { leaseId: lease.id }, select: { sourceTemplateId: true, standsInFor: true } });
+        const conflict = findChoiceGroupConflict(clause.replacesTemplateId, attached.map(templateIdOf).filter(Boolean));
+        if (conflict) {
+          return res.status(409).json({
+            error: `This lease already has "${conflict.title}", which is an alternative to "${clause.title}" — remove it first if you want to switch.`,
+          });
+        }
+      }
     } else if (req.body.templateId) {
       const template = CLAUSE_TEMPLATES.find((t) => t.id === req.body.templateId);
       if (!template) {
@@ -823,24 +836,20 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       // clauseChoiceGroups.js) — refuse a second one rather than produce a
       // lease that contradicts itself.
       const attached = await prisma.leaseClause.findMany({
-        where: { leaseId: lease.id, sourceTemplateId: { not: null } },
-        select: { sourceTemplateId: true },
+        where: { leaseId: lease.id },
+        select: { sourceTemplateId: true, standsInFor: true },
       });
       const conflict = findChoiceGroupConflict(
         template.id,
-        attached.map((lc) => lc.sourceTemplateId),
+        attached.map(templateIdOf).filter(Boolean),
       );
       if (conflict) {
         return res.status(409).json({
           error: `This lease already has "${conflict.title}", which is an alternative to "${template.title}" — remove it first if you want to switch.`,
         });
       }
-      snapshot = {
-        sourceTemplateId: template.id,
-        title: template.title,
-        bodyText: template.bodyText,
-        group: template.group,
-      };
+      // Your version in use goes on in its place (2026-11-29).
+      snapshot = snapshotFor(template, await versionsInUse(req.currentUser.id));
     } else {
       const missing = CLAUSE_REQUIRED_FIELDS.filter((f) => !req.body[f]);
       if (missing.length > 0) {
@@ -903,7 +912,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
 
     const alreadyAttachedClauseIds = new Set(lease.leaseClauses.map((lc) => lc.sourceClauseId).filter(Boolean));
-    const alreadyAttachedTemplateIds = new Set(lease.leaseClauses.map((lc) => lc.sourceTemplateId).filter(Boolean));
+    const alreadyAttachedTemplateIds = new Set(lease.leaseClauses.map(templateIdOf).filter(Boolean));
+    const versions = await versionsInUse(req.currentUser.id);
 
     const [defaultClauses, defaultTemplateLinks] = await Promise.all([
       prisma.clause.findMany({ where: { userId: req.currentUser.id, isDefault: true } }),
@@ -963,7 +973,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
 
     const snapshots = [
       ...defaultClauses
-        .filter((c) => !alreadyAttachedClauseIds.has(c.id) && appliesToThisLease(c.states))
+        // Your version of a provided clause comes in through that clause, below.
+        .filter((c) => !c.replacesTemplateId && !alreadyAttachedClauseIds.has(c.id) && appliesToThisLease(c.states))
         .map((c) => ({ sourceClauseId: c.id, title: c.title, bodyText: c.bodyText, group: c.group })),
       ...defaultTemplateIds
         .map((templateId) => CLAUSE_TEMPLATES.find((t) => t.id === templateId))
@@ -985,7 +996,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
           takenChoiceGroups.add(t.choiceGroup);
           return true;
         })
-        .map((t) => ({ sourceTemplateId: t.id, title: t.title, bodyText: t.bodyText, group: t.group })),
+        .map((t) => snapshotFor(t, versions)),
     ];
 
     if (snapshots.length > 0) {
@@ -1085,10 +1096,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
 
     // A clause the law requires for this lease is locked in (Taylor, 2026-11-22).
-    if (leaseClause.sourceTemplateId) {
+    // Your version of a Required clause is locked in the same way.
+    if (templateIdOf(leaseClause)) {
       const full = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
       const { required } = await requiredClauses(full, req.currentUser.id, await ruleContext(full, req.currentUser.id));
-      if (required.some((c) => c.templateId === leaseClause.sourceTemplateId)) {
+      if (required.some((c) => c.templateId === templateIdOf(leaseClause))) {
         return res.status(409).json({ error: "The law requires this clause in this lease, so it can't be removed" });
       }
     }

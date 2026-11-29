@@ -82,7 +82,9 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   }, []);
 
   const attachedClauseIds = new Set(lease.leaseClauses.map((lc) => lc.sourceClauseId).filter(Boolean));
-  const attachedTemplateIds = new Set(lease.leaseClauses.map((lc) => lc.sourceTemplateId).filter(Boolean));
+  // Your version of a provided clause counts as it, and is offered in its place (2026-11-29).
+  const attachedTemplateIds = new Set(lease.leaseClauses.map((lc) => lc.sourceTemplateId || lc.standsInFor).filter(Boolean));
+  const versionOf = new Map(library.filter((c) => c.replacesTemplateId && c.inUse).map((c) => [c.replacesTemplateId, c]));
 
   // `treatBlankAsUniversal` defaults to true for a landlord's own personal clauses — they wrote
   // the text themselves, so a never-tagged clause still means "applies everywhere I use it."
@@ -118,7 +120,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   // Grouped by lease section (in the lease's own section order), then sorted by title.
   const pickerItems = [
     ...library
-      .filter((c) => !attachedClauseIds.has(c.id) && matchesStateFilter(c))
+      .filter((c) => !c.replacesTemplateId && !attachedClauseIds.has(c.id) && matchesStateFilter(c))
       .map((c) => ({ ...c, optionValue: encodeOption("clause", c.id) })),
     ...matchingTemplates
       .filter(
@@ -129,7 +131,10 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
           !(t.choiceGroup && attachedChoiceGroups.has(t.choiceGroup)) &&
           (showRuledOut || !ruledOutIds.has(t.id)),
       )
-      .map((t) => ({ ...t, optionValue: encodeOption("template", t.id) })),
+      .map((t) => {
+        const mine = versionOf.get(t.id);
+        return mine ? { ...t, title: mine.title, optionValue: encodeOption("clause", mine.id) } : { ...t, optionValue: encodeOption("template", t.id) };
+      }),
   ];
   const pickerOptions = groups.flatMap((group) =>
     sortClausesForDisplay(
@@ -284,7 +289,9 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   }
 
   const selected = selectedOption ? decodeOption(selectedOption) : null;
-  const selectedTemplate = selected?.kind === "template" ? templatesById.get(selected.id) : null;
+  // Picking your version shows the provided clause's "About this clause" too.
+  const selectedTemplate =
+    selected?.kind === "template" ? templatesById.get(selected.id) : templatesById.get(library.find((c) => c.id === selected?.id)?.replacesTemplateId) || null;
   let lastGroup = null;
 
   return (
@@ -398,6 +405,9 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                           Provided
                         </span>
                       )}
+                      {clause.standsInFor && (
+                        <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Your version</span>
+                      )}
                       {clause.library?.status === "UPDATED" && (
                         <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Wording updated</span>
                       )}
@@ -409,7 +419,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                     <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{clause.resolvedBodyText}</p>
                     <ClauseTerms clause={clause} lease={lease} onSaved={onChange} />
                     <AboutClause
-                      template={templatesById.get(clause.sourceTemplateId)}
+                      template={templatesById.get(clause.sourceTemplateId || clause.standsInFor)}
                       state={stateFilter}
                       actions={
                         <div className="flex shrink-0 gap-3 text-sm">
@@ -418,7 +428,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                               Edit
                             </button>
                           )}
-                          {lockedTemplateIds.has(clause.sourceTemplateId) ? (
+                          {lockedTemplateIds.has(clause.sourceTemplateId || clause.standsInFor) ? (
                             <span className="text-stone-400" title="The law requires this clause in this lease">
                               Required, can't be removed
                             </span>

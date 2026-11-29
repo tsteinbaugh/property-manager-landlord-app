@@ -1476,6 +1476,52 @@ describe("leases routes", () => {
       expect(mockR2.deleteObject).toHaveBeenCalledWith(first.body.generatedDocumentKey);
     });
 
+    describe("your version of a provided clause (Taylor, 2026-11-24)", () => {
+      async function makeVersionOfRequired() {
+        const answers = await request(app).get(`/api/leases/${lease.id}/applicability`);
+        const templateId = answers.body.clauses.required.find((c) => c.attached).templateId;
+        const t = CLAUSE_TEMPLATES.find((x) => x.id === templateId);
+        const res = await request(app).post("/api/clauses").send({ replacesTemplateId: t.id, title: t.title, bodyText: `${t.bodyText} Edited by the landlord.`, group: t.group, states: t.states });
+        expect(res.status).toBe(201);
+        return { t, mine: res.body };
+      }
+
+      it("takes the provided clause's place on drafts and counts for the requirement check", async () => {
+        const { t, mine } = await makeVersionOfRequired();
+        const onLease = await prisma.leaseClause.findFirst({ where: { leaseId: lease.id, standsInFor: t.id } });
+        expect([onLease.sourceTemplateId, onLease.sourceClauseId, onLease.bodyText]).toEqual([null, mine.id, mine.bodyText]);
+        const answers = await request(app).get(`/api/leases/${lease.id}/applicability`);
+        expect(answers.body.clauses.required.find((c) => c.templateId === t.id).attached).toBe(true);
+        expect((await request(app).delete(`/api/leases/${lease.id}/clauses/${onLease.id}`)).status).toBe(409);
+        expect((await request(app).post(`/api/leases/${lease.id}/generate-document`)).status).toBe(200);
+        // Only one version per provided clause.
+        expect((await request(app).post("/api/clauses").send({ replacesTemplateId: t.id, title: "x", bodyText: "x", group: t.group })).status).toBe(409);
+      });
+
+      it("goes back to the provided version and keeps yours, and switches back again", async () => {
+        const { t, mine } = await makeVersionOfRequired();
+        await request(app).put(`/api/clauses/${mine.id}`).send({ inUse: false });
+        let onLease = await prisma.leaseClause.findFirst({ where: { leaseId: lease.id, OR: [{ sourceTemplateId: t.id }, { standsInFor: t.id }] } });
+        expect([onLease.sourceTemplateId, onLease.bodyText]).toEqual([t.id, t.bodyText]);
+        expect(await prisma.clause.findUnique({ where: { id: mine.id } })).toMatchObject({ inUse: false });
+        await request(app).put(`/api/clauses/${mine.id}`).send({ inUse: true });
+        onLease = await prisma.leaseClause.findFirst({ where: { leaseId: lease.id, OR: [{ sourceTemplateId: t.id }, { standsInFor: t.id }] } });
+        expect(onLease.sourceClauseId).toBe(mine.id);
+      });
+
+      it("is what Add my default clauses attaches, and never reaches a locked lease", async () => {
+        const answers = await request(app).get(`/api/leases/${lease.id}/applicability`);
+        const t = CLAUSE_TEMPLATES.find((x) => x.id === answers.body.clauses.required.find((c) => c.attached).templateId);
+        await request(app).post(`/api/leases/${lease.id}/lock`);
+        const mine = (await request(app).post("/api/clauses").send({ replacesTemplateId: t.id, title: t.title, bodyText: `${t.bodyText} Edited.`, group: t.group, states: t.states })).body;
+        expect(await prisma.leaseClause.count({ where: { leaseId: lease.id, standsInFor: t.id } })).toBe(0);
+        const fresh = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2026-09-01"), monthlyRent: "1800.00" } });
+        await request(app).post(`/api/leases/${fresh.id}/clauses/add-defaults`);
+        const added = await prisma.leaseClause.findMany({ where: { leaseId: fresh.id, OR: [{ sourceTemplateId: t.id }, { standsInFor: t.id }] } });
+        expect(added.map((c) => c.sourceClauseId)).toEqual([mine.id]);
+      });
+    });
+
     describe("draft, out for signing, signed (Taylor, 2026-11-29)", () => {
       const text = (body, templateId) => body.leaseClauses.find((c) => c.sourceTemplateId === templateId)?.resolvedBodyText;
 

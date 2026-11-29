@@ -445,11 +445,19 @@ model Clause {
   // isDefault: true in one action, instead of the landlord attaching their
   // usual set by hand on every new lease.
   isDefault Boolean  @default(false)
+  // "Your version" of a provided clause (Taylor, 2026-11-24): it takes the
+  // provided clause's place in the builder, for defaults and for the law's
+  // requirement checks, while `inUse`; "Go back to the provided version" turns
+  // that off and keeps it, recoverable. One per provided clause.
+  replacesTemplateId String?
+  inUse              Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   user         User          @relation(fields: [userId], references: [id])
   leaseClauses LeaseClause[]
+
+  @@unique([userId, replacesTemplateId])
 
   @@index([userId])
 }
@@ -499,6 +507,9 @@ model LeaseClause {
   // The clause exactly as it reads, filled in, when the lease was locked for
   // signing; null on a draft.
   frozenText String?
+  // The provided clause a "Your version" copy stands in for on this lease, so
+  // it counts for that clause's requirement checks, defaults and pick-one group.
+  standsInFor String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

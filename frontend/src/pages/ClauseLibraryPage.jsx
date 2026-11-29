@@ -124,6 +124,10 @@ export default function ClauseLibraryPage() {
   const [submitting, setSubmitting] = useState(false);
   const [stateFilter, setStateFilter] = useState(null);
   const [propertyStates, setPropertyStates] = useState([]);
+  // "Copy to customize" makes your version of a provided clause (Taylor, 2026-11-24).
+  const [copyOf, setCopyOf] = useState(null);
+  const [requiredWarning, setRequiredWarning] = useState(null);
+  const [openProvided, setOpenProvided] = useState(new Set());
 
   async function load() {
     setLoading(true);
@@ -154,6 +158,7 @@ export default function ClauseLibraryPage() {
   }, []);
 
   function openForm(clause) {
+    setCopyOf(null);
     if (clause) {
       setForm({ title: clause.title, bodyText: clause.bodyText, group: clause.group, states: (clause.states || []).join(", ") });
       setEditingId(clause.id);
@@ -162,11 +167,23 @@ export default function ClauseLibraryPage() {
       setEditingId(null);
     }
     setFormOpen(true);
+    setTimeout(() => scrollToId("your-clauses"), 50);
   }
 
-  // Copying a provided clause just prefills the add form with its content —
-  // nothing is created until the landlord edits and submits their own copy.
+  // Copying a provided clause prefills the add form with its content; saving
+  // makes your version, which takes the provided clause's place. A Required
+  // clause asks first (wording approved by Taylor, 2026-11-24).
   function copyTemplate(template) {
+    if ((dutyHere(template) ? template.tag : template.tagElsewhere) === "REQUIRED") {
+      setRequiredWarning(template);
+      return;
+    }
+    startCopy(template);
+  }
+
+  function startCopy(template) {
+    setRequiredWarning(null);
+    setCopyOf(template);
     setForm({
       title: template.title,
       bodyText: template.bodyText,
@@ -176,7 +193,7 @@ export default function ClauseLibraryPage() {
     setEditingId(null);
     setFormOpen(true);
     // The form is in "Your clauses" at the top; take the landlord there.
-    setTimeout(() => scrollToId("your-clauses"), 0);
+    setTimeout(() => scrollToId("your-clauses"), 50);
   }
 
   // Only the states the landlord's own properties are in (Taylor, 2026-11-21). In development,
@@ -215,19 +232,38 @@ export default function ClauseLibraryPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const payload = { ...form, states: parseStatesInput(form.states) };
+      const payload = { ...form, states: parseStatesInput(form.states), ...(copyOf && !editingId ? { replacesTemplateId: copyOf.id } : {}) };
       if (editingId) {
         await api.put(`/api/clauses/${editingId}`, payload);
       } else {
         await api.post("/api/clauses", payload);
       }
       setFormOpen(false);
+      setCopyOf(null);
       await load();
     } catch (err) {
       setError(err.message);
     } finally {
       setSubmitting(false);
     }
+  }
+
+  // "Go back to the provided version" keeps yours, set aside; "Use my version" puts it back.
+  async function setVersionInUse(clause, inUse) {
+    setError(null);
+    try {
+      await api.put(`/api/clauses/${clause.id}`, { inUse });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  function toggleProvided(id) {
+    const next = new Set(openProvided);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setOpenProvided(next);
   }
 
   async function handleDelete(id) {
@@ -278,6 +314,8 @@ export default function ClauseLibraryPage() {
   if (loading) return <p className="text-sm text-stone-500">Loading...</p>;
 
   const providedGroups = groupByGroup(visibleTemplates(), groups, templates);
+  const versionOf = new Map(clauses.filter((c) => c.replacesTemplateId).map((c) => [c.replacesTemplateId, c]));
+  const ownClauses = clauses.filter((c) => !c.replacesTemplateId);
   const groupAnchor = (group) => `group-${group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
   return (
@@ -315,7 +353,8 @@ export default function ClauseLibraryPage() {
         }
       >
         <p className="text-sm text-stone-600">
-          You can't change the wording of a provided clause, but you can copy it and edit your copy. Your own
+          You can't change the wording of a provided clause, but you can copy it to make your version, which then takes
+          its place: the Lease Builder offers yours, and you can go back to the provided version at any time. Your own
           clauses are fully editable. Either kind can be attached to a lease from the Lease Builder, or check "Include by default"
           to have it added whenever you click "Add my default clauses" on a lease. To write your own clause from
           scratch, click "Add clause".
@@ -352,11 +391,16 @@ export default function ClauseLibraryPage() {
               >
       {formOpen && (
         <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
+          {copyOf && !editingId && (
+            <p className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-600">
+              Your version of "{copyOf.title}". Once saved it takes the provided clause's place: the Lease Builder offers yours,
+              and your draft leases switch to it. You can go back to the provided version at any time.
+            </p>
+          )}
           {editingId && (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              Editing here only affects future attachments — leases this clause is already attached to keep
-              their own copy of the current wording, unchanged. To update one of those, remove and re-add the
-              clause there, or edit that lease's copy of it directly.
+              Your draft leases using this clause change with it. Leases out for signing or signed keep the wording they were
+              locked with, and a lease where you changed this clause keeps your change.
             </p>
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -414,7 +458,7 @@ export default function ClauseLibraryPage() {
               disabled={submitting}
               className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
             >
-              {submitting ? "Saving..." : editingId ? "Save changes" : "Add clause"}
+              {submitting ? "Saving..." : editingId ? "Save changes" : copyOf ? "Save my version" : "Add clause"}
             </button>
             <button
               type="button"
@@ -427,13 +471,13 @@ export default function ClauseLibraryPage() {
         </form>
       )}
 
-        {clauses.length === 0 ? (
+        {ownClauses.length === 0 ? (
           <p className="text-stone-500">
-            No clauses yet — add one, or copy a provided clause below to customize it.
+            No clauses of your own yet. Add one, or copy a provided clause below to make your version of it.
           </p>
         ) : (
           <div className="space-y-4">
-            {groupByGroup(clauses.filter(matchesStateFilter), groups, templates).map(({ group, items }) => (
+            {groupByGroup(ownClauses.filter(matchesStateFilter), groups, templates).map(({ group, items }) => (
               <div key={group} className="space-y-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-400">{group}</h3>
                 {items.map((clause) => (
@@ -480,56 +524,145 @@ export default function ClauseLibraryPage() {
               </div>,
               ...providedGroups.map(({ group, items }) => (
                 <CardFrame key={group} id={groupAnchor(group)} title={group}>
-                  {items.map((template) => (
-                    <div key={template.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3">
-                  <p className="text-sm font-medium text-stone-900">
-                    {template.title}
-                    <ClauseTag tag={dutyHere(template) ? template.tag : template.tagElsewhere} />
-                  </p>
-                  {stateFilter === ALL_STATES && <StateTags states={template.states} />}
-                  {template.choiceGroup && (
-                    <p className="mt-1 text-xs text-amber-700">
-                      Use only one of:{" "}
-                      {templates
-                        .filter((t) => t.choiceGroup === template.choiceGroup)
-                        .map((t) => `${t.title}${t.choiceGroupDefault ? " (usual choice)" : ""}`)
-                        .join(" · ")}
-                    </p>
-                  )}
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(template.bodyText)}</p>
-                  <AboutClause
-                    key={stateFilter}
-                    template={template}
-                    state={stateFilter === ALL_STATES ? null : stateFilter}
-                    actions={
-                      <div className="flex shrink-0 items-center gap-3 text-sm">
-                        <label
-                          className={`flex items-center gap-1.5 text-xs ${template.autoDefault ? "text-stone-400" : "text-stone-600"}`}
-                          title={(dutyHere(template) ? template.autoDefaultNote : template.noteElsewhere) || undefined}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={template.isDefault}
-                            disabled={template.autoDefault}
-                            onChange={() => toggleTemplateDefault(template)}
-                            className="h-4 w-4 rounded border-stone-300 disabled:opacity-50"
-                          />
-                          Include by default
-                        </label>
-                        <button onClick={() => copyTemplate(template)} className="text-emerald-700 hover:underline">
-                          Copy to customize
-                        </button>
+                  {items.map((template) => {
+                    const mine = versionOf.get(template.id);
+                    const mineInUse = mine && mine.inUse;
+                    const providedOpen = !mineInUse || openProvided.has(template.id);
+                    const defaultBox = (
+                      <label
+                        className={`flex items-center gap-1.5 text-xs ${template.autoDefault ? "text-stone-400" : "text-stone-600"}`}
+                        title={(dutyHere(template) ? template.autoDefaultNote : template.noteElsewhere) || undefined}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={template.isDefault}
+                          disabled={template.autoDefault}
+                          onChange={() => toggleTemplateDefault(template)}
+                          className="h-4 w-4 rounded border-stone-300 disabled:opacity-50"
+                        />
+                        Include by default
+                      </label>
+                    );
+                    return (
+                      <div key={template.id} className="space-y-2">
+                        {mineInUse && (
+                          <div className="rounded-lg border border-emerald-200 bg-white p-3">
+                            <p className="text-sm font-medium text-stone-900">
+                              {mine.title}
+                              <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Your version</span>
+                              <ClauseTag tag={dutyHere(template) ? template.tag : template.tagElsewhere} />
+                            </p>
+                            <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(mine.bodyText)}</p>
+                            <div className="mt-2 flex items-center justify-end gap-3 text-sm">
+                              {defaultBox}
+                              <button onClick={() => openForm(mine)} className="text-emerald-700 hover:underline">
+                                Edit
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        <div className={`rounded-lg border border-stone-200 bg-stone-50 p-3 ${mineInUse ? "ml-4" : ""}`}>
+                          {mineInUse && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                              <span className="text-stone-500">Provided version, not in use</span>
+                              <span className="flex gap-3">
+                                <button onClick={() => toggleProvided(template.id)} className="text-emerald-700 hover:underline">
+                                  {providedOpen ? "Hide" : "View"}
+                                </button>
+                                <button onClick={() => setVersionInUse(mine, false)} className="text-emerald-700 hover:underline">
+                                  Go back to the provided version
+                                </button>
+                              </span>
+                            </div>
+                          )}
+                          {providedOpen && (
+                            <>
+                              <p className={`text-sm font-medium text-stone-900 ${mineInUse ? "mt-2" : ""}`}>
+                                {template.title}
+                                {!mineInUse && <ClauseTag tag={dutyHere(template) ? template.tag : template.tagElsewhere} />}
+                              </p>
+                              {stateFilter === ALL_STATES && <StateTags states={template.states} />}
+                              {template.choiceGroup && (
+                                <p className="mt-1 text-xs text-amber-700">
+                                  Use only one of:{" "}
+                                  {templates
+                                    .filter((t) => t.choiceGroup === template.choiceGroup)
+                                    .map((t) => `${t.title}${t.choiceGroupDefault ? " (usual choice)" : ""}`)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                              <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(template.bodyText)}</p>
+                              <AboutClause
+                                key={stateFilter}
+                                template={template}
+                                state={stateFilter === ALL_STATES ? null : stateFilter}
+                                actions={
+                                  !mineInUse && (
+                                    <div className="flex shrink-0 items-center gap-3 text-sm">
+                                      {defaultBox}
+                                      {!mine && (
+                                        <button onClick={() => copyTemplate(template)} className="text-emerald-700 hover:underline">
+                                          Copy to customize
+                                        </button>
+                                      )}
+                                    </div>
+                                  )
+                                }
+                              />
+                              {mine && !mine.inUse && (
+                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-2 text-sm">
+                                  <span className="text-stone-500">Your version, not in use</span>
+                                  <span className="flex gap-3">
+                                    <button onClick={() => toggleProvided(`mine-${template.id}`)} className="text-emerald-700 hover:underline">
+                                      {openProvided.has(`mine-${template.id}`) ? "Hide" : "View"}
+                                    </button>
+                                    <button onClick={() => setVersionInUse(mine, true)} className="text-emerald-700 hover:underline">
+                                      Use my version
+                                    </button>
+                                    <button onClick={() => handleDelete(mine.id)} className="text-red-600 hover:underline">
+                                      Delete
+                                    </button>
+                                  </span>
+                                  {openProvided.has(`mine-${template.id}`) && (
+                                    <div className="w-full rounded-lg border border-stone-200 bg-white p-3">
+                                      <p className="text-sm font-medium text-stone-900">{mine.title}</p>
+                                      <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(mine.bodyText)}</p>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
                       </div>
-                    }
-                  />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </CardFrame>
               )),
             ],
           },
         ]}
       />
+      {requiredWarning && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="required-warning-title">
+          <div className="w-full max-w-md space-y-3 rounded-xl bg-white p-5 shadow-lg">
+            <h2 id="required-warning-title" className="text-lg font-semibold text-stone-900">
+              Required by law
+            </h2>
+            <p className="text-sm text-stone-700">
+              The law requires your lease to cover this subject. Whether you edit this clause or not, you are responsible for making sure your lease follows the law.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setRequiredWarning(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
+                Cancel
+              </button>
+              <button onClick={() => startCopy(requiredWarning)} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+                Edit anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
