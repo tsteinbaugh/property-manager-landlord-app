@@ -241,8 +241,14 @@ const PROPERTY = [
 
   // Heat, appliances and furnishings
   { id: "tenantControlsThermostat", section: "Heat, appliances and furnishings", type: "yesno", label: "Does the tenant control the thermostat?" },
-  { id: "fireplace", section: "Heat, appliances and furnishings", type: "checkbox", default: false, label: "Fireplace or wood stove" },
-  { id: "appliancesProvided", section: "Heat, appliances and furnishings", type: "appliances", label: "Which appliances does the rental provide?" },
+  // A Yes/No that starts blank, like the rest (Taylor, 2026-11-28; was a checkbox).
+  { id: "fireplace", section: "Heat, appliances and furnishings", type: "yesno", label: "Is there a fireplace or wood stove?" },
+  // Filled from the appliances and systems on Property Specs since 2026-11-28
+  // (specFacts.js); an answer given before then still fills what's open.
+  { id: "appliancesProvided", section: "Heat, appliances and furnishings", type: "appliances", label: "Which appliances does the rental provide?", ownSection: true },
+  // Whether a kind with no item means "not provided" (Taylor, 2026-11-28).
+  { id: "appliancesListed", section: "Heat, appliances and furnishings", type: "yesno", recheck: true, label: "Is every appliance at the rental listed here?", help: "Then the lease can say which appliances the rental doesn't have." },
+  { id: "systemsListed", section: "Heat, appliances and furnishings", type: "yesno", recheck: true, label: "Is every system at the rental listed here?", help: "Heating, cooling, water and alarms. Then the lease can say which the rental doesn't have." },
   {
     id: "hasCarpet",
     section: "Flooring",
@@ -731,14 +737,14 @@ for (const q of PROPERTY) if (q.allStatesExcept) q.states = STATE_CODES.filter((
 // pages, not a separate Lease questions card). `place` is
 // "<page>.<section>": property.address, property.structural,
 // property.parking, property.utilities, property.legal, property.manager,
-// property.disclosures, property.conditions, property.flood, property.condo, specs.furnishings, specs.flooring, lease.details,
+// property.disclosures, property.conditions, property.flood, property.condo, specs.furniture, specs.flooring, specs.fixtures, specs.appliances, specs.systems, lease.details,
 // lease.firstMonth, lease.notices, lease.rentPayment, account.about, account.rentals,
 // owner.location, owner.rentals.
 const PLACE_BY_SECTION = {
   "The building": "property.structural",
   Association: "property.legal",
   "Water, sewer and site": "property.structural",
-  "Heat, appliances and furnishings": "specs.furnishings",
+  "Heat, appliances and furnishings": "specs.appliances",
   "What you know about the property": "property.disclosures",
   "Known conditions": "property.conditions",
   "Program housing": "property.legal",
@@ -769,7 +775,13 @@ const PLACE_BY_ID = {
   enforcesParkingRules: "property.parking",
   storage: "property.parking",
   storageUnitCount: "property.parking",
+  // Each in its own Property Specs card (Taylor, 2026-11-28).
   hasCarpet: "specs.flooring",
+  furnished: "specs.furniture",
+  smartLock: "specs.fixtures",
+  tenantControlsThermostat: "specs.systems",
+  fireplace: "specs.systems",
+  systemsListed: "specs.systems",
   firstMonthRent: "lease.firstMonth",
   firstMonthAmount: "lease.firstMonth",
   noticeAddress: "lease.notices",
@@ -826,6 +838,8 @@ const SHORT_LABELS = {
   tenantControlsThermostat: "Tenant controls thermostat",
   fireplace: "Fireplace or wood stove",
   appliancesProvided: "Appliances provided",
+  appliancesListed: "Every appliance listed",
+  systemsListed: "Every system listed",
   hasCarpet: "Carpet",
   furnished: "Furnished",
   smartLock: "Smart lock or electronic entry",

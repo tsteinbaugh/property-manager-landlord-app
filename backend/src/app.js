@@ -25,6 +25,7 @@ const fixturesRoutes = require("./routes/fixtures.routes");
 const appliancesRoutes = require("./routes/appliances.routes");
 const backsplashSpecsRoutes = require("./routes/backsplash-specs.routes");
 const exteriorFeaturesRoutes = require("./routes/exterior-features.routes");
+const furnitureItemsRoutes = require("./routes/furniture-items.routes");
 const clausesRoutes = require("./routes/clauses.routes");
 const clauseTemplatesRoutes = require("./routes/clause-templates.routes");
 const clauseGroupsRoutes = require("./routes/clause-groups.routes");
@@ -73,6 +74,7 @@ function createApp(overrides = {}) {
   app.use("/api/appliances", appliancesRoutes);
   app.use("/api/backsplash-specs", backsplashSpecsRoutes);
   app.use("/api/exterior-features", exteriorFeaturesRoutes);
+  app.use("/api/furniture-items", furnitureItemsRoutes);
   app.use("/api/clauses", clausesRoutes);
   app.use("/api/clause-templates", clauseTemplatesRoutes);
   app.use("/api/clause-groups", clauseGroupsRoutes);

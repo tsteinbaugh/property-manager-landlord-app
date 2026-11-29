@@ -93,7 +93,19 @@ const FIXTURE_FIELDS = [
   { key: "notes", label: "Notes", placeholder: "GPF, rough-in, part numbers, recaulk schedule, etc." },
 ];
 
-const APPLIANCE_FIELDS = [
+// Appliances and systems share one record, split into two cards by type
+// (Taylor, 2026-11-28). A type on the lease's appliance list asks whether the
+// lease covers it; "Other" asks what it is.
+const SELECT = { value: "", label: "Select…" };
+const LEASE_TERM_OPTIONS = [SELECT, { value: "COVERED", label: "Covered: you maintain it" }, { value: "AS_IS", label: "There as-is: you won't maintain it" }];
+function itemTypeFields(kinds, other, leaseKinds) {
+  return [
+    { key: "kind", label: "Type", type: "select", required: true, options: [SELECT, ...kinds] },
+    { key: "description", label: "What it is", required: true, showIf: (f) => other.includes(f.kind) },
+    { key: "leaseTerm", label: "On the lease", type: "select", required: true, options: LEASE_TERM_OPTIONS, showIf: (f) => leaseKinds.includes(f.kind) },
+  ];
+}
+const APPLIANCE_DETAIL_FIELDS = [
   { key: "location", label: "Location" },
   { key: "make", label: "Make" },
   { key: "model", label: "Model" },
@@ -102,7 +114,15 @@ const APPLIANCE_FIELDS = [
   { key: "warrantyExpiration", label: "Warranty expiration", type: "date" },
   { key: "maintenanceIntervalDays", label: "Maintenance interval (days)", type: "number" },
   { key: "lastServiceDate", label: "Last service date", type: "date" },
-  { key: "filterSize", label: "Filter size" },
+  // Only the types that take a replaceable filter (Taylor, 2026-11-28): a
+  // refrigerator's water filter, and the air filter a furnace, heat pump or
+  // central air system shares.
+  { key: "filterSize", label: "Filter size", showIf: (f) => ["refrigerator", "furnace", "heatPump", "centralAir"].includes(f.kind) },
+  { key: "notes", label: "Notes" },
+];
+const FURNITURE_DETAIL_FIELDS = [
+  { key: "location", label: "Location" },
+  { key: "quantity", label: "How many", type: "number" },
   { key: "notes", label: "Notes" },
 ];
 
@@ -159,8 +179,10 @@ function roomSummary(item) {
       return [item.brand, item.material].filter(Boolean).join(" · ") || "Countertop";
     case "Fixtures":
       return [item.fixtureType?.replace("_", "/"), item.brand, item.model].filter(Boolean).join(" · ") || "Fixture";
-    case "Appliances & Systems":
-      return [item.make, item.model].filter(Boolean).join(" · ") || "Appliance";
+    case "Appliances":
+    case "Systems":
+    case "Furniture":
+      return [item.kindName, item.make, item.model].filter(Boolean).join(" · ") || item.category;
     case "Backsplash":
       return [item.brand, item.material].filter(Boolean).join(" · ") || "Backsplash";
     case "Exterior / Grounds":
@@ -183,6 +205,7 @@ export default function PropertySpecsPage() {
   const [appliances, setAppliances] = useState([]);
   const [backsplashSpecs, setBacksplashSpecs] = useState([]);
   const [exteriorFeatures, setExteriorFeatures] = useState([]);
+  const [furniture, setFurniture] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -194,7 +217,7 @@ export default function PropertySpecsPage() {
     setLoading(true);
     try {
       const q = `propertyId=${id}${showRetired ? "&includeRetired=true" : ""}`;
-      const [propertyData, paint, flooring, countertops, fixtureData, applianceData, backsplash, exterior, expenseData] =
+      const [propertyData, paint, flooring, countertops, fixtureData, applianceData, backsplash, exterior, expenseData, furnitureData] =
         await Promise.all([
           api.get(`/api/properties/${id}`),
           api.get(`/api/paint-specs?${q}`),
@@ -205,6 +228,7 @@ export default function PropertySpecsPage() {
           api.get(`/api/backsplash-specs?${q}`),
           api.get(`/api/exterior-features?${q}`),
           api.get(`/api/expenses?propertyId=${id}`),
+          api.get(`/api/furniture-items?${q}`),
         ]);
       setProperty(propertyData);
       setPaintSpecs(paint);
@@ -215,6 +239,7 @@ export default function PropertySpecsPage() {
       setBacksplashSpecs(backsplash);
       setExteriorFeatures(exterior);
       setExpenses(expenseData);
+      setFurniture(furnitureData);
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -230,13 +255,29 @@ export default function PropertySpecsPage() {
 
   if (loading && !property) return <p className="text-sm text-stone-500">Loading...</p>;
   if (!property) return <p className="text-sm text-red-700">{error || "Property not found."}</p>;
+  if (!catalog) return <p className="text-sm text-stone-500">Loading...</p>;
+
+  const kinds = catalog.specKinds;
+  const leaseKinds = catalog.applianceKinds.map((k) => k.value);
+  const systemValues = kinds.systems.map((k) => k.value);
+  const kindName = (item) => (kinds.other.includes(item.kind) ? item.description : [...kinds.appliances, ...kinds.systems, ...kinds.furniture].find((k) => k.value === item.kind)?.label) || null;
+  const named = (item) => ({ ...item, kindName: kindName(item) });
+  const systemItems = appliances.filter((a) => systemValues.includes(a.kind)).map(named);
+  const applianceItems = appliances.filter((a) => !systemValues.includes(a.kind)).map(named);
+  const furnitureItems = furniture.map(named);
+  // "Room" instead of "Location", picked from the property's rooms (Taylor,
+  // 2026-11-28); Exterior / Grounds keeps "Location".
+  const roomOptions = [...seededRoomLabels(property), ...kinds.rooms];
+  const withRooms = (fields) => fields.map((f) => (f.key === "location" ? { ...f, label: "Room", type: "room", options: roomOptions, placeholder: undefined } : f));
 
   const allItems = [
     ...paintSpecs.map((i) => ({ ...i, category: "Paint" })),
     ...flooringSpecs.map((i) => ({ ...i, category: "Flooring" })),
     ...countertopSpecs.map((i) => ({ ...i, category: "Countertops" })),
     ...fixtures.map((i) => ({ ...i, category: "Fixtures" })),
-    ...appliances.map((i) => ({ ...i, category: "Appliances & Systems" })),
+    ...applianceItems.map((i) => ({ ...i, category: "Appliances" })),
+    ...systemItems.map((i) => ({ ...i, category: "Systems" })),
+    ...furnitureItems.map((i) => ({ ...i, category: "Furniture" })),
     ...backsplashSpecs.map((i) => ({ ...i, category: "Backsplash" })),
     ...exteriorFeatures.map((i) => ({ ...i, category: "Exterior / Grounds" })),
   ];
@@ -245,15 +286,22 @@ export default function PropertySpecsPage() {
     value: e.id,
     label: `${money(e.amount)} · ${formatDay(e.date)}${e.payee ? ` · ${e.payee}` : ""}`,
   }));
-  const resolvedFlooringFields = flooringFields(expenseOptions);
-  const resolvedCountertopFields = countertopFields(expenseOptions);
-  const resolvedBacksplashFields = backsplashFields(expenseOptions);
+  const resolvedFlooringFields = withRooms(flooringFields(expenseOptions));
+  const resolvedCountertopFields = withRooms(countertopFields(expenseOptions));
+  const resolvedBacksplashFields = withRooms(backsplashFields(expenseOptions));
+  const paintFields = withRooms(PAINT_FIELDS);
+  const fixtureFields = withRooms(FIXTURE_FIELDS);
+  const applianceFields = [...itemTypeFields(kinds.appliances, kinds.other, leaseKinds), ...withRooms(APPLIANCE_DETAIL_FIELDS)];
+  const systemFields = [...itemTypeFields(kinds.systems, kinds.other, leaseKinds), ...withRooms(APPLIANCE_DETAIL_FIELDS)];
+  const furnitureFields = [...itemTypeFields(kinds.furniture, kinds.other, []), ...withRooms(FURNITURE_DETAIL_FIELDS)];
   const fieldsByCategory = {
-    Paint: PAINT_FIELDS,
+    Paint: paintFields,
     Flooring: resolvedFlooringFields,
     Countertops: resolvedCountertopFields,
-    Fixtures: FIXTURE_FIELDS,
-    "Appliances & Systems": APPLIANCE_FIELDS,
+    Fixtures: fixtureFields,
+    Appliances: applianceFields,
+    Systems: systemFields,
+    Furniture: furnitureFields,
     Backsplash: resolvedBacksplashFields,
     "Exterior / Grounds": EXTERIOR_FIELDS,
   };
@@ -276,10 +324,30 @@ export default function PropertySpecsPage() {
     return a.label.localeCompare(b.label, undefined, { numeric: true });
   });
 
-  const facts = {
-    places: ["specs.furnishings", "specs.flooring"],
-  };
-  const left = factQuestionsLeft(catalog, "property", [property.state], property.facts, facts.places);
+  // The lease questions sit at the top of the card they're about (Taylor,
+  // 2026-11-28): furnished in Furniture, carpet in Flooring, the smart lock in
+  // Fixtures, the appliance list in Appliances, and heat, the fireplace and
+  // fire and alarm safety in Systems.
+  const SPEC_PLACES = ["specs.furniture", "specs.flooring", "specs.fixtures", "specs.appliances", "specs.systems"];
+  const leftAt = (...places) => factQuestionsLeft(catalog, "property", [property.state], property.facts, places);
+  const left = leftAt(...SPEC_PLACES);
+  const askHere = (place) => (
+    <FactQuestionsCard
+      id={`ask-${place}`}
+      inline
+      target="property"
+      places={[place]}
+      states={[property.state]}
+      answers={property.facts}
+      fromSpecs={property.factsFromSpecs}
+      disabled={property.archived}
+      onSave={async (answers) => {
+        const updated = await api.put(`/api/properties/${id}/facts`, { facts: answers });
+        setProperty(updated);
+      }}
+    />
+  );
+  const specCard = (key, place) => ({ questions: askHere(place), left: leftAt(place) });
   const group = (keys) => keys.map((k) => SPEC_CARDS[k]);
   const SPEC_CARDS = {
     paint: (
@@ -290,7 +358,7 @@ export default function PropertySpecsPage() {
             addLabel="Add paint"
             emptyLabel="No paint specs yet."
             items={paintSpecs}
-            fields={PAINT_FIELDS}
+            fields={paintFields}
             apiPath="/api/paint-specs"
             propertyId={id}
             onChange={load}
@@ -305,6 +373,7 @@ export default function PropertySpecsPage() {
           <PropertySpecSection
             key="flooring"
             anchor="flooring"
+            {...specCard("flooring", "specs.flooring")}
             title="Flooring"
             addLabel="Add flooring"
             emptyLabel="No flooring specs yet."
@@ -344,11 +413,12 @@ export default function PropertySpecsPage() {
           <PropertySpecSection
             key="fixtures"
             anchor="fixtures"
+            {...specCard("fixtures", "specs.fixtures")}
             title="Fixtures"
             addLabel="Add fixture"
             emptyLabel="No fixtures yet."
             items={fixtures}
-            fields={FIXTURE_FIELDS}
+            fields={fixtureFields}
             apiPath="/api/fixtures"
             propertyId={id}
             onChange={load}
@@ -363,17 +433,19 @@ export default function PropertySpecsPage() {
           <PropertySpecSection
             key="appliances"
             anchor="appliances"
-            title="Appliances & Systems"
+            {...specCard("appliances", "specs.appliances")}
+            title="Appliances"
             addLabel="Add appliance"
-            emptyLabel="No appliances or systems yet."
-            items={appliances}
-            fields={APPLIANCE_FIELDS}
+            emptyLabel="No appliances yet."
+            items={applianceItems}
+            fields={applianceFields}
             apiPath="/api/appliances"
             propertyId={id}
             onChange={load}
             renderSummary={(a) => (
               <>
-                {[a.location, a.make, a.model, a.filterSize ? `filter: ${a.filterSize}` : null].filter(Boolean).join(" · ")}
+                {[a.kindName, a.location, a.make, a.model].filter(Boolean).join(" · ")}
+                {a.leaseTerm === "AS_IS" && <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">As-is</span>}
                 {a.warrantyExpiringSoon && (
                   <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                     Warranty expiring soon
@@ -381,6 +453,49 @@ export default function PropertySpecsPage() {
                 )}
               </>
             )}
+          />
+    ),
+    systems: (
+          <PropertySpecSection
+            key="systems"
+            anchor="systems"
+            {...specCard("systems", "specs.systems")}
+            title="Systems"
+            addLabel="Add system"
+            emptyLabel="No systems yet."
+            items={systemItems}
+            fields={systemFields}
+            apiPath="/api/appliances"
+            propertyId={id}
+            onChange={load}
+            renderSummary={(a) => (
+              <>
+                {[a.kindName, a.location, a.make, a.model, a.filterSize ? `filter: ${a.filterSize}` : null].filter(Boolean).join(" · ")}
+                {a.leaseTerm === "AS_IS" && <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">As-is</span>}
+                {a.warrantyExpiringSoon && (
+                  <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                    Warranty expiring soon
+                  </span>
+                )}
+              </>
+            )}
+          />
+    ),
+    furniture: (
+          <PropertySpecSection
+            key="furniture"
+            anchor="furniture"
+            {...specCard("furniture", "specs.furniture")}
+            canAdd={property.facts?.furnished === true || furnitureItems.length > 0}
+            title="Furniture"
+            addLabel="Add furniture"
+            emptyLabel={property.facts?.furnished === true ? "No furniture added yet." : "Answer Yes above to add the furniture you provide."}
+            items={furnitureItems}
+            fields={furnitureFields}
+            apiPath="/api/furniture-items"
+            propertyId={id}
+            onChange={load}
+            renderSummary={(f) => [f.quantity > 1 ? `${f.quantity} × ${f.kindName}` : f.kindName, f.location].filter(Boolean).join(" · ")}
           />
     ),
     backsplash: (
@@ -444,29 +559,6 @@ export default function PropertySpecsPage() {
     </CardFrame>
   );
   const sections = [
-    {
-      key: "lease-questions",
-      title: "For the leases",
-      left,
-      body: (
-        /* The furnishings, appliance and carpet questions live here (Taylor, 2026-11-22). */
-        <FactQuestionsCard
-          id="furnishings"
-          title="Furnishings, appliances and carpet"
-          intro="The lease builder uses these answers to decide which clauses this property's leases need."
-          target="property"
-          places={facts.places}
-          states={[property.state]}
-          answers={property.facts}
-          fromSpecs={property.factsFromSpecs}
-          disabled={property.archived}
-          onSave={async (answers) => {
-            const updated = await api.put(`/api/properties/${id}/facts`, { facts: answers });
-            setProperty(updated);
-          }}
-        />
-      ),
-    },
     ...(view === "room"
       ? [
           {
@@ -477,8 +569,12 @@ export default function PropertySpecsPage() {
           },
         ]
       : [
-          { key: "finishes", title: "Finishes", links: [["paint", "Paint"], ["flooring", "Flooring"], ["countertops", "Countertops"], ["backsplash", "Backsplash"]], body: group(["paint", "flooring", "countertops", "backsplash"]) },
-          { key: "equipment", title: "Fixtures and appliances", links: [["fixtures", "Fixtures"], ["appliances", "Appliances and systems"]], body: group(["fixtures", "appliances"]) },
+          { key: "finishes", title: "Finishes", left: leftAt("specs.flooring"), links: [["paint", "Paint"], ["flooring", "Flooring"], ["countertops", "Countertops"], ["backsplash", "Backsplash"]], body: group(["paint", "flooring", "countertops", "backsplash"]) },
+          // Each its own section (Taylor, 2026-11-28).
+          { key: "fixtures-section", title: "Fixtures", left: leftAt("specs.fixtures"), body: group(["fixtures"]) },
+          { key: "appliances-section", title: "Appliances", left: leftAt("specs.appliances"), body: group(["appliances"]) },
+          { key: "systems-section", title: "Systems", left: leftAt("specs.systems"), body: group(["systems"]) },
+          { key: "furnishings", title: "Furniture", left: leftAt("specs.furniture"), body: group(["furniture"]) },
           { key: "outside", title: "Exterior and grounds", body: group(["exterior"]) },
         ]),
   ];

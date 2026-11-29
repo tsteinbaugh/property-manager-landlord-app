@@ -39,20 +39,10 @@ function formatOccupantNames(occupants) {
   return occupants.map((o) => o.name).join(", ");
 }
 
-// Appliance has no dedicated "type" field (e.g. "Refrigerator") — location is
-// the closest existing field landlords use for that (see Property Specs), so
-// it's used as the primary label with make/model appended when present.
-function formatApplianceList(appliances) {
-  if (!appliances || appliances.length === 0) return null;
-  return appliances
-    .map((a) => {
-      const detail = [a.make, a.model].filter(Boolean).join(" ");
-      if (!a.location) return detail || null;
-      return detail ? `${a.location} (${detail})` : a.location;
-    })
-    .filter(Boolean)
-    .join("; ");
-}
+// The appliances and equipment the property supplies, from Property Specs
+// (each item's picked type since 2026-11-28; an older item reads by its room).
+const specFacts = require("./specFacts");
+const formatApplianceList = specFacts.suppliedEquipmentList;
 
 const UTILITY_LABELS = { electric: "electric", gas: "gas", water: "water", sewer: "sewer", trash: "trash" };
 const METHOD_LABELS = { SUBMETER: "a separate meter for this unit (submeter)", SHARED_SPLIT: "a shared bill split by a formula", FLAT: "a flat monthly charge" };
@@ -320,8 +310,8 @@ Object.assign(DERIVE, {
   coAlarmsRequired: {
     from: "the property page",
     get: ({ property }) => {
-      if (property?.state !== "IA") return null;
-      const f = property.facts || {};
+      // Asked in every state since 2026-11-28 (Property Specs, Fire and alarm safety).
+      const f = property?.facts || {};
       return ["gas", "oil", "propane", "wood"].includes(f.heatingFuel) || f.fireplace === true ? "yes" : null;
     },
   },
@@ -414,7 +404,7 @@ Object.assign(DERIVE, {
   maintainedAppliances: {
     from: "the property's appliances",
     get: ({ property }) => {
-      const a = property?.facts?.appliancesProvided || {};
+      const a = specFacts.appliancesProvided(property);
       if (!APPLIANCE_KINDS.every((k) => a[k.value])) return null;
       const covered = APPLIANCE_KINDS.filter((k) => a[k.value] === "COVERED").map((k) => applianceName(k.value));
       return covered.length ? andList(covered) : "none";
@@ -425,12 +415,16 @@ Object.assign(DERIVE, {
   suppliedCoolingEquipment: {
     from: "the property's appliances",
     get: ({ property }) => {
-      const a = property?.facts?.appliancesProvided || {};
+      const a = specFacts.appliancesProvided(property);
       if (!COOLING.every((k) => a[k]) || COOLING.some((k) => a[k] === "AS_IS")) return null;
       const covered = COOLING.filter((k) => a[k] === "COVERED").map(applianceName);
       return covered.length ? andList(covered) : "none";
     },
   },
+  // Built from the items on Property Specs (Taylor, 2026-11-28).
+  excludedAppliances: { from: "the appliances marked \"There as-is\" on Property Specs", get: ({ property }) => specFacts.excludedAppliances(property) },
+  landlordFurniture: { from: "the furniture on Property Specs", get: ({ property }) => specFacts.furnitureList(property) },
+  alarmList: { from: "the alarms under Systems on Property Specs", get: ({ property }) => specFacts.alarmList(property) },
   // A manager named on the property page means there is one; no name is
   // not a No, so that is still asked.
   hasManagingAgent: {

@@ -29,13 +29,10 @@ describe("ruleConditions", () => {
     expect(evaluate({ any: [multi, ownerIn] }, ctx({ facts: { unitsInBuilding: 1 } }))).toBe(UNKNOWN);
   });
 
-  it("reads a checkbox's default when it isn't answered", () => {
-    expect(resolve("property.fireplace", ctx())).toBe(false);
-  });
-
-  it("treats an unticked checkbox as unanswered when deciding whether to hide a clause", () => {
-    expect(resolve("property.fireplace", { ...ctx(), strictCheckboxes: true })).toBe(null);
-    expect(resolve("property.fireplace", { ...ctx({ facts: { fireplace: true } }), strictCheckboxes: true })).toBe(true);
+  it("reads the fireplace Yes/No as unanswered until it's answered (2026-11-28: no longer a checkbox)", () => {
+    expect(resolve("property.fireplace", ctx())).toBe(null);
+    expect(resolve("property.fireplace", ctx({ facts: { fireplace: false } }))).toBe(false);
+    expect(resolve("property.fireplace", ctx({ facts: { fireplace: true } }))).toBe(true);
   });
 
   it("derives the deposit, lease length and the people on the lease", () => {

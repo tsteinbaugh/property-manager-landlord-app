@@ -4,6 +4,44 @@ import SearchableSelect from "./SearchableSelect";
 import SpecItemDetailFields from "./SpecItemDetailFields";
 import { CardFrame, editButton } from "./PageSections";
 
+// The room an item is in (Taylor, 2026-11-28: "Room", picked, so By room
+// groups reliably); "Other" types one. A saved value not on the list shows
+// as typed.
+function RoomPicker({ value, options, onChange, required }) {
+  const [custom, setCustom] = useState(Boolean(value) && !options.includes(value));
+  return (
+    <div className="space-y-2">
+      <select
+        required={required && !custom}
+        value={custom ? "__other" : value || ""}
+        onChange={(e) => {
+          const v = e.target.value;
+          setCustom(v === "__other");
+          onChange(v === "__other" ? "" : v);
+        }}
+        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+      >
+        <option value="">Select…</option>
+        {options.map((room) => (
+          <option key={room} value={room}>
+            {room}
+          </option>
+        ))}
+        <option value="__other">Other…</option>
+      </select>
+      {custom && (
+        <input
+          required={required}
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+          aria-label="Room name"
+          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+        />
+      )}
+    </div>
+  );
+}
+
 function emptyFormFor(fields) {
   return Object.fromEntries(fields.map((f) => [f.key, f.type === "select" ? f.options[0]?.value || "" : ""]));
 }
@@ -14,7 +52,8 @@ function emptyFormFor(fields) {
 // Specs is always property-scoped, no cross-property picker needed), combined with
 // SimpleRecordSection's fields-array-driven form rendering, extended with
 // `select`/`searchable-select` field types.
-export default function PropertySpecSection({ anchor, title, addLabel, emptyLabel, items, fields, apiPath, propertyId, onChange, renderSummary }) {
+// `questions`: the lease questions about this category, shown at the top (Taylor, 2026-11-28).
+export default function PropertySpecSection({ anchor, title, addLabel, emptyLabel, items, fields, apiPath, propertyId, onChange, renderSummary, questions = null, left = 0, canAdd = true }) {
   const api = useApi();
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(() => emptyFormFor(fields));
@@ -43,8 +82,11 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
     try {
       const body = { ...form };
       for (const field of fields) {
+        // A field its condition hides (`showIf`) is cleared, so an old
+        // answer doesn't linger after the type changes.
+        if (field.showIf && !field.showIf(form)) body[field.key] = editingId ? null : "";
         if (body[field.key] === "") delete body[field.key];
-        else if (field.type === "number") body[field.key] = Number(body[field.key]);
+        else if (field.type === "number" && body[field.key] !== null) body[field.key] = Number(body[field.key]);
       }
 
       if (editingId) {
@@ -90,20 +132,22 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
     <CardFrame
       id={anchor}
       title={title}
+      left={left}
       action={
-        !formOpen && (
+        !formOpen && canAdd && (
           <button onClick={() => openForm(null)} className={editButton}>
             {addLabel}
           </button>
         )
       }
     >
+      {questions}
       {error && <p className="text-sm text-red-700">{error}</p>}
 
       {formOpen && (
         <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {fields.map((field) => (
+            {fields.filter((field) => !field.showIf || field.showIf(form)).map((field) => (
               <label key={field.key} className="block text-sm">
                 <span className="mb-1 block font-medium text-stone-700">
                   {field.label}
@@ -116,6 +160,8 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
                     options={field.options}
                     placeholder={field.placeholder || "Search..."}
                   />
+                ) : field.type === "room" ? (
+                  <RoomPicker required={field.required} value={form[field.key]} options={field.options} onChange={(v) => setForm({ ...form, [field.key]: v })} />
                 ) : field.type === "select" ? (
                   <select
                     required={field.required}

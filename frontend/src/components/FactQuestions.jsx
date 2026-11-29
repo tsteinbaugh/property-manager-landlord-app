@@ -303,7 +303,20 @@ export function factQuestionsLeft(catalog, target, states, answers, places = nul
   }).length;
 }
 
-export default function FactQuestionsCard({ id, title, target, states, answers, onSave, disabled, intro, fromSpecs = {}, places = null, ownerKind = null }) {
+// `inline`: the questions at the top of another card, with no box or
+// heading of their own (Property Specs, Taylor, 2026-11-28: "just absorb it
+// into the rest of the section"). `flat`: no section headings.
+// The card's own title carries the "N left" tag.
+function InlineFrame({ id, action, children }) {
+  return (
+    <div id={id} className="space-y-3 border-b border-stone-200 pb-4">
+      {children}
+      {action && <div>{action}</div>}
+    </div>
+  );
+}
+
+export default function FactQuestionsCard({ id, title, target, states, answers, onSave, disabled, intro, fromSpecs = {}, places = null, ownerKind = null, inline = false, flat = inline }) {
   const catalog = useFactCatalog();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(answers || {});
@@ -338,6 +351,12 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
     return shown === null ? null : { q, shown };
   }
 
+  // Not answered at all (an ordinary No is an answer, though it isn't shown).
+  function unanswered(q) {
+    const v = source[q.id] ?? fromSpecs[q.id];
+    return v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     const patch = {};
@@ -362,9 +381,11 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
 
   const left = factQuestionsLeft(catalog, target, states, answers, places, ownerKind);
   if (questions.length === 0) return null;
+  const Frame = inline ? InlineFrame : CardFrame;
+  const heading = (section) => !flat && !(sections.length === 1 && section === title);
 
   return (
-    <CardFrame
+    <Frame
       id={id}
       title={title}
       left={left}
@@ -373,7 +394,7 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
         !editing &&
         !disabled && (
           <button type="button" onClick={() => setEditing(true)} className={editButton}>
-            {questions.some(rowFor) ? "Edit" : "Answer"}
+            {questions.some(rowFor) ? (inline ? "Edit answers" : "Edit") : inline ? `Answer ${questions.length === 1 ? "the question" : `the ${questions.length} questions`}` : "Answer"}
           </button>
         )
       }
@@ -384,7 +405,7 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
         <form onSubmit={handleSave} className="space-y-6">
           {sections.map((section) => (
             <div key={section}>
-              {!(sections.length === 1 && section === title) && (
+              {heading(section) && (
                 <h3 className="mb-3 text-sm font-semibold text-stone-800">{section}</h3>
               )}
               <div className="space-y-4">
@@ -436,7 +457,15 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
         </form>
       ) : (
         <dl className="space-y-4">
-          {!questions.some(rowFor) && <p className="text-stone-500">Nothing answered yet.</p>}
+          {!inline && !questions.some(rowFor) && <p className="text-stone-500">Nothing answered yet.</p>}
+          {/* Inline, the questions still to answer show as themselves. */}
+          {inline && questions.some(unanswered) && (
+            <ul className="space-y-1 text-stone-700">
+              {questions.filter(unanswered).map((q) => (
+                <li key={q.id}>{q.label}</li>
+              ))}
+            </ul>
+          )}
           {sections.map((section) => {
             // Answered rows only; an unticked checkbox and an ordinary No aren't shown.
             const rows = questions
@@ -446,7 +475,7 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
             if (rows.length === 0) return null;
             return (
               <div key={section}>
-                {!(sections.length === 1 && section === title) && (
+                {heading(section) && (
                   <h3 className="mb-2 text-sm font-semibold text-stone-800">{section}</h3>
                 )}
                 <div className="space-y-1">
@@ -462,6 +491,6 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
           })}
         </dl>
       )}
-    </CardFrame>
+    </Frame>
   );
 }

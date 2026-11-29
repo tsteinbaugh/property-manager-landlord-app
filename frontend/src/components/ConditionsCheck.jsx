@@ -57,6 +57,11 @@ export default function ConditionsCheck({ lease, onSaved }) {
         <Link to={`/properties/${lease.propertyId}`} className="text-sm text-emerald-700 hover:underline">
           Change an answer on the property page
         </Link>
+        {items.some((i) => byId[i.id]?.place?.startsWith("specs.")) && (
+          <Link to={`/properties/${lease.propertyId}/specs`} className="text-sm text-emerald-700 hover:underline">
+            or on Property Specs
+          </Link>
+        )}
       </div>
     </div>
   );

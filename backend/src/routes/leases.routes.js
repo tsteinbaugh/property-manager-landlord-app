@@ -155,7 +155,7 @@ const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
   leaseClauses: true,
   property: {
-    include: { entity: { include: { user: { select: { facts: true, name: true } } } }, appliances: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
+    include: { entity: { include: { user: { select: { facts: true, name: true } } } }, appliances: { where: { active: true } }, furnitureItems: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
   },
   // The pet deposit fills its amount; the security deposit's received date
   // answers a receipt clause (2026-11-27).

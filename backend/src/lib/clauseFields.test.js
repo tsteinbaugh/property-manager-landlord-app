@@ -246,6 +246,29 @@ describe("clauseFields", () => {
     expect(LEASE_FIELDS.find((q) => q.id === "environmentalCopyAttached").place).toBe("lease.clause");
   });
 
+  it("asks fire and alarm safety once, on Property Specs: the basics everywhere, New York about the unit (2026-11-28)", () => {
+    const f = (id) => PROPERTY_FIELDS.find((q) => q.id === id);
+    for (const id of ["sprinklerSystem", "buildingFireSprinkler", "sprinklerLastInspected", "buildingFireAlarm", "smokeDevicePower", "alarmList", "coAlarmsRequired", "alarmTestingInstructions", "fireNoticeDetail", "emergencyEvacuationPlan", "certificateOfOccupancyStatus"]) {
+      expect(f(id)?.place, id).toBe("specs.systems");
+      expect(LEASE_FIELDS.find((q) => q.id === id), id).toBeUndefined();
+    }
+    for (const id of ["buildingFireSprinkler", "buildingFireAlarm", "smokeDevicePower", "coAlarmsRequired", "alarmTestingInstructions"]) expect(isVisible(f(id), ["CO"], {}), id).toBe(true);
+    // New York's notice is about the unit, so it asks its own question instead of the building one.
+    expect(isVisible(f("buildingFireSprinkler"), ["NY"], {})).toBe(false);
+    expect(isVisible(f("sprinklerSystem"), ["NY"], {})).toBe(true);
+    expect(isVisible(f("sprinklerSystem"), ["CO"], {})).toBe(false);
+    // The inspection date waits for a Yes, either way.
+    expect(isVisible(f("sprinklerLastInspected"), ["CT"], {})).toBe(false);
+    expect(isVisible(f("sprinklerLastInspected"), ["CT"], { buildingFireSprinkler: "has" })).toBe(true);
+    expect(isVisible(f("sprinklerLastInspected"), ["NY"], { sprinklerSystem: "yes" })).toBe(true);
+    // Washington's building details stay in Washington; the changeable answers are rechecked.
+    expect(isVisible(f("fireNoticeDetail"), ["CO"], {})).toBe(false);
+    expect(isVisible(f("emergencyEvacuationPlan"), ["WA"], { fireNoticeDetail: "details" })).toBe(true);
+    for (const id of ["sprinklerLastInspected", "certificateOfOccupancyStatus"]) expect(f(id).recheck, id).toBe(true);
+    // Who pays for smoke detector repairs is a lease term.
+    expect(LEASE_FIELDS.find((q) => q.id === "smokeDeviceCostParty").place).toBe("lease.clause");
+  });
+
   it("asks Wisconsin's reused follow-ups only when their answer calls for them (2026-11-28)", () => {
     const wi = (facts) => buildVariableContext({ lease: { facts }, property: { state: "WI", address1: "1 A St", city: "X", zip: "00000", facts: {} }, entity: null, tenants: [] });
     const ids = (id, facts) => clauseBlanks([CLAUSE_TEMPLATES.find((t) => t.id === id)], wi(facts)).map((b) => b.question?.id);

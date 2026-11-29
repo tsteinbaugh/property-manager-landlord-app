@@ -85,6 +85,7 @@ model Entity {
   countertopSpecs      CountertopSpec[]
   fixtures             Fixture[]
   appliances           Appliance[]
+  furnitureItems       FurnitureItem[]
   backsplashSpecs      BacksplashSpec[]
   exteriorFeatures     ExteriorFeature[]
 
@@ -201,6 +202,7 @@ model Property {
   countertopSpecs      CountertopSpec[]
   fixtures             Fixture[]
   appliances           Appliance[]
+  furnitureItems       FurnitureItem[]
   backsplashSpecs      BacksplashSpec[]
   exteriorFeatures     ExteriorFeature[]
 
@@ -1216,6 +1218,13 @@ model Appliance {
   propertyId String
 
   location                String?
+  // Picked type (src/lib/specKinds.js); appliances and systems are split into
+  // two cards by it (Taylor, 2026-11-28). Free text validated in the route.
+  kind                    String?
+  // What "Other" is, when kind is otherAppliance or otherSystem.
+  description             String?
+  // For a kind on the lease's appliance list: COVERED or AS_IS.
+  leaseTerm               String?
   make                    String?
   model                   String?
   year                    Int?
@@ -1305,6 +1314,34 @@ model ExteriorFeature {
   property             Property              @relation(fields: [propertyId], references: [id])
   maintenanceRequests  MaintenanceRequest[]
   maintenanceSchedules MaintenanceSchedule[]
+
+  @@index([userId])
+  @@index([entityId])
+  @@index([propertyId])
+}
+
+// Furniture the landlord provides (Taylor, 2026-11-28): each piece with its
+// picked type (src/lib/specKinds.js) and room; the lease's furniture list is
+// built from these.
+model FurnitureItem {
+  id         String @id @default(cuid())
+  userId     String
+  entityId   String
+  propertyId String
+
+  kind        String
+  description String?
+  location    String?
+  quantity    Int?
+  notes       String?
+  active      Boolean   @default(true)
+  retiredAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  entity   Entity   @relation(fields: [entityId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
 
   @@index([userId])
   @@index([entityId])
