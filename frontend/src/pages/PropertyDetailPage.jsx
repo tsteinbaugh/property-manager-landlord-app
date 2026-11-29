@@ -22,7 +22,8 @@ const PROPERTY_PLACES = [
   "property.legal",
   "property.manager",
   "property.repairs",
-  "property.access",
+  "property.trash",
+  "property.rules",
   "property.facilities",
   "property.disclosures",
   "property.conditions",
@@ -90,7 +91,7 @@ const DETAIL_FACT_FIELDS = [
   ["lotSize", "Lot size"],
   ["mailboxLocation", "Mailbox"],
   ["trashPickupDay", "Trash pickup"],
-  ["trashCanStorageLocation", "Trash cans"],
+  ["trashCanStorageLocation", "Trash and recycling containers"],
   ["hoaContact", "Association contact"],
   ["insuranceNotes", "Insurance"],
 ];
@@ -162,7 +163,18 @@ function propertyCards(property, catalog, entities) {
       ],
     },
     has("property.repairs") && { key: "repairs", group: "services", title: "Repairs and services", places: ["property.repairs"], items: [view("property.repairs")] },
-    { key: "access", group: "services", title: "Access and trash", places: ["property.access"], items: [lines(["mailboxLocation", "trashPickupDay", "trashCanStorageLocation"]), view("property.access")] },
+    // Mail, Trash and recycling, and Rules (Taylor, 2026-11-28; the electronic
+    // entry questions moved to Property Specs' Fixtures, with the smart lock).
+    { key: "access", group: "services", title: "Mail", places: [], items: [lines(["mailboxLocation"])] },
+    { key: "trash", group: "services", title: "Trash and recycling", places: ["property.trash"], items: [lines(["trashPickupDay", "trashCanStorageLocation"]), view("property.trash")] },
+    {
+      key: "rules",
+      group: "services",
+      title: "Rules",
+      places: ["property.rules"],
+      note: "Everyday rules for the property. Every lease for it ties them in, numbered. Each new lease asks you to confirm they're still the same.",
+      items: [view("property.rules")],
+    },
     { key: "parking", group: "services", title: "Parking and storage", places: ["property.parking"], items: [view("property.parking")] },
     has("property.facilities") && { key: "facilities", group: "services", title: "Shared facilities", places: ["property.facilities"], items: [view("property.facilities")] },
     {
@@ -474,6 +486,10 @@ export default function PropertyDetailPage() {
     access: (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Mailbox location" value={form.mailboxLocation} onChange={(v) => setForm({ ...form, mailboxLocation: v })} />
+      </div>
+    ),
+    trash: (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-stone-700">Trash pickup day</span>
           <select value={form.trashPickupDay ?? ""} onChange={(e) => setForm({ ...form, trashPickupDay: e.target.value })} className={input}>
@@ -486,10 +502,11 @@ export default function PropertyDetailPage() {
             ))}
           </select>
         </label>
-        <TextField span label="Trash can storage location" value={form.trashCanStorageLocation} onChange={(v) => setForm({ ...form, trashCanStorageLocation: v })} />
-        <FactFieldsEdit {...factProps("property.access")} flow />
+        <TextField span label="Where the trash and recycling containers are kept" value={form.trashCanStorageLocation} onChange={(v) => setForm({ ...form, trashCanStorageLocation: v })} />
+        <FactFieldsEdit {...factProps("property.trash")} flow />
       </div>
     ),
+    rules: <FactFieldsEdit {...factProps("property.rules")} />,
     legal: (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FactFieldsEdit {...factProps("property.legal")} flow />

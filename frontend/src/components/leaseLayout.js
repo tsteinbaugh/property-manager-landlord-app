@@ -116,6 +116,8 @@ export const SECTIONS = [
     key: "rules",
     title: "Rules and notices",
     cards: [
+      // The property's rules, read-only (Taylor, 2026-11-28); changed on the property page.
+      { kind: "propertyRules" },
       { kind: "fields", anchor: "house-rules", title: "House rules", ids: ["guestConsecutiveNights", "smokingPolicy", "smokingArea"] },
       { kind: "notices", blanks: ["Notice address"], ids: ["noticeAddress"] },
       { kind: "fields", anchor: "notice-periods", title: "Notice periods", ids: ["entryNoticeHours", "escalationNoticeDays", "ruleChangeNoticeDays", "surrenderNoticeDays"] },

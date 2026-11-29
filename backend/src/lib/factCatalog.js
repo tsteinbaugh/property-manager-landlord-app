@@ -216,7 +216,24 @@ const PROPERTY = [
     showIf: { id: "guestParking", in: [true] },
     help: "Times of day and how long a guest may stay parked. For example: no parking from 2 to 6 a.m.; up to 72 hours in a row. Or \"none\".",
   },
-  { id: "enforcesParkingRules", section: "Water, sewer and site", type: "yesno", label: "Do you enforce parking or towing rules?", states: ["CO", "SC", "TX"] },
+  // Asked in every state since 2026-11-28 (Parking card: the towing company follows a Yes).
+  { id: "enforcesParkingRules", section: "Water, sewer and site", type: "yesno", label: "Do you enforce parking or towing rules?" },
+  // The Rules card (Taylor, 2026-11-28): one rule per box, in the landlord's
+  // order; every lease for the property ties them in, numbered.
+  { id: "hasWrittenRules", section: "Rules", type: "yesno", recheck: true, label: "Do you have written rules for this property?", help: "Everyday rules for the property, such as quiet hours or pool hours. The lease ties them in, and each new lease asks you to confirm they're still the same." },
+  {
+    id: "propertyRulesList",
+    section: "Rules",
+    type: "list",
+    itemLabel: "Rule",
+    recheck: true,
+    label: "The rules",
+    showIf: { id: "hasWrittenRules", in: [true] },
+    help: "One rule per box, in the order you want them. Pets, guests and parking are covered by their own lease clauses and questions, so leave them out here and the two won't disagree.",
+  },
+  // Trash and recycling (Taylor, 2026-11-28): one place for both unless the
+  // recycling is kept somewhere else.
+  { id: "recyclingElsewhere", section: "Trash", type: "yesno", counts: false, label: "Are the recycling containers kept somewhere else?" },
   { id: "hasYard", section: "Water, sewer and site", type: "yesno", label: "Is there a yard or landscaping the tenant can use?" },
   { id: "ruralLand", section: "Water, sewer and site", type: "yesno", label: "Is it rural or farm land where hunting, fishing or grazing is possible?" },
   {
@@ -467,7 +484,6 @@ const PROPERTY = [
       { value: "LANDLORD", label: "Landlord" },
       { value: "TENANT", label: "Tenant" },
     ],
-    states: ["KS", "NV", "NH", "GU"],
   },
   { id: "landlordCosignsUtility", section: "Utilities", type: "yesno", label: "Do you co-sign the tenant's utility account?", states: ["AS"] },
   // Added with the second rule batch (2026-11-22).
@@ -737,7 +753,7 @@ for (const q of PROPERTY) if (q.allStatesExcept) q.states = STATE_CODES.filter((
 // pages, not a separate Lease questions card). `place` is
 // "<page>.<section>": property.address, property.structural,
 // property.parking, property.utilities, property.legal, property.manager,
-// property.disclosures, property.conditions, property.flood, property.condo, specs.furniture, specs.flooring, specs.fixtures, specs.appliances, specs.systems, lease.details,
+// property.disclosures, property.conditions, property.flood, property.condo, property.rules, property.trash, specs.furniture, specs.flooring, specs.fixtures, specs.appliances, specs.systems, lease.details,
 // lease.firstMonth, lease.notices, lease.rentPayment, account.about, account.rentals,
 // owner.location, owner.rentals.
 const PLACE_BY_SECTION = {
@@ -775,6 +791,11 @@ const PLACE_BY_ID = {
   enforcesParkingRules: "property.parking",
   storage: "property.parking",
   storageUnitCount: "property.parking",
+  // The Rules and Trash and recycling cards (Taylor, 2026-11-28).
+  hasWrittenRules: "property.rules",
+  propertyRulesList: "property.rules",
+  recyclingElsewhere: "property.trash",
+  trashHauling: "property.trash",
   // Each in its own Property Specs card (Taylor, 2026-11-28).
   hasCarpet: "specs.flooring",
   furnished: "specs.furniture",
@@ -894,6 +915,9 @@ const SHORT_LABELS = {
   energyChargeOnBill: "Energy-efficiency charge on the bill",
   sellsOnsitePower: "Sells on-site power to the tenant",
   trashHauling: "Trash removal",
+  hasWrittenRules: "Written rules",
+  propertyRulesList: "Rules",
+  recyclingElsewhere: "Recycling kept elsewhere",
   landlordCosignsUtility: "You co-sign the utility account",
   hazardousContamination: "Hazardous material contamination",
   habitabilityProblem: "Habitability problem",
@@ -1053,6 +1077,10 @@ function validateFacts(target, patch, state = null, context = {}) {
       case "money":
         if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return bad();
         if (limitError(q, value, state, context)) return { error: limitError(q, value, state, context) };
+        break;
+      // A list added one item at a time (the property's rules, Taylor, 2026-11-28).
+      case "list":
+        if (!Array.isArray(value) || value.length > 100 || !value.every((v) => typeof v === "string" && v.trim() && v.length <= 1000)) return bad();
         break;
       case "longtext":
       case "text":

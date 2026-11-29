@@ -114,6 +114,35 @@ export function Question({ question, value, onChange, catalog }) {
           ))}
         </select>
       );
+    // One item per box, added one at a time, with move up, move down and
+    // remove (Taylor, 2026-11-28: the property's rules).
+    case "list": {
+      const items = Array.isArray(value) && value.length ? value : [""];
+      const set = (next) => onChange(next.some((v) => v.trim()) ? next : null);
+      const small = "rounded border border-stone-300 px-2 py-1 text-xs text-stone-700 hover:bg-stone-50 disabled:opacity-40";
+      return (
+        <div className="space-y-2">
+          {items.map((item, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="w-5 text-right text-sm text-stone-500">{i + 1}.</span>
+              <input value={item} onChange={(e) => set(items.map((v, j) => (j === i ? e.target.value : v)))} aria-label={`${q.itemLabel || "Item"} ${i + 1}`} className={inputClass} />
+              <button type="button" className={small} disabled={i === 0} onClick={() => set(items.map((v, j) => (j === i - 1 ? items[i] : j === i ? items[i - 1] : v)))} aria-label="Move up">
+                ↑
+              </button>
+              <button type="button" className={small} disabled={i === items.length - 1} onClick={() => set(items.map((v, j) => (j === i + 1 ? items[i] : j === i ? items[i + 1] : v)))} aria-label="Move down">
+                ↓
+              </button>
+              <button type="button" className={small} onClick={() => set(items.filter((_, j) => j !== i))} aria-label="Remove">
+                Remove
+              </button>
+            </div>
+          ))}
+          <button type="button" className={small} onClick={() => onChange([...items, ""])}>
+            {`Add ${(q.itemLabel || "item").toLowerCase()}`}
+          </button>
+        </div>
+      );
+    }
     case "pickAny": {
       const chosen = Array.isArray(value) ? value : [];
       return (
@@ -262,6 +291,16 @@ export function displayValue(q, value, catalog) {
       return STATE_NAMES[value] ?? value;
     case "pickAny":
       return value.map((v) => q.options.find((o) => o.value === v)?.label ?? v).join(", ") || null;
+    case "list": {
+      const items = (Array.isArray(value) ? value : []).filter((v) => v.trim());
+      return items.length ? (
+        <ul className="list-disc space-y-0.5 pl-5">
+          {items.map((v, i) => (
+            <li key={i}>{v}</li>
+          ))}
+        </ul>
+      ) : null;
+    }
     case "utilities": {
       const parts = catalog.utilityKinds
         .filter((u) => value[u.value]?.whoPays)
@@ -297,7 +336,7 @@ export function factQuestionsLeft(catalog, target, states, answers, places = nul
     if (!isVisible(q, states, answers || {}, ownerKind)) return false;
     if (q.counts === false || q.type === "checkbox" || q.type === "appliances") return false;
     const v = answers?.[q.id];
-    if (q.type === "pickAny") return !Array.isArray(v) || v.length === 0;
+    if (q.type === "pickAny" || q.type === "list") return !Array.isArray(v) || v.length === 0;
     if (q.type === "utilities") return catalog.utilityKinds.some((u) => !v?.[u.value]?.whoPays);
     return v === undefined || v === null || v === "";
   }).length;
@@ -365,6 +404,7 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
       let after = draft[q.id] ?? null;
       if (after === null && q.type === "checkbox" && before === null) continue;
       if (q.type === "appliances" && after && Object.keys(after).length === 0) after = null;
+      if (q.type === "list" && Array.isArray(after)) after = after.map((v) => v.trim()).filter(Boolean).length ? after.map((v) => v.trim()).filter(Boolean) : null;
       if (JSON.stringify(before) !== JSON.stringify(after)) patch[q.id] = after;
     }
     setSaving(true);

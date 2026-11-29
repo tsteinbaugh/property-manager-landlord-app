@@ -421,6 +421,48 @@ Object.assign(DERIVE, {
       return covered.length ? andList(covered) : "none";
     },
   },
+  // The Rules card (Taylor, 2026-11-28): the rules, numbered, inside each
+  // state's rules sentence ("in effect when this Lease is signed: (1) ...").
+  propertyRules: {
+    from: "the property's Rules card",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      if (f.hasWrittenRules === false) return "none";
+      // A final period is dropped (the clause supplies its own), except after an abbreviation such as "p.m.".
+      const rules = (f.propertyRulesList || []).map((r) => r.trim().replace(/;+$/, "")).map((r) => (/\b[a-z]\.[a-z]\.$/i.test(r) ? r : r.replace(/\.+$/, ""))).filter(Boolean);
+      return f.hasWrittenRules === true && rules.length ? rules.map((r, i) => `(${i + 1}) ${r}`).join("; ") : null;
+    },
+  },
+  writtenRules: {
+    from: "the property's Rules card",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      if (f.hasWrittenRules === false) return "none";
+      return f.hasWrittenRules === true && (f.propertyRulesList || []).some((r) => r.trim()) ? "listed" : null;
+    },
+  },
+  // Recycling is kept with the trash unless the landlord says otherwise.
+  recyclingLocation: {
+    from: "where the trash and recycling containers are kept",
+    get: ({ property }) => (property?.facts?.recyclingElsewhere === true ? null : property?.trashCanStorageLocation || null),
+  },
+  guestParkingRules: {
+    from: "the property's guest parking",
+    get: ({ property }) => {
+      const f = property?.facts || {};
+      if (f.guestParking === false) return "Guest parking is not allowed.";
+      if (f.guestParking !== true || !f.guestParkingWhere) return null;
+      const where = f.guestParkingWhere.trim().replace(/\.+$/, "");
+      const limits = (f.guestParkingLimits || "").trim().replace(/\.+$/, "");
+      return `Guests may park only in ${where}.${limits && !/^none$/i.test(limits) ? ` Limits: ${limits}.` : ""}`;
+    },
+  },
+  // Texas's 10-day towing notice: an apartment is, a single-family house is
+  // not; anything else is asked.
+  apartmentComplex: {
+    from: "the property's type",
+    get: ({ property }) => ({ APARTMENT: "yes", SINGLE_FAMILY: "no" })[property?.facts?.propertyType] || null,
+  },
   // Built from the items on Property Specs (Taylor, 2026-11-28).
   excludedAppliances: { from: "the appliances marked \"There as-is\" on Property Specs", get: ({ property }) => specFacts.excludedAppliances(property) },
   landlordFurniture: { from: "the furniture on Property Specs", get: ({ property }) => specFacts.furnitureList(property) },

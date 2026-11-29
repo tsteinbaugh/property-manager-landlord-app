@@ -25,6 +25,8 @@ export function factPatch(catalog, target, before, draft, places = null) {
     if ((q.type === "appliances" || q.type === "utilities") && now && Object.keys(now).length === 0) now = null;
     if (["number", "money"].includes(q.type) && now !== null && now !== "") now = Number(now);
     if (now === "") now = null;
+    // A list keeps only its filled items.
+    if (q.type === "list" && Array.isArray(now)) now = now.map((v) => v.trim()).filter(Boolean).length ? now.map((v) => v.trim()).filter(Boolean) : null;
     if (JSON.stringify(was) !== JSON.stringify(now)) patch[q.id] = now;
   }
   return patch;
@@ -39,9 +41,9 @@ export function FactFieldsEdit({ catalog, target, place, states, answers, onChan
   return (
     <div className={flow ? "contents" : "grid grid-cols-1 gap-4 sm:grid-cols-2"}>
       {questions.map((q) => {
-        // Only lists of options and very long questions take the full width; a
+        // Only lists (of options, or added one at a time) and very long questions take the full width; a
         // longer label wraps in its column, as on the lease form.
-        const wide = ["utilities", "appliances", "pickAny"].includes(q.type) || (q.label || "").length > 100;
+        const wide = ["utilities", "appliances", "pickAny", "list"].includes(q.type) || (q.label || "").length > 100;
         if (q.type === "checkbox") {
           const v = answers?.[q.id];
           return (

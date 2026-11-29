@@ -315,6 +315,34 @@ export default function LeaseDetailPage() {
             </CardFrame>
           </div>
         );
+      case "propertyRules": {
+        // The property's Rules card, as this lease ties them in.
+        const f = p.facts || {};
+        const rules = (f.propertyRulesList || []).filter((r) => r && r.trim());
+        return (
+          <CardFrame
+            key="property-rules"
+            id="property-rules"
+            title="Property rules"
+            note="The property's rules, which this lease ties in, numbered. They're the same for every lease at this property."
+            action={
+              <Link to={`/properties/${p.id}#rules`} className="text-sm font-medium text-emerald-700 hover:underline">
+                Change these on the property page →
+              </Link>
+            }
+          >
+            {f.hasWrittenRules === true && rules.length ? (
+              <ol className="list-decimal space-y-1 pl-5 text-sm text-stone-700">
+                {rules.map((r, i) => (
+                  <li key={i}>{r}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-stone-500">{f.hasWrittenRules === false ? "No written rules for this property." : "Not answered yet on the property page."}</p>
+            )}
+          </CardFrame>
+        );
+      }
       case "notices":
         return <NoticesSection key="notices" lease={lease} onSaved={load} />;
       case "builder":
