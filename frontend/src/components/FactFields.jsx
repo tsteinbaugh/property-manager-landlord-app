@@ -116,7 +116,7 @@ export function unansweredCount(catalog, target, places, states, answers, exclud
     .filter((q) => {
       if (q.counts === false || q.type === "checkbox" || q.type === "appliances" || q.derivedOnly) return false;
       const v = answers?.[q.id];
-      if (q.type === "pickAny") return !Array.isArray(v) || v.length === 0;
+      if (q.type === "pickAny" || q.type === "list") return !Array.isArray(v) || v.length === 0;
       if (q.type === "utilities") return kinds.some((u) => !v?.[u.value]?.whoPays);
       return v === undefined || v === null || v === "";
     }).length;

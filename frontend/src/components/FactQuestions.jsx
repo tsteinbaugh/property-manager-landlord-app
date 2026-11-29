@@ -334,7 +334,7 @@ export function factQuestionsLeft(catalog, target, states, answers, places = nul
   return catalog.questions[target].filter((q) => {
     if (places && !places.includes(q.place)) return false;
     if (!isVisible(q, states, answers || {}, ownerKind)) return false;
-    if (q.counts === false || q.type === "checkbox" || q.type === "appliances") return false;
+    if (q.counts === false || q.type === "checkbox" || q.type === "appliances" || q.derivedOnly) return false;
     const v = answers?.[q.id];
     if (q.type === "pickAny" || q.type === "list") return !Array.isArray(v) || v.length === 0;
     if (q.type === "utilities") return catalog.utilityKinds.some((u) => !v?.[u.value]?.whoPays);
@@ -419,7 +419,8 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
     }
   }
 
-  const left = factQuestionsLeft(catalog, target, states, answers, places, ownerKind);
+  // An answer Property Specs supply counts as answered, as the card shows it.
+  const left = factQuestionsLeft(catalog, target, states, { ...fromSpecs, ...(answers || {}) }, places, ownerKind);
   if (questions.length === 0) return null;
   const Frame = inline ? InlineFrame : CardFrame;
   const heading = (section) => !flat && !(sections.length === 1 && section === title);
@@ -434,7 +435,8 @@ export default function FactQuestionsCard({ id, title, target, states, answers, 
         !editing &&
         !disabled && (
           <button type="button" onClick={() => setEditing(true)} className={editButton}>
-            {questions.some(rowFor) ? (inline ? "Edit answers" : "Edit") : inline ? `Answer ${questions.length === 1 ? "the question" : `the ${questions.length} questions`}` : "Answer"}
+            {/* The same count as the "N left" tag (2026-11-28). */}
+            {questions.some(rowFor) ? (inline ? "Edit answers" : "Edit") : inline && left > 0 ? `Answer ${left === 1 ? "the question" : `the ${left} questions`}` : "Answer"}
           </button>
         )
       }

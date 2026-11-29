@@ -329,7 +329,7 @@ export default function PropertySpecsPage() {
   // Fixtures, the appliance list in Appliances, and heat, the fireplace and
   // fire and alarm safety in Systems.
   const SPEC_PLACES = ["specs.furniture", "specs.flooring", "specs.fixtures", "specs.appliances", "specs.systems"];
-  const leftAt = (...places) => factQuestionsLeft(catalog, "property", [property.state], property.facts, places);
+  const leftAt = (...places) => factQuestionsLeft(catalog, "property", [property.state], { ...(property.factsFromSpecs || {}), ...(property.facts || {}) }, places);
   const left = leftAt(...SPEC_PLACES);
   const askHere = (place) => (
     <FactQuestionsCard

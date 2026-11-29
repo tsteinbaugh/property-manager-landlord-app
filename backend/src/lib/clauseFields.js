@@ -1310,8 +1310,11 @@ function build(byPlace) {
       // `except`, even where no clause reads it (Taylor, 2026-11-28: the
       // condominium's name, unit and recording for every condo).
       if (extra.everywhere) states = ALL_JURISDICTIONS.filter((st) => !(extra.except || []).includes(st));
+      // A question on a property, Specs or owner card counts in its card's
+      // "N left" like any other (Taylor, 2026-11-28); one on the lease is
+      // counted by the lease page's own blanks.
       return {
-        id, type, label, short: label.replace(/\?$/, ""), place, section: "Clause fields", counts: false,
+        id, type, label, short: label.replace(/\?$/, ""), place, section: "Clause fields", counts: !place.startsWith("lease."),
         states, vars: list, ...extra, ...(place === "lease.clause" ? { builderOnly: true } : {}),
       };
     }),

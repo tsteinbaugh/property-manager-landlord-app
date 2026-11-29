@@ -234,7 +234,7 @@ function propertyCards(property, catalog, entities) {
     },
   ]
     .filter(Boolean)
-    .map((c) => ({ ...c, left: unansweredCount(catalog, "property", c.places, states, property.facts) }));
+    .map((c) => ({ ...c, left: unansweredCount(catalog, "property", c.places, states, { ...(property.factsFromSpecs || {}), ...(property.facts || {}) }) }));
 }
 
 const GROUPS = [
