@@ -25,6 +25,8 @@ export default function SimpleRecordSection({
   renderSummary,
   showTenantLabel = true,
   anchor,
+  // A deleted tenant's records show without Add, Edit or Delete.
+  readOnly = false,
 }) {
   const api = useApi();
   const [formOpen, setFormOpen] = useState(false);
@@ -95,7 +97,7 @@ export default function SimpleRecordSection({
       id={anchor}
       title={title}
       action={
-        !formOpen && (
+        !formOpen && !readOnly && (
           <button onClick={() => openForm(null)} disabled={!canAdd} className={`${editButton} disabled:opacity-50`}>
             {addLabel}
           </button>
@@ -203,14 +205,14 @@ export default function SimpleRecordSection({
                     </p>
                   )}
                 </div>
-                <div className="flex gap-3 text-sm">
+                {!readOnly && <div className="flex gap-3 text-sm">
                   <button onClick={() => openForm(item)} className="text-emerald-700 hover:underline">
                     Edit
                   </button>
                   <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:underline">
                     Delete
                   </button>
-                </div>
+                </div>}
               </div>
             ))}
           </div>

@@ -6,6 +6,13 @@ const defaultR2 = require("../lib/r2");
 
 const REQUIRED_FIELDS = ["firstName", "lastName", "propertyId"];
 
+// What the tenant page loads, and gets back after a save.
+const TENANT_DETAIL_INCLUDE = {
+  previousTenant: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
+  nextTenants: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
+  property: { select: { state: true, name: true, address1: true } },
+};
+
 const ASSIGNABLE_FIELDS = [
   "firstName",
   "lastName",
@@ -149,11 +156,7 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
   router.get("/:id", async (req, res) => {
     const tenant = await prisma.tenant.findUnique({
       where: { id: req.params.id },
-      include: {
-        previousTenant: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
-        nextTenants: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
-        property: { select: { state: true, name: true, address1: true } },
-      },
+      include: TENANT_DETAIL_INCLUDE,
     });
     if (!tenant || tenant.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Tenant not found" });
@@ -180,6 +183,9 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
     const tenant = await prisma.tenant.update({
       where: { id: req.params.id },
       data: pickAssignableFields(req.body),
+      // The same shape as GET /:id: the page reads the property's state (Alaska's
+      // nonresident-alien question) and the moved-from/to links from it.
+      include: TENANT_DETAIL_INCLUDE,
     });
 
     res.json(tenant);

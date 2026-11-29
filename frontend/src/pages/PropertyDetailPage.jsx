@@ -207,6 +207,8 @@ function propertyCards(property, catalog, entities) {
       places: ["property.disclosures"],
       note: `What you know about the property that the law in ${property.state} makes you tell a tenant.`,
       items: [view("property.disclosures")],
+      // Only a Yes shows here (2026-11-23), so say when the answers are all No (Taylor, 2026-11-29).
+      emptyText: noOnlyText(questionsAt(catalog, "property", "property.disclosures", states, property.facts), property.facts),
     },
     has("property.conditions") && {
       key: "conditions",
@@ -243,6 +245,14 @@ const GROUPS = [
   { key: "legal", title: "Legal and disclosures" },
 ];
 
+// For a card that shows only Yes answers: "All answered No." once every
+// question is answered No, "Answered No so far." when some are; else nothing.
+function noOnlyText(questions, answers = {}) {
+  const answered = questions.filter((q) => answers[q.id] !== undefined && answers[q.id] !== null);
+  if (answered.length === 0) return null;
+  return answered.length === questions.length ? "All answered No." : "Answered No so far.";
+}
+
 function PropertyCard({ card, editing, canEdit, submitting, onEdit, onCancel, onSave, children }) {
   const rows = [card.items].flat(Infinity).filter(Boolean);
   return (
@@ -255,7 +265,7 @@ function PropertyCard({ card, editing, canEdit, submitting, onEdit, onCancel, on
         !editing &&
         canEdit && (
           <button type="button" onClick={onEdit} className={editButton}>
-            {rows.length ? "Edit" : "Answer"}
+            {rows.length || card.emptyText ? "Edit" : "Answer"}
           </button>
         )
       }
@@ -275,7 +285,7 @@ function PropertyCard({ card, editing, canEdit, submitting, onEdit, onCancel, on
       ) : rows.length > 0 ? (
         <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">{rows}</div>
       ) : (
-        <p className="text-stone-500">Nothing entered yet.</p>
+        <p className="text-stone-500">{card.emptyText || "Nothing entered yet."}</p>
       )}
     </CardFrame>
   );
@@ -562,8 +572,8 @@ export default function PropertyDetailPage() {
       const mine = cards.filter((c) => c.group === g.key);
       return { key: g.key, title: g.title, left: mine.reduce((n, c) => n + c.left, 0), links: mine.length > 2 ? mine.map((c) => [c.key, c.title]) : undefined, body: mine.map(renderCard) };
     }),
-    { key: "tenants", title: "Tenants", hideTitle: true, body: <TenantSection propertyId={id} items={tenants} onChange={load} /> },
-    { key: "leases", title: "Leases", hideTitle: true, body: <LeaseSection propertyId={id} items={leases} onChange={load} /> },
+    { key: "tenants", title: "Tenants", hideTitle: true, body: <TenantSection propertyId={id} items={tenants} onChange={load} hideAddForm={!!property.archived} /> },
+    { key: "leases", title: "Leases", hideTitle: true, body: <LeaseSection propertyId={id} items={leases} onChange={load} hideAddForm={!!property.archived} /> },
     { key: "finances", title: "Finances", hideTitle: true, body: <FinancesSnapshotCard propertyId={id} incomes={incomes} expenses={expenses} /> },
     { key: "maintenance", title: "Maintenance", hideTitle: true, body: <MaintenanceSnapshotCard propertyId={id} requests={requests} schedules={schedules} /> },
   ];

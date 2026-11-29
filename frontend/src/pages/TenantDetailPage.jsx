@@ -526,7 +526,7 @@ export default function TenantDetailPage() {
 
   const groupOf = (key) => cards.filter((c) => c.group === key);
   const sum = (list) => list.reduce((n, c) => n + (c.left || 0), 0);
-  const record = (props) => <SimpleRecordSection tenantOptions={tenantOptions} defaultTenantId={tenant.id} showTenantLabel={false} onChange={load} {...props} />;
+  const record = (props) => <SimpleRecordSection tenantOptions={tenantOptions} defaultTenantId={tenant.id} showTenantLabel={false} onChange={load} readOnly={!!tenant.deleted} {...props} />;
   const sections = [
     { key: "about", title: "About", left: sum(groupOf("about")), body: groupOf("about").map(renderCard) },
     { key: "household", title: "Household", links: [["occupants", "Occupants"], ["pets", "Pets"], ["vehicles", "Vehicles"]], body: [

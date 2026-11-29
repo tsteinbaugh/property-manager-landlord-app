@@ -138,6 +138,8 @@ describe("tenants routes", () => {
     });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ emergencyContactIsDeathContact: false, deathContact: "Sam Park, 2 Oak St, Cheyenne, WY, 307-555-0100", mailingAddress: "PO Box 9, Laramie, WY 82073", petCaretaker: "Jo Kim, 307-555-0101" });
+    // The same shape as GET, so the page keeps the property's state after a save.
+    expect(res.body.property.state).toBe(property.state);
   });
 
   it("rejects a tenant missing required fields", async () => {

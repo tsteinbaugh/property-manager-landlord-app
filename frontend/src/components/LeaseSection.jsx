@@ -22,7 +22,8 @@ function money(amount) {
 // inline edit/delete — everything else about a lease (tenants, late fees,
 // pet policy, the PDF) is only ever managed from its own detail page.
 // `hideAddForm` suppresses the Add Lease button/form — used by LeasesPage's
-// "View deleted" mode, where adding a new lease doesn't apply.
+// "View deleted" mode and an archived property's page, where adding a new
+// lease doesn't apply.
 export default function LeaseSection({ items, onChange, propertyId, properties, hideAddForm = false }) {
   const api = useApi();
   const isPickerMode = !propertyId;
@@ -165,7 +166,7 @@ export default function LeaseSection({ items, onChange, propertyId, properties, 
 
       {items.length === 0 ? (
         <p className="text-stone-500">
-          {hideAddForm ? "No deleted leases." : isPickerMode ? "No leases yet." : "No leases for this property yet."}
+          {hideAddForm && !propertyId ? "No deleted leases." : isPickerMode ? "No leases yet." : "No leases for this property yet."}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

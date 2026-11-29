@@ -350,7 +350,10 @@ router.put("/:id/facts", async (req, res) => {
     where: { id: existing.id },
     data: { facts: merged, factDates: stampFactDates(existing.facts || {}, merged, existing.factDates || {}) },
   });
-  res.json({ ...property, factsFromSpecs: await factsFromSpecs(property.id) });
+  // canDelete too, like every other property response, so a card save
+  // doesn't hide the Delete button (page layout screen check, 2026-11-29).
+  const dependentCount = await countPropertyDependents(property.id);
+  res.json({ ...property, canDelete: dependentCount === 0, factsFromSpecs: await factsFromSpecs(property.id) });
 });
 
 module.exports = router;

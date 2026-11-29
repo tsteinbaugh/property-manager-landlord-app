@@ -20,7 +20,8 @@ const EMPTY_TENANT_FORM = { firstName: "", lastName: "", phone: "", email: "" };
 // fields (screening, documents, pets/occupants/vehicles) are only ever
 // managed from its own detail page, same as before this was extracted.
 // `hideAddForm` suppresses the Add Tenant button/form entirely — used by
-// TenantsPage's "View deleted" mode, where adding a new tenant doesn't apply.
+// TenantsPage's "View deleted" mode and an archived property's page, where
+// adding a new tenant doesn't apply.
 export default function TenantSection({ items, onChange, propertyId, properties, hideAddForm = false }) {
   const api = useApi();
   const isPickerMode = !propertyId;
@@ -217,7 +218,7 @@ export default function TenantSection({ items, onChange, propertyId, properties,
 
       {items.length === 0 ? (
         <p className="text-stone-500">
-          {hideAddForm
+          {hideAddForm && !propertyId
             ? "No deleted tenants."
             : isPickerMode
               ? "No tenants yet."

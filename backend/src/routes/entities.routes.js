@@ -56,6 +56,13 @@ router.get("/", async (req, res) => {
   res.json(entities.map(serialize));
 });
 
+// The page shows Delete only when DELETE /:id would allow it: not the default
+// owner, and no properties, archived ones included (Taylor, 2026-11-29).
+async function canDeleteOwner(entity) {
+  if (entity.isDefault) return false;
+  return (await prisma.property.count({ where: { entityId: entity.id } })) === 0;
+}
+
 router.get("/:id", async (req, res) => {
   const entity = await prisma.entity.findUnique({ where: { id: req.params.id } });
 
@@ -63,7 +70,7 @@ router.get("/:id", async (req, res) => {
     return res.status(404).json({ error: "Owner not found" });
   }
 
-  res.json(serialize(entity));
+  res.json({ ...serialize(entity), canDelete: await canDeleteOwner(entity) });
 });
 
 // The owner's applicability answers (where a person owner lives, a business
@@ -112,7 +119,7 @@ router.put("/:id", async (req, res) => {
     data,
   });
 
-  res.json(serialize(entity));
+  res.json({ ...serialize(entity), canDelete: await canDeleteOwner(entity) });
 });
 
 router.delete("/:id", async (req, res) => {

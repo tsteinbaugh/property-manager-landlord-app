@@ -184,6 +184,7 @@ describe("entities routes", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.id).toBe(createRes.body.id);
+    expect(res.body.canDelete).toBe(true);
   });
 
   it("404s for a missing entity", async () => {
@@ -256,6 +257,8 @@ describe("entities routes", () => {
       },
     });
 
+    // The page hides Delete to match (archived properties count too).
+    expect((await request(app).get(`/api/entities/${createRes.body.id}`)).body.canDelete).toBe(false);
     const res = await request(app).delete(`/api/entities/${createRes.body.id}`);
     expect(res.status).toBe(400);
   });

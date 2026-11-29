@@ -358,7 +358,7 @@ export default function EntityDetailPage() {
               >
                 Edit everything
               </button>
-              {!entity.isDefault && (
+              {entity.canDelete && (
                 <button onClick={handleDelete} className="px-2 text-sm text-red-600 hover:underline">
                   Delete
                 </button>

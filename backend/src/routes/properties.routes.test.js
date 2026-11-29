@@ -663,6 +663,7 @@ describe("properties routes", () => {
         .send({ facts: { propertyType: "APARTMENT", unitsInBuilding: 4, waterFeatures: ["POOL", "SPA"], county: " Adams " } });
       expect(res.status).toBe(200);
       expect(res.body.facts).toEqual({ propertyType: "APARTMENT", unitsInBuilding: 4, waterFeatures: ["POOL", "SPA"], county: "Adams" });
+      expect(res.body.canDelete).toBe(true);
 
       res = await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { unitsInBuilding: null, environmentalRestriction: false } });
       expect(res.body.facts).toEqual({ propertyType: "APARTMENT", waterFeatures: ["POOL", "SPA"], county: "Adams", environmentalRestriction: false });
