@@ -235,13 +235,21 @@ function withComputedLeaseFields(lease) {
     terms: clauseTerms(clause.bodyText),
     required: isRequiredClause(clause),
   }));
+  const pending = conditionsToConfirm(lease);
   return {
     ...lease,
     leaseClauses,
-    clauseBlanks: clauseBlanks(leaseClauses, context),
+    clauseBlanks: notPending(clauseBlanks(leaseClauses, context), pending, (b) => b.question?.id),
     derivedFacts: derivedFacts(context),
-    conditionsToConfirm: conditionsToConfirm(lease),
+    conditionsToConfirm: pending,
   };
+}
+
+// An answer waiting on the "Still true?" card is asked there only, never again
+// as a blank or a fill-in-the-gaps question (Taylor, 2026-11-29).
+function notPending(list, pending, idOf) {
+  const ids = new Set(pending.map((c) => c.id));
+  return list.filter((x) => !(x.target === "property" && ids.has(idOf(x))));
 }
 
 // What the applicability rules can see about a lease: its property, the
@@ -818,7 +826,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const templates = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(state));
     const ctx = await ruleContext(lease, req.currentUser.id);
     res.json({
-      questions: missingFacts(templates, ctx),
+      questions: notPending(missingFacts(templates, ctx), conditionsToConfirm(lease), (q) => q.id),
       clauses: await requiredClauses(lease, req.currentUser.id, ctx),
       // Recommended and Optional clauses this lease's answers rule out, hidden in the picker.
       hidden: hiddenTemplates(templates, ctx),

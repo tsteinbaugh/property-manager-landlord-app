@@ -393,6 +393,20 @@ describe("leases routes", () => {
       expect(res.body.conditionsToConfirm.map((c) => c.id)).toEqual(["codeViolations"]);
     });
 
+    it("asks an answer waiting on the check only there, not again as a question or a blank", async () => {
+      await prisma.property.update({
+        where: { id: property.id },
+        data: { state: "RI", facts: { codeViolations: true, uncompliedCodeNotice: "no" }, factDates: { codeViolations: "2026-01-01T00:00:00.000Z", uncompliedCodeNotice: "2026-01-01T00:00:00.000Z" } },
+      });
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1500.00" } });
+      expect((await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "housing-code-violations-disclosure-ri" })).status).toBe(201);
+      const got = await request(app).get(`/api/leases/${lease.id}`);
+      expect(got.body.conditionsToConfirm.map((c) => c.id).sort()).toEqual(["codeViolations", "uncompliedCodeNotice"]);
+      expect(got.body.clauseBlanks.map((b) => b.question?.id)).not.toContain("uncompliedCodeNotice");
+      const app_ = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(app_.body.questions.map((q) => q.id)).not.toContain("codeViolations");
+    });
+
     it("refuses an id that isn't a changeable property answer", async () => {
       const lease = await wiLease();
       const res = await request(app).post(`/api/leases/${lease.id}/confirm-conditions`).send({ ids: ["yearBuilt"] });

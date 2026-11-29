@@ -713,6 +713,12 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
     expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");
     expect(d({ rentDueDay: 5, facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN").proratedRentList).toBeUndefined();
   });
+
+  it("uses the worked-out prorated amount when the first month's box is left blank", () => {
+    const r = d({ facts: { firstRentDue: "SIGNING", depositsDue: "MOVE_IN", firstMonthRent: "PRORATED" }, fees }, "MN");
+    expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");
+    expect(r.amountsDueAtSigning.value).toContain("the first month's Rent of $1,050.00, due at signing");
+  });
 });
 
 // Fla. Stat. § 83.595(4): an early termination fee only with no more than 60

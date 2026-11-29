@@ -362,9 +362,20 @@ function feeName(x) {
   const amount = x.amount != null ? money(x.amount) : x.amountNote;
   return `${x.name} of ${amount}${x.frequency === "MONTHLY" ? " per month" : ""}`;
 }
+// A prorated first month left blank uses the amount worked out from the days
+// (the lease page says "Leave it blank to use that"; same math as
+// firstMonthFacts in LeaseTermsSections.jsx).
+function proratedFirstMonth(lease) {
+  const f = lease.facts || {};
+  if (f.firstMonthAmount != null) return f.firstMonthAmount;
+  if (lease.monthlyRent == null || !lease.startDate) return null;
+  const start = new Date(lease.startDate);
+  const days = lastDay(start) - start.getUTCDate() + 1;
+  return Math.round(((Number(lease.monthlyRent) * days) / lastDay(start)) * 100) / 100;
+}
 function firstRentAmount(lease) {
   const f = lease.facts || {};
-  if (f.firstMonthRent === "PRORATED") return f.firstMonthAmount == null ? null : f.firstMonthAmount;
+  if (f.firstMonthRent === "PRORATED") return proratedFirstMonth(lease);
   return lease.monthlyRent;
 }
 const lastDay = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
@@ -727,8 +738,9 @@ Object.assign(DERIVE, {
       const list = scheduled(fees).filter((x) => x.frequency === "ONE_TIME").map((x) => `${feeName(x)}, ${dueText(x)}`);
       const f = src.lease.facts || {};
       if (f.firstMonthRent === "PRORATED") {
-        if (f.firstMonthAmount == null) return null;
-        list.unshift(`prorated rent from ${formatDate(src.lease.startDate)} to the end of that month, ${money(f.firstMonthAmount)}`);
+        const amount = proratedFirstMonth(src.lease);
+        if (amount == null) return null;
+        list.unshift(`prorated rent from ${formatDate(src.lease.startDate)} to the end of that month, ${money(amount)}`);
       }
       return list.length ? list.join("; ") : "None";
     },
@@ -745,8 +757,7 @@ Object.assign(DERIVE, {
       const items = [];
       if (start.getUTCDate() !== 1) {
         if (f.firstMonthRent === "PRORATED") {
-          if (f.firstMonthAmount == null) return null;
-          items.push(`${monthName(start)} (${dayRange(start, start.getUTCDate(), lastDay(start))}), ${money(f.firstMonthAmount)}`);
+          items.push(`${monthName(start)} (${dayRange(start, start.getUTCDate(), lastDay(start))}), ${money(proratedFirstMonth(lease))}`);
         } else if (f.firstMonthRent === "WAIVED") items.push(`${monthName(start)} (${dayRange(start, start.getUTCDate(), lastDay(start))}), no rent`);
         else if (f.firstMonthRent !== "FULL") return null;
       }
