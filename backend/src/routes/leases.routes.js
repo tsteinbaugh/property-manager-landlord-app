@@ -1,11 +1,12 @@
 const express = require("express");
 const { RECHECK_IDS, conditionsToConfirm, gateConditions } = require("../lib/conditionChecks");
+const { isFrozen, currentClauses, clausesNeedingReview, frozenError, TEMPLATE_BY_ID } = require("../lib/leaseStage");
 const { tagIn } = require("../lib/stateScopedTags");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
-const { buildLeasePdf } = require("../lib/generateLeasePdf");
+const { buildLeasePdf, documentTimeParts } = require("../lib/generateLeasePdf");
 const { isValidGroup } = require("../lib/clauseGroups");
 const { CLAUSE_TEMPLATES } = require("../lib/clauseTemplates");
 const { buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, derivedFacts } = require("../lib/clauseVariables");
@@ -213,23 +214,21 @@ function sanitizeFileName(fileName) {
 // substitution the generated PDF uses, so on-screen display can never drift
 // from what generate-document actually produces.
 function withComputedLeaseFields(lease) {
-  // Changeable property answers count only once confirmed for this lease.
-  const gated = gateConditions(lease);
-  const tenants = (lease.leaseTenants || []).map((lt) => ({ ...lt.tenant, role: lt.role }));
-  const occupants = (lease.leaseTenants || []).flatMap((lt) => lt.tenant.occupants || []);
-  const petDeposit = (lease.deposits || []).find((d) => d.type === "PET");
-  const context = buildVariableContext({
-    lease,
-    property: gated.property,
-    entity: lease.property?.entity,
-    tenants,
-    occupants,
-    appliances: lease.property?.appliances || [],
-    account: lease.property?.entity?.user?.facts || {},
-    accountName: lease.property?.entity?.user?.name || null,
-    petDepositAmount: petDeposit?.amountHeld ?? null,
-  });
-  const leaseClauses = orderAndLabelClauses(lease.leaseClauses || []).map((clause) => ({
+  // Out for signing or signed: the clauses read exactly as they were locked,
+  // with nothing asked and nothing filled in fresh (Taylor, 2026-11-29).
+  if (isFrozen(lease)) {
+    const leaseClauses = orderAndLabelClauses(lease.leaseClauses || []).map((clause) => ({
+      ...clause,
+      resolvedBodyText: clause.frozenText ?? clause.bodyText,
+      terms: [],
+      required: isRequiredClause(clause),
+      library: null,
+    }));
+    return { ...lease, leaseClauses, clauseBlanks: [], derivedFacts: {}, conditionsToConfirm: [], clausesToReview: [] };
+  }
+  const { context } = leaseContext(lease);
+  // A draft shows the library's current wording, flagged where it changed.
+  const leaseClauses = orderAndLabelClauses(currentClauses(lease)).map((clause) => ({
     ...clause,
     resolvedBodyText: substituteVariables(clause.bodyText, context, { named: true }),
     terms: clauseTerms(clause.bodyText),
@@ -242,7 +241,38 @@ function withComputedLeaseFields(lease) {
     clauseBlanks: notPending(clauseBlanks(leaseClauses, context), pending, (b) => b.question?.id),
     derivedFacts: derivedFacts(context),
     conditionsToConfirm: pending,
+    clausesToReview: clausesNeedingReview(leaseClauses),
   };
+}
+
+// A file name's date and time: "2026-11-29 1.34 PM MST" (no colons, which
+// some systems refuse in file names).
+function fileTime(date, timeZone) {
+  if (!date) return "undated";
+  const { day, time } = documentTimeParts(date, timeZone, "en-CA");
+  return `${day} ${time.replace(":", ".")}`;
+}
+
+// What a draft's clauses are filled in from: its own linked records, with the
+// property's changeable answers counted only once confirmed for this lease.
+function leaseContext(lease) {
+  const property = gateConditions(lease).property;
+  const entity = lease.property?.entity;
+  const tenants = (lease.leaseTenants || []).map((lt) => ({ ...lt.tenant, role: lt.role }));
+  const occupants = (lease.leaseTenants || []).flatMap((lt) => lt.tenant.occupants || []);
+  const petDeposit = (lease.deposits || []).find((d) => d.type === "PET");
+  const context = buildVariableContext({
+    lease,
+    property,
+    entity,
+    tenants,
+    occupants,
+    appliances: lease.property?.appliances || [],
+    account: entity?.user?.facts || {},
+    accountName: entity?.user?.name || null,
+    petDepositAmount: petDeposit?.amountHeld ?? null,
+  });
+  return { context, property, entity, tenants };
 }
 
 // An answer waiting on the "Still true?" card is asked there only, never again
@@ -334,6 +364,29 @@ async function syncLateFeeClause(leaseId, userId) {
 
 function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   const router = express.Router();
+
+  // A lease out for signing or signed can't change (Taylor, 2026-11-29): its
+  // terms, answers, tenants, clauses and fees are refused here. Records kept
+  // about the lease that aren't in it (status, notes, deposits, payments,
+  // attachments) still change.
+  const FROZEN_PATHS = [/^\/[^/]+\/facts$/, /^\/[^/]+\/tenants(\/[^/]+)?$/, /^\/[^/]+\/clauses(\/.*)?$/, /^\/[^/]+\/fees(\/[^/]+)?$/, /^\/[^/]+\/confirm-conditions$/, /^\/[^/]+\/generate-document$/];
+  const RECORD_FIELDS = ["status", "notes"];
+  router.use(async (req, res, next) => {
+    try {
+      if (req.method === "GET") return next();
+      const id = req.path.match(/^\/([^/]+)/)?.[1];
+      if (!id) return next();
+      const termsEdit = req.method === "PUT" && req.path === `/${id}` && Object.keys(req.body || {}).some((k) => !RECORD_FIELDS.includes(k));
+      if (!termsEdit && !FROZEN_PATHS.some((r) => r.test(req.path))) return next();
+      const lease = await prisma.lease.findUnique({ where: { id }, select: { stage: true, userId: true } });
+      if (!lease || lease.userId !== req.currentUser.id) return next();
+      const error = frozenError(lease);
+      if (error) return res.status(409).json({ error });
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
 
   router.post("/", async (req, res) => {
     const validationError = validateLeaseBody(req.body);
@@ -462,6 +515,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(404).json({ error: "Lease not found" });
     }
 
+    // A signed lease is a legal record and is never deleted; one out for
+    // signing goes back to a draft first (Taylor, 2026-11-29).
+    if (existing.stage === "SIGNED") return res.status(409).json({ error: "A signed lease can't be deleted." });
+    if (existing.stage === "OUT_FOR_SIGNING") return res.status(409).json({ error: "Cancel signing first, then delete the draft." });
+
     // Soft delete — see tenants.routes.js's DELETE handler for the full reasoning.
     await prisma.lease.update({ where: { id: req.params.id }, data: { deleted: true, deletedAt: new Date() } });
 
@@ -565,8 +623,9 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
+    if (lease.stage === "SIGNED") return res.status(409).json({ error: frozenError(lease) });
 
-    const key = `leases/${lease.id}/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    const key = `leases/${lease.id}/signed-copy-${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
     const uploadUrl = await r2.getUploadUrl(key, contentType);
 
     res.json({ uploadUrl, key });
@@ -588,6 +647,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!key.startsWith(`leases/${lease.id}/`)) {
       return res.status(400).json({ error: "Key does not belong to this lease" });
     }
+    if (lease.stage === "SIGNED") return res.status(409).json({ error: frozenError(lease) });
 
     if (lease.documentKey && lease.documentKey !== key) {
       await r2.deleteObject(lease.documentKey);
@@ -595,7 +655,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
 
     const updatedLease = await prisma.lease.update({
       where: { id: lease.id },
-      data: { documentKey: key },
+      data: { documentKey: key, documentUploadedAt: new Date() },
       include: leaseInclude,
     });
 
@@ -611,7 +671,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(404).json({ error: "Lease has no document uploaded" });
     }
 
-    const downloadUrl = await r2.getDownloadUrl(lease.documentKey);
+    const downloadUrl = await r2.getDownloadUrl(lease.documentKey, `Signed lease, uploaded ${fileTime(lease.documentUploadedAt, req.query.timeZone)}.pdf`);
 
     res.json({ downloadUrl });
   });
@@ -624,9 +684,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease.documentKey) {
       return res.status(404).json({ error: "Lease has no document uploaded" });
     }
+    if (lease.stage === "SIGNED") return res.status(409).json({ error: frozenError(lease) });
 
     await r2.deleteObject(lease.documentKey);
-    await prisma.lease.update({ where: { id: lease.id }, data: { documentKey: null } });
+    await prisma.lease.update({ where: { id: lease.id }, data: { documentKey: null, documentUploadedAt: null } });
 
     res.status(204).send();
   });
@@ -822,6 +883,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
+    // A locked lease asks nothing and needs nothing more.
+    if (isFrozen(lease)) return res.json({ questions: [], clauses: { required: [], legalDuty: [], recommended: [] }, hidden: [] });
     const state = lease.property?.state;
     const templates = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(state));
     const ctx = await ruleContext(lease, req.currentUser.id);
@@ -945,6 +1008,38 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     res.status(201).json(withComputedLeaseFields(updatedLease));
   });
 
+  // "Reviewed and approved" (Taylor, 2026-11-29): a draft's clause whose
+  // library wording changed takes the new wording, and stops holding the PDF.
+  router.post("/:id/clauses/:leaseClauseId/approve-update", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { property: { select: { state: true } } } });
+    if (!lease || lease.userId !== req.currentUser.id) return res.status(404).json({ error: "Lease not found" });
+    const leaseClause = await prisma.leaseClause.findUnique({ where: { id: req.params.leaseClauseId } });
+    if (!leaseClause || leaseClause.leaseId !== lease.id) return res.status(404).json({ error: "Clause not found on this lease" });
+    const [current] = currentClauses({ ...lease, leaseClauses: [leaseClause] });
+    if (current.library?.status !== "UPDATED") return res.status(409).json({ error: "This clause's wording hasn't changed." });
+    await prisma.leaseClause.update({ where: { id: leaseClause.id }, data: { title: current.title, bodyText: current.bodyText, group: current.group } });
+    const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    res.json(withComputedLeaseFields(updated));
+  });
+
+  // A clause the library no longer offers in this state: keep its wording as
+  // the landlord's own clause (as "Copy to customize" does) instead of
+  // removing it.
+  router.post("/:id/clauses/:leaseClauseId/keep-as-own", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { property: { select: { state: true } } } });
+    if (!lease || lease.userId !== req.currentUser.id) return res.status(404).json({ error: "Lease not found" });
+    const leaseClause = await prisma.leaseClause.findUnique({ where: { id: req.params.leaseClauseId } });
+    if (!leaseClause || leaseClause.leaseId !== lease.id) return res.status(404).json({ error: "Clause not found on this lease" });
+    const [current] = currentClauses({ ...lease, leaseClauses: [leaseClause] });
+    if (current.library?.status !== "RETIRED") return res.status(409).json({ error: "This clause is still in the library." });
+    const own = await prisma.clause.create({
+      data: { userId: req.currentUser.id, title: leaseClause.title, bodyText: leaseClause.bodyText, group: leaseClause.group, states: lease.property?.state ? [lease.property.state] : [] },
+    });
+    await prisma.leaseClause.update({ where: { id: leaseClause.id }, data: { sourceTemplateId: null, sourceClauseId: own.id } });
+    const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    res.json(withComputedLeaseFields(updated));
+  });
+
   router.put("/:id/clauses/:leaseClauseId", async (req, res) => {
     const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
     if (!lease || lease.userId !== req.currentUser.id) {
@@ -1003,12 +1098,6 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     res.status(204).send();
   });
 
-  // Assembles the lease's key terms + ordered clause snapshots into a real
-  // PDF and uploads it directly (not a presigned client PUT — the backend
-  // generates the bytes itself), replacing any existing document the same
-  // way document-confirm does. The result then shows up in the same
-  // Document section as an uploaded PDF, downloaded through the same
-  // presigned-GET flow.
   // The lease's fee rows (Taylor, 2026-11-28).
   async function ownedLease(req, res) {
     const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
@@ -1062,89 +1151,151 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     res.json(withComputedLeaseFields(full));
   });
 
+  // The PDF's checks and inputs, shared by a draft's preview and the copy for
+  // signature: every question that decides a Required clause answered, every
+  // Required clause that applies on the lease (Legal duty ones only warn;
+  // Taylor, 2026-11-22), no blank holding the PDF, and no library change the
+  // landlord hasn't reviewed (Taylor, 2026-11-24). Returns { status, body }
+  // when something holds it, else what the PDF and the freeze need.
+  async function preparePdf(lease, userId) {
+    const ruleCtx = await ruleContext(lease, userId);
+    const forState = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(lease.property?.state));
+    const blockingQuestions = notPending(missingFacts(forState, ruleCtx), conditionsToConfirm(lease), (q) => q.id).filter((q) => q.blocks);
+    if (blockingQuestions.length > 0) {
+      return {
+        status: 409,
+        body: {
+          error: `Answer ${blockingQuestions.length === 1 ? "the question" : `the ${blockingQuestions.length} questions`} at the top of the Lease Builder first; ${blockingQuestions.length === 1 ? "it decides" : "they decide"} which required clauses this lease needs.`,
+          blockingQuestions: blockingQuestions.map((q) => ({ key: q.key, label: q.label })),
+        },
+      };
+    }
+    const { required } = await requiredClauses(lease, userId, ruleCtx);
+    const missingRequired = required.filter((c) => !c.attached);
+    if (missingRequired.length > 0) {
+      return {
+        status: 409,
+        body: { error: `This lease is missing clauses the law requires: ${missingRequired.map((c) => c.title).join("; ")}. Add them in the Lease Builder first.`, missingRequired },
+      };
+    }
+    const current = currentClauses(lease);
+    const toReview = clausesNeedingReview(current);
+    if (toReview.length > 0) {
+      return {
+        status: 409,
+        body: {
+          error: `Review ${toReview.length === 1 ? "this clause" : "these clauses"} in the Lease Builder first: ${toReview.map((c) => `${c.title} (${c.status === "UPDATED" ? "wording updated" : "no longer in the library"})`).join(", ")}.`,
+          clausesToReview: toReview,
+        },
+      };
+    }
+    const { context, property, entity, tenants } = leaseContext(lease);
+    const holding = blanksHoldingPdf(current, context);
+    if (holding.length > 0) {
+      return {
+        status: 409,
+        body: {
+          error: `Fill these in in the Lease Builder first: ${holding.map((b) => `${b.label} (${b.clauses.join("; ")})`).join(", ")}.`,
+          holdingBlanks: holding.map((b) => ({ key: b.key, label: b.label, clauses: b.clauses })),
+        },
+      };
+    }
+    const clauses = orderAndLabelClauses(current).map((clause) => ({ ...clause, resolvedBodyText: substituteVariables(clause.bodyText, context) }));
+    return { property, entity, tenants, clauses };
+  }
+
+  // A draft's preview PDF, marked DRAFT on every page and in its file name.
+  // It goes in its own slot and never touches the signed copy (2026-11-29).
   router.post("/:id/generate-document", async (req, res) => {
-    const lease = await prisma.lease.findUnique({
-      where: { id: req.params.id },
-      include: leaseInclude,
-    });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
-
-    // The PDF waits until every question that decides a Required clause is
-    // answered, and then for every Required clause that applies to be on the
-    // lease; Legal duty questions and clauses only warn, in the builder
-    // (Taylor, 2026-11-22).
-    const ruleCtx = await ruleContext(lease, req.currentUser.id);
-    const forState = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(lease.property?.state));
-    const blockingQuestions = missingFacts(forState, ruleCtx).filter((q) => q.blocks);
-    if (blockingQuestions.length > 0) {
-      return res.status(409).json({
-        error: `Answer ${blockingQuestions.length === 1 ? "the question" : `the ${blockingQuestions.length} questions`} at the top of the Lease Builder first; ${blockingQuestions.length === 1 ? "it decides" : "they decide"} which required clauses this lease needs.`,
-        blockingQuestions: blockingQuestions.map((q) => ({ key: q.key, label: q.label })),
-      });
-    }
-    const { required } = await requiredClauses(lease, req.currentUser.id, ruleCtx);
-    const missingRequired = required.filter((c) => !c.attached);
-    if (missingRequired.length > 0) {
-      return res.status(409).json({
-        error: `This lease is missing clauses the law requires: ${missingRequired.map((c) => c.title).join("; ")}. Add them in the Lease Builder first.`,
-        missingRequired,
-      });
-    }
-
-    const property = gateConditions(lease).property;
-    const entity = property.entity;
-
-    const tenants = lease.leaseTenants.map((lt) => ({ ...lt.tenant, role: lt.role }));
-    const occupants = lease.leaseTenants.flatMap((lt) => lt.tenant.occupants || []);
-    const petDeposit = (lease.deposits || []).find((d) => d.type === "PET");
-
-    const context = buildVariableContext({
-      lease,
-      property,
-      entity,
-      tenants,
-      occupants,
-      appliances: property?.appliances || [],
-      account: entity?.user?.facts || {},
-      accountName: entity?.user?.name || null,
-      petDepositAmount: petDeposit?.amountHeld ?? null,
-    });
-    const holding = blanksHoldingPdf(lease.leaseClauses, context);
-    if (holding.length > 0) {
-      return res.status(409).json({
-        error: `Fill these in in the Lease Builder first: ${holding.map((b) => `${b.label} (${b.clauses.join("; ")})`).join(", ")}.`,
-        holdingBlanks: holding.map((b) => ({ key: b.key, label: b.label, clauses: b.clauses })),
-      });
-    }
-    const clauses = orderAndLabelClauses(lease.leaseClauses).map((clause) => ({
-      ...clause,
-      resolvedBodyText: substituteVariables(clause.bodyText, context),
-    }));
-
-    const pdfBuffer = await buildLeasePdf({
-      lease,
-      property,
-      entity,
-      tenants,
-      clauses,
-    });
-
-    const key = `leases/${lease.id}/generated-${Date.now()}.pdf`;
-
-    if (lease.documentKey) {
-      await r2.deleteObject(lease.documentKey);
-    }
+    const prepared = await preparePdf(lease, req.currentUser.id);
+    if (prepared.status) return res.status(prepared.status).json(prepared.body);
+    const generatedAt = new Date();
+    const pdfBuffer = await buildLeasePdf({ lease, ...prepared, copy: "DRAFT", generatedAt, timeZone: req.body?.timeZone });
+    const key = `leases/${lease.id}/draft-lease-${generatedAt.getTime()}.pdf`;
+    if (lease.generatedDocumentKey) await r2.deleteObject(lease.generatedDocumentKey);
     await r2.putObject(key, pdfBuffer, "application/pdf");
-
-    const updatedLease = await prisma.lease.update({
-      where: { id: lease.id },
-      data: { documentKey: key },
-      include: leaseInclude,
-    });
-
+    const updatedLease = await prisma.lease.update({ where: { id: lease.id }, data: { generatedDocumentKey: key, generatedDocumentAt: generatedAt }, include: leaseInclude });
     res.json(withComputedLeaseFields(updatedLease));
+  });
+
+  router.get("/:id/generated-document-url", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    if (!lease || lease.userId !== req.currentUser.id) {
+      return res.status(404).json({ error: "Lease not found" });
+    }
+    if (!lease.generatedDocumentKey) return res.status(404).json({ error: "No PDF generated yet" });
+    const name = `${lease.stage === "DRAFT" ? "Draft lease" : "Lease for signature"}, ${fileTime(lease.generatedDocumentAt, req.query.timeZone)}.pdf`;
+    res.json({ downloadUrl: await r2.getDownloadUrl(lease.generatedDocumentKey, name) });
+  });
+
+  // Lock for signing (Taylor, 2026-11-29): the same checks as the PDF, then
+  // every clause keeps the text it reads now, filled in, and the copy
+  // for signature is made. Nothing on the lease changes until signing is
+  // canceled.
+  router.post("/:id/lock", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
+    if (!lease || lease.userId !== req.currentUser.id) {
+      return res.status(404).json({ error: "Lease not found" });
+    }
+    if (lease.stage !== "DRAFT") return res.status(409).json({ error: frozenError(lease) });
+    if ((lease.leaseClauses || []).length === 0) return res.status(409).json({ error: "Add the lease's clauses before locking it for signing." });
+    const prepared = await preparePdf(lease, req.currentUser.id);
+    if (prepared.status) return res.status(prepared.status).json(prepared.body);
+    const lockedAt = new Date();
+    const pdfBuffer = await buildLeasePdf({ lease, ...prepared, copy: "FOR_SIGNATURE", generatedAt: lockedAt, timeZone: req.body?.timeZone });
+    const key = `leases/${lease.id}/lease-for-signature-${lockedAt.getTime()}.pdf`;
+    await r2.putObject(key, pdfBuffer, "application/pdf");
+    if (lease.generatedDocumentKey) await r2.deleteObject(lease.generatedDocumentKey);
+    await prisma.$transaction([
+      ...prepared.clauses.map((c) => prisma.leaseClause.update({ where: { id: c.id }, data: { frozenText: c.resolvedBodyText } })),
+      prisma.lease.update({ where: { id: lease.id }, data: { stage: "OUT_FOR_SIGNING", lockedAt, generatedDocumentKey: key, generatedDocumentAt: lockedAt } }),
+    ]);
+    const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    res.json(withComputedLeaseFields(updated));
+  });
+
+  // Signing canceled (the deal fell through, or the lease needs a change): back
+  // to a draft, which follows the library and the linked records again. The
+  // copy for signature goes; an uploaded signed copy has to be removed first.
+  router.post("/:id/cancel-signing", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    if (!lease || lease.userId !== req.currentUser.id) {
+      return res.status(404).json({ error: "Lease not found" });
+    }
+    if (lease.stage !== "OUT_FOR_SIGNING") {
+      return res.status(409).json({ error: lease.stage === "SIGNED" ? frozenError(lease) : "This lease isn't out for signing." });
+    }
+    if (lease.documentKey) return res.status(409).json({ error: "Remove the uploaded signed copy first." });
+    if (lease.generatedDocumentKey) await r2.deleteObject(lease.generatedDocumentKey);
+    await prisma.$transaction([
+      prisma.leaseClause.updateMany({ where: { leaseId: lease.id }, data: { frozenText: null } }),
+      prisma.lease.update({ where: { id: lease.id }, data: { stage: "DRAFT", lockedAt: null, generatedDocumentKey: null, generatedDocumentAt: null } }),
+    ]);
+    const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    res.json(withComputedLeaseFields(updated));
+  });
+
+  // Mark as signed (Taylor, 2026-11-29): only with the signed copy uploaded, so
+  // a wrong upload can't freeze a lease by accident. A lease written outside
+  // the app (no clauses here) can be marked signed from a draft. Signed is
+  // frozen forever.
+  router.post("/:id/mark-signed", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { leaseClauses: { select: { id: true } } } });
+    if (!lease || lease.userId !== req.currentUser.id) {
+      return res.status(404).json({ error: "Lease not found" });
+    }
+    if (lease.stage === "SIGNED") return res.status(409).json({ error: "This lease is already signed." });
+    if (lease.stage === "DRAFT" && lease.leaseClauses.length > 0) {
+      return res.status(409).json({ error: "Lock the lease for signing first, so the signed copy matches what's locked." });
+    }
+    if (!lease.documentKey) return res.status(409).json({ error: "Upload the signed copy first." });
+    await prisma.lease.update({ where: { id: lease.id }, data: { stage: "SIGNED", signedAt: new Date() } });
+    const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
+    res.json(withComputedLeaseFields(updated));
   });
 
   // Compute-on-read per-month payment history for this lease — see

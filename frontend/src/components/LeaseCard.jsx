@@ -250,7 +250,7 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
     const questions = cardQuestions(catalog, lease, card, draft.facts).filter((q) => !derived[q.id] && !q.derivedOnly);
     const setFact = (id, v) => setDraft({ ...draft, facts: { ...draft.facts, [id]: v } });
     return (
-      <CardFrame id={card.anchor} title={card.title} left={left}>
+      <CardFrame id={card.anchor} title={card.title} left={left} alwaysEditable={card.alwaysEditable}>
         <form onSubmit={save} className="space-y-4">
           {error && <p className="text-red-700">{error}</p>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -304,6 +304,7 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
       id={card.anchor}
       title={card.title}
       left={left}
+      alwaysEditable={card.alwaysEditable}
       action={
         !lease.deleted && hasFields && (
           <button type="button" onClick={open} className={editButton}>

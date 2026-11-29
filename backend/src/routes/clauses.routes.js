@@ -77,6 +77,14 @@ router.put("/:id", async (req, res) => {
     data: pickAssignableFields(req.body),
   });
 
+  // Draft leases follow the landlord's own edit (Taylor, 2026-11-29: no review
+  // needed, they made it), except a copy already changed on that lease.
+  // Leases out for signing or signed keep what they were locked with.
+  await prisma.leaseClause.updateMany({
+    where: { sourceClauseId: clause.id, title: existing.title, bodyText: existing.bodyText, lease: { stage: "DRAFT" } },
+    data: { title: clause.title, bodyText: clause.bodyText, group: clause.group },
+  });
+
   res.json(clause);
 });
 

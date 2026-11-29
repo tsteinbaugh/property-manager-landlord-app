@@ -218,11 +218,23 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
     }
   }
 
+  // A clause flagged by the library (Taylor, 2026-11-29): approve its new
+  // wording, or keep a retired clause's wording as the landlord's own.
+  async function handleReview(clauseId, action) {
+    setError(null);
+    try {
+      await api.post(`/api/leases/${lease.id}/clauses/${clauseId}/${action}`, {});
+      await onChange();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleGenerate() {
     setGenerating(true);
     setError(null);
     try {
-      await api.post(`/api/leases/${lease.id}/generate-document`, {});
+      await api.post(`/api/leases/${lease.id}/generate-document`, { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       await onChange();
     } catch (err) {
       setError(err.message);
@@ -232,6 +244,45 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   }
 
   const templatesById = new Map(templates.map((t) => [t.id, t]));
+  const toReview = lease.clausesToReview || [];
+
+  // Out for signing or signed: the clauses exactly as they print, nothing to change.
+  if (lease.stage && lease.stage !== "DRAFT") {
+    let group = null;
+    return (
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium text-stone-900">Lease Builder</h2>
+        <p className="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
+          {lease.stage === "SIGNED"
+            ? "This lease is signed. The clauses below are exactly as they were locked for signing, and they never change."
+            : "This lease is locked for signing. The clauses below are exactly as they print, and nothing changes them, not library updates or changes to the property, tenants or owner. Cancel signing to make changes."}
+        </p>
+        <div className="space-y-2">
+          {lease.leaseClauses.map((clause) => {
+            const heading = clause.group !== group;
+            group = clause.group;
+            return (
+              <div key={clause.id}>
+                {heading && (
+                  <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-stone-400 first:mt-0">
+                    {clause.sectionLabel.split(".")[0]}. {clause.group}
+                  </h3>
+                )}
+                <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+                  <p className="text-sm font-medium text-stone-900">
+                    {clause.sectionLabel} {clause.title}
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{clause.resolvedBodyText}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <LeaseAttachmentsPanel api={api} leaseId={lease.id} />
+      </section>
+    );
+  }
+
   const selected = selectedOption ? decodeOption(selectedOption) : null;
   const selectedTemplate = selected?.kind === "template" ? templatesById.get(selected.id) : null;
   let lastGroup = null;
@@ -347,7 +398,14 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                           Provided
                         </span>
                       )}
+                      {clause.library?.status === "UPDATED" && (
+                        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Wording updated</span>
+                      )}
+                      {clause.library?.status === "RETIRED" && (
+                        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">No longer in the library</span>
+                      )}
                     </p>
+                    {clause.library && <LibraryChange clause={clause} onReview={(action) => handleReview(clause.id, action)} onRemove={() => handleRemove(clause.id)} />}
                     <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{clause.resolvedBodyText}</p>
                     <ClauseTerms clause={clause} lease={lease} onSaved={onChange} />
                     <AboutClause
@@ -536,10 +594,10 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
       <div id="generate" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
         <button
           onClick={handleGenerate}
-          disabled={generating || lease.leaseClauses.length === 0 || missingRequired.length > 0 || blockingQuestions.length > 0}
+          disabled={generating || lease.leaseClauses.length === 0 || missingRequired.length > 0 || blockingQuestions.length > 0 || toReview.length > 0}
           className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
         >
-          {generating ? "Generating..." : "Generate Lease PDF"}
+          {generating ? "Generating..." : "Generate draft PDF"}
         </button>
         {lease.leaseClauses.length === 0 && (
           <p className="mt-2 text-xs text-stone-400">Attach at least one clause to generate a lease document.</p>
@@ -556,9 +614,14 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
             (listed above) before generating the lease.
           </p>
         )}
+        {toReview.length > 0 && (
+          <p className="mt-2 text-xs text-red-700">
+            Review the {toReview.length === 1 ? "clause" : `${toReview.length} clauses`} marked in orange above before generating the lease.
+          </p>
+        )}
         <p className="mt-2 text-xs text-stone-400">
-          Assembles the lease's key terms and attached clauses (with variables filled in) into a PDF, which shows
-          up in the Document section below. Regenerating replaces the previous generated file.
+          The draft PDF is marked DRAFT on every page, for reading over; it isn't for signing. When the lease is ready,
+          lock it for signing at the top of the page: that makes the unsigned copy for signature.
         </p>
       </div>
     </section>
@@ -622,3 +685,89 @@ function MissingClausesNotice({ required, legalDuty, picked = [], disabled, onAd
   );
 }
 
+
+// What the library changed in a clause on this draft, and what to do about it
+// (Taylor, 2026-11-29). The PDF waits until it's reviewed.
+function LibraryChange({ clause, onReview, onRemove }) {
+  const [open, setOpen] = useState(false);
+  if (clause.library.status === "RETIRED") {
+    return (
+      <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <p>The clause library no longer offers this clause for this state. Remove it, or keep its wording as your own clause.</p>
+        <div className="mt-2 flex flex-wrap gap-3">
+          <button type="button" onClick={() => onReview("keep-as-own")} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100">
+            Keep as my own clause
+          </button>
+          <button type="button" onClick={onRemove} className="text-xs font-medium text-red-600 hover:underline">
+            Remove from this lease
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      <p>The clause library's wording for this clause changed since you approved it. The lease now shows the new wording; review it before the PDF.</p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => setOpen(!open)} className="text-xs font-medium text-amber-900 underline">
+          {open ? "Hide what changed" : "See what changed"}
+        </button>
+        <button type="button" onClick={() => onReview("approve-update")} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800">
+          Reviewed and approved
+        </button>
+      </div>
+      {open && (
+        <div className="mt-3 space-y-2 rounded-lg border border-stone-200 bg-white p-3 text-stone-700">
+          {clause.approvedTitle !== clause.title && (
+            <p className="text-xs">
+              <span className="font-medium">Title: </span>
+              <del className="bg-red-50 text-red-700">{clause.approvedTitle}</del> <ins className="bg-emerald-50 text-emerald-800 no-underline">{clause.title}</ins>
+            </p>
+          )}
+          <p className="whitespace-pre-wrap text-xs leading-relaxed">
+            {wordDiff(clause.approvedBodyText, clause.bodyText).map(([kind, text], i) =>
+              kind === "same" ? (
+                <span key={i}>{text}</span>
+              ) : kind === "removed" ? (
+                <del key={i} className="bg-red-50 text-red-700">{text}</del>
+              ) : (
+                <ins key={i} className="bg-emerald-50 text-emerald-800 no-underline">{text}</ins>
+              ),
+            )}
+          </p>
+          <p className="text-xs text-stone-500">Removed wording is struck through in red; new wording is in green.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Word-level differences between two texts: [kind, text] runs, kind "same",
+// "removed" or "added" (a longest-common-subsequence diff; clauses are short).
+export function wordDiff(before, after) {
+  const a = (before || "").split(/(\s+)/);
+  const b = (after || "").split(/(\s+)/);
+  const n = a.length;
+  const m = b.length;
+  const lcs = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const runs = [];
+  const push = (kind, text) => {
+    const last = runs[runs.length - 1];
+    if (last && last[0] === kind) last[1] += text;
+    else runs.push([kind, text]);
+  };
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      push("same", a[i]);
+      i++;
+      j++;
+    } else if (lcs[i + 1][j] >= lcs[i][j + 1]) push("removed", a[i++]);
+    else push("added", b[j++]);
+  }
+  while (i < n) push("removed", a[i++]);
+  while (j < m) push("added", b[j++]);
+  return runs;
+}

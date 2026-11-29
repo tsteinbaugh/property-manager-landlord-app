@@ -626,7 +626,7 @@ describe("leases routes", () => {
 
       expect(res.status).toBe(200);
       expect(res.body.downloadUrl).toBeTruthy();
-      expect(mockR2.getDownloadUrl).toHaveBeenCalledWith(key);
+      expect(mockR2.getDownloadUrl).toHaveBeenCalledWith(key, expect.stringMatching(/^Signed lease, uploaded /));
     });
 
     it("404s for a download URL when no document is uploaded", async () => {
@@ -1457,10 +1457,12 @@ describe("leases routes", () => {
       const res = await request(app).post(`/api/leases/${lease.id}/generate-document`);
 
       expect(res.status).toBe(200);
-      expect(res.body.documentKey).toMatch(new RegExp(`^leases/${lease.id}/generated-\\d+\\.pdf$`));
+      // A draft's preview has its own slot, never the signed copy's (2026-11-29).
+      expect(res.body.generatedDocumentKey).toMatch(new RegExp(`^leases/${lease.id}/draft-lease-\\d+\\.pdf$`));
+      expect(res.body.documentKey).toBeNull();
       expect(mockR2.putObject).toHaveBeenCalledTimes(1);
       const [key, buffer, contentType] = mockR2.putObject.mock.calls[0];
-      expect(key).toBe(res.body.documentKey);
+      expect(key).toBe(res.body.generatedDocumentKey);
       expect(Buffer.isBuffer(buffer)).toBe(true);
       expect(buffer.length).toBeGreaterThan(0);
       expect(contentType).toBe("application/pdf");
@@ -1471,7 +1473,118 @@ describe("leases routes", () => {
       const res = await request(app).post(`/api/leases/${lease.id}/generate-document`);
 
       expect(res.status).toBe(200);
-      expect(mockR2.deleteObject).toHaveBeenCalledWith(first.body.documentKey);
+      expect(mockR2.deleteObject).toHaveBeenCalledWith(first.body.generatedDocumentKey);
+    });
+
+    describe("draft, out for signing, signed (Taylor, 2026-11-29)", () => {
+      const text = (body, templateId) => body.leaseClauses.find((c) => c.sourceTemplateId === templateId)?.resolvedBodyText;
+
+      it("locks for signing: the clauses keep their filled-in text and the copy for signature is made", async () => {
+        const before = await request(app).get(`/api/leases/${lease.id}`);
+        const res = await request(app).post(`/api/leases/${lease.id}/lock`);
+        expect(res.status).toBe(200);
+        expect(res.body.stage).toBe("OUT_FOR_SIGNING");
+        expect(res.body.lockedAt).toBeTruthy();
+        expect(res.body.generatedDocumentKey).toMatch(new RegExp(`^leases/${lease.id}/lease-for-signature-\\d+\\.pdf$`));
+        const habitability = before.body.leaseClauses.find((c) => /PO Box 1/.test(c.resolvedBodyText));
+        expect(habitability).toBeTruthy();
+        // A later change to the owner doesn't reach the locked lease.
+        await prisma.entity.update({ where: { id: property.entityId }, data: { mailingAddress: "PO Box 2, Frederick, CO 80530" } });
+        const after = await request(app).get(`/api/leases/${lease.id}`);
+        expect(text(after.body, habitability.sourceTemplateId)).toContain("PO Box 1");
+        expect(after.body.clauseBlanks).toEqual([]);
+      });
+
+      it("records when each file was made or uploaded, and names the download with it (Taylor, 2026-11-29)", async () => {
+        const gen = await request(app).post(`/api/leases/${lease.id}/generate-document`).send({ timeZone: "America/Denver" });
+        expect(gen.body.generatedDocumentAt).toBeTruthy();
+        mockR2.getDownloadUrl.mockClear();
+        await request(app).get(`/api/leases/${lease.id}/generated-document-url?timeZone=America/Denver`);
+        expect(mockR2.getDownloadUrl.mock.calls[0][1]).toMatch(/^Draft lease, \d{4}-\d{2}-\d{2} \d{1,2}\.\d{2} [AP]M M[SD]T\.pdf$/);
+        await request(app).post(`/api/leases/${lease.id}/lock`).send({ timeZone: "America/Denver" });
+        const key = `leases/${lease.id}/signed-copy-x.pdf`;
+        const up = await request(app).post(`/api/leases/${lease.id}/document-confirm`).send({ key });
+        expect(up.body.documentUploadedAt).toBeTruthy();
+        mockR2.getDownloadUrl.mockClear();
+        await request(app).get(`/api/leases/${lease.id}/document-url`);
+        expect(mockR2.getDownloadUrl.mock.calls[0][1]).toMatch(/^Signed lease, uploaded \d{4}-\d{2}-\d{2} /);
+      });
+
+      it("refuses changes to a locked lease's terms, answers, clauses, fees and tenants, but not its status", async () => {
+        await request(app).post(`/api/leases/${lease.id}/lock`);
+        expect((await request(app).put(`/api/leases/${lease.id}`).send({ monthlyRent: 1900 })).status).toBe(409);
+        expect((await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { noticePortal: null } })).status).toBe(409);
+        expect((await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "early-termination" })).status).toBe(409);
+        expect((await request(app).post(`/api/leases/${lease.id}/fees`).send({ name: "Fee", amount: 10, frequency: "ONE_TIME", required: true, due: "SIGNING" })).status).toBe(409);
+        expect((await request(app).delete(`/api/leases/${lease.id}/tenants/${tenant.id}`)).status).toBe(409);
+        expect((await request(app).post(`/api/leases/${lease.id}/generate-document`)).status).toBe(409);
+        expect((await request(app).delete(`/api/leases/${lease.id}`)).status).toBe(409);
+        const status = await request(app).put(`/api/leases/${lease.id}`).send({ status: "TERMINATED" });
+        expect([status.status, status.body.status]).toEqual([200, "TERMINATED"]);
+      });
+
+      it("cancels signing back to a draft, unless a signed copy is uploaded", async () => {
+        await request(app).post(`/api/leases/${lease.id}/lock`);
+        await prisma.lease.update({ where: { id: lease.id }, data: { documentKey: `leases/${lease.id}/signed-copy-x.pdf` } });
+        expect((await request(app).post(`/api/leases/${lease.id}/cancel-signing`)).status).toBe(409);
+        await prisma.lease.update({ where: { id: lease.id }, data: { documentKey: null } });
+        const res = await request(app).post(`/api/leases/${lease.id}/cancel-signing`);
+        expect([res.status, res.body.stage, res.body.lockedAt, res.body.generatedDocumentKey]).toEqual([200, "DRAFT", null, null]);
+        expect(await prisma.leaseClause.count({ where: { leaseId: lease.id, frozenText: { not: null } } })).toBe(0);
+      });
+
+      it("marks a lease signed only with the signed copy uploaded, and then never changes or deletes it", async () => {
+        expect((await request(app).post(`/api/leases/${lease.id}/mark-signed`)).status).toBe(409);
+        await request(app).post(`/api/leases/${lease.id}/lock`);
+        expect((await request(app).post(`/api/leases/${lease.id}/mark-signed`)).status).toBe(409);
+        await prisma.lease.update({ where: { id: lease.id }, data: { documentKey: `leases/${lease.id}/signed-copy-x.pdf` } });
+        const res = await request(app).post(`/api/leases/${lease.id}/mark-signed`);
+        expect([res.status, res.body.stage]).toEqual([200, "SIGNED"]);
+        expect((await request(app).post(`/api/leases/${lease.id}/cancel-signing`)).status).toBe(409);
+        expect((await request(app).delete(`/api/leases/${lease.id}`)).status).toBe(409);
+        expect((await request(app).delete(`/api/leases/${lease.id}/document`)).status).toBe(409);
+        expect((await request(app).post(`/api/leases/${lease.id}/document-upload-url`).send({ fileName: "a.pdf", contentType: "application/pdf" })).status).toBe(409);
+      });
+
+      it("flags a clause whose library wording changed, holds the PDF until it's reviewed and approved", async () => {
+        const lc = await prisma.leaseClause.findFirst({ where: { leaseId: lease.id, sourceTemplateId: "rent-payment" } });
+        await prisma.leaseClause.update({ where: { id: lc.id }, data: { bodyText: "The wording approved before." } });
+        const got = await request(app).get(`/api/leases/${lease.id}`);
+        const shown = got.body.leaseClauses.find((c) => c.id === lc.id);
+        expect(shown.library).toEqual({ status: "UPDATED" });
+        expect(shown.approvedBodyText).toBe("The wording approved before.");
+        expect(shown.bodyText).not.toBe("The wording approved before.");
+        expect(got.body.clausesToReview.map((c) => c.id)).toEqual([lc.id]);
+        const held = await request(app).post(`/api/leases/${lease.id}/generate-document`);
+        expect([held.status, held.body.clausesToReview?.length]).toEqual([409, 1]);
+        const approved = await request(app).post(`/api/leases/${lease.id}/clauses/${lc.id}/approve-update`);
+        expect(approved.body.clausesToReview).toEqual([]);
+        expect((await request(app).post(`/api/leases/${lease.id}/generate-document`)).status).toBe(200);
+      });
+
+      it("flags a clause the library no longer offers, and keeps it as the landlord's own on request", async () => {
+        const lc = await prisma.leaseClause.findFirst({ where: { leaseId: lease.id, sourceTemplateId: "early-termination" } });
+        await prisma.leaseClause.update({ where: { id: lc.id }, data: { sourceTemplateId: "no-longer-in-the-library" } });
+        const got = await request(app).get(`/api/leases/${lease.id}`);
+        expect(got.body.leaseClauses.find((c) => c.id === lc.id).library).toEqual({ status: "RETIRED" });
+        expect((await request(app).post(`/api/leases/${lease.id}/generate-document`)).status).toBe(409);
+        const kept = await request(app).post(`/api/leases/${lease.id}/clauses/${lc.id}/keep-as-own`);
+        expect(kept.body.clausesToReview).toEqual([]);
+        const row = await prisma.leaseClause.findUnique({ where: { id: lc.id }, include: { sourceClause: true } });
+        expect([row.sourceTemplateId, row.sourceClause.bodyText]).toEqual([null, lc.bodyText]);
+      });
+
+      it("carries an edit of the landlord's own clause to drafts, not to locked leases", async () => {
+        const own = await request(app).post("/api/clauses").send({ title: "Quiet hours", bodyText: "Quiet after 10.", group: "Rules & Regulations" });
+        expect(own.status).toBe(201);
+        await request(app).post(`/api/leases/${lease.id}/clauses`).send({ clauseId: own.body.id });
+        const locked = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2026-09-01"), monthlyRent: "1800.00", stage: "OUT_FOR_SIGNING" } });
+        await prisma.leaseClause.create({ data: { leaseId: locked.id, sourceClauseId: own.body.id, title: "Quiet hours", bodyText: "Quiet after 10.", group: "Rules & Regulations", order: 1 } });
+        await request(app).put(`/api/clauses/${own.body.id}`).send({ bodyText: "Quiet after 9." });
+        const draftCopy = await prisma.leaseClause.findFirst({ where: { leaseId: lease.id, sourceClauseId: own.body.id } });
+        const lockedCopy = await prisma.leaseClause.findFirst({ where: { leaseId: locked.id } });
+        expect([draftCopy.bodyText, lockedCopy.bodyText]).toEqual(["Quiet after 9.", "Quiet after 10."]);
+      });
     });
 
     it("404s generating a document for another user's lease", async () => {

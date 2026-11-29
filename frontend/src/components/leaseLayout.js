@@ -126,7 +126,7 @@ export const SECTIONS = [
   {
     key: "document",
     title: "Lease document",
-    cards: [{ kind: "document" }, { kind: "fields", anchor: "notes", title: "Notes", core: ["notes"] }],
+    cards: [{ kind: "document" }, { kind: "fields", anchor: "notes", title: "Notes", core: ["notes"], alwaysEditable: true }],
   },
 ];
 

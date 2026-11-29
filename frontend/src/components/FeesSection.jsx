@@ -170,7 +170,7 @@ export default function FeesSection({ lease, onSaved }) {
     <div id="fees" className="scroll-mt-4 space-y-4 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
       <h3 className="flex items-center gap-2 text-base font-semibold text-stone-900">
         Fees
-        {chargesFees === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">1 left</span>}
+        {chargesFees === null && <span data-left-tag className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">1 left</span>}
       </h3>
         <p className="text-stone-600">
           Every amount the tenant pays besides rent. The lease clauses that list fees, nonrefundable fees and what's due at signing are filled in from here.

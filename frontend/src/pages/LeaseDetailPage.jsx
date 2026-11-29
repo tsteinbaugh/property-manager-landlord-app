@@ -9,7 +9,7 @@ import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
 import { DepositsDue, FirstMonthSection, NoticesSection, RentPaymentSection } from "../components/LeaseTermsSections";
 import { formatDay } from "../lib/dates";
-import { SectionedLayout, scrollToId as scrollTo } from "../components/PageSections";
+import { ReadOnly, SectionedLayout, scrollToId as scrollTo } from "../components/PageSections";
 
 // The lease page (layout redo, Taylor, 2026-11-28): a summary card, a menu of
 // sections, and the sections in leaseLayout.js, each a set of headed cards
@@ -17,6 +17,10 @@ import { SectionedLayout, scrollToId as scrollTo } from "../components/PageSecti
 
 const LEASE_TENANT_ROLES = ["PRIMARY", "CO_TENANT", "GUARANTOR"];
 const ROLE_LABELS = { PRIMARY: "Primary", CO_TENANT: "Co-tenant", GUARANTOR: "Guarantor" };
+
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// When a file was made or uploaded: "Nov 29, 2026, 1:34 PM" (Taylor, 2026-11-29).
+const fileWhen = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null);
 
 export default function LeaseDetailPage() {
   const { id } = useParams();
@@ -148,11 +152,36 @@ export default function LeaseDetailPage() {
     }
   }
 
-  async function handleViewDocument() {
+  // Draft → out for signing → signed, or back to draft (Taylor, 2026-11-29).
+  async function stageAction(action, question) {
+    if (question && !confirm(question)) return;
     setDocumentBusy(true);
     setError(null);
     try {
-      const { downloadUrl } = await api.get(`/api/leases/${id}/document-url`);
+      await api.post(`/api/leases/${id}/${action}`, { timeZone: TIME_ZONE });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDocumentBusy(false);
+    }
+  }
+
+  async function handleStatus(status) {
+    setError(null);
+    try {
+      await api.put(`/api/leases/${id}`, { status });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleViewDocument(which = "signed") {
+    setDocumentBusy(true);
+    setError(null);
+    try {
+      const { downloadUrl } = await api.get(`/api/leases/${id}/${which === "generated" ? "generated-document-url" : "document-url"}?timeZone=${encodeURIComponent(TIME_ZONE)}`);
       window.open(downloadUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
       setError(err.message);
@@ -162,7 +191,7 @@ export default function LeaseDetailPage() {
   }
 
   async function handleDeleteDocument() {
-    if (!confirm("Remove the uploaded lease document?")) return;
+    if (!confirm("Remove the uploaded signed copy?")) return;
     setDocumentBusy(true);
     setError(null);
     try {
@@ -186,7 +215,18 @@ export default function LeaseDetailPage() {
   const blanks = lease.clauseBlanks || [];
   const blocking = (applicability?.questions || []).filter((q) => q.blocks).length;
   const missingRequired = (applicability?.clauses?.required || []).filter((c) => !c.attached).length;
-  const holding = blanks.filter((b) => b.holds).length + blocking + missingRequired;
+  const toReview = (lease.clausesToReview || []).length;
+  const holding = blanks.filter((b) => b.holds).length + blocking + missingRequired + toReview;
+  // Out for signing or signed: nothing on the lease changes (Taylor, 2026-11-29).
+  const frozen = Boolean(lease.stage) && lease.stage !== "DRAFT";
+  const lockWrap = (el, key) =>
+    frozen ? (
+      <fieldset key={key} disabled className="min-w-0 [&_button]:hidden [&_[data-left-tag]]:hidden">
+        {el}
+      </fieldset>
+    ) : (
+      el
+    );
   const warnOnly = blanks.filter((b) => !b.holds).length;
   const hasClauses = lease.leaseClauses.length > 0;
 
@@ -199,8 +239,9 @@ export default function LeaseDetailPage() {
   const pageIds = new Set(sections.flatMap((s) => s.cards.flatMap((c) => c.ids || [])));
   const pageCore = new Set(sections.flatMap((s) => s.cards.flatMap((c) => c.core || [])));
   const sectionLeft = (s) => {
+    if (frozen) return 0;
     if (s.key === "clauses")
-      return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired;
+      return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired + toReview;
     let n = s.cards.reduce((sum, c) => sum + ((c.kind !== "fields" || cardShows(catalog, lease, c)) ? cardLeft(lease, c) : 0), 0);
     if (s.key === "money" && lease.facts?.chargesFees == null && !(lease.fees || []).length) n += 1;
     return n;
@@ -215,15 +256,15 @@ export default function LeaseDetailPage() {
       case "fields":
         return <LeaseCard key={card.anchor} lease={lease} catalog={catalog} card={card} onSaved={load} />;
       case "firstMonth":
-        return <FirstMonthSection key="first-month" lease={lease} onSaved={load} />;
+        return lockWrap(<FirstMonthSection key="first-month" lease={lease} onSaved={load} />, "first-month");
       case "rentPayment":
-        return <RentPaymentSection key="rent-payment" lease={lease} onSaved={load} />;
+        return lockWrap(<RentPaymentSection key="rent-payment" lease={lease} onSaved={load} />, "rent-payment");
       case "fees":
-        return <FeesSection key="fees" lease={lease} onSaved={load} />;
+        return lockWrap(<FeesSection key="fees" lease={lease} onSaved={load} />, "fees");
       case "depositsDue":
         return (
           <div key="deposits" id="deposits" className="scroll-mt-4">
-            <DepositsDue lease={lease} onSaved={load} />
+            {lockWrap(<DepositsDue lease={lease} onSaved={load} />)}
           </div>
         );
       case "depositsHeld":
@@ -324,7 +365,11 @@ export default function LeaseDetailPage() {
             key="property-rules"
             id="property-rules"
             title="Property rules"
-            note="The property's rules, which this lease ties in, numbered. They're the same for every lease at this property."
+            note={
+              frozen
+                ? "The property's rules as they are now. The lease keeps the rules as they read when it was locked, in its clauses."
+                : "The property's rules, which this lease ties in, numbered. They're the same for every lease at this property."
+            }
             action={
               <Link to={`/properties/${p.id}#rules`} className="text-sm font-medium text-emerald-700 hover:underline">
                 Change these on the property page →
@@ -344,30 +389,82 @@ export default function LeaseDetailPage() {
         );
       }
       case "notices":
-        return <NoticesSection key="notices" lease={lease} onSaved={load} />;
+        return lockWrap(<NoticesSection key="notices" lease={lease} onSaved={load} />, "notices");
       case "builder":
         return <LeaseBuilderSection key="builder" lease={lease} onChange={load} applicability={applicability} />;
-      case "document":
+      case "document": {
+        // Two separate files (Taylor, 2026-11-29): the PDF the app makes (a
+        // draft, or the copy for signature once locked) and the
+        // signed copy the landlord uploads. Neither replaces the other.
+        const generatedLabel = lease.stage === "DRAFT" ? "Draft PDF" : "Copy for signature";
+        const canUpload = lease.stage === "OUT_FOR_SIGNING" || (lease.stage === "DRAFT" && !hasClauses);
         return (
-          <CardFrame key="document" id="lease-pdf" title="Lease PDF on file">
-            {lease.documentKey ? (
-              <div className="flex items-center gap-4">
-                <button onClick={handleViewDocument} disabled={documentBusy} className="text-emerald-700 hover:underline disabled:opacity-50">
-                  View lease PDF
-                </button>
-                <button onClick={handleDeleteDocument} disabled={documentBusy} className="text-red-600 hover:underline disabled:opacity-50">
-                  Remove
-                </button>
+          <CardFrame key="document" id="lease-pdf" title="Lease documents" alwaysEditable>
+            <div className="divide-y divide-stone-100">
+              <div className="flex flex-wrap items-center justify-between gap-3 py-2">
+                <div>
+                  <p className="font-medium text-stone-800">
+                    {generatedLabel}
+                    {lease.generatedDocumentAt && <span className="ml-2 font-normal text-stone-500">Generated {fileWhen(lease.generatedDocumentAt)}</span>}
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    {lease.stage === "DRAFT"
+                      ? "Marked DRAFT on every page, for reading over. Not for signing. Each PDF prints when it was generated."
+                      : "Made when the lease was locked. This is the copy to print or send for signing."}
+                  </p>
+                </div>
+                {lease.generatedDocumentKey ? (
+                  <button onClick={() => handleViewDocument("generated")} disabled={documentBusy} className="text-emerald-700 hover:underline disabled:opacity-50">
+                    View
+                  </button>
+                ) : (
+                  <span className="text-stone-400">{hasClauses ? "Not generated yet" : "No clauses yet"}</span>
+                )}
               </div>
-            ) : (
-              <p className="text-stone-500">No lease PDF uploaded yet. Upload the signed copy once it's signed.</p>
-            )}
+              <div className="flex flex-wrap items-center justify-between gap-3 py-2">
+                <div>
+                  <p className="font-medium text-stone-800">
+                    Signed copy
+                    {lease.documentKey && lease.documentUploadedAt && <span className="ml-2 font-normal text-stone-500">Uploaded {fileWhen(lease.documentUploadedAt)}</span>}
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    {lease.stage === "SIGNED"
+                      ? `Marked signed on ${formatDay(lease.signedAt)}. It's kept for good and can't be removed or replaced.`
+                      : lease.stage === "OUT_FOR_SIGNING"
+                        ? "Once everyone has signed, upload the signed copy here, then mark the lease as signed."
+                        : hasClauses
+                          ? "Lock the lease for signing first; the signed copy is uploaded after."
+                          : "For a lease written outside the app: upload the signed copy, then mark the lease as signed."}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  {lease.documentKey && (
+                    <button onClick={() => handleViewDocument("signed")} disabled={documentBusy} className="text-emerald-700 hover:underline disabled:opacity-50">
+                      View
+                    </button>
+                  )}
+                  {lease.documentKey && lease.stage !== "SIGNED" && (
+                    <button onClick={handleDeleteDocument} disabled={documentBusy} className="text-red-600 hover:underline disabled:opacity-50">
+                      Remove
+                    </button>
+                  )}
+                  {canUpload && (
+                    <button onClick={() => fileInputRef.current?.click()} disabled={uploading} className={editButton}>
+                      {uploading ? "Uploading..." : lease.documentKey ? "Replace" : "Upload signed copy"}
+                    </button>
+                  )}
+                  {canUpload && lease.documentKey && (
+                    <button onClick={() => stageAction("mark-signed", "Mark this lease as signed? A signed lease can never be changed or deleted.")} disabled={documentBusy} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                      Mark as signed
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
             <input ref={fileInputRef} type="file" accept="application/pdf" onChange={handleFileSelected} className="hidden" />
-            <button onClick={() => fileInputRef.current?.click()} disabled={uploading} className={editButton}>
-              {uploading ? "Uploading..." : lease.documentKey ? "Replace PDF" : "Upload PDF"}
-            </button>
           </CardFrame>
         );
+      }
       default:
         return <div key={i} />;
     }
@@ -405,31 +502,78 @@ export default function LeaseDetailPage() {
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
-            {!hasClauses ? (
-              <span className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-sm text-stone-600">No clauses yet</span>
+            {lease.stage === "SIGNED" ? (
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm text-emerald-800">Signed {formatDay(lease.signedAt)}</span>
+            ) : lease.stage === "OUT_FOR_SIGNING" ? (
+              <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm text-sky-800">Out for signing · Locked {formatDay(lease.lockedAt)}</span>
+            ) : !hasClauses ? (
+              <span className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-sm text-stone-600">Draft · No clauses yet</span>
             ) : holding > 0 ? (
               <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-sm text-amber-800">
-                {holding} {holding === 1 ? "thing" : "things"} left before the PDF
+                Draft · {holding} {holding === 1 ? "thing" : "things"} left before the PDF
               </span>
             ) : (
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm text-emerald-800">Ready for the PDF</span>
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm text-emerald-800">Draft · Ready for the PDF</span>
             )}
-            {hasClauses && holding === 0 && warnOnly > 0 && (
+            {!frozen && hasClauses && holding === 0 && warnOnly > 0 && (
               <span className="text-xs text-stone-500">
                 {warnOnly} blank{warnOnly === 1 ? "" : "s"} will print as a line
               </span>
             )}
+            {frozen && (
+              <label className="flex items-center gap-2 text-sm text-stone-600">
+                Status
+                <select value={lease.status} onChange={(e) => handleStatus(e.target.value)} className="rounded-lg border border-stone-300 px-2 py-1 text-sm focus:border-emerald-600 focus:outline-none">
+                  {Object.entries(STATUS_LABELS).map(([v, label]) => (
+                    <option key={v} value={v}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div className="flex flex-wrap justify-end gap-2">
-              {!hasClauses || holding > 0 ? (
+              {lease.stage === "OUT_FOR_SIGNING" ? (
+                <>
+                  <button onClick={() => scrollTo("lease-pdf")} className={editButton}>
+                    Signing and documents
+                  </button>
+                  <button
+                    onClick={() => stageAction("cancel-signing", "Cancel signing? The lease goes back to a draft you can change, and the copy for signature is discarded.")}
+                    disabled={documentBusy}
+                    className={editButton}
+                  >
+                    Cancel signing
+                  </button>
+                </>
+              ) : lease.stage === "SIGNED" ? (
+                <button onClick={() => scrollTo("lease-pdf")} className={editButton}>
+                  Signed copy
+                </button>
+              ) : !hasClauses || holding > 0 ? (
                 <button onClick={() => scrollTo("clauses")} className={editButton}>
                   {hasClauses ? "Show what's left" : "Go to clauses"}
                 </button>
               ) : (
-                <button onClick={() => scrollTo("generate")} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800">
-                  Generate PDF
-                </button>
+                <>
+                  <button onClick={() => scrollTo("generate")} className={editButton}>
+                    Draft PDF
+                  </button>
+                  <button
+                    onClick={() =>
+                      stageAction(
+                        "lock",
+                        "Lock this lease for signing? It makes the copy for signature, and nothing on the lease changes until you cancel signing.",
+                      )
+                    }
+                    disabled={documentBusy}
+                    className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                  >
+                    Lock for signing
+                  </button>
+                </>
               )}
-              {!lease.deleted && (
+              {!lease.deleted && lease.stage === "DRAFT" && (
                 <button onClick={handleDelete} className="px-2 text-sm text-red-600 hover:underline">
                   Delete lease
                 </button>
@@ -439,11 +583,12 @@ export default function LeaseDetailPage() {
         </div>
       </div>
 
-      <SectionedLayout sections={sections.map((s) => ({ key: s.key, title: s.title, links: s.links, left: sectionLeft(s), body: s.cards.map(renderCard) }))} />
+      <ReadOnly when={frozen}>
+        <SectionedLayout sections={sections.map((s) => ({ key: s.key, title: s.title, links: s.links, left: sectionLeft(s), body: s.cards.map(renderCard) }))} />
+      </ReadOnly>
     </div>
   );
 }
-
 // Occupants, pets and vehicles belong to the tenant and are added on the
 // tenant's page; the lease lists everything linked to its tenants.
 function RecordList({ items, empty, summary }) {

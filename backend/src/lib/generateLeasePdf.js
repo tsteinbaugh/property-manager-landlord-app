@@ -38,7 +38,10 @@ function formatDate(date) {
 // a group heading whenever a clause's group differs from the previous one.
 // Returns a Buffer, collected from pdfkit's stream events rather than
 // written to disk, since the caller uploads it straight to R2.
-function buildLeasePdf({ lease, property, entity, tenants, clauses }) {
+// `copy` says which document this is (Taylor, 2026-11-29): "DRAFT" (a draft's
+// preview, watermarked DRAFT) or "FOR_SIGNATURE" (the copy made when
+// the lease is locked, labeled so on the first page and on every page's footer).
+function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAFT", generatedAt = new Date(), timeZone = null }) {
   return new Promise((resolve, reject) => {
     // bufferPages keeps every page in memory instead of flushing it to the
     // output stream as soon as the next page starts, so a page already
@@ -64,10 +67,8 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses }) {
       tocEntries.push({ label, page: doc.bufferedPageRange().count });
     }
 
-    // Nothing in this app distinguishes a freshly generated PDF from a
-    // signed one — the landlord would replace this document with the
-    // actual signed copy afterward — so every page gets a "DRAFT"
-    // watermark until that happens. Drawn before any other content on the
+    // A draft's preview gets a "DRAFT" watermark on every page (the copy for
+    // signature is labeled instead; see `copyLabel`). Drawn before any other content on the
     // page (and re-drawn on every auto-added page via pageAdded) so it sits
     // behind the text, not on top of it. doc.x/y are restored afterward
     // since drawing at an explicit position otherwise leaves the text-flow
@@ -93,8 +94,19 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses }) {
       if (origFont) doc._font = origFont;
       doc._fontSize = origFontSize;
     }
-    drawWatermark();
-    doc.on("pageAdded", drawWatermark);
+    if (copy === "DRAFT") {
+      drawWatermark();
+      doc.on("pageAdded", drawWatermark);
+    }
+    // When it was made, in the landlord's time zone, on the first page and in
+    // every footer (Taylor, 2026-11-29).
+    const when = documentTime(generatedAt, timeZone);
+    // Only a draft says what it is; the copy for signature carries no label, since
+    // it gets printed and signed and "unsigned" would then be wrong (Taylor, 2026-11-29).
+    const copyLabel = copy === "DRAFT" ? "Draft, not for signing" : null;
+    // "Generated", never "locked", on the copy for signature too: it gets printed
+    // and signed (Taylor, 2026-11-29).
+    const madeLabel = `Generated ${when}`;
 
     const logoWidth = 50;
     const logoHeight = logoWidth * (340 / 320); // matches logo.svg's viewBox aspect ratio
@@ -102,6 +114,9 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses }) {
     doc.y = doc.page.margins.top + logoHeight + 10;
 
     doc.font("Helvetica-Bold").fontSize(18).text("Residential Lease Agreement", { align: "center" });
+    if (copyLabel) doc.font("Helvetica-Bold").fontSize(11).fillColor("#b45309").text(copyLabel.toUpperCase(), { align: "center" });
+    doc.font("Helvetica").fontSize(9).fillColor("#64748b").text(madeLabel, { align: "center" });
+    doc.fillColor("black");
     doc.moveDown(0.75);
 
     // Nothing else in this document distinguishes app-generated clause language
@@ -238,7 +253,7 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses }) {
     for (let i = 0; i < totalPages; i++) {
       doc.switchToPage(i);
       doc.font("Helvetica").fontSize(8).fillColor("#94a3b8");
-      const label = `Page ${i + 1} of ${totalPages}`;
+      const label = [copyLabel, madeLabel, `Page ${i + 1} of ${totalPages}`].filter(Boolean).join(" · ");
       const labelX = doc.page.margins.left + (doc.page.width - doc.page.margins.left - doc.page.margins.right - doc.widthOfString(label)) / 2;
       doc.text(label, labelX, doc.page.height - 40, { lineBreak: false });
       doc.fillColor("black");
@@ -263,4 +278,23 @@ function drawTocLine(doc, label, page) {
   doc.moveDown(0.4);
 }
 
-module.exports = { buildLeasePdf };
+// "November 29, 2026, 1:34 PM MST" in the given IANA time zone (the
+// landlord's browser sends it), or the server's when none or an unknown one.
+function documentTime(date, timeZone) {
+  const { day, time } = documentTimeParts(date, timeZone);
+  return `${day}, ${time}`;
+}
+
+function documentTimeParts(date, timeZone, dayLocale = "en-US") {
+  const d = new Date(date);
+  const dayOpts = dayLocale === "en-US" ? { year: "numeric", month: "long", day: "numeric" } : {};
+  const timeOpts = { hour: "numeric", minute: "2-digit", timeZoneName: "short" };
+  try {
+    const zone = { timeZone: timeZone || undefined };
+    return { day: d.toLocaleDateString(dayLocale, { ...dayOpts, ...zone }), time: d.toLocaleTimeString("en-US", { ...timeOpts, ...zone }) };
+  } catch {
+    return { day: d.toLocaleDateString(dayLocale, dayOpts), time: d.toLocaleTimeString("en-US", timeOpts) };
+  }
+}
+
+module.exports = { buildLeasePdf, documentTime, documentTimeParts };

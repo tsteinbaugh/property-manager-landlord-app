@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 // The shared layout of the app's detail pages (Taylor, 2026-11-28: the lease
 // page's redo, for every page): a side menu that stays in view, with an orange
 // dot on each section with questions left, and the sections, each a heading
@@ -12,18 +13,35 @@ export function scrollToId(id) {
 }
 
 // One headed card: title, an "N left" tag, and an action (usually Edit).
-export function CardFrame({ id, title, left = 0, action, note, children }) {
+// A page whose record can't change right now (a lease out for signing or
+// signed, 2026-11-29) wraps its sections in ReadOnly: every card then shows
+// its contents without its Edit, buttons or "N left", except a card marked
+// `alwaysEditable` (records kept about the lease, not in it).
+const ReadOnlyContext = createContext(false);
+export function ReadOnly({ when, children }) {
+  return <ReadOnlyContext.Provider value={Boolean(when)}>{children}</ReadOnlyContext.Provider>;
+}
+export const useReadOnly = () => useContext(ReadOnlyContext);
+
+export function CardFrame({ id, title, left = 0, action, note, alwaysEditable = false, children }) {
+  const readOnly = useContext(ReadOnlyContext) && !alwaysEditable;
   return (
     <div id={id} className="scroll-mt-4 space-y-3 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 text-base font-semibold text-stone-900">
           {title}
-          {left > 0 && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">{left} left</span>}
+          {!readOnly && left > 0 && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">{left} left</span>}
         </h3>
-        {action}
+        {!readOnly && action}
       </div>
       {note && <p className="text-stone-600">{note}</p>}
-      {children}
+      {readOnly ? (
+        <fieldset disabled className="min-w-0 space-y-3 [&_button]:hidden [&_form]:hidden">
+          {children}
+        </fieldset>
+      ) : (
+        children
+      )}
     </div>
   );
 }

@@ -325,6 +325,12 @@ model TenantDocument {
   @@index([tenantId])
 }
 
+enum LeaseStage {
+  DRAFT
+  OUT_FOR_SIGNING
+  SIGNED
+}
+
 enum LeaseStatus {
   ACTIVE
   EXPIRED
@@ -375,10 +381,25 @@ model Lease {
   notes  String?
   status LeaseStatus @default(ACTIVE)
 
-  // R2 object key for the uploaded lease PDF. Bucket is private — downloads
-  // go through a short-lived presigned URL generated on demand, never a
-  // stored public URL.
+  // R2 object key for the signed copy the landlord uploads. Bucket is private —
+  // downloads go through a short-lived presigned URL generated on demand,
+  // never a stored public URL.
   documentKey String?
+
+  // Draft, out for signing, signed (Taylor, 2026-11-29). A draft follows the
+  // library and the linked records; out for signing and signed are frozen
+  // (each LeaseClause keeps its frozenText, and the copy for signature is
+  // generatedDocumentKey); signed is frozen forever.
+  stage                LeaseStage @default(DRAFT)
+  lockedAt             DateTime?
+  signedAt             DateTime?
+  // The app-generated PDF: a draft's latest preview, or the unsigned copy for
+  // signature once locked. Never the same file as the signed copy above.
+  generatedDocumentKey String?
+  // When each file was made or uploaded, shown on the page and printed on the
+  // generated PDF (Taylor, 2026-11-29).
+  generatedDocumentAt  DateTime?
+  documentUploadedAt   DateTime?
 
   // Soft delete (2026-08-21) — see Tenant.deleted for the full reasoning.
   deleted   Boolean   @default(false)
@@ -468,10 +489,16 @@ model LeaseClause {
   sourceClauseId   String?
   sourceTemplateId String?
 
+  // On a draft, a provided clause's bodyText/title are the wording the landlord
+  // last reviewed and approved; the page shows the library's current wording
+  // and flags any difference (Taylor, 2026-11-24, 2026-11-29).
   title    String
   bodyText String
   group    String
   order    Int
+  // The clause exactly as it reads, filled in, when the lease was locked for
+  // signing; null on a draft.
+  frozenText String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
