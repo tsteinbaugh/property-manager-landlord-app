@@ -171,6 +171,10 @@ describe("clauseFields", () => {
     // The only flood question left on the lease is Vermont's form date.
     expect(LEASE_FIELDS.filter((q) => /flood|fema/i.test(q.id)).map((q) => q.id)).toEqual(["floodFormDate"]);
     expect(RECHECK_IDS.has("propertyFloodCount")).toBe(true);
+    // Oklahoma's description waits for "flooded in the last 5 years?" to be Yes.
+    const okDetails = PROPERTY_FIELDS.find((q) => q.id === "floodDisclosureDetails");
+    expect(isVisible(okDetails, ["OK"], {})).toBe(false);
+    expect(isVisible(okDetails, ["OK"], { floodedRecently: true })).toBe(true);
     expect(RECHECK_IDS.has("floodZoneAwareness")).toBe(false);
     const t = CLAUSE_TEMPLATES.find((x) => x.id === "flood-disclosure-il");
     const lease = {
@@ -216,6 +220,30 @@ describe("clauseFields", () => {
     expect(unit("Unit 4B", { condoUnitDesignation: "402, Building C" })).toBe("402, Building C");
     // Colorado's conversion notice keeps its own date, asked under the clause.
     expect(LEASE_FIELDS.find((f) => f.id === "conversionDeclarationDate").place).toBe("lease.clause");
+  });
+
+  it("asks recorded restrictions once on the property, in Disclosures, once the parent says one exists (2026-11-28)", () => {
+    const { CATALOG } = require("./factCatalog");
+    expect(CATALOG.property.find((q) => q.id === "environmentalRestriction").place).toBe("property.disclosures");
+    const f = (id) => PROPERTY_FIELDS.find((q) => q.id === id);
+    for (const id of ["useLimitationVolume", "recordedNoticeBook", "registryOfDeedsName", "environmentalDocumentNumber", "displayCovenants"]) expect(f(id)?.place, id).toBe("property.disclosures");
+    expect(isVisible(f("useLimitationVolume"), ["CT"], {})).toBe(false);
+    expect(isVisible(f("useLimitationVolume"), ["CT"], { environmentalRestriction: true })).toBe(true);
+    expect(isVisible(f("landUseRestrictions"), ["MI"], { knownContamination: true })).toBe(true);
+    expect(isVisible(f("noiseWaiverRecording"), ["IL"], { noiseWaiver: false })).toBe(false);
+    // Where it's recorded and what it limits are asked in every state but those with their own versions.
+    expect(isVisible(f("environmentalRecording"), ["CO"], { environmentalRestriction: true })).toBe(true);
+    expect(isVisible(f("environmentalRecording"), ["CT"], { environmentalRestriction: true })).toBe(false);
+    expect(isVisible(f("environmentalLimits"), ["WY"], { environmentalRestriction: true })).toBe(true);
+    // The two flood basics, on the Flood card for every state without its own.
+    for (const id of ["floodZone", "floodedRecently"]) {
+      const q = CATALOG.property.find((x) => x.id === id);
+      expect(q.place).toBe("property.flood");
+      expect(isVisible(q, ["CO"], {})).toBe(true);
+      expect(isVisible(q, ["NY"], {})).toBe(false);
+    }
+    // Arizona's attach-a-copy choice stays on each lease.
+    expect(LEASE_FIELDS.find((q) => q.id === "environmentalCopyAttached").place).toBe("lease.clause");
   });
 
   it("asks Wisconsin's reused follow-ups only when their answer calls for them (2026-11-28)", () => {

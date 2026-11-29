@@ -208,7 +208,7 @@ function propertyCards(property, catalog, entities) {
       group: "legal",
       title: "Flood",
       places: ["property.flood"],
-      note: "What you know about flood risk and past flooding, for the lease's flood notice. Each new lease asks you to confirm the flood history is still true.",
+      note: "What you know about flood risk and past flooding. Some states require a flood notice with the lease. Each new lease asks you to confirm the flood history is still true.",
       items: [view("property.flood")],
     },
   ]

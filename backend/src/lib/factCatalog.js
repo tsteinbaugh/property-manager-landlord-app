@@ -280,7 +280,10 @@ const PROPERTY = [
   { id: "leadExceedanceNoticeNJ", section: "Known conditions", recheck: true, type: "yesno", label: "In the past 3 years, has your water system sent you a formal notice that a lead action level exceedance was detected in the property's water service area?", states: ["NJ"] },
   { id: "leadExceedanceCorrectedNJ", section: "Known conditions", recheck: true, type: "yesno", label: "Did you receive that notice more than 12 months ago, and has the water system since corrected the exceedance?", help: "If yes to both, you don't attach it.", states: ["NJ"], showIf: { id: "leadExceedanceNoticeNJ", in: [true] } },
   { id: "leadPenaltyCitationNJ", section: "Known conditions", recheck: true, type: "yesno", label: "In the past 12 months, were you cited for violating New Jersey's Lead In Drinking Water Disclosure law, with a penalty?", states: ["NJ"] },
-  { id: "floodZone", section: "What you know about the property", type: "yesno", label: "Is the property in a FEMA special flood hazard area?", help: "FEMA's flood map: msc.fema.gov.", states: ["OR"] },
+  // The two flood basics, asked for every property on the Flood card (Taylor,
+  // 2026-11-28: "good information to know all around"), except where that
+  // state's own flood notice already asks the same thing (`allStatesExcept`).
+  { id: "floodZone", section: "What you know about the property", type: "yesno", label: "Is the property in a FEMA special flood hazard area?", help: "FEMA's flood map: msc.fema.gov.", allStatesExcept: ["CA", "IL", "NJ", "NY", "TX", "VT"] },
   {
     id: "belowFloodElevationIN",
     section: "What you know about the property",
@@ -297,7 +300,7 @@ const PROPERTY = [
     help: "The Junta de Planificación's flood zone maps show these zones.",
     states: ["PR"],
   },
-  { id: "floodedRecently", section: "What you know about the property", type: "yesno", label: `${KNOW}has the property flooded in the last 5 years?`, states: ["OK", "GA"] },
+  { id: "floodedRecently", section: "What you know about the property", recheck: true, type: "yesno", label: `${KNOW}has the property flooded in the last 5 years?`, allStatesExcept: ["FL", "IL", "NJ", "NY", "TX", "WY"] },
   { id: "bedBugs", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}does this unit, or a unit next to it, have bed bugs, or is one being treated now?`, states: ["ME"] },
   {
     id: "pestControlContract",
@@ -721,12 +724,14 @@ const STATE_CODES = [
   "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VT", "WA", "WI", "WV", "WY", "DC", "AS", "GU", "MP",
   "PR", "VI",
 ];
+for (const q of PROPERTY) if (q.allStatesExcept) q.states = STATE_CODES.filter((st) => !q.allStatesExcept.includes(st));
+
 
 // Where each question lives on the pages (Taylor, 2026-11-22: built into the
 // pages, not a separate Lease questions card). `place` is
 // "<page>.<section>": property.address, property.structural,
 // property.parking, property.utilities, property.legal, property.manager,
-// property.disclosures, property.conditions, property.flood, specs.furnishings, specs.flooring, lease.details,
+// property.disclosures, property.conditions, property.flood, property.condo, specs.furnishings, specs.flooring, lease.details,
 // lease.firstMonth, lease.notices, lease.rentPayment, account.about, account.rentals,
 // owner.location, owner.rentals.
 const PLACE_BY_SECTION = {
@@ -749,6 +754,8 @@ const PLACE_BY_SECTION = {
   Fees: "lease.feeList",
 };
 const PLACE_BY_ID = {
+  floodZone: "property.flood",
+  floodedRecently: "property.flood",
   county: "property.address",
   island: "property.address",
   waterSource: "property.utilities",
