@@ -1854,6 +1854,60 @@ const CLAUSE_TEMPLATES = [
     bodyText:
       "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. No other increase in Rent will take effect during the Term, and Landlord will not increase Rent more than once in any twelve-month period of Tenant's consecutive occupancy.",
   },
+  {
+    id: "rent-escalation-dc",
+    title: "Scheduled Rent Changes",
+    group: "Rent & Payment",
+    states: ["DC"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. In addition, Landlord will give Tenant written notice of each increase, with the District's notice of tenant rights under its lead-hazard prevention law, so that the increase takes effect on the first day on which Rent is normally paid that comes more than 60 days after the notice is given, or, if this Lease requires Tenant to give more than 30 days' notice to end it, more than that notice period plus 30 days after; if that notice is given later, the increase takes effect on the first such day after the notice period has run. No other increase in Rent will take effect during the Term.",
+  },
+  {
+    id: "rent-escalation-ca",
+    title: "Scheduled Rent Changes",
+    group: "Rent & Payment",
+    states: ["CA"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. In addition, Landlord will give Tenant written notice of each increase, delivered personally or served by mail, at least 30 days before it takes effect, or at least 90 days before an increase that, alone or with the other increases in the 12 months before it, is more than 10% of the rent charged in those 12 months; if that notice is given later, the increase takes effect only when the notice period has run. No other increase in Rent will take effect during the Term.",
+  },
+  {
+    id: "rent-escalation-or",
+    title: "Scheduled Rent Changes",
+    group: "Rent & Payment",
+    states: ["OR"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. In addition, Landlord will give Tenant written notice of each increase at least 90 days before it takes effect, stating the amount of the increase, the new Monthly Rent and the date it takes effect; if that notice is given later, the increase takes effect only when the 90 days have run. No other increase in Rent will take effect during the Term.",
+  },
+  {
+    id: "rent-escalation-me",
+    title: "Scheduled Rent Changes",
+    group: "Rent & Payment",
+    states: ["ME"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. In addition, Landlord will give Tenant written notice of each increase at least 45 days before it takes effect, or at least 75 days before an increase in Rent of 10% or more, or one that brings the total of increases in Rent in any 12-month period to 10% or more; if that notice is given late, the increase takes effect only when the notice period has run. Landlord will not increase Rent while the dwelling unit is in violation of the warranty of habitability, unless the violation was caused by Tenant or Tenant's family, guests or invitees. No other increase in Rent will take effect during the Term.",
+  },
+  {
+    id: "rent-escalation-vt",
+    title: "Scheduled Rent Changes",
+    group: "Rent & Payment",
+    states: ["VT"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. In addition, Landlord will give Tenant written notice of each increase, delivered by hand or mailed to Tenant's last known address, at least 60 days before it takes effect; if that notice is given later, the increase takes effect on the first day of the first rental period that begins after the 60 days have run. No other increase in Rent will take effect during the Term.",
+  },
+  {
+    id: "rent-escalation-md",
+    title: "Scheduled Rent Changes",
+    group: "Rent & Payment",
+    states: ["MD"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. In addition, Landlord will give Tenant written notice of each increase at least 90 days before it takes effect, as Maryland law requires. No other increase in Rent will take effect during the Term.",
+  },
   // Disclosures
   {
     id: "source-of-income-statement-co",
@@ -12612,10 +12666,10 @@ const CLAUSE_TEMPLATES = [
     id: "rent-escalation-la",
     title: "Scheduled Rent Changes",
     group: "Rent & Payment",
-    states: ["LA", "MS", "PR", "GU", "VI", "AS", "WY", "KS", "MN", "NE", "TX", "NJ", "AZ", "FL", "SC", "NC", "AL", "UT", "IL", "MO", "OK", "WI"],
+    states: ["LA", "MS", "PR", "GU", "VI", "AS", "WY", "KS", "MN", "NE", "TX", "NJ", "AZ", "FL", "SC", "NC", "AL", "UT", "IL", "MO", "OK", "WI", "KY", "WV", "NH", "DE", "MI", "PA", "IN", "GA", "AR", "NY", "AK", "HI", "MT", "SD", "TN"],
     tag: "RECOMMENDED",
     bodyText:
-      "{{#rent_escalation_kind:schedule}}Monthly Rent will change during the Term as follows: {{scheduled_rent_amounts}}.{{/rent_escalation_kind}}{{#rent_escalation_kind:index}}On {{rent_adjustment_dates}}, Monthly Rent will be adjusted, up or down, by the percentage change in {{rent_index_name}} between {{rent_index_base_month}} and the most recent month published before the adjustment date{{#rent_index_capped:yes}}, but by no more than {{rent_index_cap_percent}} percent for any one adjustment{{/rent_index_capped}}. Landlord will give Tenant written notice of each adjusted Monthly Rent, showing the calculation, at least {{escalation_notice_days}} days before it takes effect. If the index is no longer published, Monthly Rent will stay at the last adjusted amount.{{/rent_escalation_kind}} Monthly Rent will not change during the Term in any other way, except as any tax and insurance escalation Section of this Lease, if used, provides.",
+      "{{#rent_escalation_kind:schedule}}Monthly Rent will change during the Term as follows: {{scheduled_rent_amounts}}.{{/rent_escalation_kind}}{{#rent_escalation_kind:index}}On {{rent_adjustment_dates}}, Monthly Rent will be adjusted, up or down, by the percentage change in {{rent_index_name}} between {{rent_index_base_month}} and the most recent month published before the adjustment date{{#rent_index_capped:yes}}, but by no more than {{rent_index_cap_percent}} percent for any one adjustment{{/rent_index_capped}}. Landlord will give Tenant written notice of each adjusted Monthly Rent, showing the calculation, at least {{escalation_notice_days}} days before it takes effect. If the index is no longer published, Monthly Rent will stay at the last adjusted amount.{{/rent_escalation_kind}} Monthly Rent will not change during the Term in any other way, except as any Section of this Lease that passes on increases in taxes, insurance or utility costs, if used, provides.",
   },
   {
     id: "tax-insurance-escalation-la",

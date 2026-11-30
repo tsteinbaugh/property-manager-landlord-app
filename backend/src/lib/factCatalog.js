@@ -35,6 +35,7 @@
 // details, optional amounts).
 
 const { PROPERTY_FIELDS, LEASE_FIELDS } = require("./clauseFields");
+const { RENT_TABLE_STATES } = require("./rentSchedule");
 
 const NONE = { value: "NONE", label: "None", exclusive: true };
 const MULTI_UNIT = ["APARTMENT", "CONDO", "COOP", "TOWNHOUSE"];
@@ -589,7 +590,7 @@ const LEASE = [
     type: "yesno",
     label: "Does the rent change during the lease?",
     help: "Only a change written into this lease, so the tenant agrees to it by signing. A change after the lease is signed needs a signed amendment.",
-    states: ["CO"],
+    states: RENT_TABLE_STATES,
   },
   {
     id: "rentSchedule",
@@ -597,9 +598,17 @@ const LEASE = [
     type: "rentSchedule",
     label: "Rent changes",
     help: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change.",
-    helpByState: { CO: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Colorado allows at most one increase in any 12 months, and in a lease of one year or less the app keeps the rent within 2% of where it started." },
+    helpByState: {
+      CO: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Colorado allows at most one increase in any 12 months, and in a lease of one year or less the app keeps the rent within 2% of where it started.",
+      OR: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Oregon allows no increase in the first year of the tenancy, one in any 12 months, and none above the state's yearly cap. You'll still need to give the tenant 90 days' written notice before each increase.",
+      CA: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. California allows at most two increases in any 12 months, within its cap (10% at most, often less). You'll still need to give the tenant written notice before each increase.",
+      DC: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Each change must fall on the rent due day, and a rent-stabilized unit can't use this table. You'll still need to give the tenant written notice more than 60 days before each increase.",
+      VT: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Each change must fall on the rent due day. You'll still need to give the tenant 60 days' written notice before each increase.",
+      ME: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. You'll still need to give the tenant written notice before each increase: 45 days, or 75 days for an increase of 10% or more.",
+      MD: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. You'll still need to give the tenant 90 days' written notice before each increase.",
+    },
     showIf: { id: "rentChanges", in: [true] },
-    states: ["CO"],
+    states: RENT_TABLE_STATES,
   },
   {
     id: "firstMonthRent",

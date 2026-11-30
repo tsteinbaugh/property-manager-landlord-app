@@ -35,11 +35,12 @@ const PICKED_RULES = {
       { condition: { fact: "property.petsAllowed", op: "eq", value: true }, warning: "This property allows pets, but the lease has no pets clause.", added: "Added because the property allows pets." },
     ]),
   ),
-  "rent-escalation-co": {
-    condition: { fact: "lease.rentChanges", op: "eq", value: true },
-    warning: "The rent changes during this lease, but the lease has no clause listing the changes.",
-    added: "Added because the rent changes during the lease.",
-  },
+  ...Object.fromEntries(
+    ["rent-escalation-co", "rent-escalation-la", "rent-increase-terms-ma", "rent-escalation-me", "rent-escalation-vt", "rent-escalation-md", "rent-escalation-or", "rent-escalation-ca", "rent-escalation-dc"].map((id) => [
+      id,
+      { condition: { fact: "lease.rentChanges", op: "eq", value: true }, warning: "The rent changes during this lease, but the lease has no clause listing the changes.", added: "Added because the rent changes during the lease." },
+    ]),
+  ),
   "no-pets": {
     condition: { fact: "property.petsAllowed", op: "eq", value: false },
     // Not where the law bars a pet ban; an unanswered housing program doesn't stop it.

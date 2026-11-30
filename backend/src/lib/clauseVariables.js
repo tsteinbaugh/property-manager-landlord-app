@@ -107,7 +107,7 @@ const ANSWERS = Symbol("answers");
 // 2026-11-27). Each returns the question's answer, or null when the stored
 // data is missing, in which case the question is asked as before. A stored
 // value wins over an answer typed under the clause earlier.
-const { scheduleText } = require("./rentSchedule");
+const { scheduleText, RENT_TABLE_STATES } = require("./rentSchedule");
 const DERIVED = Symbol("derived");
 const PAYER = { TENANT_DIRECT: "tenant", INCLUDED: "landlord", NOT_PROVIDED: "none" };
 function unitsIn(property) {
@@ -520,6 +520,12 @@ Object.assign(DERIVE, {
   // The rent table on the lease's Rent card (Taylor, 2026-11-29): every
   // scheduled rent clause prints it once it has a change.
   scheduledRentAmounts: { from: "the rent changes on the lease's Rent card", get: ({ lease }) => scheduleText(lease) },
+  // A table on the Rent card is a set schedule, not an index.
+  // Where the Rent card asks, the clause is always the schedule: an index
+  // isn't part of the table (Taylor, 2026-11-29).
+  rentEscalationKind: { from: "the rent changes on the lease's Rent card", get: ({ lease, property }) => (scheduleText(lease) || RENT_TABLE_STATES.includes(property?.state) ? "schedule" : null) },
+  // Massachusetts' scheduled rent clause prints the same table.
+  rentChangeTerms: { from: "the rent changes on the lease's Rent card", get: ({ lease }) => scheduleText(lease) },
   // Who manages the property, for the disclosures 14 states require: a
   // manager named on the property page manages it (Taylor, 2026-11-29: don't
   // ask what the app knows); none named is still asked, since the owner may

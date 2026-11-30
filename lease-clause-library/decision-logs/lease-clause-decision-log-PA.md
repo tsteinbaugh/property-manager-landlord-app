@@ -1813,3 +1813,11 @@ Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, 
 ## No Pets clause and pets at signing (Claude Code, 2026-11-29)
 
 Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" once, like Smoking. No picks the new `no-pets` (Recommended): "Tenant will not keep any animal at the property, and will not let an occupant or guest bring or keep one there, even for a short time, unless Landlord first agrees in writing. This Section does not apply to a service animal or other assistance animal." Before it, nothing in the library restricted pets at a property that allows none. Research basis: this jurisdiction's pet-policy education rows; none bars a no-pets term in a private rental. It is hidden for federally assisted housing for the elderly or handicapped (12 U.S.C. § 1701r-1(a), read 2026-11-29). Yes picks the Pets clause (`pet-policy-pa`), whose wording now follows each tenant's "Does this tenant have pets?" answer: with a pet, the approved pets and the pet deposit, fee and rent sentences print as before; with none, those sentences are left out and the clause says no pet is approved at the start of the Lease and a later pet needs Landlord's written approval, with any pet rent, fee or deposit stated in that writing. No other text changed.
+
+## Scheduled rent changes from the Rent card (Claude Code, 2026-11-29)
+
+Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card (base rent only, amounts and dates fixed at signing), Colorado first and then each place once its law is read.
+
+Tagged the shared `rent-escalation-la` (Scheduled Rent Changes). No Pennsylvania statute governs rent steps in a lease (the whole Landlord and Tenant Act of 1951 read on palegis.us 2026-11-29; PA battery G4-01). From December 21, 2026, § 207(a)(2) bars changing a parking fee during the lease; the table is base rent only. § 511.1(d) (possession of 5 years or more: an increase in rent does not require a larger deposit) and the deposit caps measured in rent are unaffected. Retaliation (66 Pa.C.S. § 1531(c), utility-service law): whether a pre-agreed step is 'an increase in rent' is for the courts. The table's Yes hides rent-increase-midterm-ky (raise on notice).
+
+`edu-rent-escalation-pa` gained a closing pointer to the Rent card's table.

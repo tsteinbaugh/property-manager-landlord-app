@@ -59,4 +59,29 @@ describe("the Rent card's rent changes", () => {
     expect(byMonth["2027-12"]).toBe(1400);
     expect(byMonth["2028-01"]).toBe(1450);
   });
+
+  it("Oregon: no increase in the first year, one per 12 months, and the year's cap", () => {
+    const L = (rows, extra = {}) => ({ startDate: "2027-01-01", endDate: "2029-12-31", monthlyRent: 1000, facts: { rentChanges: true, rentSchedule: rows }, ...extra });
+    expect(scheduleProblems(L([{ start: "2027-06-01", amount: 1050 }]), "OR")[0]).toMatch(/first year after the tenancy begins/);
+    expect(scheduleProblems(L([{ start: "2028-01-01", amount: 1100 }, { start: "2029-01-01", amount: 1210 }]), "OR")).toEqual([]);
+    expect(scheduleProblems(L([{ start: "2028-01-01", amount: 1101 }]), "OR")[0]).toMatch(/at most \$1,100\.00/);
+    // A building put up in the last 14 years isn't capped.
+    expect(scheduleProblems(L([{ start: "2028-01-01", amount: 1300 }], { property: { yearBuilt: 2020 } }), "OR")).toEqual([]);
+  });
+
+  it("California: at most two increases in 12 months, and the 10% ceiling unless exempt", () => {
+    const L = (rows, extra = {}) => ({ startDate: "2027-01-01", endDate: "2029-12-31", monthlyRent: 1000, facts: { rentChanges: true, rentSchedule: rows }, ...extra });
+    expect(scheduleProblems(L([{ start: "2027-04-01", amount: 1020 }, { start: "2027-08-01", amount: 1040 }, { start: "2027-11-01", amount: 1060 }]), "CA")[0]).toMatch(/at most two rent increases/);
+    expect(scheduleProblems(L([{ start: "2028-01-01", amount: 1101 }]), "CA")[0]).toMatch(/at most \$1,100\.00/);
+    expect(scheduleProblems(L([{ start: "2028-01-01", amount: 1100 }, { start: "2029-01-01", amount: 1210 }]), "CA")).toEqual([]);
+    expect(scheduleProblems(L([{ start: "2028-01-01", amount: 1300 }], { leaseClauses: [{ sourceTemplateId: "tpa-exemption-notice-ca" }] }), "CA")).toEqual([]);
+  });
+
+  it("D.C.: rent due day, and no table for a rent-stabilized unit or one not yet answered", () => {
+    const L = (facts, extra = {}) => ({ startDate: "2027-01-01", endDate: "2029-12-31", monthlyRent: 1000, facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1100 }] }, property: { facts }, ...extra });
+    expect(scheduleProblems(L({}), "DC")[0]).toMatch(/answer the property's/);
+    expect(scheduleProblems(L({ programHousing: ["RENT_CONTROLLED"] }), "DC")[0]).toMatch(/rent-stabilized D\.C\. unit/);
+    expect(scheduleProblems(L({ programHousing: ["NONE"] }), "DC")).toEqual([]);
+    expect(scheduleProblems(L({ programHousing: ["NONE"] }, { rentDueDay: 3 }), "DC")[0]).toMatch(/needs to be on the 3rd/);
+  });
 });

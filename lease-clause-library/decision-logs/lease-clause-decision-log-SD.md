@@ -3397,3 +3397,11 @@ Taylor, 2026-11-28: the property page asks the smoking policy once (smoke-free, 
 ## No Pets clause and pets at signing (Claude Code, 2026-11-29)
 
 Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" once, like Smoking. No picks the new `no-pets` (Recommended): "Tenant will not keep any animal at the property, and will not let an occupant or guest bring or keep one there, even for a short time, unless Landlord first agrees in writing. This Section does not apply to a service animal or other assistance animal." Before it, nothing in the library restricted pets at a property that allows none. Research basis: this jurisdiction's pet-policy education rows; none bars a no-pets term in a private rental. It is hidden for federally assisted housing for the elderly or handicapped (12 U.S.C. § 1701r-1(a), read 2026-11-29). Yes picks the Pets clause (`pet-policy-sd`), whose wording now follows each tenant's "Does this tenant have pets?" answer: with a pet, the approved pets and the pet deposit, fee and rent sentences print as before; with none, those sentences are left out and the clause says no pet is approved at the start of the Lease and a later pet needs Landlord's written approval, with any pet rent, fee or deposit stated in that writing. No other text changed.
+
+## Scheduled rent changes from the Rent card (Claude Code, 2026-11-29)
+
+Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card (base rent only, amounts and dates fixed at signing), Colorado first and then each place once its law is read.
+
+Tagged the shared `rent-escalation-la` (Scheduled Rent Changes). Not re-read this sync (sdlegislature.gov serves statute text only through its script app): no South Dakota statute regulates a rent change written into a fixed-term lease (edu-rent-escalation-sd, read 2026-10-30); SDCL 43-32-13's 30-day modification notice covers month-to-month leases only; local rent control is preempted (SDCL 6-1-13). The retaliation action for increases 'above fair market value' (SDCL 43-32-27) is not table-testable.
+
+`edu-rent-escalation-sd` gained a closing pointer to the Rent card's table.

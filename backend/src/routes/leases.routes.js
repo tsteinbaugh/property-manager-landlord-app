@@ -702,7 +702,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // Saves answers to the lease's applicability questions (factCatalog.js);
   // a null answer clears it.
   router.put("/:id/facts", async (req, res) => {
-    const existing = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { property: { select: { state: true } } } });
+    const existing = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { property: { select: { state: true, yearBuilt: true, facts: true } } } });
     if (!existing || existing.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
@@ -711,8 +711,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const merged = mergeFacts(existing.facts, facts);
     // The rent table follows the state's limits (Taylor, 2026-11-29).
     if ("rentSchedule" in facts || "rentChanges" in facts) {
-      const full = await prisma.lease.findUnique({ where: { id: existing.id }, include: { leaseTenants: true } });
-      const problems = scheduleProblems({ ...full, facts: merged }, existing.property?.state, await priorLeaseFor(full));
+      const full = await prisma.lease.findUnique({ where: { id: existing.id }, include: { leaseTenants: true, leaseClauses: { select: { sourceTemplateId: true } } } });
+      const problems = scheduleProblems({ ...full, property: existing.property, facts: merged }, existing.property?.state, await priorLeaseFor(full));
       if (problems.length > 0) return res.status(400).json({ error: problems.join(" ") });
     }
     // A lease can't assign more parking spaces than the property has (Taylor, 2026-11-23).

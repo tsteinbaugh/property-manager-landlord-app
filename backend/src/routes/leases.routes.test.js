@@ -2160,6 +2160,59 @@ describe("leases routes", () => {
       expect(no.status).toBe(200);
       expect(templateIds(no)).not.toContain("rent-escalation-co");
     });
+
+    it("in Kentucky, a Yes uses the shared Scheduled Rent Changes clause and hides the raise-on-notice clause", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "KY" } });
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), endDate: new Date("2028-12-31"), monthlyRent: "1200.00" } });
+      await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "rent-increase-midterm-ky" });
+      const res = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });
+      expect(res.status).toBe(200);
+      expect(templateIds(res)).toContain("rent-escalation-la");
+      expect(templateIds(res)).not.toContain("rent-increase-midterm-ky");
+      const clause = res.body.leaseClauses.find((c) => c.sourceTemplateId === "rent-escalation-la");
+      expect(clause.resolvedBodyText).toMatch(/^Monthly Rent will change during the Term as follows: from January 1, 2027 \(the start of the Term\), \$1,200\.00; from January 1, 2028, \$1,250\.00\./);
+      expect(clause.resolvedBodyText).not.toMatch(/index/);
+    });
+
+    const stateLease = async (state, extra = {}) => {
+      await prisma.property.update({ where: { id: property.id }, data: { state } });
+      return prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), endDate: new Date("2028-12-31"), monthlyRent: "1200.00", ...extra } });
+    };
+
+    it("in Massachusetts, the table fills the state's scheduled rent clause", async () => {
+      const lease = await stateLease("MA");
+      const res = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });
+      expect(res.status).toBe(200);
+      const clause = res.body.leaseClauses.find((c) => c.sourceTemplateId === "rent-increase-terms-ma");
+      expect(clause.resolvedBodyText).toMatch(/^Monthly Rent will change during the Term as follows: from January 1, 2027 \(the start of the Term\), \$1,200\.00; from January 1, 2028, \$1,250\.00\./);
+    });
+
+    it("in Maine, a Yes adds the clause with the notice and takes off the raise-on-notice clause", async () => {
+      const lease = await stateLease("ME");
+      await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "midterm-rent-increase-me" });
+      const res = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });
+      expect(templateIds(res)).toContain("rent-escalation-me");
+      expect(templateIds(res)).not.toContain("midterm-rent-increase-me");
+      expect(res.body.leaseClauses.find((c) => c.sourceTemplateId === "rent-escalation-me").resolvedBodyText).toMatch(/at least 45 days before it takes effect/);
+    });
+
+    it("in Vermont, a change has to fall on the rent due day", async () => {
+      const lease = await stateLease("VT", { rentDueDay: 5 });
+      const bad = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });
+      expect(bad.status).toBe(400);
+      expect(bad.body.error).toMatch(/needs to be on the 5th, the day rent is due/);
+      const good = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-05", amount: 1250 }] } });
+      expect(good.status).toBe(200);
+      expect(templateIds(good)).toContain("rent-escalation-vt");
+    });
+
+    it("isn't asked in Iowa or Washington, where no increase can take effect before the lease ends", () => {
+      const { CATALOG } = require("../lib/factCatalog");
+      const q = Object.values(CATALOG).flat().find((x) => x && x.id === "rentChanges");
+      expect(q.states).toContain("ME");
+      expect(q.states).not.toContain("IA");
+      expect(q.states).not.toContain("WA");
+    });
   });
 
   describe("required clauses are locked in", () => {
