@@ -36,7 +36,7 @@ const PICKED_RULES = {
     ]),
   ),
   ...Object.fromEntries(
-    ["rent-escalation-co", "rent-escalation-la", "rent-increase-terms-ma", "rent-escalation-me", "rent-escalation-vt", "rent-escalation-md", "rent-escalation-or", "rent-escalation-ca", "rent-escalation-dc"].map((id) => [
+    ["rent-escalation-co", "rent-escalation-la", "rent-increase-terms-ma", "rent-escalation-me", "rent-escalation-vt", "rent-escalation-md", "rent-escalation-or", "rent-escalation-ca", "rent-escalation-dc", "rent-increase-midterm-ct", "rent-escalation-id", "rent-escalation-nv", "rent-escalation-nd", "rent-escalation-oh", "rent-increase-midterm-ri", "rent-escalation-va", "rent-escalation-mp", "rent-increase-notice-nv"].map((id) => [
       id,
       { condition: { fact: "lease.rentChanges", op: "eq", value: true }, warning: "The rent changes during this lease, but the lease has no clause listing the changes.", added: "Added because the rent changes during the lease." },
     ]),

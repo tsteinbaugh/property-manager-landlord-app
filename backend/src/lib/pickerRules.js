@@ -1776,6 +1776,38 @@ const PICKER_RULES = {
     condition: {"fact":"lease.rentChanges","op":"eq","value":false},
     note: "when the lease lists the rent changes, since it lets you raise the rent on notice instead",
   },
+  "rent-increase-midterm-ct": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-escalation-id": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-escalation-nv": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-escalation-nd": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-escalation-oh": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-escalation-va": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-escalation-mp": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-increase-midterm-mp": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":false},
+    note: "when the lease lists the rent changes, since it lets you raise the rent on notice instead",
+  },
   "rent-increase-notice-co": {
     condition: {"fact":"lease.rentChanges","op":"eq","value":false},
     note: "when the rent changes during the lease, since it promises no increase during the term",

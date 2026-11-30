@@ -13,7 +13,8 @@
 // 59.18.140(3)(a)) and New Mexico (NMSA 1978, § 47-8-15(F) may be the only
 // way to raise rent; for the courts, and no wording works under that reading).
 const RENT_TABLE_STATES = ["CO", "KY", "WV", "NH", "DE", "MI", "PA", "IN", "GA", "AR", "NY", "MA", "ME", "VT", "MD", "OR", "CA", "DC", "AK", "HI", "MT", "SD", "TN",
-  "LA", "MS", "PR", "GU", "VI", "AS", "WY", "KS", "MN", "NE", "TX", "NJ", "AZ", "FL", "SC", "NC", "AL", "UT", "IL", "MO", "OK", "WI"];
+  "LA", "MS", "PR", "GU", "VI", "AS", "WY", "KS", "MN", "NE", "TX", "NJ", "AZ", "FL", "SC", "NC", "AL", "UT", "IL", "MO", "OK", "WI",
+  "CT", "ID", "NV", "ND", "OH", "RI", "VA", "MP"];
 
 
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : String(d)).slice(0, 10));

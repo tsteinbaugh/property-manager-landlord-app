@@ -524,6 +524,9 @@ Object.assign(DERIVE, {
   // Where the Rent card asks, the clause is always the schedule: an index
   // isn't part of the table (Taylor, 2026-11-29).
   rentEscalationKind: { from: "the rent changes on the lease's Rent card", get: ({ lease, property }) => (scheduleText(lease) || RENT_TABLE_STATES.includes(property?.state) ? "schedule" : null) },
+  // Rhode Island's clause offers a schedule or an on-notice increase; the
+  // table is the schedule.
+  midtermRentChangeKind: { from: "the rent changes on the lease's Rent card", get: ({ lease }) => (scheduleText(lease) ? "schedule" : null) },
   // Massachusetts' scheduled rent clause prints the same table.
   rentChangeTerms: { from: "the rent changes on the lease's Rent card", get: ({ lease }) => scheduleText(lease) },
   // Who manages the property, for the disclosures 14 states require: a
@@ -713,14 +716,19 @@ Object.assign(DERIVE, {
       }
       const extra = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY"), ...flat];
       if (extra.some((x) => x.amount == null)) return null;
-      if (extra.length === 0 && billed.length === 0) return "base rent only";
+      // A rent table on the Rent card: every scheduled base rent is listed
+      // here too (Va. Code § 55.1-1204.1: the rent due per payment period
+      // for the lease period).
+      const schedule = scheduleText(src.lease);
+      const changes = schedule ? `; the base rent changes during the lease: ${schedule}` : "";
+      if (extra.length === 0 && billed.length === 0) return `base rent only${changes}`;
       const total = Number(src.lease.monthlyRent) + extra.reduce((n, x) => n + Number(x.amount), 0);
       return [
         `base rent ${money(src.lease.monthlyRent)}`,
         ...extra.map((x) => `${x.name} ${money(x.amount)}`),
         ...billed,
         billed.length ? `total ${money(total)} plus the utility charges listed` : `total ${money(total)}`,
-      ].join("; ");
+      ].join("; ") + (schedule ? `, at the starting base rent${changes}` : "");
     },
   },
   // Arizona: each nonrefundable fee and its purpose (A.R.S. § 33-1321(B)).

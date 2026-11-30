@@ -2216,6 +2216,27 @@ describe("leases routes", () => {
       expect(res.body.leaseClauses.find((c) => c.sourceTemplateId === "rent-escalation-la").resolvedBodyText).toMatch(/passes on changes in taxes, insurance or utility costs/);
     });
 
+    it("in Rhode Island, the table answers the clause's schedule option", async () => {
+      const lease = await stateLease("RI");
+      const res = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });
+      const clause = res.body.leaseClauses.find((c) => c.sourceTemplateId === "rent-increase-midterm-ri");
+      expect(clause.resolvedBodyText).toMatch(/^Monthly Rent will change during the Term as follows: from January 1, 2027/);
+      expect(clause.resolvedBodyText).not.toMatch(/may increase Monthly Rent by giving Tenant written notice at least 60 days/);
+    });
+
+    it("in Nevada, a Yes adds the scheduled clause and the 60-day notice clause it relies on", async () => {
+      const lease = await stateLease("NV");
+      const res = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });
+      expect(templateIds(res)).toContain("rent-escalation-nv");
+      expect(templateIds(res)).toContain("rent-increase-notice-nv");
+    });
+
+    it("in Virginia, the first-page statement lists every scheduled base rent", () => {
+      const { DERIVE } = require("../lib/clauseVariables");
+      const lease = { startDate: "2027-01-01", endDate: "2028-12-31", monthlyRent: 1200, facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }], chargesFees: false }, fees: [] };
+      expect(DERIVE.rentItemization.get({ lease, property: { state: "VA", facts: {} } })).toBe("base rent only; the base rent changes during the lease: from January 1, 2027 (the start of the Term), $1,200.00; from January 1, 2028, $1,250.00");
+    });
+
     it("isn't asked in Iowa or Washington, where no increase can take effect before the lease ends", () => {
       const { CATALOG } = require("../lib/factCatalog");
       const q = Object.values(CATALOG).flat().find((x) => x && x.id === "rentChanges");
