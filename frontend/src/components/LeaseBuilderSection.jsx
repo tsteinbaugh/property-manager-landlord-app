@@ -50,7 +50,8 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   const missingRequired = (applicability?.clauses.required || []).filter((c) => !c.attached);
   const missingLegalDuty = (applicability?.clauses.legalDuty || []).filter((c) => !c.attached);
   // A clause the answers pick (the smoking clause, the late fee clause), if removed (2026-11-28).
-  const missingPicked = (applicability?.clauses.recommended || []).filter((c) => !c.attached);
+  // One you removed is listed under "Removed by you" instead, so it isn't asked twice.
+  const missingPicked = (applicability?.clauses.recommended || []).filter((c) => !c.attached && !(lease.removedClauseKeys || []).includes(`t:${c.templateId}`));
   const blockingQuestions = (applicability?.questions || []).filter((q) => q.blocks);
   // Recommended and Optional clauses this lease's answers rule out (pool rules
   // without a pool) are hidden from the picker unless the landlord asks to see them.
@@ -210,6 +211,30 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
     }
   }
 
+  // A draft's clauses follow its answers (Taylor, 2026-11-29): Acknowledge
+  // clears the note saying what the app added or took off, and why.
+  async function handleAcknowledge(path, body = {}) {
+    setError(null);
+    try {
+      await api.post(`/api/leases/${lease.id}/${path}`, body);
+      await onChange();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  // A clause the landlord removed stays off until added back here.
+  async function handleAddBack(key) {
+    setError(null);
+    try {
+      const [kind, id] = [key.slice(0, 1), key.slice(2)];
+      await api.post(`/api/leases/${lease.id}/clauses`, kind === "t" ? { templateId: id } : { clauseId: id });
+      await onChange();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleAddDefaults() {
     setSubmitting(true);
     setError(null);
@@ -293,6 +318,16 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   const selectedTemplate =
     selected?.kind === "template" ? templatesById.get(selected.id) : templatesById.get(library.find((c) => c.id === selected?.id)?.replacesTemplateId) || null;
   let lastGroup = null;
+  // Clauses the landlord removed from this draft, still off it (2026-11-29).
+  const removedByYou = (lease.removedClauseKeys || [])
+    .map((key) => {
+      const id = key.slice(2);
+      const own = key.startsWith("c:");
+      const title = own ? library.find((c) => c.id === id)?.title : templatesById.get(id)?.title;
+      const onLease = lease.leaseClauses.some((c) => (own ? c.sourceClauseId === id : (c.sourceTemplateId || c.standsInFor) === id));
+      return title && !onLease ? { key, title } : null;
+    })
+    .filter(Boolean);
 
   return (
     <section className="space-y-3">
@@ -310,6 +345,22 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
         <MissingFactsPanel lease={lease} questions={applicability.questions} onSaved={onChange} />
       )}
       <ClauseBlanksPanel lease={lease} onSaved={onChange} />
+
+      {(lease.clauseChangeNotes || []).length > 0 && (
+        <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+          <p className="font-medium text-amber-900">Taken off this lease because its answers changed</p>
+          {lease.clauseChangeNotes.map((n) => (
+            <div key={n.templateId} className="flex items-start justify-between gap-3">
+              <p className="text-amber-900">
+                <span className="font-medium">{n.title}:</span> {n.note}
+              </p>
+              <button onClick={() => handleAcknowledge("clause-changes/acknowledge", { templateId: n.templateId })} className="shrink-0 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100">
+                Acknowledge
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {lease.leaseClauses.length > 0 && (missingRequired.length > 0 || missingLegalDuty.length > 0 || missingPicked.length > 0) && (
         <MissingClausesNotice
@@ -415,6 +466,14 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                         <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">No longer in the library</span>
                       )}
                     </p>
+                    {clause.changeNote && (
+                      <div className="mt-2 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                        <p>{clause.changeNote}</p>
+                        <button onClick={() => handleAcknowledge(`clauses/${clause.id}/acknowledge`)} className="shrink-0 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-medium hover:bg-amber-100">
+                          Acknowledge
+                        </button>
+                      </div>
+                    )}
                     {clause.library && <LibraryChange clause={clause} onReview={(action) => handleReview(clause.id, action)} onRemove={() => handleRemove(clause.id)} />}
                     <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{clause.resolvedBodyText}</p>
                     <ClauseTerms clause={clause} lease={lease} onSaved={onChange} />
@@ -448,6 +507,22 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
         </div>
       )}
 
+      {removedByYou.length > 0 && (
+        <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm">
+          <p className="mb-1 font-medium text-stone-700">Removed by you, and kept off this lease</p>
+          <ul className="space-y-1">
+            {removedByYou.map(({ key, title }) => (
+              <li key={key} className="flex items-center justify-between gap-3 text-stone-600">
+                <span>{title}</span>
+                <button onClick={() => handleAddBack(key)} className="text-emerald-700 hover:underline">
+                  Add back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {addMode === null && (
         <div className="flex flex-wrap gap-2">
           <button
@@ -455,7 +530,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
             disabled={submitting}
             className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
           >
-            Add my default clauses
+            Add my defaults to this lease
           </button>
           <button
             onClick={() => setAddMode("library")}

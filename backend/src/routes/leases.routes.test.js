@@ -1046,7 +1046,8 @@ describe("leases routes", () => {
       expect(res.status).toBe(204);
 
       const updated = await request(app).get(`/api/leases/${lease.id}`);
-      expect(updated.body.leaseClauses).toEqual([]);
+      expect(updated.body.leaseClauses.find((c) => c.id === leaseClauseId)).toBeUndefined();
+      expect(updated.body.removedClauseKeys).toContain(`c:${clause.id}`);
 
       const libraryClause = await prisma.clause.findUnique({ where: { id: clause.id } });
       expect(libraryClause).not.toBeNull();
@@ -1442,15 +1443,15 @@ describe("leases routes", () => {
       expect(res.body.blockingQuestions.map((q) => q.key)).toContain("property.yearBuilt");
     });
 
-    it("refuses to generate while a clause the law requires is missing, naming it", async () => {
+    it("puts a clause the law requires on a draft before generating, saying why (2026-11-29)", async () => {
       const bare = await prisma.lease.create({
         data: { propertyId: property.id, userId: property.userId, startDate: new Date("2026-09-01"), monthlyRent: "1800.00" },
       });
       await request(app).post(`/api/leases/${bare.id}/clauses`).send({ templateId: "rent-payment" });
       const res = await request(app).post(`/api/leases/${bare.id}/generate-document`);
-      expect(res.status).toBe(409);
-      expect(res.body.missingRequired.length).toBeGreaterThan(0);
-      expect(res.body.missingRequired.map((c) => c.templateId)).toContain("lead-based-paint");
+      expect((res.body.missingRequired || []).map((c) => c.templateId)).not.toContain("lead-based-paint");
+      const lead = await prisma.leaseClause.findFirst({ where: { leaseId: bare.id, sourceTemplateId: "lead-based-paint" } });
+      expect(lead.changeNote).toMatch(/^Added because the law requires it/);
     });
 
     it("generates and attaches a PDF document", async () => {
@@ -1967,23 +1968,41 @@ describe("leases routes", () => {
       res = await request(app).get(`/api/leases/${lease.id}/applicability`);
       expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "smoking-policy", attached: true })]);
 
-      // Recommended, so it can be removed; the builder then warns.
+      // Recommended, so it can be removed; it then stays off, and the builder warns.
       const clause = full.body.leaseClauses.find((c) => c.sourceTemplateId === "smoking-policy");
       expect((await request(app).delete(`/api/leases/${lease.id}/clauses/${clause.id}`)).status).toBe(204);
       res = await request(app).get(`/api/leases/${lease.id}/applicability`);
       expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "smoking-policy", attached: false, note: "This property is smoke-free, but the lease has no smoking clause." })]);
+      full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).not.toContain("smoking-policy");
+      expect(full.body.removedClauseKeys).toContain("t:smoking-policy");
 
-      // Designated areas: the other version is picked, and the old one no longer counts.
+      // Added back by hand, it's no longer "removed by you".
       await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "smoking-policy" });
-      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { smokingAllowed: "DESIGNATED", smokingAreas: "the back patio" } });
-      res = await request(app).get(`/api/leases/${lease.id}/applicability`);
-      expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "smoking-designated-areas", attached: false })]);
-      expect(res.body.hidden.map((h) => h.templateId)).toContain("smoking-policy");
+      full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(full.body.removedClauseKeys).not.toContain("t:smoking-policy");
 
-      // Allowed: no smoking clause is picked or offered.
+      // Designated areas: the draft swaps versions on its own, saying why.
+      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { smokingAllowed: "DESIGNATED", smokingAreas: "the back patio" } });
+      full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).toContain("smoking-designated-areas");
+      expect(templateIds(full)).not.toContain("smoking-policy");
+      expect(full.body.leaseClauses.find((c) => c.sourceTemplateId === "smoking-designated-areas").changeNote).toBe("Added because the property allows smoking only in designated areas.");
+      expect(full.body.clauseChangeNotes).toEqual([expect.objectContaining({ templateId: "smoking-policy", note: "Removed because it doesn't apply when the property isn’t smoke-free." })]);
+
+      // Acknowledge clears both notes.
+      const added = full.body.leaseClauses.find((c) => c.sourceTemplateId === "smoking-designated-areas");
+      await request(app).post(`/api/leases/${lease.id}/clauses/${added.id}/acknowledge`);
+      full = (await request(app).post(`/api/leases/${lease.id}/clause-changes/acknowledge`).send({ templateId: "smoking-policy" }));
+      expect(full.body.clauseChangeNotes).toEqual([]);
+      expect(full.body.leaseClauses.find((c) => c.id === added.id).changeNote).toBeNull();
+
+      // Allowed: no smoking clause is picked, and the draft's comes off.
       await request(app).put(`/api/properties/${property.id}/facts`).send({ facts: { smokingAllowed: "ALLOWED" } });
       res = await request(app).get(`/api/leases/${lease.id}/applicability`);
       expect(res.body.clauses.recommended).toEqual([]);
+      full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).not.toContain("smoking-designated-areas");
     });
   });
 
@@ -2005,11 +2024,10 @@ describe("leases routes", () => {
 
     it("no pets: adds No Pets and hides the clauses for keeping a pet", async () => {
       const lease = await petLease("CO", { petsAllowed: false });
-      let res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      const res = await request(app).get(`/api/leases/${lease.id}/applicability`);
       expect(res.body.hidden.map((h) => h.templateId)).toEqual(expect.arrayContaining(["pet-policy", "pet-insurance-requirement"]));
       expect(res.body.hidden.map((h) => h.templateId)).not.toContain("no-pets");
-      expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "no-pets", attached: false, note: "This property doesn't allow pets, but the lease has no clause saying so." })]);
-      await request(app).post(`/api/leases/${lease.id}/clauses/add-defaults`);
+      expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "no-pets", attached: true })]);
       const full = await request(app).get(`/api/leases/${lease.id}`);
       expect(templateIds(full)).toContain("no-pets");
       expect(templateIds(full)).not.toContain("pet-policy");
@@ -2068,6 +2086,42 @@ describe("leases routes", () => {
     });
   });
 
+  describe("a draft's clauses follow its answers (2026-11-29)", () => {
+    const templateIds = (res) => res.body.leaseClauses.map((c) => c.sourceTemplateId);
+    beforeEach(async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CO", facts: {}, yearBuilt: 1950 } });
+    });
+
+    it("a new lease starts with its clauses on, the landlord's defaults included, with no notes", async () => {
+      await request(app).post("/api/clause-templates/early-termination/default");
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      expect(created.status).toBe(201);
+      expect(templateIds(created)).toEqual(expect.arrayContaining(["lead-based-paint", "early-termination"]));
+      expect(created.body.leaseClauses.every((c) => c.changeNote === null)).toBe(true);
+      await request(app).delete("/api/clause-templates/early-termination/default");
+    });
+
+    it("takes a Required clause off once the answers rule it out, saying why", async () => {
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1800.00" } });
+      let full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).toContain("lead-based-paint");
+      await prisma.property.update({ where: { id: property.id }, data: { yearBuilt: 1990 } });
+      full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).not.toContain("lead-based-paint");
+      expect(full.body.clauseChangeNotes).toEqual(expect.arrayContaining([expect.objectContaining({ templateId: "lead-based-paint", note: expect.stringMatching(/^Removed because/) })]));
+    });
+
+    it("never changes a lease out for signing", async () => {
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1800.00" } });
+      await request(app).get(`/api/leases/${lease.id}`);
+      await prisma.lease.update({ where: { id: lease.id }, data: { stage: "OUT_FOR_SIGNING" } });
+      await prisma.property.update({ where: { id: property.id }, data: { yearBuilt: 1990 } });
+      const full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).toContain("lead-based-paint");
+      expect(full.body.clauseChangeNotes).toEqual([]);
+    });
+  });
+
   describe("required clauses are locked in", () => {
     it("won't remove a clause the law requires for this lease, but removes it once it no longer applies", async () => {
       const lease = await prisma.lease.create({
@@ -2089,11 +2143,10 @@ describe("leases routes", () => {
       const lease = await prisma.lease.create({
         data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1800.00" },
       });
-      let res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      // Opening a draft puts on what the law requires (2026-11-29).
+      const res = await request(app).get(`/api/leases/${lease.id}/applicability`);
       const lead = res.body.clauses.required.find((c) => c.templateId === "lead-based-paint");
-      expect(lead.attached).toBe(false);
-      await request(app).post(`/api/leases/${lease.id}/clauses/add-defaults`);
-      res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(lead.attached).toBe(true);
       expect(res.body.clauses.required.every((c) => c.attached)).toBe(true);
     });
   });

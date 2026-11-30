@@ -337,31 +337,218 @@ async function requiredClauses(lease, userId, ctx) {
   return { required, legalDuty, recommended };
 }
 
-// The late fee clause follows the lease's "Do you charge a late fee?" (Taylor,
-// 2026-11-28): a Yes adds the state's late fee clause (the version its county
-// needs, in Tennessee) unless the lease has one or the landlord unticked it in
-// the Clause Library; a No takes the provided late fee clause off. Provided
-// clauses can't be edited, so removing one loses nothing the landlord wrote.
-async function syncLateFeeClause(leaseId, userId) {
-  const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: leaseInclude });
-  const onLease = lease.leaseClauses.filter((c) => LATE_FEE_IDS.includes(templateIdOf(c)));
-  if (lease.lateFeeCharged === false) {
-    if (onLease.length) await prisma.leaseClause.deleteMany({ where: { id: { in: onLease.map((c) => c.id) } } });
-    return;
+// A draft's clauses follow its answers (Taylor, 2026-11-29; first built for the
+// late fee clause, 2026-11-28). On a draft only, run after its answers may have
+// changed (on load, and after a lease edit): provided clauses the answers rule
+// out come off, listed on the lease with why until acknowledged; the clauses
+// the answers call for go on (Required, Legal duty unless unticked, and the
+// Recommended clauses an answer picks, such as smoking, pets and the late fee),
+// each saying why until acknowledged. Swapping a pair is one of each. A clause
+// the landlord removed stays off (removedClauseKeys), unless the law requires
+// it. The landlord's own clauses and marked defaults aren't touched here:
+// defaults go on when the lease is created, or with "Add my defaults to this
+// lease". A lease out for signing or signed never changes.
+const syncing = new Map();
+function syncDraftClauses(leaseId, userId) {
+  // One sync per lease at a time, so two page requests can't both add a clause.
+  const prior = syncing.get(leaseId) || Promise.resolve();
+  const run = prior.then(() => syncDraftClausesNow(leaseId, userId));
+  const tail = run.catch(() => {});
+  syncing.set(leaseId, tail);
+  tail.then(() => {
+    if (syncing.get(leaseId) === tail) syncing.delete(leaseId);
+  });
+  return run;
+}
+
+function addedNote(entry, kind) {
+  if (kind === "picked") return PICKED_RULES[entry.templateId]?.added || "Added because of this lease's answers.";
+  const why = applicabilityNote(entry.templateId);
+  if (kind === "required") return why ? `Added because the law requires it ${why}.` : "Added because the law requires it in this lease.";
+  return why ? `Added because the law requires you to give the tenant this ${why}.` : "Added because the law requires you to give the tenant this.";
+}
+
+function removedNote(templateId, pickerNote) {
+  if (pickerNote) return `Removed because it doesn't apply ${pickerNote}.`;
+  const why = applicabilityNote(templateId);
+  return why ? `Removed because the law calls for it only ${why}, and that no longer fits this lease.` : "Removed because this lease's answers no longer call for it.";
+}
+
+async function syncDraftClausesNow(leaseId, userId) {
+  let lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: leaseInclude });
+  if (!lease || lease.stage !== "DRAFT" || lease.deleted) return false;
+  const state = lease.property?.state ?? null;
+  if (!state) return false;
+  let ctx = await ruleContext(lease, userId);
+  const forThisState = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(state));
+  const pickerNotes = new Map(hiddenTemplates(forThisState, ctx).map((h) => [h.templateId, h.note]));
+  const exemption = coForCauseExemption(lease.property, lease);
+
+  // Off: provided clauses (or your version of one) the answers rule out.
+  const removed = [];
+  for (const lc of lease.leaseClauses) {
+    const id = templateIdOf(lc);
+    if (!id) continue;
+    const ruledOut = pickerNotes.has(id) || (APPLICABILITY_RULE_IDS.includes(id) && ruleState(id, ctx) === false) || isWrongForCauseVariant(id, exemption);
+    if (ruledOut) removed.push({ lc, note: isWrongForCauseVariant(id, exemption) ? "Removed because the other version fits this property's for-cause eviction answers." : removedNote(id, pickerNotes.get(id)) });
   }
-  if (lease.lateFeeCharged !== true || onLease.length) return;
-  const state = lease.property?.state;
-  const ctx = await ruleContext(lease, userId);
+  if (removed.length) {
+    await prisma.leaseClause.deleteMany({ where: { id: { in: removed.map((r) => r.lc.id) } } });
+    const removedIds = new Set(removed.map((r) => templateIdOf(r.lc)));
+    const notes = (Array.isArray(lease.clauseChangeNotes) ? lease.clauseChangeNotes : []).filter((n) => !removedIds.has(n.templateId));
+    const at = new Date().toISOString();
+    await prisma.lease.update({
+      where: { id: leaseId },
+      data: { clauseChangeNotes: [...notes, ...removed.map((r) => ({ templateId: templateIdOf(r.lc), title: r.lc.title, note: r.note, at }))] },
+    });
+    lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: leaseInclude });
+    ctx = await ruleContext(lease, userId);
+  }
+
+  // On: what the answers call for.
+  const removedKeys = new Set(lease.removedClauseKeys || []);
   const excluded = await prisma.defaultClauseTemplate.findMany({ where: { userId, excluded: true }, select: { templateId: true } });
   const optedOut = new Set(excluded.map((l) => l.templateId));
-  const here = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(state));
-  const superseded = new Set(here.map((t) => t.supersedes).filter(Boolean));
-  const template = here.find((t) => LATE_FEE_IDS.includes(t.id) && !superseded.has(t.id) && !optedOut.has(t.id) && picked(t.id, ctx));
-  if (!template) return;
-  const { _max } = await prisma.leaseClause.aggregate({ where: { leaseId }, _max: { order: true } });
-  await prisma.leaseClause.create({
-    data: { leaseId, order: (_max.order ?? 0) + 1, ...snapshotFor(template, await versionsInUse(userId)) },
-  });
+  const { required, legalDuty, recommended } = await requiredClauses(lease, userId, ctx);
+  const wanted = [
+    ...required.map((e) => ({ e, kind: "required" })),
+    ...legalDuty.filter((e) => !removedKeys.has(`t:${e.templateId}`)).map((e) => ({ e, kind: "legalDuty" })),
+    ...recommended.filter((e) => !removedKeys.has(`t:${e.templateId}`) && !optedOut.has(e.templateId)).map((e) => ({ e, kind: "picked" })),
+  ].filter(({ e }) => !e.attached);
+  const versions = await versionsInUse(userId);
+  const taken = new Set(lease.leaseClauses.map(templateIdOf).filter(Boolean).map(choiceGroupOf).filter(Boolean));
+  const toAdd = [];
+  for (const w of wanted) {
+    const t = TEMPLATE_BY_ID.get(w.e.templateId);
+    if (!t || toAdd.some((x) => x.t.id === t.id)) continue;
+    if (t.choiceGroup) {
+      if (taken.has(t.choiceGroup)) continue;
+      taken.add(t.choiceGroup);
+    }
+    toAdd.push({ t, note: addedNote(w.e, w.kind) });
+  }
+  if (toAdd.length) {
+    const { _max } = await prisma.leaseClause.aggregate({ where: { leaseId }, _max: { order: true } });
+    let order = (_max.order ?? 0) + 1;
+    await prisma.leaseClause.createMany({ data: toAdd.map(({ t, note }) => ({ leaseId, order: order++, changeNote: note, ...snapshotFor(t, versions) })) });
+    // A clause back on the lease is no longer listed as taken off.
+    const back = new Set(toAdd.map(({ t }) => t.id));
+    const notes = (await prisma.lease.findUnique({ where: { id: leaseId }, select: { clauseChangeNotes: true } })).clauseChangeNotes || [];
+    if (notes.some((n) => back.has(n.templateId))) await prisma.lease.update({ where: { id: leaseId }, data: { clauseChangeNotes: notes.filter((n) => !back.has(n.templateId)) } });
+  }
+  return removed.length > 0 || toAdd.length > 0;
+}
+
+// Attaches every clause the landlord has marked "include by default" (their
+// own Clause rows with isDefault: true, plus provided templates they ticked via
+// DefaultClauseTemplate) and the clauses the answers call for. Run when a lease
+// is created (Taylor, 2026-11-29: a new lease starts with its clauses on) and
+// by "Add my defaults to this lease". Already-attached clauses are skipped, so
+// it's safe to run more than once; a clause the landlord removed from this
+// lease stays off, unless the law requires it.
+async function addDefaultClauses(lease, userId) {
+  const removedKeys = new Set(lease.removedClauseKeys || []);
+
+  const alreadyAttachedClauseIds = new Set(lease.leaseClauses.map((lc) => lc.sourceClauseId).filter(Boolean));
+  const alreadyAttachedTemplateIds = new Set(lease.leaseClauses.map(templateIdOf).filter(Boolean));
+  const versions = await versionsInUse(userId);
+
+  const [defaultClauses, defaultTemplateLinks] = await Promise.all([
+    prisma.clause.findMany({ where: { userId: userId, isDefault: true } }),
+    prisma.defaultClauseTemplate.findMany({ where: { userId: userId } }),
+  ]);
+
+  // A default only applies automatically if its states list includes this lease's property
+  // state, or (personal clauses only) it's genuinely universal because the landlord never
+  // tagged it. A Colorado-tagged default shouldn't get silently attached to a lease for a
+  // property in another state just because the landlord marked it as a default.
+  //
+  // Provided templates pass treatBlankAsUniversal: false — per clauseTemplates.js's header,
+  // blank `states` there means "not yet verified for any state," not "safe everywhere," so a
+  // blank template must never auto-attach to a specific-state lease (see the
+  // security-deposit-return latent-trap finding Ohio's research surfaced and Taylor decided to
+  // fix, 2026-09-18). Personal Clause rows have no such verification concept — the landlord
+  // wrote the text themselves — so a never-tagged personal default keeps auto-attaching
+  // everywhere, unchanged.
+  const propertyState = lease.property?.state ?? null;
+  const appliesToThisLease = (states, { treatBlankAsUniversal = true } = {}) => {
+    if (!states || states.length === 0) return treatBlankAsUniversal;
+    return states.includes(propertyState);
+  };
+
+  const takenChoiceGroups = new Set([...alreadyAttachedTemplateIds].map(choiceGroupOf).filter(Boolean));
+
+  // Clauses the law requires are defaults whether or not the landlord marked them (Taylor,
+  // 2026-11-21): those it always requires, and those whose applicability rule says this
+  // property needs them (clauseApplicability.js; e.g. the lead disclosure for a home built
+  // before 1978). Only ones verified for this lease's state, and not one that a
+  // state-specific clause for this state replaces (`supersedes`).
+  const forThisState = CLAUSE_TEMPLATES.filter((t) => appliesToThisLease(t.states, { treatBlankAsUniversal: false }));
+  const supersededHere = new Set(forThisState.map((t) => t.supersedes).filter(Boolean));
+  // Legal duties that always apply (`defaultOn`), or whose rule says this lease needs them, are
+  // included too unless the landlord unticked them (Taylor, 2026-11-22); an `excluded` row
+  // records that opt-out.
+  const excludedIds = new Set(defaultTemplateLinks.filter((link) => link.excluded).map((link) => link.templateId));
+  const ctx = await ruleContext(lease, userId);
+  const isRequiredHere = (t) => {
+    if (t.alwaysDefault) return true;
+    const optedOut = excludedIds.has(t.id);
+    if (ruleApplies(t.id, ctx)) return tagIn(t, lease.property?.state) === "REQUIRED" || !optedOut;
+    // A Recommended clause the property's answers pick (its smoking clause).
+    if (picked(t.id, ctx)) return !optedOut;
+    return Boolean(t.defaultOn) && !optedOut;
+  };
+  const requiredIds = forThisState
+    .filter((t) => isRequiredHere(t) && !supersededHere.has(t.id))
+    .map((t) => t.id);
+  // A clause the landlord marked as a default is skipped when this lease's
+  // answers rule it out (pool rules for a property without a pool).
+  const ruledOut = new Set(hiddenTemplates(forThisState, ctx).map((h) => h.templateId));
+  const markedIds = defaultTemplateLinks
+    .filter((link) => !link.excluded && !ruledOut.has(link.templateId))
+    .map((link) => link.templateId);
+  const defaultTemplateIds = [...new Set([...requiredIds, ...markedIds])];
+
+  const snapshots = [
+    ...defaultClauses
+      // Your version of a provided clause comes in through that clause, below.
+      .filter((c) => !c.replacesTemplateId && !alreadyAttachedClauseIds.has(c.id) && !removedKeys.has(`c:${c.id}`) && appliesToThisLease(c.states))
+      .map((c) => ({ sourceClauseId: c.id, title: c.title, bodyText: c.bodyText, group: c.group })),
+    ...defaultTemplateIds
+      .map((templateId) => CLAUSE_TEMPLATES.find((t) => t.id === templateId))
+      .filter(
+        (t) =>
+          t &&
+          !alreadyAttachedTemplateIds.has(t.id) &&
+          (!removedKeys.has(`t:${t.id}`) || t.alwaysDefault || (ruleApplies(t.id, ctx) && tagIn(t, propertyState) === "REQUIRED")) &&
+          appliesToThisLease(t.states, { treatBlankAsUniversal: false }) &&
+          !isWrongForCauseVariant(t.id, coForCauseExemption(lease.property, lease)),
+      )
+      // At most one member per choice group: skip any whose group is
+      // already on the lease or already picked in this batch, preferring
+      // the group's designated default if the landlord somehow has more
+      // than one member marked.
+      .sort((a, b) => Number(Boolean(b.choiceGroupDefault)) - Number(Boolean(a.choiceGroupDefault)))
+      .filter((t) => {
+        if (!t.choiceGroup) return true;
+        if (takenChoiceGroups.has(t.choiceGroup)) return false;
+        takenChoiceGroups.add(t.choiceGroup);
+        return true;
+      })
+      .map((t) => snapshotFor(t, versions)),
+  ];
+
+  if (snapshots.length > 0) {
+    const { _max } = await prisma.leaseClause.aggregate({
+      where: { leaseId: lease.id },
+      _max: { order: true },
+    });
+    let nextOrder = (_max.order ?? 0) + 1;
+
+    await prisma.leaseClause.createMany({
+      data: snapshots.map((snapshot) => ({ leaseId: lease.id, order: nextOrder++, ...snapshot })),
+    });
+  }
 }
 
 function createLeasesRoutes({ r2 = defaultR2 } = {}) {
@@ -417,10 +604,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       },
       include: leaseInclude,
     });
-    if (lease.lateFeeCharged === true) {
-      await syncLateFeeClause(lease.id, req.currentUser.id);
-      lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
-    }
+    // A new lease starts with its clauses on (Taylor, 2026-11-29): the ones the
+    // answers call for and the landlord's defaults, with no "added" notes.
+    await addDefaultClauses(lease, req.currentUser.id);
+    lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
 
     res.status(201).json(withComputedLeaseFields(lease));
   });
@@ -447,7 +634,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   });
 
   router.get("/:id", async (req, res) => {
-    const lease = await prisma.lease.findUnique({
+    let lease = await prisma.lease.findUnique({
       where: { id: req.params.id },
       include: leaseInclude,
     });
@@ -455,6 +642,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
+    // An answer changed on any page (property, tenant, owner) reaches the draft here.
+    if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
 
     res.json(withComputedLeaseFields(lease));
   });
@@ -475,10 +664,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       data: answers.data,
       include: leaseInclude,
     });
-    if (lease.lateFeeCharged !== existing.lateFeeCharged) {
-      await syncLateFeeClause(lease.id, req.currentUser.id);
-      lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
-    }
+    if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
 
     res.json(withComputedLeaseFields(lease));
   });
@@ -501,11 +687,12 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
         return res.status(400).json({ error: `The property has ${spaces} parking space${Number(spaces) === 1 ? "" : "s"}, so this lease can't assign more.` });
       }
     }
-    const lease = await prisma.lease.update({
+    let lease = await prisma.lease.update({
       where: { id: existing.id },
       data: { facts: merged },
       include: leaseInclude,
     });
+    if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
     res.json(withComputedLeaseFields(lease));
   });
 
@@ -869,6 +1056,16 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     await prisma.leaseClause.create({
       data: { leaseId: lease.id, order: (_max.order ?? 0) + 1, ...snapshot },
     });
+    // Added back by hand: no longer "removed by you", nor listed as taken off.
+    const key = snapshot.sourceTemplateId || snapshot.standsInFor ? `t:${snapshot.sourceTemplateId || snapshot.standsInFor}` : snapshot.sourceClauseId ? `c:${snapshot.sourceClauseId}` : null;
+    const back = snapshot.sourceTemplateId || snapshot.standsInFor;
+    const notes = Array.isArray(lease.clauseChangeNotes) ? lease.clauseChangeNotes : [];
+    if ((key && (lease.removedClauseKeys || []).includes(key)) || notes.some((n) => n.templateId === back)) {
+      await prisma.lease.update({
+        where: { id: lease.id },
+        data: { removedClauseKeys: (lease.removedClauseKeys || []).filter((k) => k !== key), clauseChangeNotes: notes.filter((n) => n.templateId !== back) },
+      });
+    }
 
     const updatedLease = await prisma.lease.findUnique({
       where: { id: lease.id },
@@ -888,10 +1085,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // duty rules still wait on (missingFacts.js), and the clauses the law
   // requires for it now, each marked attached or missing.
   router.get("/:id/applicability", async (req, res) => {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
+    let lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
+    if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
     // A locked lease asks nothing and needs nothing more.
     if (isFrozen(lease)) return res.json({ questions: [], clauses: { required: [], legalDuty: [], recommended: [] }, hidden: [] });
     const state = lease.property?.state;
@@ -910,106 +1108,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
-
-    const alreadyAttachedClauseIds = new Set(lease.leaseClauses.map((lc) => lc.sourceClauseId).filter(Boolean));
-    const alreadyAttachedTemplateIds = new Set(lease.leaseClauses.map(templateIdOf).filter(Boolean));
-    const versions = await versionsInUse(req.currentUser.id);
-
-    const [defaultClauses, defaultTemplateLinks] = await Promise.all([
-      prisma.clause.findMany({ where: { userId: req.currentUser.id, isDefault: true } }),
-      prisma.defaultClauseTemplate.findMany({ where: { userId: req.currentUser.id } }),
-    ]);
-
-    // A default only applies automatically if its states list includes this lease's property
-    // state, or (personal clauses only) it's genuinely universal because the landlord never
-    // tagged it. A Colorado-tagged default shouldn't get silently attached to a lease for a
-    // property in another state just because the landlord marked it as a default.
-    //
-    // Provided templates pass treatBlankAsUniversal: false — per clauseTemplates.js's header,
-    // blank `states` there means "not yet verified for any state," not "safe everywhere," so a
-    // blank template must never auto-attach to a specific-state lease (see the
-    // security-deposit-return latent-trap finding Ohio's research surfaced and Taylor decided to
-    // fix, 2026-09-18). Personal Clause rows have no such verification concept — the landlord
-    // wrote the text themselves — so a never-tagged personal default keeps auto-attaching
-    // everywhere, unchanged.
-    const propertyState = lease.property?.state ?? null;
-    const appliesToThisLease = (states, { treatBlankAsUniversal = true } = {}) => {
-      if (!states || states.length === 0) return treatBlankAsUniversal;
-      return states.includes(propertyState);
-    };
-
-    const takenChoiceGroups = new Set([...alreadyAttachedTemplateIds].map(choiceGroupOf).filter(Boolean));
-
-    // Clauses the law requires are defaults whether or not the landlord marked them (Taylor,
-    // 2026-11-21): those it always requires, and those whose applicability rule says this
-    // property needs them (clauseApplicability.js; e.g. the lead disclosure for a home built
-    // before 1978). Only ones verified for this lease's state, and not one that a
-    // state-specific clause for this state replaces (`supersedes`).
-    const forThisState = CLAUSE_TEMPLATES.filter((t) => appliesToThisLease(t.states, { treatBlankAsUniversal: false }));
-    const supersededHere = new Set(forThisState.map((t) => t.supersedes).filter(Boolean));
-    // Legal duties that always apply (`defaultOn`), or whose rule says this lease needs them, are
-    // included too unless the landlord unticked them (Taylor, 2026-11-22); an `excluded` row
-    // records that opt-out.
-    const excludedIds = new Set(defaultTemplateLinks.filter((link) => link.excluded).map((link) => link.templateId));
-    const ctx = await ruleContext(lease, req.currentUser.id);
-    const isRequiredHere = (t) => {
-      if (t.alwaysDefault) return true;
-      const optedOut = excludedIds.has(t.id);
-      if (ruleApplies(t.id, ctx)) return tagIn(t, lease.property?.state) === "REQUIRED" || !optedOut;
-      // A Recommended clause the property's answers pick (its smoking clause).
-      if (picked(t.id, ctx)) return !optedOut;
-      return Boolean(t.defaultOn) && !optedOut;
-    };
-    const requiredIds = forThisState
-      .filter((t) => isRequiredHere(t) && !supersededHere.has(t.id))
-      .map((t) => t.id);
-    // A clause the landlord marked as a default is skipped when this lease's
-    // answers rule it out (pool rules for a property without a pool).
-    const ruledOut = new Set(hiddenTemplates(forThisState, ctx).map((h) => h.templateId));
-    const markedIds = defaultTemplateLinks
-      .filter((link) => !link.excluded && !ruledOut.has(link.templateId))
-      .map((link) => link.templateId);
-    const defaultTemplateIds = [...new Set([...requiredIds, ...markedIds])];
-
-    const snapshots = [
-      ...defaultClauses
-        // Your version of a provided clause comes in through that clause, below.
-        .filter((c) => !c.replacesTemplateId && !alreadyAttachedClauseIds.has(c.id) && appliesToThisLease(c.states))
-        .map((c) => ({ sourceClauseId: c.id, title: c.title, bodyText: c.bodyText, group: c.group })),
-      ...defaultTemplateIds
-        .map((templateId) => CLAUSE_TEMPLATES.find((t) => t.id === templateId))
-        .filter(
-          (t) =>
-            t &&
-            !alreadyAttachedTemplateIds.has(t.id) &&
-            appliesToThisLease(t.states, { treatBlankAsUniversal: false }) &&
-            !isWrongForCauseVariant(t.id, coForCauseExemption(lease.property, lease)),
-        )
-        // At most one member per choice group: skip any whose group is
-        // already on the lease or already picked in this batch, preferring
-        // the group's designated default if the landlord somehow has more
-        // than one member marked.
-        .sort((a, b) => Number(Boolean(b.choiceGroupDefault)) - Number(Boolean(a.choiceGroupDefault)))
-        .filter((t) => {
-          if (!t.choiceGroup) return true;
-          if (takenChoiceGroups.has(t.choiceGroup)) return false;
-          takenChoiceGroups.add(t.choiceGroup);
-          return true;
-        })
-        .map((t) => snapshotFor(t, versions)),
-    ];
-
-    if (snapshots.length > 0) {
-      const { _max } = await prisma.leaseClause.aggregate({
-        where: { leaseId: lease.id },
-        _max: { order: true },
-      });
-      let nextOrder = (_max.order ?? 0) + 1;
-
-      await prisma.leaseClause.createMany({
-        data: snapshots.map((snapshot) => ({ leaseId: lease.id, order: nextOrder++, ...snapshot })),
-      });
-    }
+    await addDefaultClauses(lease, req.currentUser.id);
 
     const updatedLease = await prisma.lease.findUnique({
       where: { id: lease.id },
@@ -1017,6 +1116,26 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     });
 
     res.status(201).json(withComputedLeaseFields(updatedLease));
+  });
+
+  // Acknowledge (Taylor, 2026-11-29): clears the note saying why the app
+  // added this clause to the draft.
+  router.post("/:id/clauses/:leaseClauseId/acknowledge", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    if (!lease || lease.userId !== req.currentUser.id) return res.status(404).json({ error: "Lease not found" });
+    const lc = await prisma.leaseClause.findUnique({ where: { id: req.params.leaseClauseId } });
+    if (!lc || lc.leaseId !== lease.id) return res.status(404).json({ error: "Clause not found on this lease" });
+    await prisma.leaseClause.update({ where: { id: lc.id }, data: { changeNote: null } });
+    res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+  // Acknowledge a clause the app took off the draft.
+  router.post("/:id/clause-changes/acknowledge", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    if (!lease || lease.userId !== req.currentUser.id) return res.status(404).json({ error: "Lease not found" });
+    const notes = Array.isArray(lease.clauseChangeNotes) ? lease.clauseChangeNotes : [];
+    const left = req.body?.templateId ? notes.filter((n) => n.templateId !== req.body.templateId) : [];
+    await prisma.lease.update({ where: { id: lease.id }, data: { clauseChangeNotes: left } });
+    res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
   });
 
   // "Reviewed and approved" (Taylor, 2026-11-29): a draft's clause whose
@@ -1106,6 +1225,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
 
     await prisma.leaseClause.delete({ where: { id: leaseClause.id } });
+    // It stays off this draft: the answers won't put it back (Taylor, 2026-11-29).
+    const key = templateIdOf(leaseClause) ? `t:${templateIdOf(leaseClause)}` : leaseClause.sourceClauseId ? `c:${leaseClause.sourceClauseId}` : null;
+    if (key && !(lease.removedClauseKeys || []).includes(key)) {
+      await prisma.lease.update({ where: { id: lease.id }, data: { removedClauseKeys: [...(lease.removedClauseKeys || []), key] } });
+    }
 
     res.status(204).send();
   });
@@ -1219,10 +1343,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // A draft's preview PDF, marked DRAFT on every page and in its file name.
   // It goes in its own slot and never touches the signed copy (2026-11-29).
   router.post("/:id/generate-document", async (req, res) => {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
+    let lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
+    if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
     const prepared = await preparePdf(lease, req.currentUser.id);
     if (prepared.status) return res.status(prepared.status).json(prepared.body);
     const generatedAt = new Date();
@@ -1249,10 +1374,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // for signature is made. Nothing on the lease changes until signing is
   // canceled.
   router.post("/:id/lock", async (req, res) => {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
+    let lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: leaseInclude });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
+    if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
     if (lease.stage !== "DRAFT") return res.status(409).json({ error: frozenError(lease) });
     if ((lease.leaseClauses || []).length === 0) return res.status(409).json({ error: "Add the lease's clauses before locking it for signing." });
     const prepared = await preparePdf(lease, req.currentUser.id);

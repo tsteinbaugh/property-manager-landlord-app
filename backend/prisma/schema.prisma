@@ -366,6 +366,12 @@ model Lease {
   // lease (2026-11-28): { questionId: ISO time }.
   confirmedConditions   Json     @default("{}")
 
+  // A draft's clauses follow its answers (Taylor, 2026-11-29). Provided clauses
+  // the landlord removed stay off ("t:<templateId>", "c:<clauseId>" for their
+  // own defaults); clauses the app took off are listed with why, until acknowledged.
+  removedClauseKeys     String[] @default([])
+  clauseChangeNotes     Json     @default("[]")
+
   // Yes/No that starts blank, like the deposit: true needs an amount over $0 (2026-11-22).
   lateFeeCharged   Boolean?
   lateFeeAmount    Decimal? @db.Decimal(10, 2)
@@ -513,6 +519,8 @@ model LeaseClause {
   // The provided clause a "Your version" copy stands in for on this lease, so
   // it counts for that clause's requirement checks, defaults and pick-one group.
   standsInFor String?
+  // Why the app added this clause to a draft, until the landlord acknowledges it (2026-11-29).
+  changeNote  String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

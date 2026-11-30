@@ -21,18 +21,18 @@ const DESIGNATED = ["smoking-designated-areas", ...["id", "mo", "mi", "mt", "ny"
 
 const PICKED_RULES = {
   ...Object.fromEntries(
-    SMOKE_FREE.map((id) => [id, { condition: { fact: "property.smokingAllowed", op: "eq", value: "SMOKE_FREE" }, warning: "This property is smoke-free, but the lease has no smoking clause." }]),
+    SMOKE_FREE.map((id) => [id, { condition: { fact: "property.smokingAllowed", op: "eq", value: "SMOKE_FREE" }, warning: "This property is smoke-free, but the lease has no smoking clause.", added: "Added because the property is smoke-free." }]),
   ),
   ...Object.fromEntries(
     DESIGNATED.map((id) => [
       id,
-      { condition: { fact: "property.smokingAllowed", op: "eq", value: "DESIGNATED" }, warning: "This property allows smoking only in designated areas, but the lease has no clause saying where." },
+      { condition: { fact: "property.smokingAllowed", op: "eq", value: "DESIGNATED" }, warning: "This property allows smoking only in designated areas, but the lease has no clause saying where.", added: "Added because the property allows smoking only in designated areas." },
     ]),
   ),
   ...Object.fromEntries(
     KEEPING_A_PET.filter((id) => id.startsWith("pet-policy")).map((id) => [
       id,
-      { condition: { fact: "property.petsAllowed", op: "eq", value: true }, warning: "This property allows pets, but the lease has no pets clause." },
+      { condition: { fact: "property.petsAllowed", op: "eq", value: true }, warning: "This property allows pets, but the lease has no pets clause.", added: "Added because the property allows pets." },
     ]),
   ),
   "no-pets": {
@@ -40,8 +40,9 @@ const PICKED_RULES = {
     // Not where the law bars a pet ban; an unanswered housing program doesn't stop it.
     unless: NO_PET_BAN,
     warning: "This property doesn't allow pets, but the lease has no clause saying so.",
+    added: "Added because the property doesn't allow pets.",
   },
-  ...Object.fromEntries(LATE_FEE.map((id) => [id, { condition: PICKER_RULES[id].condition, warning: "This lease charges a late fee, but has no late fee clause." }])),
+  ...Object.fromEntries(LATE_FEE.map((id) => [id, { condition: PICKER_RULES[id].condition, warning: "This lease charges a late fee, but has no late fee clause.", added: "Added because the lease charges a late fee." }])),
 };
 
 // True only once the property's answer picks this clause.
