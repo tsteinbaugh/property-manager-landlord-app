@@ -10655,3 +10655,9 @@ Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" 
 Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card (base rent only, amounts and dates fixed at signing), Colorado first and then each place once its law is read.
 
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the last sentence's exception now reads 'except as any Section of this Lease that passes on increases in taxes, insurance or utility costs, if used, provides' (was 'any tax and insurance escalation Section'), so a utility or operating-cost pass-through clause the lease also uses (Michigan's rent-cost-adjustment-mi, Georgia's rent-escalation-ga) is not contradicted by 'will not change during the Term in any other way'. Checked against each tagged state: it only names the lawful pass-through clauses a lease may already carry, and changes nothing where none is used.
+
+The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
+
+Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Minn. Stat. ch. 504B read on revisor.mn.gov; no cap or frequency rule; § 504B.147's notice rule applies only where the lease sets a landlord notice period for an increase, which this clause doesn't; § 504B.120's Total Monthly Payment on the first page doesn't say which period's total goes there with a schedule (backlog). A Yes hides rent-increase-midterm-mn.
+
+`edu-rent-escalation-mn` gained a closing pointer to the Rent card's table.

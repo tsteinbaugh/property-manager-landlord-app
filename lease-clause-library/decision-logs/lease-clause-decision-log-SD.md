@@ -3405,3 +3405,5 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 Tagged the shared `rent-escalation-la` (Scheduled Rent Changes). Not re-read this sync (sdlegislature.gov serves statute text only through its script app): no South Dakota statute regulates a rent change written into a fixed-term lease (edu-rent-escalation-sd, read 2026-10-30); SDCL 43-32-13's 30-day modification notice covers month-to-month leases only; local rent control is preempted (SDCL 6-1-13). The retaliation action for increases 'above fair market value' (SDCL 43-32-27) is not table-testable.
 
 `edu-rent-escalation-sd` gained a closing pointer to the Rent card's table.
+
+The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.

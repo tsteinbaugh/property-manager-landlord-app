@@ -2206,6 +2206,16 @@ describe("leases routes", () => {
       expect(templateIds(good)).toContain("rent-escalation-vt");
     });
 
+    it("in Texas, a Yes uses the shared clause and takes off the raise-on-notice clause", async () => {
+      const lease = await stateLease("TX");
+      await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "rent-increase-midterm-ky" });
+      const res = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });
+      expect(res.status).toBe(200);
+      expect(templateIds(res)).toContain("rent-escalation-la");
+      expect(templateIds(res)).not.toContain("rent-increase-midterm-ky");
+      expect(res.body.leaseClauses.find((c) => c.sourceTemplateId === "rent-escalation-la").resolvedBodyText).toMatch(/passes on changes in taxes, insurance or utility costs/);
+    });
+
     it("isn't asked in Iowa or Washington, where no increase can take effect before the lease ends", () => {
       const { CATALOG } = require("../lib/factCatalog");
       const q = Object.values(CATALOG).flat().find((x) => x && x.id === "rentChanges");

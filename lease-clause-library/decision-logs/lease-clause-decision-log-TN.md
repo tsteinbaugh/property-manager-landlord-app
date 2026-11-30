@@ -1546,3 +1546,5 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 Tagged the shared `rent-escalation-la` (Scheduled Rent Changes). Not re-read this sync (the Tennessee Code is Lexis-hosted): the library's 2026-11-07 whole-Code search found no rent-increase or escalation statute, and every 2025-2026 public chapter was screened; local rent control is preempted (Tenn. Code Ann. § 66-35-102). Retaliation in the 17 Act counties (§ 66-28-514) is not table-testable.
 
 `edu-no-rent-escalation-rule-tn` gained a closing pointer to the Rent card's table.
+
+The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.

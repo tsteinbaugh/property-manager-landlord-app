@@ -638,3 +638,9 @@ Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" 
 Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card (base rent only, amounts and dates fixed at signing), Colorado first and then each place once its law is read.
 
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the last sentence's exception now reads 'except as any Section of this Lease that passes on increases in taxes, insurance or utility costs, if used, provides' (was 'any tax and insurance escalation Section'), so a utility or operating-cost pass-through clause the lease also uses (Michigan's rent-cost-adjustment-mi, Georgia's rent-escalation-ga) is not contradicted by 'will not change during the Term in any other way'. Checked against each tagged state: it only names the lawful pass-through clauses a lease may already carry, and changes nothing where none is used.
+
+The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
+
+Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. 21 GCA ch. 48 (§ 48104(a)), 21 GCA § 9110, 18 GCA §§ 51105, 51111 and 5 GCA § 32201 read on col.guamcourts.gov (through P.L. 38-143); the 5% cap in § 51111 doesn't apply to written leases; a Governor's post-disaster rent freeze (§ 32201(c)(21)(B), up to 120 days) is event-driven. A Yes hides rent-increase-midterm-gu.
+
+`edu-rent-escalation-gu` gained a closing pointer to the Rent card's table.

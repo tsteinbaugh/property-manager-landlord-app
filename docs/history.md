@@ -411,6 +411,18 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Pet rent wording (Taylor's decision):** nine pet clauses (NJ, FL, NY, WI, WA, CT, AK, HI and the shared OR row, 18 jurisdictions) stated pet rent unconditionally; now 'if applicable', as most states' already say. Logged in each state's decision log.
 - **Built:** `clauseApplicability.js` rules read the property and the lease (`ruleApplies(id, { property, lease })`): lead (5 clauses), deposit taken unless $0 (12), a dog or cat on a tenant (MD), dated laws (WA flood, DE rights guide, DE lead certification), lease length (FL flood, a year or longer; NC rental tax, under 90 days and only with both dates), every Colorado lease (source of income). A Required clause whose rule applies is locked in; a Legal duty one is on by default and can be unticked. Each rule's test was taken from the clause's research notes.
 
+### 2026-11-29: Variable rent in the 22 places that already had the shared clause (Claude Code; Taylor: "yes")
+
+- Four agents re-read each place's limits on official sites (LA, MS, PR, GU, VI, AS, WY, KS, MN, NE, TX, NJ, AZ, FL, SC, NC, AL, UT, IL, MO, OK, WI): none limits a schedule fixed at signing (no notice, cap, frequency or renewal rule); emergency price limits and retaliation bars are event-driven and left to education. The Rent card's table is on in all 22 (48 places now). Findings are in each place's segment of `rent-escalation-la`'s notes and its decision log.
+- A Yes also hides `rent-increase-midterm-mn` and `rent-increase-midterm-gu`.
+- Uniform edit of `rent-escalation-la`: the exception now says "passes on changes in" taxes, insurance or utility costs (Illinois' prescribed property-tax form lowers rent as well as raising it); the TX note's old warning about `rent-escalation-ga`'s utility option is corrected.
+- `term-change-notice-wy`: "Rent will not change during the Term except by a written amendment" now also excepts the Scheduled Rent Changes Section, which otherwise contradicted it.
+- Education rows point to the table. Route test for Texas. Not checked on screen.
+
+### 2026-11-29: Rent card questions that only fill an optional clause (Claude Code, Taylor: "Rent concession isn't optional?")
+
+- Rent concession (description, total value, how it's applied), the prompt-payment discount's day and amount, and "Is rent paid in weekly installments?" now carry `withClause`: they show on the Rent card only while a clause using them is on the lease, and don't count toward "N left" otherwise. Checked on screen 2026-11-29 (the Colorado test lease's Rent card no longer shows Rent concession).
+
 ### 2026-11-29: Variable rent in 25 more places (Claude Code; Taylor: "start the other 25")
 
 - **Research:** four agents read each place's law on official sites (Chrome for California); each finding with its quote is in the place's decision log and the clause's notes. Question asked: can a lease fix new amounts and dates at signing, and what limits apply?

@@ -284,9 +284,9 @@ const LEASE = {
     ["utilityAllowance", "money", "Utility allowance you cover", "utility_allowance_amount"],
     ["nonrefundablePetFee", "money", "Nonrefundable pet fee", "nonrefundable_pet_fee"],
     ["totalMonthlyPayment", "money", "Total monthly payment (rent plus required fees)", "total_monthly_payment"],
-    ["concessionDescription", "text", "Rent concession", "concession_description", { help: "Each concession, its amount or value and the rental periods it covers. For example: the first month's rent is free.", helpByState: { MA: "Each period of free or reduced rent, credit or other concession, with its amount or value and the rental periods it applies to.", CA: "Each discount, incentive, concession or credit for this tenancy, or \"none\". California requires them to be listed separately from the rent.", AZ: "The free or reduced rent, move-in allowance or other concession, and its dollar value. For example: the first month's rent free, a value of $1,200." } }],
-    ["concessionValue", "money", "Rent concession: total value", "concession_total_value"],
-    ["concessionApplication", "text", "Rent concession: how it's applied", "concession_application"],
+    ["concessionDescription", "text", "Rent concession", "concession_description", { withClause: true, help: "Each concession, its amount or value and the rental periods it covers. For example: the first month's rent is free.", helpByState: { MA: "Each period of free or reduced rent, credit or other concession, with its amount or value and the rental periods it applies to.", CA: "Each discount, incentive, concession or credit for this tenancy, or \"none\". California requires them to be listed separately from the rent.", AZ: "The free or reduced rent, move-in allowance or other concession, and its dollar value. For example: the first month's rent free, a value of $1,200." } }],
+    ["concessionValue", "money", "Rent concession: total value", "concession_total_value", { withClause: true }],
+    ["concessionApplication", "text", "Rent concession: how it's applied", "concession_application", { withClause: true }],
   ],
   "lease.rentPayment": [
     ["nonelectronicPayment", "text", "Non-electronic way to pay rent", "nonelectronic_payment_method alternate_payment_method", { help: "For example: a check or money order mailed to the management office.", helpByState: { OH: "Required: a real way to pay without the portal, at no extra charge. For example: a check or money order mailed to the payment address. The payment address comes from the lease's Rent payment section." } }],
@@ -383,9 +383,9 @@ const LEASE = {
     ["furnitureDeposit", "money", "Furniture security deposit", "furniture_deposit", { ...when("furnitureDepositTaken", "yes"), helpByState: { RI: "No more than one month's rent." }, limits: { RI: { maxMonthsRent: 1, why: "Rhode Island caps the furniture deposit at one month's rent." } } }],
   ],
   "lease.rentTerms": [
-    ["rentPaidWeekly", "pickOne", "Is rent paid in weekly installments?", "rent_paid_weekly", { helpByState: { MD: "If yes, Maryland caps the late fee at $3 a week and $12 a month, and the lease says so." }, ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
-    ["promptPayDiscountDay", "text", "Day of the month the full rent must arrive for the discount", "prompt_pay_discount_day", { help: "Reads before \"day of that month\": for example, \"1st\" or \"3rd\"." }],
-    ["promptPayDiscountAmount", "money", "Discount for paying the full rent on time", "prompt_pay_discount_amount", { help: "The amount the tenant may take off that month's rent.", helpByState: { LA: "Keep it modest: Louisiana courts may cut down a stipulated amount that is so manifestly unreasonable as to be contrary to public policy." } }],
+    ["rentPaidWeekly", "pickOne", "Is rent paid in weekly installments?", "rent_paid_weekly", { withClause: true, helpByState: { MD: "If yes, Maryland caps the late fee at $3 a week and $12 a month, and the lease says so." }, ...choice(["yes", "Yes", "yes"], ["no", "No", "no"]) }],
+    ["promptPayDiscountDay", "text", "Day of the month the full rent must arrive for the discount", "prompt_pay_discount_day", { withClause: true, help: "Reads before \"day of that month\": for example, \"1st\" or \"3rd\"." }],
+    ["promptPayDiscountAmount", "money", "Discount for paying the full rent on time", "prompt_pay_discount_amount", { withClause: true, help: "The amount the tenant may take off that month's rent.", helpByState: { LA: "Keep it modest: Louisiana courts may cut down a stipulated amount that is so manifestly unreasonable as to be contrary to public policy." } }],
   ],
   "lease.clause": [
     // Wyoming's guest and smoking questions, asked under their clauses (the lease

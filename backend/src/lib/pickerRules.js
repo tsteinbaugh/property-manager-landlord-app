@@ -1768,6 +1768,14 @@ const PICKER_RULES = {
     condition: {"fact":"lease.rentChanges","op":"eq","value":false},
     note: "when the lease lists the rent changes, since it lets you raise the rent on notice instead",
   },
+  "rent-increase-midterm-mn": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":false},
+    note: "when the lease lists the rent changes, since it lets you raise the rent on notice instead",
+  },
+  "rent-increase-midterm-gu": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":false},
+    note: "when the lease lists the rent changes, since it lets you raise the rent on notice instead",
+  },
   "rent-increase-notice-co": {
     condition: {"fact":"lease.rentChanges","op":"eq","value":false},
     note: "when the rent changes during the lease, since it promises no increase during the term",
