@@ -299,7 +299,9 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
   for (const k of core) {
     const shown = CORE[k].view(lease);
     if (shown === null || shown === undefined || shown === "") continue;
-    rows.push({ key: k, label: CORE[k].viewLabel || CORE[k].label, shown, wide: CORE[k].wide });
+    // The state's deposit limit (depositCaps.js): a limit an exception may lift only warns.
+    const warning = k === "securityDepositTaken" ? lease.depositCap?.refuse || lease.depositCap?.warn || null : null;
+    rows.push({ key: k, label: CORE[k].viewLabel || CORE[k].label, shown, wide: CORE[k].wide, warning });
   }
   for (const q of cardQuestions(catalog, lease, card, facts)) {
     if (derived[q.id]) {

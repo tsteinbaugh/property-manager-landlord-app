@@ -155,6 +155,7 @@ function validateLeaseBody(body) {
 }
 
 const { scheduleProblems } = require("../lib/rentSchedule");
+const { depositCapProblem } = require("../lib/depositCaps");
 const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
   leaseClauses: true,
@@ -235,6 +236,20 @@ async function priorLeaseFor(lease) {
   return !prior.endDate || new Date(prior.endDate) >= monthBefore ? prior : null;
 }
 
+// The security deposit against the state's limit (depositCaps.js). A saved
+// lease reads its tenants' dates of birth, the property's furnished answer and,
+// in Pennsylvania, whether it renews an earlier lease.
+async function depositCapFor(lease, { fees = null } = {}) {
+  const property = await prisma.property.findUnique({ where: { id: lease.propertyId }, include: { furnitureItems: { where: { active: true }, select: { id: true } } } });
+  const leaseTenants = lease.id ? await prisma.leaseTenant.findMany({ where: { leaseId: lease.id }, include: { tenant: { select: { dateOfBirth: true, _count: { select: { pets: true } } } } } }) : [];
+  const prior = property?.state === "PA" && lease.id ? await priorLeaseFor({ ...lease, leaseTenants }) : null;
+  const petDeposit = lease.id ? (await prisma.deposit.findFirst({ where: { leaseId: lease.id, type: "PET" }, select: { amountHeld: true } }))?.amountHeld ?? null : null;
+  const feeRows = fees ?? (lease.id ? await prisma.leaseFee.findMany({ where: { leaseId: lease.id } }) : []);
+  const petCount = leaseTenants.reduce((n, lt) => n + (lt.tenant?._count?.pets || 0), 0);
+  return depositCapProblem({ lease, property, tenants: leaseTenants.map((lt) => lt.tenant), prior, petDeposit, fees: feeRows, petCount });
+}
+const DEPOSIT_CAP_FIELDS = ["securityDepositAmount", "securityDepositTaken", "monthlyRent", "leaseType", "startDate", "endDate"];
+
 // The {{variables}} the lease's clauses use, so a lease-page question that
 // only fills an optional clause shows while that clause is on (2026-11-29).
 function clauseVariablesOf(clauses) {
@@ -277,6 +292,15 @@ function withComputedLeaseFields(lease) {
     // The Rent card's table against the state's limits (an earlier lease is
     // checked too when one is passed in, before the PDF and on saving).
     rentScheduleProblems: scheduleProblems(lease, lease.property?.state, lease.priorLease || null),
+    depositCap: depositCapProblem({
+      lease,
+      property: lease.property,
+      tenants: (lease.leaseTenants || []).map((lt) => lt.tenant),
+      prior: lease.priorLease || null,
+      petDeposit: (lease.deposits || []).find((d) => d.type === "PET")?.amountHeld ?? null,
+      fees: lease.fees || [],
+      petCount: (lease.leaseTenants || []).reduce((n, lt) => n + (lt.tenant?.pets?.length || 0), 0),
+    }),
     priorLease: undefined,
     clauseBlanks: notPending(clauseBlanks(leaseClauses, context), pending, (b) => b.question?.id),
     derivedFacts: derivedFacts(context),
@@ -634,6 +658,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
 
     const answers = normalizeLeaseAnswers(pickAssignableFields(req.body));
     if (answers.error) return res.status(400).json({ error: answers.error });
+    const cap = await depositCapFor({ propertyId, facts: {}, ...answers.data });
+    if (cap.refuse) return res.status(400).json({ error: cap.refuse });
 
     let lease = await prisma.lease.create({
       data: {
@@ -684,7 +710,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     // An answer changed on any page (property, tenant, owner) reaches the draft here.
     if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
 
-    res.json(withComputedLeaseFields({ ...lease, priorLease: lease.facts?.rentChanges === true ? await priorLeaseFor(lease) : null }));
+    res.json(withComputedLeaseFields({ ...lease, priorLease: lease.facts?.rentChanges === true || lease.property?.state === "PA" ? await priorLeaseFor(lease) : null }));
   });
 
   router.put("/:id", async (req, res) => {
@@ -697,6 +723,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
 
     const answers = normalizeLeaseAnswers(pickAssignableFields(req.body), existing);
     if (answers.error) return res.status(400).json({ error: answers.error });
+    if (DEPOSIT_CAP_FIELDS.some((k) => k in answers.data)) {
+      const cap = await depositCapFor({ ...existing, ...answers.data });
+      if (cap.refuse) return res.status(400).json({ error: cap.refuse });
+    }
 
     let lease = await prisma.lease.update({
       where: { id: req.params.id },
@@ -723,6 +753,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       const full = await prisma.lease.findUnique({ where: { id: existing.id }, include: { leaseTenants: true, leaseClauses: { select: { sourceTemplateId: true } } } });
       const problems = scheduleProblems({ ...full, property: existing.property, facts: merged }, existing.property?.state, await priorLeaseFor(full));
       if (problems.length > 0) return res.status(400).json({ error: problems.join(" ") });
+    }
+    if ("rentSchedule" in facts || "rentChanges" in facts || "seasonal" in facts) {
+      const cap = await depositCapFor({ ...existing, facts: merged });
+      if (cap.refuse) return res.status(400).json({ error: cap.refuse });
     }
     // A lease can't assign more parking spaces than the property has (Taylor, 2026-11-23).
     if (merged.parkingAssigned != null) {
@@ -1293,6 +1327,12 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return;
     const { data, error } = validateFee(req.body || {}, {}, lease.property?.state);
     if (error) return res.status(400).json({ error });
+    // A refundable fee is security, counted toward the deposit limit (depositCaps.js).
+    if (data.refundable === true) {
+      const fees = [...(await prisma.leaseFee.findMany({ where: { leaseId: lease.id } })), data];
+      const cap = await depositCapFor(lease, { fees });
+      if (cap.refuse) return res.status(400).json({ error: cap.refuse });
+    }
     const fee = await prisma.leaseFee.create({ data: { ...data, leaseId: lease.id } });
     res.status(201).json(fee);
   });
@@ -1303,6 +1343,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!existing || existing.leaseId !== lease.id) return res.status(404).json({ error: "Fee not found" });
     const { data, error } = validateFee(req.body || {}, { ...existing, amount: existing.amount === null ? null : Number(existing.amount) }, lease.property?.state);
     if (error) return res.status(400).json({ error });
+    if ((data.refundable ?? existing.refundable) === true) {
+      const fees = (await prisma.leaseFee.findMany({ where: { leaseId: lease.id } })).map((f) => (f.id === existing.id ? { ...f, ...data } : f));
+      const cap = await depositCapFor(lease, { fees });
+      if (cap.refuse) return res.status(400).json({ error: cap.refuse });
+    }
     res.json(await prisma.leaseFee.update({ where: { id: existing.id }, data }));
   });
   router.delete("/:id/fees/:feeId", async (req, res) => {
@@ -1343,6 +1388,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (rentProblems.length > 0) {
       return { status: 409, body: { error: `Fix the rent changes on the Rent card first: ${rentProblems.join(" ")}`, rentScheduleProblems: rentProblems } };
     }
+    const cap = await depositCapFor(lease);
+    if (cap.refuse) return { status: 409, body: { error: `Lower the security deposit first: ${cap.refuse}` } };
     const ruleCtx = await ruleContext(lease, userId);
     const forState = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(lease.property?.state));
     const blockingQuestions = notPending(missingFacts(forState, ruleCtx), conditionsToConfirm(lease), (q) => q.id).filter((q) => q.blocks);

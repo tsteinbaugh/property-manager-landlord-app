@@ -761,3 +761,12 @@ describe("fire sprinkler and fire alarm answers from Property Specs", () => {
     expect(ctx({ buildingFireSprinkler: "does not have" }).building_fire_sprinkler).toBe("does not have");
   });
 });
+
+describe("the Virgin Islands interest cap (2026-11-30)", () => {
+  it("refuses more than 18.5 percent a year, read from 11 V.I.C. § 951(b)(1)", () => {
+    const { limitError } = require("./factCatalog");
+    const q = LEASE_FIELDS.find((f) => f.id === "unpaidInterestPercent");
+    expect(limitError(q, 18.5, "VI")).toBeNull();
+    expect(limitError(q, 19, "VI")).toMatch(/18\.5 percent/);
+  });
+});

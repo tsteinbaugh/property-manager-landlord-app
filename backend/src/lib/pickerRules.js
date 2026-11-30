@@ -1917,11 +1917,6 @@ const PICKER_RULES = {
     condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
     note: "when the property doesn’t limit smoking to designated areas",
   },
-  // Its policy section reads smoke-free or set areas only.
-  "smoke-drift-waiver-wy": {
-    condition: {"fact":"property.smokingAllowed","op":"ne","value":"ALLOWED"},
-    note: "when smoking is allowed at the property",
-  },
 };
 
 // Pets (Taylor, 2026-11-29): the property's "Are pets allowed?" answer. A No

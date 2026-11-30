@@ -56,6 +56,19 @@ describe("clause templates route", () => {
     expect(missing.status).toBe(404);
   });
 
+  it("serves a state's education that no clause links to, for the browse page (2026-11-30)", async () => {
+    const res = await request(app).get("/api/clause-templates/guide/CO");
+    expect(res.status).toBe(200);
+    expect(res.body.length).toBeGreaterThan(100);
+    expect(Object.keys(res.body[0]).sort()).toEqual(["bodyText", "group", "id", "title"]);
+    // Rows a clause links to show under that clause instead.
+    expect(res.body.map((r) => r.id)).not.toContain("edu-no-holdover-multiplier-rule-co");
+    expect(res.body.every((r) => r.id.startsWith("edu-") || r.id)).toBe(true);
+    expect((await request(app).get("/api/clause-templates/guide/co")).status).toBe(200);
+    expect((await request(app).get("/api/clause-templates/guide/shared")).status).toBe(404);
+    expect((await request(app).get("/api/clause-templates/guide/..%2Fclauses")).status).toBe(404);
+  });
+
   it("returns a large static template list, each with a valid group", async () => {
     const { CLAUSE_GROUPS } = require("../lib/clauseGroups");
     const res = await request(app).get("/api/clause-templates");

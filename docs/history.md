@@ -411,6 +411,41 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Pet rent wording (Taylor's decision):** nine pet clauses (NJ, FL, NY, WI, WA, CT, AK, HI and the shared OR row, 18 jurisdictions) stated pet rent unconditionally; now 'if applicable', as most states' already say. Logged in each state's decision log.
 - **Built:** `clauseApplicability.js` rules read the property and the lease (`ruleApplies(id, { property, lease })`): lead (5 clauses), deposit taken unless $0 (12), a dog or cat on a tenant (MD), dated laws (WA flood, DE rights guide, DE lead certification), lease length (FL flood, a year or longer; NC rental tax, under 90 days and only with both dates), every Colorado lease (source of income). A Required clause whose rule applies is locked in; a Legal duty one is on by default and can be unticked. Each rule's test was taken from the clause's research notes.
 
+### 2026-11-30: Security deposit limits, state by state (Claude Code; Taylor approved, backlog (9))
+
+- Every limit was read from its statute first. Official copies are in `~/deposit-caps-2026-11-30/<ST>/`; background agents fetched the sites that answer scripts, and each quote was checked against the saved file. Chrome read the rest: Lexis for GA and AR, ALISON, akleg, nysenate, malegislature, leginfo, palegis, sdlegislature, the Hawaii capitol site and NJ's NXT.
+- Places with a limit: AK, AL, AR, AZ, CA, CO, CT, DC, DE, GA, GU, HI, IA, KS, MA, MD, ME, MI, MO, NC, ND, NE, NH, NJ, NM, NV, NY, PA, RI, SD, VA. The rest have none (the library's education rows).
+- How it works (`backend/src/lib/depositCaps.js`): the lease's security deposit amount is checked against the lowest base rent the lease states, meaning its Monthly Rent and each amount in the Rent card's table.
+  - **Refused, with the reason:** a limit no lawful exception can lift for that lease.
+  - **Warned on the lease page's Rent card (saves):** a limit with an exception that may fit an ordinary landlord but the app can't check, or the part of a limit between its base and its exception's maximum. Examples: AR's and NH's small owners, NJ's owner-occupied two-unit, AL's extra security, ND's tenant history, SD's special conditions, CA's small landlord, MD's utility assistance.
+  - **Facts the limit reads:** furnished (KS, DE), each tenant's date of birth (CT's 62 or older), the lease type and term (NC, NM, DE), a renewal (PA), rent over $2,000 (AK), a seasonal lease (NY), and the start date (CO's 2027 exception).
+  - **When it's checked:** saving the lease, saving the Rent card's table or the seasonal answer, and the PDF (held while a refused limit is exceeded).
+- Statute findings worth noting:
+  - Colorado's § 38-12-102.5 was amended by SB 26-054: from January 1, 2027 the cap doesn't apply to a post-closing occupancy agreement where the landlord bought the home from the tenant (the CO education row already says so).
+  - Delaware's cap reaches only a lease of a year or more, and a month-to-month tenancy after a year.
+  - New Mexico caps only leases shorter than a year.
+- Tests added; 708 backend tests at this point.
+- Finished the same day (Taylor: "finish the not done"):
+  - **D.C.:** 14 DCMR 308.2 was read through dcregs.dc.gov's own "View text" (the rule is served only as a Word file; read in the page, no file saved): "shall not exceed an amount equivalent to the first full month's rent charged that tenant for the dwelling unit, and shall be charged only once." D.C. joins at one month's rent. Its pet deposit counts inside the limit, except for a lease beginning after October 1, 2026, which may take a separate pet deposit of up to 15% of the monthly rent (D.C. Code § 42-3505.10(b-3), from the emergency text that expires February 7, 2027; recheck then).
+  - **Totals:** every refundable one-time fee on the Fees card counts toward the limit, and so does the pet deposit held, where the place counts it. Where the law allows a pet deposit beside the limit, the pet deposit is held to its own limit, with no exception: CO $300, KS half a month, NE a quarter, AK, HI and DE one month, GU $500 a pet, ND the greater of $2,500 or two months, D.C. 15% (as above). Missouri leaves a pet deposit out.
+  - **Fees card:** a refundable fee that takes the lease over a refused limit is refused. A pet deposit over a limit shows on the Rent card and holds the PDF; the Deposits held ledger still records what was actually taken.
+  - **Still not counted:** prepaid rent, which isn't stored.
+  - Checked on screen with a temporary Georgia lease ($1,000 rent, $2,000 deposit, $300 pet deposit): the Rent card showed "... security deposit of $2,000.00 and pet deposit of $300.00 come to $2,300.00, more than two months' rent ($2,000.00)." The fixture was deleted afterwards.
+  - The Nevada test lease, property and owner were deleted (Taylor).
+  - 712 backend tests; frontend build clean.
+
+### 2026-11-30: Chrome re-reads (AK, AL, MA), Nevada on screen, Wyoming's smoking-allowed passage, the Things to know page (Claude Code; Taylor: "do all 4")
+
+- Chrome re-reads, all matching the earlier reads: AS 34.03.020(a) and 34.03.310(a) (akleg.gov print view, Alaska Statutes 2025); 940 CMR 3.17(3)(a)2, word for word, from mass.gov's own PDF, decompressed in the page; Ala. Code §§ 35-9A-161(a), 8-31-3 and 8-31-4 (ALISON). Alabama's emergency rule: during a declared emergency, a price 25% or more above the average of the 30 days before is prima facie unconscionable, so it's event-driven, as recorded. Lexis (GA, AR, TN, MS, VI) waits on its CAPTCHA.
+- Nevada on screen (test lease `cmx3kqm1q0002tvqy9kvwpn0d`, "2 Screen Check St", owner "Screen Check Owner NV LLC", kept for Taylor's look): the Rent card shows "$1,200.00 base rent; the lease states $1,285.00 with the required monthly charges" and the Nevada help under Monthly rent and the table; the Fees card shows "Monthly Rent in the lease: $1,285.00"; the disclosure, the fees list and, after a $1,250 step on January 1, 2028, the scheduled clause ("$1,285.00; ... $1,335.00") print as designed.
+- Wyoming: `smoke-drift-waiver-wy` gains a smoking-allowed passage (smoking allowed in the dwelling and its own outdoor areas, not in interior common areas, with the disposal rule), filled from the Smoking card's "Smoking allowed"; the picker no longer hides it there, so its disclosure about smoke from other units stays. Wyoming has no smoking statute, so this is a drafting choice. Test added.
+- The Things to know page (`/clauses/guide`, linked from the Clause Library): each state's education rows that no clause links to (about 230 a state), by section, with a search box; the same states as the Clause Library (all in development). `GET /api/clause-templates/guide/:state` reads only a state with an education file. Checked on screen (Colorado).
+- Lexis re-reads, after Taylor cleared the CAPTCHA, all matching the library: O.C.G.A. §§ 44-7-24 (the retaliation safe harbour names an escalation clause "for utilities, taxes, or insurance") and 44-7-19; Ark. Code Ann. §§ 18-17-401 and 4-88-303 ("housing" at more than 10% over the pre-proclamation price, 30 days, the added-cost exception; the education row's reading holds); Tenn. Code Ann. §§ 66-35-102 and 66-28-514; Miss. Code Ann. §§ 89-8-17(2) (its odd "and the landlord received written notice" wording as quoted) and 75-24-25 (all goods and services; rent not named, so the rows' cautious course stands); 23 V.I.C. § 1005(g)(10) (the price freeze names rents), 28 V.I.C. § 831 (Subchapter III, Rent Control) and § 843 (30 days' written notice to quit; in the rent-control subchapter, so help, not a limit).
+- 11 V.I.C. § 951(b)(1) read: by express agreement on a written contract, no more than 18½% a year on amounts of $9,000 or less. The interest rate field now refuses more than 18.5 in the Virgin Islands (it was help only). Test added.
+- Deposit caps (backlog (9)): the app checks no security deposit cap in any state, so a lowest-rent rule has nothing to attach to; logged for Taylor.
+- Backlog tidied: the duplicate "Bracket sweep leftovers" bullet removed; Wyoming's covenants question (built 2026-11-28) and the early-termination warning (declined by Taylor 2026-11-29) moved out.
+- 699 backend tests; frontend build clean.
+
 ### 2026-11-30: Nevada's required fees list from the Fees card (Claude Code; Taylor: "Fill the NV required fees list from the Fees card")
 
 - `required-fees-nv`'s `{{required_fees_list}}` is now built from the Fees card in Nevada (`DERIVE.requiredFees`), not typed: each required monthly charge (pet rent, parking, storage, required monthly fees, a flat-rate utility; the same list the rent figure adds) with its amount and purpose, marked "included in the Monthly Rent", then each other required fee with when it's due and its purpose; "None" when there are none. Optional fees stay out. It waits for "Do you charge any other fees?" and for every required fee's purpose (NRS 118A.200(3)(e)); in Nevada the Fees card asks for and the server requires a purpose on every required fee. The question is worked out only in Nevada (`derivedOnlyIn`, resolved per lease in `clauseTerms` and `clauseBlanks`); other states still type it.
@@ -613,6 +648,8 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 ## 🗳 Decisions log
 
+- [2026-11-30] — **Deposit limits refuse or warn (Claude Code; Taylor approved building them).** A limit refuses the amount only where no lawful exception can lift it for that lease. Where an exception may fit an ordinary landlord but turns on a fact the app doesn't hold (the owner's other units, owner occupancy, the tenant's criminal or court history, a negotiated special condition), the lease page warns instead, since a refusal would block a lawful deposit with no way through. Exceptions only for landlords the app doesn't serve (housing agencies, care and senior facilities) don't soften a limit. The measure is the lowest base rent the lease states, the cautious reading when a table lowers the rent.
+- [2026-11-30] — **Things to know stays in the Clause Library for now (Taylor).** Taylor likes the page but thinks it's too hidden there; undecided between the sidebar and the property page.
 - [2026-11-30] — **Every lease shows a rent breakdown with a monthly total; part of the PDF formatting effort (Taylor).** Taylor: Nevada isn't special in wanting a breakdown; all leases should show one, and it belongs with the formatting work rather than being built now. What Nevada adds is a labeling constraint (NRS 118A.200(6)): the line called rent must be the total including mandatory fees, with base rent shown only as a component. Until the formatting effort, Nevada's lease prints the total and its fee list (built 2026-11-30), and other states print as before. Scope and constraints in `docs/pdf-formatting.md` ("Rent breakdown with a monthly total").
 - [2026-11-29] — **A bare sample value may sit in an empty box (Taylor).** "Days the tenant has to repay a utility bill you paid" shows "15" in the box instead of a "For example: 15." help line (`placeholder` on the field). The 2026-11-28 rule still stands for "for example" or "e.g." text in a box.
 - [2026-11-29] — **Variable rent (Taylor, approved in outline).** The Rent card asks "Does the rent change during the lease?"; a Yes opens a table of rent periods (start date, monthly rent) that prints in the lease, is checked against the state's limits by fixed rules in the app, and drives Rent Tracker. Colorado gets a clause first, then the 25 other jurisdictions without one are read one at a time (a clause where the law allows it, an education row where it doesn't). Rent tied to a price index is not part of the table. Taylor: utilities' deadline starts as the start date, with his help wording; entry and showings, liens, fines, owner move-in and government fees stay under their clauses.
@@ -889,6 +926,22 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 Finished items moved here word for word from `docs/backlog.md` (Taylor, 2026-11-28: the backlog holds only open work). Grouped by the backlog section they came from; "backlog line N" is the line in the backlog as of commit dd4e4af. Where only part of an item was done, the open part stayed in the backlog with a pointer here.
 
+
+### Moved 2026-11-30, fourth (built or settled: "do all 4")
+
+- From **Questions that may belong on a page:** Wyoming:
+  - **Property facts:** recorded covenants or a declaration (`display_covenants`, with the planned association picker).
+  - **Done 2026-11-28:** asked on the property (Disclosures); found built 2026-11-30.
+- From the same entry: Left from it: Wyoming's smoke-drift clause has no "smoking allowed" choice, so it's hidden when smoking is allowed (its smoke-drift disclosure with it).
+  - **Done 2026-11-30:** see What's been built (2026-11-30, "Chrome re-reads (AK, AL, MA), ...").
+- From **Bracketed prompts:** Later: a place to browse education with no clause (agreed);
+  - **Done 2026-11-30:** the Things to know page.
+- From the standing items: - **Builder: warn when a lease has no early-termination clause (Taylor's lesson 2).** Whatever the clause's `rule_type`, the lease builder should flag a fixed-term lease with no clause on topic `early-termination` attached, before the lease is generated. Not built yet (2026-11-12).
+  - **Closed:** Taylor declined it 2026-11-29 (decisions log, "No warning for a lease missing early termination").
+- From **Variable rent, what's left:** (5) re-read in Chrome what came from earlier reads because the sites refused automated reads (IN, SD, IL and TX done 2026-11-29; AK, AL and MA done 2026-11-30, history): GA (O.C.G.A. §§ 44-7-19, 44-7-24), AR (Ark. Code Ann. §§ 18-17-401, 4-88-303), TN (Tenn. Code Ann. §§ 66-35-102, 66-28-514), MS (Miss. Code Ann. §§ 89-8-17, 75-24-25) and VI (28 V.I.C. §§ 831-846; the price freeze) are on Lexis, whose first document needs Taylor to clear a CAPTCHA (one waited unanswered 2026-11-30);
+  - **Done 2026-11-30:** every one matches the library.
+- From **Bracket sweep leftovers:** the Virgin Islands' 18.5% interest cap (11 V.I.C. § 951(b)(1)) and 30-day notice (28 V.I.C. § 843; applies only where rent control is in force, so likely help, not a limit)
+  - **Done 2026-11-30:** the cap is enforced; § 843 stays help.
 
 ### Moved 2026-11-30, third (built: Nevada's required fees list)
 

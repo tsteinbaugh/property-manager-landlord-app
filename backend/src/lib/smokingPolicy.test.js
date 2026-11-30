@@ -41,6 +41,18 @@ describe("smoking policy from the property's Smoking card", () => {
     expect(hidden({ smokingAllowed: "DESIGNATED" })).not.toContain("smoking-designated-areas");
   });
 
+  it("keeps Wyoming's smoke-drift clause where smoking is allowed, with its own passage (2026-11-30)", () => {
+    const { buildVariableContext, substituteVariables } = require("./clauseVariables");
+    const wy = CLAUSE_TEMPLATES.filter((t) => t.states.includes("WY"));
+    expect(hiddenTemplates(wy, ctx("WY", { smokingAllowed: "ALLOWED" })).map((h) => h.templateId)).not.toContain("smoke-drift-waiver-wy");
+    expect(DERIVE.smokingPolicy.get({ property: { facts: { smokingAllowed: "ALLOWED" } } })).toBe("allowed");
+    const text = (smokingAllowed) => substituteVariables(byId["smoke-drift-waiver-wy"].bodyText, buildVariableContext({ lease: { facts: {} }, property: { state: "WY", facts: { smokingAllowed } }, entity: null, tenants: [] }));
+    expect(text("ALLOWED")).toContain("Smoking is permitted inside the dwelling");
+    expect(text("ALLOWED")).not.toContain("Smoking is prohibited everywhere");
+    expect(text("SMOKE_FREE")).toContain("Smoking is prohibited everywhere");
+    expect(text("SMOKE_FREE")).not.toContain("Smoking is permitted inside the dwelling");
+  });
+
   it("requires Oregon's and Maine's statement, smoke-free until answered", () => {
     for (const st of ["OR", "ME"]) {
       const [free, areas, allowed] = st === "OR" ? ["smoking-policy-or", "smoking-limited-areas-or", "smoking-allowed-or"] : ["smoking-policy-me", "smoking-designated-areas-me", "smoking-allowed-me"];

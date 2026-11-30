@@ -2179,6 +2179,37 @@ describe("leases routes", () => {
       return prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), endDate: new Date("2028-12-31"), monthlyRent: "1200.00", ...extra } });
     };
 
+    it("refuses a security deposit above the state's limit, measured on the lowest rent the lease states (2026-11-30)", async () => {
+      const lease = await stateLease("GA");
+      const ok = await request(app).put(`/api/leases/${lease.id}`).send({ securityDepositTaken: true, securityDepositAmount: "2400.00" });
+      expect(ok.status).toBe(200);
+      expect(ok.body.depositCap).toEqual({ refuse: null, warn: null });
+      const over = await request(app).put(`/api/leases/${lease.id}`).send({ securityDepositAmount: "2400.01" });
+      expect(over.status).toBe(400);
+      expect(over.body.error).toMatch(/^Georgia allows no more than the equivalent of two months' rent/);
+      // A table that lowers the rent lowers the limit.
+      const lower = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1100 }] } });
+      expect(lower.status).toBe(400);
+      expect(lower.body.error).toMatch(/Measured on the lowest rent this lease states, \$1,100\.00\./);
+    });
+
+    it("refuses a refundable fee that takes the lease's security over the limit (2026-11-30)", async () => {
+      const lease = await stateLease("GA", { securityDepositTaken: true, securityDepositAmount: "2000.00" });
+      const fee = { name: "Cleaning deposit", amount: 500, frequency: "ONE_TIME", required: true, refundable: true, due: "SIGNING" };
+      const res = await request(app).post(`/api/leases/${lease.id}/fees`).send(fee);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/refundable Cleaning deposit of \$500\.00 come to \$2,500\.00/);
+      expect((await request(app).post(`/api/leases/${lease.id}/fees`).send({ ...fee, refundable: false })).status).toBe(201);
+    });
+
+    it("only warns where an exception the app can't check may lift the limit (2026-11-30)", async () => {
+      const lease = await stateLease("AR");
+      const res = await request(app).put(`/api/leases/${lease.id}`).send({ securityDepositTaken: true, securityDepositAmount: "3000.00" });
+      expect(res.status).toBe(200);
+      expect(res.body.depositCap.refuse).toBeNull();
+      expect(res.body.depositCap.warn).toMatch(/five or fewer units/);
+    });
+
     it("in Massachusetts, the table fills the state's scheduled rent clause", async () => {
       const lease = await stateLease("MA");
       const res = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] } });

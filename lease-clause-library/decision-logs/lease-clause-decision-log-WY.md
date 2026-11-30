@@ -3477,3 +3477,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. W.S. Titles 1, 34 and 40 read on wyoleg.gov; no rent-increase, notice or cap rule, and no implied renewal (34-2-128, -129). term-change-notice-wy now excepts this clause.
 
 `edu-rent-escalation-wy` gained a closing pointer to the Rent card's table.
+
+## Smoking allowed in the smoke-drift clause (Claude Code, 2026-11-30)
+
+`smoke-drift-waiver-wy` had passages only for a smoke-free property and for smoking in a set outdoor area, so the builder hid it on a property whose Smoking card says "Smoking allowed", and its disclosure about smoke from other units went with it. Added a `{{#smoking_policy:allowed}}` passage: smoking is permitted inside the dwelling and on any balcony, patio, porch or deck that is part of the Premises, but not in any interior common area, with the same disposal rule. Wyoming has no smoking statute (battery on `edu-no-smoke-drift-rule-wy`), so the wording is a drafting choice; the other passages are unchanged.

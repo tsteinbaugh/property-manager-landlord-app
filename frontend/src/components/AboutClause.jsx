@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useApi } from "../hooks/useApi";
 
 // Education text is paragraphs split by a blank line, "- " bullets and **bold**.
-function EducationText({ text }) {
+export function EducationText({ text }) {
   const bold = (line) =>
     line.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
   return text.split("\n\n").map((block, i) => {

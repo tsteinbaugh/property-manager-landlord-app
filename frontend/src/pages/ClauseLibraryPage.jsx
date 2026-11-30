@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import AboutClause from "../components/AboutClause";
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
@@ -358,6 +359,11 @@ export default function ClauseLibraryPage() {
           clauses are fully editable. Either kind can be attached to a lease from the Lease Builder, or check "Include by default"
           to have it added whenever you click "Add my default clauses" on a lease. To write your own clause from
           scratch, click "Add clause".
+        </p>
+        <p className="text-sm">
+          <Link to="/clauses/guide" className="font-medium text-emerald-700 hover:underline">
+            Things to know that no clause covers
+          </Link>
         </p>
       </PageHeader>
 

@@ -510,7 +510,7 @@ Object.assign(DERIVE, {
   // Wyoming's smoking clause: smoke-free, or smoking only in set areas.
   smokingPolicy: {
     from: "the property's Smoking card",
-    get: ({ property }) => ({ SMOKE_FREE: "smokefree", DESIGNATED: "outdoor" })[property?.facts?.smokingAllowed] || null,
+    get: ({ property }) => ({ SMOKE_FREE: "smokefree", DESIGNATED: "outdoor", ALLOWED: "allowed" })[property?.facts?.smokingAllowed] || null,
   },
   smokingArea: {
     from: "the property's Smoking card",

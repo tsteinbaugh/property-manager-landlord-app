@@ -48,4 +48,27 @@ function clauseEducation(templateId, state) {
     .map(({ id, title, bodyText }) => ({ id, title, bodyText: readableIds(bodyText, state) }));
 }
 
-module.exports = { aboutSummary, clauseEducation };
+// Landlord education no clause links to (Taylor agreed a place to browse it,
+// 2026-11-27): a state's rows that "About this clause" never shows, by section
+// then title. Only a state with an education file is read.
+const EDUCATION_STATES = new Set(fs.readdirSync(path.join(__dirname, "education")).filter((f) => f.endsWith(".json") && f !== "shared.json").map((f) => f.slice(0, -5)));
+let linked = null;
+function unlinkedEducation(state) {
+  if (!EDUCATION_STATES.has(state)) return null;
+  if (!linked) {
+    linked = new Map();
+    for (const g of Object.values(CLAUSE_GUIDANCE)) {
+      for (const [st, ids] of Object.entries(g.education || {})) {
+        if (!linked.has(st)) linked.set(st, new Set());
+        for (const id of ids) linked.get(st).add(id);
+      }
+    }
+  }
+  const seen = linked.get(state) || new Set();
+  return [...educationFile(state).values()]
+    .filter((r) => !seen.has(r.id))
+    .map(({ id, title, group, bodyText }) => ({ id, title, group, bodyText: readableIds(bodyText, state) }))
+    .sort((a, b) => a.group.localeCompare(b.group) || a.title.localeCompare(b.title));
+}
+
+module.exports = { aboutSummary, clauseEducation, unlinkedEducation };
