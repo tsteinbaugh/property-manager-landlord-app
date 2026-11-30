@@ -349,6 +349,14 @@ function feeList({ lease }) {
   if (rows.length) return rows;
   return lease.facts?.chargesFees === false ? [] : null;
 }
+// The required monthly fees added to the rent, or null while any is unknown.
+function monthlyFeeTotal(src) {
+  const fees = feeList(src);
+  if (!fees) return null;
+  const monthly = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY")];
+  if (monthly.some((x) => x.amount == null)) return null;
+  return monthly.reduce((n, x) => n + Number(x.amount), 0);
+}
 // Pet rent, parking and storage, kept in their own sections, as fee rows.
 function storedMonthlyFees({ lease }) {
   const f = lease.facts || {};
@@ -676,11 +684,25 @@ Object.assign(DERIVE, {
   totalMonthlyPayment: {
     from: "the lease's Fees",
     get: (src) => {
-      const fees = feeList(src);
-      if (!fees || src.lease.monthlyRent == null) return null;
-      const monthly = [...storedMonthlyFees(src), ...fees.filter((x) => x.required && x.frequency === "MONTHLY")];
-      if (monthly.some((x) => x.amount == null)) return null;
-      return (Number(src.lease.monthlyRent) + monthly.reduce((n, x) => n + Number(x.amount), 0)).toFixed(2);
+      const fees = monthlyFeeTotal(src);
+      if (fees == null || src.lease.monthlyRent == null) return null;
+      return (Number(src.lease.monthlyRent) + fees).toFixed(2);
+    },
+  },
+  // Minnesota (Minn. Stat. § 504B.120): with a rent table, the Total Monthly
+  // Payment for each period, since the required fees don't change with it.
+  totalMonthlyPaymentChanges: {
+    from: "the rent changes on the lease's Rent card and the lease's Fees",
+    get: (src) => {
+      const fees = monthlyFeeTotal(src);
+      const { lease } = src;
+      if (fees == null || !scheduleText(lease)) return null;
+      const shifted = {
+        ...lease,
+        monthlyRent: Number(lease.monthlyRent) + fees,
+        facts: { ...lease.facts, rentSchedule: lease.facts.rentSchedule.map((r) => ({ ...r, amount: r.amount == null ? null : Number(r.amount) + fees })) },
+      };
+      return ` at the start of the Term; because the Monthly Rent changes during the Term, the Total Monthly Payment is ${scheduleText(shifted)}`;
     },
   },
   // Maine: the mandatory recurring fees (14 M.R.S. § 6000(1-A): not rent or utilities).

@@ -17136,7 +17136,7 @@ const CLAUSE_TEMPLATES = [
     tag: "REQUIRED",
     alwaysDefault: true,
     bodyText:
-      "Monthly Rent is {{monthly_rent}}. These are all of the nonoptional fees Tenant must pay under this Lease. For each one, this Section states the amount or how it is calculated and when it is due: {{nonoptional_fees_list}}. Total Monthly Payment: {{total_monthly_payment}}. The Total Monthly Payment is Monthly Rent plus all of the nonoptional fees listed above. Utilities: {{included_utilities}} are included in the Total Monthly Payment, and Tenant pays {{tenant_utilities}} separately. Any fee or charge Tenant may choose whether to pay is optional and is listed separately in this Lease as optional. Landlord will not charge Tenant a nonoptional fee that this Lease does not disclose, and will not add a nonoptional fee during the Term unless Tenant agrees to it in writing.",
+      "Monthly Rent is {{monthly_rent}}. These are all of the nonoptional fees Tenant must pay under this Lease. For each one, this Section states the amount or how it is calculated and when it is due: {{nonoptional_fees_list}}. Total Monthly Payment: {{total_monthly_payment}}{{total_monthly_payment_changes}}. The Total Monthly Payment is Monthly Rent plus all of the nonoptional fees listed above. Utilities: {{included_utilities}} are included in the Total Monthly Payment, and Tenant pays {{tenant_utilities}} separately. Any fee or charge Tenant may choose whether to pay is optional and is listed separately in this Lease as optional. Landlord will not charge Tenant a nonoptional fee that this Lease does not disclose, and will not add a nonoptional fee during the Term unless Tenant agrees to it in writing.",
   },
   // Access & Entry
   {

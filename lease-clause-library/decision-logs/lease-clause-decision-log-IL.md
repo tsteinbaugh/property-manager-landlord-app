@@ -2154,3 +2154,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Not re-read (ilga.gov refused the shell): no Illinois statute sets a notice period or cap for residential rent increases (library reads 2026-09-30 and 2026-11-08); an action begun before protected activity isn't retaliatory (765 ILCS 721/15). A Yes hides rent-increase-midterm-ky.
 
 `edu-rent-escalation-il` gained a closing pointer to the Rent card's table.
+
+## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
+
+Re-read in Chrome on ilga.gov: 765 ILCS 721/5, /15, /20 (retaliation, including a rent increase; an action begun before the protected activity isn't retaliatory; the one-year presumption doesn't arise when the activity came after) and 50 ILCS 825/5, /10 (no local rent control). They match the earlier reads.

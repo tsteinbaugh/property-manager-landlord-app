@@ -538,3 +538,7 @@ Tagged the shared `rent-escalation-la` (Scheduled Rent Changes). 'The landlord a
 `edu-rent-increase-notice-hi` gained a closing pointer to the Rent card's table.
 
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
+
+## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
+
+Maui wildfire proclamation updated in `edu-emergency-rent-freeze-hi`, `edu-disaster-displaced-guests-hi` and `edu-emergency-termination-limits-hi`: the Thirty-Fourth (November 6, 2026, through December 15, 2026) replaces the Thirty-Second; read from governor.hawaii.gov (PDF read by OCR). The rent limit, the hotel-stay order and the statewide suspension of HRS § 127A-30 are unchanged.

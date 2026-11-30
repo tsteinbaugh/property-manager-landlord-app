@@ -411,6 +411,14 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Pet rent wording (Taylor's decision):** nine pet clauses (NJ, FL, NY, WI, WA, CT, AK, HI and the shared OR row, 18 jurisdictions) stated pet rent unconditionally; now 'if applicable', as most states' already say. Logged in each state's decision log.
 - **Built:** `clauseApplicability.js` rules read the property and the lease (`ruleApplies(id, { property, lease })`): lead (5 clauses), deposit taken unless $0 (12), a dog or cat on a tenant (MD), dated laws (WA flood, DE rights guide, DE lead certification), lease length (FL flood, a year or longer; NC rental tax, under 90 days and only with both dates), every Colorado lease (source of income). A Required clause whose rule applies is locked in; a Legal duty one is on by default and can be unticked. Each rule's test was taken from the clause's research notes.
 
+### 2026-11-29: Follow-up fixes from the variable-rent research (Claude Code; Taylor: "do the small fixes from today's research")
+
+- Hawaii: `edu-emergency-rent-freeze-hi`, `edu-disaster-displaced-guests-hi` and `edu-emergency-termination-limits-hi` now cite the Thirty-Fourth Proclamation Relating to Wildfires (November 6, 2026, through December 15, 2026), read from governor.hawaii.gov by OCR; the Maui rent limit, the hotel-stay order and the statewide suspension of HRS § 127A-30 are unchanged.
+- Minnesota: with a rent table, `required-fees-mn` gives the Total Monthly Payment for each rent period (`{{total_monthly_payment_changes}}`, derived from the table and the Fees; hidden without a table). Minn. Stat. § 504B.120 re-read: the total goes on the first page, and the statute doesn't say which period's, so every one is given.
+- Kansas: `edu-rent-escalation-ks` adds K.S.A. 50-6,106 (disaster profiteering; housing listed; more than 25% is evidence of a gross excess), read on ksrevisor.gov; added to the KS citations file, so the legal watch follows it.
+- Chrome re-reads, all matching the earlier reads: Ind. Code § 32-31-5-4 (iga.in.gov), SDCL 43-32-13, 765 ILCS 721/5, /15, /20 and 50 ILCS 825/5, /10 (ilga.gov), Tex. Prop. Code §§ 92.331-.332 live. Still open (backlog): GA, AR, TN, MS, VI (Lexis CAPTCHA), AK (site certificate error), AL, MA.
+- Test for Minnesota. Not checked on screen.
+
 ### 2026-11-29: Variable rent in the last 8 places, from their own clauses (Claude Code; Taylor: "do the last 8")
 
 - CT, ID, NV, ND, OH, RI, VA and MP each had their own scheduled rent clause with `{{scheduled_rent_amounts}}`, researched with the state; the table now fills it and a Yes picks it (CT `rent-increase-midterm-ct`, ID `rent-escalation-id`, NV `rent-escalation-nv` plus `rent-increase-notice-nv`, which it relies on, ND `rent-escalation-nd`, OH `rent-escalation-oh`, RI `rent-increase-midterm-ri`, VA `rent-escalation-va`, MP `rent-escalation-mp`). The clauses already carry their notices (CT 45 days, RI 60 or 120, ID 30, NV 60). The index options aren't offered with the table; Rhode Island's clause answers its schedule option and stays available on a No for its on-notice option; a Yes hides `rent-increase-midterm-mp`.
@@ -861,6 +869,17 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 Finished items moved here word for word from `docs/backlog.md` (Taylor, 2026-11-28: the backlog holds only open work). Grouped by the backlog section they came from; "backlog line N" is the line in the backlog as of commit dd4e4af. Where only part of an item was done, the open part stayed in the backlog with a pointer here.
 
+
+### Moved 2026-11-29, fourth (built: follow-up fixes from the variable-rent research)
+
+- From **Variable rent, what's left (2026-11-29):** (4) `edu-emergency-rent-freeze-hi` cites Maui's 32nd wildfire proclamation (through October 23, 2026); the 34th (November 6, 2026, through December 15, 2026) has since issued
+  - **Done 2026-11-29:** see What's been built (2026-11-29, "Follow-up fixes from the variable-rent research").
+- From **Variable rent, what's left (2026-11-29):** (7) Kansas: add K.S.A. 50-6,106 (disaster profiteering, housing listed) to `edu-rent-escalation-ks`
+  - **Done 2026-11-29:** see What's been built (2026-11-29, "Follow-up fixes from the variable-rent research").
+- From **Variable rent, what's left (2026-11-29):** (8) Minnesota § 504B.120: with a rent table, the first page's Total Monthly Payment should show each period's total or say it changes on the listed dates
+  - **Done 2026-11-29:** see What's been built (2026-11-29, "Follow-up fixes from the variable-rent research").
+- From **Variable rent, what's left (2026-11-29):** (5), in part: IN (Ind. Code § 32-31-5-4), SD (SDCL 43-32-13), IL (765 ILCS 721, 50 ILCS 825), TX (Prop. Code ch. 92 live)
+  - **Done 2026-11-29:** re-read in Chrome; all match the earlier reads.
 ### Moved 2026-11-29, third (built: a draft's clauses follow its answers; migration `draft_clauses_follow_answers`; tests in `leases.routes.test.js`)
 
 - **A draft's clauses follow the answers (Taylor, 2026-11-29), approved, not built:** on a draft only, add the clauses the answers call for (Required, Legal duty unless unticked, picked clauses such as smoking, pets and late fee, the landlord's defaults once they apply; their version where they have one), remove provided clauses the answers rule out, swap fact-driven pairs, and say why on the clause ("Added because the property is smoke-free"). A clause the landlord removes stays off that lease ("Removed by you · Add back"); Required clauses can't be removed. New leases start with their clauses on. Open: what "Add my default clauses" still does (Taylor wants to discuss; candidates: re-apply defaults after a Clause Library change, older leases, put back removed clauses). Generalizes `syncLateFeeClause`; run on load so a change on any page reaches drafts.

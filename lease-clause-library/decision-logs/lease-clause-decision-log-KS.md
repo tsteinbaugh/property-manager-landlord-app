@@ -4244,3 +4244,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. K.S.A. 58-2545, 58-2572, 12-16,120 and 50-6,106 read on ksrevisor.gov; no frequency, cap or notice rule; the retaliation bar (58-2572) and disaster profiteering (50-6,106, housing listed) are event-driven. A Yes hides rent-increase-midterm-ky.
 
 `edu-rent-escalation-ks` gained a closing pointer to the Rent card's table.
+
+## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
+
+`edu-rent-escalation-ks`: added K.S.A. 50-6,106 (disaster profiteering; housing is a necessary property; more than 25% is evidence of gross excess; a declared emergency or 30 days after the disaster, whichever is longer), read on ksrevisor.gov. Whether a step the lease set before the disaster counts is for the courts.

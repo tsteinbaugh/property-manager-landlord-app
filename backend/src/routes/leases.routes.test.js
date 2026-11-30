@@ -2237,6 +2237,16 @@ describe("leases routes", () => {
       expect(DERIVE.rentItemization.get({ lease, property: { state: "VA", facts: {} } })).toBe("base rent only; the base rent changes during the lease: from January 1, 2027 (the start of the Term), $1,200.00; from January 1, 2028, $1,250.00");
     });
 
+    it("in Minnesota, the Total Monthly Payment lists each rent period's total, and nothing extra without a table", () => {
+      const { DERIVE } = require("../lib/clauseVariables");
+      const fees = [{ name: "Trash", amount: 20, required: true, frequency: "MONTHLY" }];
+      const lease = { startDate: "2027-01-01", monthlyRent: 1200, facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] }, fees };
+      const src = { lease, property: { state: "MN", facts: {} } };
+      expect(DERIVE.totalMonthlyPayment.get(src)).toBe("1220.00");
+      expect(DERIVE.totalMonthlyPaymentChanges.get(src)).toBe(" at the start of the Term; because the Monthly Rent changes during the Term, the Total Monthly Payment is from January 1, 2027 (the start of the Term), $1,220.00; from January 1, 2028, $1,270.00");
+      expect(DERIVE.totalMonthlyPaymentChanges.get({ ...src, lease: { ...lease, facts: { rentChanges: false } } })).toBeNull();
+    });
+
     it("isn't asked in Iowa or Washington, where no increase can take effect before the lease ends", () => {
       const { CATALOG } = require("../lib/factCatalog");
       const q = Object.values(CATALOG).flat().find((x) => x && x.id === "rentChanges");

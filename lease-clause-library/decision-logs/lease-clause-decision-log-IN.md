@@ -1917,3 +1917,7 @@ Tagged the shared `rent-escalation-la` (Scheduled Rent Changes). Not re-read thi
 `edu-midterm-rent-increase-in` gained a closing pointer to the Rent card's table.
 
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
+
+## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
+
+Re-read in Chrome on the official site: 32-31-5-4, which matches the earlier read (a rent change listed in the signed lease isn't a later modification). Rows noted: `midterm-rent-increase-in`, `edu-midterm-rent-increase-in`, `rent-escalation-la`.

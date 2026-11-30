@@ -2381,3 +2381,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 The TX segment's old warning not to use `rent-escalation-la` with the utility option of `rent-escalation-ga` no longer applies: the exception now covers utility pass-throughs (correction noted in the row).
 
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Tex. Prop. Code ch. 92 (official copy saved 2026-11-20; the live site served only an app shell) read; no cap, frequency or notice rule; § 92.332(a)'s retaliation defense covers escalation for utilities, taxes or insurance, not a base-rent schedule, so whether a step is retaliation is for the courts and the signed lease is the landlord's evidence. A Yes hides rent-increase-midterm-ky.
+
+## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
+
+Re-read live on statutes.capitol.texas.gov: Prop. Code §§ 92.331 and 92.332; ch. 92 has no other rent-increase rule. Matches the saved copy.

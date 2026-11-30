@@ -10661,3 +10661,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Minn. Stat. ch. 504B read on revisor.mn.gov; no cap or frequency rule; § 504B.147's notice rule applies only where the lease sets a landlord notice period for an increase, which this clause doesn't; § 504B.120's Total Monthly Payment on the first page doesn't say which period's total goes there with a schedule (backlog). A Yes hides rent-increase-midterm-mn.
 
 `edu-rent-escalation-mn` gained a closing pointer to the Rent card's table.
+
+## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
+
+`required-fees-mn`: with a rent table, the Total Monthly Payment now lists each rent period's total after the starting one (`{{total_monthly_payment_changes}}`, filled from the table and the Fees, printing nothing without a table). Minn. Stat. § 504B.120, subd. 1, re-read on revisor.mn.gov: the total must be on the first page, and the statute doesn't say which period's total to give when the rent changes, so every period's is given (treble damages under subd. 2).
