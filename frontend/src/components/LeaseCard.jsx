@@ -71,8 +71,8 @@ export const CORE = {
   },
   lateFeeAmount: { label: "Late fee amount", type: "money", showIf: (f) => f.lateFeeCharged === true, view: () => null },
   lateFeeGraceDays: { label: "Grace days before it's charged", type: "int", min: 0, showIf: (f) => f.lateFeeCharged === true, view: () => null },
-  petPolicy: { label: "Are pets allowed?", viewLabel: "Pets allowed", type: "yesno", clears: ["petRentAmount"], view: (l) => (l.petPolicy ? "Yes" : "No") },
-  petRentAmount: { label: "Pet rent per month", type: "money", showIf: (f) => f.petPolicy === true, view: (l) => (l.petPolicy ? money(l.petRentAmount) : null) },
+  // Whether pets are allowed is the property's Pets card (Taylor, 2026-11-29).
+  petRentAmount: { label: "Pet rent per month", type: "money", help: "Leave blank if you don't charge pet rent.", view: (l) => money(l.petRentAmount) },
   tenantInsuranceMinimumCoverage: { label: "Renter's insurance minimum coverage", type: "money", view: (l) => money(l.tenantInsuranceMinimumCoverage) },
   notes: { label: "Notes", type: "longtext", help: "For you only; never printed in the lease.", view: (l) => l.notes, wide: true },
 };
@@ -83,7 +83,7 @@ function coreForm(lease, keys) {
     const f = CORE[k];
     const v = lease[k];
     if (f.type === "date") form[k] = v ? v.slice(0, 10) : "";
-    else if (f.type === "yesno") form[k] = k === "petPolicy" ? !!v : v ?? null;
+    else if (f.type === "yesno") form[k] = v ?? null;
     else form[k] = v ?? "";
   }
   return form;

@@ -22,6 +22,26 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 // When a file was made or uploaded: "Nov 29, 2026, 1:34 PM" (Taylor, 2026-11-29).
 const fileWhen = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null);
 
+// Pets are allowed or not on the property's Pets card (Taylor, 2026-11-29);
+// the lease keeps pet rent and the tenants' pets.
+function noPetsText(lease) {
+  const renters = (lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR").map((lt) => lt.tenant).filter(Boolean);
+  if (renters.length && renters.every((t) => t.hasPets === false)) return "No pets: every tenant answered No on their page.";
+  return "None yet. Add them from the tenant's page.";
+}
+
+function petsCard(lease) {
+  const allowed = lease.property?.facts?.petsAllowed;
+  if (allowed === false) return { anchor: "pets", title: "Pets", core: [], ids: [], note: "This property doesn't allow pets (its Pets card), so the lease gets the No Pets clause. Assistance animals aren't pets." };
+  return {
+    anchor: "pets",
+    title: "Pets",
+    core: ["petRentAmount"],
+    ids: ["nonrefundablePetFee"],
+    note: allowed === true ? "This property allows pets (its Pets card). Each tenant's page says whether they have any." : "Answer \"Are pets allowed?\" on the property's Pets card.",
+  };
+}
+
 export default function LeaseDetailPage() {
   const { id } = useParams();
   const api = useApi();
@@ -340,8 +360,8 @@ export default function LeaseDetailPage() {
                 summary={(o) => [o.name, o.dateOfBirth ? `born ${formatDay(o.dateOfBirth)}` : null].filter(Boolean).join(" · ")}
               />
             </LeaseCard>
-            <LeaseCard lease={lease} catalog={catalog} card={{ anchor: "pets", title: "Pets", core: ["petPolicy", "petRentAmount"], ids: ["nonrefundablePetFee"] }} onSaved={load}>
-              <RecordList items={pets} empty="None yet. Add them from the tenant's page." summary={(x) => [x.name, x.type, x.breed].filter(Boolean).join(" · ")} />
+            <LeaseCard lease={lease} catalog={catalog} card={petsCard(lease)} onSaved={load}>
+              <RecordList items={pets} empty={noPetsText(lease)} summary={(x) => [x.name, x.type, x.breed].filter(Boolean).join(" · ")} />
             </LeaseCard>
             <CardFrame id="vehicles" title="Vehicles">
               <RecordList

@@ -2,8 +2,9 @@
 // (Taylor, 2026-11-22): only when the landlord's answers make its condition
 // false. An unanswered question never hides anything, and an unticked checkbox
 // counts as unanswered here. Same condition format as factRules.js
-// (ruleConditions.js). Pet clauses are never hidden (a pet clause governs a
-// pet the tenant may get later). Drafted 2026-11-22 from each clause's text
+// (ruleConditions.js). Pet clauses hide only when the property's Pets card
+// says no pets (Taylor, 2026-11-29); the assistance animal clauses never hide.
+// Drafted 2026-11-22 from each clause's text
 // and reviewed by Claude Code.
 
 const { evaluate } = require("./ruleConditions");
@@ -1812,6 +1813,40 @@ const PICKER_RULES = {
   },
 };
 
+// Pets (Taylor, 2026-11-29): the property's "Are pets allowed?" answer. A No
+// hides the clauses for keeping a pet; a Yes hides No Pets. No Pets also hides
+// where the law doesn't let the landlord ban pets: federally assisted housing
+// for the elderly or handicapped (12 U.S.C. § 1701r-1(a)), read here as a
+// project-based subsidy reserved for households 62 or older or people with
+// disabilities, and D.C.'s assisted elderly and disability buildings of 4 or
+// more units (edu-pet-policy-dc).
+const PETS_ALLOWED = { fact: "property.petsAllowed", op: "ne", value: false };
+const NO_PET_BAN = {
+  any: [
+    { all: [{ fact: "property.programHousing", op: "includes", value: "PROJECT_SUBSIDY" }, { fact: "property.elderlyOrDisabledHousing", op: "eq", value: true }] },
+    {
+      all: [
+        { fact: "property.state", op: "eq", value: "DC" },
+        { fact: "property.programHousing", op: "includes", value: "PROJECT_SUBSIDY" },
+        { fact: "property.programHousing", op: "includesAny", value: ["SENIOR", "DISABILITY"] },
+        { fact: "property.unitsInBuilding", op: "gte", value: 4 },
+      ],
+    },
+  ],
+};
+const KEEPING_A_PET = [
+  ...["", "-id", "-ks", "-ne", "-mn", "-sd", "-ca", "-nj", "-fl", "-az", "-nc", "-sc", "-tn", "-va", "-al", "-pa", "-il", "-mo", "-in", "-ok", "-mi", "-ia", "-nm", "-mt", "-ny", "-wi", "-wa", "-or", "-ky", "-md", "-ma", "-ct", "-ri", "-nh", "-me", "-de", "-ak", "-hi"].map((s) => `pet-policy${s}`),
+  "pet-insurance-requirement",
+  "pet-insurance-requirement-or",
+  "pet-deposit-oh",
+];
+for (const id of KEEPING_A_PET) PICKER_RULES[id] = { condition: PETS_ALLOWED, note: "when the property doesn't allow pets" };
+PICKER_RULES["pet-fees-mn"] = { condition: { all: [PETS_ALLOWED, PICKER_RULES["pet-fees-mn"].condition] }, note: "when the property doesn't allow pets, or the unit isn't subsidized housing in a multiunit building" };
+PICKER_RULES["no-pets"] = {
+  condition: { all: [{ fact: "property.petsAllowed", op: "ne", value: true }, { not: NO_PET_BAN }] },
+  note: "when the property allows pets, or is assisted housing for older people or people with disabilities, which can't ban pets",
+};
+
 // The provided clauses in `templates` that this lease's answers rule out.
 function hiddenTemplates(templates, ctx) {
   const strict = { ...ctx, strictCheckboxes: true };
@@ -1820,4 +1855,4 @@ function hiddenTemplates(templates, ctx) {
     .map((t) => ({ templateId: t.id, note: PICKER_RULES[t.id].note }));
 }
 
-module.exports = { PICKER_RULES, hiddenTemplates };
+module.exports = { PICKER_RULES, hiddenTemplates, KEEPING_A_PET, NO_PET_BAN };

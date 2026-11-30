@@ -1,12 +1,13 @@
 // Recommended and Optional clauses the answers pick (Taylor, 2026-11-28): the
 // smoking clause matching the property's Smoking card, and the state's late fee
-// clause once the lease says it charges a late fee. "Add my default clauses"
+// clause once the lease says it charges a late fee, and the pet clause matching
+// the property's Pets card (2026-11-29). "Add my default clauses"
 // adds the picked one; the landlord may remove it, and the builder then warns.
 // The versions that don't match are hidden in the picker (pickerRules.js), and
 // an unanswered card picks nothing. Oregon's and Maine's versions are Required
 // and Legal duty clauses, so their rules are in factRules.js.
 const { evaluate } = require("./ruleConditions");
-const { PICKER_RULES } = require("./pickerRules");
+const { PICKER_RULES, KEEPING_A_PET, NO_PET_BAN } = require("./pickerRules");
 const { CLAUSE_RESEARCH_METADATA } = require("./clauseResearchMetadata");
 
 // Each late fee clause, picked by its own picker rule (a Yes to "Do you charge
@@ -28,19 +29,32 @@ const PICKED_RULES = {
       { condition: { fact: "property.smokingAllowed", op: "eq", value: "DESIGNATED" }, warning: "This property allows smoking only in designated areas, but the lease has no clause saying where." },
     ]),
   ),
+  ...Object.fromEntries(
+    KEEPING_A_PET.filter((id) => id.startsWith("pet-policy")).map((id) => [
+      id,
+      { condition: { fact: "property.petsAllowed", op: "eq", value: true }, warning: "This property allows pets, but the lease has no pets clause." },
+    ]),
+  ),
+  "no-pets": {
+    condition: { fact: "property.petsAllowed", op: "eq", value: false },
+    // Not where the law bars a pet ban; an unanswered housing program doesn't stop it.
+    unless: NO_PET_BAN,
+    warning: "This property doesn't allow pets, but the lease has no clause saying so.",
+  },
   ...Object.fromEntries(LATE_FEE.map((id) => [id, { condition: PICKER_RULES[id].condition, warning: "This lease charges a late fee, but has no late fee clause." }])),
 };
 
 // True only once the property's answer picks this clause.
 function picked(templateId, ctx) {
-  const rule = PICKED_RULES[templateId];
-  return Boolean(rule && evaluate(rule.condition, ctx || {}) === true);
+  return pickedState(templateId, ctx) === true;
 }
 
 // False once the property's answer rules this clause out; UNKNOWN while unanswered.
 function pickedState(templateId, ctx) {
   const rule = PICKED_RULES[templateId];
-  return rule ? evaluate(rule.condition, ctx || {}) : null;
+  if (!rule) return null;
+  if (rule.unless && evaluate(rule.unless, ctx || {}) === true) return false;
+  return evaluate(rule.condition, ctx || {});
 }
 
 module.exports = { PICKED_RULES, picked, pickedState, LATE_FEE_IDS: LATE_FEE, SMOKE_FREE_IDS: SMOKE_FREE, DESIGNATED_IDS: DESIGNATED };

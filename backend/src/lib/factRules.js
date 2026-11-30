@@ -47,6 +47,18 @@ const FACT_RULES = {
     unknownMeans: false,
     note: "in Maine, when smoking is allowed (the tenant must be told the smoking policy)",
   },
+  // NRS 118A.200(3)(c): the lease must contain provisions on occupancy by
+  // pets. The property's Pets card picks which (2026-11-29); until it's
+  // answered the Pets clause counts as needed, so the builder asks.
+  "pet-policy-nv": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "NV" }, { fact: "property.petsAllowed", op: "ne", value: false }] },
+    note: "in Nevada, when the property allows pets (the lease must address occupancy by pets)",
+  },
+  "no-pets-nv": {
+    condition: { all: [{ fact: "property.state", op: "eq", value: "NV" }, { fact: "property.petsAllowed", op: "eq", value: false }] },
+    unknownMeans: false,
+    note: "in Nevada, when the property doesn't allow pets (the lease must address occupancy by pets)",
+  },
   // NRS 118A.275(1): a written disclosure to a prospective tenant if the
   // property is the subject of any foreclosure proceedings. Nevada only: the
   // clause's other states record no duty (stateScopedTags.js). A blank answer

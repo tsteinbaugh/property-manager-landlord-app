@@ -41,6 +41,14 @@ function formatDate(date) {
 // `copy` says which document this is (Taylor, 2026-11-29): "DRAFT" (a draft's
 // preview, watermarked DRAFT) or "FOR_SIGNATURE" (the copy made when
 // the lease is locked, labeled so on the first page and on every page's footer).
+// The property's Pets card decides (2026-11-29); an older lease without that
+// answer keeps its own Yes/No.
+function petPolicyLine(lease, property) {
+  const allowed = typeof property?.facts?.petsAllowed === "boolean" ? property.facts.petsAllowed : lease.petPolicy;
+  if (!allowed) return "Not allowed";
+  return `Allowed${Number(lease.petRentAmount) > 0 ? `, pet rent ${money(lease.petRentAmount)}` : ""}`;
+}
+
 function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAFT", generatedAt = new Date(), timeZone = null }) {
   return new Promise((resolve, reject) => {
     // bufferPages keeps every page in memory instead of flushing it to the
@@ -172,7 +180,7 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAF
       ["Rent due", `the ${ordinal(lease.rentDueDay || 1)} of each month`],
       ["Security deposit", money(lease.securityDepositAmount)],
       ["Late fee", lease.lateFeeAmount ? `${money(lease.lateFeeAmount)} after ${lease.lateFeeGraceDays ?? 0} day(s)` : null],
-      ["Pet policy", lease.petPolicy ? `Allowed${lease.petRentAmount ? `, pet rent ${money(lease.petRentAmount)}` : ""}` : "Not allowed"],
+      ["Pet policy", petPolicyLine(lease, property)],
       ["Renewal rent increase cap", lease.renewalRentIncreaseCap],
     ].filter(([, value]) => value);
     doc.font("Helvetica").fontSize(11);

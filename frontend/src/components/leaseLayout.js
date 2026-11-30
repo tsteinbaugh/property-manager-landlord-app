@@ -73,7 +73,7 @@ export const SECTIONS = [
     title: "People",
     cards: [
       { kind: "tenants", blanks: ["Tenant names", "Guarantor"] },
-      { kind: "household", core: ["petPolicy", "petRentAmount"], ids: ["childUnder6", "nonrefundablePetFee"] },
+      { kind: "household", core: ["petRentAmount"], ids: ["childUnder6", "nonrefundablePetFee"] },
       {
         kind: "fields",
         anchor: "contacts",

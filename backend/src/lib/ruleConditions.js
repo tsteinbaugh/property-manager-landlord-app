@@ -194,6 +194,14 @@ const DERIVED = {
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)).getUTCDate() !== 1;
   },
   "lease.petPolicy": ({ lease }) => (typeof lease?.petPolicy === "boolean" ? lease.petPolicy : null),
+  // Whether the lease's tenants have pets (Taylor, 2026-11-29): true if any
+  // tenant does, false only when every tenant answered No.
+  "lease.petsAtSigning": ({ lease }) => {
+    const ps = people(lease);
+    if (ps.length === 0) return null;
+    if (ps.some((p) => p.hasPets === true || (p.pets || []).length > 0)) return true;
+    return ps.every((p) => p.hasPets === false) ? false : null;
+  },
   // Unknown until someone is on the lease: the guarantor is often added with the tenants.
   "lease.hasGuarantor": ({ lease }) => {
     const lts = lease?.leaseTenants;

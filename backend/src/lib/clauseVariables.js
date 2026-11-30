@@ -189,6 +189,16 @@ const DERIVE = {
     },
   },
   approvedPetsList: { from: "the tenants' pets", get: ({ tenants }) => petList(tenants) },
+  // Yes once any tenant has a pet; No only when every tenant answered No.
+  petsAtSigning: {
+    from: "the tenants' pages",
+    get: ({ tenants }) => {
+      const renters = tenants.filter((t) => t.role !== "GUARANTOR");
+      if (renters.length === 0) return null;
+      if (renters.some((t) => t.hasPets === true || (t.pets || []).length > 0)) return "yes";
+      return renters.every((t) => t.hasPets === false) ? "no" : null;
+    },
+  },
   builtPreSeventyEight: {
     from: "the property's year built",
     get: ({ property }) => (property?.yearBuilt ? (property.yearBuilt < 1978 ? "yes" : "no") : null),
@@ -342,7 +352,7 @@ function feeList({ lease }) {
 function storedMonthlyFees({ lease }) {
   const f = lease.facts || {};
   const out = [];
-  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push({ name: "pet rent", amount: Number(lease.petRentAmount), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for keeping the approved pets" });
+  if (Number(lease.petRentAmount) > 0) out.push({ name: "pet rent", amount: Number(lease.petRentAmount), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for keeping the approved pets" });
   if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
     out.push({ name: "parking fee", amount: Number(f.parkingFeePerSpace) * Number(f.parkingAssigned), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the assigned parking" });
   if (Number(f.storageUnitFee) > 0) out.push({ name: "storage unit fee", amount: Number(f.storageUnitFee), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the storage unit" });

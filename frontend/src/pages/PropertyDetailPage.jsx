@@ -25,6 +25,7 @@ const PROPERTY_PLACES = [
   "property.trash",
   "property.rules",
   "property.smoking",
+  "property.pets",
   "property.facilities",
   "property.disclosures",
   "property.conditions",
@@ -183,6 +184,14 @@ function propertyCards(property, catalog, entities) {
       places: ["property.smoking"],
       note: "Each lease gets the smoking clause that matches. Each new lease asks you to confirm it's still the same.",
       items: [view("property.smoking")],
+    },
+    {
+      key: "pets",
+      group: "services",
+      title: "Pets",
+      places: ["property.pets"],
+      note: "Each lease gets the pet clause that matches: No Pets, or the Pets clause for the pets you approve. Each new lease asks you to confirm it's still the same.",
+      items: [view("property.pets")],
     },
     { key: "parking", group: "services", title: "Parking and storage", places: ["property.parking"], items: [view("property.parking")] },
     has("property.facilities") && { key: "facilities", group: "services", title: "Shared facilities", places: ["property.facilities"], items: [view("property.facilities")] },
@@ -527,6 +536,7 @@ export default function PropertyDetailPage() {
     ),
     rules: <FactFieldsEdit {...factProps("property.rules")} />,
     smoking: <FactFieldsEdit {...factProps("property.smoking")} />,
+    pets: <FactFieldsEdit {...factProps("property.pets")} />,
     legal: (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FactFieldsEdit {...factProps("property.legal")} flow />

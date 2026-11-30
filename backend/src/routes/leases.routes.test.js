@@ -1987,6 +1987,87 @@ describe("leases routes", () => {
     });
   });
 
+  describe("the property's Pets card picks the pet clause (2026-11-29)", () => {
+    const templateIds = (res) => res.body.leaseClauses.map((c) => c.sourceTemplateId);
+    const text = (res, id) => res.body.leaseClauses.find((c) => c.sourceTemplateId === id)?.resolvedBodyText;
+    async function petLease(state, facts) {
+      await prisma.property.update({ where: { id: property.id }, data: { state, facts: {} } });
+      await request(app).put(`/api/properties/${property.id}/facts`).send({ facts });
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1800.00" } });
+      await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: tenant.id, role: "PRIMARY" } });
+      await request(app).post(`/api/leases/${lease.id}/confirm-conditions`).send({ ids: ["petsAllowed"] });
+      return lease;
+    }
+    afterEach(async () => {
+      await prisma.pet.deleteMany({ where: { tenantId: tenant.id } });
+      await prisma.tenant.update({ where: { id: tenant.id }, data: { hasPets: null } });
+    });
+
+    it("no pets: adds No Pets and hides the clauses for keeping a pet", async () => {
+      const lease = await petLease("CO", { petsAllowed: false });
+      let res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(res.body.hidden.map((h) => h.templateId)).toEqual(expect.arrayContaining(["pet-policy", "pet-insurance-requirement"]));
+      expect(res.body.hidden.map((h) => h.templateId)).not.toContain("no-pets");
+      expect(res.body.clauses.recommended).toEqual([expect.objectContaining({ templateId: "no-pets", attached: false, note: "This property doesn't allow pets, but the lease has no clause saying so." })]);
+      await request(app).post(`/api/leases/${lease.id}/clauses/add-defaults`);
+      const full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).toContain("no-pets");
+      expect(templateIds(full)).not.toContain("pet-policy");
+      expect(text(full, "no-pets")).toContain("does not apply to a service animal or other assistance animal");
+    });
+
+    it("pets allowed, no pets yet: the Pets clause says no pet is approved at signing", async () => {
+      await prisma.tenant.update({ where: { id: tenant.id }, data: { hasPets: false } });
+      const lease = await petLease("CO", { petsAllowed: true });
+      await request(app).post(`/api/leases/${lease.id}/clauses/add-defaults`);
+      const full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(templateIds(full)).toContain("pet-policy");
+      expect(templateIds(full)).not.toContain("no-pets");
+      const t = text(full, "pet-policy");
+      expect(t).toContain("No pet is approved at the start of this Lease.");
+      expect(t).not.toContain("pet rent of");
+      expect(t).not.toContain("____");
+    });
+
+    it("pets allowed, the tenant has a pet: the Pets clause lists it and keeps pet rent", async () => {
+      await prisma.tenant.update({ where: { id: tenant.id }, data: { hasPets: true } });
+      await prisma.pet.create({ data: { tenantId: tenant.id, type: "dog", name: "Max", breed: "Labrador" } });
+      const lease = await petLease("ID", { petsAllowed: true });
+      await prisma.lease.update({ where: { id: lease.id }, data: { petRentAmount: "25.00" } });
+      await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "pet-policy-id" });
+      const full = await request(app).get(`/api/leases/${lease.id}`);
+      const t = text(full, "pet-policy-id");
+      expect(t).toContain("approved by Landlord: a dog, Max, Labrador.");
+      expect(t).toContain("pet rent of $25.00 per month");
+      expect(t).not.toContain("No pet is approved");
+    });
+
+    it("Nevada: the lease must address pets, so the answer picks the required clause", async () => {
+      let lease = await petLease("NV", { petsAllowed: false });
+      let res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      const required = (r) => r.body.clauses.required.map((c) => c.templateId);
+      expect(required(res)).toContain("no-pets-nv");
+      expect(required(res)).not.toContain("pet-policy-nv");
+      lease = await petLease("NV", { petsAllowed: true });
+      res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(required(res)).toContain("pet-policy-nv");
+      expect(required(res)).not.toContain("no-pets-nv");
+    });
+
+    it("assisted housing for older people can't ban pets, so No Pets hides", async () => {
+      const lease = await petLease("CO", { petsAllowed: false, programHousing: ["PROJECT_SUBSIDY", "SENIOR"], elderlyOrDisabledHousing: true });
+      const res = await request(app).get(`/api/leases/${lease.id}/applicability`);
+      expect(res.body.hidden.map((h) => h.templateId)).toContain("no-pets");
+      expect(res.body.clauses.recommended.map((c) => c.templateId)).not.toContain("no-pets");
+    });
+
+    it("saves the tenant's Does this tenant have pets? answer", async () => {
+      const res = await request(app).put(`/api/tenants/${tenant.id}`).send({ hasPets: false });
+      expect(res.status).toBe(200);
+      expect(res.body.hasPets).toBe(false);
+    });
+  });
+
   describe("required clauses are locked in", () => {
     it("won't remove a clause the law requires for this lease, but removes it once it no longer applies", async () => {
       const lease = await prisma.lease.create({

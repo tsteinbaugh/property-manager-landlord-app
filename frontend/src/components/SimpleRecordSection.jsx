@@ -27,6 +27,9 @@ export default function SimpleRecordSection({
   anchor,
   // A deleted tenant's records show without Add, Edit or Delete.
   readOnly = false,
+  // A blank-start Yes/No asked before the list ("Does this tenant have
+  // pets?", 2026-11-29): Add shows only after a Yes.
+  gate = null,
 }) {
   const api = useApi();
   const [formOpen, setFormOpen] = useState(false);
@@ -96,8 +99,9 @@ export default function SimpleRecordSection({
     <CardFrame
       id={anchor}
       title={title}
+      left={gate && gate.value == null ? 1 : 0}
       action={
-        !formOpen && !readOnly && (
+        !formOpen && !readOnly && (!gate || gate.value === true) && (
           <button onClick={() => openForm(null)} disabled={!canAdd} className={`${editButton} disabled:opacity-50`}>
             {addLabel}
           </button>
@@ -105,6 +109,13 @@ export default function SimpleRecordSection({
       }
     >
       {error && <p className="text-sm text-red-700">{error}</p>}
+
+      {gate && (
+        <div className="text-sm">
+          <span className="mb-1 block font-medium text-stone-700">{gate.label}</span>
+          {readOnly ? <p>{gate.value === true ? "Yes" : gate.value === false ? "No" : "Not answered"}</p> : <YesNo value={gate.value ?? null} onChange={gate.onChange} />}
+        </div>
+      )}
 
       {!canAdd && (
         <p className="text-stone-500">
@@ -186,6 +197,7 @@ export default function SimpleRecordSection({
       )}
 
       {canAdd &&
+        (!gate || gate.value === true || items.length > 0) &&
         (items.length === 0 ? (
           <p className="text-stone-500">
             {emptyLabel}

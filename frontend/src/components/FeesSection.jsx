@@ -25,7 +25,7 @@ function purposeNeeded(state, fee) {
 function storedFees(lease) {
   const f = lease.facts || {};
   const out = [];
-  if (lease.petPolicy && Number(lease.petRentAmount) > 0) out.push(["Pet rent", `${money(lease.petRentAmount)} per month`, "Pets"]);
+  if (Number(lease.petRentAmount) > 0) out.push(["Pet rent", `${money(lease.petRentAmount)} per month`, "Pets"]);
   if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
     out.push(["Parking fee", `${money(Number(f.parkingFeePerSpace) * Number(f.parkingAssigned))} per month`, "Parking, storage and keys"]);
   if (Number(f.storageUnitFee) > 0) out.push(["Storage unit fee", `${money(f.storageUnitFee)} per month`, "Parking, storage and keys"]);

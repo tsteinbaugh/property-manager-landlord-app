@@ -259,6 +259,9 @@ model Tenant {
   deathContact                   String?
   mailingAddress                 String? // only if mail goes somewhere other than the rental
   petCaretaker                   String? // who cares for the pets if the tenant can't (name and phone)
+  // "Does this tenant have pets?" (Taylor, 2026-11-29): a blank-start Yes/No,
+  // so an empty pet list isn't read as "no pets". Picks the Pets clause's wording.
+  hasPets                        Boolean?
 
   // Renter's insurance lives on the tenant, not the landlord Insurance module (v2).
   rentersInsuranceInsurer                   String?

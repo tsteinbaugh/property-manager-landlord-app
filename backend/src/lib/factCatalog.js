@@ -257,6 +257,19 @@ const PROPERTY = [
     help: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it.",
     helpByState: { RI: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Rhode Island law bans smoking in the lobbies, hallways and other common areas of a building with more than four units, so don't list those.", DE: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Delaware law bans smoking in the lobbies, hallways and other common areas of apartment buildings, condominiums and other multi-unit buildings, so don't list those.", AK: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Alaska law bans smoking in an enclosed common area of an apartment building or multiple-family dwelling, and within 20 feet of an entrance, open window or air intake vent of an enclosed area where smoking is banned, so don't list those.", HI: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Hawaii law bans smoking in the common areas of a building with more than two units, and within 20 feet of the entrances, exits, opening windows and air intakes of an enclosed or partly enclosed area where smoking is banned (covered lanais, patios and walkways count), so don't list those.", MP: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Northern Mariana Islands law bans smoking in the enclosed lobbies, hallways and other common areas of apartment buildings, condominiums and other multi-unit buildings, so don't list those.", PR: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Puerto Rico law bans smoking in the elevators of residential buildings, and in the indoor common areas of a multi-unit building where someone works (a doorman, guard, cleaner or maintenance worker), so don't list those.", WA: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Washington law bans smoking in places open to the public and places where staff work, and within 25 feet of their entrances, windows and air intakes, so don't list those.", VT: "Name each area. The lease allows smoking only in these areas, and only where the law also allows it. Vermont law bans smoking in the common areas of places open to the public and in enclosed workplaces, and towns may be stricter, so don't list those." },
   },
+  // The Pets card (Taylor, 2026-11-29): like Smoking, asked once for the
+  // property. No picks the No Pets clause; Yes picks the Pets clause, worded by
+  // whether the lease's tenants have pets (Tenant.hasPets). 12 U.S.C. § 1701r-1:
+  // federally assisted housing for the elderly or handicapped may not prohibit
+  // common household pets.
+  {
+    id: "petsAllowed",
+    section: "Pets",
+    type: "yesno",
+    recheck: true,
+    label: "Are pets allowed at this property?",
+    help: "Assistance animals aren't pets, and are allowed either way. Federally assisted housing for older people or people with disabilities can't ban common household pets.",
+  },
   // Trash and recycling (Taylor, 2026-11-28): one place for both unless the
   // recycling is kept somewhere else.
   { id: "recyclingElsewhere", section: "Trash", type: "yesno", counts: false, label: "Are the recycling containers kept somewhere else?" },
@@ -839,6 +852,7 @@ const PLACE_BY_ID = {
   hasWrittenRules: "property.rules",
   smokingAllowed: "property.smoking",
   smokingAreas: "property.smoking",
+  petsAllowed: "property.pets",
   propertyRulesList: "property.rules",
   recyclingElsewhere: "property.trash",
   trashHauling: "property.trash",
@@ -963,6 +977,7 @@ const SHORT_LABELS = {
   trashHauling: "Trash removal",
   hasWrittenRules: "Written rules",
   smokingAllowed: "Smoking policy",
+  petsAllowed: "Pets allowed",
   smokingAreas: "Smoking areas",
   propertyRulesList: "Rules",
   recyclingElsewhere: "Recycling kept elsewhere",

@@ -80,7 +80,8 @@ function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) 
   const waivedPeriods = new Set((waivers || []).map((w) => monthStart(w.period).toISOString()));
 
   const expectedRent = toNumber(lease.monthlyRent);
-  const expectedPetRent = lease.petPolicy ? toNumber(lease.petRentAmount) : 0;
+  // Pet rent is set only where pets are allowed (the property's Pets card, 2026-11-29).
+  const expectedPetRent = toNumber(lease.petRentAmount) || 0;
   const lateFeeAmount = toNumber(lease.lateFeeAmount);
   const graceDays = lease.lateFeeGraceDays ?? 0;
 

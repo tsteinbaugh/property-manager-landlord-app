@@ -41,6 +41,7 @@ const ASSIGNABLE_FIELDS = [
   "deathContact",
   "mailingAddress",
   "petCaretaker",
+  "hasPets",
   "rentersInsuranceInsurer",
   "rentersInsurancePolicyNumber",
   "rentersInsuranceCoverageAmount",

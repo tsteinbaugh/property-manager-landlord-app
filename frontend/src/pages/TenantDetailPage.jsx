@@ -149,6 +149,17 @@ export default function TenantDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  // Saved as soon as it's answered; it picks the Pets clause's wording (2026-11-29).
+  async function saveHasPets(value) {
+    try {
+      const updated = await api.put(`/api/tenants/${id}`, { hasPets: value });
+      setTenant(updated);
+      setForm(toForm(updated));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     setSubmitting(true);
@@ -529,7 +540,7 @@ export default function TenantDetailPage() {
   const record = (props) => <SimpleRecordSection tenantOptions={tenantOptions} defaultTenantId={tenant.id} showTenantLabel={false} onChange={load} readOnly={!!tenant.deleted} {...props} />;
   const sections = [
     { key: "about", title: "About", left: sum(groupOf("about")), body: groupOf("about").map(renderCard) },
-    { key: "household", title: "Household", links: [["occupants", "Occupants"], ["pets", "Pets"], ["vehicles", "Vehicles"]], body: [
+    { key: "household", title: "Household", left: tenant.hasPets == null ? 1 : 0, links: [["occupants", "Occupants"], ["pets", "Pets"], ["vehicles", "Vehicles"]], body: [
       <div key="o">{record({
         anchor: "occupants",
         title: "Occupants",
@@ -551,6 +562,7 @@ export default function TenantDetailPage() {
         items: pets,
         fields: PET_FIELDS,
         apiPath: "/api/pets",
+        gate: { label: "Does this tenant have pets?", value: tenant.hasPets ?? null, onChange: saveHasPets },
         renderSummary: (p) => [p.name, p.type, p.breed, p.license ? `license ${p.license}` : null, p.age ? `age ${p.age}` : null].filter(Boolean).join(" · "),
       })}</div>,
       <div key="v">{record({
