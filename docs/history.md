@@ -411,6 +411,25 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Pet rent wording (Taylor's decision):** nine pet clauses (NJ, FL, NY, WI, WA, CT, AK, HI and the shared OR row, 18 jurisdictions) stated pet rent unconditionally; now 'if applicable', as most states' already say. Logged in each state's decision log.
 - **Built:** `clauseApplicability.js` rules read the property and the lease (`ruleApplies(id, { property, lease })`): lead (5 clauses), deposit taken unless $0 (12), a dog or cat on a tenant (MD), dated laws (WA flood, DE rights guide, DE lead certification), lease length (FL flood, a year or longer; NC rental tax, under 90 days and only with both dates), every Colorado lease (source of income). A Required clause whose rule applies is locked in; a Legal duty one is on by default and can be unticked. Each rule's test was taken from the clause's research notes.
 
+### 2026-11-30: First month on a lease starting on its due day, and the lease waits for the answer (Claude Code; Taylor: "If first day of the lease and due date match, can we hide the 'How is the first month's rent handled' (and remove the 'Suggested' tag)" and "yes, fix it")
+- A lease starting on its rent due day: the First month card says the first month is a full month and asks only when it's due (no choice, no "Suggested"); saving clears any First month answer left from an earlier start date, and the lease's lists ignore one.
+- A lease starting on another day: the move-in amounts and one-time charges lists wait for the First month answer, so the lease never prints full rent while Rent Tracker bills the suggested prorated amount.
+- Checked on screen (a temporary lease starting November 15 with rent due the 15th, deleted afterwards). 730 backend tests; frontend build clean.
+
+### 2026-11-30: Rent Tracker's last period, pet rent and early partial days (Claude Code; Taylor: "can you fill the last 3 gaps?")
+- **Last period:** a fixed-term lease ending partway through a rent period bills it by the days (from the last due day through the end date, over the days in that period; `lastPartialPeriod` in `firstMonth.js`), and no row is billed for a due day after the end date (before, a lease ending July 14 with rent due the 15th was billed for July). Month-to-month leases have no last period.
+- **Pet rent** is prorated with the rent in a partial first or last period; Free waives it with the rent, Full charges it in full.
+- **Starting before the due day** (due the 15th, starting the 10th): the partial days are their own row, due on the start date with their own late fee and waiver, named by their dates ("Nov 10 to Nov 14"). Payments are stored by month, so the row is keyed to the month before the start month.
+- **Unanswered First month** now bills the suggested prorated amount (it was the full rent), with "answer First month on the lease" in the row's note.
+- Checked on screen with a temporary Colorado lease (November 10, 2026 to November 20, 2027, rent due the 15th, $3,000 rent, $60 pet rent): "Nov 10 to Nov 14" at $483.87 rent and $9.68 pet rent (5 of 31 days), then $3,060 a month, and November 2027 "Last period Nov 15 to Nov 20, prorated" at $600 and $12 (6 of 30 days). The fixture was deleted afterwards.
+- 728 backend tests; frontend build clean.
+
+### 2026-11-30: The partial first month follows the rent due day, and Rent Tracker bills it (Claude Code; Taylor: "fix the two gaps")
+- `backend/src/lib/firstMonth.js`: a lease starting on a day other than its rent due day has a partial first period, from the start date to the day before the next due day, prorated over the days in the rent period it falls in (due day to due day; the calendar month for rent due on the 1st, as before). The lease page's First month section (`firstMonthFacts`), the move-in amounts and the one-time charges list ("prorated rent from [start] through [last day]") use it. Minnesota's prorated-months list stays for rent due on the 1st.
+- Rent Tracker uses the First month answer: Prorated bills the landlord's figure or the worked-out one, Free bills nothing, Full the full rent. A first period starting after the due day takes the start month's row and is due on the start date (before, a lease starting November 20 with rent due the 1st was billed in full and due November 1, before it began, so paying at move-in read as late). Starting before the due day (due the 15th, starting the 10th), the partial days are added to that month's row. Unanswered, the full rent is billed, due on the start date. Each first row says what it covers ("First period Nov 20 to Dec 14, prorated, $2,500.00").
+- Checked on screen with a temporary Colorado lease (starting November 20, 2026, rent due the 15th, $3,000): the First month card read "the first period runs 25 days, through December 14, 2026" at $2,500.00, and Rent Tracker billed November at $2,500.00, then $3,000.00 a month. The fixture was deleted afterwards.
+- 723 backend tests; frontend build clean.
+
 ### 2026-11-30: Security deposit limits, state by state (Claude Code; Taylor approved, backlog (9))
 
 - Every limit was read from its statute first. Official copies are in `~/deposit-caps-2026-11-30/<ST>/`; background agents fetched the sites that answer scripts, and each quote was checked against the saved file. Chrome read the rest: Lexis for GA and AR, ALISON, akleg, nysenate, malegislature, leginfo, palegis, sdlegislature, the Hawaii capitol site and NJ's NXT.
@@ -926,6 +945,13 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 Finished items moved here word for word from `docs/backlog.md` (Taylor, 2026-11-28: the backlog holds only open work). Grouped by the backlog section they came from; "backlog line N" is the line in the backlog as of commit dd4e4af. Where only part of an item was done, the open part stayed in the backlog with a pointer here.
 
+
+### Moved 2026-11-30, sixth (built: Rent Tracker's last period, pet rent and early partial days)
+- **Rent Tracker, what's left after the first-month fix (2026-11-30):** the last month of a fixed-term lease that ends mid-month is billed as a full month (only Minnesota's lease lists the prorated last month); pet rent isn't prorated in a partial first period; when rent is due later in the month than the start date (due the 15th, starting the 10th), the partial days are added to that month's row and share its due date. Rent paid more often than monthly (one Minnesota clause): parked until needed.
+
+### Moved 2026-11-30, fifth (built: the partial first month and Rent Tracker)
+- **First month with a due day other than the 1st (2026-11-30):** the due day (built 2026-11-28) and the First month section's prorated amount are built, but the proration counts days to the next 1st, not to the next due day.
+- **Rent Tracker proration (2026-11-22):** the lease's First month answer (full or prorated, with its amount) is built, but Rent Tracker still bills a full first month; it should use that answer. Rent paid more often than monthly (one Minnesota clause): parked until needed.
 
 ### Moved 2026-11-30, fourth (built or settled: "do all 4")
 

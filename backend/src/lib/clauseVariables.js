@@ -1,3 +1,4 @@
+const { firstPartialPeriod } = require("./firstMonth");
 const { PROPERTY_FIELDS, LEASE_FIELDS } = require("./clauseFields");
 const { CLAUSE_TEMPLATES } = require("./clauseTemplates");
 const { isVisible } = require("./factCatalog");
@@ -407,18 +408,24 @@ function feeName(x) {
   return `${x.name} of ${amount}${x.frequency === "MONTHLY" ? " per month" : ""}`;
 }
 // A prorated first month left blank uses the amount worked out from the days
-// (the lease page says "Leave it blank to use that"; same math as
-// firstMonthFacts in LeaseTermsSections.jsx).
+// to the next rent due day (the lease page says "Leave it blank to use that";
+// firstMonth.js, same math as firstMonthFacts in LeaseTermsSections.jsx).
 function proratedFirstMonth(lease) {
   const f = lease.facts || {};
   if (f.firstMonthAmount != null) return f.firstMonthAmount;
-  if (lease.monthlyRent == null || !lease.startDate) return null;
-  const start = new Date(lease.startDate);
-  const days = lastDay(start) - start.getUTCDate() + 1;
-  return Math.round(((Number(lease.monthlyRent) * days) / lastDay(start)) * 100) / 100;
+  if (lease.monthlyRent == null) return null;
+  return firstPartialPeriod(lease)?.prorated ?? null;
 }
+// The first rent payment. A lease starting on its rent due day pays a full
+// month (any First month answer left from an earlier start date is ignored);
+// one starting on another day waits for the First month answer, so the lease
+// never prints full rent while Rent Tracker bills a prorated amount
+// (Taylor, 2026-11-30).
+const startsMidPeriod = (lease) => Boolean(firstPartialPeriod(lease)?.partial);
 function firstRentAmount(lease) {
   const f = lease.facts || {};
+  if (!startsMidPeriod(lease)) return lease.monthlyRent;
+  if (!f.firstMonthRent) return null;
   if (f.firstMonthRent === "PRORATED") return proratedFirstMonth(lease);
   return lease.monthlyRent;
 }
@@ -706,7 +713,7 @@ Object.assign(DERIVE, {
       const items = [];
       const rent = firstRentAmount(src.lease);
       if (rent == null) return null;
-      items.push(`${f.firstMonthRent === "WAIVED" ? "the first full month's Rent" : "the first month's Rent"} of ${money(rent)}, ${DUE_TEXT[f.firstRentDue]}`);
+      items.push(`${startsMidPeriod(src.lease) && f.firstMonthRent === "WAIVED" ? "the first full month's Rent" : "the first month's Rent"} of ${money(rent)}, ${DUE_TEXT[f.firstRentDue]}`);
       if (Number(src.lease.securityDepositAmount) > 0) items.push(`the security deposit of ${money(src.lease.securityDepositAmount)}, ${DUE_TEXT[f.depositsDue]}`);
       const pet = (src.deposits || []).find((d) => d.type === "PET");
       if (Number(pet?.amountHeld) > 0) items.push(`the pet deposit of ${money(pet.amountHeld)}, ${DUE_TEXT[f.depositsDue]}`);
@@ -848,10 +855,13 @@ Object.assign(DERIVE, {
       if (!fees) return null;
       const list = scheduled(fees).filter((x) => x.frequency === "ONE_TIME").map((x) => `${feeName(x)}, ${dueText(x)}`);
       const f = src.lease.facts || {};
-      if (f.firstMonthRent === "PRORATED") {
+      if (startsMidPeriod(src.lease) && !f.firstMonthRent) return null;
+      if (startsMidPeriod(src.lease) && f.firstMonthRent === "PRORATED") {
         const amount = proratedFirstMonth(src.lease);
         if (amount == null) return null;
-        list.unshift(`prorated rent from ${formatDate(src.lease.startDate)} to the end of that month, ${money(amount)}`);
+        const first = firstPartialPeriod(src.lease);
+        const to = first?.partial ? formatDate(first.lastDay) : null;
+        list.unshift(`prorated rent from ${formatDate(src.lease.startDate)} ${to ? `through ${to}` : "to the end of that month"}, ${money(amount)}`);
       }
       return list.length ? list.join("; ") : "None";
     },

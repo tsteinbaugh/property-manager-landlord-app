@@ -16,6 +16,25 @@ const EMPTY_PAY_FORM = { amount: "", date: new Date().toISOString().slice(0, 10)
 // the period they satisfy, never stored. See CLAUDE.md's Finances
 // automation notes and memory `project_late_fees_not_eviction_basis` for
 // why this is bookkeeping only, never a legal/eviction determination.
+// The partial first and last periods' notes (backend/src/lib/firstMonth.js).
+const FIRST_CHOICE = { PRORATED: "prorated", WAIVED: "free", FULL: "a full month's rent" };
+const shortDay = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+function firstPeriodNote(fp) {
+  const span = `${shortDay(fp.from)} to ${shortDay(fp.to)}`;
+  if (!fp.choice) return `First period ${span}, prorated, ${money(fp.amount)} (answer First month on the lease)`;
+  const what = fp.choice === "PRORATED" ? `prorated, ${money(fp.amount)}` : FIRST_CHOICE[fp.choice];
+  return `First period ${span}, ${what}`;
+}
+function lastPeriodNote(lp) {
+  return `Last period ${shortDay(lp.from)} to ${shortDay(lp.to)}, prorated`;
+}
+// A partial first period with its own row is keyed to the month before the
+// start month, so it's named by its dates, not that month.
+function rowLabel(row) {
+  if (row?.firstPeriod?.ownRow) return `${shortDay(row.firstPeriod.from)} to ${shortDay(row.firstPeriod.to)}`;
+  return monthLabel(row.period);
+}
+
 export default function RentTrackerSection({ leases, onJumpToPayment, onChange }) {
   const api = useApi();
   const lease = leases.find((l) => l.status === "ACTIVE" || l.status === "MONTH_TO_MONTH");
@@ -233,7 +252,7 @@ export default function RentTrackerSection({ leases, onJumpToPayment, onChange }
               <div className="space-y-2">
                 {preview.allocations.map((a, i) => (
                   <div key={`${a.period}-${a.category}-${i}`} className="flex items-center gap-3 text-sm">
-                    <span className="w-32 shrink-0 text-stone-600">{monthLabel(a.period)}</span>
+                    <span className="w-32 shrink-0 text-stone-600">{rowLabel(rows.find((r) => r.period === a.period) || { period: a.period })}</span>
                     <span className="w-24 shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-center text-xs font-medium text-stone-700">
                       {categoryLabel(a.category)}
                     </span>
@@ -300,7 +319,11 @@ export default function RentTrackerSection({ leases, onJumpToPayment, onChange }
               const waiver = waiverFor(row.period);
               return (
                 <tr key={row.period} className="border-b border-stone-100 last:border-0 align-top">
-                  <td className="whitespace-nowrap px-4 py-2 text-stone-700">{monthLabel(row.period)}</td>
+                  <td className="whitespace-nowrap px-4 py-2 text-stone-700">
+                    {rowLabel(row)}
+                    {row.firstPeriod && <div className="text-xs text-stone-400">{firstPeriodNote(row.firstPeriod)}</div>}
+                    {row.lastPeriod && <div className="text-xs text-stone-400">{lastPeriodNote(row.lastPeriod)}</div>}
+                  </td>
                   <td className="px-4 py-2 text-right text-stone-700">
                     {money(row.totalExpected)}
                     <div className="text-xs text-stone-400">

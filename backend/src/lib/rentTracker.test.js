@@ -272,7 +272,95 @@ describe("rent due day (Taylor, 2026-11-28)", () => {
   it("dates each period's due date on the lease's due day", () => {
     const lease = { id: "l1", startDate: new Date("2027-01-01"), endDate: new Date("2027-02-28"), monthlyRent: "1000", rentDueDay: 5, lateFeeGraceDays: 0, status: "ACTIVE" };
     const rows = buildRentTracker({ lease, incomes: [], today: new Date("2027-03-01") });
-    expect(rows[0].dueDate).toBe("2027-01-05T00:00:00.000Z");
+    // January 1 to 4 is the partial first period, its own row due on the start date.
+    expect(rows[0].firstPeriod.ownRow).toBe(true);
+    expect(rows[0].dueDate).toBe("2027-01-01T00:00:00.000Z");
+    expect(rows[1].dueDate).toBe("2027-01-05T00:00:00.000Z");
+  });
+});
+
+describe("buildRentTracker: the partial first period (2026-11-30)", () => {
+  const today = new Date("2027-09-01T00:00:00.000Z");
+  const lease = (o) => baseLease({ startDate: "2027-06-10T00:00:00.000Z", endDate: "2028-05-31T00:00:00.000Z", ...o });
+
+  it("prorated, rent due the 1st: the first row is the prorated amount, due on the start date", () => {
+    const rows = buildRentTracker({ lease: lease({ facts: { firstMonthRent: "PRORATED" } }), incomes: [], today });
+    expect(rows[0].expectedRent).toBe(2100);
+    expect(rows[0].dueDate.slice(0, 10)).toBe("2027-06-10");
+    expect(rows[0].firstPeriod).toMatchObject({ choice: "PRORATED", amount: 2100, ownRow: false });
+    expect(rows[1].expectedRent).toBe(3000);
+    expect(rows[1].firstPeriod).toBe(null);
+  });
+
+  it("paid on the start date is on time, with no late fee", () => {
+    const incomes = [income({ category: "RENT", amount: "2100.00", date: "2027-06-10T00:00:00.000Z", appliesToPeriod: "2027-06-01T00:00:00.000Z" })];
+    const rows = buildRentTracker({ lease: lease({ facts: { firstMonthRent: "PRORATED" } }), incomes, today });
+    expect(rows[0].status).toBe("PAID");
+    expect(rows[0].expectedLateFee).toBe(0);
+  });
+
+  it("waived: nothing owed for the first row", () => {
+    const rows = buildRentTracker({ lease: lease({ facts: { firstMonthRent: "WAIVED" } }), incomes: [], today });
+    expect(rows[0].expectedRent).toBe(0);
+    expect(rows[0].status).toBe("PAID");
+  });
+
+  it("unanswered: the suggested prorated amount, not due before the lease starts", () => {
+    const rows = buildRentTracker({ lease: lease({ facts: {} }), incomes: [], today });
+    expect(rows[0].expectedRent).toBe(2100);
+    expect(rows[0].dueDate.slice(0, 10)).toBe("2027-06-10");
+    expect(rows[0].firstPeriod.choice).toBe(null);
+  });
+
+  it("rent due the 15th, starting the 10th: the partial days are their own row, due on the start date", () => {
+    const rows = buildRentTracker({ lease: lease({ rentDueDay: 15, startDate: "2027-07-10T00:00:00.000Z", endDate: "2028-07-09T00:00:00.000Z", facts: { firstMonthRent: "PRORATED" } }), incomes: [], today });
+    expect(rows[0].expectedRent).toBe(500);
+    expect(rows[0].dueDate.slice(0, 10)).toBe("2027-07-10");
+    expect(rows[0].firstPeriod.ownRow).toBe(true);
+    expect(rows[1].period.slice(0, 7)).toBe("2027-07");
+    expect(rows[1].expectedRent).toBe(3000);
+    expect(rows[1].dueDate.slice(0, 10)).toBe("2027-07-15");
+    // Its own late fee: unpaid by July 10 + 5 days.
+    expect(rows[0].expectedLateFee).toBe(150);
+  });
+
+  it("pet rent is prorated with the rent, and waived with it", () => {
+    let rows = buildRentTracker({ lease: lease({ petRentAmount: "60.00", facts: { firstMonthRent: "PRORATED" } }), incomes: [], today });
+    expect(rows[0].expectedPetRent).toBe(42); // 21 of 30 days
+    expect(rows[1].expectedPetRent).toBe(60);
+    rows = buildRentTracker({ lease: lease({ petRentAmount: "60.00", facts: { firstMonthRent: "WAIVED" } }), incomes: [], today });
+    expect(rows[0].expectedPetRent).toBe(0);
+  });
+
+  it("the last period is billed by the days; nothing is billed after the end date", () => {
+    const later = new Date("2028-09-01T00:00:00.000Z");
+    // Rent due the 1st, ending May 19: May is 19 of 31 days.
+    let rows = buildRentTracker({ lease: lease({ endDate: "2028-05-19T00:00:00.000Z", petRentAmount: "62.00", facts: { firstMonthRent: "PRORATED" } }), incomes: [], today: later });
+    const may = rows[rows.length - 1];
+    expect(may.period.slice(0, 7)).toBe("2028-05");
+    expect(may.expectedRent).toBe(1838.71);
+    expect(may.expectedPetRent).toBe(38);
+    expect(may.lastPeriod.to.slice(0, 10)).toBe("2028-05-19");
+    // Rent due the 15th, starting June 20, ending June 19 a year later: the last period is June 15 to 19.
+    rows = buildRentTracker({ lease: lease({ rentDueDay: 15, startDate: "2027-06-20T00:00:00.000Z", endDate: "2028-06-19T00:00:00.000Z", facts: { firstMonthRent: "PRORATED" } }), incomes: [], today: later });
+    expect(rows[rows.length - 1].expectedRent).toBe(500); // 5 of 30 days
+    // Rent due the 15th, ending July 14: the June 15 period is full and nothing is due July 15.
+    rows = buildRentTracker({ lease: lease({ rentDueDay: 15, startDate: "2027-07-15T00:00:00.000Z", endDate: "2028-07-14T00:00:00.000Z" }), incomes: [], today: later });
+    expect(rows[rows.length - 1].period.slice(0, 7)).toBe("2028-06");
+    expect(rows[rows.length - 1].expectedRent).toBe(3000);
+    expect(rows.length).toBe(12);
+  });
+
+  it("a lease ending on the last day of the month has no partial last period", () => {
+    const rows = buildRentTracker({ lease: lease({ facts: { firstMonthRent: "PRORATED" } }), incomes: [], today: new Date("2028-07-01T00:00:00.000Z") });
+    expect(rows[rows.length - 1].expectedRent).toBe(3000);
+    expect(rows[rows.length - 1].lastPeriod).toBe(null);
+  });
+
+  it("a lease starting on its due day is unchanged", () => {
+    const rows = buildRentTracker({ lease: lease({ startDate: "2027-06-01T00:00:00.000Z", facts: { firstMonthRent: "FULL" } }), incomes: [], today });
+    expect(rows[0].expectedRent).toBe(3000);
+    expect(rows[0].firstPeriod).toBe(null);
   });
 });
 

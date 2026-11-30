@@ -670,7 +670,7 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
   });
 
   it("builds Virginia's rent and deposit breakdowns and one-time charges", () => {
-    const r = d({ facts: {}, fees }, "VA");
+    const r = d({ facts: { firstMonthRent: "FULL" }, fees }, "VA");
     expect(r.rentItemization.value).toBe("base rent $1,500.00; pet rent $25.00; Amenity fee $40.00; total $1,565.00");
     expect(r.depositItemization.value).toBe("security deposit $1,500.00; pet deposit $300.00; total $1,800.00");
     expect(r.oneTimeChargesList.value).toBe("Application fee of $50.00, due at signing");
@@ -712,6 +712,23 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
     const r = d({ facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN");
     expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");
     expect(d({ rentDueDay: 5, facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN").proratedRentList).toBeUndefined();
+  });
+
+  it("waits for the First month answer on a lease starting off its due day (2026-11-30)", () => {
+    const due = { firstRentDue: "SIGNING", depositsDue: "MOVE_IN" };
+    const r = d({ facts: due, fees }, "VA");
+    expect(r.amountsDueAtSigning).toBeUndefined();
+    expect(r.oneTimeChargesList).toBeUndefined();
+    expect(d({ facts: { ...due, firstMonthRent: "PRORATED" }, fees }, "VA").oneTimeChargesList.value).toBe(
+      "prorated rent from 6/10/2027 through 6/30/2027, $1,050.00; Application fee of $50.00, due at signing",
+    );
+  });
+
+  it("a lease starting on its due day pays a full month, whatever First month says", () => {
+    const r = d({ startDate: "2027-06-01T00:00:00.000Z", facts: { firstRentDue: "SIGNING", depositsDue: "MOVE_IN", firstMonthRent: "PRORATED", firstMonthAmount: 900 }, fees }, "VA");
+    expect(r.amountsDueAtSigning.value).toContain("the first month's Rent of $1,500.00, due at signing");
+    expect(r.oneTimeChargesList.value).toBe("Application fee of $50.00, due at signing");
+    expect(d({ startDate: "2027-06-01T00:00:00.000Z", facts: { firstRentDue: "SIGNING", depositsDue: "MOVE_IN" }, fees }, "VA").amountsDueAtSigning.value).toContain("$1,500.00");
   });
 
   it("uses the worked-out prorated amount when the first month's box is left blank", () => {

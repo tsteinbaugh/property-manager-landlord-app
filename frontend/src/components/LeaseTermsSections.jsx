@@ -12,22 +12,40 @@ function money(n) {
   return `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-// Rent is due on the 1st, so a lease that starts on another day has a partial
-// first month: the days from the start date to the end of that month.
+// Rent is due on the lease's rent due day (blank = the 1st), so a lease that
+// starts on another day has a partial first period: from the start date to the
+// day before the next due day, prorated over the days in the rent period it
+// falls in. Same math as backend/src/lib/firstMonth.js.
 export function firstMonthFacts(lease) {
   if (!lease.startDate) return null;
   const [y, m, d] = lease.startDate.slice(0, 10).split("-").map(Number);
-  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const days = daysInMonth - d + 1;
+  const dueDay = lease.rentDueDay || 1;
+  const fmt = (dt) => dt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   const monthName = new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" });
-  const nextFirst = new Date(Date.UTC(y, m, 1)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-  const prorated = Math.round(((Number(lease.monthlyRent) * days) / daysInMonth) * 100) / 100;
-  return { startsOnFirst: d === 1, days, daysInMonth, monthName, nextFirst, prorated, startDay: d };
+  const start = Date.UTC(y, m - 1, d);
+  const next = d < dueDay ? new Date(Date.UTC(y, m - 1, dueDay)) : new Date(Date.UTC(y, m, dueDay));
+  const prev = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() - 1, dueDay));
+  const DAY = 86400000;
+  const startsOnDueDay = d === dueDay;
+  const days = Math.round((next - start) / DAY);
+  const periodDays = Math.round((next - prev) / DAY);
+  const prorated = Math.round(((Number(lease.monthlyRent) * days) / periodDays) * 100) / 100;
+  return {
+    startsOnDueDay,
+    dueDay,
+    days,
+    periodDays,
+    monthName,
+    nextDue: fmt(next),
+    lastDay: fmt(new Date(next - DAY)),
+    prorated,
+    startDay: d,
+  };
 }
 
 const CHOICES = [
   { value: "FULL", label: "Full month's rent" },
-  { value: "PRORATED", label: "Prorated: rent only for the days the tenant has the rental that month" },
+  { value: "PRORATED", label: "Prorated: rent only for the days before the first full month" },
   { value: "WAIVED", label: "Free: no rent for the days before the first full month" },
 ];
 
@@ -47,7 +65,7 @@ export function FirstMonthSection({ lease, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   if (!info) return null;
-  const suggested = info.startsOnFirst ? "FULL" : "PRORATED";
+  const suggested = info.startsOnDueDay ? "FULL" : "PRORATED";
   const ordinal = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
 
   async function save(e) {
@@ -57,8 +75,8 @@ export function FirstMonthSection({ lease, onSaved }) {
     try {
       await api.put(`/api/leases/${lease.id}/facts`, {
         facts: {
-          firstMonthRent: choice || null,
-          firstMonthAmount: choice === "PRORATED" && amount !== "" ? Number(amount) : null,
+          firstMonthRent: info.startsOnDueDay ? null : choice || null,
+          firstMonthAmount: !info.startsOnDueDay && choice === "PRORATED" && amount !== "" ? Number(amount) : null,
           firstRentDue: due || null,
         },
       });
@@ -78,15 +96,15 @@ export function FirstMonthSection({ lease, onSaved }) {
     <div id="first-month" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
       <h3 className="mb-2 text-base font-semibold text-stone-900">First month</h3>
         <p className="text-stone-600">
-          {info.startsOnFirst
-            ? `The lease starts on ${info.monthName} 1st, so the first month is a full month.`
-            : `The lease starts on ${info.monthName} ${ordinal(info.startDay)}, so the tenant has the rental for ${info.days} of ${info.daysInMonth} days that month. The first full month starts ${info.nextFirst}.`}
+          {info.startsOnDueDay
+            ? `The lease starts on ${info.monthName} ${ordinal(info.startDay)}, the day rent is due, so the first month is a full month.`
+            : `The lease starts on ${info.monthName} ${ordinal(info.startDay)} and rent is due on the ${ordinal(info.dueDay)}, so the first period runs ${info.days} days, through ${info.lastDay}. The first full month starts ${info.nextDue}.`}
         </p>
         {editing ? (
           <form onSubmit={save} className="mt-3 space-y-3">
             {error && <p className="text-red-700">{error}</p>}
-            <p className="font-medium text-stone-700">How is the first month's rent handled?</p>
-            {CHOICES.map((c) => (
+            {!info.startsOnDueDay && <p className="font-medium text-stone-700">How is the first month's rent handled?</p>}
+            {!info.startsOnDueDay && CHOICES.map((c) => (
               <label key={c.value} className="flex items-start gap-2">
                 <input type="radio" checked={choice === c.value} onChange={() => setChoice(c.value)} className="mt-0.5 h-4 w-4 border-stone-300" />
                 <span className="text-stone-700">
@@ -95,7 +113,7 @@ export function FirstMonthSection({ lease, onSaved }) {
                 </span>
               </label>
             ))}
-            {choice === "PRORATED" && (
+            {!info.startsOnDueDay && choice === "PRORATED" && (
               <label className="block max-w-xs">
                 <span className="mb-1 block font-medium text-stone-700">First month's rent</span>
                 <input
@@ -108,12 +126,12 @@ export function FirstMonthSection({ lease, onSaved }) {
                   className={inputClass}
                 />
                 <span className="mt-1 block text-xs text-stone-500">
-                  Worked out as {money(lease.monthlyRent)} × {info.days}/{info.daysInMonth} days = {money(info.prorated)}. Leave it
+                  Worked out as {money(lease.monthlyRent)} × {info.days}/{info.periodDays} days = {money(info.prorated)}. Leave it
                   blank to use that, or enter your own.
                 </span>
               </label>
             )}
-            <p className="pt-2 font-medium text-stone-700">When is the first month's rent due?</p>
+            <p className={`${info.startsOnDueDay ? "" : "pt-2 "}font-medium text-stone-700`}>When is the first month's rent due?</p>
             {RENT_DUE.map((c) => (
               <label key={c.value} className="flex items-start gap-2">
                 <input type="radio" checked={due === c.value} onChange={() => setDue(c.value)} className="mt-0.5 h-4 w-4 border-stone-300" />
@@ -132,7 +150,7 @@ export function FirstMonthSection({ lease, onSaved }) {
         ) : (
           <div className="mt-3 flex items-start justify-between gap-4">
             <div>
-              {current ? (
+              {info.startsOnDueDay ? null : current ? (
                 <p className="text-stone-800">
                   {current.label}
                   {current.value === "PRORATED" && `: ${money(shownAmount)}`}
@@ -152,14 +170,14 @@ export function FirstMonthSection({ lease, onSaved }) {
             <button
               type="button"
               onClick={() => {
-                setChoice(facts.firstMonthRent ?? suggested);
+                setChoice(info.startsOnDueDay ? "" : facts.firstMonthRent ?? suggested);
                 setAmount(facts.firstMonthAmount ?? "");
                 setDue(facts.firstRentDue ?? "");
                 setEditing(true);
               }}
               className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
             >
-              {current ? "Edit" : "Answer"}
+              {(info.startsOnDueDay ? facts.firstRentDue : current) ? "Edit" : "Answer"}
             </button>
           </div>
         )}

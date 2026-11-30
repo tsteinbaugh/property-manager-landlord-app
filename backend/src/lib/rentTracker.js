@@ -74,6 +74,7 @@ function periodRange(lease, today) {
 // shared `id` is what a period's `payments` list reports back, so the UI can
 // link straight to the one ledger row a given dollar actually lives on.
 const { rentOn } = require("./rentSchedule");
+const { firstPartialPeriod, firstPartialRent, lastPartialPeriod } = require("./firstMonth");
 
 function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) {
   const relevantIncomes = (incomes || []).filter(
@@ -84,11 +85,63 @@ function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) 
   // The rent table, where the lease has one (Taylor, 2026-11-29).
   const baseRent = toNumber(lease.monthlyRent);
   // Pet rent is set only where pets are allowed (the property's Pets card, 2026-11-29).
-  const expectedPetRent = toNumber(lease.petRentAmount) || 0;
+  const monthlyPetRent = toNumber(lease.petRentAmount) || 0;
   const lateFeeAmount = toNumber(lease.lateFeeAmount);
   const graceDays = lease.lateFeeGraceDays ?? 0;
 
-  return periodRange(lease, today).map((period) => {
+  // A lease that starts on a day other than its rent due day has a partial
+  // first period (firstMonth.js), billed by the lease page's First month
+  // answer (unanswered, the suggested prorated amount) and due on the start
+  // date (Taylor, 2026-11-30). Starting after the due day, it takes the place
+  // of the start month's row. Starting before it (rent due the 15th, starting
+  // the 10th), it's its own row, keyed to the month before so the start
+  // month's row stays the first full month. A fixed-term lease ending partway
+  // through a rent period bills its last period by the days; rows due after
+  // the end date are dropped. Pet rent is prorated with the rent.
+  const dueDay = lease.rentDueDay || 1;
+  const first = firstPartialPeriod(lease);
+  const last = lastPartialPeriod(lease);
+  const endDay = lease.status !== "MONTH_TO_MONTH" && lease.leaseType !== "MONTH_TO_MONTH" && lease.endDate ? new Date(lease.endDate) : null;
+  const round = (n) => Math.round(n * 100) / 100;
+  const fullRentOn = (date) => toNumber(rentOn(lease, date) ?? baseRent);
+
+  const specs = [];
+  for (const period of periodRange(lease, today)) {
+    const dueDate = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth(), dueDay));
+    specs.push({ period, dueDate, rent: fullRentOn(dueDate), petRent: monthlyPetRent, firstPeriod: null, lastPeriod: null });
+  }
+  if (first?.partial && specs.length) {
+    const choice = (lease.facts || {}).firstMonthRent || null;
+    const full = fullRentOn(first.start);
+    const ratio = first.days / first.periodDays;
+    const rent = choice ? firstPartialRent(lease, full) : first.prorated ?? round(full * ratio);
+    const petRent = choice === "WAIVED" ? 0 : choice === "FULL" ? monthlyPetRent : round(monthlyPetRent * ratio);
+    const ownRow = first.start.getUTCDate() < first.dueDay;
+    const spec = {
+      period: ownRow ? addMonths(specs[0].period, -1) : specs[0].period,
+      dueDate: first.start,
+      rent,
+      petRent,
+      firstPeriod: { from: first.start.toISOString(), to: first.lastDay.toISOString(), choice, amount: rent, ownRow },
+      lastPeriod: null,
+    };
+    if (ownRow) specs.unshift(spec);
+    else specs[0] = spec;
+  }
+  if (endDay) {
+    for (let k = specs.length - 1; k >= 0; k--) if (!specs[k].firstPeriod && specs[k].dueDate > endDay) specs.splice(k, 1);
+  }
+  if (last?.partial) {
+    const spec = specs.find((x) => !x.firstPeriod && x.dueDate.getTime() === last.lastDue.getTime());
+    if (spec) {
+      const ratio = last.days / last.periodDays;
+      spec.rent = round(spec.rent * ratio);
+      spec.petRent = round(spec.petRent * ratio);
+      spec.lastPeriod = { from: last.lastDue.toISOString(), to: last.end.toISOString(), amount: spec.rent };
+    }
+  }
+
+  return specs.map(({ period, dueDate, rent: expectedRent, petRent: expectedPetRent, firstPeriod, lastPeriod }) => {
     const periodKey = period.toISOString();
     const forPeriod = (category) =>
       relevantIncomes.filter((i) => i.category === category && monthStart(i.appliesToPeriod).toISOString() === periodKey);
@@ -102,8 +155,6 @@ function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) 
     const collectedPetRent = sum(petRentRows);
     const collectedLateFeePaid = sum(lateFeeRows);
 
-    const dueDate = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth(), lease.rentDueDay || 1));
-    const expectedRent = toNumber(rentOn(lease, dueDate) ?? baseRent);
     const deadline = new Date(dueDate.getTime() + graceDays * 24 * 60 * 60 * 1000);
     const isWaived = waivedPeriods.has(periodKey);
 
@@ -119,7 +170,7 @@ function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) 
     const rentBalance = Math.round(Math.max(0, expectedRentTotal - totalCollected) * 100) / 100;
     const feeBalance = Math.round(Math.max(0, expectedLateFee - Math.max(0, totalCollected - expectedRentTotal)) * 100) / 100;
 
-    const hasStarted = period.getTime() <= monthStart(today).getTime();
+    const hasStarted = monthStart(dueDate).getTime() <= monthStart(today).getTime();
     let status;
     let daysLate = 0;
 
@@ -161,6 +212,8 @@ function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) 
       rentBalance,
       feeBalance,
       isLateFeeWaived: isWaived,
+      firstPeriod,
+      lastPeriod,
       status,
       daysLate,
       payments,
