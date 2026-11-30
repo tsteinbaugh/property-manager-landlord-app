@@ -411,6 +411,25 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Pet rent wording (Taylor's decision):** nine pet clauses (NJ, FL, NY, WI, WA, CT, AK, HI and the shared OR row, 18 jurisdictions) stated pet rent unconditionally; now 'if applicable', as most states' already say. Logged in each state's decision log.
 - **Built:** `clauseApplicability.js` rules read the property and the lease (`ruleApplies(id, { property, lease })`): lead (5 clauses), deposit taken unless $0 (12), a dog or cat on a tenant (MD), dated laws (WA flood, DE rights guide, DE lead certification), lease length (FL flood, a year or longer; NC rental tax, under 90 days and only with both dates), every Colorado lease (source of income). A Required clause whose rule applies is locked in; a Legal duty one is on by default and can be unticked. Each rule's test was taken from the clause's research notes.
 
+### 2026-11-30: Nevada's required fees list from the Fees card (Claude Code; Taylor: "Fill the NV required fees list from the Fees card")
+
+- `required-fees-nv`'s `{{required_fees_list}}` is now built from the Fees card in Nevada (`DERIVE.requiredFees`), not typed: each required monthly charge (pet rent, parking, storage, required monthly fees, a flat-rate utility; the same list the rent figure adds) with its amount and purpose, marked "included in the Monthly Rent", then each other required fee with when it's due and its purpose; "None" when there are none. Optional fees stay out. It waits for "Do you charge any other fees?" and for every required fee's purpose (NRS 118A.200(3)(e)); in Nevada the Fees card asks for and the server requires a purpose on every required fee. The question is worked out only in Nevada (`derivedOnlyIn`, resolved per lease in `clauseTerms` and `clauseBlanks`); other states still type it.
+- Taylor asked whether the lease may show the monthly breakdown with the total. Decision (Claude Code): the fees are listed with their amounts and purposes, as 118A.200(3)(e) requires, but the base rent is never printed as its own figure: 118A.200(6) reaches "each place where a landlord lists the amount of rent due", and (9) voids a nonconforming provision; whether a base-rent line is such a place is for the courts, so the cautious course leaves it out.
+- 697 backend tests; frontend build clean. Not yet checked on screen.
+
+### 2026-11-30: Nevada's rent as one figure with the required monthly charges (Claude Code; Taylor: "Yes, do that for NV", Fees card kept and added into the rent)
+
+- NRS 118A.200(6)-(7): every rent amount the lease lists is one figure including every mandatory fee, and nothing above it may be charged; 118A.200(3)(e) still requires the lease to list the required fees and their purposes, so the Fees card stays. In Nevada, `{{monthly_rent}}` and each scheduled amount in `{{scheduled_rent_amounts}}` now print the base rent plus the required monthly charges: pet rent, parking, storage, the Fees card's required monthly fees and a utility charged back at a flat amount (`nevadaMonthlyCharges` in `clauseVariables.js`). A utility billed at actual cost stays out (118A.200(8), the utility exception clause); optional and one-time fees stay out. The Monthly Rent field and Rent Tracker keep the base rent, as in every state.
+- On screen: the Rent card's Monthly Rent has Nevada help and shows "base rent; the lease states $X with the required monthly charges"; the Fees card shows "Monthly Rent in the lease" in place of the total line; the table's Nevada help is back to base rent, saying the lease adds the charges. A required monthly fee in Nevada must have a set amount (refused otherwise, with the reason). Not yet checked on screen.
+- The clause text already expected this (`rent-single-figure-nv`, `required-fees-nv`, `pet-policy-nv`); no clause text changed. 2 new tests; 696 backend tests; frontend build clean.
+
+### 2026-11-30: The last 8 places' rent limits re-read from their statutes; test lease deleted (Claude Code; Taylor: "start #1", "Delete and close out the test lease")
+
+- Read on each official site (files in `~/rent-limits-2026-11-30/`): Conn. Gen. Stat. § 47a-4e (P.A. 24-143) and § 47a-20a, plus the 2026 Supplement (new §§ 47a-4f and 47a-7d, both already in the library); Idaho Code §§ 55-304 to 55-306 (2025 ch. 65); NRS 118A.200, 118A.300 and 118A.405 (Rev. 4/15/2026); N.D.C.C. §§ 47-16-02.1 and 47-16-07; R.C. 5321.01 and 5321.02, plus the chapter's index; R.I. Gen. Laws §§ 34-18-15 and 34-18-16.1 (P.L. 2024), plus the chapter index; Va. Code §§ 55.1-1204, both versions (K: renewal-term increase notice, 60 days, then 90 days from July 1, 2027, already in `renewal-notice-va`), and 55.1-1204.1; 4 CMC §§ 5142 and 5143. None caps the amount or frequency of a scheduled rent change, so `rentSchedule.js` gets no new rule (comment added). Each notice is already the clause's promise, and Virginia's first-page statement already lists every scheduled base rent (`rentItemization`). cga.ct.gov's missing GoDaddy G2 intermediate was supplied, with verification on.
+- Nevada fix: `rent-single-figure-nv` said the starting Monthly Rent was the maximum periodic rent and the landlord would never charge more, which a scheduled increase contradicted (NRS 118A.200(7)). It now says each Monthly Rent the lease states is the maximum for its own period, and still prints the starting figure. Without a table it says what it said before. The Rent card table's Nevada help says each amount is one figure including every mandatory fee, not "base rent only," with the 60-day notice. A gap that predates the table went to the backlog ("Variable rent, what's left" (10)).
+- The Colorado screen-check fixture (owner "Screen Check Owner LLC", property "1 Screen Check St", draft lease `cmx2qfwol0002qaqy91jruz3c` with its 10 clause rows; nothing else attached, no files) was removed from the dev database.
+- Guards all pass; 694 backend tests; frontend build clean.
+
 ### 2026-11-29: Follow-up fixes from the variable-rent research (Claude Code; Taylor: "do the small fixes from today's research")
 
 - Hawaii: `edu-emergency-rent-freeze-hi`, `edu-disaster-displaced-guests-hi` and `edu-emergency-termination-limits-hi` now cite the Thirty-Fourth Proclamation Relating to Wildfires (November 6, 2026, through December 15, 2026), read from governor.hawaii.gov by OCR; the Maui rent limit, the hotel-stay order and the statewide suspension of HRS § 127A-30 are unchanged.
@@ -594,6 +613,7 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 ## 🗳 Decisions log
 
+- [2026-11-30] — **Every lease shows a rent breakdown with a monthly total; part of the PDF formatting effort (Taylor).** Taylor: Nevada isn't special in wanting a breakdown; all leases should show one, and it belongs with the formatting work rather than being built now. What Nevada adds is a labeling constraint (NRS 118A.200(6)): the line called rent must be the total including mandatory fees, with base rent shown only as a component. Until the formatting effort, Nevada's lease prints the total and its fee list (built 2026-11-30), and other states print as before. Scope and constraints in `docs/pdf-formatting.md` ("Rent breakdown with a monthly total").
 - [2026-11-29] — **A bare sample value may sit in an empty box (Taylor).** "Days the tenant has to repay a utility bill you paid" shows "15" in the box instead of a "For example: 15." help line (`placeholder` on the field). The 2026-11-28 rule still stands for "for example" or "e.g." text in a box.
 - [2026-11-29] — **Variable rent (Taylor, approved in outline).** The Rent card asks "Does the rent change during the lease?"; a Yes opens a table of rent periods (start date, monthly rent) that prints in the lease, is checked against the state's limits by fixed rules in the app, and drives Rent Tracker. Colorado gets a clause first, then the 25 other jurisdictions without one are read one at a time (a clause where the law allows it, an education row where it doesn't). Rent tied to a price index is not part of the table. Taylor: utilities' deadline starts as the start date, with his help wording; entry and showings, liens, fines, owner move-in and government fees stay under their clauses.
 - [2026-11-29] — **No warning for a lease missing early termination (Taylor).** Lesson #2 asked to flag leases missing one; Taylor: no. It's in the Clause Library tagged Recommended, and that's enough; it shouldn't get special treatment because it was a real-life issue for him. Recommended clauses get no missing-clause warnings unless an answer picks them.
@@ -869,6 +889,21 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 Finished items moved here word for word from `docs/backlog.md` (Taylor, 2026-11-28: the backlog holds only open work). Grouped by the backlog section they came from; "backlog line N" is the line in the backlog as of commit dd4e4af. Where only part of an item was done, the open part stayed in the backlog with a pointer here.
 
+
+### Moved 2026-11-30, third (built: Nevada's required fees list)
+
+- From **Variable rent, what's left (2026-11-29):** Nevada's `required-fees-nv` list (`requiredFees`) is still typed by hand although the Fees card holds the same fees (found 2026-11-30): fill it from the Fees card, as Virginia's statement is, so it isn't asked twice.
+  - **Done 2026-11-30:** see What's been built (2026-11-30, "Nevada's required fees list from the Fees card").
+
+### Moved 2026-11-30, second (built: Nevada's rent as one figure)
+
+- From **Variable rent, what's left (2026-11-29):** (10) Nevada's single figure (found 2026-11-30): NRS 118A.200(6)-(7) make every rent amount in the lease one figure that includes every mandatory fee, and `rent-single-figure-nv` says the Monthly Rent does, but nothing on the Rent card or the Fees card tells a Nevada landlord so, and a required monthly fee entered on the Fees card prints outside it. Recommended: in Nevada, print the Monthly Rent (and each scheduled one) as rent plus the required monthly fees, as Minnesota's Total Monthly Payment does, and say so under Monthly Rent; for Taylor.
+  - **Done 2026-11-30:** see What's been built (2026-11-30, "Nevada's rent as one figure with the required monthly charges").
+
+### Moved 2026-11-30 (built: the last 8 places' rent limits re-read)
+
+- From **Variable rent, what's left (2026-11-29):** (1) CT, ID, NV, ND, OH, RI, VA and MP were turned on from their own clauses' research (their limits weren't re-read from the statutes on 2026-11-29);
+  - **Done 2026-11-30:** see What's been built (2026-11-30, "The last 8 places' rent limits re-read from their statutes").
 
 ### Moved 2026-11-29, fourth (built: follow-up fixes from the variable-rent research)
 

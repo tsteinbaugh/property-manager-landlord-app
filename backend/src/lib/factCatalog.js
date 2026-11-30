@@ -606,6 +606,9 @@ const LEASE = [
       VT: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Each change must fall on the rent due day. You'll still need to give the tenant 60 days' written notice before each increase.",
       ME: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. You'll still need to give the tenant written notice before each increase: 45 days, or 75 days for an increase of 10% or more.",
       MD: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. You'll still need to give the tenant 90 days' written notice before each increase.",
+      // NRS 118A.200(6): every rent amount the lease lists is one figure that
+      // includes every mandatory fee (read 2026-11-30); the lease adds them.
+      NV: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Nevada requires each rent the lease states to be one figure that includes every required monthly charge, so the lease adds them to each amount. You'll still need to give the tenant 60 days' written notice before each increase (30 days for a periodic tenancy shorter than a month).",
     },
     showIf: { id: "rentChanges", in: [true] },
     states: RENT_TABLE_STATES,

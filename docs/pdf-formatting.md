@@ -14,6 +14,16 @@ Colorado's `habitability-notice-co` and `habitability-rights-statement-co` are R
 3. **Separate documents:** a disclosure the law wants signed apart from the lease (Colorado's radon disclosure and parking rules, Florida's flood disclosure). The lease clause records receipt; whether the app generates the document itself is a decision for this effort.
 4. **How a clause carries its format:** a small file keyed by clause id, guarded so every id exists and every rule cites its statute, read by the PDF. Not a column in `lease-clauses.csv` (it would change every state's delta format).
 
+## Rent breakdown with a monthly total, in every lease (Taylor, 2026-11-30)
+Every lease shows what the tenant pays each month as a breakdown with a total: the base rent, each required monthly charge (pet rent, parking, storage, the Fees card's required monthly fees, a utility charged back at a flat amount) and the total, for each rent period when the Rent card's table changes the rent. Optional fees are left out of the total, or shown apart from it. The breakdown and the clauses that list fees are built from the same data (`nevadaMonthlyItems` in `clauseVariables.js` is the starting point), so they always match. Where it sits (the first page, with M.12, or the rent section) is part of this effort.
+
+Constraints from the states already read:
+- **Nevada** (NRS 118A.200(6)-(7), (9)): wherever the lease states the rent, the figure must be the total including every mandatory fee, so the line labeled rent is the total, and a base-rent line is shown as a component of it ("includes base rent of $1,200"), never as the rent due. Whether even that is "a place where a landlord lists the amount of rent due" is for the courts; read the section again when this is designed. Until then the lease prints only the total and the fee list (2026-11-30).
+- **Minnesota** (Minn. Stat. § 504B.120): the Total Monthly Payment, already printed (`totalMonthlyPayment`, `totalMonthlyPaymentChanges`).
+- **Virginia** (Va. Code § 55.1-1204.1): the first-page itemization, already printed (`rentItemization`).
+- **Illinois** (765 ILCS 705/35(b)): every non-optional fee on the first page.
+- Other places with first-page or fee-listing rules: check each against its decision log when this is designed.
+
 ## Custom clauses (Taylor, 2026-11-27)
 A formatting rule can apply to a clause the landlord writes or copies, not only to a provided one. California's automatic-renewal rule (Civ. Code § 1945.5) is the case that raised it: the provided clause was retired because it had no lease text, so the rule now applies only to a clause the landlord adds, which the formatting file (keyed by provided clause id) never sees. This effort must cover:
 1. **Copy to customize:** a copy keeps its source clause's formatting rule (the copy's `sourceTemplateId` points to it), unless the landlord removes it on purpose.

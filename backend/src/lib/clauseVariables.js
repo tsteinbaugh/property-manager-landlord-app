@@ -367,6 +367,31 @@ function storedMonthlyFees({ lease }) {
   if (Number(f.storageUnitFee) > 0) out.push({ name: "storage unit fee", amount: Number(f.storageUnitFee), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the storage unit" });
   return out;
 }
+// Nevada (NRS 118A.200(6)-(7), read on leg.state.nv.us 2026-11-30): every
+// rent amount the lease lists is a single figure that includes every
+// mandatory fee, and nothing above it may be charged. So the lease prints the
+// Monthly Rent (and each scheduled one) as the base rent plus the required
+// monthly charges: pet rent, parking, storage, the Fees card's required
+// monthly fees and a utility charged back at a flat amount. A utility billed
+// at its actual cost stays out (118A.200(8); the utility exception clause).
+// The Monthly Rent field and Rent Tracker keep the base rent, as everywhere.
+function nevadaMonthlyItems(src) {
+  const fees = (feeList(src) || []).filter((x) => x.required && x.frequency === "MONTHLY" && x.amount != null);
+  const flat = Object.entries(src.property?.facts?.utilities || {})
+    .filter(([, u]) => u?.whoPays === "CHARGED_BACK" && u.method === "FLAT" && u.flatAmount != null)
+    .map(([k, u]) => ({ name: `${UTILITY_LABELS[k] || k} charge`, amount: Number(u.flatAmount), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: `for ${UTILITY_LABELS[k] || k} service` }));
+  return [...storedMonthlyFees(src), ...fees, ...flat];
+}
+function nevadaMonthlyCharges(src) {
+  return nevadaMonthlyItems(src).reduce((n, x) => n + Number(x.amount), 0);
+}
+function nevadaRentLease(src) {
+  const { lease } = src;
+  const charges = nevadaMonthlyCharges(src);
+  if (!charges || lease.monthlyRent == null) return lease;
+  const schedule = Array.isArray(lease.facts?.rentSchedule) ? lease.facts.rentSchedule.map((r) => ({ ...r, amount: r.amount == null ? null : Number(r.amount) + charges })) : lease.facts?.rentSchedule;
+  return { ...lease, monthlyRent: Number(lease.monthlyRent) + charges, facts: { ...lease.facts, rentSchedule: schedule } };
+}
 // Charges owed only if something happens are kept out of the scheduled lists.
 const scheduled = (fees) => fees.filter((x) => x.due !== "IF_EVENT");
 const VA_BILLED = { SUBMETER: "billed each month from this unit's own meter", SHARED_SPLIT: "this unit's share of the building's bill each month, split by the formula in this Lease" };
@@ -527,7 +552,35 @@ Object.assign(DERIVE, {
   // not a No, so that is still asked.
   // The rent table on the lease's Rent card (Taylor, 2026-11-29): every
   // scheduled rent clause prints it once it has a change.
-  scheduledRentAmounts: { from: "the rent changes on the lease's Rent card", get: ({ lease }) => scheduleText(lease) },
+  // In Nevada each scheduled amount is one figure with the required monthly
+  // charges in it (NRS 118A.200(6)).
+  scheduledRentAmounts: { from: "the rent changes on the lease's Rent card", get: (src) => scheduleText(src.property?.state === "NV" ? nevadaRentLease(src) : src.lease) },
+  // Nevada's required fees and their purposes (NRS 118A.200(3)(e)), from the
+  // Fees card. Each monthly one is in the Monthly Rent, so it's marked so;
+  // the base rent itself is never printed as a separate figure, since every
+  // rent amount the lease lists must be the single figure (118A.200(6), (9)).
+  requiredFees: {
+    from: "the lease's Fees",
+    get: (src) => {
+      if (src.property?.state !== "NV") return null;
+      const fees = feeList(src);
+      if (!fees) return null;
+      const other = fees.filter((x) => x.required && x.frequency !== "MONTHLY");
+      const rows = [...nevadaMonthlyItems(src), ...other];
+      if (rows.some((x) => !x.purpose)) return null;
+      if (!rows.length) return "None";
+      return rows.map((x) => (x.frequency === "MONTHLY" ? `${feeName(x)}, ${x.purpose}, included in the Monthly Rent` : `${feeName(x)}, ${dueText(x)}, ${x.purpose}`)).join("; ");
+    },
+  },
+  // Nevada: the Monthly Rent as the lease prints it, when charges are added.
+  nevadaMonthlyRent: {
+    from: "the lease's Monthly Rent and its required monthly charges",
+    get: (src) => {
+      if (src.property?.state !== "NV" || src.lease.monthlyRent == null) return null;
+      const charges = nevadaMonthlyCharges(src);
+      return charges > 0 ? (Number(src.lease.monthlyRent) + charges).toFixed(2) : null;
+    },
+  },
   // A table on the Rent card is a set schedule, not an index.
   // Where the Rent card asks, the clause is always the schedule: an index
   // isn't part of the table (Taylor, 2026-11-29).
@@ -1079,7 +1132,7 @@ function buildVariableContext({ lease, property, entity, tenants, occupants = []
     // Cal OES's MyHazards tool, named in Cal. Gov. Code § 8589.45.
     myhazards_url: "https://myhazards.caloes.ca.gov",
     renters_liability_limit: money(lease.tenantInsuranceMinimumCoverage),
-    monthly_rent: money(lease.monthlyRent),
+    monthly_rent: money(property?.state === "NV" ? nevadaRentLease({ lease, property }).monthlyRent : lease.monthlyRent),
     security_deposit: money(lease.securityDepositAmount),
     pet_deposit: money(petDepositAmount),
     late_fee_amount: money(lease.lateFeeAmount),
@@ -1290,7 +1343,15 @@ function isHiddenBlank(v, context) {
   return Boolean(field?.q.showIf && seen && !isVisible({ showIf: field.q.showIf }, [seen.state], seen.answers));
 }
 
+// A question worked out from stored data in some states only
+// (`derivedOnlyIn`): there it's shown with where it comes from, never asked.
+function forState(q, state) {
+  if (!q?.derivedOnlyIn?.includes(state)) return q;
+  return { ...q, derivedOnly: true, derivedNote: q.derivedNoteByState?.[state] ?? q.derivedNote };
+}
+
 function clauseBlanks(clauses, context) {
+  const state = context[ANSWERS]?.state ?? null;
   const byKey = new Map();
   for (const clause of clauses) {
     for (const v of variablesIn(expandChoices(clause.bodyText, context))) {
@@ -1302,7 +1363,7 @@ function clauseBlanks(clauses, context) {
         byKey.set(key, {
           key,
           label: blankLabel(v),
-          ...(field ? { target: field.target, question: field.q } : { where: SOURCE[v]?.[1] || null }),
+          ...(field ? { target: field.target, question: forState(field.q, state) } : { where: SOURCE[v]?.[1] || null }),
           clauses: [],
         });
       }
@@ -1316,7 +1377,7 @@ function clauseBlanks(clauses, context) {
 
 // The terms asked under this clause (place "lease.clause"), filled or not, each
 // follow-up after its choice; the page shows a follow-up once it applies.
-function clauseTerms(bodyText) {
+function clauseTerms(bodyText, state = null) {
   const named = new Set([...bodyText.matchAll(/\{\{\s*#?([a-z_]+)/g)].map((m) => m[1]));
   const direct = LEASE_FIELDS.filter((q) => q.place === "lease.clause" && q.vars.some((v) => named.has(v)));
   const ids = new Set(direct.map((q) => q.id));
@@ -1328,7 +1389,7 @@ function clauseTerms(bodyText) {
     for (const f of LEASE_FIELDS) if (f.showIf && [].concat(f.showIf.id).includes(q.id) && f.place === "lease.clause" && !ids.has(f.id)) add(f);
   };
   order.forEach(add);
-  return terms;
+  return terms.map((q) => forState(q, state));
 }
 
 // What the PDF waits for: a choice still to be picked (Taylor, 2026-11-24) and

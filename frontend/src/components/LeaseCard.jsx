@@ -38,7 +38,15 @@ export const CORE = {
   endDate: { label: "End date", type: "date", view: (l) => (l.endDate ? formatDay(l.endDate) : "Open-ended") },
   leaseType: { label: "Lease type", type: "select", options: LEASE_TYPE_LABELS, view: (l) => LEASE_TYPE_LABELS[l.leaseType] },
   status: { label: "Status", type: "select", options: STATUS_LABELS, required: true, noBlank: true, view: (l) => STATUS_LABELS[l.status] },
-  monthlyRent: { label: "Monthly rent", type: "money", required: true, view: (l) => money(l.monthlyRent) },
+  monthlyRent: {
+    label: "Monthly rent",
+    type: "money",
+    required: true,
+    // NRS 118A.200(6): Nevada's lease states the rent as one figure with every
+    // required monthly charge in it (2026-11-30).
+    helpByState: { NV: "The base rent. Nevada requires the lease to state the rent as one figure that includes every required monthly charge (pet rent, parking, storage, required monthly fees, a utility charged back at a flat amount), so the lease adds them to this amount." },
+    view: (l) => (l.derivedFacts?.nevadaMonthlyRent ? `${money(l.monthlyRent)} base rent; the lease states ${money(l.derivedFacts.nevadaMonthlyRent.value)} with the required monthly charges` : money(l.monthlyRent)),
+  },
   rentDueDay: {
     label: "Day of the month rent is due",
     viewLabel: "Due",
@@ -143,8 +151,9 @@ export function cardShows(catalog, lease, card) {
 }
 
 
-function CoreInput({ k, form, setForm }) {
+function CoreInput({ k, form, setForm, state }) {
   const f = CORE[k];
+  const help = f.helpByState?.[state] ?? f.help;
   const v = form[k];
   const set = (val) => {
     const next = { ...form, [k]: val };
@@ -181,7 +190,7 @@ function CoreInput({ k, form, setForm }) {
     <div className={`text-sm ${f.wide || f.type === "yesno" ? "sm:col-span-2" : ""}`}>
       <p className="mb-1 font-medium text-stone-700">{f.label}</p>
       {input}
-      {f.help && <p className="mt-1 text-xs text-stone-500">{f.help}</p>}
+      {help && <p className="mt-1 text-xs text-stone-500">{help}</p>}
     </div>
   );
 }
@@ -260,7 +269,7 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
           {error && <p className="text-red-700">{error}</p>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {coreShown.map((k) => (
-              <CoreInput key={k} k={k} form={draft.core} setForm={(c) => setDraft({ ...draft, core: c })} />
+              <CoreInput key={k} k={k} form={draft.core} setForm={(c) => setDraft({ ...draft, core: c })} state={lease.property?.state} />
             ))}
             {questions.map((q) => (
               <div key={q.id} className={`text-sm ${questionWide(q) ? "sm:col-span-2" : ""}`}>

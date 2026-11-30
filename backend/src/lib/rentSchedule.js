@@ -15,6 +15,14 @@
 const RENT_TABLE_STATES = ["CO", "KY", "WV", "NH", "DE", "MI", "PA", "IN", "GA", "AR", "NY", "MA", "ME", "VT", "MD", "OR", "CA", "DC", "AK", "HI", "MT", "SD", "TN",
   "LA", "MS", "PR", "GU", "VI", "AS", "WY", "KS", "MN", "NE", "TX", "NJ", "AZ", "FL", "SC", "NC", "AL", "UT", "IL", "MO", "OK", "WI",
   "CT", "ID", "NV", "ND", "OH", "RI", "VA", "MP"];
+// The last eight were re-read on their official sites 2026-11-30 (Conn. Gen.
+// Stat. § 47a-4e and the 2026 Supplement; Idaho Code §§ 55-304 to 55-306; NRS
+// 118A.200 and 118A.300; N.D.C.C. §§ 47-16-02.1 and 47-16-07; R.C. 5321.01
+// and 5321.02; R.I. Gen. Laws §§ 34-18-15 and 34-18-16.1; Va. Code §§
+// 55.1-1204 and 55.1-1204.1; 4 CMC §§ 5142 and 5143). None caps the amount or
+// how often a scheduled rent may rise; each place's notice is the clause's
+// promise. The Northern Mariana Islands' price freeze needs emergency data the
+// app doesn't hold (the clause defers an increase that falls in one).
 
 
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : String(d)).slice(0, 10));

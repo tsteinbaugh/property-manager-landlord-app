@@ -15,9 +15,11 @@ const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus
 const blankFee = { name: "", amount: "", amountNote: "", frequency: "ONE_TIME", required: null, refundable: null, due: "SIGNING", dueNote: "", purpose: "" };
 
 // Arizona states each nonrefundable fee's purpose (A.R.S. § 33-1321(B)); North
-// Dakota's lease lists every fee with what it covers.
+// Dakota's lease lists every fee with what it covers; Nevada's, every required
+// fee (NRS 118A.200(3)(e)).
 function purposeNeeded(state, fee) {
   if (state === "ND") return true;
+  if (state === "NV") return fee.required === true || fee.due === "IF_EVENT";
   if (state === "AZ") return fee.frequency === "ONE_TIME" && fee.refundable === false;
   return false;
 }
@@ -92,6 +94,9 @@ function FeeForm({ initial, onSave, onCancel, saving, state }) {
           <span className="mb-1 block font-medium text-stone-700">Must the tenant pay it?</span>
           <p className="mb-1 text-xs text-stone-500">No if the tenant can choose not to (an optional service).</p>
           <YesNo value={fee.required} onChange={(v) => set({ required: v })} />
+          {state === "NV" && fee.required === true && fee.frequency === "MONTHLY" && (
+            <p className="mt-1 text-xs text-stone-500">Nevada: the lease adds this fee to the Monthly Rent and states the rent as one figure, so it needs a set amount.</p>
+          )}
         </div>}
         {fee.frequency === "ONE_TIME" && fee.due !== "IF_EVENT" && (
           <div>
@@ -105,7 +110,7 @@ function FeeForm({ initial, onSave, onCancel, saving, state }) {
           <span className="mb-1 block font-medium text-stone-700">What it pays for</span>
           <input value={fee.purpose ?? ""} onChange={(e) => set({ purpose: e.target.value })} className={input} />
           <span className="mt-1 block text-xs text-stone-500">
-            {state === "AZ" ? "Arizona leases state the purpose of every nonrefundable fee." : "North Dakota leases list every fee with what it covers."}
+            {state === "AZ" ? "Arizona leases state the purpose of every nonrefundable fee." : state === "NV" ? "Nevada leases list every required fee with what it is for." : "North Dakota leases list every fee with what it covers."}
           </span>
         </label>
       )}
@@ -254,7 +259,13 @@ export default function FeesSection({ lease, onSaved }) {
               Add a fee
             </button>
           ))}
-      {total && (
+      {state === "NV" && lease.derivedFacts?.nevadaMonthlyRent && (
+        <p className="border-t border-stone-200 pt-3 text-stone-600">
+          <span className="font-medium text-stone-700">Monthly Rent in the lease:</span> {money(lease.derivedFacts.nevadaMonthlyRent.value)}{" "}
+          <span className="text-xs text-stone-500">(the base rent plus the required monthly charges: Nevada requires one figure)</span>
+        </p>
+      )}
+      {total && state !== "NV" && (
         <p className="border-t border-stone-200 pt-3 text-stone-600">
           <span className="font-medium text-stone-700">Total monthly payment:</span> {money(total.value)} <span className="text-xs text-stone-500">(rent plus the required monthly fees, worked out)</span>
         </p>

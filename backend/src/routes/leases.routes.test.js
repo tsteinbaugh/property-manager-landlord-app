@@ -2237,6 +2237,59 @@ describe("leases routes", () => {
       expect(DERIVE.rentItemization.get({ lease, property: { state: "VA", facts: {} } })).toBe("base rent only; the base rent changes during the lease: from January 1, 2027 (the start of the Term), $1,200.00; from January 1, 2028, $1,250.00");
     });
 
+    it("in Nevada, the lease states each rent as one figure with the required monthly charges (NRS 118A.200(6))", () => {
+      const { DERIVE, buildVariableContext } = require("../lib/clauseVariables");
+      const fees = [
+        { name: "Trash", amount: 20, required: true, frequency: "MONTHLY" },
+        { name: "Gym", amount: 30, required: false, frequency: "MONTHLY" },
+        { name: "Cleaning", amount: 150, required: true, frequency: "ONE_TIME" },
+      ];
+      const lease = { startDate: "2027-01-01", monthlyRent: 1200, petRentAmount: 25, facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1250 }] }, fees };
+      const property = { state: "NV", facts: { utilities: { water: { whoPays: "CHARGED_BACK", method: "FLAT", flatAmount: 40 }, electric: { whoPays: "CHARGED_BACK", method: "SUBMETER" } } } };
+      const src = { lease, property };
+      expect(DERIVE.nevadaMonthlyRent.get(src)).toBe("1285.00");
+      expect(DERIVE.scheduledRentAmounts.get(src)).toBe("from January 1, 2027 (the start of the Term), $1,285.00; from January 1, 2028, $1,335.00");
+      expect(buildVariableContext({ lease, property, entity: null, tenants: [] }).monthly_rent).toBe("$1,285.00");
+      // Elsewhere the base rent, and in Nevada too with no charges.
+      expect(buildVariableContext({ lease, property: { ...property, state: "CO" }, entity: null, tenants: [] }).monthly_rent).toBe("$1,200.00");
+      expect(DERIVE.scheduledRentAmounts.get({ ...src, property: { ...property, state: "CO" } })).toBe("from January 1, 2027 (the start of the Term), $1,200.00; from January 1, 2028, $1,250.00");
+      expect(DERIVE.nevadaMonthlyRent.get({ lease: { ...lease, petRentAmount: null, fees: [] }, property: { state: "NV", facts: {} } })).toBeNull();
+    });
+
+    it("in Nevada, a required monthly fee needs a set amount, and a required fee its purpose", async () => {
+      const lease = await stateLease("NV");
+      const post = (body) => request(app).post(`/api/leases/${lease.id}/fees`).send({ name: "Fee", frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for trash pickup", ...body });
+      const res = await post({ amountNote: "varies" });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/set amount/);
+      const noPurpose = await post({ amount: 20, purpose: "" });
+      expect(noPurpose.status).toBe(400);
+      expect(noPurpose.body.error).toMatch(/what it pays for/);
+      expect((await post({ amount: 20 })).status).toBe(201);
+      expect((await post({ amountNote: "varies", required: false, purpose: "" })).status).toBe(201);
+    });
+
+    it("in Nevada, the required fees list comes from the Fees card, monthly ones marked as in the Monthly Rent", async () => {
+      const { DERIVE } = require("../lib/clauseVariables");
+      const fees = [
+        { name: "trash fee", amount: 20, required: true, frequency: "MONTHLY", due: "WITH_RENT", purpose: "for trash pickup" },
+        { name: "gym fee", amount: 30, required: false, frequency: "MONTHLY", due: "WITH_RENT", purpose: "for the gym" },
+        { name: "cleaning charge", amount: 150, required: true, frequency: "ONE_TIME", due: "SIGNING", purpose: "to clean the unit after the tenant moves out" },
+      ];
+      const lease = { monthlyRent: 1200, petRentAmount: 25, facts: {}, fees };
+      const property = { state: "NV", facts: { utilities: { water: { whoPays: "CHARGED_BACK", method: "FLAT", flatAmount: 40 } } } };
+      expect(DERIVE.requiredFees.get({ lease, property })).toBe(
+        "pet rent of $25.00 per month, for keeping the approved pets, included in the Monthly Rent; trash fee of $20.00 per month, for trash pickup, included in the Monthly Rent; water charge of $40.00 per month, for water service, included in the Monthly Rent; cleaning charge of $150.00, due at signing, to clean the unit after the tenant moves out",
+      );
+      expect(DERIVE.requiredFees.get({ lease: { monthlyRent: 1200, facts: { chargesFees: false }, fees: [] }, property: { state: "NV", facts: {} } })).toBe("None");
+      expect(DERIVE.requiredFees.get({ lease: { monthlyRent: 1200, facts: {}, fees: [] }, property: { state: "NV", facts: {} } })).toBeNull();
+      expect(DERIVE.requiredFees.get({ lease, property: { ...property, state: "RI" } })).toBeNull();
+      // Worked out, never typed, in Nevada; still typed elsewhere.
+      const { clauseTerms } = require("../lib/clauseVariables");
+      expect(clauseTerms("{{required_fees_list}}", "NV").find((q) => q.id === "requiredFees").derivedOnly).toBe(true);
+      expect(clauseTerms("{{required_fees_list}}", "RI").find((q) => q.id === "requiredFees").derivedOnly).toBeFalsy();
+    });
+
     it("in Minnesota, the Total Monthly Payment lists each rent period's total, and nothing extra without a table", () => {
       const { DERIVE } = require("../lib/clauseVariables");
       const fees = [{ name: "Trash", amount: 20, required: true, frequency: "MONTHLY" }];

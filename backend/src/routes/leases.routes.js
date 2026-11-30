@@ -171,7 +171,7 @@ const leaseInclude = {
 // A fee row on the lease page's Fees section (Taylor, 2026-11-28).
 const FEE_FREQUENCIES = ["ONE_TIME", "MONTHLY"];
 const FEE_DUE = ["SIGNING", "MOVE_IN", "WITH_RENT", "OTHER", "IF_EVENT"];
-function validateFee(body, existing = {}) {
+function validateFee(body, existing = {}, state = null) {
   const fee = { ...existing };
   for (const k of ["name", "amount", "amountNote", "frequency", "required", "refundable", "due", "dueNote", "purpose", "sortOrder"]) {
     if (body[k] !== undefined) fee[k] = body[k] === "" ? null : body[k];
@@ -195,6 +195,15 @@ function validateFee(body, existing = {}) {
   if (fee.due === "OTHER" && !fee.dueNote) return { error: "Say when the fee is due" };
   if (fee.due === "IF_EVENT" && !fee.dueNote) return { error: "Say what makes the charge owed" };
   if (!["OTHER", "IF_EVENT"].includes(fee.due)) fee.dueNote = null;
+  // NRS 118A.200(6)-(7): the lease's rent is one figure that includes every
+  // mandatory fee, so a required monthly fee needs a set amount to go in it.
+  if (state === "NV" && fee.required && fee.frequency === "MONTHLY" && (fee.amount === null || fee.amount === undefined)) {
+    return { error: "In Nevada a required monthly fee needs a set amount: the lease states the rent as one figure that includes it. A utility billed at its actual cost goes in the property's Utilities instead." };
+  }
+  // NRS 118A.200(3)(e): the lease lists each required fee with its purpose.
+  if (state === "NV" && fee.required && !(fee.purpose && String(fee.purpose).trim())) {
+    return { error: "In Nevada the lease states what each required fee is for: say what it pays for." };
+  }
   const { id, leaseId, createdAt, updatedAt, ...data } = fee;
   return { data };
 }
@@ -257,7 +266,7 @@ function withComputedLeaseFields(lease) {
   const leaseClauses = orderAndLabelClauses(currentClauses(lease)).map((clause) => ({
     ...clause,
     resolvedBodyText: substituteVariables(clause.bodyText, context, { named: true }),
-    terms: clauseTerms(clause.bodyText),
+    terms: clauseTerms(clause.bodyText, lease.property?.state),
     required: isRequiredClause(clause),
   }));
   const pending = conditionsToConfirm(lease);
@@ -1272,7 +1281,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
 
   // The lease's fee rows (Taylor, 2026-11-28).
   async function ownedLease(req, res) {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { property: { select: { state: true } } } });
     if (!lease || lease.userId !== req.currentUser.id) {
       res.status(404).json({ error: "Lease not found" });
       return null;
@@ -1282,7 +1291,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   router.post("/:id/fees", async (req, res) => {
     const lease = await ownedLease(req, res);
     if (!lease) return;
-    const { data, error } = validateFee(req.body || {});
+    const { data, error } = validateFee(req.body || {}, {}, lease.property?.state);
     if (error) return res.status(400).json({ error });
     const fee = await prisma.leaseFee.create({ data: { ...data, leaseId: lease.id } });
     res.status(201).json(fee);
@@ -1292,7 +1301,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return;
     const existing = await prisma.leaseFee.findUnique({ where: { id: req.params.feeId } });
     if (!existing || existing.leaseId !== lease.id) return res.status(404).json({ error: "Fee not found" });
-    const { data, error } = validateFee(req.body || {}, { ...existing, amount: existing.amount === null ? null : Number(existing.amount) });
+    const { data, error } = validateFee(req.body || {}, { ...existing, amount: existing.amount === null ? null : Number(existing.amount) }, lease.property?.state);
     if (error) return res.status(400).json({ error });
     res.json(await prisma.leaseFee.update({ where: { id: existing.id }, data }));
   });

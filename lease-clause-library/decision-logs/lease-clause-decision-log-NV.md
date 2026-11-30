@@ -2249,3 +2249,15 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The Rent card's table of rent changes fills `rent-escalation-nv`; a Yes picks it. The clause cross-refers to rent-increase-notice-nv (NRS 118A.300's 60-day notice), so a Yes picks that clause too; NRS 118A.200's fixed-schedule-only reading is what the table gives.
 
 `edu-rent-escalation-nv` gained a closing pointer to the Rent card's table.
+
+## The single figure with a rent table (Claude Code, 2026-11-30)
+
+NRS 118A.200(6)-(7) and 118A.300 re-read whole on leg.state.nv.us (ch. 118A page Rev. 4/15/2026). `rent-single-figure-nv` named only the starting {{monthly_rent}} as the maximum periodic rent and promised Landlord would never charge more, which a scheduled increase under `rent-escalation-nv` contradicts. Reworded: each Monthly Rent the Lease states is the maximum total periodic rent for the period it applies to and includes every mandatory fee; the starting Monthly Rent is {{monthly_rent}}; Landlord will not charge more than the Monthly Rent stated for that period. Without a table it says what it said before. The utility exception passages are unchanged. Nevada's help on the Rent card's table now says each amount is one figure including every mandatory fee (not base rent only). No amount or frequency limit on a scheduled increase was found in ch. 118A; the 60-day notice stays the clause's promise.
+
+## The single figure built (Claude Code, 2026-11-30; Taylor: Fees card kept, its charges added into the rent)
+
+The BUILDER note on `rent-single-figure-nv` ("every mandatory monthly fee ... must roll into {{monthly_rent}}") is now done in the app: in Nevada `{{monthly_rent}}` and each scheduled amount print the base rent plus pet rent, parking, storage, the Fees card's required monthly fees and any utility charged back at a flat amount. A utility billed at its actual cost stays outside the figure under NRS 118A.200(8) and the clause's utility exception. The Fees card still lists each fee and its purpose (NRS 118A.200(3)(e)); a required monthly fee must have a set amount. No clause text changed.
+
+## Required fees list from the Fees card; no separate base-rent figure (Claude Code, 2026-11-30)
+
+`required-fees-nv`'s {{required_fees_list}} is built from the Fees card: each required monthly charge with its amount and purpose, marked as included in the Monthly Rent, then each other required fee with when it's due and its purpose (NRS 118A.200(3)(e): "Fees which are required and the purposes for which they are required"). The base rent is not printed as its own figure: NRS 118A.200(6) applies "in each place where a landlord lists the amount of rent due", and 118A.200(9) makes a nonconforming provision void and its use unlawful. Whether a base-rent line in a breakdown is such a place is for the courts, so the cautious course leaves it out; the fees and the single figure are both stated. No clause text changed.
