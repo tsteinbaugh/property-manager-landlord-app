@@ -1701,6 +1701,17 @@ const PICKER_RULES = {
     condition: {"fact":"account.offersTenantPortal","op":"eq","value":true},
     note: "when you don’t offer tenants an online portal",
   },
+  // Variable rent (Taylor, 2026-11-29): the Rent card's "Does the rent change
+  // during the lease?" picks the scheduled rent clause, and takes off the
+  // notice clause that promises no increase during the term.
+  "rent-escalation-co": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":true},
+    note: "when the rent doesn’t change during the lease",
+  },
+  "rent-increase-notice-co": {
+    condition: {"fact":"lease.rentChanges","op":"eq","value":false},
+    note: "when the rent changes during the lease, since it promises no increase during the term",
+  },
   // The property's Smoking card picks one smoking clause (Taylor, 2026-11-28; pickedClauses.js).
   "smoking-policy": {
     condition: {"fact":"property.smokingAllowed","op":"eq","value":"SMOKE_FREE"},

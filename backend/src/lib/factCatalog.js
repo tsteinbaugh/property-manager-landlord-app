@@ -580,6 +580,27 @@ const LEASE = [
   // (Taylor, 2026-11-27: on the lease page beside the security deposit, not under a clause).
   { id: "holdingDeposit", section: "This lease", type: "yesno", label: "Did the tenant pay a holding deposit before signing?", help: "Money paid to take the rental off the market while the lease is being signed. It is not the security deposit, though the lease may move it into the security deposit at signing.", helpByState: {"WA": "Washington: only after you offer the unit, up to 25% of the first month's rent. Give a receipt and a written statement of when you may keep it, right away; credit it to the first month's rent or the security deposit if the applicant moves in.", "WI": "Wisconsin: identify the unit first. Return it in full by the end of the next business day if you reject the applicant, they withdraw before you accept, or you haven't approved them within 3 business days (or a later agreed date, no more than 21 days). If a lease is signed, apply it to rent or the deposit, or return it.", "MN": "Minnesota: only under a conspicuous written agreement saying when you'll return it, and that you'll return it within 7 days of that happening. If a lease is signed, apply it to the security deposit or rent; you can't keep it as a fee.", "OR": "Oregon: only after you approve the application and before you both sign, and only after a written statement of the rent, fees, deposits, agreement terms and when it's refunded or kept. Apply it or refund it as soon as the agreement is signed.", "DC": "DC: only after you approve the application, never from an applicant paying with a government-funded housing voucher, and disclosed in your screening notice. If credited to the security deposit, the two together may not exceed one month's rent.", "DE": "Delaware: allowed only to reserve the unit until a stated date. Put the hold period in writing, and what happens to the money if the lease is or isn't signed.", "TX": "Texas: money given with an application is an application deposit, refundable if you reject the applicant; you must give notice of acceptance by the seventh day or the applicant is deemed rejected.", "VA": "Virginia: this is an application deposit and can't be made nonrefundable. If the applicant doesn't rent, keep only your actual expenses and damages and refund the rest, itemized, within 20 days (10 in some cases).", "UT": "Utah: before you take it, give the written disclosure of estimated rent and expenses, the availability date, your screening criteria and how the applicant can get money back.", "MD": "Maryland: money taken before the lease to protect against unpaid rent, breach or damage is a security deposit, under the cap, receipt, account and return rules.", "MT": "Montana: accepting a deposit from someone intending to move in can create a landlord-tenant relationship, and any deposit is presumed to be a security deposit.", "CA": "California: money taken to hold a unit is almost certainly security: it counts toward the deposit cap and is refundable, whatever it's called.", "ME": "Maine: take it only after you approve the applicant, put the terms in writing, and apply it in full to the first month's rent or the security deposit at signing; a nonrefundable holding fee taken with an application risks being a prohibited application fee.", "VT": "Vermont: take it only after you approve the applicant, with written terms that it holds the unit, is credited to the first month's rent or the security deposit, and is refunded if you don't offer the lease; Vermont bans application fees.", "NM": "New Mexico: make it a true refundable deposit with written terms, not a fee."}, states: ["AK", "AL", "AR", "AZ", "CA", "CO", "DE", "FL", "GA", "HI", "IA", "ID", "IL", "IN", "KS", "KY", "LA", "MD", "ME", "MI", "MN", "MO", "MS", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VT", "WA", "WI", "WV", "WY", "DC", "AS", "GU", "MP", "PR", "VI"] },
   { id: "utilityDeposit", section: "This lease", type: "yesno", label: "Is there a utility deposit?", states: ["CO"] },
+  // Variable rent (Taylor, 2026-11-29): the Rent card's table of rent changes
+  // written into the lease (rentSchedule.js). Colorado first; the other
+  // jurisdictions join one at a time once their law is read.
+  {
+    id: "rentChanges",
+    section: "This lease",
+    type: "yesno",
+    label: "Does the rent change during the lease?",
+    help: "Only a change written into this lease, so the tenant agrees to it by signing. A change after the lease is signed needs a signed amendment.",
+    states: ["CO"],
+  },
+  {
+    id: "rentSchedule",
+    section: "This lease",
+    type: "rentSchedule",
+    label: "Rent changes",
+    help: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change.",
+    helpByState: { CO: "The base rent only, not pet rent, utilities or fees. The first period is the lease's start date and Monthly Rent; add a row for each change. Colorado allows at most one increase in any 12 months, and in a lease of one year or less the app keeps the rent within 2% of where it started." },
+    showIf: { id: "rentChanges", in: [true] },
+    states: ["CO"],
+  },
   {
     id: "firstMonthRent",
     section: "This lease",
@@ -1031,6 +1052,8 @@ const SHORT_LABELS = {
   landlordLicenseNumber: "License number",
   generalExciseTaxNumber: "Hawaii excise tax number",
   offersTenantPortal: "Online tenant portal",
+  rentChanges: "Rent changes during the lease",
+  rentSchedule: "Rent changes",
 };
 
 // Shown on a page only when the answer is Yes: a No is the ordinary case and
@@ -1108,7 +1131,7 @@ function validateFacts(target, patch, state = null, context = {}) {
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) return { error: "facts must be an object" };
   const byId = Object.fromEntries(CATALOG[target].map((q) => [q.id, q]));
   const facts = {};
-  for (const [id, value] of Object.entries(patch)) {
+  for (let [id, value] of Object.entries(patch)) {
     const q = byId[id];
     if (!q) return { error: `Unknown question: ${id}` };
     if (value === null) {
@@ -1161,6 +1184,15 @@ function validateFacts(target, patch, state = null, context = {}) {
           if (entry.method !== "FLAT") delete entry.flatAmount;
           else if (entry.flatAmount != null) entry.flatAmount = Number(entry.flatAmount);
         }
+        break;
+      // Each rent change: the date it starts and the new monthly base rent.
+      case "rentSchedule":
+        if (!Array.isArray(value) || value.length > 20) return bad();
+        for (const row of value) {
+          if (!row || typeof row !== "object" || typeof row.start !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.start) || Number.isNaN(Date.parse(row.start))) return bad();
+          if (typeof row.amount !== "number" || !Number.isFinite(row.amount) || row.amount <= 0) return bad();
+        }
+        value = value.map((r) => ({ start: r.start, amount: Math.round(r.amount * 100) / 100 })).sort((a, b) => a.start.localeCompare(b.start));
         break;
       case "appliances":
         if (typeof value !== "object" || Array.isArray(value)) return bad();

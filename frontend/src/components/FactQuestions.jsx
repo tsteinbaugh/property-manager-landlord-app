@@ -118,6 +118,8 @@ export function Question({ question, value, onChange, catalog }) {
       );
     // One item per box, added one at a time, with move up, move down and
     // remove (Taylor, 2026-11-28: the property's rules).
+    case "rentSchedule":
+      return <RentScheduleEditor value={value} onChange={onChange} />;
     case "list": {
       const items = Array.isArray(value) && value.length ? value : [""];
       const set = (next) => onChange(next.some((v) => v.trim()) ? next : null);
@@ -174,6 +176,7 @@ export function Question({ question, value, onChange, catalog }) {
         <input
           type="number"
           min="0"
+          placeholder={question.placeholder}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
           className={inputClass}
@@ -276,6 +279,36 @@ export function Question({ question, value, onChange, catalog }) {
   }
 }
 
+// The Rent card's rent changes (Taylor, 2026-11-29): one row per change, the
+// date it starts and the new monthly base rent. Only complete rows are saved.
+function RentScheduleEditor({ value, onChange }) {
+  const [rows, setRows] = useState(() => (Array.isArray(value) && value.length ? value.map((r) => ({ start: r.start, amount: String(r.amount) })) : [{ start: "", amount: "" }]));
+  const update = (next) => {
+    setRows(next);
+    const complete = next.filter((r) => r.start && r.amount !== "" && Number(r.amount) > 0).map((r) => ({ start: r.start, amount: Number(r.amount) }));
+    onChange(complete.length ? complete : null);
+  };
+  const small = "rounded border border-stone-300 px-2 py-1 text-xs text-stone-700 hover:bg-stone-50";
+  return (
+    <div className="space-y-2">
+      {rows.map((r, i) => (
+        <div key={i} className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-stone-600">From</span>
+          <input type="date" aria-label={`Change ${i + 1}: date it starts`} value={r.start} onChange={(e) => update(rows.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+          <span className="text-sm text-stone-600">the monthly rent is $</span>
+          <input type="number" min="0" step="0.01" aria-label={`Change ${i + 1}: monthly rent`} value={r.amount} onChange={(e) => update(rows.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} className="w-32 rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+          <button type="button" className={small} onClick={() => update(rows.length > 1 ? rows.filter((_, j) => j !== i) : [{ start: "", amount: "" }])}>
+            Remove
+          </button>
+        </div>
+      ))}
+      <button type="button" className={small} onClick={() => setRows([...rows, { start: "", amount: "" }])}>
+        Add a rent change
+      </button>
+    </div>
+  );
+}
+
 export function displayValue(q, value, catalog) {
   if (value === undefined || value === null || value === "") return null;
   switch (q.type) {
@@ -293,6 +326,16 @@ export function displayValue(q, value, catalog) {
       return STATE_NAMES[value] ?? value;
     case "pickAny":
       return value.map((v) => q.options.find((o) => o.value === v)?.label ?? v).join(", ") || null;
+    case "rentSchedule":
+      return Array.isArray(value) && value.length ? (
+        <ul className="list-disc space-y-0.5 pl-5">
+          {value.map((r) => (
+            <li key={r.start}>
+              From {formatDay(r.start)}: ${Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} a month
+            </li>
+          ))}
+        </ul>
+      ) : null;
     case "list": {
       const items = (Array.isArray(value) ? value : []).filter((v) => v.trim());
       return items.length ? (

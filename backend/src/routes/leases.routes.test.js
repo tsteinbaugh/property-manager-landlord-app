@@ -2122,6 +2122,46 @@ describe("leases routes", () => {
     });
   });
 
+  describe("variable rent on the Rent card (2026-11-29)", () => {
+    const templateIds = (res) => res.body.leaseClauses.map((c) => c.sourceTemplateId);
+    beforeEach(async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CO", facts: {}, yearBuilt: 2000 } });
+    });
+
+    it("a Yes swaps in Scheduled Rent Changes for the no-increase notice clause, prints the table and checks it", async () => {
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), endDate: new Date("2028-06-30"), monthlyRent: "1400.00" } });
+      await request(app).post(`/api/leases/${lease.id}/clauses`).send({ templateId: "rent-increase-notice-co" });
+
+      // Two increases less than 12 months apart are refused.
+      const bad = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2027-07-01", amount: 1420 }, { start: "2028-01-01", amount: 1450 }] } });
+      expect(bad.status).toBe(400);
+      expect(bad.body.error).toMatch(/at most one rent increase in any 12 months/);
+
+      const ok = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: true, rentSchedule: [{ start: "2028-01-01", amount: 1450 }] } });
+      expect(ok.status).toBe(200);
+      expect(templateIds(ok)).toContain("rent-escalation-co");
+      expect(templateIds(ok)).not.toContain("rent-increase-notice-co");
+      const clause = ok.body.leaseClauses.find((c) => c.sourceTemplateId === "rent-escalation-co");
+      expect(clause.changeNote).toBe("Added because the rent changes during the lease.");
+      expect(clause.resolvedBodyText).toContain("from January 1, 2027 (the start of the Term), $1,400.00; from January 1, 2028, $1,450.00");
+      expect(ok.body.rentScheduleProblems).toEqual([]);
+
+      // Shortening the lease to a year makes the table too steep: shown, and it holds the PDF.
+      await prisma.lease.update({ where: { id: lease.id }, data: { endDate: new Date("2027-12-31") } });
+      await prisma.lease.update({ where: { id: lease.id }, data: { facts: { rentChanges: true, rentSchedule: [{ start: "2027-07-01", amount: 1450 }] } } });
+      const full = await request(app).get(`/api/leases/${lease.id}`);
+      expect(full.body.rentScheduleProblems.join(" ")).toMatch(/2%/);
+      const pdf = await request(app).post(`/api/leases/${lease.id}/generate-document`).send({});
+      expect(pdf.status).toBe(409);
+      expect(pdf.body.rentScheduleProblems.join(" ")).toMatch(/2%/);
+
+      // A No takes the clause back off.
+      const no = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { rentChanges: false, rentSchedule: null } });
+      expect(no.status).toBe(200);
+      expect(templateIds(no)).not.toContain("rent-escalation-co");
+    });
+  });
+
   describe("required clauses are locked in", () => {
     it("won't remove a clause the law requires for this lease, but removes it once it no longer applies", async () => {
       const lease = await prisma.lease.create({

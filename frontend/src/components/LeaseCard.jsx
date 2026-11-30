@@ -114,7 +114,10 @@ export function cardQuestions(catalog, lease, card, answers) {
   const states = lease.property?.state ? [lease.property.state] : [];
   const skip = card.exclude ? card.exclude(lease) : [];
   const byId = new Map(catalog.questions.lease.map((q) => [q.id, q]));
-  return (card.ids || []).map((id) => byId.get(id)).filter((q) => q && !skip.includes(q.id) && isVisible(q, states, answers || {}));
+  // A question that only fills an optional clause shows while that clause is on the lease.
+  const used = new Set(lease.clauseVariables || []);
+  const onLease = (q) => !q.withClause || (q.vars || []).some((v) => used.has(v));
+  return (card.ids || []).map((id) => byId.get(id)).filter((q) => q && !skip.includes(q.id) && onLease(q) && isVisible(q, states, answers || {}));
 }
 
 // Blanks in this lease's clauses that this card answers: its questions, and
@@ -184,7 +187,7 @@ function CoreInput({ k, form, setForm }) {
 }
 
 function questionWide(q) {
-  return ["utilities", "appliances", "pickAny"].includes(q.type) || (q.label || "").length > 100;
+  return q.wide || ["utilities", "appliances", "pickAny", "rentSchedule"].includes(q.type) || (q.label || "").length > 100;
 }
 
 export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
@@ -207,6 +210,8 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
     const start = { ...facts };
     for (const q of cardQuestions(catalog, lease, card, start)) {
       if (q.suggested !== undefined && (start[q.id] === undefined || start[q.id] === null || start[q.id] === "")) start[q.id] = q.suggested;
+      // Or from one of the lease's own fields (the utilities deadline starts as the start date).
+      else if (q.suggestedFrom && lease[q.suggestedFrom] && (start[q.id] === undefined || start[q.id] === null || start[q.id] === "")) start[q.id] = String(lease[q.suggestedFrom]).slice(0, 10);
     }
     setDraft({ core: coreForm(lease, core), facts: start });
   }
@@ -314,6 +319,11 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
       }
     >
       {card.note && <p className="text-stone-600">{card.note}</p>}
+      {(card.problems?.(lease) || []).map((p) => (
+        <p key={p} className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          {p}
+        </p>
+      ))}
       {rows.length > 0 ? (
         <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
           {rows.map((r) => (

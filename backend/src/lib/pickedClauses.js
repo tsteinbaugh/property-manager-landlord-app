@@ -35,6 +35,11 @@ const PICKED_RULES = {
       { condition: { fact: "property.petsAllowed", op: "eq", value: true }, warning: "This property allows pets, but the lease has no pets clause.", added: "Added because the property allows pets." },
     ]),
   ),
+  "rent-escalation-co": {
+    condition: { fact: "lease.rentChanges", op: "eq", value: true },
+    warning: "The rent changes during this lease, but the lease has no clause listing the changes.",
+    added: "Added because the rent changes during the lease.",
+  },
   "no-pets": {
     condition: { fact: "property.petsAllowed", op: "eq", value: false },
     // Not where the law bars a pet ban; an unanswered housing program doesn't stop it.

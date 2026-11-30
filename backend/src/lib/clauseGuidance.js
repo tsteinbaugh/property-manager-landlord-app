@@ -155,6 +155,7 @@ const CLAUSE_GUIDANCE = {
   "default-by-tenant-sd": {"education": {"SD": ["edu-eviction-grounds-sd", "notice-and-cure-sd", "edu-nonpayment-notice-sd"]}},
   "fire-casualty-rent-abatement-sd": {"education": {"SD": ["edu-environmental-event-termination-sd", "edu-tenant-termination-causes-sd"]}},
   "rent-increase-notice-co": {"education": {"CO": ["edu-rent-increase-frequency-co"]}},
+  "rent-escalation-co": {"useWhen": "The base rent changes during a fixed term on dates set at signing, listed on the lease's Rent card.", "education": {"CO": ["edu-rent-escalation-co"]}},
   "source-of-income-statement-co": {"education": {"CO": ["edu-voucher-acceptance-co", "edu-voucher-process-mechanics-co", "edu-source-of-income-exemption-trap-co"]}},
   "smoke-detectors-ks": {"education": {"KS": ["edu-smoke-detector-requirements-ks", "edu-no-co-alarm-requirement-ks"]}},
   "assistance-animal-accommodation-ne": {"education": {"NE": ["edu-assistance-animal-carveout-mismatch-ne", "edu-esa-federal-only-ne", "edu-assistance-animals-federal-enforcement"]}},

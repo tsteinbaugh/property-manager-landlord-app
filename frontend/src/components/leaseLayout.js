@@ -33,7 +33,9 @@ export const SECTIONS = [
         title: "Rent",
         core: ["monthlyRent", "rentDueDay"],
         blanks: ["Monthly rent"],
-        ids: ["rentPaidWeekly", "promptPayDiscountDay", "promptPayDiscountAmount", "concessionDescription", "concessionValue", "concessionApplication", "prRentSubsidy"],
+        // The rent changes written into the lease (Taylor, 2026-11-29), checked against the state's limits.
+        problems: (lease) => lease.rentScheduleProblems || [],
+        ids: ["rentChanges", "rentSchedule", "rentPaidWeekly", "promptPayDiscountDay", "promptPayDiscountAmount", "concessionDescription", "concessionValue", "concessionApplication", "prRentSubsidy"],
       },
       { kind: "firstMonth", ids: ["firstMonthRent", "firstMonthAmount", "firstRentDue"] },
       { kind: "rentPayment", blanks: ["Rent payee", "Rent payment address", "Phone for rent", "Forms of payment", "In-person payment days and hours"], ids: ["rentPayeeName", "rentPaymentAddress", "rentPayeePhone", "rentPaymentForms", "rentPaymentDaysHours", "nonelectronicPayment", "paymentPortalUrl"] },
@@ -108,7 +110,7 @@ export const SECTIONS = [
         title: "Upkeep, utilities and insurance",
         core: ["tenantInsuranceMinimumCoverage"],
         blanks: ["Renter's insurance minimum"],
-        ids: ["yardCare", "snowRemoval", "tenantMaintainedItems", "maintenanceConsideration", "tenantMaintenanceScope", "maintenanceRentCredit", "utilityAllowance"],
+        ids: ["yardCare", "snowRemoval", "tenantMaintainedItems", "maintenanceConsideration", "tenantMaintenanceScope", "maintenanceRentCredit", "utilityAllowance", "utilityTransferDate", "utilityTransferDays", "utilityReimbursementDays"],
       },
     ],
   },
@@ -119,7 +121,7 @@ export const SECTIONS = [
       // The property's rules, read-only (Taylor, 2026-11-28); changed on the property page.
       { kind: "propertyRules" },
       { kind: "notices", blanks: ["Notice address"], ids: ["noticeAddress"] },
-      { kind: "fields", anchor: "notice-periods", title: "Notice periods", ids: ["entryNoticeHours", "escalationNoticeDays", "ruleChangeNoticeDays", "surrenderNoticeDays"] },
+      { kind: "fields", anchor: "notice-periods", title: "Notice periods", ids: ["entryNoticeHours", "escalationNoticeDays", "ruleChangeNoticeDays", "surrenderNoticeDays", "monthToMonthNotice", "periodicNoticeDays", "tenantMonthlyNoticeDays", "weeklyTenancyNoticeDays", "tenantWeeklyNoticeDays"] },
     ],
   },
   { key: "clauses", title: "Clauses", cards: [{ kind: "builder" }] },

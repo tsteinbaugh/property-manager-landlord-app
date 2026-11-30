@@ -73,13 +73,16 @@ function periodRange(lease, today) {
 // same `id`, since they're line items on the same real Income row). That
 // shared `id` is what a period's `payments` list reports back, so the UI can
 // link straight to the one ledger row a given dollar actually lives on.
+const { rentOn } = require("./rentSchedule");
+
 function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) {
   const relevantIncomes = (incomes || []).filter(
     (i) => i.leaseId === lease.id && i.appliesToPeriod && RENT_TRACKER_CATEGORIES.includes(i.category),
   );
   const waivedPeriods = new Set((waivers || []).map((w) => monthStart(w.period).toISOString()));
 
-  const expectedRent = toNumber(lease.monthlyRent);
+  // The rent table, where the lease has one (Taylor, 2026-11-29).
+  const baseRent = toNumber(lease.monthlyRent);
   // Pet rent is set only where pets are allowed (the property's Pets card, 2026-11-29).
   const expectedPetRent = toNumber(lease.petRentAmount) || 0;
   const lateFeeAmount = toNumber(lease.lateFeeAmount);
@@ -100,6 +103,7 @@ function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) 
     const collectedLateFeePaid = sum(lateFeeRows);
 
     const dueDate = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth(), lease.rentDueDay || 1));
+    const expectedRent = toNumber(rentOn(lease, dueDate) ?? baseRent);
     const deadline = new Date(dueDate.getTime() + graceDays * 24 * 60 * 60 * 1000);
     const isWaived = waivedPeriods.has(periodKey);
 

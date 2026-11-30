@@ -107,6 +107,7 @@ const ANSWERS = Symbol("answers");
 // 2026-11-27). Each returns the question's answer, or null when the stored
 // data is missing, in which case the question is asked as before. A stored
 // value wins over an answer typed under the clause earlier.
+const { scheduleText } = require("./rentSchedule");
 const DERIVED = Symbol("derived");
 const PAYER = { TENANT_DIRECT: "tenant", INCLUDED: "landlord", NOT_PROVIDED: "none" };
 function unitsIn(property) {
@@ -516,6 +517,17 @@ Object.assign(DERIVE, {
   buildingFireAlarm: { from: "the systems on Property Specs", get: ({ property }) => property?.facts?.buildingFireAlarm ?? specFacts.fireSafetyFromItems(property).buildingFireAlarm ?? null },
   // A manager named on the property page means there is one; no name is
   // not a No, so that is still asked.
+  // The rent table on the lease's Rent card (Taylor, 2026-11-29): every
+  // scheduled rent clause prints it once it has a change.
+  scheduledRentAmounts: { from: "the rent changes on the lease's Rent card", get: ({ lease }) => scheduleText(lease) },
+  // Who manages the property, for the disclosures 14 states require: a
+  // manager named on the property page manages it (Taylor, 2026-11-29: don't
+  // ask what the app knows); none named is still asked, since the owner may
+  // simply not have filled the card in.
+  propertyManagedBy: {
+    from: "the property's Property manager",
+    get: ({ property }) => (property?.facts?.managerCompany || property?.facts?.managerName ? "manager" : null),
+  },
   hasManagingAgent: {
     from: "the property's Property manager",
     get: ({ property }) => (property?.facts?.managerCompany || property?.facts?.managerName ? "yes" : null),

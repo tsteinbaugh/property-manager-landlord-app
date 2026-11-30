@@ -57,3 +57,24 @@ describe("rules, trash and recycling, and parking on the property page", () => {
     expect(get("apartmentComplex", { propertyType: "TOWNHOUSE" })).toBeNull();
   });
 });
+
+// Questions moved to a page or answered from one (Taylor, 2026-11-29).
+describe("the manager and month-to-month notice questions", () => {
+  const lq = (id) => CATALOG.lease.find((x) => x.id === id);
+
+  it("answers who manages the property from the Property manager card, and asks only when it is empty", () => {
+    expect(DERIVE.propertyManagedBy.get({ property: { facts: { managerCompany: "Acme Management" } } })).toBe("manager");
+    expect(DERIVE.propertyManagedBy.get({ property: { facts: { managerName: "Pat Lee" } } })).toBe("manager");
+    expect(DERIVE.propertyManagedBy.get({ property: { facts: {} } })).toBe(null);
+  });
+
+  it("asks the month-to-month and week-to-week notice days on the lease page's Notice periods card", () => {
+    for (const id of ["monthToMonthNotice", "periodicNoticeDays", "tenantMonthlyNoticeDays", "weeklyTenancyNoticeDays", "tenantWeeklyNoticeDays"]) {
+      expect(LEASE_FIELDS.find((x) => x.id === id).place, id).toBe("lease.noticePeriods");
+    }
+    // Virginia asks for the days only when the lease sets its own period.
+    expect(isVisible(lq("periodicNoticeDays"), ["VA"], {})).toBe(false);
+    expect(isVisible(lq("periodicNoticeDays"), ["VA"], { monthToMonthNotice: "custom" })).toBe(true);
+    expect(isVisible(lq("periodicNoticeDays"), ["OH"], {})).toBe(true);
+  });
+});

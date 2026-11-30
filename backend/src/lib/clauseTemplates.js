@@ -1845,6 +1845,15 @@ const CLAUSE_TEMPLATES = [
     bodyText:
       "Landlord will provide Tenant at least {{rent_increase_notice_days}} days' written notice before any increase in Rent takes effect. Landlord will not increase Rent more than once in any twelve-month period of Tenant's tenancy, as Colorado law requires, and will not increase Rent during the fixed Term of this Lease.",
   },
+  {
+    id: "rent-escalation-co",
+    title: "Scheduled Rent Changes",
+    group: "Rent & Payment",
+    states: ["CO"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "The Monthly Rent is the base rent, and does not include pet rent, utilities, fees or other charges. The Monthly Rent changes during the Term as listed here, and each amount is the Monthly Rent from its date until the next date or until the Term ends: {{scheduled_rent_amounts}}. Tenant agrees to each of these amounts by signing this Lease. No other increase in Rent will take effect during the Term, and Landlord will not increase Rent more than once in any twelve-month period of Tenant's consecutive occupancy.",
+  },
   // Disclosures
   {
     id: "source-of-income-statement-co",

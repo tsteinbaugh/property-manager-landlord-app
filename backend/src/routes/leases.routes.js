@@ -154,6 +154,7 @@ function validateLeaseBody(body) {
   return null;
 }
 
+const { scheduleProblems } = require("../lib/rentSchedule");
 const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
   leaseClauses: true,
@@ -209,6 +210,30 @@ function sanitizeFileName(fileName) {
   return fileName.replace(/[^a-zA-Z0-9.\-_]/g, "_");
 }
 
+// The earlier lease a renewing tenant had at this property, for Colorado's
+// once-in-12-months rent limit: a lease on the same property sharing a tenant,
+// starting earlier and ending within a month of this one's start (consecutive
+// occupancy), or still open-ended.
+async function priorLeaseFor(lease) {
+  const tenantIds = (lease.leaseTenants || []).map((lt) => lt.tenantId);
+  if (tenantIds.length === 0 || !lease.startDate) return null;
+  const prior = await prisma.lease.findFirst({
+    where: { id: { not: lease.id }, propertyId: lease.propertyId, deleted: false, startDate: { lt: lease.startDate }, leaseTenants: { some: { tenantId: { in: tenantIds } } } },
+    orderBy: { startDate: "desc" },
+  });
+  if (!prior) return null;
+  const monthBefore = new Date(new Date(lease.startDate).getTime() - 31 * 24 * 60 * 60 * 1000);
+  return !prior.endDate || new Date(prior.endDate) >= monthBefore ? prior : null;
+}
+
+// The {{variables}} the lease's clauses use, so a lease-page question that
+// only fills an optional clause shows while that clause is on (2026-11-29).
+function clauseVariablesOf(clauses) {
+  const names = new Set();
+  for (const c of clauses) for (const [, v] of (c.bodyText || "").matchAll(/\{\{\s*#?([a-z_]+)/g)) names.add(v);
+  return [...names].sort();
+}
+
 // Compute-on-read: orders/groups/numbers the lease's clauses (see
 // leaseClauseOrdering.js) and resolves each clause's {{variables}} against
 // the lease's own linked Property/Entity/Tenant data — the same ordering and
@@ -225,7 +250,7 @@ function withComputedLeaseFields(lease) {
       required: isRequiredClause(clause),
       library: null,
     }));
-    return { ...lease, leaseClauses, clauseBlanks: [], derivedFacts: {}, conditionsToConfirm: [], clausesToReview: [] };
+    return { ...lease, leaseClauses, clauseVariables: clauseVariablesOf(leaseClauses), clauseBlanks: [], derivedFacts: {}, conditionsToConfirm: [], clausesToReview: [] };
   }
   const { context } = leaseContext(lease);
   // A draft shows the library's current wording, flagged where it changed.
@@ -239,6 +264,11 @@ function withComputedLeaseFields(lease) {
   return {
     ...lease,
     leaseClauses,
+    clauseVariables: clauseVariablesOf(leaseClauses),
+    // The Rent card's table against the state's limits (an earlier lease is
+    // checked too when one is passed in, before the PDF and on saving).
+    rentScheduleProblems: scheduleProblems(lease, lease.property?.state, lease.priorLease || null),
+    priorLease: undefined,
     clauseBlanks: notPending(clauseBlanks(leaseClauses, context), pending, (b) => b.question?.id),
     derivedFacts: derivedFacts(context),
     conditionsToConfirm: pending,
@@ -645,7 +675,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     // An answer changed on any page (property, tenant, owner) reaches the draft here.
     if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
 
-    res.json(withComputedLeaseFields(lease));
+    res.json(withComputedLeaseFields({ ...lease, priorLease: lease.facts?.rentChanges === true ? await priorLeaseFor(lease) : null }));
   });
 
   router.put("/:id", async (req, res) => {
@@ -679,6 +709,12 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const { facts, error } = validateFacts("lease", req.body?.facts, existing.property?.state, { monthlyRent: existing.monthlyRent });
     if (error) return res.status(400).json({ error });
     const merged = mergeFacts(existing.facts, facts);
+    // The rent table follows the state's limits (Taylor, 2026-11-29).
+    if ("rentSchedule" in facts || "rentChanges" in facts) {
+      const full = await prisma.lease.findUnique({ where: { id: existing.id }, include: { leaseTenants: true } });
+      const problems = scheduleProblems({ ...full, facts: merged }, existing.property?.state, await priorLeaseFor(full));
+      if (problems.length > 0) return res.status(400).json({ error: problems.join(" ") });
+    }
     // A lease can't assign more parking spaces than the property has (Taylor, 2026-11-23).
     if (merged.parkingAssigned != null) {
       const property = await prisma.property.findUnique({ where: { id: existing.propertyId }, select: { facts: true } });
@@ -1294,6 +1330,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // landlord hasn't reviewed (Taylor, 2026-11-24). Returns { status, body }
   // when something holds it, else what the PDF and the freeze need.
   async function preparePdf(lease, userId) {
+    const rentProblems = scheduleProblems(lease, lease.property?.state, await priorLeaseFor(lease));
+    if (rentProblems.length > 0) {
+      return { status: 409, body: { error: `Fix the rent changes on the Rent card first: ${rentProblems.join(" ")}`, rentScheduleProblems: rentProblems } };
+    }
     const ruleCtx = await ruleContext(lease, userId);
     const forState = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(lease.property?.state));
     const blockingQuestions = notPending(missingFacts(forState, ruleCtx), conditionsToConfirm(lease), (q) => q.id).filter((q) => q.blocks);

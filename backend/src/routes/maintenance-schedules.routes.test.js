@@ -363,13 +363,16 @@ describe("maintenance schedules routes", () => {
         intervalDays: 90,
       });
 
+      // Dates relative to today, so the next due date is never already past
+      // (a fixed September date went overdue on 2026-11-30).
+      const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
       const res = await request(app)
         .post(`/api/maintenance-schedules/${created.body.id}/mark-done`)
-        .send({ doneDate: "2026-09-01" });
+        .send({ doneDate: day(-10) });
 
       expect(res.status).toBe(200);
-      expect(new Date(res.body.lastDoneDate).toISOString().slice(0, 10)).toBe("2026-09-01");
-      expect(new Date(res.body.nextDueDate).toISOString().slice(0, 10)).toBe("2026-11-30");
+      expect(new Date(res.body.lastDoneDate).toISOString().slice(0, 10)).toBe(day(-10));
+      expect(new Date(res.body.nextDueDate).toISOString().slice(0, 10)).toBe(day(80));
       expect(res.body.overdue).toBe(false);
     });
 
