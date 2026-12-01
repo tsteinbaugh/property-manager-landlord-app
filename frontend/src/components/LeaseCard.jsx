@@ -335,6 +335,17 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
           {p}
         </p>
       ))}
+      {(card.notes?.(lease) || []).map((n) => (
+        <div key={n.text} className="mb-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p>{n.text}</p>
+          {n.education && (
+            <details className="mt-1">
+              <summary className="cursor-pointer font-medium">{n.education.title}</summary>
+              <p className="mt-1 whitespace-pre-line text-stone-700">{n.education.bodyText}</p>
+            </details>
+          )}
+        </div>
+      ))}
       {rows.length > 0 ? (
         <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
           {rows.map((r) => (

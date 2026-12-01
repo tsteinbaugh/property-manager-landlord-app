@@ -71,4 +71,11 @@ function unlinkedEducation(state) {
     .sort((a, b) => a.group.localeCompare(b.group) || a.title.localeCompare(b.title));
 }
 
-module.exports = { aboutSummary, clauseEducation, unlinkedEducation };
+// One education row, readable (the Rent card's emergency reminder, 2026-11-30).
+function educationRow(state, id) {
+  if (!EDUCATION_STATES.has(state)) return null;
+  const r = educationFile(state).get(id);
+  return r ? { id: r.id, title: r.title, bodyText: readableIds(r.bodyText, state) } : null;
+}
+
+module.exports = { aboutSummary, clauseEducation, unlinkedEducation, educationRow };

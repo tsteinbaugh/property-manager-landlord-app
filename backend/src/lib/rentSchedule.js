@@ -129,11 +129,51 @@ function oregonProblems(lease, prior) {
 // 2026-11-29): over any 12 months, no increase of more than 5% plus the
 // regional cost of living, or 10%, whichever is lower, of the lowest rent in
 // the 12 months before it, and no more than two increments for the same
-// tenant. The regional figure isn't held here, so the app checks the 10%
-// ceiling (no year can go above it) and the two increments. Exempt (§
-// 1947.12(d)): a certificate of occupancy within the last 15 years (a
-// building built within the last 14 years here), or a lease carrying the
-// exemption notice.
+// tenant. Exempt (§ 1947.12(d)): a certificate of occupancy within the last
+// 15 years (a building built within the last 14 years here), or a lease
+// carrying the exemption notice.
+//
+// The cost of living (§ 1947.12(g)(1) and (3), read 2026-11-30): the CPI-U for
+// the property's metro area as BLS publishes it (Los Angeles and Orange
+// counties; Riverside and San Bernardino; San Diego; Alameda, Contra Costa,
+// Marin, San Francisco and San Mateo), elsewhere the California CPI from the
+// Department of Industrial Relations. An increase taking effect on or after
+// August 1 uses the change from April of the year before to April of that
+// year; before August 1, the year before's change. March is used where no
+// April figure is published (Riverside and San Diego), rounded to a tenth of a
+// percent. Read 2026-11-30 from the BLS API (CUURS49ASA0, S49BSA0, S49CSA0,
+// S49ESA0) and DIR's EntireCCPI.PDF. Each year, add the new April figure (BLS
+// publishes it in May): CA_COST_OF_LIVING[year] covers increases from August 1
+// of that year to July 31 of the next. A year not yet published uses 10%.
+const CA_COST_OF_LIVING = {
+  2023: { LA: 3.8, SF: 4.2, RIVERSIDE: 4.6, SAN_DIEGO: 5.3, STATE: 4.2 },
+  2024: { LA: 3.9, SF: 3.8, RIVERSIDE: 4.3, SAN_DIEGO: 3.6, STATE: 3.8 },
+  2025: { LA: 3.0, SF: 1.3, RIVERSIDE: 2.5, SAN_DIEGO: 3.8, STATE: 2.7 },
+  2026: { LA: 3.7, SF: 3.8, RIVERSIDE: 3.1, SAN_DIEGO: 3.2, STATE: 3.6 },
+};
+const CA_REGION_COUNTIES = {
+  LA: ["los angeles", "orange"],
+  RIVERSIDE: ["riverside", "san bernardino"],
+  SAN_DIEGO: ["san diego"],
+  SF: ["alameda", "contra costa", "marin", "san francisco", "san mateo"],
+};
+const CA_REGION_NAME = { LA: "Los Angeles-Long Beach-Anaheim", RIVERSIDE: "Riverside-San Bernardino-Ontario", SAN_DIEGO: "San Diego-Carlsbad", SF: "San Francisco-Oakland-Hayward", STATE: "California" };
+
+function californiaRegion(county) {
+  if (!county) return null;
+  const c = String(county).trim().toLowerCase().replace(/\s+county$/, "");
+  return Object.keys(CA_REGION_COUNTIES).find((r) => CA_REGION_COUNTIES[r].includes(c)) || "STATE";
+}
+
+// The cap for an increase taking effect on `d`: { percent, cpi, region, year }, cpi null when not yet published.
+function californiaCap(d, county) {
+  const date = asDate(d);
+  const year = date.getUTCMonth() >= 7 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
+  const region = californiaRegion(county);
+  const cpi = region ? CA_COST_OF_LIVING[year]?.[region] ?? null : null;
+  return { percent: cpi == null ? 10 : Math.min(5 + cpi, 10), cpi, region, year };
+}
+
 function californiaProblems(lease, prior) {
   const out = [];
   const built = Number(lease.property?.yearBuilt) || null;
@@ -151,13 +191,47 @@ function californiaProblems(lease, prior) {
     const from = ymd(addMonths(d, -12));
     const inWindow = periods.filter((p, i) => p.start < d && (periods[i + 1]?.start ?? "9999") > from).map((p) => p.amount);
     if (!inWindow.length) continue;
-    const top = Math.floor(Math.min(...inWindow) * 1.1 * 100) / 100;
+    const cap = californiaCap(d, lease.property?.facts?.county);
+    const top = Math.floor(Math.min(...inWindow) * (1 + cap.percent / 100) * 100) / 100;
     const amount = periods.filter((p) => p.start <= d).pop().amount;
     if (amount > top) {
-      out.push(`California caps rent increases over any 12 months at 5% plus the regional cost of living, or 10%, whichever is lower, of the lowest rent in the 12 months before (Civ. Code § 1947.12), unless the property is exempt. Even at 10%, the rent from ${longDate(d)} can be at most ${money(top)}; check the year's regional figure, which may allow less.`);
+      const lead = "California caps rent increases over any 12 months at 5% plus the regional cost of living, or 10%, whichever is lower, of the lowest rent in the 12 months before (Civ. Code § 1947.12), unless the property is exempt.";
+      if (cap.cpi != null) {
+        out.push(`${lead} For an increase on ${longDate(d)}, the ${CA_REGION_NAME[cap.region]} cost of living rose ${cap.cpi.toFixed(1)}%, so the cap is ${Number(cap.percent.toFixed(1))}%: the rent from ${longDate(d)} can be at most ${money(top)}.`);
+      } else if (!cap.region) {
+        out.push(`${lead} Even at 10%, the rent from ${longDate(d)} can be at most ${money(top)}. Enter the property's county to check its regional figure, which may allow less.`);
+      } else {
+        out.push(`${lead} The cost of living for an increase on ${longDate(d)} isn't published yet (it's the change to April ${cap.year}), so this checks the 10% ceiling: the rent from ${longDate(d)} can be at most ${money(top)}, and the year's figure may allow less.`);
+      }
     }
   }
   return out;
+}
+
+// Emergency price rules that limit, or may limit, a rent increase while a
+// declared emergency lasts (Variable rent, what's left (6), 2026-11-30). They
+// turn on events the app doesn't know about, so the Rent card shows a reminder
+// with the place's education row instead of checking the table. Each row was
+// read for the rule; whether a step a signed lease set counts is for the courts.
+const EMERGENCY_RENT_EDUCATION = {
+  AL: "edu-disaster-duties-al", AR: "edu-rent-control-ar", AS: "edu-rent-control-as", CA: "edu-disaster-rent-limits-ca", CO: "edu-disaster-duties-co", CT: "edu-disaster-casualty-ct",
+  DC: "edu-no-disaster-tenancy-rule-dc", FL: "edu-disaster-duties-fl", GU: "edu-rent-control-gu", HI: "edu-emergency-rent-freeze-hi", KS: "edu-disaster-duties-ks",
+  KY: "edu-no-disaster-tenancy-rule-ky", LA: "edu-disaster-tenancy-la", ME: "edu-rent-increase-notice-me", MP: "edu-rent-control-mp", MS: "edu-no-rent-control-ms",
+  NC: "edu-disaster-duties-nc", NJ: "edu-disaster-duties-nj", NY: "edu-no-disaster-tenancy-rule-ny", OK: "edu-disaster-duties-ok", PR: "edu-no-rent-control-pr",
+  RI: "edu-no-rent-control-ri", SC: "edu-disaster-duties-sc", TX: "edu-disaster-duties-tx", UT: "edu-disaster-duties-ut", VA: "edu-disaster-duties-va",
+  VI: "edu-emergency-rent-pricing-vi", WI: "edu-rent-control-wi", WV: "edu-disaster-rent-limits-wv",
+};
+
+// Reminders for the Rent card (never a problem: they don't hold the PDF).
+function scheduleNotes(lease, state) {
+  if (scheduleRows(lease).length === 0 || !EMERGENCY_RENT_EDUCATION[state]) return [];
+  const row = require("./clauseAbout").educationRow(state, EMERGENCY_RENT_EDUCATION[state]);
+  return [
+    {
+      text: "If an emergency or disaster is declared where the property is, emergency price rules may limit a rent increase that takes effect while it lasts, and whether a change written into a signed lease counts is for the courts. Check before charging a change in this table during one.",
+      education: row,
+    },
+  ];
 }
 
 // What's wrong with the table, in plain words; empty when it's fine.
@@ -223,4 +297,4 @@ function scheduleProblems(lease, state, prior = null) {
   return [...new Set(problems)];
 }
 
-module.exports = { RENT_TABLE_STATES, scheduleRows, rentPeriods, rentOn, scheduleText, scheduleProblems, increaseDates };
+module.exports = { RENT_TABLE_STATES, EMERGENCY_RENT_EDUCATION, scheduleNotes, californiaCap, scheduleRows, rentPeriods, rentOn, scheduleText, scheduleProblems, increaseDates };
