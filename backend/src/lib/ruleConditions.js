@@ -82,12 +82,14 @@ const DERIVED = {
   // Answered on the property, or Yes when Property Specs lists carpet flooring
   // (no carpet in the specs isn't a No: the specs may be incomplete).
   // Any of the unit's meters (electric, gas, water) also serves areas outside
-  // the unit; a utility not provided counts as No.
+  // the unit; a utility not provided counts as No. In New York and Maine, heat
+  // the tenant pays for (steam, oil, propane) counts too (heatMeterOutsideUnit).
   "property.meterServesOutsideUnit": ({ property }) => {
     const f = property?.facts || {};
     const vals = [["electric", "electricMeterOutsideUnit"], ["gas", "gasMeterOutsideUnit"], ["water", "waterMeterOutsideUnit"]].map(([k, id]) =>
       f.utilities?.[k]?.whoPays === "NOT_PROVIDED" ? false : f[id] ?? null,
     );
+    if (["NY", "ME"].includes(property?.state)) vals.push(f.heatMeterOutsideUnit ?? null);
     if (vals.includes(true)) return true;
     return vals.includes(null) ? null : false;
   },

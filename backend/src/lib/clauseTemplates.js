@@ -583,7 +583,7 @@ const CLAUSE_TEMPLATES = [
   },
   {
     id: "no-sublet-assign",
-    title: "No Subletting or Assignment",
+    title: "Subletting and Assignment Only With Approval",
     group: "Tenant Responsibilities",
     states: ["CO", "WY", "KS", "NE", "MN", "ND", "SD", "OH", "NV", "TX", "NJ", "FL", "AZ", "GA", "NC", "SC", "TN", "AL", "PA", "UT", "IL", "ID", "MO", "IN", "OK", "MI", "IA", "NM", "MT", "WI", "WA", "OR", "KY", "WV", "MD", "MA", "CT", "RI", "NH", "ME", "VT", "HI", "LA", "AR", "MS", "GU", "VI", "AS", "MP"],
     tag: "RECOMMENDED",

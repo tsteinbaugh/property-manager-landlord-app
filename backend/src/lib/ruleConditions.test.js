@@ -20,6 +20,16 @@ describe("ruleConditions", () => {
     expect(resolve("property.electricOrGasMeterOutsideUnit", ctx({ facts: { electricMeterOutsideUnit: false, gasMeterOutsideUnit: false } }))).toBe(false);
   });
 
+  it("counts heat the tenant pays for in New York and Maine only (2026-11-30)", () => {
+    const allNo = { electricMeterOutsideUnit: false, gasMeterOutsideUnit: false, waterMeterOutsideUnit: false };
+    const any = (state, facts) => resolve("property.meterServesOutsideUnit", ctx({ state, facts }));
+    expect(any("NJ", allNo)).toBe(false);
+    expect(any("NY", allNo)).toBe(null);
+    expect(any("NY", { ...allNo, heatMeterOutsideUnit: true })).toBe(true);
+    expect(any("ME", { ...allNo, heatMeterOutsideUnit: false })).toBe(false);
+    expect(any("ME", { ...allNo, heatMeterOutsideUnit: true })).toBe(true);
+  });
+
   it("uses three-valued all / any / not", () => {
     const rule = { all: [multi, { not: ownerIn }] };
     expect(evaluate(rule, ctx({ facts: { unitsInBuilding: 2 } }))).toBe(false);

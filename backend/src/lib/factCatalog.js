@@ -524,6 +524,10 @@ const PROPERTY = [
   { id: "electricMeterOutsideUnit", section: "Utilities", type: "yesno", label: "Does this unit's electric meter also serve areas outside the unit (hallway or outdoor lights, a shared laundry)?" },
   { id: "gasMeterOutsideUnit", section: "Utilities", type: "yesno", label: "Does this unit's gas meter also serve areas outside the unit (a shared furnace or water heater, a shared laundry)?" },
   { id: "waterMeterOutsideUnit", section: "Utilities", type: "yesno", label: "Does this unit's water meter also serve areas outside the unit (another unit, a shared laundry, a common spigot)?" },
+  // New York's shared-meter clause also covers steam, and Maine's common-area
+  // clause any utility on the tenant's account, heating fuel included
+  // (2026-11-30, bracket sweep check (2)).
+  { id: "heatMeterOutsideUnit", section: "Utilities", type: "yesno", states: ["NY", "ME"], label: "Does heat the tenant pays for (steam, heating oil, propane or kerosene) also serve areas outside the unit (a shared boiler or furnace, common-area heat)?" },
   {
     id: "energyChargeOnBill",
     section: "Utilities",
@@ -1005,6 +1009,7 @@ const SHORT_LABELS = {
   electricMeterOutsideUnit: "Electric meter serves areas outside the unit",
   gasMeterOutsideUnit: "Gas meter serves areas outside the unit",
   waterMeterOutsideUnit: "Water meter serves areas outside the unit",
+  heatMeterOutsideUnit: "Heat the tenant pays for serves areas outside the unit",
   energyChargeOnBill: "Energy-efficiency charge on the bill",
   sellsOnsitePower: "Sells on-site power to the tenant",
   trashHauling: "Trash removal",

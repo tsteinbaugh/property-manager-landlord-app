@@ -577,8 +577,8 @@ const PICKER_RULES = {
     note: "when water, sewer and trash aren't charged back to the tenant",
   },
   "shared-meter-agreement-ny": {
-    condition: {"any":[{"all":[{"fact":"property.gasMeterOutsideUnit","op":"eq","value":true},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"}]},{"all":[{"fact":"property.electricMeterOutsideUnit","op":"eq","value":true},{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"}]}]},
-    note: "when neither a gas nor an electric meter the tenant holds also serves areas outside the unit",
+    condition: {"any":[{"all":[{"fact":"property.gasMeterOutsideUnit","op":"eq","value":true},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"}]},{"all":[{"fact":"property.electricMeterOutsideUnit","op":"eq","value":true},{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"}]},{"fact":"property.heatMeterOutsideUnit","op":"eq","value":true}]},
+    note: "when no gas, electric or steam meter the tenant holds also serves areas outside the unit",
   },
   "association-documents-delivery-ky": {
     condition: {"fact":"property.associationType","op":"in","value":["HOA","CONDO","COOP"]},
@@ -1916,6 +1916,56 @@ const PICKER_RULES = {
   "smoking-designated-areas-ut": {
     condition: {"fact":"property.smokingAllowed","op":"eq","value":"DESIGNATED"},
     note: "when the property doesn’t limit smoking to designated areas",
+  },
+  // Added 2026-11-30 with the answer picks (pickedClauses.js): the clauses in
+  // those topics that had no rule, read against each clause's text.
+  "furnishings-included-nd": {
+    condition: {"fact":"property.furnished","op":"eq","value":true},
+    note: "when the property isn't furnished",
+  },
+  "employee-occupancy-conditional-ne": {
+    condition: {"all":[{"fact":"lease.tenantIsEmployee","op":"eq","value":true},{"fact":"lease.employeeHousingLink","op":"in","value":["PART_OF_PAY","BECAUSE_OF_JOB"]}]},
+    note: "when the tenant isn't your employee, or the housing isn't tied to the job",
+  },
+  "utility-transfer-gu": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-vi": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-wy": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-il": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-id": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-ok": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-mt": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-ky": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-deadline-wv": {
+    condition: {"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]},
+    note: "when no utility is in the tenant's own name",
+  },
+  "utility-transfer-tn": {
+    condition: {"all":[{"fact":"property.county","op":"matches","value":["Anderson","Blount","Bradley","Davidson","Hamilton","Knox","Madison","Maury","Montgomery","Rutherford","Sevier","Shelby","Sullivan","Sumner","Washington","Williamson","Wilson"]},{"any":[{"fact":"property.utility.electric.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.gas.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.water.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.sewer.whoPays","op":"eq","value":"TENANT_DIRECT"},{"fact":"property.utility.trash.whoPays","op":"eq","value":"TENANT_DIRECT"}]}]},
+    note: "when no utility is in the tenant's own name, or the property is outside Tennessee's 17 landlord-tenant act counties",
   },
 };
 

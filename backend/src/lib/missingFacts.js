@@ -43,7 +43,7 @@ const DERIVED_FROM = {
   "landlord.sameIsland": ["owner.homeState", "owner.homeIsland", "owner.officeState", "owner.officeIsland", "property.island"],
   "property.anyUtilityChargedBack": ["property.utilities"],
   "property.chargeBackMethods": ["property.utilities"],
-  "property.meterServesOutsideUnit": ["property.electricMeterOutsideUnit", "property.gasMeterOutsideUnit", "property.waterMeterOutsideUnit"],
+  "property.meterServesOutsideUnit": ["property.electricMeterOutsideUnit", "property.gasMeterOutsideUnit", "property.waterMeterOutsideUnit", "property.heatMeterOutsideUnit"],
   "property.electricOrGasMeterOutsideUnit": ["property.electricMeterOutsideUnit", "property.gasMeterOutsideUnit"],
   "lease.childUnder6": ["lease.childUnder6"],
   ...Object.fromEntries(

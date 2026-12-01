@@ -34,3 +34,18 @@ describe("pickerRules", () => {
     expect(hidden).toContain("security-deposit-return-nv");
   });
 });
+
+describe("shared steam or heating fuel in New York and Maine (2026-11-30)", () => {
+  const allNo = { electricMeterOutsideUnit: false, gasMeterOutsideUnit: false, waterMeterOutsideUnit: false };
+  const hidden = (state, id, facts) => {
+    const list = CLAUSE_TEMPLATES.filter((t) => t.id === id);
+    return hiddenTemplates(list, { ...ctx({ state, facts }), landlord: { propertyCount: 1, propertyCountByState: { [state]: 1 } } }).map((h) => h.templateId);
+  };
+  it("keeps the clause when the heat serves areas outside the unit, and hides it on a No", () => {
+    expect(hidden("NY", "shared-meter-agreement-ny", { ...allNo, heatMeterOutsideUnit: true })).toEqual([]);
+    expect(hidden("NY", "shared-meter-agreement-ny", allNo)).toEqual([]);
+    expect(hidden("NY", "shared-meter-agreement-ny", { ...allNo, heatMeterOutsideUnit: false })).toEqual(["shared-meter-agreement-ny"]);
+    expect(hidden("ME", "common-area-utility-agreement-me", { ...allNo, heatMeterOutsideUnit: true })).toEqual([]);
+    expect(hidden("ME", "common-area-utility-agreement-me", { ...allNo, heatMeterOutsideUnit: false })).toEqual(["common-area-utility-agreement-me"]);
+  });
+});
