@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { CardFrame, PageHeader } from "../components/PageSections";
-import BackLink from "../components/BackLink";
 import { EducationText } from "../components/AboutClause";
 import { JURISDICTION_NAMES, sortJurisdictions } from "../lib/jurisdictions";
 
-// Things to know that no clause covers (Taylor agreed a place to browse
-// landlord education with no clause, 2026-11-27): a state's education rows
-// that "About this clause" never shows. Only the states the landlord's
-// properties are in; every jurisdiction in development (as the Clause Library).
+// The Knowledge base (Taylor, 2026-11-30; "Things to know" before, linked from
+// the Clause Library): all of a state's landlord education, the rows under
+// clauses' "About this clause" too. In the sidebar. Only the states the
+// landlord's properties are in; every jurisdiction in development (as the
+// Clause Library).
 const SHOW_ALL_STATES = import.meta.env.DEV;
 
 export default function EducationGuidePage() {
@@ -67,9 +67,8 @@ export default function EducationGuidePage() {
 
   return (
     <div className="space-y-6">
-      <BackLink fallback="/clauses" />
       <PageHeader
-        title="Things to know"
+        title="Knowledge base"
         actions={
           <label className="flex items-center gap-2 text-sm">
             <span className="font-medium text-stone-700">State</span>
@@ -89,7 +88,7 @@ export default function EducationGuidePage() {
         }
       >
         <p className="text-sm text-stone-600">
-          What the law in this state asks of landlords beyond the lease's clauses. What goes with a clause is under that clause, in "About this clause".
+          What the law in this state asks of landlords, by section. What goes with a clause also shows under that clause, in "About this clause".
         </p>
         <input
           type="search"

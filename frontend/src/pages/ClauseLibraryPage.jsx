@@ -361,8 +361,8 @@ export default function ClauseLibraryPage() {
           scratch, click "Add clause".
         </p>
         <p className="text-sm">
-          <Link to="/clauses/guide" className="font-medium text-emerald-700 hover:underline">
-            Things to know that no clause covers
+          <Link to="/knowledge" className="font-medium text-emerald-700 hover:underline">
+            Knowledge base: what the law asks of landlords in your states
           </Link>
         </p>
       </PageHeader>

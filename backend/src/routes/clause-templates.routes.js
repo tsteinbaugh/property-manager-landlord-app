@@ -4,7 +4,7 @@ const { CLAUSE_TEMPLATES } = require("../lib/clauseTemplates");
 const { choiceGroupMembers } = require("../lib/clauseChoiceGroups");
 const { applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
 
-const { aboutSummary, clauseEducation, unlinkedEducation } = require("../lib/clauseAbout");
+const { aboutSummary, clauseEducation, stateEducation } = require("../lib/clauseAbout");
 const { STATE_SCOPED_TAGS } = require("../lib/stateScopedTags");
 
 const hasRule = (template) => APPLICABILITY_RULE_IDS.includes(template.id);
@@ -75,9 +75,9 @@ router.get("/", async (req, res) => {
   );
 });
 
-// A state's landlord education that no clause links to, for the browse page.
+// A state's landlord education, for the Knowledge base.
 router.get("/guide/:state", (req, res) => {
-  const rows = unlinkedEducation(String(req.params.state || "").toUpperCase());
+  const rows = stateEducation(String(req.params.state || "").toUpperCase());
   if (!rows) return res.status(404).json({ error: "No education for that state" });
   res.json(rows);
 });

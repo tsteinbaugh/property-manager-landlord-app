@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { to: "/leases", label: "Leases" },
   { to: "/finances", label: "Finances" },
   { to: "/maintenance", label: "Maintenance" },
+  { to: "/knowledge", label: "Knowledge base" },
   { to: "/account", label: "Your account" },
 ];
 

@@ -48,7 +48,7 @@ export default function App() {
         <Route path="leases" element={<LeasesPage />} />
         <Route path="leases/:id" element={<LeaseDetailPage />} />
         <Route path="clauses" element={<ClauseLibraryPage />} />
-        <Route path="clauses/guide" element={<EducationGuidePage />} />
+        <Route path="knowledge" element={<EducationGuidePage />} />
         <Route path="finances" element={<FinancesPage />} />
         <Route path="finances/:id" element={<PropertyLedgerPage />} />
         <Route path="maintenance" element={<MaintenancePage />} />

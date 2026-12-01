@@ -154,7 +154,7 @@ function validateLeaseBody(body) {
   return null;
 }
 
-const { scheduleProblems, scheduleNotes } = require("../lib/rentSchedule");
+const { scheduleProblems } = require("../lib/rentSchedule");
 const { depositCapProblem } = require("../lib/depositCaps");
 const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
@@ -292,7 +292,6 @@ function withComputedLeaseFields(lease) {
     // The Rent card's table against the state's limits (an earlier lease is
     // checked too when one is passed in, before the PDF and on saving).
     rentScheduleProblems: scheduleProblems(lease, lease.property?.state, lease.priorLease || null),
-    rentScheduleNotes: scheduleNotes(lease, lease.property?.state),
     depositCap: depositCapProblem({
       lease,
       property: lease.property,

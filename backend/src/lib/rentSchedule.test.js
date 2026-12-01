@@ -1,4 +1,4 @@
-const { EMERGENCY_RENT_EDUCATION, scheduleNotes, californiaCap, scheduleText, scheduleProblems, rentOn } = require("./rentSchedule");
+const { californiaCap, scheduleText, scheduleProblems, rentOn } = require("./rentSchedule");
 const { validateFacts } = require("./factCatalog");
 const { buildRentTracker } = require("./rentTracker");
 
@@ -90,18 +90,6 @@ describe("the Rent card's rent changes", () => {
     expect(scheduleProblems(L(undefined, [{ start: "2027-06-01", amount: 1101 }]), "CA")[0]).toMatch(/Enter the property's county/);
     expect(californiaCap("2026-08-01", "Marin")).toEqual({ percent: 8.8, cpi: 3.8, region: "SF", year: 2026 });
     expect(californiaCap("2026-07-31", "Riverside")).toEqual({ percent: 7.5, cpi: 2.5, region: "RIVERSIDE", year: 2025 });
-  });
-
-  it("reminds about emergency price rules where they may reach rent, with the place's education row", () => {
-    const L = { startDate: "2026-12-01", endDate: "2028-11-30", monthlyRent: 1000, facts: { rentChanges: true, rentSchedule: [{ start: "2027-12-01", amount: 1050 }] } };
-    for (const [st, id] of Object.entries(EMERGENCY_RENT_EDUCATION)) {
-      const notes = scheduleNotes(L, st);
-      expect(notes.length, st).toBe(1);
-      expect(notes[0].education?.id, st).toBe(id);
-    }
-    expect(scheduleNotes(L, "KS")[0].education.bodyText).toMatch(/K\.S\.A\. 50-6,106/);
-    expect(scheduleNotes(L, "WY")).toEqual([]);
-    expect(scheduleNotes({ ...L, facts: { rentChanges: false } }, "HI")).toEqual([]);
   });
 
   it("D.C.: rent due day, and no table for a rent-stabilized unit or one not yet answered", () => {

@@ -48,34 +48,18 @@ function clauseEducation(templateId, state) {
     .map(({ id, title, bodyText }) => ({ id, title, bodyText: readableIds(bodyText, state) }));
 }
 
-// Landlord education no clause links to (Taylor agreed a place to browse it,
-// 2026-11-27): a state's rows that "About this clause" never shows, by section
-// then title. Only a state with an education file is read.
+// The Knowledge base (Taylor, 2026-11-30; it began 2026-11-27 as "Things to
+// know", only the rows no clause links to): all of a state's landlord
+// education, its own rows and the federal ones tagged for it, by section then
+// title. Rows a clause links to also show under that clause. Only a state with
+// an education file is read.
 const EDUCATION_STATES = new Set(fs.readdirSync(path.join(__dirname, "education")).filter((f) => f.endsWith(".json") && f !== "shared.json").map((f) => f.slice(0, -5)));
-let linked = null;
-function unlinkedEducation(state) {
+function stateEducation(state) {
   if (!EDUCATION_STATES.has(state)) return null;
-  if (!linked) {
-    linked = new Map();
-    for (const g of Object.values(CLAUSE_GUIDANCE)) {
-      for (const [st, ids] of Object.entries(g.education || {})) {
-        if (!linked.has(st)) linked.set(st, new Set());
-        for (const id of ids) linked.get(st).add(id);
-      }
-    }
-  }
-  const seen = linked.get(state) || new Set();
-  return [...educationFile(state).values()]
-    .filter((r) => !seen.has(r.id))
+  const federal = [...educationFile("shared").values()].filter((r) => (r.states || []).includes(state));
+  return [...educationFile(state).values(), ...federal]
     .map(({ id, title, group, bodyText }) => ({ id, title, group, bodyText: readableIds(bodyText, state) }))
     .sort((a, b) => a.group.localeCompare(b.group) || a.title.localeCompare(b.title));
 }
 
-// One education row, readable (the Rent card's emergency reminder, 2026-11-30).
-function educationRow(state, id) {
-  if (!EDUCATION_STATES.has(state)) return null;
-  const r = educationFile(state).get(id);
-  return r ? { id: r.id, title: r.title, bodyText: readableIds(r.bodyText, state) } : null;
-}
-
-module.exports = { aboutSummary, clauseEducation, unlinkedEducation, educationRow };
+module.exports = { aboutSummary, clauseEducation, stateEducation };

@@ -208,32 +208,6 @@ function californiaProblems(lease, prior) {
   return out;
 }
 
-// Emergency price rules that limit, or may limit, a rent increase while a
-// declared emergency lasts (Variable rent, what's left (6), 2026-11-30). They
-// turn on events the app doesn't know about, so the Rent card shows a reminder
-// with the place's education row instead of checking the table. Each row was
-// read for the rule; whether a step a signed lease set counts is for the courts.
-const EMERGENCY_RENT_EDUCATION = {
-  AL: "edu-disaster-duties-al", AR: "edu-rent-control-ar", AS: "edu-rent-control-as", CA: "edu-disaster-rent-limits-ca", CO: "edu-disaster-duties-co", CT: "edu-disaster-casualty-ct",
-  DC: "edu-no-disaster-tenancy-rule-dc", FL: "edu-disaster-duties-fl", GU: "edu-rent-control-gu", HI: "edu-emergency-rent-freeze-hi", KS: "edu-disaster-duties-ks",
-  KY: "edu-no-disaster-tenancy-rule-ky", LA: "edu-disaster-tenancy-la", ME: "edu-rent-increase-notice-me", MP: "edu-rent-control-mp", MS: "edu-no-rent-control-ms",
-  NC: "edu-disaster-duties-nc", NJ: "edu-disaster-duties-nj", NY: "edu-no-disaster-tenancy-rule-ny", OK: "edu-disaster-duties-ok", PR: "edu-no-rent-control-pr",
-  RI: "edu-no-rent-control-ri", SC: "edu-disaster-duties-sc", TX: "edu-disaster-duties-tx", UT: "edu-disaster-duties-ut", VA: "edu-disaster-duties-va",
-  VI: "edu-emergency-rent-pricing-vi", WI: "edu-rent-control-wi", WV: "edu-disaster-rent-limits-wv",
-};
-
-// Reminders for the Rent card (never a problem: they don't hold the PDF).
-function scheduleNotes(lease, state) {
-  if (scheduleRows(lease).length === 0 || !EMERGENCY_RENT_EDUCATION[state]) return [];
-  const row = require("./clauseAbout").educationRow(state, EMERGENCY_RENT_EDUCATION[state]);
-  return [
-    {
-      text: "If an emergency or disaster is declared where the property is, emergency price rules may limit a rent increase that takes effect while it lasts, and whether a change written into a signed lease counts is for the courts. Check before charging a change in this table during one.",
-      education: row,
-    },
-  ];
-}
-
 // What's wrong with the table, in plain words; empty when it's fine.
 function scheduleProblems(lease, state, prior = null) {
   const rows = scheduleRows(lease);
@@ -297,4 +271,4 @@ function scheduleProblems(lease, state, prior = null) {
   return [...new Set(problems)];
 }
 
-module.exports = { RENT_TABLE_STATES, EMERGENCY_RENT_EDUCATION, scheduleNotes, californiaCap, scheduleRows, rentPeriods, rentOn, scheduleText, scheduleProblems, increaseDates };
+module.exports = { RENT_TABLE_STATES, californiaCap, scheduleRows, rentPeriods, rentOn, scheduleText, scheduleProblems, increaseDates };

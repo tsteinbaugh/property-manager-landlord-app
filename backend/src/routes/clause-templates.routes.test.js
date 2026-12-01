@@ -56,14 +56,21 @@ describe("clause templates route", () => {
     expect(missing.status).toBe(404);
   });
 
-  it("serves a state's education that no clause links to, for the browse page (2026-11-30)", async () => {
+  it("serves all of a state's education for the Knowledge base, federal rows too (2026-11-30)", async () => {
     const res = await request(app).get("/api/clause-templates/guide/CO");
     expect(res.status).toBe(200);
     expect(res.body.length).toBeGreaterThan(100);
     expect(Object.keys(res.body[0]).sort()).toEqual(["bodyText", "group", "id", "title"]);
-    // Rows a clause links to show under that clause instead.
-    expect(res.body.map((r) => r.id)).not.toContain("edu-no-holdover-multiplier-rule-co");
-    expect(res.body.every((r) => r.id.startsWith("edu-") || r.id)).toBe(true);
+    const ids = res.body.map((r) => r.id);
+    // Rows a clause links to show here as well as under the clause.
+    expect(ids).toContain("edu-no-holdover-multiplier-rule-co");
+    expect(ids).toContain("edu-cares-act-notice");
+    expect(ids).toContain("edu-disaster-duties-co");
+    // Emergency rent rules (they replaced the Rent card's reminder, Taylor 2026-11-30).
+    for (const [st, id] of [["CA", "edu-disaster-rent-limits-ca"], ["CT", "edu-disaster-casualty-ct"], ["HI", "edu-emergency-rent-freeze-hi"], ["KS", "edu-disaster-duties-ks"]]) {
+      const r = await request(app).get(`/api/clause-templates/guide/${st}`);
+      expect(r.body.map((x) => x.id), st).toContain(id);
+    }
     expect((await request(app).get("/api/clause-templates/guide/co")).status).toBe(200);
     expect((await request(app).get("/api/clause-templates/guide/shared")).status).toBe(404);
     expect((await request(app).get("/api/clause-templates/guide/..%2Fclauses")).status).toBe(404);

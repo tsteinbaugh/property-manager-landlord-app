@@ -35,8 +35,6 @@ export const SECTIONS = [
         blanks: ["Monthly rent"],
         // The rent changes written into the lease (Taylor, 2026-11-29), checked against the state's limits.
         problems: (lease) => lease.rentScheduleProblems || [],
-        // Emergency price rules (2026-11-30): a reminder with the place's education, never a problem.
-        notes: (lease) => lease.rentScheduleNotes || [],
         ids: ["rentChanges", "rentSchedule", "rentPaidWeekly", "promptPayDiscountDay", "promptPayDiscountAmount", "concessionDescription", "concessionValue", "concessionApplication", "prRentSubsidy"],
       },
       { kind: "firstMonth", ids: ["firstMonthRent", "firstMonthAmount", "firstRentDue"] },
