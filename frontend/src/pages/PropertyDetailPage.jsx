@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
+import PropertyDocuments from "../components/PropertyDocuments";
 import TenantSection from "../components/TenantSection";
 import LeaseSection from "../components/LeaseSection";
 import FinancesSnapshotCard from "../components/FinancesSnapshotCard";
@@ -19,6 +20,7 @@ const PROPERTY_PLACES = [
   "property.structural",
   "property.parking",
   "property.utilities",
+  "property.association",
   "property.legal",
   "property.manager",
   "property.repairs",
@@ -153,6 +155,16 @@ function propertyCards(property, catalog, entities) {
         view("property.structural"),
       ],
     },
+    // Its own card (Taylor, 2026-11-30: an association isn't legal or
+    // financial); its documents upload here once it's in one.
+    {
+      key: "association",
+      group: "basics",
+      title: "Association",
+      places: ["property.association"],
+      items: [view("property.association"), lines(["hoaContact"])],
+      docCard: ["HOA", "CONDO", "COOP", "METRO_DISTRICT"].includes(property.facts?.associationType) ? "association" : null,
+    },
     {
       key: "utilities",
       group: "services",
@@ -202,7 +214,6 @@ function propertyCards(property, catalog, entities) {
       places: ["property.legal"],
       items: [
         view("property.legal"),
-        lines(["hoaContact"]),
         line("Mortgage", utilityLine(property, "mortgageCompany", "mortgageContact")),
         lines(["insuranceNotes"]),
         showExemptionFact && line("For-cause eviction", "Exempt: the owner lives here or next door, and it has three or fewer units"),
@@ -214,6 +225,7 @@ function propertyCards(property, catalog, entities) {
       group: "legal",
       title: "Disclosures",
       places: ["property.disclosures"],
+      docCard: "disclosures",
       note: `What you know about the property that the law in ${property.state} makes you tell a tenant.`,
       items: [view("property.disclosures")],
       // Only a Yes shows here (2026-11-23), so say when the answers are all No (Taylor, 2026-11-29).
@@ -262,7 +274,7 @@ function noOnlyText(questions, answers = {}) {
   return answered.length === questions.length ? "All answered No." : "Answered No so far.";
 }
 
-function PropertyCard({ card, editing, canEdit, submitting, onEdit, onCancel, onSave, children }) {
+function PropertyCard({ card, editing, canEdit, submitting, onEdit, onCancel, onSave, footer, children }) {
   const rows = [card.items].flat(Infinity).filter(Boolean);
   return (
     <CardFrame
@@ -296,6 +308,7 @@ function PropertyCard({ card, editing, canEdit, submitting, onEdit, onCancel, on
       ) : (
         <p className="text-stone-500">{card.emptyText || "Nothing entered yet."}</p>
       )}
+      {!editing && footer}
     </CardFrame>
   );
 }
@@ -325,6 +338,8 @@ export default function PropertyDetailPage() {
   const [expenses, setExpenses] = useState([]);
   const [requests, setRequests] = useState([]);
   const [schedules, setSchedules] = useState([]);
+  const [propertyDocs, setPropertyDocs] = useState(null);
+  const loadPropertyDocs = () => api.get(`/api/properties/${id}/documents`).then(setPropertyDocs);
 
   async function load() {
     setLoading(true);
@@ -348,6 +363,7 @@ export default function PropertyDetailPage() {
       setExpenses(expenseData);
       setRequests(requestData);
       setSchedules(scheduleData);
+      loadPropertyDocs().catch(() => setPropertyDocs(null));
       setForm(propertyData);
       setError(null);
     } catch (err) {
@@ -537,10 +553,15 @@ export default function PropertyDetailPage() {
     rules: <FactFieldsEdit {...factProps("property.rules")} />,
     smoking: <FactFieldsEdit {...factProps("property.smoking")} />,
     pets: <FactFieldsEdit {...factProps("property.pets")} />,
+    association: (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FactFieldsEdit {...factProps("property.association")} flow />
+        <TextField label="Association contact" value={form.hoaContact} onChange={(v) => setForm({ ...form, hoaContact: v })} />
+      </div>
+    ),
     legal: (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FactFieldsEdit {...factProps("property.legal")} flow />
-        <TextField label="Association contact" value={form.hoaContact} onChange={(v) => setForm({ ...form, hoaContact: v })} />
         <TextField label="Insurance notes" value={form.insuranceNotes} onChange={(v) => setForm({ ...form, insuranceNotes: v })} />
         <ContactPairField label="Mortgage" form={form} setForm={setForm} providerKey="mortgageCompany" contactKey="mortgageContact" providerPlaceholder="Lender name" />
       </div>
@@ -573,6 +594,7 @@ export default function PropertyDetailPage() {
         setEditing(false);
       }}
       onSave={handleSave}
+      footer={card.docCard && <PropertyDocuments api={api} propertyId={id} data={propertyDocs} card={card.docCard} onChange={loadPropertyDocs} />}
     >
       {cardEdits[card.key]}
     </PropertyCard>

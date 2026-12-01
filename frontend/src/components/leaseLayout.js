@@ -125,6 +125,8 @@ export const SECTIONS = [
     ],
   },
   { key: "clauses", title: "Clauses", cards: [{ kind: "builder" }] },
+  // Documents the law has the landlord hand the tenant apart from the lease (2026-11-30).
+  { key: "give", title: "Give the tenant", cards: [{ kind: "tenantDocuments" }] },
   {
     key: "document",
     title: "Lease document",

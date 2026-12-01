@@ -1,0 +1,458 @@
+{
+  "files": {
+    "https://www.epa.gov/system/files/documents/2026-02/protectyourfamily_pamphlet_2026_3.pdf": {
+      "sha256": "a094896c4c29df8f5b7f064bef8108346f476d3fcbbca8ae950d8e9629fb0ef8",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.hud.gov/sites/dfiles/OCHCO/documents/52641A.pdf": {
+      "sha256": "d257d73c4adce5630414d6425533177cd6f7f7b023cba2c00979e199f6c330be",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.azdhs.gov/documents/preparedness/epidemiology-disease-control/environmental-health/residential-pool-safety-notice.pdf": {
+      "sha256": "d57bee429eeb3f6fa29e8b57fd381c0be96257fcc1679f1376e5f442c8a55edd",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://portal.ct.gov/doh/-/media/doh/rental-terms-summary-form---public-act-25-44-fillable.pdf?rev=43f6633840cd4e938e534c3ebfe2927c&hash=7621CA8174F761AD8330418ED253FF9E": {
+      "sha256": "ec83ffb2820a1586e865df122f0a5cf382eb79aeca0c4722b33e4a4652888325",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://portal.ct.gov/-/media/doh/public-act-23-207/47a-23c-notice-to-tenants---doh-form-011.pdf": {
+      "sha256": "c9c021e33234375d3d359f7f8a955c71ac0e9e88b8e328db59cea2a990bd969b",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://portal.ct.gov/doh/-/media/doh/public-act-23-207/pre-occupancy-walk-through-checklist-final.docx?rev=95788ef0a35644a9947a7796c7128d7d&hash=44DDF39FEB1CB649E9542BC7DCAD418C": {
+      "sha256": "bebb4bee1a188c0d0227911a4bc01ff9be9b0f932ee91682cac9fe29c71e60de",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%204%20Rent%20History%20Disclosure%202024.pdf": {
+      "sha256": "9241302edfef1958b4cce4140ca34a8eb0a019aef80b0e61cce1256992444ae1",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%204%20Instructions%20Rent%20History%20Disclosure%202024.pdf": {
+      "sha256": "c99e0debbb24ce27e42e6ba51ff240b1d4383c3a17bc19f42a5c2127559a15e4",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://doee.dc.gov/sites/default/files/dc/sites/ddoe/publication/attachments/2020-MAR-FINAL-DC-LEAD-DISCLOSURE-RENTALS%20Fillable.pdf": {
+      "sha256": "5a062e55ba208373de4854dfe5266a5a852f26e686e41709ff34d5667cded531",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://doee.dc.gov/sites/default/files/dc/sites/ddoe/publication/attachments/DC%20Tenant%20Rights%20Form%202018.pdf": {
+      "sha256": "273f5138f2db6f0dfad2f797d72c645ff71b46f1020f36f2d7e903a36146fa48",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/2019-7-29%20IZ%20Lease%20Rider.pdf": {
+      "sha256": "b9ab653fdf431596c0bf57de84da2c4be07c9466e4cd5e799b0883e26d3bc837",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2026/11/LLT-Code-Summary-2026-Final.pdf": {
+      "sha256": "f39c95bde84f27e88c3c13bb1fd2c6c6c44a4f397dce0c26e5d3b0aacbd75e18",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.courts.delaware.gov/forms/download.aspx?id=224598": {
+      "sha256": "76224d0c21e51187fb3163a53635d3d55bb2d3e4be67bfd28f1b4aeaff626fa2",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://dhr.illinois.gov/content/dam/soi/en/web/dhr/publications/documents/sfa/Summary%20of%20Rights%20for%20Safer%20Homes%20-%20Safe%20Homes%20Act%20Lease%20Document%20-%2012-2025-R3.pdf": {
+      "sha256": "dfd55dba7c77562ad1e270e4427ee838442f89743f9d09ae579e0bfc4865ab79",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://iemaohs.illinois.gov/content/dam/soi/en/web/iemaohs/nrs/radon/documents/radonguidefortenants.pdf": {
+      "sha256": "423efaef47d3edb356631e4f39ca2422bbeb2e2a827a4971553cf1f58258c984",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://iemaohs.illinois.gov/content/dam/soi/en/web/iemaohs/nrs/radon/documents/disclosureradonhazards.pdf": {
+      "sha256": "b26861a067c38bbf1430d76d9149604dbadc0e202a9fbf4427cb562c914cfe88",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.mass.gov/doc/tenant-lead-law-notification-form/download": {
+      "sha256": "4f0aafc8c4b180336e0afed5e54be0e72eebe790e2b4cecd7fd76f35982d5fea",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.mass.gov/doc/occupants-legal-rights-and-responsibilities-0/download": {
+      "sha256": "d9c0b5e0235d930a7f8d1e676d6deb9736b5be79be5675333a84916b60886782",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://dhcd.maryland.gov/media/490": {
+      "sha256": "92b78ff1916b5e1f47478aea69c724f77f70639f783a26bf7513a160a8d78a13",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://mde.maryland.gov/programs/Land/Documents/LeadPamphlets/LeadPamphletMDENoticeOfTenantsRights.pdf": {
+      "sha256": "bbec1271eb767a3c3c46f6e6b00b4e5bef229f7c1e5103a4206527b69e061278",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www1.maine.gov/dhhs/mecdc/sites/maine.gov.dhhs.mecdc/files/Radon%20Disclosure%20Statement%20for%20Landlords%20(HHE%20810).pdf": {
+      "sha256": "c1c89f64f47bab45ff0c38cee0b6eacda69e5d651d797d116b97448cd9ff5c88",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://nj.gov/dca/codes/offices/pdf/Flood_Risk_Notice.pdf": {
+      "sha256": "a6b4a5f9228d0876f1ba9650f3a6e8874c72cc8ffbc1535013087e3e0ff7936e",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.nj.gov/dca/home/pdf/Model-Lead-Disclosure-Form.pdf": {
+      "sha256": "10e55c6c3cf7b35e162d09ca193d3b742cb1154e4085765908d17350e890ecf8",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.nj.gov/dca/codes/publications/pdf_lti/t_i_r.pdf": {
+      "sha256": "ba627933d9acecbc4333a21ecc14f35d893a811069c53b304240031a8a08009c",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.nj.gov/dca/codes/publications/pdf_lti/t_i_r_spanish.pdf": {
+      "sha256": "08c757928fed6bc171da2ba8dee850cb93b87d1cd6e302fe010624ca19e2c68f",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://health.ri.gov/sites/g/files/xkgbur1006/files/publications/brochures/LeadPoisoningProtectYourFamily.pdf": {
+      "sha256": "7d4eef25ea7ac14b8d886ff8250371754fb684593e0f01e7af9fb1ab6c624124",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://ftp.puc.texas.gov/public/puct-info/agency/rulesnlaws/subrules/electric/25.142/25.142.pdf": {
+      "sha256": "fe8bc36daf790fb57fd2201a0a264fa2e36008c366be7467c639382321a42445",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TenantRightsResourcesGuide-en_0.docx": {
+      "sha256": "ad5fbba905fbf189c4df764a860bba09c41509e8a2753f18df83b2dd5539ac77",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TenantRightsResourcesGuide-es_0.docx": {
+      "sha256": "be6e69a05a161d3da27d20ac6caab09026659225adcd2c30be3dcd96565b3151",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TenantGuideAcknowledgementForm-en-es.pdf": {
+      "sha256": "ff364b667703e6c29013ca4869c31112e9cd8d32c6d68f4274edaecc6045786a",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026.pdf": {
+      "sha256": "190a412206d32ebf4b9aad19b344aa19c625f094a50dbf08d80b4674e88af13e",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026-Spanish.pdf": {
+      "sha256": "c19c68f0fa0a5d02a322e9e0d9f1510546e056010d9180b3c58957db5ccc1032",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://doh.wa.gov/sites/default/files/2022-09/333-302.pdf": {
+      "sha256": "f775a68a18d0de48378b69ff23611d3afecc26f0d3ed33b5e9a5aabe0e1de175",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%203%20Housing%20Provider%27s%20Disclosures%20to%20Applicant%20or%20Tenant%202024.pdf": {
+      "sha256": "1ef49c57263101921b612b63af1ed7267a89c258758bb322bd2da9166f66a193",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%203%20Instructions%20Housing%20Provider%27s%20Disclosures%20to%20Applicant%20or%20Tenant%20%28Updated%202024-05-28%29.pdf": {
+      "sha256": "4973008664ee5df4cda0e6ffc52cf218b7c08064d4da396c0056d1ebb2b9b96b",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    },
+    "https://www.epa.gov/sites/default/files/2016-10/documents/moldguide12.pdf": {
+      "sha256": "738e541ab270d2eb15d9430f5bce3d21fe5f8225e62699ad46156759fe3f46a6",
+      "checkedAt": "2026-12-01T05:07:03.792Z"
+    }
+  },
+  "pages": {
+    "https://www.epa.gov/lead/protect-your-family-lead-your-home-real-estate-disclosure": {
+      "links": [
+        "https://espanol.epa.gov/system/files/documents/2026-02/protejasufamilia_folleto_spa_pyf2026.pdf",
+        "https://espanol.epa.gov/system/files/documents/2026-02/protejasufamilia_vertical_spa_pyf2026.pdf",
+        "https://espanol.epa.gov/system/files/documents/2026-02/suplemento_protejasufamilia_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2021-08/somali_pyf_supplement_for_olderversion_mar_2021.pdf",
+        "https://www.epa.gov/system/files/documents/2026-02/protectyourfamily_booklet_2026_0.pdf",
+        "https://www.epa.gov/system/files/documents/2026-02/protectyourfamily_pamphlet_2026_3.pdf",
+        "https://www.epa.gov/system/files/documents/2026-02/protectyourfamily_pamphletsupplement_2026_0.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/baohunindejiarenyuanlijiazhongdeqianweiduxiaocezidebuchong_pyf_chs_2026_supplement.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/baohunindejiarenyuanlijiazhongdeqianweihai_pyf_chs_2026_booklet_508.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/baohunindejiarenyuanlijiazhongdeqianweihai_pyf_chs_2026_portrait_508.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/chron-rodzine-przed-olowiem-w-domu-pyf_pol_2026_booklet_508.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/chron-rodzine-przed-olowiem-w-domu-pyf_pol_2026_portrait_508.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/protegez-votre-famille_pyf_fr_2026_booklet.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/protegez-votre-famille_pyf_fr_2026_portrait.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/supplement_protegez-votre-famille_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-06/uzupelnienie_chron-rodzinne-przed-olowiem-w-domu_pyf_pol_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-08/bao-ve-gia-dinh-ban_pyf_vie_booklet_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-08/bao-ve-gia-dinh-ban_pyf_vie_portrait_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-08/supplement_pyf_vie_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/508-supplement_pyf_kor_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/508-waxaad-ka-ilaalisaa-qoyskaaga-liidhka-gurigaaga-pyf_som_2026_booklet.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/508-waxaad-ka-ilaalisaa-qoyskaaga-liidhka-gurigaaga-pyf_som_2026_portrait.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/baohunindejiarenyuanlijiazhongdeqianweihai_pyf_cht_booklet_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/baohunindejiarenyuanlijiazhongdeqianweihai_pyf_cht_portrait_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/nae-gajogeul-nab-seongbuneulo-buteo-bohohasib-sio_pyf_kor_booklet_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/nae-gajogeul-nab-seongbuneulo-buteo-bohohasib-sio_pyf_kor_portrait_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/protekta-han-ang-iyong-pamilya-mula-sa-lead-sa-iyong-tahanan_pyf_tag_booklet_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/protekta-han-ang-iyong-pamilya-mula-sa-lead-sa-iyong-tahanan_pyf_tag_portrait_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/supplement_pyf_cht_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/supplement_pyf_rus_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/supplement_pyf_tag_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/zashchitite-svoyu-semyu_pyf_rus_booklet_2026.pdf",
+        "https://www.epa.gov/system/files/documents/2026-09/zashchitite-svoyu-semyu_pyf_rus_portrait_2026_0.pdf",
+        "https://www.epa.gov/system/files/documents/2026-10/ahmi-ayltk-mn-alrsas-almwjwd-fy-mnzlk-pyf_ara_2026_booklet.pdf",
+        "https://www.epa.gov/system/files/documents/2026-10/ahmi-ayltk-mn-alrsas-almwjwd-fy-mnzlk-pyf_ara_2026_portrait.pdf",
+        "https://www.epa.gov/system/files/documents/2026-10/supplement_pyf_ara_2026.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://portal.ct.gov/doh/doh-1/policy-and-research/mandatory-landlord-tenant-forms": {
+      "links": [
+        "https://portal.ct.gov/doh/-/media/doh/oprah-notices/47a-23c-notice-to-tenants---doh-form-011-spanish.pdf?rev=de3d846a5b874729a34915027ffe2514&hash=9247D23CBADB1C5B0732A1693614717E",
+        "https://portal.ct.gov/doh/-/media/doh/public-act-23-207/47a-23c-notice-to-tenants---doh-form-011.pdf?rev=1268fd7b21b44622b3f7266c04a7377f&hash=7C4CF38744C8812EDB153605AB2F4FA9",
+        "https://portal.ct.gov/doh/-/media/doh/public-act-23-207/pre-occupancy-walk-through-checklist-final.docx?rev=95788ef0a35644a9947a7796c7128d7d&hash=44DDF39FEB1CB649E9542BC7DCAD418C",
+        "https://portal.ct.gov/doh/-/media/doh/rental-terms-summary-form---public-act-25-44-fillable.pdf?rev=43f6633840cd4e938e534c3ebfe2927c&hash=7621CA8174F761AD8330418ED253FF9E",
+        "https://portal.ct.gov/doh/-/media/doh/standardized-lease-agreement-final.docx",
+        "https://portal.ct.gov/doh/-/media/sitecore-center/accessibility/it-accessibility-policy-final-for-release-07142025.pdf?rev=bd9ac94fd0bd4b5ea7ed11227682895a"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://dhcd.dc.gov/publication/form-4-housing-providers-disclosure-new-and-existing-tenants": {
+      "links": [
+        "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%204%20Instructions%20Rent%20History%20Disclosure%202024.pdf",
+        "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%204%20Rent%20History%20Disclosure%202024.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://dhcd.dc.gov/publication/iz-lease-rider": {
+      "links": [
+        "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/2019-7-29%20IZ%20Lease%20Rider.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://attorneygeneral.delaware.gov/fraud/cpu/landlord/": {
+      "links": [
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2017/03/Landlord_Tenant_Code.pdf",
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2019/10/LL-T-Code-Summary-SPANISH-Oct-2019.pdf",
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2024/05/LLT-Summary_CHI.pdf",
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2024/05/LLT-Summary_FR.pdf",
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2024/05/LLT-Summary_HA.pdf",
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2024/05/LLT-Summary_KO.pdf",
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2024/06/LLT-Summary-HI.pdf",
+        "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2026/11/LLT-Code-Summary-2026-Final.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://dhr.illinois.gov/compliance/real-estate-and-housing/summary-of-rights-for-safer-homes-act.html": {
+      "links": [
+        "https://dhr.illinois.gov/content/dam/soi/en/web/dhr/publications/documents/sfa/Summary%20of%20Rights%20for%20Safer%20Homes%20-%20Safe%20Homes%20Act%20Lease%20Document%20-%2012-2025-R3.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://iemaohs.illinois.gov/nrs/radon/lessors-tenants.html": {
+      "links": [
+        "https://iemaohs.illinois.gov/content/dam/soi/en/web/iemaohs/hs/documents/iema-federal-grants-policy-manual.pdf",
+        "https://iemaohs.illinois.gov/content/dam/soi/en/web/iemaohs/nrs/radon/documents/disclosureradonhazards.pdf",
+        "https://iemaohs.illinois.gov/content/dam/soi/en/web/iemaohs/nrs/radon/documents/radonguidefortenants.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://www.nj.gov/dca/home/landlord-tenant.shtml": {
+      "links": [
+        "https://nj.gov/dca/codes/offices/pdf/Flood_Risk_Notice.pdf",
+        "https://www.nj.gov/dca/about/privacy-notice/NJDCA_Privacy_Notice.pdf",
+        "https://www.nj.gov/dca/codes/forms/pdf_lti/t_and%20r_notice_10_2014.pdf",
+        "https://www.nj.gov/dca/codes/publications/pdf_lti/t_i_r.pdf",
+        "https://www.nj.gov/dca/codes/publications/pdf_lti/t_i_r_spanish.pdf",
+        "https://www.nj.gov/dca/codes/publications/pdf_lti/truth_rent_act.pdf",
+        "https://www.nj.gov/dca/home/pdf/Model-Lead-Disclosure-Form.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://www.tdhca.texas.gov/compliance-forms": {
+      "links": [
+        "https://www.tdhca.texas.gov/sites/default/files/pdf/PrivacyNotice.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/141226-Audit-Reqs-Checks_1.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/19-Control-Form.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/20-AnnualEligibilityCertification-es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/20-AnnualEligibilityCertification.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/2024-Asset-Cert-Net-Family-Assets-English.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/24-AssetCert-NetFamily-en_0.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/24-AssetCert-NetFamily-es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/24-AssetCert-NetFamily-es_0.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/5380.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/5380.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/5382.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/5382.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/90-Day-renewal-Notice-MSWORD-Form-Fillable.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/90-Day-renewal-Notice-MSWORD-Form-Fillable_SP.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/90-Day-renewal-Notice-MSWORD-Form-Fillable_SP.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/90-Day-renewal-Notice-PDF-Form-Fillable.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/935-2BPD.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/AnnualEligibilityCertificationInst.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/AppealResults-en.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/AppealResults-es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Cert-Zero-Es-2025-09-30.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Cert-Zero-Es-2025-09-30.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Cert-Zero-Income-2025-9-30.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Cert-Zero-Income-2025-9-30.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Disclosure-LeadBasedPaint-Hazards-Es.doc",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Disclosure-LeadBasedPaint-Hazards-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Disclosure-LeadBasedPaint-Hazards.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/EFCert-form.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/EIV-DiscrepancyReport-Cover-TenantFile.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/FH-SF-AMPlan-CSHC.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/FH-SF-AMPlan-HOME-NSP.doc",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOME-StudentEligible-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOME-StudentEligible-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOME-StudentEligible.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOME-StudentEligible.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-AssetVer-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-AssetVer-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-AssetVer.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-AssetVer.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-EmployVer-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-EmployVer-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-EmployVer.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-EmployVer.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IncomeCertInst_1.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IncomeCertInst_2.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IncomeCert_1.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IncomeCert_1.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeApp-2025-09-29.doc",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeApp-2025-09-29.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeApp-Es-2025-09-29.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeApp-Es-2025-09-29.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeAppSubsidyCalcs-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeAppSubsidyCalcs-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeAppSubsidyCalcs.doc",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HOTMA-IntakeAppSubsidyCalcs.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HUD91067.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HUD9352A-Current.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/HUD9352A-Previous.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Inflation-Adjustment-Chart_0.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/LAP-Guide.doc",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/MF-PrevParticipationForm.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/MFBondQualifiedPeriod.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Notice-Foreclosure.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/OwnerCertCompliance-FH-Reqs-s811_0.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/PhoneVer-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/PhoneVer-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/PhoneVer.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/PhoneVer.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/ReleaseConsent-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/ReleaseConsent-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/ReleaseConsent.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/ReleaseConsent.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/SF-AMT-AssistanceGuide.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/SF-AMTool.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/SF-PrevParticipationForm.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Sec8Ver-Es_0.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Sec8Ver-Es_0.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Sec8Ver_0.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Sec8Ver_0.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Special%20Needs%20Certification-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Special%20Needs%20Certification-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Special%20Needs%20Certification.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/SpecialNeedsCert.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentEligibility-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentEligibility-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentEligibility.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentEligibility.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentVerification-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentVerification-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentVerification.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/StudentVerification.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Suggested-File-Checklist.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TDHCA-Housing-Accessibility-Checklist.doc",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TenantGuideAcknowledgementForm-en-es.doc",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TenantGuideAcknowledgementForm-en-es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TenantRightsResourcesGuide-en_0.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/TenantRightsResourcesGuide-es_0.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Undeclared-TipIncome-Es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Undeclared-TipIncome-Es.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Undeclared-TipIncome.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/Undeclared-TipIncome.pdf",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/VAWA-EmergencyTransferPlan.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/VerificationResults-en.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/VerificationResults-es.docx",
+        "https://www.tdhca.texas.gov/sites/default/files/pmcdocs/s811-TenantSelectionPlan-add.docx"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://www.dhcd.virginia.gov/landlord-tenant-resources": {
+      "links": [
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/audit-policy/dhcd-financial-statement-audit-policy-2019.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/landlord-smoke-detector-form.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/landlord-tenant-handbook-final.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/rent-to-own-best-practices.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VMHLRA-statement-2026-Arabic.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VMHLRA-statement-2026-Chinese.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VMHLRA-statement-2026-Korean.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VMHLRA-statement-2026-Spanish.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VMHLRA-statement-2026-Tagalog.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VMHLRA-statement-2026.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026-Arabic.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026-Chinese.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026-Korean.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026-Spanish.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026-Tagalog.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/VRLTA-statement-2026.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/nonpayment-notice-Arabic.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/nonpayment-notice-Chinese.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/nonpayment-notice-Korean.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/nonpayment-notice-Spanish.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/nonpayment-notice-Tagalog.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/2026/nonpayment-notice.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/otherthannonpayment-materialnoncompliance-notice-arabic.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/otherthannonpayment-materialnoncompliance-notice-chinese.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/otherthannonpayment-materialnoncompliance-notice-korean.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/otherthannonpayment-materialnoncompliance-notice-spanish.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/otherthannonpayment-materialnoncompliance-notice-tagalog.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/landlord-tenant/translations/otherthannonpayment-materialnoncompliance-notice.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/org-chart/dhcd-organizational-chart.pdf",
+        "https://www.dhcd.virginia.gov/sites/default/files/DocX/policies/internet-privacy-policy-statement.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://doh.wa.gov/community-and-environment/contaminants/mold": {
+      "links": [
+        "https://doh.wa.gov/sites/default/files/2022-09/333-302.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://dhcd.dc.gov/publication/form-3-housing-providers-disclosure-applicant": {
+      "links": [
+        "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%203%20Housing%20Provider%27s%20Disclosures%20to%20Applicant%20or%20Tenant%202024.pdf",
+        "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/RAD%20Form%203%20Instructions%20Housing%20Provider%27s%20Disclosures%20to%20Applicant%20or%20Tenant%20%28Updated%202024-05-28%29.pdf",
+        "https://dhcd.dc.gov/sites/default/files/dc/sites/dhcd/publication/attachments/VRF-English-01122024_1.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://www.epa.gov/mold/printable-version-brief-guide-mold-moisture-and-your-home": {
+      "links": [
+        "https://www.epa.gov/sites/default/files/2016-10/documents/moldguide12.pdf"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:04:43.347Z"
+    },
+    "https://dhcd.maryland.gov/housing/renter-landlord-resources/tenants-bill-rights": {
+      "links": [
+        "https://dhcd.maryland.gov/media/4569",
+        "https://dhcd.maryland.gov/media/490",
+        "https://dhcd.maryland.gov/media/491",
+        "https://dhcd.maryland.gov/media/492",
+        "https://dhcd.maryland.gov/media/493",
+        "https://dhcd.maryland.gov/media/494",
+        "https://dhcd.maryland.gov/media/495",
+        "https://dhcd.maryland.gov/media/496",
+        "https://dhcd.maryland.gov/media/497",
+        "https://dhcd.maryland.gov/media/498",
+        "https://dhcd.maryland.gov/media/499",
+        "https://dhcd.maryland.gov/media/500",
+        "https://dhcd.maryland.gov/media/501",
+        "https://dhcd.maryland.gov/media/502",
+        "https://dhcd.maryland.gov/media/503",
+        "https://dhcd.maryland.gov/media/504",
+        "https://dhcd.maryland.gov/media/505",
+        "https://dhcd.maryland.gov/media/506",
+        "https://dhcd.maryland.gov/media/507"
+      ],
+      "checkedAt": "2026-12-01T05:07:03.792Z",
+      "seededAt": "2026-12-01T05:07:03.792Z"
+    }
+  }
+}

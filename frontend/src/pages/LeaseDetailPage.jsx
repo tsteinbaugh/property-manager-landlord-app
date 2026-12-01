@@ -4,6 +4,7 @@ import { useApi } from "../hooks/useApi";
 import BackLink from "../components/BackLink";
 import FeesSection from "../components/FeesSection";
 import LeaseBuilderSection from "../components/LeaseBuilderSection";
+import TenantDocumentsCard from "../components/TenantDocumentsCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
@@ -259,6 +260,8 @@ export default function LeaseDetailPage() {
   const pageIds = new Set(sections.flatMap((s) => s.cards.flatMap((c) => c.ids || [])));
   const pageCore = new Set(sections.flatMap((s) => s.cards.flatMap((c) => c.core || [])));
   const sectionLeft = (s) => {
+    // Documents are given at and after signing, so they count on a locked lease too.
+    if (s.key === "give") return (lease.tenantDocuments || []).filter((d) => !d.done).length;
     if (frozen) return 0;
     if (s.key === "clauses")
       return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired + toReview;
@@ -410,6 +413,8 @@ export default function LeaseDetailPage() {
       }
       case "notices":
         return lockWrap(<NoticesSection key="notices" lease={lease} onSaved={load} />, "notices");
+      case "tenantDocuments":
+        return <TenantDocumentsCard key="tenantDocuments" api={api} lease={lease} onChange={load} />;
       case "builder":
         return <LeaseBuilderSection key="builder" lease={lease} onChange={load} applicability={applicability} />;
       case "document": {

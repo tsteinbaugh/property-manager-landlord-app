@@ -1,0 +1,81 @@
+name: Shipped documents watch
+
+# Monthly check of the official forms and pamphlets the app ships for "Give
+# the tenant" (2026-11-30): each shipped copy is compared with the agency's
+# file, and each official page is read for new documents (a new edition under
+# a new file name). Emails the alert address when something changed or
+# couldn't be checked; never replaces a shipped copy itself. No LegiScan
+# queries. See scripts/legal-watch/checkShippedDocuments.js.
+
+on:
+  schedule:
+    # Monthly, day 28 at 16:00 UTC: after that day's state run, and a day
+    # every month has.
+    - cron: "0 16 28 * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = real run; dry-run = print findings, touch nothing"
+        type: choice
+        options:
+          - check
+          - dry-run
+        default: check
+
+permissions:
+  contents: write # needed to commit the updated state file
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check shipped documents (dry-run)
+        if: ${{ inputs.mode == 'dry-run' }}
+        working-directory: scripts/legal-watch
+        run: node checkShippedDocuments.js --dry-run
+
+      - name: Check shipped documents
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'check' }}
+        working-directory: scripts/legal-watch
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL_TO: ${{ vars.ALERT_EMAIL_TO }}
+        run: node checkShippedDocuments.js
+
+      - name: Commit updated state, if any
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'check' }}
+        run: |
+          git config user.name "legal-watch-bot"
+          git config user.email "actions@github.com"
+          git add scripts/legal-watch/state/shipped-documents.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Shipped documents watch: update state [skip ci]"
+            attempt=1
+            until git push; do
+              if [ "$attempt" -ge 5 ]; then
+                echo "git push failed after $attempt attempts, giving up"
+                exit 1
+              fi
+              git fetch origin main
+              git rebase origin/main
+              attempt=$((attempt + 1))
+              sleep $((RANDOM % 10 + 1))
+            done
+          else
+            echo "No state changes to commit."
+          fi
+
+      - name: Email a failure notice
+        if: ${{ failure() && (github.event_name == 'schedule' || inputs.mode == 'check') }}
+        working-directory: scripts/legal-watch
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL_TO: ${{ vars.ALERT_EMAIL_TO }}
+        run: node checkShippedDocuments.js --notify-failure

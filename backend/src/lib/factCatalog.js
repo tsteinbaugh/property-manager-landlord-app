@@ -846,13 +846,13 @@ for (const q of PROPERTY) if (q.allStatesExcept) q.states = STATE_CODES.filter((
 // Where each question lives on the pages (Taylor, 2026-11-22: built into the
 // pages, not a separate Lease questions card). `place` is
 // "<page>.<section>": property.address, property.structural,
-// property.parking, property.utilities, property.legal, property.manager,
+// property.parking, property.utilities, property.association, property.legal, property.manager,
 // property.disclosures, property.conditions, property.flood, property.condo, property.rules, property.smoking, property.trash, specs.furniture, specs.flooring, specs.fixtures, specs.appliances, specs.systems, lease.details,
 // lease.firstMonth, lease.notices, lease.rentPayment, account.about, account.rentals,
 // owner.location, owner.rentals.
 const PLACE_BY_SECTION = {
   "The building": "property.structural",
-  Association: "property.legal",
+  Association: "property.association",
   "Water, sewer and site": "property.structural",
   "Heat, appliances and furnishings": "specs.appliances",
   "What you know about the property": "property.disclosures",

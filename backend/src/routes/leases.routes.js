@@ -156,17 +156,24 @@ function validateLeaseBody(body) {
 
 const { scheduleProblems } = require("../lib/rentSchedule");
 const { depositCapProblem } = require("../lib/depositCaps");
+const { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID } = require("../lib/tenantDocuments");
+// "Give the tenant": the documents this lease needs, with what was recorded.
+function givenDocuments(lease) {
+  const ctx = { property: gateConditions(lease).property, lease, account: lease.property?.entity?.user?.facts || {} };
+  return tenantDocumentsFor(lease, ctx, lease.tenantDocuments || [], lease.property?.documents || []);
+}
 const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
   leaseClauses: true,
   property: {
-    include: { entity: { include: { user: { select: { facts: true, name: true } } } }, appliances: { where: { active: true } }, furnitureItems: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
+    include: { entity: { include: { user: { select: { facts: true, name: true } } } }, documents: { select: { kind: true, fileName: true, uploadedAt: true } }, appliances: { where: { active: true } }, furnitureItems: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
   },
   // The pet deposit fills its amount; the security deposit's received date
   // answers a receipt clause (2026-11-27).
   deposits: { where: { type: { in: ["PET", "SECURITY"] } } },
   attachments: { orderBy: { createdAt: "asc" } },
   fees: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
+  tenantDocuments: true,
 };
 
 // A fee row on the lease page's Fees section (Taylor, 2026-11-28).
@@ -274,7 +281,7 @@ function withComputedLeaseFields(lease) {
       required: isRequiredClause(clause),
       library: null,
     }));
-    return { ...lease, leaseClauses, clauseVariables: clauseVariablesOf(leaseClauses), clauseBlanks: [], derivedFacts: {}, conditionsToConfirm: [], clausesToReview: [] };
+    return { ...lease, leaseClauses, clauseVariables: clauseVariablesOf(leaseClauses), clauseBlanks: [], derivedFacts: {}, conditionsToConfirm: [], clausesToReview: [], tenantDocuments: givenDocuments(lease) };
   }
   const { context } = leaseContext(lease);
   // A draft shows the library's current wording, flagged where it changed.
@@ -292,6 +299,7 @@ function withComputedLeaseFields(lease) {
     // The Rent card's table against the state's limits (an earlier lease is
     // checked too when one is passed in, before the PDF and on saving).
     rentScheduleProblems: scheduleProblems(lease, lease.property?.state, lease.priorLease || null),
+    tenantDocuments: givenDocuments({ ...lease, leaseClauses }),
     depositCap: depositCapProblem({
       lease,
       property: lease.property,
@@ -957,6 +965,121 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     await r2.deleteObject(lease.documentKey);
     await prisma.lease.update({ where: { id: lease.id }, data: { documentKey: null, documentUploadedAt: null } });
 
+    res.status(204).send();
+  });
+
+  // "Give the tenant" (2026-11-30): record a document as given (its date), as
+  // not applying (an "Only if" one), and its signed copy. Allowed on a locked
+  // or signed lease: documents are given at and after signing.
+  async function documentFor(req, res) {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { property: { select: { state: true } } } });
+    if (!lease || lease.userId !== req.currentUser.id || lease.deleted) {
+      res.status(404).json({ error: "Lease not found" });
+      return null;
+    }
+    const doc = TENANT_DOCUMENT_BY_ID.get(req.params.documentId);
+    if (!doc || !doc.states.includes(lease.property?.state)) {
+      res.status(404).json({ error: "No such document for this lease's state" });
+      return null;
+    }
+    return { lease, doc };
+  }
+  const recordKey = (lease, doc) => ({ leaseId_documentId: { leaseId: lease.id, documentId: doc.id } });
+
+  router.put("/:id/tenant-documents/:documentId", async (req, res) => {
+    const found = await documentFor(req, res);
+    if (!found) return;
+    const { lease, doc } = found;
+    const data = {};
+    if (req.body.givenOn !== undefined) {
+      if (req.body.givenOn === null || req.body.givenOn === "") data.givenOn = null;
+      else {
+        const d = new Date(req.body.givenOn);
+        if (Number.isNaN(d.getTime())) return res.status(400).json({ error: "givenOn must be a date" });
+        data.givenOn = d;
+      }
+    }
+    if (req.body.notApplicable !== undefined) {
+      if (typeof req.body.notApplicable !== "boolean") return res.status(400).json({ error: "notApplicable must be true or false" });
+      if (req.body.notApplicable && !doc.onlyIf) return res.status(400).json({ error: "This document is needed for every lease it shows on" });
+      data.notApplicable = req.body.notApplicable;
+    }
+    if (req.body.notApplicableReason !== undefined) {
+      const r = req.body.notApplicableReason;
+      if (r !== null && typeof r !== "string") return res.status(400).json({ error: "notApplicableReason must be text" });
+      data.notApplicableReason = r && r.trim() ? r.trim() : null;
+    }
+    if (data.notApplicable === false) data.notApplicableReason = null;
+    const row = await prisma.leaseTenantDocument.upsert({ where: recordKey(lease, doc), create: { leaseId: lease.id, documentId: doc.id, ...data }, update: data });
+    res.json(row);
+  });
+
+  // A file kept on the property: download it from the lease, and confirm it's
+  // still the current version for this lease ("Up to date?").
+  async function keptFile(found, res) {
+    if (!found.doc.propertyDoc) {
+      res.status(404).json({ error: "This document isn't kept on the property" });
+      return null;
+    }
+    const row = await prisma.propertyDocument.findUnique({ where: { propertyId_kind: { propertyId: found.lease.propertyId, kind: found.doc.propertyDoc } } });
+    if (!row) res.status(404).json({ error: "No file uploaded on the property" });
+    return row;
+  }
+  router.get("/:id/tenant-documents/:documentId/property-file-url", async (req, res) => {
+    const found = await documentFor(req, res);
+    if (!found) return;
+    const row = await keptFile(found, res);
+    if (!row) return;
+    res.json({ downloadUrl: await r2.getDownloadUrl(row.documentKey) });
+  });
+  router.post("/:id/tenant-documents/:documentId/confirm-property-file", async (req, res) => {
+    const found = await documentFor(req, res);
+    if (!found) return;
+    if (!(await keptFile(found, res))) return;
+    const data = { propertyDocConfirmedAt: new Date() };
+    const row = await prisma.leaseTenantDocument.upsert({ where: recordKey(found.lease, found.doc), create: { leaseId: found.lease.id, documentId: found.doc.id, ...data }, update: data });
+    res.json(row);
+  });
+
+  router.post("/:id/tenant-documents/:documentId/upload-url", async (req, res) => {
+    const found = await documentFor(req, res);
+    if (!found) return;
+    const { fileName, contentType } = req.body;
+    if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+    if (!ATTACHMENT_TYPES.includes(contentType)) return res.status(400).json({ error: `contentType must be one of: ${ATTACHMENT_TYPES.join(", ")}` });
+    const key = `leases/${found.lease.id}/given/${found.doc.id}/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+
+  router.post("/:id/tenant-documents/:documentId/confirm", async (req, res) => {
+    const found = await documentFor(req, res);
+    if (!found) return;
+    const { lease, doc } = found;
+    const { key, fileName } = req.body;
+    if (!key || !fileName) return res.status(400).json({ error: "Missing required field(s): key, fileName" });
+    if (!key.startsWith(`leases/${lease.id}/given/${doc.id}/`)) return res.status(400).json({ error: "Key does not belong to this document" });
+    const before = await prisma.leaseTenantDocument.findUnique({ where: recordKey(lease, doc) });
+    const data = { fileName, documentKey: key, uploadedAt: new Date() };
+    const row = await prisma.leaseTenantDocument.upsert({ where: recordKey(lease, doc), create: { leaseId: lease.id, documentId: doc.id, ...data }, update: data });
+    if (before?.documentKey && before.documentKey !== key) await r2.deleteObject(before.documentKey);
+    res.status(201).json(row);
+  });
+
+  router.get("/:id/tenant-documents/:documentId/download-url", async (req, res) => {
+    const found = await documentFor(req, res);
+    if (!found) return;
+    const row = await prisma.leaseTenantDocument.findUnique({ where: recordKey(found.lease, found.doc) });
+    if (!row?.documentKey) return res.status(404).json({ error: "No file uploaded for this document" });
+    res.json({ downloadUrl: await r2.getDownloadUrl(row.documentKey) });
+  });
+
+  router.delete("/:id/tenant-documents/:documentId/file", async (req, res) => {
+    const found = await documentFor(req, res);
+    if (!found) return;
+    const row = await prisma.leaseTenantDocument.findUnique({ where: recordKey(found.lease, found.doc) });
+    if (!row?.documentKey) return res.status(404).json({ error: "No file uploaded for this document" });
+    await r2.deleteObject(row.documentKey);
+    await prisma.leaseTenantDocument.update({ where: { id: row.id }, data: { fileName: null, documentKey: null, uploadedAt: null } });
     res.status(204).send();
   });
 

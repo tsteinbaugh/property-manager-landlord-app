@@ -2403,5 +2403,80 @@ describe("leases routes", () => {
       expect(res.status).toBe(400);
     });
   });
-});
+  // "Give the tenant" (2026-11-30).
+  describe("documents to give the tenant", () => {
+    it("lists the lead pamphlet while the lead disclosure is on, and records it given with its signed copy, even once signed", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { yearBuilt: 1950 } });
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      const id = created.body.id;
+      let lease = (await request(app).get(`/api/leases/${id}`)).body;
+      const lead = lease.tenantDocuments.find((d) => d.id === "lead-pamphlet");
+      expect(lead).toMatchObject({ when: "BEFORE_SIGNING", done: false, givenOn: null });
 
+      const put = await request(app).put(`/api/leases/${id}/tenant-documents/lead-pamphlet`).send({ givenOn: "2026-12-15" });
+      expect(put.status).toBe(200);
+      // Only an "Only if" document can be marked as not applying.
+      expect((await request(app).put(`/api/leases/${id}/tenant-documents/lead-pamphlet`).send({ notApplicable: true })).status).toBe(400);
+      expect((await request(app).put(`/api/leases/${id}/tenant-documents/nope`).send({ givenOn: "2026-12-15" })).status).toBe(404);
+      // An "Only if" one takes "Doesn't apply" with its reason; unticking clears the reason.
+      const na = await request(app).put(`/api/leases/${id}/tenant-documents/bed-bug-disclosure-co`).send({ notApplicable: true, notApplicableReason: "  Nobody asked.  " });
+      expect(na.body).toMatchObject({ notApplicable: true, notApplicableReason: "Nobody asked." });
+      expect((await request(app).put(`/api/leases/${id}/tenant-documents/bed-bug-disclosure-co`).send({ notApplicable: false })).body.notApplicableReason).toBeNull();
+
+      const up = await request(app).post(`/api/leases/${id}/tenant-documents/lead-pamphlet/upload-url`).send({ fileName: "lead.pdf", contentType: "application/pdf" });
+      expect(up.body.key).toMatch(new RegExp(`^leases/${id}/given/lead-pamphlet/`));
+      expect((await request(app).post(`/api/leases/${id}/tenant-documents/lead-pamphlet/confirm`).send({ key: "leases/other/x.pdf", fileName: "lead.pdf" })).status).toBe(400);
+      expect((await request(app).post(`/api/leases/${id}/tenant-documents/lead-pamphlet/confirm`).send({ key: up.body.key, fileName: "lead.pdf" })).status).toBe(201);
+
+      // A signed lease still takes the record.
+      await prisma.lease.update({ where: { id }, data: { stage: "SIGNED" } });
+      expect((await request(app).put(`/api/leases/${id}/tenant-documents/lead-pamphlet`).send({ givenOn: "2026-12-16" })).status).toBe(200);
+      lease = (await request(app).get(`/api/leases/${id}`)).body;
+      expect(lease.tenantDocuments.find((d) => d.id === "lead-pamphlet")).toMatchObject({ done: true, fileName: "lead.pdf" });
+      expect((await request(app).get(`/api/leases/${id}/tenant-documents/lead-pamphlet/download-url`)).body.downloadUrl).toMatch(/download/);
+      expect((await request(app).delete(`/api/leases/${id}/tenant-documents/lead-pamphlet/file`)).status).toBe(204);
+      expect(mockR2.deleteObject).toHaveBeenCalledWith(up.body.key);
+    });
+
+    it("offers a file kept on the property, asking on an older upload whether it's still current", async () => {
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      const id = created.body.id;
+      const docs = `/api/properties/${property.id}/documents`;
+      expect((await request(app).post(`${docs}/NOPE/upload-url`).send({ fileName: "r.pdf", contentType: "application/pdf" })).status).toBe(404);
+      const up = await request(app).post(`${docs}/RADON/upload-url`).send({ fileName: "radon report.pdf", contentType: "application/pdf" });
+      expect(up.body.key).toMatch(new RegExp(`^properties/${property.id}/documents/RADON/`));
+      expect((await request(app).post(`${docs}/RADON/confirm`).send({ key: "properties/other/x.pdf", fileName: "r.pdf" })).status).toBe(400);
+      const saved = await request(app).post(`${docs}/RADON/confirm`).send({ key: up.body.key, fileName: "radon report.pdf" });
+      expect(saved.status).toBe(201);
+      expect(saved.body.documentKey).toBeUndefined();
+      expect((await request(app).get(docs)).body.documents.map((d) => d.kind)).toEqual(["RADON"]);
+
+      // Uploaded after this lease was made: current.
+      const radon = async () => (await request(app).get(`/api/leases/${id}`)).body.tenantDocuments.find((d) => d.id === "radon-disclosure-co");
+      expect((await radon()).propertyDocument).toMatchObject({ kind: "RADON", fileName: "radon report.pdf", needsCheck: false });
+      // Uploaded before it: "Up to date?" until confirmed on this lease.
+      await prisma.lease.update({ where: { id }, data: { createdAt: new Date("2026-01-01") } });
+      await prisma.propertyDocument.update({ where: { propertyId_kind: { propertyId: property.id, kind: "RADON" } }, data: { uploadedAt: new Date("2025-06-01") } });
+      expect((await radon()).propertyDocument.needsCheck).toBe(true);
+      expect((await request(app).post(`/api/leases/${id}/tenant-documents/radon-disclosure-co/confirm-property-file`)).status).toBe(200);
+      expect((await radon()).propertyDocument.needsCheck).toBe(false);
+      expect((await request(app).get(`/api/leases/${id}/tenant-documents/radon-disclosure-co/property-file-url`)).body.downloadUrl).toMatch(/download/);
+      // Not kept on the property: no property file.
+      expect((await request(app).get(`/api/leases/${id}/tenant-documents/lead-pamphlet/property-file-url`)).status).toBe(404);
+
+      // Replace deletes the old file; Remove deletes it too.
+      const up2 = await request(app).post(`${docs}/RADON/upload-url`).send({ fileName: "new.pdf", contentType: "application/pdf" });
+      await request(app).post(`${docs}/RADON/confirm`).send({ key: up2.body.key, fileName: "new.pdf" });
+      expect(mockR2.deleteObject).toHaveBeenCalledWith(up.body.key);
+      expect((await request(app).delete(`${docs}/RADON`)).status).toBe(204);
+      expect((await radon()).propertyDocument).toBeNull();
+    });
+
+    it("leaves the lead pamphlet off a lease without the lead disclosure", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { yearBuilt: 1995 } });
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      const lease = (await request(app).get(`/api/leases/${created.body.id}`)).body;
+      expect(lease.tenantDocuments.map((d) => d.id)).not.toContain("lead-pamphlet");
+    });
+  });
+});
