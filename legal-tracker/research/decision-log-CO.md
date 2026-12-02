@@ -576,3 +576,23 @@ Rejected or changed from the checker's wording:
 
 ### Rows edited after round 1 (for round 2)
 civil-return-money, in-person-unless-permission, sc-in-person-trial, clerk-hours-email, closures, ao-2020-g-fed-cares-assertion, ao-2021-17-efiling, ao-2016-a-2-transcripts, ao-2021-e-transcripts-sealed, ao-2019-a-district-civil-assignment (10, all prefixed `crt-co-kc-`). Unchanged: fed-return-date, sc-no-local-information, self-help-coordinator, free-legal-clinic. Lexis waits unchanged (C.R.C.P. 312, 343, 369, 6/306, small claims rules, C.R.M.). `check-court-research.py`: OK (CO: 151 courts, 235 rule rows).
+
+## Kit Carson rows: round 2 fixes (2026-12-02)
+
+Claude Code applied `check-kit-carson-2026-12-02-r2.md` (no serious, 5 minor) to `staging/court-kit-carson.csv` after reading each source again: CJD 23-03 IV.A.1(q), IV.B.1, IV.D, IV.E; C.R.S. 24-11-101 (whole), 13-6-311 (whole), 13-6-410 (whole); the saved court page's closures and Free Legal Help text; the clinic flyer (self-help-clinic-6726.pdf) whole; AO 2021-E (amended) para. 3. All 14 rows stay NEEDS_REVIEW, last_checked 2026-12-02. Rewritten with Python csv (header, order and line endings unchanged; field diff: rule 5, notes 5).
+
+Changes (all prefixed `crt-co-kc-`):
+- `in-person-unless-permission`: "Rule 369 hearings" now uses the directive's words, "Civil Rule of Procedure 69 hearings (read here as reaching their county court counterpart, C.R.C.P. 369)". The unlisted-proceedings sentence adds "subject to C.R.C.P. 43 and 343 (CJD 23-03 IV.E)" (optional item taken); IV.E quoted in notes.
+- `closures`: the parenthetical now names the page's full-day legal-holiday closures (Nov. 11, Nov. 26, Dec. 25) besides the half days and Nov. 27; 24-11-101(2)'s Sunday exception added (continued to the next business day if the next day is a Sunday); new sentence: the statute doesn't bar issuing or serving process on a legal holiday. Notes quote (2) through its last sentence.
+- `free-legal-clinic`: notes say which source each part of the quote comes from (first sentence the court page; from "By computer link" on the 2023 flyer). Optional item taken: the rule adds the flyer's "information only, and is no substitute for legal representation" (quoted in notes).
+- `ao-2016-a-2-transcripts`: the 13-6-311 sentence now covers only the designated parts and runs once the estimated record fee is deposited (13-6-311(1)(b), (2)(a), quoted in notes). Cautious course now: designate the evidence and deposit the estimated record fee with the notice of appeal, and in a small claims appeal also ask for the recording under 13-6-410.
+- `ao-2021-e-transcripts-sealed`: the merged sentence split as the order has it: the party is responsible for paying the copy fee to the reporter or transcriber, and attaching a transcript to a filing "could result" in copy fees for each party served (para. 3's last sentence quoted in notes).
+
+Changed from the checker's wording:
+- `in-person-unless-permission`: "Civil Rule of Procedure 69" (the directive's words) rather than the checker's "Civil Rule 69".
+- `ao-2016-a-2-transcripts`: the checker's cautious course applied "ask for the recording under 13-6-410" to every county court appeal; 13-6-410 is small claims only, so that part is limited to a small claims appeal.
+
+Not taken (optional, rows the checker marked OK and outside this pass): the clerk-hours-email sentence on filing a new eviction, the 2020-G wording, and 2013-F's Rule 6, C.R.M. pointer.
+
+### Rows edited after round 2 (for round 3)
+in-person-unless-permission, closures, free-legal-clinic, ao-2016-a-2-transcripts, ao-2021-e-transcripts-sealed (5, all prefixed `crt-co-kc-`). Lexis waits unchanged (C.R.C.P. 312, 343, 369, 6/306, small claims rules, C.R.M.).
