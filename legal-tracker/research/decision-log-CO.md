@@ -808,3 +808,21 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
 - **Read before applying:** Claude Code read CJD 05-03 VI.D, C.R.M. 6(c), 13-40-110.5(3), 13-22-311 and 13-6-102.
 - **Status:** all 27 rows are VERIFIED.
 - **Still open, no row depends on it:** whether the 13th JD magistrate sits in Kit Carson County Court or small claims (clerk); Denver Sheriff's Civil Processes page.
+
+## Review D: statewide rows closed; every staged row VERIFIED (2026-12-02 evening)
+- **Report:** `review-d-statewide-2026-12-02.md`. 30 rows: 8 ready, 22 minor fixes, none serious or blocked. The reviewer wrote the 29 exact replacements to a fixes file in the session scratchpad. Claude Code read every rule, quote and citation change before applying it.
+- **Fixes:**
+  - **Fees from July 1, 2027:** the 2027 versions of 13-32-101(1) and 13-71-144(1) change the fees, and 13-32-101(10) adds a $10 court security surcharge (read). Both fee rows say to recheck then. JDF 100's $95 floor settles the landlord's FED fee step.
+  - **Garnishment:** the fee is $45 for each garnishee (13-32-104(1)(j)). The $20 satisfaction line is now in the quote.
+  - **CJD 23-03:** the IV.D deviation conditions; 13-40-113.5 is county court only and gives each party the choice.
+  - **Mediation:** the tenant's waiver, which can't be in the lease (13-40-110(1)(b)).
+  - **JDF 102:** only a Spanish copy is posted; Rule 312.5(a) requires an appearance at the summons date; 13-40-110.5(3)(b).
+  - **Writs:** the (a.5) exception to the 48-hour rule; the landlord's pet duties under 122(2.5)(a)(III); the (a.5) statement.
+  - **JDF 250:** "rent alone", with the deposit-balance question for the courts; Rule 520(b)'s "first scheduled trial date".
+  - **JDF 248:** 515(a)'s precondition; 8% unless a contract sets a rate (5-12-102(4)); Rule 511(a).
+  - **JDF 99 A:** the exempt-agreement definition (13-40-104); 13-40-108's broader service.
+  - Note and citation corrections on CJD 13-01, CJD 85-22 and 13-6-403.
+- **Read before applying:** 13-32-101 (both versions of (1), and (10)); 13-32-104(1); 13-40-104 (definition); 13-40-108; 13-40-110(1)(b); 13-40-113.5(1); 13-40-122(2.5); 5-12-102(4); C.R.C.P. 312.5(a).
+- **Result:** all 250 staged court rows are VERIFIED (`check-court-research.py CO`: OK).
+- **Next:** merge staging into `court-rules-CO.csv` (Phase 3 close). Phase 4 waits for Taylor.
+- **Clerk questions still open, no row depends on them:** the Weld default waiver; the Kit Carson magistrate; the Weld trial scheduling order. They are in needs-taylor.md.
