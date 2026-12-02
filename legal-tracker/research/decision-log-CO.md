@@ -710,3 +710,15 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
 - **crt-co-weld-clerk-no-email-fax closed, not left open:** whether AO 13-06 reaches the small claims division is still unanswered, but the row doesn't depend on it. AO 13-06 paragraph 3 says "A party who is not represented by an attorney shall continue to file documents in the traditional paper format until further notice", so a self-represented plaintiff files on paper either way; JDF 248 Step 1(b) says "Bring the form to the courthouse to file."
 - **Still open:** none of the rows this check covered. Unread items named in their notes (C.R.M. Chapter 38 Rule 3 and C.R.S. 18-9-111 and 18-9-117 for JO 26-2; the Lexis annotations on indigent appellants for Rule 411; Kit Carson's two unopened Sheriff pages) aren't relied on by any rule.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: "CO: 151 courts, 247 rule rows / OK".
+
+## Pilot-miss rows, round 1 (2026-12-02 afternoon)
+- **Rows checked:** `crt-co-refile-after-venue-dismissal` (13-80-111), and two new rows from Taylor's case: `co-rule-small-claims-tenant-residence-unknown` (before filing) and `co-rule-small-claims-tenant-left-state-after-filing` (after a failed Colorado service). The fresh agent's report is `check-pilot-miss-rows-2026-12-02-r1.md`.
+- **Serious, fixed:** both new rows stated the residence rule without the property-county exception (13-6-411.5(2); 503(a)), and their 13-6-411.5(1) quotes left out "Except as provided in subsection (2)" with no elision mark. Both now open with the exception. The after-filing row's default sentence now states 515(a)'s precondition, not an outcome.
+- **Minor, fixed:**
+  - "each" changed to "any" defendant.
+  - "only by appearing" changed to the rules' wording.
+  - A refused certified-mail notice is still service (504(c)(2)).
+  - 13-80-111 is limited to Colorado's article 80 periods and applies only to a dismissal on those grounds.
+  - The service sentence now covers 304(d)(1), (e) and (g), and 515(a)'s proof of service.
+- **Optional, adopted:** the clerk's notices go to the address you supply; the constitutional limit is named in the "for the courts" hedge; a pointer to 13-80-118 and the tolling row; the 398(c)(3) note; the refiling row's open question is now whether a given dismissal was on venue grounds (annotation leads in the notes, not read).
+- **Read before fixing:** Claude Code read the cited text (13-80-111, 13-80-118, C.R.C.P. 304(c)-(g), 504(c)) before applying the fixes. Round 2 follows.
