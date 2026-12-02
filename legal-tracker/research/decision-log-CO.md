@@ -645,3 +645,17 @@ Check of co-rule-398-c, 398-d, 411-a and 306-a (check-statewide-new-2026-12-02-r
   - crt-co-weld-sc-default-set-aside-appeal now gives Lexis as the source of its 515(d) quote.
   - The report's optional small claims magistrate sentence for the Weld small claims rows wasn't added: no saved Weld source says a magistrate hears Weld small claims, so it's a clerk question.
 - **Lesson:** the same as Review B's. A correction tacked onto a stale quote leaves the row contradicting itself, so replace the stale passage instead.
+
+## New rows, round 2 (2026-12-02)
+Check of ten new rows: the four statewide rows (round 2), the two Kit Carson sheriff rows (round 2) and four Denver rows (first check) (check-new-rows-2026-12-02-r2.md): one serious, eight minor.
+- **Serious:**
+  - Kit Carson sheriff: the fee sheet lists "Summons/Complaint" and "Evictions" ($100 plus mileage) separately and never says what "Evictions" covers. Both rows now say so and tell the landlord to ask the Sheriff's Office (719-346-8934) what the $100 covers. The caps stay: serving a civil summons, an eviction summons included, is actual expenses up to $35 for each party served (30-1-104(1)(a.5)); the writ is up to $200 (gg).
+- **Minor:**
+  - Kit Carson: the statute texts the rows rely on are now in `quote`, and the duplicate "CORRECTED" sentence is gone.
+  - 398(c): 398(a) and (c)(3)(D) added to `quote`; "signed or entered into by any defendant".
+  - 398(d): the court's own-motion dismissal keeps its trigger (no venue facts stated, or facts showing the county is wrong); 398(c)(3)(C) and 355(a) quoted.
+  - 411(a): 359(a) quoted; the 13-40-118 example adds the continuing rent deposit during the appeal.
+  - Denver LR 8: C.R.M. 5(b)-(c) and 13-6-501(5) both stated and quoted; whether a magistrate may act on contempt in a county court case no one has waived is for the courts.
+  - Denver LR 7: the fraud ground is the other party's misconduct, and Rule 360(b) reaches any final judgment, including a 355(a) default on the appearance date.
+  - JO 26-2: the courthouse parenthetical now rests on the district's page (traffic and civil matters, no mention of evictions or small claims), and the media and law-enforcement exceptions are stated.
+- Claude Code read each fix against its source (the sheet image, the saved rules and order, the 2026 C.R.S.) and applied all nine. The rows stay NEEDS_REVIEW for round 3. crt-co-den-lr-6-advisement-60-days and co-rule-306-a-time-computation were sound and weren't edited.
