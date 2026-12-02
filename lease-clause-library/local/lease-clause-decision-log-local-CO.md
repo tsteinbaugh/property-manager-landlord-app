@@ -502,3 +502,54 @@ Twelve rows added to `local-clauses-CO.csv` (all `0807850`, LANDLORD_EDUCATION, 
 **Skipped in batch 1 (left for batch 2):** IPMC 704.9 (smoke alarms on change of tenant), 605.5 (breaker access), SmartRegs detail; 9-6-3(n)(1)(A)(iii)-(iv) (ADU licensing and short-term ban); 10-3-19 (short-term rentals) and 3-15 (short-term rental tax); 7-7-5 (towing signs); 9-9-21(c)(1)(G) (for-rent signs); 12-1 (housing discrimination, with 12-1-13); 12-2-9(a)(2) (right-to-counsel notice with every notice to quit, beyond the disclosure clause); 10-4-2, -3 (condominium conversion notice); 9-13-12(h), 9-13-13(a) (permanently affordable units); 9-15-8(d); 10-8-2 307 (open burning, portable outdoor fireplaces) and Appendix O (valet trash); 6-3-4, -5, -8, -12 (containers, set-out times, city removal, bear-resistant containers); 8-2-26 (transportation maintenance fee); 6-10-5, -6, -12, -13 (pesticide spills, storage, outdoor signs); 10-2.5 nuisance remedies; 5-4-14(d) (graffiti); 7-7-4 (inoperable vehicles); 11-1-21, -25, -25.5, -36 (service lines, backflow, waste, meter access); 11-5-12, -13, -15 (stormwater fee, flood channels); 10-10-3 (graywater); 9-9-16 (outdoor lighting); 10-8.5-2 (wildland code); 9-11-20 (landmarks); 9-3-12 (opportunity zone); and the UNSURE items (5-6-4, 9-6-3(e) and (l), 6-4-6 and -7 beyond the smoking row, 11-1-49, 7-6-14, 9-9-22, 5-11-4, 10-5-3).
 
 **Open:** independent check of the twelve rows (rule 80, at most 3 rounds); Taylor's calls on the five proposed flags and the shutoff mesh issue; the 6-3-9 designated dates (city manager regulation, not in the corpus); 4-20-52 nuisance alarm fee amounts; IFC, IBC and IPMC base texts.
+
+## Boulder: rows drafted, batch 2 (2026-12-02)
+Twenty-three rows added to `local-clauses-CO.csv` (all `0807850`, LANDLORD_EDUCATION, ADDS, is_active FALSE, NEEDS_REVIEW, last_checked 2026-12-02, no independent check yet), with 58 citation rows in `citations-local-CO.csv`. Source: `boulder-whole-code-findings-2026-12-02.md` and batch 1's "Skipped in batch 1" list. Every section read whole from `~/local-corpus-build/CO/boulder/code/` (p1-p4.txt), with 5-2-4 and each chapter's own penalty, enforcement and definitions sections; title 9, ch. 12-1 and 9-9-21 are printed twice in the corpus and the copies compared are identical. State sections read in the state corpus where a mesh turned on them: C.R.S. 38-33-112, 38-12-301, 29-20-104(1)(e.5). Batch 1 rows were not edited. Ordinances after the download (after 8767) not checked.
+
+**Rows** (id: topic; parent; sections)
+- `edu-towing-signs-boulder`: towing; `edu-towing-co`; 7-7-5, 7-6-14 (folded in), 7-2-4.
+- `edu-inoperable-vehicles-boulder`: parking-vehicle-rules; `edu-towing-co`; 7-7-4.
+- `edu-for-rent-signs-boulder`: fee-transparency; `edu-total-price-disclosure-co`; 9-9-21(c)(1)(G), 9-15.
+- `edu-housing-discrimination-boulder`: fair-housing; `edu-fair-housing-co`; 12-1-1, -2, -5, -13. The city's owner-occupied exemptions are wider than the state's; the row says state and federal law still control.
+- `edu-right-to-counsel-notice-boulder`: notice-to-vacate-additional-terms; `edu-notice-to-vacate-additional-terms-co`; 12-2-9(a)(2).
+- `edu-condo-conversion-notice-boulder`: conversion-notice; `edu-conversion-notice-co`; 10-4-2, -3. C.R.S. 38-33-112(6) makes the state procedure a matter of statewide concern; whether 10-4-3 conflicts is for the courts; cautious course (give both notices) stated.
+- `edu-adu-second-kitchen-legal-units-boulder`: accessory-dwelling-unit; `edu-accessory-dwelling-unit-co`; 9-6-3(e)(1), (n)(1)(A)(iii)-(iv), 9-15-1 to -5, -7 to -9, 9-16-1.
+- `edu-short-term-rental-license-boulder`: seasonal-tenancy; `edu-no-seasonal-tenancy-rule-co`; 10-3-19, 5-6-4.
+- `edu-short-term-rental-tax-boulder`: rent-tax; `edu-rent-tax-co`; 3-15-1 to -5.
+- `edu-permanently-affordable-units-boulder`: rent-control; `edu-rent-control-co`; 9-13-12(h), 9-13-13(a); read with C.R.S. 38-12-301 and 29-20-104(1)(e.5).
+- `edu-smoke-co-alarms-boulder`: alarm-duties; `edu-alarm-duties-co`; 10-2-2 IPMC 704/705 amendments, 107.1. The findings' "704.9 on change of tenant after July 1, 2009" is the CO-alarm rule (705.4(2)); noted in the row.
+- `edu-smartregs-breakers-boulder`: landlord-maintenance; `landlord-maintenance`; 10-2-2 IPMC 605.5, Appendix C.
+- `edu-open-burning-outdoor-fireplaces-boulder`: fire-safety-grilling; `edu-fire-code-standard-co`; 10-8-2 (13) 307, 113.1.
+- `edu-valet-trash-boulder`: fire-code-standard; same parent; 10-8-2 (11), (12), (60) Appendix O.
+- `edu-wildland-fences-junipers-boulder`: fire-code-standard; same parent; 10-8.5-2.
+- `edu-trash-containers-bears-boulder`: recycling-notice; `edu-no-recycling-notice-rule-co`; 6-3-4, -5, -8, -12, -18.
+- `edu-owner-fees-stormwater-transportation-boulder`: municipal-utility-lien; `edu-municipal-utility-lien-co`; 8-2-26, 4-20-78, 11-5-12, -13, -15, -16. Whether these fees can be passed to tenants is left to `edu-government-fee-reimbursement-co`.
+- `edu-pesticide-outdoor-spills-boulder`: pest-control-notice; `edu-pest-control-notice-co`; 6-10-5, -6, -12, -13.
+- `edu-public-chronic-nuisance-boulder`: nuisance; `edu-nuisance-co`; ch. 10-2.5 whole (-1 to -23), 5-2-4.
+- `edu-graffiti-removal-boulder`: landlord-maintenance; `landlord-maintenance`; 5-4-14, 5-2-4.
+- `edu-water-lines-meters-backflow-boulder`: landlord-maintenance; `landlord-maintenance`; 11-1-13, -21, -25, -25.5, -36, -49, -51(a), -60, 11-2-8, 10-10-3.
+- `edu-outdoor-lighting-boulder`: landlord-maintenance; `landlord-maintenance`; 9-9-16, 9-15.
+- `edu-landmark-opportunity-zone-upkeep-boulder`: landlord-maintenance; `landlord-maintenance`; 9-11-20, 9-3-12, 9-15.
+
+**UNSURE items decided**
+- 5-6-4 (guest register): folded into the short-term rental row; it binds boarding, rooming and lodging house keepers, not an ordinary long-term landlord.
+- 9-6-3(e)(1)(A)(ii)-(iii) (second-kitchen owner occupancy): drafted in the ADU row; the recorded agreement binds lessees, so the cautious course is stated.
+- 9-6-3(l)(1)(A)(iii) (group home direct-threat standard): no row; it binds operators of approved group home facilities, and the fair-housing rows cover disability.
+- 6-4-6, 6-4-7(a): no new row; batch 1's smoking row already states them with the "exempt dwelling" caution.
+- 11-1-49 (drought measures): drafted, briefly, in the water row; 11-1-51 makes noncompliance unlawful for "an owner or an occupant" and bills the owner, so it reaches a landlord whoever holds the account.
+- 7-6-14 (implied consent to park): folded into the towing row.
+- 9-9-22 (transportation demand management): no row; it binds only developments approved with a plan in MU-4, RH-6 and RH-7 (the plan states who monitors and pays), not a rental as such.
+- 5-11-4 (cannabis cultivation, read whole with 5-11-1): no row; it binds the person cultivating or holding solvent-extraction equipment, not the owner, and its "cultivation" definition reaches only hemp phases. The existing disclosure row's plant-limit pointer (6-16-13) stands. For the check: whether the disclosure rows' (`edu-required-disclosures-boulder`, `city-rental-disclosures-boulder`) cannabis line should also mention the solvent-extraction ban.
+- 10-5-3 (dangerous buildings code): no row; the section reads "Repealed" (Ords. 7925, 8684 (2025)), not adopted as the findings said.
+
+**No row, other reasons:** 9-8-5 occupancy limits (waiting on IPMC 404 base text); 11-1-13's connection duty (property open to the public or commercial; only its private-supply sentence is in the water row); 11-1-21(e) disconnection; 9-9-16's nonresidential-only rules and Tables 9-7 and 9-8 (images, not in the text corpus); the landmark designation and alteration process (9-11-1 to -19); 10-2.5-12(b)(1) party list.
+
+**Flags:** none new proposed. `edu-alarm-duties-co` already sends landlords to local codes; `edu-nuisance-co`'s "Local nuisance ordinances vary and are not covered here" states that local rules exist, not silence of state law. Batch 1's proposals on `edu-no-recycling-notice-rule-co` and `edu-pest-control-notice-co` cover the trash and pesticide rows here too.
+
+**Points for the check (rule 80):**
+- Nuisance row: the parent says a city may hold a landlord liable for a tenant's nuisance only if it notifies both landlord and tenant first; 10-2.5-5 and -6 serve the owner, lessee or agent, and tenants may be copied. Whether a fine without notice to the tenant is enforceable is for the courts (not stated in the body). The row says an eviction still needs Colorado's grounds, notices and for-cause rules; 10-2.5-17's eviction defense doesn't widen them.
+- Graffiti row: "through such owner's agents" is read as reaching a property manager's knowledge; whether a tenant's counts is for the courts (not stated).
+- Water row: its last sentence points to Colorado's shutoff rules; batch 1's shutoff mesh issue (`edu-utility-shutoff-statute-co`) still stands for Taylor.
+- Opportunity zone: Census Tract 122.03's status as a qualified opportunity zone in December 2026 wasn't checked (no fetches); the row says "while", so it stays true either way.
+
+**Open:** independent check of the 23 rows (at most 3 rounds); IPMC, IFC and IWUIC base texts (9-8-5, occupancy classes, WUI map); ordinances after 8767; the 6-3-11 bear rule and the tow-symbol regulation (city manager rules, not in the corpus); current housing-authority contacts for the right-to-counsel and discrimination rows.
