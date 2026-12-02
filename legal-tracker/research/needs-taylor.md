@@ -66,3 +66,6 @@ Each item: what is stuck, the recommendation, what depends on it.
   - **Weld County Court:** what does the eviction trial scheduling order require ("disclosures and exchanges"), and can we have a copy? It isn't published. Row: crt-co-weld-fed-cmo-trial-prep.
   - **Weld County Court:** does a magistrate hear Weld small claims? If so, either party may object in writing 7 days before the first trial date and have a judge instead (C.R.C.P. 511(b)). Rows: the crt-co-weld-sc-* rows.
   - **Kit Carson (13th JD):** does Magistrate Hockman also hear Kit Carson County Court or small claims cases? The rules for a magistrate in county court and small claims differ from district court. Row: crt-co-kc-ao-2019-a-district-civil-assignment.
+
+## Taylor's answer, 2026-12-02 midday (pilot comparison questions)
+- How the claim ended: Taylor thinks without prejudice ("the more common one"), not sure; the order itself would say. Still to confirm from the order. Question 2 (what told him Weld was the county) re-asked in plainer words.
