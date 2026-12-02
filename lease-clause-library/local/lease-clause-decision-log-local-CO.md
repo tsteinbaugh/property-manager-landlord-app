@@ -1109,3 +1109,27 @@ Claude Code read each source before applying any text change (rule 80):
 - **How the city reads 32-105(b)'s "and".**
 - **Pending bills:** 26-1841 (residential property wholesalers), 26-1451 (ch. 57 trees) and 26-1816 (parking citations by mail).
 - **ADU owner occupancy:** 11.8.2.2.B (adopted text read) still has no row. If one is drafted, read C.R.S. 29-35-403 first.
+
+## Frederick pilot decisions (2026-12-02 evening)
+These are drafting calls made by Claude Code.
+
+**1. The `edu-water-leaks-frederick` tag stays REQUIRED.**
+- Read: 13-3-325 and 13-3-326 whole, and ch. 13 art. II's heading ("Water Utility") and definitions.
+- 13-3-326(b)(1)'s leak rule and (b)(2)'s "No customer or owner" aren't limited in their words to town water customers.
+- (b)(3)'s flow restrictor, shutoff and utility-bill charge do presuppose town service. The row now says so in one sentence.
+
+**2. 13-3-319(b) gets a local clause: `water-subbilling-disclosure-frederick`.**
+- **Tag:** CONDITIONAL/LEGAL_DUTY, LEASE_CLAUSE, ADDS to `utility-submetering-disclosure-co`.
+- **Why a clause:** the state clause fires only for a ratio or formula, and it prints only the method and the fee. Frederick's rule also reaches sub-meters, and it needs a written statement on common-area water and on any deposit.
+- **Legal duty, not Required:** 13-3-319 accepts any writing (rule 56).
+- **Cautious course under the stricter rule:**
+  - no common-area water (C.R.S. 6-1-737(4.5), 38-12-801(3)(a)(VI));
+  - no water deposit, since its fit with the state deposit rules is unsettled;
+  - no late fees;
+  - pass-through only.
+- **Variables:** reuses `utility_allocation_method` and `allocation_fee`. No new variables.
+- **For the sync:**
+  - an applicability rule (Frederick, town master meter, three or more units or a manufactured home community, water passed through);
+  - whether it pairs with the state clause in a pick-one group.
+
+Both rows are NEEDS_REVIEW. The new clause goes to an independent check next.
