@@ -328,3 +328,17 @@ Rows edited (for round 2): `crt-co-form-jdf99b-nonrenewal-periods`, `crt-co-form
 - Round 3 (`check-statewide-2026-12-02-r3.md`): six rows, no serious errors; M1-M5 applied by Claude Code after reading 13-6-407(2)(a)(I)-(II) and 13-6-403(1)(a)-(b) whole: 509(b)(3) now says active member or full-time employee (partnership, nonprofit variants) and cites (2)(a)(I); JDF 248 adds the 13-6-411.5(3) waiver and cites C.R.C.P. 515(a); the ODR row cites 13-40-110(1)(a), (1)(c); JDF 250's $7,500 pointer adds (1)(b)(II)-(IV). Rows edited after the last check: those four (rule 80).
 - The statewide rows stay NEEDS_REVIEW: 29 C.R.C.P. rows wait on the compiled rules (Lexis, Taylor's Chrome), Rule 504 also on Rule Change 2006-04.
 - **Dates:** tonight's rows, queue dates and log headings were written as 2026-12-02 (the UTC date); corrected to 2026-12-01 (Mountain time). Some check-file names still carry 2026-12-02.
+
+## Forms rows: round 2 fixes (2026-12-02)
+
+Applied the round-2 check (`check-forms-2026-12-02-r2.md`, 4 minor findings) to `staging/forms.csv`. Sources read before each change: C.R.S. 2026 38-12-1303 whole (text layer); JDF 99 C, 251 and 252A (text layer); Rule Change 2001(16) pp. 8, 13 and 14 rendered at 150 dpi so the struck words show.
+
+Changes (all four applied):
+- `crt-co-form-jdf99c-grounds-and-proof` (notes): added two conditions the form leaves out: (3)(f)(I) counts late payments only "during the period of the rental agreement" (the form says only "late with more than two rent payments"), and (3)(c)(I)(C) asks whether a "substantially equivalent unit is vacant and available ... in the same building", not only one the landlord owns (the form says "owned by the Landlord").
+- `crt-co-form-jdf251-removal` (rule, first sentence): the deadline and fee now attach to the counterclaim and answer, not to JDF 251, as in 508(c)(2) on the p. 8 image ("file the counterclaim together with the answer ... at least seven days before the FIRST SCHEDULED TRIAL date", removal requested "in the answer", the complaint filing fee "IN THE COURT TO WHICH THE CASE HAS BEEN REMOVED"); JDF 251 is the notice of the request (its text: "have/has requested").
+- `crt-co-form-jdf252-interrogatories` (notes): JDF 252A's motion and order cite "Rule 518(a)" for a later motion on an unsatisfied judgment, though 518(a) (p. 13 image) covers a debtor "present in court" at judgment and the post-judgment order is 518(b)(2); the rule controls.
+- `crt-co-form-jdf256-attorney-notice` (notes): "upon payment of the appropriate docket fee" was in the text before Rule Change 2001(16), which struck it from 520(b) (p. 14 image), not in the 2001 text.
+
+Rejections: the optional rule change for `crt-co-form-jdf99c-grounds-and-proof` ("no substantially equivalent unit vacant and available in the same building") was not applied: the rule describes what the form asks, and the form says "owned by the Landlord"; the statute's wider test is now in the notes, which say the statute controls.
+
+All four rows stay NEEDS_REVIEW, last_checked 2026-12-02. Rows edited (for a round 3): `crt-co-form-jdf99c-grounds-and-proof`, `crt-co-form-jdf251-removal`, `crt-co-form-jdf252-interrogatories`, `crt-co-form-jdf256-attorney-notice`.
