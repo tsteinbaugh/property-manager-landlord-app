@@ -1512,10 +1512,61 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
   });
 
+  // The move-out's paper (the signed agreement or the notice), same private
+  // presigned R2 pattern as every other file.
+  async function moveOutFor(req, res) {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true } });
+    if (!lease || lease.userId !== req.currentUser.id) {
+      res.status(404).json({ error: "Lease not found" });
+      return null;
+    }
+    if (!lease.moveOut) {
+      res.status(404).json({ error: "Record the move-out first" });
+      return null;
+    }
+    return lease;
+  }
+  router.post("/:id/move-out/upload-url", async (req, res) => {
+    const lease = await moveOutFor(req, res);
+    if (!lease) return;
+    const { fileName, contentType } = req.body;
+    if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+    if (!ATTACHMENT_TYPES.includes(contentType)) return res.status(400).json({ error: `contentType must be one of: ${ATTACHMENT_TYPES.join(", ")}` });
+    const key = `leases/${lease.id}/move-out/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+  router.post("/:id/move-out/confirm", async (req, res) => {
+    const lease = await moveOutFor(req, res);
+    if (!lease) return;
+    const { key, fileName } = req.body;
+    if (!key || !fileName) return res.status(400).json({ error: "Missing required field(s): key, fileName" });
+    if (!key.startsWith(`leases/${lease.id}/move-out/`)) return res.status(400).json({ error: "Key does not belong to this move-out" });
+    const before = lease.moveOut.documentKey;
+    await prisma.leaseMoveOut.update({ where: { leaseId: lease.id }, data: { fileName, documentKey: key, uploadedAt: new Date() } });
+    if (before && before !== key) await r2.deleteObject(before);
+    res.status(201).json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+  router.get("/:id/move-out/download-url", async (req, res) => {
+    const lease = await moveOutFor(req, res);
+    if (!lease) return;
+    if (!lease.moveOut.documentKey) return res.status(404).json({ error: "No file uploaded" });
+    res.json({ downloadUrl: await r2.getDownloadUrl(lease.moveOut.documentKey) });
+  });
+  router.delete("/:id/move-out/file", async (req, res) => {
+    const lease = await moveOutFor(req, res);
+    if (!lease) return;
+    if (!lease.moveOut.documentKey) return res.status(404).json({ error: "No file uploaded" });
+    await r2.deleteObject(lease.moveOut.documentKey);
+    await prisma.leaseMoveOut.update({ where: { leaseId: lease.id }, data: { fileName: null, documentKey: null, uploadedAt: null } });
+    res.status(204).send();
+  });
+
   // Started by mistake: removes the move-out record. The lease's status stays as it is.
   router.delete("/:id/move-out", async (req, res) => {
     const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
     if (!lease || lease.userId !== req.currentUser.id) return res.status(404).json({ error: "Lease not found" });
+    const existing = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
+    if (existing?.documentKey) await r2.deleteObject(existing.documentKey);
     await prisma.leaseMoveOut.deleteMany({ where: { leaseId: lease.id } });
     res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
   });

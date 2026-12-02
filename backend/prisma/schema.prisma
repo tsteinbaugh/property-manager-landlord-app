@@ -621,6 +621,11 @@ model LeaseMoveOut {
   rentChargedThrough   DateTime?
   rentChargedThroughNote String?
   notes           String?
+  // The paper behind the reason: the signed agreement, or the notice
+  // (Taylor, 2026-12-01). An agreement made in the app becomes an addendum later.
+  fileName        String?
+  documentKey     String?
+  uploadedAt      DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

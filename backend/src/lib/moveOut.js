@@ -17,8 +17,8 @@ const REASONS = {
   LANDLORD_VIOLATION_NOTICE: { group: "Ended early", label: "Landlord gave notice for a lease violation", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "Notice served on" },
   TENANT_LEGAL_RIGHT: { group: "Ended early", label: "Tenant used a legal right (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Tenant's notice given on", endsLabel: "The date the law ends the tenancy" },
   EVICTION: { group: "Ended early", label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "First notice served on" },
-  TENANT_LEFT: { label: "Tenant left without notice or agreement", status: "TERMINATED", rentFrom: "ASK" },
-  TENANT_DIED: { label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
+  TENANT_LEFT: { group: "Ended early", label: "Tenant left without notice or agreement", status: "TERMINATED", rentFrom: "ASK" },
+  TENANT_DIED: { group: "Ended early", label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
 };
 const WHO = ["TENANT", "LANDLORD"];
 

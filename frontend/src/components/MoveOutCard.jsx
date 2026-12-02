@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
@@ -209,10 +209,18 @@ export default function MoveOutCard({ lease, onSaved }) {
   });
   const tenants = (lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR");
   // The picker: the early termination clause only where the lease has one
-  // (or no clauses are on record); "Lease term ended" not on a month-to-month lease.
-  const offered = reasons.filter((x) => !(x.needsClause && lease.moveOutHasEarlyClause === false) && !(x.key === "TERM_ENDED" && lease.status === "MONTH_TO_MONTH"));
+  // (or no clauses are on record); a month-to-month lease ends by notice, a
+  // fixed term at its end. The saved reason always stays offered.
+  const monthToMonth = lease.leaseType === "MONTH_TO_MONTH" || lease.status === "MONTH_TO_MONTH";
+  const offered = reasons.filter(
+    (x) =>
+      x.key === mo?.reason ||
+      (!(x.needsClause && lease.moveOutHasEarlyClause === false) && !(x.key === "TERM_ENDED" && monthToMonth) && !(x.key === "MONTH_TO_MONTH_NOTICE" && !monthToMonth && lease.leaseType)),
+  );
   const ungrouped = offered.filter((x) => !x.group);
   const groups = [...new Set(offered.filter((x) => x.group).map((x) => x.group))];
+  // Nothing ends "early" on a month-to-month lease (Taylor, 2026-12-01).
+  const groupLabel = (g) => (g === "Ended early" && monthToMonth ? "Other ways it ended" : g);
   const options = (list) =>
     list.map((x) => (
       <option key={x.key} value={x.key}>
@@ -268,6 +276,38 @@ export default function MoveOutCard({ lease, onSaved }) {
   }
 
   const left = mo?.left?.length || 0;
+  const fileRef = useRef(null);
+  const [busy, setBusy] = useState(false);
+  // The paper behind the reason (Taylor, 2026-12-01).
+  const paperLabel = mo?.reason === "EARLY_AGREEMENT" ? "The signed agreement" : mo?.noticeLabel ? "The notice" : null;
+  async function handleFile(e) {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) return setError("Only PDF, JPEG, or PNG files are supported.");
+    setBusy(true);
+    setError(null);
+    try {
+      const base = `/api/leases/${lease.id}/move-out`;
+      const { uploadUrl, key } = await api.post(`${base}/upload-url`, { fileName: file.name, contentType: file.type });
+      const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+      if (!put.ok) throw new Error("Upload to storage failed");
+      await api.post(`${base}/confirm`, { key, fileName: file.name });
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function viewFile() {
+    try {
+      const { downloadUrl } = await api.get(`/api/leases/${lease.id}/move-out/download-url`);
+      window.open(downloadUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   if (draft) {
     const r = reasonOf(draft.reason);
@@ -283,13 +323,12 @@ export default function MoveOutCard({ lease, onSaved }) {
             <span className="mb-1 block font-medium text-stone-700">How did the tenancy end?</span>
             <select value={draft.reason || ""} onChange={(e) => setDraft({ ...draft, reason: e.target.value || null })} className={inputClass("w-full")}>
               <option value="">Pick one</option>
-              {options(ungrouped.slice(0, 2))}
+              {options(ungrouped)}
               {groups.map((g) => (
-                <optgroup key={g} label={g}>
+                <optgroup key={g} label={groupLabel(g)}>
                   {options(offered.filter((x) => x.group === g))}
                 </optgroup>
               ))}
-              {options(ungrouped.slice(2))}
             </select>
           </label>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -487,6 +526,28 @@ export default function MoveOutCard({ lease, onSaved }) {
         <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
           The keys came back while belongings were still there, which can count as accepting the home back. See what {JURISDICTION_NAMES[state] || state}'s law says below.
         </p>
+      )}
+      {paperLabel && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-2">
+          <p className="font-medium text-stone-800">{paperLabel}</p>
+          {mo.documentKey ? (
+            <>
+              <button type="button" onClick={viewFile} className="text-emerald-700 hover:underline">
+                {mo.fileName}
+              </button>
+              <span className="text-xs text-stone-500">uploaded {new Date(mo.uploadedAt).toLocaleString()}</span>
+              <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="text-sm text-stone-600 hover:underline">
+                Replace
+              </button>
+            </>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="text-emerald-700 hover:underline disabled:opacity-50">
+              {busy ? "Uploading..." : "Upload a copy"}
+            </button>
+          )}
+          <input ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={handleFile} />
+          {mo.reason === "EARLY_AGREEMENT" && <p className="w-full text-xs text-stone-500">Later, an agreement made in the app will be an addendum to this lease.</p>}
+        </div>
       )}
       <div className="border-t border-stone-100 pt-2">
         <p className="font-medium text-stone-800">Where they went</p>

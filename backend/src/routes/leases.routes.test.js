@@ -2533,5 +2533,17 @@ describe("leases routes", () => {
       const res = await request(app).delete(`/api/leases/${lease.id}/move-out`);
       expect(res.body.moveOut).toBeNull();
     });
+    it("keeps the paper behind the reason (the agreement or the notice) as a private file", async () => {
+      expect((await request(app).post(`/api/leases/${lease.id}/move-out/upload-url`).send({ fileName: "a.pdf", contentType: "application/pdf" })).status).toBe(404);
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "EARLY_AGREEMENT" });
+      const up = await request(app).post(`/api/leases/${lease.id}/move-out/upload-url`).send({ fileName: "agreement.pdf", contentType: "application/pdf" });
+      expect(up.body.key).toMatch(new RegExp(`^leases/${lease.id}/move-out/`));
+      expect((await request(app).post(`/api/leases/${lease.id}/move-out/confirm`).send({ key: "leases/other/x.pdf", fileName: "x.pdf" })).status).toBe(400);
+      const done = await request(app).post(`/api/leases/${lease.id}/move-out/confirm`).send({ key: up.body.key, fileName: "agreement.pdf" });
+      expect(done.body.moveOut).toMatchObject({ fileName: "agreement.pdf" });
+      expect((await request(app).get(`/api/leases/${lease.id}/move-out/download-url`)).body.downloadUrl).toContain(up.body.key);
+      await request(app).delete(`/api/leases/${lease.id}/move-out`);
+      expect(mockR2.deleteObject).toHaveBeenCalledWith(up.body.key);
+    });
   });
 });
