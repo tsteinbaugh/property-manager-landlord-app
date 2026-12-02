@@ -429,3 +429,34 @@ Phase 3 pilot, court 2. 20 rows in `staging/court-denver.csv`, all NEEDS_REVIEW,
 ### Check
 - `python3 scripts/legal-tracker/check-court-research.py`: OK (CO: 151 courts, 221 rule rows).
 - Charter quotes (sections 4.2.1, 4.2.5, 4.3.1) checked against OCR of the rendered PDF pages 558-559, since the export's text layer for Part 2 of Article IV is font-encoded.
+
+## Weld rows: round 3 fixes (2026-12-02)
+
+Claude Code applied `check-weld-2026-12-02-r3.md` (last round under rule 80; no serious problems, eight minor) to `staging/court-weld.csv` and `staging/court-weld-sheriff.csv` after reading each source again: the money memo p. 5; the 19th JD small claims handout pp. 1-2; AO 2023-05 (both pages); the 2001 legal services order (OCR, with Exhibit A); CJD 23-03 (whole); CJD 98-01 (amended April 2025: I-VIII and the procedures, including 2.a-c on JDF 203 and 4 on appeals); 2001_16.pdf Rules 503 and 515 (text layer; page 3 viewed as a 150 dpi image: Rule 503(a)'s landlord/tenant sentence is inserted text, not struck); C.R.S. 13-6-411.5, 13-40-112, 13-40-113.5 and 30-1-104 whole (2026 statutes). All eight applied; none rejected. All rows stay NEEDS_REVIEW, last_checked 2026-12-02. Rewritten with Python csv (header, order and line endings unchanged: court-weld.csv LF, court-weld-sheriff.csv CRLF; field diff: court-weld.csv rule 6, notes 6, quote 2; sheriff file notes 2, citation 1).
+
+Changes (all prefixed `crt-co-weld-`):
+- `money-contempt-citation`: quote extended with the memo's next three sentences (warrant denial and bond conditions, PR bonds, fugitive information sheet; verbatim, p. 5); the rule sentence now matches them, including the court's reservation to deny warrants or set bond conditions.
+- `money-webex`: the rule's last sentence now names trials as well as contempt hearings: presumptively in person under CJD 23-03 unless the court finds good cause (or gives notice and considers the good-cause factors); the directive controls.
+- `sc-response-fees`: quote extended with "[...] It is filed at the same time the response is filed. The filing fee with a counterclaim is $31 or $46." (handout p. 2, verbatim); the rule now says that under C.R.C.P. 515(a), which controls, a default also needs proof of proper service at least 15 days before trial and the court satisfied that venue is proper.
+- `ao-2023-05-appearance-method`: 13-40-113.5(1)(a)'s 48-hour exception added to the rule as its own sentence and quoted in notes.
+- `ao-01-legal-services-fee-waiver`: the rule now carries CJD 98-01: the JDF 203 process statewide for the client of an attorney of an LSC-funded agency or a pro bono non-profit entity, and it controls; only costs owed to the state are waived; process server fees can't be waived (V: the court may pay the sheriff from mandated costs where it ordered service and delivered the papers). Worded "LSC-funded agency or pro bono non-profit entity" from 2.a-b rather than the checker's "any LSC-funded or pro bono provider", since bar, Access to Justice and law school programs go through court staff on JDF 205 (1.a), not JDF 203.
+- `sc-unserved-moved-defendant`: venue words now follow 13-6-411.5(1) ("any defendant" resides, is regularly employed, is a student at an institution of higher education, or has an office for the transaction of business, at filing); the rule names the landlord-tenant option in 411.5(2) and Rule 503(a) and the waiver by defending on the merits (411.5(3); Rule 503(b)). Notes quote the 2001 Rule 503(a) landlord/tenant sentence and 503(b); "for the courts" now covers only what the texts leave open: whether a landlord's small claim for rent or damages beyond the deposit may be brought where the rental is, under the rule's wider words ("arising from a landlord/tenant relationship", "the subject real property") or the statute's narrower ones (part 1 of article 12 of title 38, "the defendant's property"). Bears on lesson 6; nothing decided.
+- `sheriff-prepaid-fees`: notes add 13-40-112(1)'s victim-survivor exception (quoted; personal service only, posting then unavailable since (2) opens "Except as provided in subsection (1)") and (2)'s next-business-day first-class mailing by the plaintiff, each as its own sentence; citation now "Weld County Sheriff's Office, Civil Unit page; C.R.S. 30-1-104".
+- `sheriff-eviction-dob`: the (gg) note now says the writ fee is actual expenses up to $200 plus actual transportation costs (charged once per location for each service or execution), more if the work takes over two hours, charged after a detailed accounting.
+
+### Rows edited after the last check (rule 80)
+Read each against the text at sync:
+- `crt-co-weld-money-contempt-citation`: Weld money memo (Aug. 13, 2025) p. 5; CJD 23-03 IV.A.1(s), IV.D.
+- `crt-co-weld-money-webex`: CJD 23-03 IV.A.1(b) and (s), IV.D, VI; memo pp. 3-4.
+- `crt-co-weld-sc-response-fees`: 19th JD small claims handout pp. 1-2; C.R.C.P. 515(a) (2001_16.pdf pp. 11-12); C.R.C.P. 507.
+- `crt-co-weld-ao-2023-05-appearance-method`: C.R.S. 13-40-113.5(1)(a); AO 2023-05 paras. 1-4; CJD 23-03 IV.A.1, IV.B.1, IV.E.
+- `crt-co-weld-ao-01-legal-services-fee-waiver`: CJD 98-01 III, IV, V and procedures 2.a-c and 4; the 2001 order and Exhibit A.
+- `crt-co-weld-sc-unserved-moved-defendant`: C.R.S. 13-6-411.5(1), (2), (3); C.R.C.P. 503(a), (b) (2001_16.pdf p. 3); handout p. 1.
+- `crt-co-weld-sheriff-prepaid-fees`: C.R.S. 13-40-112(1), (2); 30-1-104(1)(a.5), (b.5), (c.5), (h.5), (gg), (2); 13-6-415; C.R.C.P. 504(b)(1) (2001 text).
+- `crt-co-weld-sheriff-eviction-dob`: C.R.S. 30-1-104(1)(gg); 13-40-122.
+
+The Lexis waits are unchanged (compiled Rules 503, 507, 515, 304, 343, 407 among them). `check-court-research.py`: OK (CO: 151 courts, 221 rule rows).
+
+## Weld rows: closed for tonight (2026-12-02, Claude Code)
+- Rows edited after round 3 read by Claude Code against the text: ao-2023-05 (13-40-113.5(1)(a) read whole: the choice and the 48-hour discretion match), sheriff-prepaid-fees, sc-unserved-moved-defendant. One change: sc-unserved described 13-6-411.5(2) as a "landlord-tenant option", wider than the text; now "for restrictive-covenant claims and claims under the security deposit part of the landlord-tenant law".
+- The Weld rows stay NEEDS_REVIEW: 14 wait on the compiled rules (Lexis). The rest are ready for VERIFIED at the merge into `court-rules-CO.csv`, after the pilot comparison with Taylor's case.
