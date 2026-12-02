@@ -41,3 +41,6 @@ Each item: what is stuck, the recommendation, what depends on it.
 ## [Court research] Taylor's answers, 2026-12-02 morning
 - **Phase 3 comparison facts (Taylor, in chat):** Weld County Court small claims (already recorded). The former tenants did not appear. The claim was rent plus damages to the rental (not the deposit). There was no mediator on the trial day. So the magistrate raised venue without the tenants there to object or waive it, and the open question in the rows (whether a landlord's own damage claim can use the property's county under 13-6-411.5(2)) did touch this case.
 - **Dropped (Taylor, 2026-12-02):** the idea of sending the Judicial Branch a correction about JDF 248. Nothing is needed for the app; the rows follow the rule, not the guide.
+
+## [Court research] Kit Carson sheriff pages, read 2026-12-02 morning
+- **Done:** read in Taylor's Chrome (the county site refuses plain requests). The Sheriff's Policy and Forms page links a Civil Process Fees sheet (effective March 1, 2024) and a Civil Process Information Sheet. Two rows drafted, `crt-co-kc-sheriff-service-fees` and `crt-co-kc-sheriff-writ-fee` (evictions $100 plus mileage, within the C.R.S. 30-1-104(1)(gg) cap). They get an independent check. Nothing on the site says how an eviction is scheduled.
