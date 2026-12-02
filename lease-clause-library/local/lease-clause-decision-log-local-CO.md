@@ -937,3 +937,16 @@ Round 2 (`check-pilot-misses-fbw-2026-12-02-r2.md`): no serious errors, 4 minor 
 **Rejected:** none.
 
 **Rows edited:** `edu-junked-commercial-vehicles-frederick`, `edu-solid-fuel-heat-frederick` (bodyText, notes); `edu-outdoor-lighting-frederick`, `edu-water-subbilling-frederick`, `edu-furnished-heat-frederick` (rule_type, notes). All stay NEEDS_REVIEW. Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged).
+
+## Pilot misses (Denver): round 2 fixes (2026-12-02)
+Round 2 (`check-pilot-misses-denver-2026-12-02-r2.md`): 1 serious (finding 1), 5 minor (findings 2 to 6); round 1's three serious errors confirmed fixed. Claude Code read each source before each change (rule 80): CB26-0328 (amended 6/29/2026) pages 1 to 5 on the image (1-13(b); 1-14(b)(2)(m), (q); (c)(2)(f); (d)(1), (d)(2)(ll), (mm)); C.R.S. 18-18-406.6 (`crs2026-title-18.txt`); D.R.M.C. 38-177, 54-419(d)(3), 27-243(h), 27-244(b)(1) (`denver-fixed.txt`); CB26-0561 pages 3 to 5 on the image (27-46(18), 27-47(a), (b), 27-49(a), (b)); Ord. 2025-0854 page 4 on the image (10-140(b)). All six applied as written:
+- 1 marijuana (serious): 38-177 is a chapter 38 offense 1-14 doesn't list, so 1-14(d)(2)(mm) makes it class 4 ($300, 10 days, capped at the state petty offense maximum) where no state offense prohibits the same conduct. C.R.S. 18-18-406.6 reaches only hazardous-solvent extraction (excluding alcohol and ethanol) and is a level 2 drug felony; since 1-14(b)(2)(q) and (c)(2)(f) reach only identical class 1 and 2 misdemeanors, the overlap stays under 1-13(b) with its same-conduct cap, as the new text says. Citation: CB26-0328 row now "1-14(b), (d)"; C.R.S. § 18-18-406.6 row added (READ, NEEDS_REVIEW, 2026-12-02).
+- 2 sale notices: 27-46(18) "has not received" federal or local assistance; "never received", and "apartment or mixed-use" for "multifamily residential or mixed-use".
+- 3 sale notices: 27-47(b)'s contents for federal notices; 27-49(b)'s HOST standards for local ones.
+- 4 neglected property: 10-140(b) "A building on the property is not lawfully occupied ... and the property does not show" construction.
+- 5 towing: the literal reading of the 2006 sentence is set against the head-of-space signs, "eye level" and the ten-foot placement, all sent to the city.
+- 6 income-restricted units: displaced "from their residence in Denver any time after the year 2000" (27-243(h), 27-244(b)(1)).
+
+**Rejected:** none.
+
+**Rows edited (for round 3; re-read finding 1 against CB26-0328 pages 1 to 5):** `edu-marijuana-plant-limit-denver`, `edu-sale-preservation-notices-denver`, `edu-neglected-derelict-property-denver`, `edu-towing-private-lots-denver`, `edu-income-restricted-units-denver` (bodyText, notes). Citations: one row edited, one added. Open: CB26-0328's signed text and effective date not seen. All stay NEEDS_REVIEW. Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged).
