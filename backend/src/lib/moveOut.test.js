@@ -53,6 +53,9 @@ describe("the rent charged through date follows the reason (Taylor, 2026-12-01)"
     const next = { reason: "HOLDOVER", rentOwedAfterMoveOut: true, tenancyEndsOn: "2026-05-01", keysReturned: false, keysReturnedOn: "2026-07-01" };
     validateMoveOut(lease(), next);
     expect(next).toMatchObject({ rentOwedAfterMoveOut: null, tenancyEndsOn: null, keysReturnedOn: null });
+    const left = { reason: "TENANT_LEFT", noticeGivenOn: "2026-03-01" };
+    validateMoveOut(lease(), left);
+    expect(left.noticeGivenOn).toBeNull();
   });
 });
 

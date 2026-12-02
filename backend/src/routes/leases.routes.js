@@ -291,7 +291,7 @@ function withMoveOut(lease) {
     moveOut: moveOutView(lease, lease.moveOut),
     moveOutEducation: state ? stateEducationOn(state, Object.values(EDUCATION_TOPICS).flat()) : [],
     moveOutRentClauses: rentClauses,
-    moveOutReasons: Object.entries(MOVE_OUT_REASONS).map(([key, r]) => ({ key, label: r.label, endsLabel: r.endsLabel || null, asksRentAfterLeaving: r.rentFrom === "ASK", allowsAfterEnd: Boolean(r.afterEnd), status: r.status })),
+    moveOutReasons: Object.entries(MOVE_OUT_REASONS).map(([key, r]) => ({ key, label: r.label, endsLabel: r.endsLabel || null, noticeLabel: r.noticeLabel || null, asksRentAfterLeaving: r.rentFrom === "ASK", allowsAfterEnd: Boolean(r.afterEnd), status: r.status })),
   };
 }
 

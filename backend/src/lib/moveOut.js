@@ -8,15 +8,15 @@
 
 const REASONS = {
   TERM_COMPLETED: { label: "Lease term completed", status: "EXPIRED", rentFrom: "LEASE_END" },
-  TENANT_NOTICE: { label: "Tenant gave notice to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Notice ends the tenancy on" },
-  LANDLORD_NOTICE: { label: "Landlord gave notice to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Notice ends the tenancy on" },
-  EARLY_TERMINATION_TERMS: { label: "Tenant ended it early under the lease's early termination terms", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Termination date" },
-  EARLY_BY_AGREEMENT: { label: "Ended early by agreement", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Agreed end date" },
-  TENANT_LEGAL_RIGHT: { label: "Tenant used a legal right to end it early (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
+  TENANT_NOTICE: { label: "Tenant gave notice to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Notice ends the tenancy on", noticeLabel: "Tenant's notice given on" },
+  LANDLORD_NOTICE: { label: "Landlord gave notice to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Notice ends the tenancy on", noticeLabel: "Landlord's notice given on" },
+  EARLY_TERMINATION_TERMS: { label: "Tenant ended it early under the lease's early termination terms", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Termination date", noticeLabel: "Tenant's notice given on" },
+  EARLY_BY_AGREEMENT: { label: "Ended early by agreement", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Agreed end date", noticeLabel: "Agreement signed on" },
+  TENANT_LEGAL_RIGHT: { label: "Tenant used a legal right to end it early (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy", noticeLabel: "Tenant's notice given on" },
   TENANT_DIED: { label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
   TENANT_LEFT: { label: "Tenant left without notice or agreement", status: "TERMINATED", rentFrom: "ASK" },
   HOLDOVER: { label: "Tenant stayed past the end of the lease", status: "EXPIRED", rentFrom: "MOVED_OUT", afterEnd: true },
-  EVICTION: { label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", afterEnd: true },
+  EVICTION: { label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", afterEnd: true, noticeLabel: "First notice served on" },
 };
 
 // Education the card shows for the lease's state, by topic.
@@ -110,6 +110,8 @@ function validateMoveOut(lease, next) {
   if (next.keysReturned !== true && next.keysReturnedOn) next.keysReturnedOn = null;
   if (next.rentOwedAfterMoveOut != null && r?.rentFrom !== "ASK") next.rentOwedAfterMoveOut = null;
   if (r && r.rentFrom !== "TENANCY_ENDS") next.tenancyEndsOn = null;
+  // Only a reason with a notice (or an agreement) has its date.
+  if (r && !r.noticeLabel) next.noticeGivenOn = null;
   return null;
 }
 
@@ -122,6 +124,7 @@ function moveOutView(lease, mo) {
     ...mo,
     reasonLabel: r?.label || null,
     endsLabel: r?.endsLabel || null,
+    noticeLabel: r?.noticeLabel || null,
     asksRentAfterLeaving: r?.rentFrom === "ASK",
     allowsAfterEnd: Boolean(r?.afterEnd),
     statusFor: r?.status || null,

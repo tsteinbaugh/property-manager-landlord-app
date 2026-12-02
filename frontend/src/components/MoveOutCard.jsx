@@ -276,7 +276,7 @@ export default function MoveOutCard({ lease, onSaved }) {
             </select>
           </label>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <DateField label="Notice given on" value={draft.noticeGivenOn || ""} onChange={set("noticeGivenOn")} help="If anyone gave notice." />
+            {r?.noticeLabel && <DateField label={r.noticeLabel} value={draft.noticeGivenOn || ""} onChange={set("noticeGivenOn")} />}
             {r?.endsLabel && <DateField label={r.endsLabel} value={draft.tenancyEndsOn || ""} onChange={set("tenancyEndsOn")} />}
             <DateField label="Moved out (possession returned)" value={draft.movedOutOn || ""} onChange={set("movedOutOn")} help="The day the tenant gave the home back. It can be before or after the lease's end." />
           </div>
@@ -420,7 +420,7 @@ export default function MoveOutCard({ lease, onSaved }) {
       {error && <p className="text-red-700">{error}</p>}
       <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         <Row label="How it ended">{mo.reasonLabel}</Row>
-        <Row label="Notice given">{mo.noticeGivenOn && formatDay(mo.noticeGivenOn)}</Row>
+        <Row label={mo.noticeLabel || "Notice given on"}>{mo.noticeLabel && mo.noticeGivenOn && formatDay(mo.noticeGivenOn)}</Row>
         <Row label={mo.endsLabel || "Tenancy ends"}>{mo.endsLabel && mo.tenancyEndsOn && formatDay(mo.tenancyEndsOn)}</Row>
         <Row label="Moved out (possession returned)">{mo.movedOutOn ? formatDay(mo.movedOutOn) : <span className="text-amber-700">Not entered yet</span>}</Row>
         <Row label="Keys returned">{yesNo(mo.keysReturned) && `${yesNo(mo.keysReturned)}${mo.keysReturnedOn ? `, ${formatDay(mo.keysReturnedOn)}` : ""}`}</Row>
