@@ -1034,3 +1034,21 @@ Claude Code read each source before applying every fix (rule 80).
 **Citations added:** D.R.M.C. 53-9 and 1-13(a); F.M.C. 4-96; 13-10-113(1.5).
 
 **Rows edited, for round 2:** `edu-lodgers-tax-denver` and `edu-lodging-tax-frederick` (bodyText and notes).
+
+### Lodging tax rows: round 2 check
+Round 2 (`check-lodging-tax-rows-2026-12-02-r2.md`) found:
+- **Denver:** 1 serious, 4 minor.
+- **Frederick:** 1 minor.
+
+Claude Code read the sources before applying every fix: C.R.S. 6-1-737(1)(f), (1)(m)(III), (2)(a); D.R.M.C. 1-13(b), 53-32, 53-155(a)(2), 53-9.
+
+**Denver fixes:**
+- **Serious:** round 1's advertised-price sentence repeated an error in the parent state row. Taxes are outside the "total price" unless the advertiser chooses to include them. The sentence is deleted, and the state-row fix is in needs-taylor.md item 18 for wrap-up.
+- **Title:** now "...on Short Stays". A company's stay of 30 days or more is taxed, so "Under 30 Days" was wrong.
+- **Records:** the period is stated as 53-9 words it.
+- **Government exemption:** now names who it covers.
+- **Penalties:** cites 53-32, with each 24 hours a separate violation. No dollar or jail figures, because 1-13(b) yields to 1-14, which CB26-0328 rewrites. They wait on the Denver sources report.
+
+**Frederick fix:** 13-10-113(1.5)'s $300 fine cap added.
+
+**Rows edited, for round 3:** both rows.
