@@ -628,3 +628,20 @@ Check of co-rule-398-c, 398-d, 411-a and 306-a (check-statewide-new-2026-12-02-r
   - 398(c): the consumer-contract definition was read wider than its "goods ... services ... debt" text. The $25,000 test is the total initially payable under the lease.
   - 411(a): it left out the new-trial extension (Rule 359(b); C.R.S. 13-6-311(1)(b)).
 - Claude Code read each source and applied all eleven fixes. The rows stay NEEDS_REVIEW; a round 2 can follow.
+
+## Lexis review C (2026-12-02)
+- **Review C (20 court-layer rows: Weld, the Weld sheriff, Kit Carson, Denver; `lexis-review-2026-12-02-c.md`):**
+  - 6 match (notes only), 11 had minor fixes, and 3 serious fixes. The serious ones all leaned on old rule text:
+    - crt-co-weld-sc-service-advice and crt-co-weld-sheriff-prepaid-fees still quoted the 2001 Rule 504(b)(1) family-member bar ("a landlord's relative must not serve") in their notes, with 343ab4f's correction tacked on after. Both passages now quote the current 504(b) and 304(c) (any non-party aged 18 or older), and the appended corrections are gone.
+    - crt-co-weld-sc-unserved-moved-defendant read the 2001 Rule 503(a) ("arising from a landlord/tenant relationship") as possibly letting a rent or damages claim be filed where the rental is. Rule Change 2008(17) narrowed it to "a security deposit dispute". The notes now quote the current rule; the cautious course is to file a rent or damages claim where the former tenant lives (lesson 6, matching the magistrate).
+  - The Rules for Magistrates (C.R.M. 3, 5, 8, 9; C.R.S. 13-6-501(5)): a county court magistrate needs every party's waiver for trials, motions hearings, defaults, C.R.C.P. 355 judgments and post-judgment proceedings, and a county court waiver is never deemed from silence or a failure to appear. Contempt needs none. This reaches both Weld dockets (Division C), so crt-co-weld-money-magistrate-consent's notes were fixed too (outside the 20).
+  - C.R.C.P. 306(a) counts any weekday the court is closed as a legal holiday when computing a county court period, counting backward for a step due before an event. Both closures rows now say so.
+  - 15 VERIFIED. Six stay NEEDS_REVIEW: crt-co-weld-fed-cmo-trial-prep (the unpublished trial scheduling order), crt-co-weld-money-documents-and-review (C.R.S. 13-1-124, long-arm), crt-co-weld-money-original-contracts (C.R.S. 4-3-309 and 13-25-113), crt-co-kc-ao-2021-17-efiling (C.R.C.P. 121 § 1-26), crt-co-kc-ao-2019-a-district-civil-assignment and crt-co-weld-money-magistrate-consent (clerk questions in needs-taylor.md).
+- **New Denver rows (NEEDS_REVIEW):** crt-co-den-lr-8-magistrates, crt-co-den-lr-7-set-aside-same-judge, crt-co-den-lr-6-advisement-60-days (Denver County Court local rules, Section I) and crt-co-den-jo-26-02-electronic-devices (Joint Order 26-2). Section II of the local rules covers only city ordinance infractions, so it has no row.
+- **Claude Code's checks:** every fix was read against the saved rule, order or statute before applying it, and every quote in the four new rows was matched against its saved file (JO 26-2's signature page was read on the page image). Small changes from the report's text:
+  - 13-22-311's example of compelling reasons now keeps both halves (costs above the relief sought, and earlier attempts that failed).
+  - Kit Carson's 304(k) sentence now says the court extends the time on good cause.
+  - The JO 26-2 row says civil cases are filed at the City and County Building, which a saved page supports, instead of saying they are heard there.
+  - crt-co-weld-sc-default-set-aside-appeal now gives Lexis as the source of its 515(d) quote.
+  - The report's optional small claims magistrate sentence for the Weld small claims rows wasn't added: no saved Weld source says a magistrate hears Weld small claims, so it's a clerk question.
+- **Lesson:** the same as Review B's. A correction tacked onto a stale quote leaves the row contradicting itself, so replace the stale passage instead.

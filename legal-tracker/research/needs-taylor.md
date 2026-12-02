@@ -59,3 +59,10 @@ Each item: what is stuck, the recommendation, what depends on it.
   - CJO 19-03, the e-filing mandate and the forms page are district court only.
   - A Denver row on 26-02 can be drafted with the Lexis pass.
 - **Not fetched:** Rule Change 2025(25) (C.R.C.P. 3.1 and 4, effective March 16, 2026), the district court counterpart.
+
+## [Court research] Clerk questions from Lexis review C (2026-12-02; not urgent)
+- **Not urgent:** only the clerks can answer these, and nothing in the app is blocked. Ask them when you next call, or leave them for the pilot comparison. Each row says what it does without the answer.
+  - **Weld County Court (Division C) and Denver County Court:** how does the court get a defendant's waiver of a county judge before a magistrate enters a default judgment against a defendant who never appears? The statute and rules require every party's waiver for a magistrate default, and county court never treats silence as consent. Rows: crt-co-weld-money-magistrate-consent, crt-co-den-lr-8-magistrates.
+  - **Weld County Court:** what does the eviction trial scheduling order require ("disclosures and exchanges"), and can we have a copy? It isn't published. Row: crt-co-weld-fed-cmo-trial-prep.
+  - **Weld County Court:** does a magistrate hear Weld small claims? If so, either party may object in writing 7 days before the first trial date and have a judge instead (C.R.C.P. 511(b)). Rows: the crt-co-weld-sc-* rows.
+  - **Kit Carson (13th JD):** does Magistrate Hockman also hear Kit Carson County Court or small claims cases? The rules for a magistrate in county court and small claims differ from district court. Row: crt-co-kc-ao-2019-a-district-civil-assignment.
