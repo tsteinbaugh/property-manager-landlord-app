@@ -435,6 +435,7 @@ model Lease {
   lateFeeWaivers LateFeeWaiver[]
   tenantDocuments LeaseTenantDocument[]
   moveOut         LeaseMoveOut?
+  settlement      LeaseSettlement?
 
   @@index([userId])
   @@index([propertyId])
@@ -808,6 +809,11 @@ model Income {
   lease       Lease?             @relation(fields: [leaseId], references: [id])
   documents   IncomeDocument[]
   allocations IncomeAllocation[]
+
+  // A payment toward a move-out settlement's balance (or a correcting entry,
+  // which may be negative) beyond rent and late fees (Taylor, 2026-12-01).
+  settlementId String?
+  settlement   LeaseSettlement? @relation(fields: [settlementId], references: [id])
 
   @@index([userId])
   @@index([entityId])
@@ -1491,4 +1497,44 @@ model FurnitureItem {
   @@index([userId])
   @@index([entityId])
   @@index([propertyId])
+}
+
+// The move-out settlement (Taylor, 2026-12-01): what's owed (Rent Tracker's
+// unpaid rent and late fees, plus charges typed in), less the deposits held
+// and their interest, giving a refund or a balance owed. Closing it saves the
+// figures in `closedFigures` and freezes it for good: no reopening, no edits;
+// payments and correcting entries can only be added afterward.
+model LeaseSettlement {
+  id              String    @id @default(cuid())
+  leaseId         String    @unique
+  depositInterest Decimal?  @db.Decimal(10, 2)
+  statementSentOn DateTime?
+  statementMethod String?
+  refundPaidOn    DateTime?
+  refundMethod    String?
+  refundNote      String?
+  notes           String?
+  // SETTLED, WRITTEN_OFF, LEGAL_TRACKER or COLLECTIONS; null while open.
+  closedAs        String?
+  closedAt        DateTime?
+  closedFigures   Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lease    Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  charges  SettlementCharge[]
+  payments Income[]
+}
+
+model SettlementCharge {
+  id           String   @id @default(cuid())
+  settlementId String
+  description  String
+  amount       Decimal  @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+
+  settlement LeaseSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+
+  @@index([settlementId])
 }

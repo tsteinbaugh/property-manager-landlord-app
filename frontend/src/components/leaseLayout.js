@@ -132,8 +132,8 @@ export const SECTIONS = [
     title: "Lease document",
     cards: [{ kind: "document" }, { kind: "fields", anchor: "notes", title: "Notes", core: ["notes"], alwaysEditable: true }],
   },
-  // How and when the tenancy ended (Taylor, 2026-12-01); shows once the lease has started.
-  { key: "moveout", title: "Move-out", cards: [{ kind: "moveOut" }] },
+  // How and when the tenancy ended, and the settlement (Taylor, 2026-12-01); shows once the lease has started.
+  { key: "moveout", title: "Move-out", cards: [{ kind: "moveOut" }, { kind: "settlement" }] },
 ];
 
 // Every question id some card holds.

@@ -3,6 +3,12 @@ const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
+const { settlementClosed } = require("../lib/settlement");
+
+// A payment on a lease whose move-out settlement is closed is part of the
+// frozen record: never edited or removed; a correcting entry is added instead
+// (Taylor, 2026-12-01).
+const FROZEN = { error: "This payment belongs to a closed move-out settlement: it can't be changed or removed. Add a correcting entry instead." };
 
 const REQUIRED_FIELDS = ["propertyId", "category", "amount", "date"];
 
@@ -113,6 +119,7 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
     if (!existing) {
       return res.status(404).json({ error: "Income not found" });
     }
+    if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
 
     const income = await prisma.income.update({
       where: { id: req.params.id },
@@ -127,6 +134,7 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
     if (!existing) {
       return res.status(404).json({ error: "Income not found" });
     }
+    if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
 
     // Soft delete — see tenants.routes.js's DELETE handler for the full reasoning.
     await prisma.income.update({ where: { id: req.params.id }, data: { deleted: true, deletedAt: new Date() } });
@@ -139,6 +147,7 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
     if (!existing) {
       return res.status(404).json({ error: "Income not found" });
     }
+    if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
     if (!existing.deleted) {
       return res.status(400).json({ error: "Income is not deleted" });
     }
@@ -236,6 +245,7 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
     if (!document || document.incomeId !== income.id) {
       return res.status(404).json({ error: "Document not found" });
     }
+    if (await settlementClosed(income.leaseId)) return res.status(409).json(FROZEN);
 
     await r2.deleteObject(document.documentKey);
     await prisma.incomeDocument.delete({ where: { id: document.id } });

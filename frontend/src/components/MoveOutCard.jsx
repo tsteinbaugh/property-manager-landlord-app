@@ -271,7 +271,9 @@ export default function MoveOutCard({ lease, onSaved }) {
     }
   }
 
-  const left = mo?.left?.length || 0;
+  // Once the settlement is closed, the move-out is part of the frozen record (Taylor, 2026-12-01).
+  const closed = Boolean(lease.settlement?.closedAs);
+  const left = closed ? 0 : mo?.left?.length || 0;
   const fileRef = useRef(null);
   const [busy, setBusy] = useState(false);
   // The paper behind the reason (Taylor, 2026-12-01).
@@ -481,8 +483,9 @@ export default function MoveOutCard({ lease, onSaved }) {
       title="Move-out"
       left={left}
       alwaysEditable
+      note={closed ? "The settlement is closed, so this record can't change." : null}
       action={
-        !lease.deleted && (
+        !lease.deleted && !closed && (
           <button type="button" onClick={open} className={editButton}>
             Edit
           </button>
@@ -527,10 +530,14 @@ export default function MoveOutCard({ lease, onSaved }) {
                 {mo.fileName}
               </button>
               <span className="text-xs text-stone-500">uploaded {new Date(mo.uploadedAt).toLocaleString()}</span>
-              <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="text-sm text-stone-600 hover:underline">
-                Replace
-              </button>
+              {!closed && (
+                <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="text-sm text-stone-600 hover:underline">
+                  Replace
+                </button>
+              )}
             </>
+          ) : closed ? (
+            <span className="text-stone-500">None uploaded</span>
           ) : (
             <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="text-emerald-700 hover:underline disabled:opacity-50">
               {busy ? "Uploading..." : "Upload a copy"}
@@ -548,6 +555,7 @@ export default function MoveOutCard({ lease, onSaved }) {
       </div>
       <Education rows={education} state={state} />
       {!lease.deleted &&
+        !closed &&
         (confirmRemove ? (
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2">
             <span className="text-stone-700">Remove this move-out record? Rent Tracker goes back to the lease's own dates; the lease's status stays as it is.</span>

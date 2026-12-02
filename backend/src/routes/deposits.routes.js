@@ -1,6 +1,11 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
+const { settlementClosed } = require("../lib/settlement");
+
+// Once the lease's move-out settlement is closed, its deposits are part of
+// the frozen record (Taylor, 2026-12-01).
+const FROZEN = { error: "This lease's move-out settlement is closed: its deposits can't be changed." };
 
 const REQUIRED_FIELDS = ["leaseId", "type", "amountHeld", "dateReceived"];
 
@@ -122,6 +127,7 @@ router.put("/:id", async (req, res) => {
   if (!existing || existing.userId !== req.currentUser.id) {
     return res.status(404).json({ error: "Deposit not found" });
   }
+  if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
 
   const deposit = await prisma.deposit.update({
     where: { id: req.params.id },
@@ -139,6 +145,7 @@ router.delete("/:id", async (req, res) => {
   if (!existing || existing.userId !== req.currentUser.id) {
     return res.status(404).json({ error: "Deposit not found" });
   }
+  if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
 
   await prisma.deposit.delete({ where: { id: req.params.id } });
 
@@ -156,6 +163,7 @@ router.post("/:id/deductions", async (req, res) => {
   if (!deposit || deposit.userId !== req.currentUser.id) {
     return res.status(404).json({ error: "Deposit not found" });
   }
+  if (await settlementClosed(deposit.leaseId)) return res.status(409).json(FROZEN);
 
   await prisma.depositDeduction.create({
     data: { depositId: deposit.id, description, amount },
@@ -174,6 +182,7 @@ router.delete("/:id/deductions/:deductionId", async (req, res) => {
   if (!deposit || deposit.userId !== req.currentUser.id) {
     return res.status(404).json({ error: "Deposit not found" });
   }
+  if (await settlementClosed(deposit.leaseId)) return res.status(409).json(FROZEN);
 
   const deduction = await prisma.depositDeduction.findUnique({
     where: { id: req.params.deductionId },

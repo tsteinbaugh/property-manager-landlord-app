@@ -6,6 +6,7 @@ import FeesSection from "../components/FeesSection";
 import LeaseBuilderSection from "../components/LeaseBuilderSection";
 import TenantDocumentsCard from "../components/TenantDocumentsCard";
 import MoveOutCard from "../components/MoveOutCard";
+import SettlementCard from "../components/SettlementCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
@@ -284,6 +285,8 @@ export default function LeaseDetailPage() {
         return <LeaseCard key={card.anchor} lease={lease} catalog={catalog} card={card} onSaved={load} />;
       case "moveOut":
         return <MoveOutCard key="move-out" lease={lease} onSaved={load} />;
+      case "settlement":
+        return <SettlementCard key="settlement" lease={lease} onSaved={load} />;
       case "firstMonth":
         return lockWrap(<FirstMonthSection key="first-month" lease={lease} onSaved={load} />, "first-month");
       case "rentPayment":
@@ -301,8 +304,8 @@ export default function LeaseDetailPage() {
           <div key="deposits-held" className="space-y-3">
             <h3 className="text-base font-semibold text-stone-900">Deposits held</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <DepositCard leaseId={id} type="SECURITY" label="Security deposit" deposit={deposits.find((d) => d.type === "SECURITY") || null} onChange={load} />
-              <DepositCard leaseId={id} type="PET" label="Pet deposit" deposit={deposits.find((d) => d.type === "PET") || null} onChange={load} />
+              <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} type="SECURITY" label="Security deposit" deposit={deposits.find((d) => d.type === "SECURITY") || null} onChange={load} />
+              <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} type="PET" label="Pet deposit" deposit={deposits.find((d) => d.type === "PET") || null} onChange={load} />
             </div>
           </div>
         );
@@ -672,7 +675,7 @@ const EMPTY_DEPOSIT_FORM = {
   returnedDate: "",
 };
 
-function DepositCard({ leaseId, type, label, deposit, onChange }) {
+function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed }) {
   const api = useApi();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(deposit ? depositToForm(deposit) : EMPTY_DEPOSIT_FORM);
@@ -750,7 +753,7 @@ function DepositCard({ leaseId, type, label, deposit, onChange }) {
     <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
       <div className="flex items-center justify-between">
         <h3 className="font-medium text-stone-900">{label}</h3>
-        {!editing && deposit && (
+        {!editing && deposit && !closed && (
           <div className="flex gap-3 text-sm">
             <button onClick={startEditing} className="text-emerald-700 hover:underline">
               Edit
@@ -883,13 +886,21 @@ function DepositCard({ leaseId, type, label, deposit, onChange }) {
                       <span>
                         {d.description} — {money(d.amount)}
                       </span>
-                      <button onClick={() => handleRemoveDeduction(d.id)} className="text-red-600 hover:underline">
-                        Remove
-                      </button>
+                      {!closed && (
+                        <button onClick={() => handleRemoveDeduction(d.id)} className="text-red-600 hover:underline">
+                          Remove
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
               )}
+              {/* After a move-out, charges go on the Settlement card (Taylor, 2026-12-01). */}
+              {closed ? (
+                <p className="mt-2 text-xs text-stone-500">The move-out settlement is closed, so this deposit can't change.</p>
+              ) : moveOut ? (
+                <p className="mt-2 text-xs text-stone-500">Move-out charges go on the Settlement card, in the Move-out section.</p>
+              ) : (
               <form onSubmit={handleAddDeduction} className="mt-2 flex gap-2">
                 <input
                   value={deductionForm.description}
@@ -913,6 +924,7 @@ function DepositCard({ leaseId, type, label, deposit, onChange }) {
                   Add
                 </button>
               </form>
+              )}
             </div>
           </div>
         )

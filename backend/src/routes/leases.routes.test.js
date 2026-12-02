@@ -2546,4 +2546,82 @@ describe("leases routes", () => {
       expect(mockR2.deleteObject).toHaveBeenCalledWith(up.body.key);
     });
   });
+
+  describe("the move-out settlement (Taylor, 2026-12-01)", () => {
+    let lease;
+    const paid = (period, amount = 1500) =>
+      prisma.income.create({ data: { userId: property.userId, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, category: "RENT", amount, date: new Date(period), appliesToPeriod: new Date(period) } });
+    beforeEach(async () => {
+      lease = await prisma.lease.create({
+        data: { propertyId: property.id, userId: property.userId, startDate: new Date("2020-01-01"), endDate: new Date("2020-06-30"), monthlyRent: "1500.00", stage: "SIGNED" },
+      });
+      await prisma.deposit.create({ data: { userId: property.userId, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, type: "SECURITY", amountHeld: 1000, dateReceived: new Date("2020-01-01") } });
+    });
+
+    it("needs the move-out first", async () => {
+      expect((await request(app).get(`/api/leases/${lease.id}/settlement`)).status).toBe(400);
+    });
+
+    it("charges less the deposit give a refund; closing freezes it for good and records the deposit, and only additions follow", async () => {
+      for (const m of ["01", "02", "03", "04", "05", "06"]) await paid(`2020-${m}-01`);
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_ENDED", movedOutOn: "2020-06-30" });
+      let res = await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Carpet cleaning", amount: 300 });
+      expect(res.status).toBe(201);
+      expect(res.body.figures).toMatchObject({ rentOwed: 0, lateFeesOwed: 0, chargesTotal: 300, depositsHeld: 1000, refundDue: 700, balanceOwed: 0 });
+      res = await request(app).put(`/api/leases/${lease.id}/settlement`).send({ depositInterest: 12.5 });
+      expect(res.body.figures.refundDue).toBe(712.5);
+
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/close`).send({ closedAs: "SETTLED" });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/Record when it was paid/);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/close`).send({ closedAs: "WRITTEN_OFF" })).body.error).toMatch(/Nothing is owed/);
+
+      await request(app).put(`/api/leases/${lease.id}/settlement`).send({ refundPaidOn: "2020-07-20", refundMethod: "CHECK_MAIL", statementSentOn: "2020-07-20", statementMethod: "MAIL" });
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/close`).send({ closedAs: "SETTLED" });
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ closedAs: "SETTLED", closedAsLabel: "Settled" });
+      const deposit = await prisma.deposit.findFirst({ where: { leaseId: lease.id } });
+      expect(deposit).toMatchObject({ status: "PARTIALLY_RETURNED" });
+      expect(Number(deposit.returnedAmount)).toBe(700);
+
+      // Frozen: no edits anywhere it reaches, no reopening.
+      expect((await request(app).put(`/api/leases/${lease.id}/settlement`).send({ notes: "x" })).status).toBe(409);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "More", amount: 5 })).status).toBe(409);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/close`).send({ closedAs: "SETTLED" })).status).toBe(400);
+      expect((await request(app).put(`/api/leases/${lease.id}/move-out`).send({ notes: "x" })).status).toBe(409);
+      expect((await request(app).delete(`/api/leases/${lease.id}/move-out`)).status).toBe(409);
+      expect((await request(app).put(`/api/deposits/${deposit.id}`).send({ storageMethod: "x" })).status).toBe(409);
+      const rent = await prisma.income.findFirst({ where: { leaseId: lease.id } });
+      expect((await request(app).put(`/api/income/${rent.id}`).send({ amount: 1 })).status).toBe(409);
+      expect((await request(app).delete(`/api/income/${rent.id}`)).status).toBe(409);
+      expect((await request(app).post(`/api/leases/${lease.id}/late-fee-waivers`).send({ period: "2020-02-01" })).status).toBe(409);
+
+      // Additions still go in, beside the saved figures.
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/payments`).send({ date: "2020-08-01", amount: -50, notes: "Bank fee on the refund check" });
+      expect(res.status).toBe(201);
+      expect(res.body.figures.refundDue).toBe(712.5);
+      expect(res.body.sinceClosing.total).toBe(-50);
+    });
+
+    it("a balance owed can't close as settled; written off keeps the whole deposit; the Dashboard lists it while open", async () => {
+      for (const m of ["01", "02", "03", "04", "05"]) await paid(`2020-${m}-01`);
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_ENDED", movedOutOn: "2020-06-30" });
+      let res = await request(app).get(`/api/leases/${lease.id}/settlement`);
+      expect(res.body.figures).toMatchObject({ rentOwed: 1500, balanceOwed: 500, refundDue: 0 });
+      expect((await request(app).get("/api/rent-status/settlements-open")).body.map((x) => x.leaseId)).toContain(lease.id);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/payments`).send({ date: "2020-08-01", amount: -5 })).status).toBe(400);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/close`).send({ closedAs: "SETTLED" })).body.error).toMatch(/still owes \$500.00/);
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/close`).send({ closedAs: "WRITTEN_OFF" });
+      expect(res.status).toBe(200);
+      expect(await prisma.deposit.findFirst({ where: { leaseId: lease.id } })).toMatchObject({ status: "FORFEITED" });
+      expect((await request(app).get("/api/rent-status/settlements-open")).body.map((x) => x.leaseId)).not.toContain(lease.id);
+    });
+
+    it("a deleted payment no longer counts as paid in Rent Tracker", async () => {
+      const inc = await paid("2020-01-01");
+      await request(app).delete(`/api/income/${inc.id}`);
+      const rows = (await request(app).get(`/api/leases/${lease.id}/rent-tracker`)).body;
+      expect(rows[0].collectedRent).toBe(0);
+    });
+  });
 });

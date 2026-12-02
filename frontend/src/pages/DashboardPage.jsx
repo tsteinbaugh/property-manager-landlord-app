@@ -12,6 +12,7 @@ export default function DashboardPage() {
   const [properties, setProperties] = useState([]);
   const [rentStatuses, setRentStatuses] = useState([]);
   const [maintenanceStatuses, setMaintenanceStatuses] = useState([]);
+  const [settlementsOpen, setSettlementsOpen] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,8 +21,10 @@ export default function DashboardPage() {
       api.get("/api/properties"),
       api.get("/api/rent-status"),
       api.get("/api/maintenance-status"),
+      api.get("/api/rent-status/settlements-open"),
     ])
-      .then(([entityData, propertyData, rentStatusData, maintenanceStatusData]) => {
+      .then(([entityData, propertyData, rentStatusData, maintenanceStatusData, settlementData]) => {
+        setSettlementsOpen(settlementData);
         setEntities(entityData);
         setProperties(propertyData);
         setRentStatuses(rentStatusData);
@@ -44,7 +47,7 @@ export default function DashboardPage() {
         overdueSchedulesCount: 0,
       };
       const severity = Math.max(rentSeverity(rent.status), maintenanceSeverity(maintenance.status));
-      const flags = buildFlags({ rent, maintenance });
+      const flags = buildFlags({ rent, maintenance, settlementOpen: settlementsOpen.some((x) => x.propertyId === property.id) });
       return { property, severity, flags };
     })
     .sort((a, b) => b.severity - a.severity);

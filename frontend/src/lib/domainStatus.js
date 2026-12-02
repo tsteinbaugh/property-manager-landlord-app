@@ -36,8 +36,11 @@ function money(amount) {
 // One line per real thing worth surfacing — nothing printed for a clean
 // domain, matching the existing "hide the pill when paid up" instinct
 // instead of a card full of reassuring non-news.
-export function buildFlags({ rent, maintenance }) {
+export function buildFlags({ rent, maintenance, settlementOpen = false }) {
   const flags = [];
+
+  // A move-out recorded and its settlement not closed yet (Taylor, 2026-12-01).
+  if (settlementOpen) flags.push({ text: "Move-out: settlement open", severity: 1 });
 
   if (rent) {
     // Rent and fees are reported separately: a fee is not rent, so it must

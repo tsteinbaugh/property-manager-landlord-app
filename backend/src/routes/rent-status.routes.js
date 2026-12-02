@@ -1,6 +1,7 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
-const { buildRentTracker, summarizeRentStatus, RENT_TRACKER_CATEGORIES } = require("../lib/rentTracker");
+const { buildRentTracker, summarizeRentStatus } = require("../lib/rentTracker");
+const { loadRentTrackerIncomes } = require("../lib/rentTrackerIncomes");
 
 // Portfolio-wide rollup: one row per property with an active/month-to-month
 // lease, status only (not the full per-period table — that's what
@@ -9,6 +10,16 @@ const { buildRentTracker, summarizeRentStatus, RENT_TRACKER_CATEGORIES } = requi
 // full Rent Tracker (N+1) or duplicating "which lease is active, what does
 // its history roll up to" logic in more than one frontend page.
 const router = express.Router();
+
+// Leases with a move-out recorded and the settlement not yet closed, for
+// the Dashboard's "Move-out: settlement open" (Taylor, 2026-12-01).
+router.get("/settlements-open", async (req, res) => {
+  const leases = await prisma.lease.findMany({
+    where: { userId: req.currentUser.id, deleted: false, moveOut: { isNot: null }, OR: [{ settlement: null }, { settlement: { closedAs: null } }], property: { archived: false } },
+    select: { id: true, propertyId: true },
+  });
+  res.json(leases.map((l) => ({ leaseId: l.id, propertyId: l.propertyId })));
+});
 
 router.get("/", async (req, res) => {
   // Archived properties drop out of the Dashboard entirely, same as everywhere else.
@@ -23,9 +34,7 @@ router.get("/", async (req, res) => {
   const results = await Promise.all(
     leases.map(async (lease) => {
       const [incomes, waivers] = await Promise.all([
-        prisma.income.findMany({
-          where: { leaseId: lease.id, category: { in: RENT_TRACKER_CATEGORIES }, appliesToPeriod: { not: null } },
-        }),
+        loadRentTrackerIncomes(lease.id),
         prisma.lateFeeWaiver.findMany({ where: { leaseId: lease.id } }),
       ]);
       const rows = buildRentTracker({ lease, incomes, waivers, today: new Date() });

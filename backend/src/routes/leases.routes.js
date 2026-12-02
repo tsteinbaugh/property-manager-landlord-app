@@ -15,7 +15,7 @@ const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
-const { moveOutView, validateMoveOut, hasEarlyTerminationClause, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
+const { moveOutView, validateMoveOut, hasEarlyTerminationClause, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { CLAUSE_RESEARCH_METADATA } = require("../lib/clauseResearchMetadata");
 const { picked, pickedState, PICKED_RULES, LATE_FEE_IDS } = require("../lib/pickedClauses");
@@ -30,40 +30,8 @@ const {
   monthStart,
 } = require("../lib/rentTracker");
 
-// Assembles the flat "income unit" list buildRentTracker expects: every
-// plain single-category Income row tied to this lease, plus one unit per
-// IncomeAllocation line item on a split payment (sharing that payment's
-// Income id/date/method, since it's still just one real transaction). A
-// payment only gets IncomeAllocation children when it actually spans more
-// than one category/period — see the schema comment on IncomeAllocation.
-async function loadRentTrackerIncomes(leaseId) {
-  const [plainIncomes, allocationRows] = await Promise.all([
-    prisma.income.findMany({
-      where: {
-        leaseId,
-        category: { in: RENT_TRACKER_CATEGORIES },
-        appliesToPeriod: { not: null },
-        allocations: { none: {} },
-      },
-    }),
-    prisma.incomeAllocation.findMany({
-      where: { income: { leaseId } },
-      include: { income: { select: { date: true, method: true } } },
-    }),
-  ]);
-
-  const allocationUnits = allocationRows.map((a) => ({
-    id: a.incomeId,
-    leaseId,
-    category: a.category,
-    amount: a.amount,
-    appliesToPeriod: a.period,
-    date: a.income.date,
-    method: a.income.method,
-  }));
-
-  return [...plainIncomes, ...allocationUnits];
-}
+const { loadRentTrackerIncomes } = require("../lib/rentTrackerIncomes");
+const { computeSettlement, closeError, depositUpdates, settlementView, STATEMENT_METHODS, CLOSE_AS, settlementClosed } = require("../lib/settlement");
 
 const REQUIRED_FIELDS = ["propertyId", "startDate", "monthlyRent"];
 
@@ -168,6 +136,7 @@ function givenDocuments(lease) {
 const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
   leaseClauses: true,
+  settlement: { select: { closedAs: true, closedAt: true } },
   property: {
     include: { entity: { include: { user: { select: { facts: true, name: true } } } }, documents: { select: { kind: true, fileName: true, uploadedAt: true } }, appliances: { where: { active: true } }, furnitureItems: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
   },
@@ -1483,6 +1452,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   router.put("/:id/move-out", async (req, res) => {
     const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true } });
     if (!lease || lease.userId !== req.currentUser.id || lease.deleted) return res.status(404).json({ error: "Lease not found" });
+    if (await settlementClosed(lease.id)) return res.status(409).json({ error: "This lease's move-out settlement is closed: nothing on it can be changed. Add a payment or a correcting entry instead." });
     if (lease.status === "MONTH_TO_MONTH" && req.body?.reason === "TERM_ENDED") return res.status(400).json({ error: "This lease is month-to-month: pick \"Month-to-month ended by notice\"." });
     const body = req.body || {};
     const data = {};
@@ -1522,6 +1492,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
     if (!lease.moveOut) {
       res.status(404).json({ error: "Record the move-out first" });
+      return null;
+    }
+    if (req.method !== "GET" && (await settlementClosed(lease.id))) {
+      res.status(409).json({ error: "This lease's move-out settlement is closed: nothing on it can be changed." });
       return null;
     }
     return lease;
@@ -1565,10 +1539,127 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   router.delete("/:id/move-out", async (req, res) => {
     const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
     if (!lease || lease.userId !== req.currentUser.id) return res.status(404).json({ error: "Lease not found" });
+    if (await settlementClosed(lease.id)) return res.status(409).json({ error: "This lease's move-out settlement is closed: nothing on it can be changed. Add a payment or a correcting entry instead." });
     const existing = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
     if (existing?.documentKey) await r2.deleteObject(existing.documentKey);
     await prisma.leaseMoveOut.deleteMany({ where: { leaseId: lease.id } });
     res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+
+  // The move-out settlement (Taylor, 2026-12-01); lib/settlement.js.
+  const SETTLEMENT_FIELDS = ["depositInterest", "statementSentOn", "statementMethod", "refundPaidOn", "refundMethod", "refundNote", "notes"];
+  const SETTLEMENT_DATES = ["statementSentOn", "refundPaidOn"];
+  const settlementInclude = { charges: { orderBy: { createdAt: "asc" } }, payments: { where: { deleted: false }, orderBy: { date: "asc" } } };
+  async function settlementLease(req, res, { write = false } = {}) {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true, settlement: { include: settlementInclude } } });
+    if (!lease || lease.userId !== req.currentUser.id || lease.deleted) {
+      res.status(404).json({ error: "Lease not found" });
+      return null;
+    }
+    if (!lease.moveOut) {
+      res.status(400).json({ error: "Record the move-out first." });
+      return null;
+    }
+    if (write && lease.settlement?.closedAs) {
+      res.status(409).json({ error: "This settlement is closed: it can't be changed or reopened. Add a payment or a correcting entry instead." });
+      return null;
+    }
+    return lease;
+  }
+  async function liveFigures(lease) {
+    const [incomes, waivers, deposits] = await Promise.all([
+      loadRentTrackerIncomes(lease.id),
+      prisma.lateFeeWaiver.findMany({ where: { leaseId: lease.id } }),
+      prisma.deposit.findMany({ where: { leaseId: lease.id }, include: { deductions: true } }),
+    ]);
+    const rows = buildRentTracker({ lease, incomes, waivers, today: new Date() });
+    return computeSettlement({ rows, deposits, settlement: lease.settlement });
+  }
+  async function sendSettlement(res, leaseId, status = 200) {
+    const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: { moveOut: true, settlement: { include: settlementInclude } } });
+    const closed = lease.settlement?.closedAs;
+    const live = closed ? null : await liveFigures(lease);
+    const laterIncomes = closed
+      ? await prisma.income.findMany({ where: { leaseId, deleted: false, createdAt: { gt: lease.settlement.closedAt } }, orderBy: { createdAt: "asc" } })
+      : [];
+    res.status(status).json(settlementView({ settlement: lease.settlement, live, laterIncomes }));
+  }
+
+  router.get("/:id/settlement", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    await sendSettlement(res, lease.id);
+  });
+
+  router.put("/:id/settlement", async (req, res) => {
+    const lease = await settlementLease(req, res, { write: true });
+    if (!lease) return;
+    const body = req.body || {};
+    const data = {};
+    for (const f of SETTLEMENT_FIELDS) {
+      if (!(f in body)) continue;
+      const v = body[f] === "" ? null : body[f];
+      data[f] = SETTLEMENT_DATES.includes(f) && v ? new Date(v) : v;
+    }
+    if (data.depositInterest != null && !(Number(data.depositInterest) >= 0)) return res.status(400).json({ error: "Interest must be $0 or more." });
+    if (data.statementMethod != null && !STATEMENT_METHODS.includes(data.statementMethod)) return res.status(400).json({ error: `statementMethod must be one of: ${STATEMENT_METHODS.join(", ")}` });
+    if (data.refundMethod != null && !MOVE_OUT_METHODS.includes(data.refundMethod)) return res.status(400).json({ error: `refundMethod must be one of: ${MOVE_OUT_METHODS.join(", ")}` });
+    await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, ...data }, update: data });
+    await sendSettlement(res, lease.id);
+  });
+
+  router.post("/:id/settlement/charges", async (req, res) => {
+    const lease = await settlementLease(req, res, { write: true });
+    if (!lease) return;
+    const { description, amount } = req.body || {};
+    if (!description?.trim() || !(Number(amount) > 0)) return res.status(400).json({ error: "A charge needs a description and an amount over $0." });
+    const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
+    await prisma.settlementCharge.create({ data: { settlementId: s.id, description: description.trim(), amount: Number(amount) } });
+    await sendSettlement(res, lease.id, 201);
+  });
+
+  router.delete("/:id/settlement/charges/:chargeId", async (req, res) => {
+    const lease = await settlementLease(req, res, { write: true });
+    if (!lease) return;
+    const charge = lease.settlement?.charges.find((c) => c.id === req.params.chargeId);
+    if (!charge) return res.status(404).json({ error: "Charge not found" });
+    await prisma.settlementCharge.delete({ where: { id: charge.id } });
+    await sendSettlement(res, lease.id);
+  });
+
+  // A payment toward the balance beyond rent and late fees, or a correcting
+  // entry (negative, with a note). Allowed after closing too: it's added,
+  // never an edit. One Income row, like every real payment.
+  router.post("/:id/settlement/payments", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const { date, method, notes } = req.body || {};
+    const amount = Number(req.body?.amount);
+    if (!date || !amount) return res.status(400).json({ error: "Missing required field(s): date, amount" });
+    if (amount < 0 && !notes?.trim()) return res.status(400).json({ error: "A correcting entry (a negative amount) needs a note saying what it corrects." });
+    const property = await prisma.property.findUnique({ where: { id: lease.propertyId } });
+    const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
+    await prisma.income.create({
+      data: { userId: lease.userId, entityId: property.entityId, propertyId: lease.propertyId, leaseId: lease.id, settlementId: s.id, category: "OTHER", amount, date: new Date(date), method: method || null, notes: notes?.trim() || "Move-out settlement" },
+    });
+    await sendSettlement(res, lease.id, 201);
+  });
+
+  // Closing freezes the settlement for good (Taylor, 2026-12-01): its figures
+  // are saved, the deposits record what came back, and nothing reopens it.
+  router.post("/:id/settlement/close", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const { closedAs } = req.body || {};
+    const figures = await liveFigures(lease);
+    const error = closeError(figures, lease.settlement, closedAs);
+    if (error) return res.status(400).json({ error });
+    const settlement = lease.settlement || (await prisma.leaseSettlement.create({ data: { leaseId: lease.id } }));
+    await prisma.$transaction([
+      ...depositUpdates(figures, settlement).map((u) => prisma.deposit.update({ where: { id: u.id }, data: u.data })),
+      prisma.leaseSettlement.update({ where: { id: settlement.id }, data: { closedAs, closedAt: new Date(), closedFigures: figures } }),
+    ]);
+    await sendSettlement(res, lease.id);
   });
 
   router.post("/:id/fees", async (req, res) => {
@@ -1936,6 +2027,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(404).json({ error: "Lease not found" });
     }
 
+    if (await settlementClosed(lease.id)) return res.status(409).json({ error: "This lease's move-out settlement is closed: late fee waivers can't change." });
     const normalizedPeriod = monthStart(period);
     const existing = await prisma.lateFeeWaiver.findUnique({
       where: { leaseId_period: { leaseId: lease.id, period: normalizedPeriod } },
@@ -1957,6 +2049,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(404).json({ error: "Lease not found" });
     }
 
+    if (await settlementClosed(lease.id)) return res.status(409).json({ error: "This lease's move-out settlement is closed: late fee waivers can't change." });
     const waiver = await prisma.lateFeeWaiver.findUnique({ where: { id: req.params.waiverId } });
     if (!waiver || waiver.leaseId !== lease.id) {
       return res.status(404).json({ error: "Waiver not found" });
