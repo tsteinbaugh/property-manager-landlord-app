@@ -1183,3 +1183,13 @@ Claude Code read each operative section before applying any edit (rule 80):
 Regulation 11 binds only the water supplier. The town code is stricter, and it stands.
 
 **Checks:** the septic row goes to round 3 (its last) and the backflow row to round 2.
+
+### Frederick water clause: round 2 check
+Round 2 (`check-frederick-water-clause-2026-12-02-r2.md`) found 0 serious and 3 minor. Every round 1 fix held up. The leak row's sentence and its CONDITIONAL/REQUIRED tag were confirmed.
+
+**Applied:**
+- **m1:** one passage per fee answer (`{{#allocation_fee:...}}`). "None" now prints a plain no-fee sentence, and "percent" reads "2% of Tenant's share of each Town bill".
+- **m2:** the pass-through cap doesn't count the administrative fee (13-3-319(b)(2), last sentence, read).
+- **m3:** the notes are corrected.
+
+The clause goes to round 3, its last.
