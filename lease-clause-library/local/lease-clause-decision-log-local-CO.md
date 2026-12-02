@@ -777,3 +777,24 @@ No flags: every parent was read, and none states a silence that these rules cont
 - Contractor licensing (6-37) for a landlord's own work, and the other part 2 UNSUREs (13-3-322, 10-282, 10-198, 10-248, 10-270, 10-255, LUC 16-2-40(D)(7)): outside tonight's brief; still open in the findings file.
 - 13-3-309 (curb boxes and meter pit lids) and 13-3-311 (meter access): read with 13-3-302 but not folded in; part 2's other YES items (11-55 alone, 11-57, 11-74, 8-24, 8-41, 7-120, 7-142, 10-247, 10-152(e), 13-3-305, 16-2-30(F)(11), 16-11-150) are not drafted tonight. 11-55 and 11-58 appear only inside the right-of-way row.
 - Insect screens: still wait on the IPMC 2024 base text (part 4).
+
+## Frederick: round 1 fixes (2026-12-02)
+Round 1 (`check-frederick-2026-12-02-r1.md`): no serious errors, 11 minor, plus citation gaps. Claude Code read each source before each change: F.M.C. 1-21, 1-71, 1-72, 10-7(e), 10-9, 6-7, 6-10, 6-13, 11-54, 11-55(a), (d)(4), 11-58, 13-3-302(c), 13-4-400(a) (`frederick-fixed.txt`); LUC 16-4-80(B), (G)(1)(a) (`luc.txt`); C.R.S. 31-15-401(1)(c), 38-12-505(1)(b), 38-12-506 whole (`_state/statutes/`). All applied, wording as the checker proposed:
+- 1a, 4a: 10-7(e)'s proviso ("provided that there is no counterpart state statute for which, upon conviction, incarceration is possible") added to the penalty sentence.
+- 1b: 13-3-302(c) reads "the owner or the contractor or agent"; "owner's" dropped.
+- 2a: 13-4-400(a)'s "unless" may govern the well-water limb too ("any other cross-connection"); both limbs now share the exception, and the row adds the cautious course of no well-to-town connection at all.
+- 2b: 16-4-80(B) applies to new development, redevelopment and substantial improvements; added, with (B) cited.
+- 2c: C.R.S. 38-12-506(2) lets a tenant of an unsubsidized single-family home take on a 505(1) characteristic by a separate signed agreement; "is your problem" now "can become your problem".
+- 3a: "designate as criminal or noncriminal" (10-7(e)'s words), the proviso, and 1-71 added.
+- 3b: 11-54 puts care and pruning in the strip on "the property owner" only; the duties sentence now says so.
+- 3c: 31-15-401(1)(c)'s "tenant in lawful possession" and "before a fine or other liability is imposed"; 11-55(d)(4)'s "or such other time as deemed reasonable" by the Town Manager.
+- 5a: 6-10 also exempts persons or businesses under contract with the Town and "volunteered charitable and nonprofit businesses"; both named.
+- 5b: 6-13 opens "Except as otherwise provided herein"; 6-7's penalty falls on a licensee who "continues to engage in the business or activity" after the 15-day grace period.
+- 6 (citations): six rows added (READ, NEEDS_REVIEW, 2026-12-02), each after its clause's existing rows: "F.M.C. §§ 1-71, 1-72, 10-7, 10-9 (violations and penalties)" for the water, backflow, right-of-way and dangerous-places rows (the shared 2026-11-25 LEAD row has no clause_id, so it doesn't cover them); "C.R.S. §§ 38-12-505(1)(b)(IV), 38-12-506" for backflow; "F.M.C. § 1-21" for dangerous places.
+
+**Rejected:** none.
+
+**Rows edited (for round 2)**
+- bodyText and notes (a round 1 line appended): `edu-water-service-line-freeze-frederick`, `edu-backflow-testing-frederick`, `edu-right-of-way-landscaping-frederick`, `edu-dangerous-places-frederick`, `edu-business-license-frederick`.
+- Citations: the six rows above; no existing citation row changed.
+All five stay NEEDS_REVIEW (is_active FALSE). Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and order unchanged; field diff shows only bodyText and notes on these five rows).
