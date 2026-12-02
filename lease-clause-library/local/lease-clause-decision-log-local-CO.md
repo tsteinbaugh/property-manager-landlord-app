@@ -754,3 +754,7 @@ Round 3 (`check-boulder-batch2-2026-12-02-r3.md`) was the last: one serious, thr
 - edu-open-burning-outdoor-fireplaces-boulder (optional): the outdoor wood fire ban keeps "except in the cases listed above".
 Lesson: a city rule touching a field the state calls a statewide concern needs the uniformity section read, not only the section on the duty itself (the Colorado topic note already pointed to 112.5).
 Batch 2's rows stay NEEDS_REVIEW (is_active FALSE) for the place review.
+
+## Weld County: round 3 fixes, applied by Claude Code (2026-12-02)
+Round 3 (`check-weld-county-2026-12-02-r3.md`) was the last: three minor. Claude Code read the 8-9-50 definitions ("Threatened discharge means a condition creating a substantial probability of harm..."; "Illicit connection means ... any drain or conveyance ... which allows an illicit discharge to enter the MS4 ... and any connection to the MS4 from indoor drains, sump pumps and sinks") and applied all three: the stormwater row's threatened-discharge threshold and illicit-connection scope, and the pets row's stale kennel note. Kennels are special review uses only, in the A zone and C-1 to C-3 (the checker's whole-code search).
+Weld County's 13 new rows stay NEEDS_REVIEW (is_active FALSE) for the place review.
