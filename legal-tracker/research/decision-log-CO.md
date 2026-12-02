@@ -488,3 +488,24 @@ Rejected or changed from the checker's wording:
 
 ### Rows edited after round 1 (for round 2)
 status-charter-rules, filing-in-person, dcc-efile-attorneys, self-help-center, closures-vs-legal-holidays, civil-appeal-deadlines, appeal-transcript-deposit, records-sealed-eviction-access, foreign-judgments, sheriff-writ-fee, sheriff-service-fees, sheriff-collection-fees, sc-mandatory-mediation, sc-filing-venue-denver (14, all prefixed `crt-co-den-`). Unchanged: civil-case-types-limits, civil-fees-state-schedule, courtroom-reassignment, civil-returns-teams, interpreters, dist-not-combined. Lexis waits unchanged (Rule 411, C.R.C.P. 6/306, Rule 305.5). `check-court-research.py`: OK (CO: 151 courts, 221 rule rows).
+
+## Denver County Court rows: round 2 fixes (2026-12-02)
+
+Applied the 8 minor findings of `check-denver-court-2026-12-02-r2.md` to `staging/court-denver.csv`, each source re-read first (Denver Charter § 4.3.1; `efile.html` "Organization Types, Filing & Access"; C.R.S. 24-11-110 with its annotations; 13-6-311 whole; 13-40-117; 13-53-102, -103 and 13-6-104; D.R.M.C. §§ 14-10 (column order checked with `cols.py`, PDF p. 1060), 14-123(a)(15), (d); CJD 98-01 §§ III, IV). All rows stay NEEDS_REVIEW; last_checked 2026-12-02. Field diff: only the fields below changed.
+
+Changes (all prefixed `crt-co-den-`):
+- `status-charter-rules`: rule now follows the charter's "shall": the presiding judge "must, with a majority of the judges, adopt written rules for the court, which may not be inconsistent with" state law, the charter and ordinances, or the C.R.C.P. Citation adds art. VI, § 21 (optional item taken; § 21 read: rules for "the administration of all courts" and "practice and procedure in civil and criminal cases").
+- `dcc-efile-attorneys`: "a private landlord without a lawyer files on paper (the page's Government type, for agencies the court finds eligible, states no attorney requirement)"; the Government (Fee Exempt) sentence added to the quote, verbatim.
+- `closures-vs-legal-holidays`: rule adds, as its own sentence, that whether 24-11-110 moves a statute-of-limitations deadline is for the courts (a Court of Appeals case says it doesn't), with the cautious course to file a money claim before a closure on the last day. Notes add Morin's second annotation line verbatim ("Neither C.R.C.P. 6(a) nor this section extends ...").
+- `civil-appeal-deadlines`: rule adds 13-6-311(1)(b)'s new-trial extension (14 days after the motion is decided, appeal limited to what the motion raised; not in small claims). Optional item taken: 13-40-117(3) (the party not appealing may ask for an additional undertaking, ordered only after a hearing).
+- `foreign-judgments`: "a judgment on a claim over $25,000 goes to district court"; whether costs, attorney fees or interest count toward the limit is for the courts (cautious course: file a judgment totaling over $25,000 in district court). Citation adds 13-6-104.
+- `sheriff-writ-fee`: "Fees are paid in advance where the amount can then be worked out, unless ..." (§ 14-123(d), "if the amount can then be ascertained").
+- `sheriff-collection-fees`: levy costs now "plus mileage, other actual expenses, and actual inventory, custody and transport costs" (§ 14-123(a)(15)).
+- `civil-fees-state-schedule` (notes only): CJD 98-01 § III limits waiver to "fees and expenses owed to the state", and Denver's fee revenue is "credited to the city's general fund" (§ 14-10(b)), so the directive doesn't settle whether Denver waives its own fees; ask the clerk (JDF 205).
+
+Rejected or not taken:
+- `sheriff-service-fees` optional 30-1-104(1)(h.5)(II) cite and `sc-filing-venue-denver` optional quote of 13-6-411.5(2): not taken (both rows OK; the optional items add nothing a landlord relies on, and a quote-field change would need round 3 to recheck an OK row).
+- Everything else applied as the checker wrote it.
+
+### Rows edited after round 2 (for round 3)
+status-charter-rules, dcc-efile-attorneys, closures-vs-legal-holidays, civil-appeal-deadlines, foreign-judgments, sheriff-writ-fee, sheriff-collection-fees, civil-fees-state-schedule (8, all prefixed `crt-co-den-`). Lexis waits unchanged (Rule 411, C.R.C.P. 6/306, Rule 305.5). `check-court-research.py`: OK (CO: 151 courts, 221 rule rows).
