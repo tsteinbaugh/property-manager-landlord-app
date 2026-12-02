@@ -362,3 +362,15 @@ The statewide layers, the compiled rules on Lexis and the Rules for Magistrates 
 - **The queue isn't in order yet.** "Busiest first" (court case counts, or renter-occupied homes by county) isn't set, so which courts come first in Phase 4 isn't known.
 
 *Stop for Taylor's go-ahead before Phase 4 (`docs/court-research.md`).*
+
+## Facts added by Taylor, 2026-12-02 midday
+- The claim was dismissed without prejudice.
+- He chose Weld because the property is there and he had sued earlier tenants there successfully. No guide, form or clerk pointed him to it, so the JDF 248 and Weld handout wording didn't cause the choice.
+- At filing he believed the tenants still lived in Colorado: they had said they would move to Florida, but not when. He found out otherwise while trying to serve them. When he asked for more time to serve them in Florida, the clerk warned there might be issues, without details.
+
+**What this changes in the comparison:**
+- Venue is fixed by where a defendant lives "at the time of filing of the claim" (13-6-411.5(1); Rule 503(a)). So the fact that decides it is where the tenants actually lived on the filing date, not what the landlord believed. Rows: `co-rule-503-a-small-claims-venue`, `co-rule-small-claims-venue-check-before-filing`.
+- If the tenants still lived in a Colorado county on the filing date, that county was a proper venue even if they moved later. Whether that was so in his case is a fact question, not something the rows decide.
+- **New miss (proposed row):** the Legal Tracker has nothing that asks the landlord, before filing, where each former tenant lives now and since when. It also doesn't say what to do when that's unknown: confirm it (forwarding address, the move-out record) before choosing the county. This matches lesson 6 (keep the tenant's current state and forwarding address) and the Move-out card's "where each tenant went".
+- **New miss (proposed row):** a landlord who learns after filing that the defendants had already left the state has no row saying what to weigh. That covers the request for more time to serve, venue under 515(a) before a default, and the choice between continuing and refiling in a proper court. `crt-co-weld-sc-unserved-moved-defendant` covers part of this. The gap is a statewide row joining it to the venue check.
+- Without prejudice: the rows have no statement on refiling after a venue dismissal (miss 5). It needs a source read before a row is drafted.

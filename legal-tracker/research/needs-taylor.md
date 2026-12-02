@@ -69,3 +69,5 @@ Each item: what is stuck, the recommendation, what depends on it.
 
 ## Taylor's answer, 2026-12-02 midday (pilot comparison questions)
 - How the claim ended: Taylor thinks without prejudice ("the more common one"), not sure; the order itself would say. Still to confirm from the order. Question 2 (what told him Weld was the county) re-asked in plainer words.
+- Confirmed: dismissed without prejudice (Taylor, 2026-12-02).
+- Why Weld: it's where the property is, and where he had sued earlier tenants successfully. At filing he believed the tenants were still in Colorado: they had said they were moving to Florida but not when, and he was never told they had moved. He learned otherwise when serving them; at his request for more time to serve them in Florida, the clerk said there might be issues because they were in Florida, without details (no legal advice). No guide, form or clerk pointed him to Weld.
