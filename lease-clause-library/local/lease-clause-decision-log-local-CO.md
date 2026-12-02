@@ -747,3 +747,10 @@ Applied by Claude Code from `check-weld-county-2026-12-02-r2.md` (0 serious, 4 m
 - title, bodyText and notes: `edu-permit-manufactured-homes-rvs-weld`.
 - bodyText and notes: `edu-pet-livestock-limits-weld`, `edu-stormwater-watercourses-weld`.
 - Citations: one row added for `edu-pet-livestock-limits-weld`, "W.C.C. §§ 23-3-40(Q), 23-3-60, 23-3-65 (kennels by special review, A zone)" (after the row's round 1 citation rows).
+
+## Boulder batch 2: round 3 fixes, applied by Claude Code (2026-12-02)
+Round 3 (`check-boulder-batch2-2026-12-02-r3.md`) was the last: one serious, three minor (two optional). Claude Code read C.R.S. 35-10-112.5 whole and B.R.C. 6-10-11(g), and applied all of them (rule 80):
+- edu-pesticide-outdoor-spills-boulder (serious): the applicator-record duty (6-10-4(b)) is now "for the courts" under 112.5(2)(d), with the cautious course to ask for the record in the contract; the 6-10-6 paragraph says 112.5(2)(b) may limit it (drinking water and storm water rules survive, (3)(a)(I)) and to follow it as the cautious course; 6-10-11(g)'s 48-hour notice to a neighboring multi-unit or commercial owner added; one long sentence split. New citation row for 112.5; the 112(3) row's note corrected.
+- edu-open-burning-outdoor-fireplaces-boulder (optional): the outdoor wood fire ban keeps "except in the cases listed above".
+Lesson: a city rule touching a field the state calls a statewide concern needs the uniformity section read, not only the section on the duty itself (the Colorado topic note already pointed to 112.5).
+Batch 2's rows stay NEEDS_REVIEW (is_active FALSE) for the place review.
