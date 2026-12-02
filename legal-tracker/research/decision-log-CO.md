@@ -722,3 +722,20 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
   - The service sentence now covers 304(d)(1), (e) and (g), and 515(a)'s proof of service.
 - **Optional, adopted:** the clerk's notices go to the address you supply; the constitutional limit is named in the "for the courts" hedge; a pointer to 13-80-118 and the tolling row; the 398(c)(3) note; the refiling row's open question is now whether a given dismissal was on venue grounds (annotation leads in the notes, not read).
 - **Read before fixing:** Claude Code read the cited text (13-80-111, 13-80-118, C.R.C.P. 304(c)-(g), 504(c)) before applying the fixes. Round 2 follows.
+
+## Pilot-miss rows, round 2 (2026-12-02 afternoon)
+- The report is `check-pilot-miss-rows-2026-12-02-r2.md`. The reader is new and didn't read round 1.
+- **Serious, fixed:** the after-filing row's refiling sentence dropped 13-80-111's condition that the first case was filed in time. It is restored.
+- **Minor, fixed:**
+  - "Doesn't extend another state's time limit" is replaced with "depends on that state's law". The statute is silent on that point.
+  - "Which may show" replaces "which shows".
+  - The refiling row's text now carries the "for the courts" hedge and the cautious count from the order's date. It also says the new case needs its own proper venue.
+  - The residence row also asks about work, school or a business office.
+  - The after-filing row:
+    - adds the waiver (13-6-411.5(3));
+    - adds 304(e)'s three findings;
+    - lists 304(d)(1)'s workplace people in full;
+    - adds concealment and "don't count on" tolling (13-80-118);
+    - adds that the trial stays on its date unless continued (512(a), read);
+    - is rewritten in four sections for length.
+- **Not taken:** round 2's suggested split of the residence row reworded the waiver as "only by appearing". Round 1 had removed that wording as going beyond the text, so the split kept round 1's wording. Round 3 follows.
