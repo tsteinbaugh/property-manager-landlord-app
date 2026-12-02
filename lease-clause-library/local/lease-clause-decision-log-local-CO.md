@@ -1052,3 +1052,15 @@ Claude Code read the sources before applying every fix: C.R.S. 6-1-737(1)(f), (1
 **Frederick fix:** 13-10-113(1.5)'s $300 fine cap added.
 
 **Rows edited, for round 3:** both rows.
+
+### Lodging tax rows: round 3 and close
+Round 3 (`check-lodging-tax-rows-2026-12-02-r3.md`) found no serious error and one minor finding in each row.
+- **Denver:** the government and charity exemption needs exclusive use. Fixed using 53-155's own words: "organizational or operational purposes" for charities.
+- **Frederick:** the 4-303(1) list of governments is closed, and the 501(c)(3) activities are named.
+
+Claude Code read each edited sentence against its section when it made the edit (rule 80). The independent check is closed: three rounds.
+
+Both rows are NEEDS_REVIEW (is_active FALSE) and wait for Taylor's place review. Still open:
+- **Denver:** the penalty class waits on CB26-0328.
+- **Both counties:** whether a county lodging tax exists outside the saved codes.
+- **State row:** the `edu-rent-tax-co` fix (needs-taylor.md item 18, for wrap-up).
