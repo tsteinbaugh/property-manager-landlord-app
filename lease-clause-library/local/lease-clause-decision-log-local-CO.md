@@ -1064,3 +1064,48 @@ Both rows are NEEDS_REVIEW (is_active FALSE) and wait for Taylor's place review.
 - **Denver:** the penalty class waits on CB26-0328.
 - **Both counties:** whether a county lodging tax exists outside the saved codes.
 - **State row:** the `edu-rent-tax-co` fix (needs-taylor.md item 18, for wrap-up).
+
+## Denver open sources closed (2026-12-02 evening)
+The sources agent's report is `denver-open-sources-2026-12-02.md`. Downloads are in `~/local-corpus-build/CO/denver/council/2026-12-02/` and `zoning/`, with SOURCES.txt files. Nothing blocked it.
+
+Claude Code read each source before applying any text change (rule 80):
+- 55-262 on the page image;
+- 54-4(b), 54-1(73), 54-795, 54-796;
+- Zoning Code 11.8.10 in the city's Article 11;
+- 27-199(b), 32-5(b), 32-10(b)-(e), 32-11(a)(2), 32-15(d), (f), and 32-105 and 32-107 on the page images;
+- 56-106(a), (b), (d)-(f), 10-177(b) and 48-48;
+- Building Code 107.3 and 107.4.1;
+- CB26-0328's signed text, for 1-13(b) and 1-14.
+
+**Serious fix:** in `edu-towing-private-lots-denver`, 55-262(b) exempts off-street parking for an apartment house's residents from the whole parking-lot article, the license included. The row had said such a lot still needs the license.
+
+**bodyText changes:**
+- **Towing:** the exemption, plus the penalty (a civil traffic infraction; fines on the county court's schedule; anyone who directs a tow is liable).
+- **Short-term rental:** the zoning limits from 11.8.10.1.
+- **Rental license:** fees and the waiver's "and"; closing an incomplete application; no license while the landlord owes the city; renewal timing and late penalties; the ch. 32 fine; agents' acts counted as the licensee's.
+- **Graffiti:** the appeal's form.
+- **Trash and sewer:** the 48-48 lien and how to dispute a charge.
+- **Equipment replacement:** the building code penalty and the recorded notice.
+- **Lodger's tax:** a free license, renewed every two years (32-107); penalty figures of $999 and 300 days, because 1-14 as amended lists no ch. 53 section.
+
+**Left out:**
+- **The 32-110 short-term rental fees:** the page didn't extract cleanly, and Claude Code didn't read it.
+- **32-15(h)'s two-year bar:** not found in the text.
+- **56-114, storm drainage:** not read.
+- **Optional sentences:** the 32-8(c) posting rule, the sidewalk dispute sentence and the marijuana timing.
+
+**Notes only:** the sidewalk, marijuana, pests, public nuisance, weeds, lease copy, tenant rights notice, sale and preservation notices, Energize Denver, neglected property, utilities shutoff and discrimination rows. They now carry the signed copies' dates and the effective-date reasoning (Charter § 3.3.5(J)).
+
+**Rows edited after their last check:** towing, short-term rental, rental license, graffiti, trash and sewer, equipment replacement and lodger's tax (bodyText and notes). Each was read against its source at the edit. All stay NEEDS_REVIEW for the place review.
+
+**Still open:**
+- **Final publication dates,** so exact effective dates, for:
+  - CB26-0328: no earlier than Aug. 30, 2026;
+  - CB26-0561 and CB26-0565: no earlier than May 20, 2026;
+  - Ord. 1567-25: no earlier than Nov. 19, 2025.
+
+  The Clerk and Recorder's records would settle them. No row's text depends on the exact date.
+- **The county court's fine schedule** for ch. 54 art. VII.
+- **How the city reads 32-105(b)'s "and".**
+- **Pending bills:** 26-1841 (residential property wholesalers), 26-1451 (ch. 57 trees) and 26-1816 (parking citations by mail).
+- **ADU owner occupancy:** 11.8.2.2.B (adopted text read) still has no row. If one is drafted, read C.R.S. 29-35-403 first.
