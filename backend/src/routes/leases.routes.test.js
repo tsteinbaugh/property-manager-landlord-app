@@ -2500,7 +2500,7 @@ describe("leases routes", () => {
     });
 
     it("changes the lease's status only when asked (after the landlord confirms)", async () => {
-      const res = await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_COMPLETED", movedOutOn: "2020-06-30", setStatus: true });
+      const res = await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_ENDED", movedOutOn: "2020-06-30", setStatus: true });
       expect(res.body.status).toBe("EXPIRED");
       const bad = await request(app).put(`/api/leases/${(await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2020-01-01"), monthlyRent: "1" } })).id}/move-out`).send({ setStatus: true });
       expect(bad.status).toBe(400);
@@ -2511,7 +2511,9 @@ describe("leases routes", () => {
       expect((await request(app).put(`/api/leases/${lease.id}/move-out`).send({ movedOutOn: "soon" })).status).toBe(400);
       const res = await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TENANT_LEFT", rentChargedThrough: "2020-08-01" });
       expect(res.status).toBe(400);
-      expect(res.body.error).toMatch(/stayed past it or an eviction/);
+      expect(res.body.error).toMatch(/stayed past it/);
+      const ec = await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "EARLY_CLAUSE" });
+      expect(ec.status).toBe(200); // no clauses on record: offered, with a note
     });
 
     it("Rent Tracker bills through the date: new tenants found partway", async () => {
@@ -2527,7 +2529,7 @@ describe("leases routes", () => {
       expect(t.body).toMatchObject({ currentState: "FL", depositReturnMethod: "CHECK_MAIL" });
       expect((await request(app).put(`/api/tenants/${tenant.id}`).send({ currentState: "ZZ" })).status).toBe(400);
       expect((await request(app).put(`/api/tenants/${tenant.id}`).send({ depositReturnMethod: "PIGEON" })).status).toBe(400);
-      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_COMPLETED" });
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_ENDED" });
       const res = await request(app).delete(`/api/leases/${lease.id}/move-out`);
       expect(res.body.moveOut).toBeNull();
     });

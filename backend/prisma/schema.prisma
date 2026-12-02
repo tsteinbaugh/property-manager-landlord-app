@@ -604,6 +604,8 @@ model LeaseMoveOut {
   // moveOut.js REASONS
   reason          String?
   noticeGivenOn   DateTime?
+  // Who gave the notice or used the clause: TENANT or LANDLORD.
+  noticeGivenBy   String?
   // The date the notice, the agreement or the law ends the tenancy, for the
   // reasons that have one.
   tenancyEndsOn   DateTime?

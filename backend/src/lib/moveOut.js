@@ -6,27 +6,31 @@
 // about outright (does rent continue after they leave?), since few leases say,
 // and where none does the question is for the courts.
 
+// Grouped as the picker shows them (Taylor, 2026-12-01). A renewal or a
+// tenancy that went month-to-month isn't a move-out. Staying past the end of
+// the lease isn't a reason either: it's worked out from the dates.
 const REASONS = {
-  TERM_COMPLETED: { label: "Lease term completed", status: "EXPIRED", rentFrom: "LEASE_END" },
-  TENANT_NOTICE: { label: "Tenant gave notice to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Notice ends the tenancy on", noticeLabel: "Tenant's notice given on" },
-  LANDLORD_NOTICE: { label: "Landlord gave notice to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Notice ends the tenancy on", noticeLabel: "Landlord's notice given on" },
-  EARLY_TERMINATION_TERMS: { label: "Tenant ended it early under the lease's early termination terms", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Termination date", noticeLabel: "Tenant's notice given on" },
-  EARLY_BY_AGREEMENT: { label: "Ended early by agreement", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "Agreed end date", noticeLabel: "Agreement signed on" },
-  TENANT_LEGAL_RIGHT: { label: "Tenant used a legal right to end it early (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy", noticeLabel: "Tenant's notice given on" },
-  TENANT_DIED: { label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
+  TERM_ENDED: { label: "Lease term ended", status: "EXPIRED", rentFrom: "LEASE_END", noticeLabel: "Notice not to renew given on", asksWho: "Who gave it" },
+  MONTH_TO_MONTH_NOTICE: { label: "Month-to-month ended by notice", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Notice given on", asksWho: "Who gave it", endsLabel: "Notice ends the tenancy on" },
+  EARLY_AGREEMENT: { group: "Ended early", label: "By a signed agreement between landlord and tenant", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Agreement signed on", endsLabel: "Agreed end date" },
+  EARLY_CLAUSE: { group: "Ended early", label: "Under the lease's early termination clause", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Notice given on", asksWho: "Who used it", endsLabel: "Termination date", needsClause: true },
+  LANDLORD_VIOLATION_NOTICE: { group: "Ended early", label: "Landlord gave notice for a lease violation", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "Notice served on" },
+  TENANT_LEGAL_RIGHT: { group: "Ended early", label: "Tenant used a legal right (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Tenant's notice given on", endsLabel: "The date the law ends the tenancy" },
+  EVICTION: { group: "Ended early", label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "First notice served on" },
   TENANT_LEFT: { label: "Tenant left without notice or agreement", status: "TERMINATED", rentFrom: "ASK" },
-  HOLDOVER: { label: "Tenant stayed past the end of the lease", status: "EXPIRED", rentFrom: "MOVED_OUT", afterEnd: true },
-  EVICTION: { label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", afterEnd: true, noticeLabel: "First notice served on" },
+  TENANT_DIED: { label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
 };
+const WHO = ["TENANT", "LANDLORD"];
 
 // Education the card shows for the lease's state, by topic.
 const EDUCATION_TOPICS = {
   belongings: ["abandoned-property", "surrender-end-of-term"],
   TENANT_LEFT: ["abandonment-and-mitigation"],
-  EARLY_TERMINATION_TERMS: ["early-termination"],
+  EARLY_CLAUSE: ["early-termination"],
+  TERM_ENDED: ["automatic-renewal"],
   TENANT_LEGAL_RIGHT: ["statutory-early-termination", "dv-lease-termination"],
   TENANT_DIED: ["tenant-death"],
-  HOLDOVER: ["holdover", "holdover-rate"],
+  stayedPastEnd: ["holdover", "holdover-rate"],
   deposit: ["security-deposit-return", "deposit-surrender-notice"],
 };
 
@@ -44,8 +48,10 @@ const isMonthToMonth = (lease) => lease.leaseType === "MONTH_TO_MONTH" || lease.
 function defaultRentThrough(lease, mo) {
   const r = REASONS[mo?.reason];
   if (!r) return { date: null, basis: "REASON" };
-  const leaseEnd = lease.endDate && !isMonthToMonth(lease) ? new Date(lease.endDate) : null;
+  const leaseEnd = leaseEndOf(lease);
   const moved = mo.movedOutOn ? new Date(mo.movedOutOn) : null;
+  // Possession came back after the lease's end: rent runs to the day it did.
+  if (leaseEnd && moved && moved > leaseEnd) return { date: moved, basis: "STAYED_PAST_END" };
   switch (r.rentFrom) {
     case "LEASE_END":
       return leaseEnd ? { date: leaseEnd, basis: "LEASE_END" } : { date: moved, basis: moved ? "MOVED_OUT" : "MOVED_OUT_MISSING" };
@@ -60,6 +66,23 @@ function defaultRentThrough(lease, mo) {
     default:
       return { date: null, basis: "REASON" };
   }
+}
+
+const leaseEndOf = (lease) => (lease.endDate && !isMonthToMonth(lease) ? new Date(lease.endDate) : null);
+
+// Days the tenant stayed past the lease's end, or 0.
+function daysPastEnd(lease, mo) {
+  const end = leaseEndOf(lease);
+  if (!end || !mo?.movedOutOn) return 0;
+  return Math.max(0, Math.round((new Date(mo.movedOutOn) - end) / 86400000));
+}
+
+// Whether the lease has an early termination clause: true, false, or null
+// when no clauses are on record (a lease made outside the app).
+function hasEarlyTerminationClause(lease, topicOf) {
+  const clauses = lease.leaseClauses || [];
+  if (!clauses.length) return null;
+  return clauses.some((c) => topicOf(c) === "early-termination" || (!c.sourceTemplateId && !c.standsInFor && /early termination/i.test(c.title || "")));
 }
 
 // The date Rent Tracker bills through: the landlord's own date, else the default.
@@ -84,6 +107,7 @@ function moveOutLeft(lease, mo) {
   const r = REASONS[mo.reason];
   if (!r) return ["reason"];
   if (!mo.movedOutOn) left.push("movedOutOn");
+  if (r.asksWho && mo.reason !== "TERM_ENDED" && !mo.noticeGivenBy) left.push("noticeGivenBy");
   if (r.rentFrom === "TENANCY_ENDS" && !mo.tenancyEndsOn && !mo.rentChargedThrough) left.push("tenancyEndsOn");
   if (r.rentFrom === "ASK" && mo.rentOwedAfterMoveOut == null) left.push("rentOwedAfterMoveOut");
   if (r.rentFrom === "ASK" && mo.rentOwedAfterMoveOut === true && !mo.rentChargedThrough && !defaultRentThrough(lease, mo).date) left.push("rentChargedThrough");
@@ -97,21 +121,27 @@ function moveOutLeft(lease, mo) {
 }
 
 // Refusals for a save (null when fine). `next` is the merged record.
-function validateMoveOut(lease, next) {
+function validateMoveOut(lease, next, { earlyClause = null } = {}) {
   if (next.reason != null && !REASONS[next.reason]) return `reason must be one of: ${Object.keys(REASONS).join(", ")}`;
+  if (next.noticeGivenBy != null && !WHO.includes(next.noticeGivenBy)) return `noticeGivenBy must be one of: ${WHO.join(", ")}`;
+  const r = REASONS[next.reason];
+  if (r?.needsClause && earlyClause === false) return "This lease has no early termination clause, so it can't have ended under one.";
   const start = lease.startDate ? day(lease.startDate) : null;
   for (const f of ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"]) {
     if (next[f] && start && day(next[f]) < start) return "A move-out date can't be before the lease starts.";
   }
-  const r = REASONS[next.reason];
-  const leaseEnd = lease.endDate && !isMonthToMonth(lease) ? day(lease.endDate) : null;
-  if (next.rentChargedThrough && leaseEnd && day(next.rentChargedThrough) > leaseEnd && !r?.afterEnd)
-    return "Rent can be charged after the lease's end date only for a tenant who stayed past it or an eviction.";
+  const leaseEnd = leaseEndOf(lease) ? day(leaseEndOf(lease)) : null;
+  if (next.rentChargedThrough && leaseEnd && day(next.rentChargedThrough) > leaseEnd) {
+    const moved = next.movedOutOn ? day(next.movedOutOn) : null;
+    if (!moved || moved <= leaseEnd) return "Rent can be charged after the lease's end only when the tenant stayed past it (a move-out date after the end).";
+    if (day(next.rentChargedThrough) > moved) return "Rent can't be charged past the day the tenant gave the home back.";
+  }
   if (next.keysReturned !== true && next.keysReturnedOn) next.keysReturnedOn = null;
   if (next.rentOwedAfterMoveOut != null && r?.rentFrom !== "ASK") next.rentOwedAfterMoveOut = null;
   if (r && r.rentFrom !== "TENANCY_ENDS") next.tenancyEndsOn = null;
-  // Only a reason with a notice (or an agreement) has its date.
+  // Only a reason with a notice (or an agreement) has its date, and only some ask who gave it.
   if (r && !r.noticeLabel) next.noticeGivenOn = null;
+  if (r && !r.asksWho) next.noticeGivenBy = null;
   return null;
 }
 
@@ -125,8 +155,9 @@ function moveOutView(lease, mo) {
     reasonLabel: r?.label || null,
     endsLabel: r?.endsLabel || null,
     noticeLabel: r?.noticeLabel || null,
+    asksWho: r?.asksWho || null,
+    daysPastEnd: daysPastEnd(lease, mo),
     asksRentAfterLeaving: r?.rentFrom === "ASK",
-    allowsAfterEnd: Boolean(r?.afterEnd),
     statusFor: r?.status || null,
     defaultRentThrough: day(def.date),
     defaultBasis: def.basis,
@@ -146,4 +177,7 @@ module.exports = {
   moveOutLeft,
   validateMoveOut,
   moveOutView,
+  hasEarlyTerminationClause,
+  daysPastEnd,
+  WHO,
 };

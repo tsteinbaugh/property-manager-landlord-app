@@ -20,7 +20,7 @@ const STATES = [
   "PR", "GU", "VI", "AS", "MP",
 ];
 const METHODS = { CHECK_MAIL: "Check by mail", ELECTRONIC: "Electronic payment", IN_PERSON: "In person", OTHER: "Other" };
-const FIELDS = ["reason", "noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "notes"];
+const FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "notes"];
 const DATES = ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"];
 const YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut"];
 const day = (v) => (v ? String(v).slice(0, 10) : "");
@@ -31,6 +31,7 @@ const BASIS = {
   TENANCY_ENDS: "the date the tenancy ends",
   MOVED_OUT: "the move-out date",
   UNDECIDED: "the move-out date, until you say whether rent continues",
+  STAYED_PAST_END: "the move-out date, since the tenant stayed past the lease's end",
 };
 const BASIS_MISSING = {
   TENANCY_ENDS_MISSING: "Enter the date the tenancy ends.",
@@ -199,13 +200,26 @@ export default function MoveOutCard({ lease, onSaved }) {
     const reason = draft?.reason ?? mo?.reason;
     const topics = new Set(["abandoned-property", "surrender-end-of-term", "security-deposit-return", "deposit-surrender-notice"]);
     if (reason === "TENANT_LEFT") topics.add("abandonment-and-mitigation");
-    if (reason === "EARLY_TERMINATION_TERMS") topics.add("early-termination");
+    if (reason === "EARLY_CLAUSE") topics.add("early-termination");
+    if (reason === "TERM_ENDED") topics.add("automatic-renewal");
     if (reason === "TENANT_LEGAL_RIGHT") ["statutory-early-termination", "dv-lease-termination"].forEach((t) => topics.add(t));
     if (reason === "TENANT_DIED") topics.add("tenant-death");
-    if (reason === "HOLDOVER") ["holdover", "holdover-rate"].forEach((t) => topics.add(t));
+    if (mo?.daysPastEnd > 0) ["holdover", "holdover-rate"].forEach((t) => topics.add(t));
     return topics.has(r.topicKey);
   });
   const tenants = (lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR");
+  // The picker: the early termination clause only where the lease has one
+  // (or no clauses are on record); "Lease term ended" not on a month-to-month lease.
+  const offered = reasons.filter((x) => !(x.needsClause && lease.moveOutHasEarlyClause === false) && !(x.key === "TERM_ENDED" && lease.status === "MONTH_TO_MONTH"));
+  const ungrouped = offered.filter((x) => !x.group);
+  const groups = [...new Set(offered.filter((x) => x.group).map((x) => x.group))];
+  const options = (list) =>
+    list.map((x) => (
+      <option key={x.key} value={x.key}>
+        {x.label}
+      </option>
+    ));
+  const terms = lease.moveOutNoticeTerms || {};
 
   function open() {
     setError(null);
@@ -264,22 +278,49 @@ export default function MoveOutCard({ lease, onSaved }) {
       <CardFrame id="move-out" title="Move-out" alwaysEditable>
         <form onSubmit={save} className="space-y-4">
           {error && <p className="text-red-700">{error}</p>}
+          <p className="text-xs text-stone-500">Renewed, or went month-to-month? That isn't a move-out: start the new lease, or set this lease's status to Month-to-month.</p>
           <label className="block">
             <span className="mb-1 block font-medium text-stone-700">How did the tenancy end?</span>
             <select value={draft.reason || ""} onChange={(e) => setDraft({ ...draft, reason: e.target.value || null })} className={inputClass("w-full")}>
               <option value="">Pick one</option>
-              {reasons.map((x) => (
-                <option key={x.key} value={x.key}>
-                  {x.label}
-                </option>
+              {options(ungrouped.slice(0, 2))}
+              {groups.map((g) => (
+                <optgroup key={g} label={g}>
+                  {options(offered.filter((x) => x.group === g))}
+                </optgroup>
               ))}
+              {options(ungrouped.slice(2))}
             </select>
           </label>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {r?.noticeLabel && <DateField label={r.noticeLabel} value={draft.noticeGivenOn || ""} onChange={set("noticeGivenOn")} />}
+            {r?.noticeLabel && <DateField label={r.noticeLabel} value={draft.noticeGivenOn || ""} onChange={set("noticeGivenOn")} help={draft.reason === "TERM_ENDED" ? "If the lease or the law needs one." : null} />}
+            {r?.asksWho && (
+              <div>
+                <p className="mb-1 font-medium text-stone-700">{r.asksWho}</p>
+                <div className="flex gap-4 text-sm">
+                  {[["TENANT", "Tenant"], ["LANDLORD", "Landlord"]].map(([v, l]) => (
+                    <label key={v} className="flex items-center gap-1.5">
+                      <input type="radio" checked={draft.noticeGivenBy === v} onChange={() => setDraft({ ...draft, noticeGivenBy: v })} className="h-4 w-4 border-stone-300" />
+                      <span className="text-stone-700">{l}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
             {r?.endsLabel && <DateField label={r.endsLabel} value={draft.tenancyEndsOn || ""} onChange={set("tenancyEndsOn")} />}
             <DateField label="Moved out (possession returned)" value={draft.movedOutOn || ""} onChange={set("movedOutOn")} help="The day the tenant gave the home back. It can be before or after the lease's end." />
           </div>
+          {draft.reason === "TERM_ENDED" && (
+            <p className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-stone-700">
+              {terms.renewalNoticeDays != null || terms.tenantNonrenewalNoticeDays != null
+                ? `This lease asks for notice before the term ends: ${[terms.renewalNoticeDays != null && `${terms.renewalNoticeDays} days from you`, terms.tenantNonrenewalNoticeDays != null && `${terms.tenantNonrenewalNoticeDays} days from the tenant`].filter(Boolean).join(", ")}. `
+                : "Some leases, and some states, need notice before the term ends. "}
+              If the notice came late or never came, the lease may have renewed or gone month-to-month under its terms. That's for the lease and the law to say, not the app.
+            </p>
+          )}
+          {draft.reason === "EARLY_CLAUSE" && lease.moveOutHasEarlyClause == null && (
+            <p className="text-xs text-stone-500">Only if your lease has an early termination clause; this lease's clauses aren't on record in the app.</p>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-1 font-medium text-stone-700">Did the tenant leave belongings behind?</p>
@@ -328,7 +369,7 @@ export default function MoveOutCard({ lease, onSaved }) {
               label="Rent charged through"
               value={draft.rentChargedThrough || ""}
               onChange={set("rentChargedThrough")}
-              help={`Leave blank for the date the reason sets${unchanged && mo?.defaultRentThrough ? ` (${formatDay(mo.defaultRentThrough)})` : ""}. Change it when, for example, new tenants start: the day before their lease begins.${r?.allowsAfterEnd ? " It can be after the lease's end." : ""}`}
+              help={`Leave blank for the date the reason sets${unchanged && mo?.defaultRentThrough ? ` (${formatDay(mo.defaultRentThrough)})` : ""}. Change it when, for example, new tenants start: the day before their lease begins. It can be after the lease's end only when the tenant stayed past it.`}
             />
             <label className="block">
               <span className="mb-1 block font-medium text-stone-700">Why this date</span>
@@ -387,6 +428,7 @@ export default function MoveOutCard({ lease, onSaved }) {
         }
       >
         <p className="text-stone-600">When this tenancy ends, record how and when here. Rent Tracker then bills rent through the date it sets.</p>
+        <p className="text-stone-500">Renewed, or went month-to-month? That isn't a move-out: start the new lease, or set this lease's status to Month-to-month.</p>
       </CardFrame>
     );
 
@@ -420,9 +462,19 @@ export default function MoveOutCard({ lease, onSaved }) {
       {error && <p className="text-red-700">{error}</p>}
       <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         <Row label="How it ended">{mo.reasonLabel}</Row>
-        <Row label={mo.noticeLabel || "Notice given on"}>{mo.noticeLabel && mo.noticeGivenOn && formatDay(mo.noticeGivenOn)}</Row>
+        <Row label={mo.noticeLabel || "Notice given on"}>{mo.noticeLabel && mo.noticeGivenOn && `${formatDay(mo.noticeGivenOn)}${mo.noticeGivenBy ? `, by the ${mo.noticeGivenBy === "TENANT" ? "tenant" : "landlord"}` : ""}`}</Row>
+        <Row label={mo.asksWho || "Who"}>{mo.asksWho && !mo.noticeGivenOn && mo.noticeGivenBy && (mo.noticeGivenBy === "TENANT" ? "Tenant" : "Landlord")}</Row>
         <Row label={mo.endsLabel || "Tenancy ends"}>{mo.endsLabel && mo.tenancyEndsOn && formatDay(mo.tenancyEndsOn)}</Row>
-        <Row label="Moved out (possession returned)">{mo.movedOutOn ? formatDay(mo.movedOutOn) : <span className="text-amber-700">Not entered yet</span>}</Row>
+        <Row label="Moved out (possession returned)">
+          {mo.movedOutOn ? (
+            <>
+              {formatDay(mo.movedOutOn)}
+              {mo.daysPastEnd > 0 && <span className="block text-xs text-amber-800">Stayed {mo.daysPastEnd} day{mo.daysPastEnd === 1 ? "" : "s"} past the lease's end ({formatDay(lease.endDate)})</span>}
+            </>
+          ) : (
+            <span className="text-amber-700">Not entered yet</span>
+          )}
+        </Row>
         <Row label="Keys returned">{yesNo(mo.keysReturned) && `${yesNo(mo.keysReturned)}${mo.keysReturnedOn ? `, ${formatDay(mo.keysReturnedOn)}` : ""}`}</Row>
         <Row label="Belongings left behind">{yesNo(mo.belongingsLeft)}</Row>
         {mo.asksRentAfterLeaving && (
