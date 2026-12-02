@@ -876,3 +876,27 @@ Drafted from pilot-reconciliation-2026-12-02.md, misses D1-D16; the per-miss rec
 - No row: D17 alarm permits (42-103, 42-104: bind whoever runs a monitored alarm; code-required alarms exempt); D18 building numbers (49-55 to 49-67: bind every owner as owner, as with Weld 2-13-100 and Frederick 11-57); D19 noise and animal rules (38-101; 8-5, -31, -46, -55, -67: bind whoever makes the noise or keeps the animal); D20 department powers, spill response, the 10-182 construction standard (mentioned in the fence row), association rules (57-100, 27-240(c)), general criminal law (38-115, 38-127) and a city benefit (53-491 ff.).
 - Candidate flags (state sentences stating silence; none added until the rows pass their checks): edu-rental-inspection-co, edu-heating-duty-co, edu-confirmed-absences-habitability-co, edu-no-water-heater-temperature-rule-co, edu-security-devices-co.
 - Open: effective dates of CB26-0561, CB26-0565, Ord. 1567-25; CB26-0007's signed text; chs. 32 and 55, the ch. 54 penalties, 56-106, the building code penalty section and the housing department's rules unread; CB26-1435 (Nov. 18, 2026) amends ch. 54 art. VII and isn't saved; 54-419(d)(3)'s sign distances conflict (the row says to ask the city); 10-20(d)'s electric-only rules aren't in the 2025 code's C503 (the row says to check the current code); the housing rules were read from OCR, only 2-207 re-read line by line.
+
+## Pilot misses (Frederick, Boulder, Weld): round 1 fixes (2026-12-02)
+Round 1 (`check-pilot-misses-fbw-2026-12-02-r1.md`): no serious errors, 11 minor (M1 to M11); Boulder's and Weld's additions and the Frederick utility-lien and solid-fuel rows clean. Claude Code read each source before each change (rule 80): F.M.C. 1-71, 1-72, 7-120, 8-24, 8-25, 6-37-80(f), (g), 10-7 (the (c) and (d) lists and (e)), 11-71 to 11-78 (`frederick-fixed.txt`); LUC 16-2-30(F)(11), 16-4-90(E)(8), 16-4-130(A), 16-4-140(F), 16-11-160, 16-11-170, 16-11-190 (`luc.txt`); C.R.S. 29-20-111 whole (`crs2026-title-29.txt`). All eleven applied, wording as the checker proposed:
+- M1 junked vehicles: 8-24(1) (repair or storage business) is its own bullet; (4)'s "otherwise complying with Town ordinances applicable to such fence" and "to the extent that such concealment can be reasonably obtained" added.
+- M2 rodent pests: 7-120(b)'s "in close proximity or adjacent" and (e)'s inclusive 100-foot definition.
+- M3 historic: interior portions appear only in 16-11-160(A)'s statement of intent; now stated as the town's stated aim.
+- M4 historic: 16-11-190(B)(1), (2)'s duty to apply for an alteration certificate within the notice of violation's time.
+- M5 contractor: 6-37-80(f)(1) bars an electrical installation permit to any person without the state licenses; (g) is registration to contract for plumbing.
+- M6 boarding: both parts of 29-20-111(3); the question for the courts is the cap of eight as a whole.
+- M7 boarding: (a) rule_type CONDITIONAL to CONDITIONAL/CONSTRAINED, matching `edu-home-business-permit-weld` and `edu-accessory-dwelling-boulder-county`, the rows that limit a landlord's choice. (b) 16-4-130 read: A.2.d has boarding and rooming houses follow the multi-family architectural standards unless the Director approves otherwise, and A.2.a applies them to new construction and additions meeting the site plan amendment threshold; the pointer stays and a citation row was added.
+- M8 outdoor lighting: 16-4-140(F)(2) has no lumen exception; stated, and the cautious course now says to use a full cutoff fixture without the lumen carve-out.
+- M9 sidewalk snow: "The snow duty"; penalty sentence for undesignated sections with 10-7(e)'s proviso (11-71 to 11-76 aren't in 10-7(c) or (d)); optional title applied ("Clearing and Repairing the Public Sidewalk").
+- M10 water service line: "these sections".
+- M11 dangerous places: 16-4-90(E)(8) protects only fences in existence when the standards took effect; optional title applied ("Dangerous Holes and Excavations, and Barbed Wire Fences").
+
+**Rejected:** none.
+
+**Rows edited (for round 2)**
+- `edu-junked-commercial-vehicles-frederick`, `edu-rodent-pests-frederick`, `edu-historic-landmark-upkeep-frederick`, `edu-contractor-license-frederick`, `edu-outdoor-lighting-frederick`, `edu-water-service-line-freeze-frederick`: bodyText, notes.
+- `edu-boarding-rooming-house-frederick`: bodyText, rule_type, notes.
+- `edu-sidewalk-snow-frederick`, `edu-dangerous-places-frederick`: title, bodyText, notes.
+- Citations: two rows added (READ, NEEDS_REVIEW, 2026-12-02), each after its clause's existing rows: "Frederick LUC § 16-4-130 (architectural standards)" for boarding; "F.M.C. §§ 1-71, 1-72, 10-7 (violations and penalties)" for sidewalk snow. The 16-4-140 row's notes now give (F)(2).
+- Open: `edu-sidewalk-snow-frederick` has no citation row of its own for 11-76, the snow rule itself (only the shared 2026-11-25 LEAD rows, which have no clause_id); add one at the next pass.
+All nine stay NEEDS_REVIEW (is_active FALSE). Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged; field diff shows only the fields above).
