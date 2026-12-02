@@ -815,3 +815,9 @@ Round 2 (`check-frederick-2026-12-02-r2.md`): no serious errors, 7 minor (R2-1 t
 - `edu-business-license-frederick`: bodyText, notes.
 - Citations: water service line's C.R.S. row (citation and notes); right-of-way's 31-15-401 and 11-54 to 11-58 rows (notes); business license's 6-1 to 6-14 and town page rows (notes). No row added.
 All three stay NEEDS_REVIEW (is_active FALSE). Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged; field diff shows only the fields above). `check-local.py`: OK.
+
+## Frederick: round 3 fixes, applied by Claude Code (2026-12-02)
+Round 3 (`check-frederick-2026-12-02-r3.md`) was the last: six minor (one optional). Claude Code read the text and applied all six (rule 80): water service line (the state exception doesn't change the town duties); right-of-way (the 10 percent penalty is 11-55(d)(5)'s, while 11-58(c) collects as in 11-56; "any maintenance effort within or adjacent to"; 16-6-180(C)(3)(a)(2)-(3)'s extension finding and emergency notice; (8)(d)(3)'s "not timely corrected" trigger); business license ("the licensing chapter").
+Also applied, after reading C.R.S. 31-15-401(1)(c) ("a nuisance committed on the property by a tenant in lawful possession ... before a fine or other liability is imposed"): the same qualifiers in edu-water-leaks-frederick and edu-graffiti-frederick.
+Not applied tonight: the checker's proposal to make edu-water-leaks-frederick CONDITIONAL/REQUIRED with a town-water condition. Claude Code hasn't read 13-3-326 for whether the leak duty is limited to town-water users; it's for the next local day (read 13-3-326, then change the tag and lead sentence if the text supports it).
+The Frederick rows stay NEEDS_REVIEW (is_active FALSE) for the place review.
