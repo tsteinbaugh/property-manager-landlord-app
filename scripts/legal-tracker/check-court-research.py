@@ -13,6 +13,7 @@ Exit 1 on any problem.
 import csv
 import glob
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -76,7 +77,7 @@ def main(states):
                     problems.append(f"{where}: court {r['court']!r} isn't in courts-{st}.csv")
                 if r["layer"] not in COURT_LAYERS and r["court"]:
                     problems.append(f"{where}: a {r['layer']} row names a court")
-                for lr in filter(None, (x.strip() for x in (r.get("lease_row") or "").split("|"))):
+                for lr in filter(None, (x.strip() for x in re.split(r"[|;]", r.get("lease_row") or ""))):
                     if lr not in lib_ids:
                         problems.append(f"{where}: lease_row {lr} isn't in lease-clauses.csv")
                 if topics is not None and r["topic"] not in topics:

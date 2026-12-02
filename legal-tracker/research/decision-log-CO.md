@@ -31,3 +31,33 @@ The Legal Tracker rule this supports: before a small claims filing, compare the 
 - `lease_row` is blank where no library row covers the topic (jurisdiction, venue, judgments, limitations, collection mechanics).
 - 13-6-407(3) still cites the repealed Soldiers' and Sailors' Civil Relief Act; the SCRA rows govern.
 - 13-40-110.2 takes effect 2027-01-01; its row carries that effective date.
+
+## Statewide court rules and forms (2026-12-01)
+
+[Court research] Layer 3, Colorado Judicial Branch site (coloradojudicial.gov) only. Staged rows: `staging/statewide-rules.csv` (65 rows, all NEEDS_REVIEW: 36 `statewide-rule`, 29 `statewide-form`). Topics: `topics-court-CO.csv` (29 topics).
+
+**What was saved** (`~/court-corpus-build/CO/`, each file's URL, UTC time and SHA-256 in that folder's `SOURCES.txt`; one request at a time, 6 s apart; no 429/503, no blocks, no CAPTCHA):
+- `rules/`: the adopted rule-change listing (29 pages, `rule-changes-adopted-p0..p28.html`, 1997-2026) and the orders that touch the county court and small claims rules: 2025(26) new Rule 303.1 (FED commencement, eff. 2026-03-16); 2025(22) Rules 343(i), 411; 2025(03), 2025(01), 2024(21) Rules 304(b)(2), 311; 2024(09) Rules 312, 312.5(e), 316.5; 2024(05) Rule 343; 2022-12 Rule 355 and Form 1A; 2022-02 Rules 304(k), 312, 404; 2021-21 Rules 304, 312.5(a)-(d), 316.5; 2020-33 Form 1A; 2020-01 Rule 509(b)(1); 2019-06 Rules 80/380; 2017-04 Rule 365; 2011-08 Rule 516; 2010-06 Rules 307, 354(h); 2008-17 Rule 503(a); 2007-14 Chapter 25; 2007-02 Rule 520; 2001(16) small claims Rules 501-521 (redline). Also `policies-fees-misc.html`.
+- `rules/cjd/`: CJDs 13-01, 11-01 (eff. 2026-01-01), 06-01, 06-03 (English), 98-01 (Mar. 2026 table), 05-01 (eff. 2026-11-09), 04-07, 23-03, 85-22 (Jan. 2026), 08-05, 95-02.
+- `forms/`: residential-evictions page, housing and small claims list pages, list of fees, small claims Opening a Case / Getting Sued / appeal pages, collecting a judgment, mandatory pre-eviction mediation page; form pages and PDFs for JDF 98, 99 A, 99 B, 99 C, 100, 101, 102, 103, 105, 106 A, 107 A, 107 B, 108, 109, 205, 206, 248, 250. Rows drafted so far from 98, 99 A, 100, 101, 102, 107 A, 109, 248, 250; the rest are saved for the next pass.
+
+**What couldn't be reached from this site:** the compiled Colorado Rules of Civil Procedure. The Judicial Branch publishes rule-change orders only; its "Policies, Fees and Miscellaneous" page links the free LexisNexis site (`lexisnexis.com/hottopics/colorado/`) for compiled law and rules. Not fetched (Lexis is a known shell block; logged in `needs-taylor.md`). So: Rule 398 (county court venue) has no order on the site at all in 1997-2026; Rules 304(c)-(j), 305.5 (county court e-filing), 306, 338, 379, 383, 403, 411(a) and the current text of 501-521 are only partly visible through old orders. Every row citing a pre-2020 order says to confirm the compiled text on Lexis before VERIFIED.
+
+**How the 2001 and 2008 redlines were read:** the 2001(16) and 2008(17) orders are redlines with no clean copy, and text extraction runs struck words into the text. Each quoted page was rendered and checked by eye; struck words are left out of quotes at `[...]`. Rule 503(a) (2008): "landlord/tenant relationship" is struck and "security deposit dispute" added, so only a security deposit dispute (or a restrictive covenant case) may be filed in the property's county. A rent or damages claim goes where a defendant lives, works, has an office or studies. That is Taylor's lesson 6.
+
+**Which forms are mandatory, and how we know:**
+- FED: C.R.C.P. 304(b)(2) (Rule Change 2025(03)) names the papers to serve at least 7 days before the return date: completed JDF 102 and JDF 101, blank JDF 103 and blank JDF 108. In the same sentence it says the court "shall accept" other forms meeting 13-40-110, 13-40-111 and other statutes. So the JDF set is the default packet, not a content mandate: what is mandatory is the statutory content and the four papers. JDF 102 is CRCCP Form 1A (the form appended to the rules) combined with the former JDF 186 SC.
+- Notices (JDF 99 A/B/C): the guide and the residential-evictions page say to "use" them, but no rule found makes them mandatory. Their content is statutory (statutes layer).
+- Small claims: Rule 506(a) (2001 order, checked on the rendered page) has claims and responses filed "in the manner and form prescribed by Forms appended to these rules". The 2001 order struck the form number, but the 2008 order lists JDF 250 as the amended appended form, so the appended JDF 250 is the required small claims form (confirm the current 506 on Lexis).
+- CJD 13-01 defines "approved forms" (SCAO forms on the website, forms in the rules, local forms) but makes none mandatory, and warns that a judge may require a change or a different form.
+
+**Conflicts between layers (plan item 5):**
+- JDF 248 (Guide to Small Claims, R: Dec. 14, 2023) says to file "where the Defendant lives, works, or where the property is located", which is wider than Rule 503(a). The rule controls (row `co-form-jdf248-venue-conflict`).
+- The residential-evictions page still says a tenant ordered out is "usually given 48 hours". JDF 109 and 13-40-122(1) give 10 days, or 30 for qualifying tenants. The form and the statute control.
+- Rule 316.5(a) (2024) names JDF 185 SC for document requests, while Rule 304(b)(2) (2025) names JDF 108. Check the compiled rule.
+- The ODR mediation page leaves out "in response to a written inquiry from the complainant", which JDF 101's statutory text includes.
+- CJD 23-03 (2023) makes trials presumptively in person. For residential FED, Rule 343(i) (2025) defers to 13-40-113.5. The statute controls.
+
+**Lease-library rows:** pointers only; nothing in the lease library was rewritten. No full comparison against the lease rows was done tonight. The staged rows that point to edu-eviction-record-sealing-co, edu-mandatory-mediation-co, edu-eviction-hardship-stay-co and edu-writ-pet-animal-duties-co found nothing that plainly contradicts those rows' titles; reading their body text against these sources is a review step.
+
+**Not done tonight:** rows from JDF 103, 105, 106 A, 107 B, 108, 205, 206, 99 B, 99 C (saved); the small claims appeal and collecting-a-judgment pages (saved); JDF 251, 252, 256 and the mediation certificate (not fetched); CJD 05-01 has no eviction-specific text (suppression is statutory); the translated CJD 06-03 copies (not fetched).
