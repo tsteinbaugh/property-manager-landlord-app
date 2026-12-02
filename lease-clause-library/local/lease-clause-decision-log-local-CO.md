@@ -1193,3 +1193,20 @@ Round 2 (`check-frederick-water-clause-2026-12-02-r2.md`) found 0 serious and 3 
 - **m3:** the notes are corrected.
 
 The clause goes to round 3, its last.
+
+### County lodging taxes: none in Weld or Boulder County (2026-12-02 evening)
+Report: `county-lodging-taxes-2026-12-02.md`. Files: `~/local-corpus-build/CO/county-lodging-2026-12-02/`.
+
+**The finding:**
+- The Department of Revenue's DR 1003, "Colorado Lodging Tax Rates" (July 2026), lists all 37 county lodging districts ("1 - 37 / 37"). Since August 1, 2025, county lodging taxes are published there rather than in DR 1002. Neither county is on it, and neither has a marketing or visitor benefit district.
+- Boulder County's own tax page lists its county taxes (1.335 percent, by resolution), and none is a lodging tax.
+- Weld County has no county sales tax.
+- weld.gov answered normally this time. The Treasurer's site shows a disclaimer box, which was not clicked.
+
+**Under the consistency call:** no row for either county. A row exists only where a place levies the tax.
+
+**Two notes for the place review:**
+- DR 1003's city list leaves out Frederick (and Erie and Superior), although Frederick's code levies a lodging tax. So `edu-lodging-tax-frederick` rests on the town code, not on DR 1003, which itself warns its lists may be out of date.
+- Boulder County's 1.335 percent sales tax may reach stays under 30 days through the state's rooms definition. The county sales tax statute wasn't read. The state row `edu-rent-tax-co` covers local taxes that follow the state's.
+
+The DR 1003 tables render only in a browser. The agent read them in Chrome and saved transcripts, marked as such in SOURCES.txt.
