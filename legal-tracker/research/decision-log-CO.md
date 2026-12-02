@@ -596,3 +596,11 @@ Not taken (optional, rows the checker marked OK and outside this pass): the cler
 
 ### Rows edited after round 2 (for round 3)
 in-person-unless-permission, closures, free-legal-clinic, ao-2016-a-2-transcripts, ao-2021-e-transcripts-sealed (5, all prefixed `crt-co-kc-`). Lexis waits unchanged (C.R.C.P. 312, 343, 369, 6/306, small claims rules, C.R.M.).
+
+## Kit Carson rows: round 3 fixes, applied by Claude Code (2026-12-02)
+Round 3 (`check-kit-carson-2026-12-02-r3.md`) was the last: one serious, two minor. Claude Code read each source whole and applied the fixes (rule 80):
+- closures (serious): C.R.S. 24-11-110 read; a non-holiday closure does continue a filing, appearance or return to the next full business day. Whether a half-day closure or a phone-only day counts as "closed" is for the courts. Same fix as Denver's row.
+- in-person-unless-permission: CJD 23-03 IV.A.1's good-cause exception and V's motion route added (both read).
+- ao-2016-a-2-transcripts: 13-6-311(2)(a)'s stenographic branch (lodge the reporter's transcript within 42 days) and (2)(b)'s objections wording (read whole).
+Lesson for the next courts: 24-11-110 was missed twice (Denver, Kit Carson); every closures row reads it with 24-11-101.
+The Kit Carson rows stay NEEDS_REVIEW: five wait on Lexis; the rest are ready for VERIFIED at the merge.
