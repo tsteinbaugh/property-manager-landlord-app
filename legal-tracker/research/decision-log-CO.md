@@ -620,3 +620,11 @@ The Sheriff's Civil Process Fees sheet (effective March 1, 2024) and Civil Proce
   - **Lesson:** a quoted older order is not the current rule. Read the compiled text before a fix leans on another row's quote.
   - 19 VERIFIED. Three form rows (JDF 251, 252, 256) stay NEEDS_REVIEW until the Chapter 26 forms appendix is read.
 - **Claude Code's checks:** every fix was read against the saved rule text before applying it.
+
+## New statewide rows, round 1 (2026-12-02)
+Check of co-rule-398-c, 398-d, 411-a and 306-a (check-statewide-new-2026-12-02-r1.md): three serious, eight minor.
+- **Serious:**
+  - 398(c): its own exceptions were in the notes only. 398(a) covers real property (whether a money claim alone qualifies is for the courts); 398(c)(5) lets a damage claim in tort be tried where the tort happened.
+  - 398(c): the consumer-contract definition was read wider than its "goods ... services ... debt" text. The $25,000 test is the total initially payable under the lease.
+  - 411(a): it left out the new-trial extension (Rule 359(b); C.R.S. 13-6-311(1)(b)).
+- Claude Code read each source and applied all eleven fixes. The rows stay NEEDS_REVIEW; a round 2 can follow.
