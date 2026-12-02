@@ -950,3 +950,12 @@ Round 2 (`check-pilot-misses-denver-2026-12-02-r2.md`): 1 serious (finding 1), 5
 **Rejected:** none.
 
 **Rows edited (for round 3; re-read finding 1 against CB26-0328 pages 1 to 5):** `edu-marijuana-plant-limit-denver`, `edu-sale-preservation-notices-denver`, `edu-neglected-derelict-property-denver`, `edu-towing-private-lots-denver`, `edu-income-restricted-units-denver` (bodyText, notes). Citations: one row edited, one added. Open: CB26-0328's signed text and effective date not seen. All stay NEEDS_REVIEW. Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged).
+
+## Pilot misses (Frederick, Boulder, Weld): round 3 and close of the checks (2026-12-02, Claude Code)
+Round 3 (`check-pilot-misses-fbw-2026-12-02-r3.md`, the last round): no serious errors, five minor. Claude Code read each source and applied all five (rule 80):
+- R3-1, utility lien: the voluntary-shutoff advice now keeps C.R.S. 38-12-505(4)(c)'s exception for temporary disruptions during necessary repair (and 13-3-322(a)(1) allows a shutoff to repair a service line).
+- R3-2, solid fuel: the exemption is for operating a device on high pollution days (7-143(a)).
+- R3-3, boarding houses: only the primary entrance to each sleeping room must be inside (LUC 16-2-30(F)(11)(d)).
+- R3-4, vehicles: the Town Manager exception (10-248(c)(7)) added to the summary sentence.
+- R3-5: citation rows with their own clause_id for edu-water-subbilling-frederick and edu-furnished-heat-frederick; furnished heat's last_checked updated (18-14-20(f) re-read 2026-12-02).
+Rows edited after the last check, each read against the source by Claude Code: edu-town-utility-lien-frederick, edu-solid-fuel-heat-frederick, edu-boarding-rooming-house-frederick, edu-junked-commercial-vehicles-frederick. All thirteen rows stay NEEDS_REVIEW (is_active FALSE) for the place review, as with the earlier pilot rows.
