@@ -115,3 +115,6 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
   - **Proposed wording:** "And if you do have to collect a lodging or sales tax, it cannot be labelled or collected as "rent". Colorado's rule that an advertised price be one total figure doesn't require you to include a government tax in that figure, though you may (C.R.S. 6-1-737(1)(f), (1)(m)(III)); your own mandatory fees must be included."
   - **Also fix:** the row's notes line "Total-price disclosure applies to any tax you do collect (§ 6-1-737(2)(a))".
   - **Who found it:** the lodging tax rows' round 2 check (`check-lodging-tax-rows-2026-12-02-r2.md`). The Denver row's sentence that rested on it is deleted.
+
+## 19. Model codes (2026-12-02 evening)
+- **[Local law] Block logged:** codes.iccsafe.org returns HTTP 403 ("Request blocked.", CloudFront) to Claude Code's shell for every page, robots.txt included. There was no CAPTCHA, sign-in or terms box. Nothing was worked around. Saved 403 pages are in `~/local-corpus-build/CO/_model-codes-2026-12-02/`, and the report is `model-codes-2026-12-02.md`. Next: read in Taylor's Chrome through Claude in Chrome (CLAUDE.md, blocked official sites), stopping at any terms box, sign-in or Premium lock.
