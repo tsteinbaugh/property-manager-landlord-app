@@ -730,3 +730,20 @@ Round 2 (`check-boulder-batch2-2026-12-02-r2.md`): no serious errors, six minor 
 **Rows edited (for round 3)**
 - bodyText and notes: `edu-housing-discrimination-boulder`, `edu-permanently-affordable-units-boulder`, `edu-trash-containers-bears-boulder`, `edu-open-burning-outdoor-fireplaces-boulder`, `edu-pesticide-outdoor-spills-boulder`, `edu-weeds-rubbish-frederick`.
 - Citations: none added or edited.
+
+## Weld County: round 2 fixes (2026-12-02)
+
+Applied by Claude Code from `check-weld-county-2026-12-02-r2.md` (0 serious, 4 minor, 3 rows). Each section read whole in `~/local-corpus-build/CO/weld-county/code/wc.txt` before its change. Rows stay NEEDS_REVIEW.
+
+**Applied**
+- R2 item 1 `edu-permit-manufactured-homes-rvs-weld`: 23-4-150 read whole (A to H). Its conditions (building permit, 90-day start, water and sewage, six-month terms, removal within 30 days, no permanent foundation) say nothing about who may occupy the home; 23-4-170(A)(3) and 23-4-220(A)(2) do limit who. Title now "Manufactured Homes and RVs on a Farm-Worker, Caretaker or Construction Permit"; lead sentence now "...limits who may live there or for how long. A farm-worker or caretaker home can't be rented to an ordinary tenant, and a home allowed during construction lasts only while the permanent home is built." The title names no jurisdiction.
+- R2 item 2 `edu-pet-livestock-limits-weld`: 23-3-40 (Q), 23-3-60 (L), 23-3-65 (S) read whole, each a list of A-zone uses by special review. A whole-code search for KENNEL finds the other lists only in the C-1 to C-3 special review lists (23-3-210(F)(4), -220(F)(3), -230(F)(5)) and 23-4-990(I)(12); no R or E list names one. Sentence now "In the A zone a kennel needs a use by special review permit; the residential and Estate zone lists don't offer one. A kennel can't be run as a home business (definition of KENNEL; sections 23-3-40(Q), 23-3-60, 23-3-65, 14-4-20(E)(5), 23-4-990(I))." The C zones are left out of the row (not residential rentals). Citation row added.
+- R2 item 3 `edu-pet-livestock-limits-weld`: no variance or accommodation route for these limits found in chs. 14 or 23. Dropped "An exception to the county's limit would be the county's to grant"; now "Whether fair housing law requires one beyond the county's limits is for the courts."
+- R2 item 4 `edu-stormwater-watercourses-weld`: 8-9-140 read whole; (C) "it may be certified ... to the County Treasurer". Now "it may be collected with property taxes plus a 10 percent collection penalty".
+
+**Rejected:** none.
+
+**Rows edited (for round 3)**
+- title, bodyText and notes: `edu-permit-manufactured-homes-rvs-weld`.
+- bodyText and notes: `edu-pet-livestock-limits-weld`, `edu-stormwater-watercourses-weld`.
+- Citations: one row added for `edu-pet-livestock-limits-weld`, "W.C.C. §§ 23-3-40(Q), 23-3-60, 23-3-65 (kennels by special review, A zone)" (after the row's round 1 citation rows).
