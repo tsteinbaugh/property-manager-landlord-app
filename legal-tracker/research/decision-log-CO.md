@@ -604,3 +604,6 @@ Round 3 (`check-kit-carson-2026-12-02-r3.md`) was the last: one serious, two min
 - ao-2016-a-2-transcripts: 13-6-311(2)(a)'s stenographic branch (lodge the reporter's transcript within 42 days) and (2)(b)'s objections wording (read whole).
 Lesson for the next courts: 24-11-110 was missed twice (Denver, Kit Carson); every closures row reads it with 24-11-101.
 The Kit Carson rows stay NEEDS_REVIEW: five wait on Lexis; the rest are ready for VERIFIED at the merge.
+
+## Kit Carson sheriff rows (2026-12-02 morning)
+The Sheriff's Civil Process Fees sheet (effective March 1, 2024) and Civil Process Information Sheet were read in Taylor's Chrome; the county site refuses plain requests. Two rows were drafted: crt-co-kc-sheriff-service-fees and crt-co-kc-sheriff-writ-fee. Round 1 check (check-kit-carson-sheriff-2026-12-02-r1.md) found two serious errors and seven minor ones. Serious: 30-1-105.5(2)'s condition was dropped (it applies only to papers on the same person, or at the same time and place in the same case), and small claims' family-member exclusion from servers was dropped (C.R.C.P. 504(b)(1)). Claude Code read each fix against the source and applied all nine; 30-1-106(1) and (d.5) were read too. Rows NEEDS_REVIEW; a round 2 can follow.
