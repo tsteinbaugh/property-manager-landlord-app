@@ -85,3 +85,6 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
   - Was the LDC update adopted Nov. 17, 2026?
   - Read the health department's Rubbish, Refuse and Garbage Code.
 - **Then:** Larimer's Land Use Code, Garfield County, Littleton and Eagle County (enCodePlus), El Paso County's ordinance PDFs; then Taylor's downloads.
+
+## 13. Overnight 2026-12-01 (Taylor stepped away)
+- **[Local law] Product call: Denver's tenant rights notice (§ 27-240(b)(1)).** The city requires its own notice form at signing, outside the lease. Draft row `city-tenant-rights-notice-denver` is a Legal duty lease clause in which the tenant acknowledges getting it. Question: a clause, a "Give the tenant" entry, or both? Recommendation: a "Give the tenant" entry (it is a separate document, which is what that list is for), plus the acknowledgment clause as Optional. Nothing depends on it tonight; the row stays inactive.
