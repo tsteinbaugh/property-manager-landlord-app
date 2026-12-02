@@ -233,3 +233,71 @@ All 29 C.R.C.P. rows: co-rule-303-1-fed-commencement, co-rule-303-1-fed-summons-
 - Optional notes points from round 3 not applied (not errors).
 - Spot-check, read against the 2026 C.R.S. by Claude Code: 13-6-411.5 (small claims venue), 13-40-104(1)(d) (rent demand periods, no waiver), 13-40-111(1) (summons 7 to 14 days, no default before close of business), 13-40-122(1) (48 hours, 10/30 days, both exceptions, victim-survivor 30 days), 13-6-403(1)(a) ($7,500). All match their rows.
 - All 67 rows VERIFIED, last checked 2026-12-02. Not yet merged into `court-rules-CO.csv` (merged with the statewide and forms rows once those close).
+
+## Weld County Court and 19th JD (2026-12-02)
+Phase 3 pilot, court 1 (Taylor's court). 44 rows in `staging/court-weld.csv`, all NEEDS_REVIEW, last checked 2026-12-02: 36 court layer (Weld County Court 27, its Small Claims Division 9; the Court Information Center row is filed under Weld County Court though its source is the small claims handout) and 8 district layer (19th JD administrative orders). Every quote was machine-checked against the saved text; quotes leave out footnote numbers and page footers that fall inside a sentence. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id.
+
+### Saved (`~/court-corpus-build/CO/courts/weld/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- Weld County Court: FED Case Management Order (Magistrate Goldstein, Rev. 08/12/2025), the civil Money Memo (Aug. 13, 2025, with Attachment A), the 19th JD Small Claims Handout (Rev. 6-25). All three have extractable text. The court page itself was already saved (`courts/weld-county.html`).
+- Chief Judge Orders and Directives listing, all 11 pages (109 orders). Fetched 14 that could touch landlord cases: AO 13-06 (county court civil e-filing), AO 13-05 (district civil e-filing), AO 2020-04 (no appeal cost bond), AO 2023-05 (post-PHEL operations), AO 14-06 (balances of $10 or less waived), AO 11-01 (court bank accounts and registry), the two 2001 orders (legal services fee waiver; no fax filing), AO 10-03 and AO 2026-02 (civil recusal reassignment), AO 2019-04 and AO 13-11 (judge assignments), AO 11-02 (a criminal bond schedule, despite its title) and AO 2021-09 (juvenile fees). The 2001 orders and AO 10-03 are scans with no text layer: OCR'd at 300 dpi (`weld/ocr/`), and the two quoted ones checked against the page images. The other 95 orders are criminal, juvenile, probate, water, bond, jury or staffing orders by title.
+- Pages: virtual courtrooms (Division C meeting 2598 002 2612 matches the CMO), Collections (court fines, costs and restitution only; not a landlord's judgment), Legal Postings (C.R.C.P. 120 foreclosure notices only), judges and staff, Centennial Center location, Summons/Ticket FAQs (traffic and criminal), Find an ODR Mediator, the statewide "Cases for $25,000 or Less" and "E-Filing for Non-Attorneys" pages, and the Weld sheriff page on weld.gov.
+- No rows from: AO 10-03 and 2026-02 (internal reassignment), AO 2019-04 and 13-11, AO 11-02, AO 2021-09, the ticket FAQs, Legal Postings, Collections. The CMO's Weld County Housing Stability Program referral (970-400-6427) has no topic in `topics-court-CO.csv`; noted here only.
+
+### Couldn't reach or not found
+- **No 19th JD local rules** were found: the Weld pages list none, and the site search returned "No results found" for local rules. The published chief judge orders are the district layer. (CJD 11-01 states one of its purposes is "to eliminate potentially conflicting local rules".)
+- **The sheriff's civil process page** (fees, how a writ is executed) isn't on weld.gov: the weld.gov sheriff page says only "Civil Unit / Serves civil papers issued by the courts" and links to `weldsheriff.com/Divisions/Patrol/Civil-Unit`, outside the sites allowed for this pass. Not fetched; logged in `needs-taylor.md`. To navigate there, the weld.gov home page was fetched once and then deleted from the corpus (it was not a source).
+- The 19th JD ODR mediator roster is on a vendor site (`roster.state-reg-mountain.tylerapp.com`), not fetched.
+- No Weld page on FED writs, fee schedules beyond the statewide list, or the trial scheduling order the CMO mentions.
+- Rules the Weld documents cite but that are on Lexis only (adds to the existing Lexis item): C.R.C.P. 121 §1-14(1)(f) (originals), 312(d), 343(h), 407 (contempt), 411 (the small claims handout's 14 days), and the Colorado Rules for Magistrates (consent).
+
+### Where a court practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `crt-co-weld-money-interest-zero-default`: the money memo says a blank post-judgment interest rate on the PPJ makes it 0%; C.R.S. 5-12-102(4)(b) gives 8% compounded annually where no rate is specified. Cautious course: always write the rate.
+2. `crt-co-weld-ao-13-06-county-civil-efile` (district vs. court): AO 13-06 lets originals be paper-filed "prior to or on the return date"; the money memo says the court "no longer accepts original contracts on the summons return date". The AO is the higher layer; filing early satisfies both. The same AO's "paper format until further notice" for self-represented parties is overtaken by the statewide e-filing page (non-attorney e-filing in eviction and DR cases only) and the CMO.
+3. `crt-co-weld-money-original-contracts`: the memo treats an electronic contract as a lost instrument "Notwithstanding changes to C.R.C.P. Rule 121 §1-14(1)(f)"; the rule wasn't read (Lexis). Matters for e-signed leases.
+4. `crt-co-weld-ao-2023-05-appearance-method`: the AO leaves the method of appearance to the judicial officer; 13-40-113.5(1)(a) gives each party the choice in a residential eviction.
+5. `crt-co-weld-fed-cmo-answer-end-of-day`: the CMO allows the eviction answer by end of business on the return day; 13-40-113(1) and Rule 312.5(a) say at or before the return day and time (within the statute's "day", and the rule lets the court fix the date).
+6. `crt-co-weld-fed-cmo-trial-prep`: the CMO requires "pre-trial disclosures and exchanges"; Rule 316.5(c) allows eviction discovery only if asked for at the pretrial conference. Whether the exchanges are discovery the CMO doesn't say.
+7. `crt-co-weld-money-alias-pluries`: the court's 28-day dismissal deadlines vs. Rule 304(k)'s 26 weeks with a good-cause extension.
+8. `crt-co-weld-money-webex`: liberal remote trial appearances vs. CJD 23-03's in-person baseline (fits the directive's good-cause exception).
+9. `crt-co-weld-money-tagged-orders`: the court allows tagged orders "Notwithstanding" Rule 121 §1-26(15)(c), 305.5(q)(3) and CJD 11-01; the CJD says courts aren't required to reject, so it fits.
+10. `crt-co-weld-sc-service-advice`: the handout leaves out Rule 504(b)(1)'s bar on a party's family member serving.
+11. `crt-co-weld-sc-unserved-moved-defendant`: the handout says a case may need transfer when a defendant has moved; 13-6-411.5(1) and Rule 503(a) fix venue at filing, and the handout doesn't address a move out of Colorado.
+12. `crt-co-weld-sc-response-fees`: the handout's default list vs. Rule 515(a) (venue check before default).
+13. `crt-co-weld-sc-default-set-aside-appeal`: the handout's flat 30 days drops Rule 515(c)'s "good cause" and "within a reasonable period"; its appeal cite ("CRCCP 4 and CRCCP 5") isn't the rule the statewide layer names (Rule 519, 13-6-410, Rule 411).
+14. `crt-co-weld-ao-14-06-small-balances-waived` and `crt-co-weld-ao-01-legal-services-fee-waiver`: district fee practices beside CJD 98-01 and JDF 205; not settled whether they fit within the directive.
+15. `crt-co-weld-money-return-statewide-guide`: the statewide self-help page says to come back on the return date; Weld's money return is a non-appearance event. Neither is a rule; the row says to ask the clerk.
+
+### Money claim against a former tenant who has moved (lesson 6; for the pilot comparison, nothing decided)
+- The only Weld source that speaks to a moved defendant is the small claims handout's "If the other person has moved, the case may need to be transferred to that new county" (row 11 above). Nothing in the Weld or 19th JD sources addresses a defendant who has left Colorado.
+- For a county court money case, the money memo says the magistrate reviews "proper venue" and "proper service (times and methods)" before any judgment (`crt-co-weld-money-documents-and-review`), applying Rule 355(a)'s venue check under Rule 398(c) (Lexis).
+- The 28-day alias and pluries clock (`crt-co-weld-money-alias-pluries`) is what a landlord trying to locate and serve a moved tenant runs against in a Weld money case.
+- Which court and venue fit Taylor's facts is left to the pilot comparison and the questions already in `needs-taylor.md`.
+
+### Check
+- `python3 scripts/legal-tracker/check-court-research.py` passes (CO: 151 courts, 199 rule rows).
+
+## Statewide rows: round 2 fixes (2026-12-02)
+
+Findings: `check-statewide-2026-12-01-r2.md` (66 rows checked; 6 to fix, 4 optional). Sources read again before each change: the 2026 C.R.S. table of contents and headings for part 1 of article 12 of title 38 (38-12-101 to 38-12-106: 101 legislative declaration, "security deposits and late fees"; 102 definitions, including "late fee"; 102.5 deposit maximum; 103 and 104 return of deposit; 105 late fees; 106 pet security deposit and pet rent; part 2 starts at 38-12-200.1); 13-6-411.5 whole; 13-6-403(1); 13-6-407(2); 13-6-411(1); 13-40-110(1)(a)-(d); and Rule Change 2001(16) p. 10, rendered at 150 dpi and viewed (Rule 510: struck heading "NO DEPOSITIONS, DISCOVERY STATEMENTS, DISCLOSURE AND PRE-TRIAL CONFERENCES.", struck "and" after "Depositions,", added "DISCLOSURE STATEMENTS, AND PRE-TRIAL CONFERENCES", struck "SUBPOENAS."; Rule 509(b)(3) all added capitals). All six rows stay NEEDS_REVIEW; last checked 2026-12-02.
+
+### Changes
+1. `co-rule-503-a-small-claims-venue` (R2-G1): "(the security deposit statute)" is now "(C.R.S. 38-12-101 to -106: security deposits, late fees and pet deposits and pet rent)"; after the damage-claim "is for the courts" sentence, added "Whether a claim for late fees or pet rent arises under part 1 is also for the courts; the cautious course is the same." Quote unchanged.
+2. `co-rule-509-b3-small-claims-property-manager` (R2-G1): same part 1 description; "gives the same right only in" is now "gives the same right in", followed by "outside that class the statute's general rule applies, under which an individual owner represents himself or herself and an entity appears through its own officer, member or employee (13-6-407(2)(a)(I))" (the statute itself doesn't say "only"); the late-fee/pet-rent sentence added after the rent "is for the courts" sentence. Quote unchanged (p. 10 image).
+3. `co-form-jdf248-venue-conflict` (R2-G1): rule's "actions under the security deposit statute" is now "actions arising under part 1 of article 12 of title 38 (security deposits, late fees and pet deposits and pet rent)"; notes add the late-fee/pet-rent sentence and that part 1 includes 38-12-105 and 38-12-106.
+4. `co-rule-510-a-small-claims-no-discovery`: quote (a) now continuous ("Depositions, discovery, DISCLOSURE STATEMENTS, AND PRE-TRIAL CONFERENCES shall not be permitted ..."); the one "[...]" kept skips the struck "SUBPOENAS." heading in (b). Notes say so.
+5. `co-form-mandatory-mediation-odr`: rule now says ODR "must schedule the mediation no later than 14 calendar days after the landlord's request (13-40-110(1)(c))", and the mediation applies if the tenant receives the benefits "unless the tenant did not disclose (or declined to disclose) in writing in response to the landlord's written inquiry (13-40-110(1)(a)(II)(A))". Quote (the page's own words) unchanged.
+6. `co-form-jdf250-claim-limits`: notes' statute pointer is now "$7,500 in 13-6-403(1)(a) (exclusive of interest and costs); no more than two claims per month and eighteen per year in a county's small claims court, with the plaintiff's certification, in 13-6-411(1)". The checker's wording was taken, with "exclusive of interest and costs" added from (1)(a).
+
+### Findings rejected or not applied
+- None of the six rejected.
+- The four optional points (316.5(b) longer quote, 506(a) contents line in notes, the limit-and-venue guide's notes, 109's (a.5) note) were not in this pass's scope and were not applied; they are not errors.
+
+### Proposed targeted fix to the lease library (not edited)
+- `edu-entity-landlord-court-representation-co` bodyText: "in an action arising under part 1 of article 12 of title 38, which covers security deposit and property damage disputes, a property manager ..." would become "in an action arising under part 1 of article 12 of title 38 (security deposits, late fees and pet deposits and pet rent), including security deposit and property damage disputes, a property manager ...". Reason: part 1 runs from 38-12-101 to 38-12-106 and includes 38-12-105 (late fees) and 38-12-106 (pet deposit and pet rent); 13-6-407(2)(b)'s "including, but not limited to" is kept by "including". Notes already quote 13-6-407(2)(b) verbatim; no notes change needed. For Taylor's go-ahead as a scalpel fix.
+
+### Also done
+- Field diff against the pre-edit copy: only these six rows changed (rule, quote, notes, last_checked as listed); header, row order and LF line endings unchanged.
+- `python3 scripts/legal-tracker/check-court-research.py` passes (CO: 151 courts, 199 rule rows, OK).
+
+### Rows edited (for round 3)
+co-rule-503-a-small-claims-venue, co-rule-509-b3-small-claims-property-manager, co-form-jdf248-venue-conflict, co-rule-510-a-small-claims-no-discovery, co-form-mandatory-mediation-odr, co-form-jdf250-claim-limits
