@@ -713,3 +713,20 @@ Round 3 (`check-boulder-batch1-2026-12-02-r3.md`) was the last: two minor. Claud
 - edu-smoking-common-areas-entrances-boulder: C.R.S. 25-14-204(1) and 25-14-205(1)(a) read; the doubt now covers only the city rule, and the row states the state ban while a home is used for child care. Citation row added.
 - edu-sidewalks-snow-boulder: B.R.C. 8-2-5 and 8-2-6 read; "The manager may extend the time limit if weather would impede the work."
 Batch 1's 12 rows stay NEEDS_REVIEW (is_active FALSE) for the place review; open sources are listed in the batch 1 section.
+
+## Boulder batch 2: round 2 fixes (2026-12-02)
+Round 2 (`check-boulder-batch2-2026-12-02-r2.md`): no serious errors, six minor (two optional). Claude Code read each source before each change and applied all six, the optional ones included (rule 80). No row's status changed; all stay NEEDS_REVIEW.
+
+**Changes**
+- R2-M1 `edu-housing-discrimination-boulder`: C.R.S. 24-34-502(8)(a) read: (II) reaches only dwellings for "no more than four families living independently of each other" with the owner in one. The sentence now reads "Colorado's law excepts an owner who lives in the building only as to familial status, and only where the building has no more than four households living independently (C.R.S. 24-34-502(8)(a)(II)). So an owner ...". B.R.C. 12-1-2(b)(1) read: the exceptions bullet now says "Religious organizations limiting admission or giving preference to people of the same religion or denomination". The citation row's notes already describe (8) correctly; not edited.
+- R2-M2 `edu-permanently-affordable-units-boulder`: 29-20-104(1)(e.5) holds the existing-units proviso; 38-12-301(2) and (3) let a voluntary agreement or deed restriction limit rent on "the property or unit". "It never allows" became "Such a land use rule never allows control of rent on existing units."
+- R2-M3 `edu-trash-containers-bears-boulder`: 6-3-5(a) and 6-3-7 read whole. 6-3-7(a) covers only 6-3-5(a)(1), (2) and (6): "It is a defense to the container and large-item storage rules that trash was set out near the curb or alley for collection, securely bundled or contained." 6-3-7(d): the 5 a.m. to 9 p.m. window covers prepaid bags too, and (d)(2) grass clippings were added. Optional 6-3-7(e) taken: "It is a defense to the soil-and-rock rule that the city gave no notice allowing 30 days to remove the piles."
+- R2-M4 `edu-open-burning-outdoor-fireplaces-boulder`: IFC 307(1) as amended read ("outside of a habitable building or outside of an exterior fireplace"): "An outdoor wood fire anywhere other than a code-built exterior fireplace is banned too."
+- R2-M5 `edu-pesticide-outdoor-spills-boulder` (optional, taken): 6-10-2 (contracting party, user of pesticides), 6-10-5, C.R.S. 35-10-103(2) and 35-10-112(3) read. The contracting party's duties are now the sign and neighbor notices, and "if the company spills or misapplies a pesticide on your property, the cautious course is to make the city report and the neighbor and tenant notices yourself" (whether a contracting party is the user "which spills" is unclear from the text; the company itself is outside local notification rules). "licensed" dropped: "a commercial applicator (a company that applies pesticides for hire)", per 35-10-103(2).
+- R2-M6 `edu-weeds-rubbish-frederick` (optional, taken): F.M.C. 7-39(b) read ("adjacent land or rights-of-way owned or administered by the Town"): "after applying the same or greater measures to adjacent land or rights-of-way it owns or administers".
+
+**Rejected:** none.
+
+**Rows edited (for round 3)**
+- bodyText and notes: `edu-housing-discrimination-boulder`, `edu-permanently-affordable-units-boulder`, `edu-trash-containers-bears-boulder`, `edu-open-burning-outdoor-fireplaces-boulder`, `edu-pesticide-outdoor-spills-boulder`, `edu-weeds-rubbish-frederick`.
+- Citations: none added or edited.
