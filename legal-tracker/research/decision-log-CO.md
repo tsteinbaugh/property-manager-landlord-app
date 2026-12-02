@@ -659,3 +659,40 @@ Check of ten new rows: the four statewide rows (round 2), the two Kit Carson she
   - Denver LR 7: the fraud ground is the other party's misconduct, and Rule 360(b) reaches any final judgment, including a 355(a) default on the appearance date.
   - JO 26-2: the courthouse parenthetical now rests on the district's page (traffic and civil matters, no mention of evictions or small claims), and the media and law-enforcement exceptions are stated.
 - Claude Code read each fix against its source (the sheet image, the saved rules and order, the 2026 C.R.S.) and applied all nine. The rows stay NEEDS_REVIEW for round 3. crt-co-den-lr-6-advisement-60-days and co-rule-306-a-time-computation were sound and weren't edited.
+
+## Pilot comparison fixes (2026-12-02)
+From the misses in `pilot-comparison-CO.md` (section 2). Claude Code read each source before changing a row: the compiled rules on Lexis (`rules/lexis/`, current through October 12, 2026), `rules/Rule_Change_2006-04.pdf` and its correction, the 2026 C.R.S. (title 13), and the saved Weld pages. Each edited row's notes say "Pilot comparison fix 2026-12-02 (rule 80: read against the source)."
+- **Miss 2 (JDF 248 service):** `co-form-jdf248-service-15-days-not-self` no longer quotes the 2001 Rule 504(b)(1) family-member bar. Its mesh note now quotes the current 504(b) and 304(c) (any person 18 or older who isn't a party, anywhere in the United States), and the row says the rule is wider than the guide and controls. It also says the guide's sheriff "where the Defendant lives or works" would be an out-of-state sheriff for a tenant who has moved. The row stays NEEDS_REVIEW.
+- **Miss 3 (stale notes):**
+  - `crt-co-small-claims-service` pointed to "C.R.C.P. 503; court-rules agent". It now points to 504(c)(1): the clerk mails to "the address supplied or designated by the plaintiff", with no in-state limit in the text, and personal service may be made anywhere in the United States (304(c)).
+  - Rule Change 2006-04 has been saved and read. It amends C.R.C.P. 4, 304 and 504 only (504(b) and (c)(3)), and its correction fixes a typo in Rule 4(f). The "listed but not saved" sentence is replaced in the nine small claims rows that carried it (503(b), 506(a), 509(a), 509(b)(3), 510(a), 511(a), 515(a), 517(a), 519). In `co-rule-504-a-small-claims-service-15-days` it's replaced with what the order changed, and the "read 2006-04 before relying" sentence is gone. "Probably 504(c)(1)-(2)" now says Lexis confirms the numbering.
+  - `crt-co-fdcpa-collector-venue`: Rule 398 is read (`co-rule-398-c-county-civil-venue`), and 398(c)(3)(D) defers to 15 U.S.C. 1692i.
+  - The search for other settled "not read" notes turned up six more, all fixed:
+    - `co-rule-398-c-county-civil-venue`: 1692a(6) and 1692i are read in the federal rows.
+    - `co-rule-503-a-small-claims-venue`: "confirm on Lexis before VERIFIED" was already done.
+    - `crt-co-form-jdf107b-interrogatories`: the "69/369 not read" sentence came before the later note that 369 was read.
+    - `crt-co-kc-sheriff-service-fees`: its round 1 list still described the family-member bar as a fix. It now says that fix was undone.
+    - `crt-co-county-court-civil-limit` and `crt-co-county-court-venue-by-rule`: Rule 398 is now quoted in `co-rule-398-c-county-civil-venue`.
+    - `crt-co-fed-appeal-stay-rent-deposit`: Rule 411 is now in `co-rule-411-a-notice-of-appeal-bond`.
+  - Other statutes-layer pointers to the "court-rules agent" have no row yet and were left alone: the JDF demand, complaint and summons forms, C.R.C.P. 4, 301-411 generally, 512, 54(h)/354(h) and 103.
+- **Miss 1 (new row, NEEDS_REVIEW):** `co-rule-small-claims-venue-check-before-filing` (venue-moved-tenant) says what to check before filing against former tenants, and it quotes 13-6-411.5(1)-(3) and Rules 503(a), 515(a) and 398(c)(1):
+  - A defendant's residence, regular work, higher-education studies or business office must be in the county on the filing date.
+  - The court checks venue before a default and won't enter judgment otherwise.
+  - The deposit exception (13-6-411.5(2), worded more narrowly in 503(a)) is covered. Whether damage beyond the deposit qualifies is for the courts, with the cautious course stated.
+  - Where no Colorado county qualifies, the row points to the county court route under 398(c)(1).
+
+  The row says no more than the rows it draws on, which its notes list.
+- **Miss 4 (new row, NEEDS_REVIEW):** `co-rule-511-b-small-claims-magistrate` (small-claims-procedure) covers the small claims magistrate. It quotes C.R.C.P. 511(b), C.R.S. 13-6-405 and C.R.M. 3(f)(3), 5(f), 8(b)(1)(C) and 9:
+  - A magistrate may hear small claims, with a judge's powers except under C.R.M. 5.
+  - The statute provides for small claims magistrates in Class A and Class B counties (Weld is Class B, 13-6-201(2)).
+  - No consent is needed. A party may object in writing, with the magistrate, seven days before the first scheduled trial date, and the case then goes to a judge.
+  - The judgment is the court's and is appealed the same way.
+
+  13-6-501(5) is stated only as the contrast with county court, where every party must waive. Whether a magistrate hears Weld small claims stays a clerk question. The Weld small claims rows don't point to the new row yet.
+- **Miss 6 (one sentence):** `crt-co-weld-clerk-no-email-fax` now says a self-represented small claims plaintiff in Weld may file on paper with the clerk. The sentence rests on two things:
+  - the statewide E-Filing for Non-Attorneys page (DR and eviction cases only, quoted in `crt-co-weld-ao-13-06-county-civil-efile`, read again);
+  - the row's own "No email or fax pleadings accepted".
+
+  It doesn't rest on AO 13-06. Paragraph 1 was read, and the order covers county court civil cases "designated with a 'C' in the case number". No saved source says whether that reaches small claims. So the sentence went on the clerk row, not the AO row. The row stays NEEDS_REVIEW.
+- **Not done:** miss 5 (how a case ended for venue is closed) and miss 7 (the 398 rows' second check) weren't in this pass.
+- **Status:** no verification_status changed. The VERIFIED rows that were edited had only their notes changed.
