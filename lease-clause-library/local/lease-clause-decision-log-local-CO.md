@@ -1003,3 +1003,34 @@ These are the three calls in pilot-reconciliation-2026-12-02.md. They are drafti
 **For the reconciliation:** the line "Boulder and Denver drafted theirs" was wrong for Denver. This entry corrects it, and pilot-reconciliation-2026-12-02.md is left as written (history).
 
 Guards: check-local OK.
+
+### Lodging tax rows: round 1 check (2026-12-02 evening)
+Round 1 (`check-lodging-tax-rows-2026-12-02-r1.md`) found:
+- **Denver:** 1 serious, 6 minor.
+- **Frederick:** 0 serious, 7 minor.
+
+Claude Code read each source before applying every fix (rule 80).
+
+**Denver fixes:**
+- **D1, serious:** the 53-153 list of places is closed. Now given in full, with mobile homes, and without "similar places".
+- **D3:** squared with the state row's total-price rule (6-1-737): advertise the total, itemize the tax on the bill.
+- **Other added points:**
+  - the exemption is for an individual, so a company booking isn't exempt;
+  - the tax is owed even when it wasn't collected;
+  - records are kept four years;
+  - the petition's form, that interest keeps running, and that the assessment becomes final;
+  - criminal exposure under 53-7(d) and 1-13(a), with no figures.
+
+**Frederick fixes:**
+- the zero return is stated only for platforms;
+- the CPA statement once $10,000 of tax is collected in a year;
+- the 10-day due date beside the 15-day petition, and 4-307;
+- the 4-96 sales tax license;
+- the home-booking basis is softened to what 4-301(7) shows;
+- one certificate per place, and none while the landlord is in default;
+- inspection at the property;
+- 13-10-113(1.5).
+
+**Citations added:** D.R.M.C. 53-9 and 1-13(a); F.M.C. 4-96; 13-10-113(1.5).
+
+**Rows edited, for round 2:** `edu-lodgers-tax-denver` and `edu-lodging-tax-frederick` (bodyText and notes).
