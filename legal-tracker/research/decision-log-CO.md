@@ -137,3 +137,20 @@ What the court held (Arvada Vill. Gardens, LP v. Garate, 2023 CO 24, en banc, Ma
 **Lease-library rows:** pointers only, nothing rewritten. The 99 B/99 C exemption gaps match the fix already proposed for `edu-for-cause-eviction-co` in the statutes section above; no new fix proposed.
 
 **Not done:** C.R.C.P. 69/369 (interrogatories), 508 and 520 compiled text (Lexis, already in `needs-taylor.md`); the "Motion for Entry of Judgment upon Stipulation" and "Order re Stipulated Agreement" form pages, the JDF 104 Unlivable Conditions Affidavit, JDF 254 and the Spanish copies (not fetched).
+
+## Statute rows: round 2 fixes (2026-12-01)
+
+Applied the ten minor findings in `check-statutes-2026-12-01-r2.md` to `staging/statutes-federal.csv`. Each cited section was re-read first (2026 C.R.S. titles 5, 13 and 38; the saved U.S. Code pages for 15 U.S.C. 1692a and 1692i; the Garate PDF). None rejected; two were reworded against the text, as noted. Field-by-field diff: only these 10 rows and the fields named changed; header, order and line endings unchanged.
+
+1. `crt-co-cares-30-day-notice` (rule): "a case filed sooner is dismissed" now "the court dismissed a case filed 23 days after a ten-day demand" (Garate ¶¶ 3, 17; the jurisdiction argument at ¶ 4 was not decided).
+2. `crt-co-fdcpa-collector-venue` (rule): split by kind of action, not kind of debt (1692i(a)(1)-(2)).
+3. `crt-co-substantial-violation-notice` (rule, notes): the carve-back is against "a tenant or lessee of the premises who is responsible" (13-40-107.5(5)(c)(II)).
+4. `crt-co-judgment-interest` (rule, quote, citation, notes): before-judgment sentence rewritten to separate (1)(a) and (1)(b) and keep the 13-21-101 exception. Reworded from the check's fix: the "to payment or judgment, whichever comes first" endpoint is tied to (1) only, since (2) has none; (2) is stated in its own sentence. (1) and (2) added to the quote verbatim; citation now 5-12-102(1), (2), (4). 13-21-101(1) read for its subject (personal injury tort damages).
+5. `crt-co-small-claims-representation` (rule, citation): attorney sentence narrowed to (2)(a)(II)'s list, a (3) appointment, or supreme court rule; whether an attorney-member may appear for an LLC is for the courts. Citation adds (3).
+6. `crt-co-record-suppression` (rule): the victim-survivor must file a motion or petition (13-40-110.5(3)(b)).
+7. `crt-co-fdcpa-landlord-own-debt` (effective_date, notes): 1986-07-09 (Pub. L. 99-361 is the current text of (6)); note added. `crt-co-fdcpa-collector-venue` stays 1978-03-20.
+8. `crt-co-no-fault-notice` (notes): (3)(c)(III) disability extension added; (3)(b)(I)(E) return offer stated in full; cross-reference to 13-40-106 and 13-40-108 (both name 38-12-1303) added; "not yet independently checked" now "checked at round 2". The check's "mediation statement" description of 13-40-106 was not used; the note says "what it must say, its language and signature".
+9. `crt-co-trial-setting` (rule, citation): (4)(a.5) added, stated as a tenant who raises the 13-40-104(4)(a) defense (the text's trigger is asserting the defense); citation now 13-40-113(4)(a), (a.5), (b).
+10. `crt-co-fed-appeal-stay-rent-deposit` (rule, notes): the notes' 13-40-117(3) quote runs to "13-40-118, 13-40-120, and 13-40-123"; the rule names both findings.
+
+**Rows edited (for round 3):** crt-co-cares-30-day-notice, crt-co-fdcpa-collector-venue, crt-co-substantial-violation-notice, crt-co-judgment-interest, crt-co-small-claims-representation, crt-co-record-suppression, crt-co-fdcpa-landlord-own-debt, crt-co-no-fault-notice, crt-co-trial-setting, crt-co-fed-appeal-stay-rent-deposit. All stay NEEDS_REVIEW; no lease_row changed. The check's optional notes (victim-survivor documentation, SCRA (4) and 3958(c) quote) were not applied. `check-court-research.py`: OK.
