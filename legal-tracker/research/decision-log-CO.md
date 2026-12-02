@@ -342,3 +342,8 @@ Changes (all four applied):
 Rejections: the optional rule change for `crt-co-form-jdf99c-grounds-and-proof` ("no substantially equivalent unit vacant and available in the same building") was not applied: the rule describes what the form asks, and the form says "owned by the Landlord"; the statute's wider test is now in the notes, which say the statute controls.
 
 All four rows stay NEEDS_REVIEW, last_checked 2026-12-02. Rows edited (for a round 3): `crt-co-form-jdf99c-grounds-and-proof`, `crt-co-form-jdf251-removal`, `crt-co-form-jdf252-interrogatories`, `crt-co-form-jdf256-attorney-notice`.
+
+## Weld County Sheriff, Civil Unit (2026-12-02, Claude Code)
+- Fetched once: https://www.weldsheriff.com/Divisions/Patrol/Civil-Unit (the sheriff's official site, linked from weld.gov), saved as `courts/weld/weldsheriff-civil-unit.html` with SHA-256 in SOURCES.txt.
+- Two rows in `staging/court-weld-sheriff.csv` (kept apart from `court-weld.csv` while that file is in its check): prepaid service and mileage fees (amounts not posted), and the tenants' dates of birth asked for eviction scheduling. Sheriff's practice, filed under Weld County Court; the statutes control.
+- Not on the page: fee amounts, how a writ is executed or how long scheduling takes. Ask the Civil Unit or find a fee schedule in a later pass.
