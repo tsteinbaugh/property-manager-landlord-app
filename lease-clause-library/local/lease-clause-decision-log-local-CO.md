@@ -1133,3 +1133,26 @@ These are drafting calls made by Claude Code.
   - whether it pairs with the state clause in a pick-one group.
 
 Both rows are NEEDS_REVIEW. The new clause goes to an independent check next.
+
+### Frederick water clause and leak row: round 1 check
+Round 1 (`check-frederick-water-clause-2026-12-02-r1.md`) found 4 serious and 7 minor. Claude Code read each source before applying any fix: 13-1-100, 13-3-319(a)(1), (4), (6), (7), (9), (b)(1)-(2), and SOP rule 56.
+
+**Serious:**
+- **S1:** the lower pass-through cap applies when tenants pay no common-area water.
+- **S2:** the fee is now capped in the clause's own text at actual cost, with no equipment costs, so every fee choice is lawful.
+- **S3:** the tag is now CONDITIONAL/CONSTRAINED, with basis CONSTRAINED_TERM. Rule 56: text the law requires only when the landlord uses a term (here, sub-billing) is CONSTRAINED. My LEGAL_DUTY call was wrong.
+- **S4:** 13-1-100 defines "owner" for the whole water chapter as the owner of property on town water, so the leak and waste rules reach only those properties.
+  - **This reverses tonight's decision 1:** `edu-water-leaks-frederick` is now CONDITIONAL/REQUIRED, and its sentence says why.
+  - Another water provider is possible in Frederick (13-1-101(b), Central Weld County Water District).
+
+**Minor, applied:** the whole town bill (M1); the 2 percent fee-increase limit (M2); "apart from the security deposit"; "common areas, shared facilities or common landscaping".
+
+**Minor, for the sync:**
+- the applicability rule must require that the landlord holds the town account (13-3-319(a)(6));
+- an owner-occupied triplex warning;
+- leave manufactured home communities out;
+- hide the state clause where this one applies.
+
+**Question closed:** under 13-3-319(a)(4) and (9), the rule doesn't reach buildings under three units.
+
+**Rows edited, for round 2:** both.
