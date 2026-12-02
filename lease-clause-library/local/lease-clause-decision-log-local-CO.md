@@ -900,3 +900,29 @@ Round 1 (`check-pilot-misses-fbw-2026-12-02-r1.md`): no serious errors, 11 minor
 - Citations: two rows added (READ, NEEDS_REVIEW, 2026-12-02), each after its clause's existing rows: "Frederick LUC § 16-4-130 (architectural standards)" for boarding; "F.M.C. §§ 1-71, 1-72, 10-7 (violations and penalties)" for sidewalk snow. The 16-4-140 row's notes now give (F)(2).
 - Open: `edu-sidewalk-snow-frederick` has no citation row of its own for 11-76, the snow rule itself (only the shared 2026-11-25 LEAD rows, which have no clause_id); add one at the next pass.
 All nine stay NEEDS_REVIEW (is_active FALSE). Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged; field diff shows only the fields above).
+
+## Pilot misses (Denver): round 1 fixes (2026-12-02)
+Round 1 (`check-pilot-misses-denver-2026-12-02-r1.md`): 3 serious errors (findings 1 to 3, in two rows) and 11 minor. Claude Code read each source before each change (rule 80): C.R.S. 24-34-502(1)(l) to (p), (1.5), (1.7) (`crs2026-title-24.txt`); D.R.M.C. 28-95(b)(5), 28-115.5, 27-28(3), 27-196(c), 27-199(c), 27-201, 27-243(h), 10-175(c), 54-419(d), 38-177, 38-178 (`denver-fixed.txt`, `ch27-lic.txt`); CB26-0561 pages 2 to 5 (text layer, pages 3 and 5 on the image); CB26-0328 amended 6/29/2026 (page 1 text, page 2 on the image); CB26-0565 page 3 on the image; Ord. 2025-0854 page 5 on the image; 2025 Denver Energy Code C202 (emergency equipment replacement, residential building), C503.3.2, C503.3.3, C503.4.1 (master redline text layer). All fourteen applied; where the wording differs from the checker's, it says so:
+- 1 (serious) discrimination: the source-of-income comparison is reversed. The city's exception (28-95(b)(5)) is narrower than the state's three-or-fewer exemption (24-34-502(1.5)(a)), so a Denver landlord with two or three units is bound by the city rule; the state rule still applies wherever it reaches. Added from the same read: the state's (1.7) voucher exception for an owner of five or fewer single-family rental homes has no city counterpart. Citation row added for C.R.S. 24-34-502.
+- 2 (serious) sale notices: two notices, two years and six months before expiry (27-47(a)(1), (2); 27-49(a)(1), (2)), plus the 90-day sale notice.
+- 3 (serious) sale coverage: federal assistance (including project-based Section 8 and section 42 credits) or state or local assistance (27-46(12), (13), (16), (17)). Changed from the checker's wording: the mobile home park and ADU exclusion is in the local preservation project definition only (27-46(17)), not the federal one, so it is now scoped to state or local assistance.
+- 4 sale fine: 27-48 is headed federal preservation projects and is measured against project-based Section 8 units lost.
+- 5 housing standards: "where entry for repair has been granted" (27-28(3)).
+- 6 rental license: (a) 27-201 is the director's rules and regulations; (b) 27-199(c)'s exception for the 27-196(c) agency report, which the row already describes.
+- 7 graffiti: 10-175(c)'s definition of a graffiti nuisance property.
+- 8 towing: 54-419(d)(3)'s 2006 sentence covers "any sign" under the subsection; reworded as "every sign under this rule, at the spaces or the entrance". The distance conflict still goes to the city.
+- 9 marijuana: CB26-0328 1-14(b)(2)(m) makes 38-178 a class 2 offense ($999, 300 days, capped at the state class 1 misdemeanor maximum if lower; image confirms the old no-fine class 2 is struck). Changed from the checker's wording: the two caps are stated separately (class 2's misdemeanor cap; 1-13(b)'s same-conduct cap for the extraction rule, 38-177, which 1-14 doesn't list), since the checker's single "same conduct" sentence doesn't describe the class 2 cap. Citation row added for CB26-0328 §§ 1, 2.
+- 10 equipment: title "in an Apartment Building" (R-2 isn't a residential building under C202); the emergency exception skips only C503.3.3 and C503.4.1, and C503.3.2's furnace rule has only the make-up air exception.
+- 11 Energize Denver: 10-400(d)(3)(ii)'s certificate of occupancy test (underlined, page 3).
+- 12 neglected property: "Among other factors" and vacant land (10-140(e)(2), (8), underlined on the page 5 image). The checker also listed "a historic property not being preserved"; on the image that item, (6), is struck, so it isn't added.
+- 13 income-restricted units: the third category from 27-243(h) (eligible household); worded "having a direct family member displaced", not the checker's "descended from", since a direct family member needn't be an ancestor.
+- 14 discrimination: the fine goes to the complainant only for actual, verifiable damages (28-115.5(d)).
+
+**Rejected:** none.
+
+**Rows edited (for round 2; re-read findings 1 to 3)**
+- `edu-housing-discrimination-denver`, `edu-sale-preservation-notices-denver`, `edu-housing-standards-denver`, `edu-rental-license-denver`, `edu-graffiti-fences-denver`, `edu-towing-private-lots-denver`, `edu-marijuana-plant-limit-denver`, `edu-energize-denver`, `edu-neglected-derelict-property-denver`, `edu-income-restricted-units-denver`: bodyText, notes.
+- `edu-equipment-replacement-denver`: title, bodyText, notes.
+- Citations: two rows added (READ, NEEDS_REVIEW, 2026-12-02), each after its clause's existing rows: "C.R.S. § 24-34-502(1)(l) to (p), (1.5), (1.7)" for discrimination; "Council Bill 26-0328 ... §§ 1, 2 amending D.R.M.C. §§ 1-13(b), 1-14(b)" for marijuana.
+- Open: CB26-0328's signed text and effective date (60 days after final publication) not seen.
+All eleven stay NEEDS_REVIEW (is_active FALSE). Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged; field diff shows only the fields above).
