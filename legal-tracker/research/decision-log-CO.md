@@ -784,3 +784,27 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
 - **Read before applying:** Claude Code read C.R.S. 13-6-501(5), 13-40-113(4)(a.5), 13-22-311 and 13-6-102; C.R.M. 3(f)(2); C.R.C.P. 305.5(q)(3) and 121 § 1-26; the money memo; AO 13-06 and AO 11-01.
 - **Status:** all 35 Weld rows (34 court, 1 sheriff) are VERIFIED.
 - **Still open, but no row depends on them:** the unpublished trial scheduling order; how Weld gets a non-appearing defendant's waiver (clerk); C.R.C.P. 121 § 1-11 and the current C.A.R. 7 (not saved).
+
+## Review D: Denver and Kit Carson rows closed (2026-12-02 evening)
+- **Report:** `review-d-denver-kit-carson-2026-12-02.md`. 27 rows: 15 ready, 12 fixes (1 serious), none blocked.
+- **Serious, fixed:** `crt-co-den-sc-mandatory-mediation` now states C.R.S. 13-22-311, with the same text as the Weld trial-day row:
+  - no referral where a party claims abuse and won't mediate;
+  - a five-day objection for compelling reasons;
+  - no party may be barred from proceeding for not paying the mediator.
+  - Whether the program is a referral under 13-22-311 is for the courts.
+- **Minor, fixed:**
+  - **Charter row:** it now names Denver County Court's local rules (1995), which give way to statute and Supreme Court rules. Rule 520(c) is cited from the compiled text.
+  - **Transcript row:** the "abandoned" consequence is attributed to the court page.
+  - **Records:** the 13-40-110.5(3) suppression end is added.
+  - **Sheriff:** billing accounts "may be set up"; the percentage fee's conditions are added.
+  - **Venue:** Rule 503(a)'s narrower wording is added beside the statute.
+  - **Joint orders:** JO 26-1 and 26-2 are read and stated.
+  - **Kit Carson transcripts:** CJD 05-03 (amended effective 2026-11-01) is read. The statute controls over VI.D.2.b and VI.D.3 in a small claims appeal (13-6-410).
+  - **Kit Carson provisions:** renumbered to VI.D.1.b, VI.F.4 and VI.G.3.
+  - **Magistrates:** the full no-consent list in C.R.M. 6(c)(1).
+- **Changed from the report:**
+  - Row ids were kept out of the rule text.
+  - The CJD 05-03 Appendix A per-page figures weren't stated. The table's columns don't extract cleanly, so the row points to Appendix A instead.
+- **Read before applying:** Claude Code read CJD 05-03 VI.D, C.R.M. 6(c), 13-40-110.5(3), 13-22-311 and 13-6-102.
+- **Status:** all 27 rows are VERIFIED.
+- **Still open, no row depends on it:** whether the 13th JD magistrate sits in Kit Carson County Court or small claims (clerk); Denver Sheriff's Civil Processes page.
