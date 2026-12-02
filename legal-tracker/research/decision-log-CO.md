@@ -607,3 +607,16 @@ The Kit Carson rows stay NEEDS_REVIEW: five wait on Lexis; the rest are ready fo
 
 ## Kit Carson sheriff rows (2026-12-02 morning)
 The Sheriff's Civil Process Fees sheet (effective March 1, 2024) and Civil Process Information Sheet were read in Taylor's Chrome; the county site refuses plain requests. Two rows were drafted: crt-co-kc-sheriff-service-fees and crt-co-kc-sheriff-writ-fee. Round 1 check (check-kit-carson-sheriff-2026-12-02-r1.md) found two serious errors and seven minor ones. Serious: 30-1-105.5(2)'s condition was dropped (it applies only to papers on the same person, or at the same time and place in the same case), and small claims' family-member exclusion from servers was dropped (C.R.C.P. 504(b)(1)). Claude Code read each fix against the source and applied all nine; 30-1-106(1) and (d.5) were read too. Rows NEEDS_REVIEW; a round 2 can follow.
+
+## Lexis reads and reviews A and B (2026-12-02)
+- **Lexis read:** in Taylor's Chrome, after he cleared the terms box and the CAPTCHA, one agent saved 139 compiled rule pages to court-corpus-build/CO/rules/lexis/ (current through October 12, 2026): county court (Chapter 25), small claims (Chapter 26), C.R.C.P. 6, Rule 121 § 1-14, the Rules for Magistrates and Denver County Court's local rules. Claude Code added C.R.C.P. 3.1.
+- **Review A (17 county court rows):**
+  - 11 match, 5 had minor fixes, and 1 serious fix. The serious one: co-cjd-11-01-efile-return-date gave the CJD's "7 business days" as Rule 305.5(d), which says 7 days counted under Rule 306 and reaches only cases commenced under Rule 303. The cautious course is now stated.
+  - All 17 VERIFIED.
+  - New rows: co-rule-398-c-county-civil-venue, co-rule-398-d-venue-objection-timing, co-rule-411-a-notice-of-appeal-bond, co-rule-306-a-time-computation. Rule 398(c)(1)'s nonresident clause lets a county court money claim against a tenant who left Colorado be tried in the county the complaint designates (lesson 6).
+- **Review B (22 small claims and form rows):**
+  - 8 match, 13 had minor fixes, and 1 serious fix. The serious one: co-rule-504-a quoted the 2001 "by whom served" text. Since Rule Change 2006-04, personal service follows C.R.C.P. 304(c), and the family-member bar is gone.
+  - That bar had been repeated in crt-co-weld-sc-service-advice, crt-co-weld-sheriff-prepaid-fees and (from this morning's Kit Carson round 1 fix 6, which leaned on the old quote) crt-co-kc-sheriff-service-fees. All three were corrected.
+  - **Lesson:** a quoted older order is not the current rule. Read the compiled text before a fix leans on another row's quote.
+  - 19 VERIFIED. Three form rows (JDF 251, 252, 256) stay NEEDS_REVIEW until the Chapter 26 forms appendix is read.
+- **Claude Code's checks:** every fix was read against the saved rule text before applying it.
