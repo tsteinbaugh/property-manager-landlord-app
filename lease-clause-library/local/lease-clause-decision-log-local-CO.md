@@ -798,3 +798,20 @@ Round 1 (`check-frederick-2026-12-02-r1.md`): no serious errors, 11 minor, plus 
 - bodyText and notes (a round 1 line appended): `edu-water-service-line-freeze-frederick`, `edu-backflow-testing-frederick`, `edu-right-of-way-landscaping-frederick`, `edu-dangerous-places-frederick`, `edu-business-license-frederick`.
 - Citations: the six rows above; no existing citation row changed.
 All five stay NEEDS_REVIEW (is_active FALSE). Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and order unchanged; field diff shows only bodyText and notes on these five rows).
+
+## Frederick: round 2 fixes (2026-12-02)
+Round 2 (`check-frederick-2026-12-02-r2.md`): no serious errors, 7 minor (R2-1 to R2-7); backflow and dangerous places clean. Claude Code read each source before each change: C.R.S. 38-12-505(1) and 38-12-506 whole (`crs2026-title-38.txt`), 31-15-401 whole (`crs2026-title-31.txt`); F.M.C. 6-1 to 6-14, 6-31, 11-54, 11-55, 11-56, 11-58 (`frederick-fixed.txt`); the town's Business License page (`town/Business-License-1227.html`). All seven applied; none rejected.
+- R2-1: 38-12-506's single-family exception added to the habitability sentence. Wording widened from the checker's to keep every condition in 506: no government subsidy, a good-faith written agreement separate from the lease, signed, supported by adequate consideration, the tenant having the skills ((1)(a), (b)); the tenant then assumes the duty and its lack doesn't make the home uninhabitable ((2)); no agreement may endanger the tenant's health or safety ((3)). The existing state citation row now reads `C.R.S. §§ 12-155-118(2), (6), 38-12-505(1)(b)(III), (IV), 38-12-506`, with 506 in its notes (no new citation row).
+- R2-2: rule_type REQUIRED to CONDITIONAL/REQUIRED. Applied because it matches the convention: rule 56 marks a row that applies only when a property fact is true, and the local education rows that open on such a fact are already CONDITIONAL/REQUIRED (backflow, dangerous places, business license), as are the library's conditional education rows (26 LANDLORD_EDUCATION rows in `lease-clauses.csv`, for example `edu-statement-of-condition-ma`). Not looked at here: `edu-water-leaks-frederick` (REQUIRED) may want the same look; left for round 3 or the sync.
+- R2-3: 31-15-401(1)(c)'s "committed on the property" added; whether the notice protection reaches a nuisance in the strip outside the lot is for the courts.
+- R2-4: 11-55(d)(5) cited alone for the 10 percent certification; 11-58(c)'s collection "from the subject property in substantially the same manner as provided in Section 11-56" stated separately, with 11-56's 90-day certification. "The costs the law permits" added for 11-58(c)'s "all costs permitted by statute". The row's note that 11-56 was not stated was updated; the 11-54 to 11-58 citation notes now give 58(c) and 56.
+- R2-5: the 31-15-401 citation summary given (1)(c)'s qualifiers, checker's wording.
+- R2-6: 6-8 reads "this Article" (Article I, Licenses Generally); row now says "the licensing rules in Article I of that chapter". Citation notes updated.
+- R2-7: the page lists "the most common fees", $25 to $150 annual (plus a $1 one-time transfer fee, not mentioned), and says payment follows the Business License Fee Schedule. Checker's "the full fee schedule is set separately" replaced by a sourced sentence: the fees are set by a fee schedule adopted by resolution (6-31). Page citation notes updated.
+
+**Rows edited (for round 3)**
+- `edu-water-service-line-freeze-frederick`: bodyText, rule_type, notes (round 2 line appended).
+- `edu-right-of-way-landscaping-frederick`: bodyText, notes.
+- `edu-business-license-frederick`: bodyText, notes.
+- Citations: water service line's C.R.S. row (citation and notes); right-of-way's 31-15-401 and 11-54 to 11-58 rows (notes); business license's 6-1 to 6-14 and town page rows (notes). No row added.
+All three stay NEEDS_REVIEW (is_active FALSE). Byte-exact Python csv round trip (local-clauses LF, citations CRLF; header and row order unchanged; field diff shows only the fields above). `check-local.py`: OK.
