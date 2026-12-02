@@ -6,19 +6,19 @@
 // about outright (does rent continue after they leave?), since few leases say,
 // and where none does the question is for the courts.
 
-// Grouped as the picker shows them (Taylor, 2026-12-01). A renewal or a
+// In the order the picker shows them, one plain list (Taylor, 2026-12-01). A renewal or a
 // tenancy that went month-to-month isn't a move-out. Staying past the end of
 // the lease isn't a reason either: it's worked out from the dates.
 const REASONS = {
   TERM_ENDED: { label: "Lease term ended", status: "EXPIRED", rentFrom: "LEASE_END", noticeLabel: "Notice not to renew given on", asksWho: "Who gave it" },
   MONTH_TO_MONTH_NOTICE: { label: "Month-to-month ended by notice", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Notice given on", asksWho: "Who gave it", endsLabel: "Notice ends the tenancy on" },
-  EARLY_AGREEMENT: { group: "Ended early", label: "By a signed agreement between landlord and tenant", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Agreement signed on", endsLabel: "Agreed end date" },
-  EARLY_CLAUSE: { group: "Ended early", label: "Under the lease's early termination clause", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Notice given on", asksWho: "Who used it", endsLabel: "Termination date", needsClause: true },
-  LANDLORD_VIOLATION_NOTICE: { group: "Ended early", label: "Landlord gave notice for a lease violation", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "Notice served on" },
-  TENANT_LEGAL_RIGHT: { group: "Ended early", label: "Tenant used a legal right (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Tenant's notice given on", endsLabel: "The date the law ends the tenancy" },
-  EVICTION: { group: "Ended early", label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "First notice served on" },
-  TENANT_LEFT: { group: "Ended early", label: "Tenant left without notice or agreement", status: "TERMINATED", rentFrom: "ASK" },
-  TENANT_DIED: { group: "Ended early", label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
+  EARLY_AGREEMENT: { label: "Landlord and tenant signed an agreement to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Agreement signed on", endsLabel: "Agreed end date" },
+  EARLY_CLAUSE: { label: "Ended under the lease's early termination clause", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Notice given on", asksWho: "Who used it", endsLabel: "Termination date", needsClause: true },
+  LANDLORD_VIOLATION_NOTICE: { label: "Landlord gave notice for a lease violation", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "Notice served on" },
+  TENANT_LEGAL_RIGHT: { label: "Tenant used a legal right (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Tenant's notice given on", endsLabel: "The date the law ends the tenancy" },
+  EVICTION: { label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "First notice served on" },
+  TENANT_LEFT: { label: "Tenant left without notice or agreement", status: "TERMINATED", rentFrom: "ASK" },
+  TENANT_DIED: { label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
 };
 const WHO = ["TENANT", "LANDLORD"];
 

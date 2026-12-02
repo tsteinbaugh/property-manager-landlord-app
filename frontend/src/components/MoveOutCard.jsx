@@ -217,10 +217,6 @@ export default function MoveOutCard({ lease, onSaved }) {
       x.key === mo?.reason ||
       (!(x.needsClause && lease.moveOutHasEarlyClause === false) && !(x.key === "TERM_ENDED" && monthToMonth) && !(x.key === "MONTH_TO_MONTH_NOTICE" && !monthToMonth && lease.leaseType)),
   );
-  const ungrouped = offered.filter((x) => !x.group);
-  const groups = [...new Set(offered.filter((x) => x.group).map((x) => x.group))];
-  // Nothing ends "early" on a month-to-month lease (Taylor, 2026-12-01).
-  const groupLabel = (g) => (g === "Ended early" && monthToMonth ? "Other ways it ended" : g);
   const options = (list) =>
     list.map((x) => (
       <option key={x.key} value={x.key}>
@@ -323,12 +319,7 @@ export default function MoveOutCard({ lease, onSaved }) {
             <span className="mb-1 block font-medium text-stone-700">How did the tenancy end?</span>
             <select value={draft.reason || ""} onChange={(e) => setDraft({ ...draft, reason: e.target.value || null })} className={inputClass("w-full")}>
               <option value="">Pick one</option>
-              {options(ungrouped)}
-              {groups.map((g) => (
-                <optgroup key={g} label={groupLabel(g)}>
-                  {options(offered.filter((x) => x.group === g))}
-                </optgroup>
-              ))}
+              {options(offered)}
             </select>
           </label>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

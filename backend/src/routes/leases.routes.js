@@ -292,7 +292,7 @@ function withMoveOut(lease) {
     moveOut: moveOutView(lease, lease.moveOut),
     moveOutEducation: state ? stateEducationOn(state, Object.values(EDUCATION_TOPICS).flat()) : [],
     moveOutRentClauses: rentClauses,
-    moveOutReasons: Object.entries(MOVE_OUT_REASONS).map(([key, r]) => ({ key, group: r.group || null, label: r.label, endsLabel: r.endsLabel || null, noticeLabel: r.noticeLabel || null, asksWho: r.asksWho || null, needsClause: Boolean(r.needsClause), asksRentAfterLeaving: r.rentFrom === "ASK", status: r.status })),
+    moveOutReasons: Object.entries(MOVE_OUT_REASONS).map(([key, r]) => ({ key, label: r.label, endsLabel: r.endsLabel || null, noticeLabel: r.noticeLabel || null, asksWho: r.asksWho || null, needsClause: Boolean(r.needsClause), asksRentAfterLeaving: r.rentFrom === "ASK", status: r.status })),
     moveOutHasEarlyClause: hasEarlyTerminationClause(lease, clauseTopic),
     // The lease's own notice periods for ending at the end of the term.
     moveOutNoticeTerms: { renewalNoticeDays: lease.facts?.renewalNoticeDays ?? null, tenantNonrenewalNoticeDays: lease.facts?.tenantNonrenewalNoticeDays ?? null },
