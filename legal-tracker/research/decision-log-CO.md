@@ -767,3 +767,20 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
   - JDF 205's fee list is now given as the form's. CJD 98-01 IV and III state the law.
 - **Read before applying:** Claude Code read 13-40-113(4)(a), 13-40-122(1), 15 U.S.C. 9058(c), 38-12-507(2)(b), 38-12-1303(3), CJD 98-01 III and IV, C.R.C.P. 316.5(b) and the JDF 205 text.
 - **Status:** all 18 forms rows are VERIFIED.
+
+## Review D: Weld rows closed (2026-12-02 evening)
+- **Report:** `review-d-weld-2026-12-02.md`. 35 rows: 21 ready, 14 fixes (2 serious), none blocked.
+- **Serious, fixed:**
+  - **magistrate-consent:** the PPJ is the plaintiff's consent, not "a party's". The rule now states C.R.S. 13-6-501(5): every party must waive on the record, and the statute controls. It also states C.R.M. 3(f)(2). The clerk question no longer holds the row.
+  - **tagged-orders:** C.R.C.P. 305.5(q)(3) and 121 § 1-26(15)(c) say a non-editable proposed order "shall be rejected", and CJD 11-01's discretion can't excuse that. Whether a tagged stipulation is a "proposed order" is for the courts. The cautious course is a separate editable proposed order.
+- **Minor, fixed:**
+  - Wording that was softer or firmer than the memo: attorney fees ("favorably consider"); bankruptcy ("please state"); continuance (an unopposed motion is also allowed); interpreter ("may").
+  - The 5-12-106(1) personal-injury exception.
+  - AO 13-06's court field is now Weld County Court.
+  - The C.A.R. 7 $250 is attributed to the order's 2020 quotation.
+  - AO 11-01: the requester's 90-day attestation.
+  - Notes: 303(b); 113(4)(a.5); 304(k)'s ending; 4-3-309 read; AO 13-06 para. 4 controls for negotiable instruments.
+- **Added from the Denver review:** `crt-co-weld-sc-trial-day-mediation` now states C.R.S. 13-22-311 (read whole; a county court is a court of record, 13-6-102). Whether the trial-day program is a referral under it is for the courts.
+- **Read before applying:** Claude Code read C.R.S. 13-6-501(5), 13-40-113(4)(a.5), 13-22-311 and 13-6-102; C.R.M. 3(f)(2); C.R.C.P. 305.5(q)(3) and 121 § 1-26; the money memo; AO 13-06 and AO 11-01.
+- **Status:** all 35 Weld rows (34 court, 1 sheriff) are VERIFIED.
+- **Still open, but no row depends on them:** the unpublished trial scheduling order; how Weld gets a non-appearing defendant's waiver (clerk); C.R.C.P. 121 § 1-11 and the current C.A.R. 7 (not saved).
