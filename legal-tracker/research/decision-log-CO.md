@@ -753,3 +753,17 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
     - takes its effective date from 304(g), 2020-04-17.
 - **Read before closing:** Claude Code read the round 3 edits against the source (rule 80).
 - **Status:** all three rows are VERIFIED.
+
+## Review D: forms rows closed (2026-12-02 evening)
+- **Why a review, not a fourth check round:** the rows had already had their check rounds. They were held until the pilot comparison, and some were checked before the compiled rules were read. Review D reads each open row against the current saved text: the form, the 2026 C.R.S., the CJDs and the Lexis rules. It flags stale rules or notes.
+- **Forms:** report `review-d-forms-2026-12-02.md`. 18 rows: 10 ready, 8 minor fixes, none serious or blocked.
+- **Fixes:**
+  - CARES 30-day pointers on the two JDF 99 B rows.
+  - JDF 99 C's stricter move-out date.
+  - The JDF 104 affidavit isn't required by 38-12-507(2)(b); one quote was reordered.
+  - The 13-40-113(4)(a) exceptions. The report missed the remote-disconnection ground, which Claude Code added.
+  - JDF 91 is named.
+  - 13-40-122(1)(a), (a.5) and (b) are separated.
+  - JDF 205's fee list is now given as the form's. CJD 98-01 IV and III state the law.
+- **Read before applying:** Claude Code read 13-40-113(4)(a), 13-40-122(1), 15 U.S.C. 9058(c), 38-12-507(2)(b), 38-12-1303(3), CJD 98-01 III and IV, C.R.C.P. 316.5(b) and the JDF 205 text.
+- **Status:** all 18 forms rows are VERIFIED.
