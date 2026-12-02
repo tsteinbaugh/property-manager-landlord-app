@@ -545,3 +545,10 @@ Phase 3 pilot, court 3 (the rural court). 14 rows in `staging/court-kit-carson.c
 
 ### Check
 - `python3 scripts/legal-tracker/check-court-research.py`: OK (CO: 151 courts, 235 rule rows).
+
+## Denver County Court rows: round 3 fixes, applied by Claude Code (2026-12-02)
+Round 3 (`check-denver-court-2026-12-02-r3.md`) was the last; no serious errors. Claude Code read each source and applied the three minor fixes (rule 80):
+- civil-fees-state-schedule: added C.R.S. 13-16-103(1) (read whole: a judge of any court may excuse a poor person from costs; costs recovered first if that party wins); removed the unsourced "Fees are paid at the clerk's office when filing".
+- civil-appeal-deadlines: 13-40-117(3) read whole; the row now carries the finding (substantial likelihood of harm, not adequately protected by the bond and the 13-40-118, -120, -123 requirements) as well as the hearing.
+- sheriff-collection-fees: "over $500 and under $1,000", as D.R.M.C. 14-123 and 30-1-104(1)(z) say (both read). An amount of exactly $500 or $1,000 falls in neither bracket in either text; the row doesn't fill that gap.
+The Denver rows stay NEEDS_REVIEW: three wait on Lexis (Rule 411, C.R.C.P. 6/306, Rule 305.5); the rest are ready for VERIFIED at the merge, after the pilot comparison with Taylor's case.
