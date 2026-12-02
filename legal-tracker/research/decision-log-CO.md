@@ -228,13 +228,13 @@ co-rule-303-1-fed-summons-issue, co-rule-304-b2-fed-papers-served, co-rule-312-a
 ### Rows that wait on the compiled rules (Lexis, Taylor's Chrome)
 All 29 C.R.C.P. rows: co-rule-303-1-fed-commencement, co-rule-303-1-fed-summons-issue, co-rule-304-b2-fed-papers-served, co-rule-312-a-civil-appearance-date, co-rule-312-5-e-tender-full-payment, co-rule-316-5-a-request-documents, co-rule-316-5-b-trial-7-to-10-days, co-rule-316-5-c-discovery-at-pretrial, co-rule-343-i-remote-eviction, co-rule-411-d-appeal-briefs, co-rule-312-5-a-fed-answer-and-appear, co-rule-312-5-b-c-fed-motions-waiver, co-rule-355-a-default-venue-check, co-rule-355-b-fed-default-possession, co-rule-355-c-default-at-trial, co-rule-304-k-service-26-weeks, co-rule-503-a-small-claims-venue, co-rule-520-b-small-claims-attorneys, co-rule-509-b1-small-claims-entity-rep, co-rule-509-b3-small-claims-property-manager, co-rule-509-a-small-claims-real-party, co-rule-503-b-small-claims-consent-venue, co-rule-515-a-small-claims-default-venue, co-rule-504-a-small-claims-service-15-days, co-rule-511-a-small-claims-no-jury, co-rule-510-a-small-claims-no-discovery, co-rule-517-a-small-claims-no-auto-stay, co-rule-519-small-claims-appeal, co-rule-506-a-small-claims-forms-required. Highest priority (orders with no clean copy: 2001(16), 2007(02), 2008(17)): 503(a), 503(b), 504, 506(a), 509(a), 509(b)(3), 510(a), 511(a), 515(a), 517(a), 519, 520. Rule 504 also waits on Rule Change 2006-04. Also read on Lexis: Rule 398 (venue) and 305.5(d). The CJD, form and Judicial Branch page rows don't wait on Lexis.
 
-## Statute and federal rows: closed (2026-12-02, overnight, Claude Code)
+## Statute and federal rows: closed (2026-12-01, overnight, Claude Code)
 - Round 3 (`check-statutes-2026-12-01-r3.md`): 8 OK, 2 minor. Both fixed by Claude Code after reading the sections whole (rule 80: rows edited after the last check are read against the statute): `crt-co-no-fault-notice` notes now keep 38-12-1303(3)(d)(I)(C)'s two conditions (the landlord produces evidence; the multiple-listing came after the move-out date); `crt-co-fed-appeal-stay-rent-deposit` now labels 13-40-118 and -120 as the rent deposits and 13-40-123 as damages, fees and costs, and cites 13-40-123.
 - Optional notes points from round 3 not applied (not errors).
 - Spot-check, read against the 2026 C.R.S. by Claude Code: 13-6-411.5 (small claims venue), 13-40-104(1)(d) (rent demand periods, no waiver), 13-40-111(1) (summons 7 to 14 days, no default before close of business), 13-40-122(1) (48 hours, 10/30 days, both exceptions, victim-survivor 30 days), 13-6-403(1)(a) ($7,500). All match their rows.
 - All 67 rows VERIFIED, last checked 2026-12-02. Not yet merged into `court-rules-CO.csv` (merged with the statewide and forms rows once those close).
 
-## Weld County Court and 19th JD (2026-12-02)
+## Weld County Court and 19th JD (2026-12-01)
 Phase 3 pilot, court 1 (Taylor's court). 44 rows in `staging/court-weld.csv`, all NEEDS_REVIEW, last checked 2026-12-02: 36 court layer (Weld County Court 27, its Small Claims Division 9; the Court Information Center row is filed under Weld County Court though its source is the small claims handout) and 8 district layer (19th JD administrative orders). Every quote was machine-checked against the saved text; quotes leave out footnote numbers and page footers that fall inside a sentence. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id.
 
 ### Saved (`~/court-corpus-build/CO/courts/weld/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
@@ -276,7 +276,7 @@ Phase 3 pilot, court 1 (Taylor's court). 44 rows in `staging/court-weld.csv`, al
 ### Check
 - `python3 scripts/legal-tracker/check-court-research.py` passes (CO: 151 courts, 199 rule rows).
 
-## Statewide rows: round 2 fixes (2026-12-02)
+## Statewide rows: round 2 fixes (2026-12-01)
 
 Findings: `check-statewide-2026-12-01-r2.md` (66 rows checked; 6 to fix, 4 optional). Sources read again before each change: the 2026 C.R.S. table of contents and headings for part 1 of article 12 of title 38 (38-12-101 to 38-12-106: 101 legislative declaration, "security deposits and late fees"; 102 definitions, including "late fee"; 102.5 deposit maximum; 103 and 104 return of deposit; 105 late fees; 106 pet security deposit and pet rent; part 2 starts at 38-12-200.1); 13-6-411.5 whole; 13-6-403(1); 13-6-407(2); 13-6-411(1); 13-40-110(1)(a)-(d); and Rule Change 2001(16) p. 10, rendered at 150 dpi and viewed (Rule 510: struck heading "NO DEPOSITIONS, DISCOVERY STATEMENTS, DISCLOSURE AND PRE-TRIAL CONFERENCES.", struck "and" after "Depositions,", added "DISCLOSURE STATEMENTS, AND PRE-TRIAL CONFERENCES", struck "SUBPOENAS."; Rule 509(b)(3) all added capitals). All six rows stay NEEDS_REVIEW; last checked 2026-12-02.
 
@@ -302,7 +302,7 @@ Findings: `check-statewide-2026-12-01-r2.md` (66 rows checked; 6 to fix, 4 optio
 ### Rows edited (for round 3)
 co-rule-503-a-small-claims-venue, co-rule-509-b3-small-claims-property-manager, co-form-jdf248-venue-conflict, co-rule-510-a-small-claims-no-discovery, co-form-mandatory-mediation-odr, co-form-jdf250-claim-limits
 
-## Forms rows: round 1 fixes (2026-12-02)
+## Forms rows: round 1 fixes (2026-12-01)
 
 Applied the round-1 check (`check-forms-2026-12-01-r1.md`) to `staging/forms.csv`. Sources read before each change: the form PDFs (text layer, JDF 99 B, 99 C, 103, 205 raw order, 252A, 1337 caption), C.R.S. 2026 13-40-104 (1)(d)-(e.5), (4)(a), (5)(c)-(d); 13-40-106 whole; 13-40-107(3); 13-40-107.5(4); 13-40-108 whole; 13-40-113.5(1)(a)-(c); 38-12-1302 whole; 38-12-1303(3)(f); Rule Change 2001(16) pp. 1, 7-8, 13-14 as page images (strikes visible). All rows stay NEEDS_REVIEW.
 
@@ -323,3 +323,8 @@ Changes (the report's summary says 10 rows, but its list has 12 fix entries; all
 Rejections: none outright; the 252 fix was applied in substance with the corrected reading of 518(a). Optional items not applied: 99 C's "may only be 45 days" note and 103's employer-housing 3-day note (rows OK; no change needed); 108's (2)(d)(III) detail (not needed for the form row).
 
 Rows edited (for round 2): `crt-co-form-jdf99b-nonrenewal-periods`, `crt-co-form-jdf99b-substantial-repeat`, `crt-co-form-jdf99b-99c-service`, `crt-co-form-jdf99b-99c-required-statements`, `crt-co-form-jdf99c-grounds-and-proof`, `crt-co-form-jdf99c-who-is-exempt`, `crt-co-form-jdf103-filing-and-service`, `crt-co-form-jdf108-documents-96-hours`, `crt-co-form-jdf205-motion-to-waive`, `crt-co-form-jdf1337-mediation-certificate`, `crt-co-form-jdf251-removal`, `crt-co-form-jdf252-interrogatories`. Field diff checked: only these rows and fields changed; header, order and LF line endings unchanged. `check-court-research.py`: OK.
+
+## Statewide rows: round 3 and dates (2026-12-01, 11:59 PM)
+- Round 3 (`check-statewide-2026-12-02-r3.md`): six rows, no serious errors; M1-M5 applied by Claude Code after reading 13-6-407(2)(a)(I)-(II) and 13-6-403(1)(a)-(b) whole: 509(b)(3) now says active member or full-time employee (partnership, nonprofit variants) and cites (2)(a)(I); JDF 248 adds the 13-6-411.5(3) waiver and cites C.R.C.P. 515(a); the ODR row cites 13-40-110(1)(a), (1)(c); JDF 250's $7,500 pointer adds (1)(b)(II)-(IV). Rows edited after the last check: those four (rule 80).
+- The statewide rows stay NEEDS_REVIEW: 29 C.R.C.P. rows wait on the compiled rules (Lexis, Taylor's Chrome), Rule 504 also on Rule Change 2006-04.
+- **Dates:** tonight's rows, queue dates and log headings were written as 2026-12-02 (the UTC date); corrected to 2026-12-01 (Mountain time). Some check-file names still carry 2026-12-02.
