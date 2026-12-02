@@ -1156,3 +1156,30 @@ Round 1 (`check-frederick-water-clause-2026-12-02-r1.md`) found 4 serious and 7 
 **Question closed:** under 13-3-319(a)(4) and (9), the rule doesn't reach buildings under three units.
 
 **Rows edited, for round 2:** both.
+
+## State regulations read: Regulation 43 and Regulation 11 (2026-12-02 evening)
+Both came from the Secretary of State's official CCR site, with no block (report `state-regs-owts-backflow-2026-12-02.md`; files in `~/local-corpus-build/CO/_state/ccr-2026-12-02/`, with SHA-256 values):
+- Regulation 43 (5 CCR 1002-43), effective 06/15/2025;
+- Regulation 11 (5 CCR 1002-11), effective 09/30/2026.
+
+Claude Code read each operative section before applying any edit (rule 80):
+- Regulation 43: 43.14.A, C, D.4, D.5; 43.4.O.2.a, O.4, P, Q.1(g);
+- Regulation 11: 11.39(1)(f), (2)(c), (3)(d)(i), (ii).
+
+**`edu-septic-permit-maintenance-boulder-county` gained:**
+- the owner is responsible unless the duty is contractually assigned;
+- the cease-and-desist procedure;
+- adequate sewage facilities, and one unit per system unless the permit allows more;
+- disinfection systems on the higher-level inspection schedule;
+- the service contract, with a copy to the county within 30 days;
+- the willful-failure violation.
+
+43.6.A.2.j (ADU sizing) wasn't read by Claude Code and isn't stated.
+
+**`edu-backflow-testing-frederick` gained:**
+- the ASSE or ABPA tester certification;
+- the town's state duties: test on installation and every year; 120 days after a failed test, "or a longer schedule the state approves" (the alternative schedule, which the agent's text had dropped); the two-calendar-year backstop; surveys of connections that aren't single-family-residential.
+
+Regulation 11 binds only the water supplier. The town code is stricter, and it stands.
+
+**Checks:** the septic row goes to round 3 (its last) and the backflow row to round 2.
