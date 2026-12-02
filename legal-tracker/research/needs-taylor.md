@@ -44,3 +44,18 @@ Each item: what is stuck, the recommendation, what depends on it.
 
 ## [Court research] Kit Carson sheriff pages, read 2026-12-02 morning
 - **Done:** read in Taylor's Chrome (the county site refuses plain requests). The Sheriff's Policy and Forms page links a Civil Process Fees sheet (effective March 1, 2024) and a Civil Process Information Sheet. Two rows drafted, `crt-co-kc-sheriff-service-fees` and `crt-co-kc-sheriff-writ-fee` (evictions $100 plus mileage, within the C.R.S. 30-1-104(1)(gg) cap). They get an independent check. Nothing on the site says how an eviction is scheduled.
+
+## [Court research] Held coloradojudicial.gov fetches, done 2026-12-02 morning
+- **Done (9 requests, all 200):**
+  - Rule Change 2006-04 and its correction (C.R.C.P. 4, 304, 504)
+  - Rule Change 2009-15 (adopts Rule 305.5)
+  - CJD 05-03 (court reporting plan, amended effective November 1, 2026)
+  - From the Denver District Court page: Joint CJO 26-01 and 26-02, CJO 19-03, the Civil E-Filing Mandate and the Denver forms page
+- **Rule Change 2007-14** (already saved) touches Rules 303, 305, 306, 312, 316, 331, 338, 355, 359 and 369.
+- **The 2024-2026 Chapter 25 orders** were already saved last night, and the statewide rows already cite them, 2025(26) included. No 2024-2026 order amends the small claims rules.
+- **Only Rule Change 2024(04)** (Chapter 25 Forms 4 and 5) has no PDF link on the list page.
+- **Denver:**
+  - Joint CJOs 26-01 (prohibited conduct) and 26-02 (electronic devices in court facilities) cover Denver County Court too. Under 26-02, devices are muted in courtrooms, and photos, recording, calls and streaming are barred except by staff.
+  - CJO 19-03, the e-filing mandate and the forms page are district court only.
+  - A Denver row on 26-02 can be drafted with the Lexis pass.
+- **Not fetched:** Rule Change 2025(25) (C.R.C.P. 3.1 and 4, effective March 16, 2026), the district court counterpart.
