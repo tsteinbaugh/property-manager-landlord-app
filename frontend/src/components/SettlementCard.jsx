@@ -32,13 +32,13 @@ function Line({ label, amount, note, strong, children }) {
   );
 }
 
-function AddPayment({ base, onDone, closed }) {
+function AddPayment({ base, leaseBase, onDone, closed }) {
   const api = useApi();
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
   if (!form)
     return (
-      <button type="button" onClick={() => setForm({ date: new Date().toISOString().slice(0, 10), amount: "", method: "", notes: "" })} className="text-sm text-emerald-700 hover:underline">
+      <button type="button" onClick={() => setForm({ toward: "RENT", date: new Date().toLocaleDateString("en-CA"), amount: "", method: "", notes: "" })} className="text-sm text-emerald-700 hover:underline">
         {closed ? "Add a payment or a correcting entry" : "Add a payment toward the balance"}
       </button>
     );
@@ -46,7 +46,13 @@ function AddPayment({ base, onDone, closed }) {
     e.preventDefault();
     setError(null);
     try {
-      onDone(await api.post(`${base}/payments`, { ...form, amount: Number(form.amount) }));
+      const { toward, ...body } = form;
+      // Rent and late fees go through Rent Tracker's rent-first split, so
+      // they land on the right months; the rest is a settlement payment.
+      if (toward === "RENT") {
+        await api.post(`${leaseBase}/rent-payments`, { ...body, amount: Number(body.amount), method: body.method || null, notes: body.notes || null });
+        onDone(await api.get(base));
+      } else onDone(await api.post(`${base}/payments`, { ...body, amount: Number(body.amount) }));
       setForm(null);
     } catch (err) {
       setError(err.message);
@@ -55,7 +61,22 @@ function AddPayment({ base, onDone, closed }) {
   return (
     <form onSubmit={save} className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
       {error && <p className="text-red-700">{error}</p>}
-      <p className="text-xs text-stone-500">Rent and late fee payments go in Rent Tracker. This is for the rest of the balance. A correcting entry is a negative amount with a note saying what it corrects.</p>
+      <div className="flex flex-wrap gap-4 text-sm">
+        {[
+          ["RENT", "Toward rent and late fees"],
+          ["OTHER", closed ? "Toward other charges, or a correcting entry" : "Toward other charges"],
+        ].map(([v, l]) => (
+          <label key={v} className="flex items-center gap-1.5">
+            <input type="radio" checked={form.toward === v} onChange={() => setForm({ ...form, toward: v })} className="h-4 w-4 border-stone-300" />
+            <span className="text-stone-700">{l}</span>
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-stone-500">
+        {form.toward === "RENT"
+          ? "Applied the way Rent Tracker applies a payment: rent first, oldest month first, then late fees."
+          : "A correcting entry is a negative amount with a note saying what it corrects."}
+      </p>
       <div className="flex flex-wrap gap-2">
         <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={input} />
         <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="Amount" className={`${input} w-28`} />
@@ -163,7 +184,7 @@ export default function SettlementCard({ lease, onSaved }) {
       )}
 
       <div>
-        <p className="font-medium text-stone-800">What's owed</p>
+        <p className="font-medium text-stone-800">Charges</p>
         <div className="divide-y divide-stone-100">
           <Line label="Unpaid rent" amount={f.rentOwed} note={`From Rent Tracker${lease.moveOut.rentThrough ? `, billed through ${formatDay(lease.moveOut.rentThrough)}` : ""}`} />
           <Line label="Unpaid late fees" amount={f.lateFeesOwed} />
@@ -176,7 +197,7 @@ export default function SettlementCard({ lease, onSaved }) {
               )}
             </Line>
           ))}
-          <Line label="Total owed" amount={f.totalOwed} strong />
+          <Line label="Total charges" amount={f.totalOwed} strong />
         </div>
         {!closed && (
           <form onSubmit={addCharge} className="mt-2 space-y-1">
@@ -193,7 +214,7 @@ export default function SettlementCard({ lease, onSaved }) {
       </div>
 
       <div>
-        <p className="font-medium text-stone-800">Less</p>
+        <p className="font-medium text-stone-800">Less what you hold or have been paid</p>
         <div className="divide-y divide-stone-100">
           {f.deposits.length === 0 && <Line label="No deposit held" amount={0} />}
           {f.deposits.map((d) => (
@@ -225,7 +246,7 @@ export default function SettlementCard({ lease, onSaved }) {
           )}
         </div>
       )}
-      <AddPayment base={base} closed={closed} onDone={setS} />
+      <AddPayment base={base} leaseBase={`/api/leases/${lease.id}`} closed={closed} onDone={setS} />
 
       {draft ? (
         <form onSubmit={saveRecords} className="space-y-3 border-t border-stone-100 pt-3">

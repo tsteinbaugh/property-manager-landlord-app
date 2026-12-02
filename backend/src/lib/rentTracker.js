@@ -57,7 +57,8 @@ function toNumber(decimal) {
 // treated identically to one that was month-to-month from day one.
 function periodRange(lease, today) {
   const start = monthStart(lease.startDate);
-  const useEndDate = lease.status !== "MONTH_TO_MONTH" && lease.endDate;
+  // The same month-to-month test as the end day below (status or lease type).
+  const useEndDate = lease.status !== "MONTH_TO_MONTH" && lease.leaseType !== "MONTH_TO_MONTH" && lease.endDate;
   const end = monthStart(useEndDate ? lease.endDate : today);
 
   const periods = [];
@@ -79,10 +80,20 @@ const { billingLease } = require("./moveOut");
 
 function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new Date() }) {
   // After a move-out, rent is billed through its rent charged through date (moveOut.js).
-  const lease = billingLease(leaseIn);
+  let lease = billingLease(leaseIn);
   const relevantIncomes = (incomes || []).filter(
     (i) => i.leaseId === lease.id && i.appliesToPeriod && RENT_TRACKER_CATEGORIES.includes(i.category),
   );
+  // An ended lease (Expired or Terminated) with no end date and no move-out
+  // can't say when rent stopped: billing to today would show rent piling up
+  // forever. It bills through the last period a payment went to (or the
+  // first period), and the lease page asks for the move-out (2026-12-01).
+  if (["EXPIRED", "TERMINATED"].includes(lease.status) && !lease.endDate && lease.startDate) {
+    const lastPaid = relevantIncomes.reduce((m, i) => Math.max(m, monthStart(i.appliesToPeriod).getTime()), monthStart(lease.startDate).getTime());
+    const p = new Date(lastPaid);
+    const dueDay = lease.rentDueDay || 1;
+    lease = { ...lease, leaseType: "FIXED", endDate: new Date(Date.UTC(p.getUTCFullYear(), p.getUTCMonth() + 1, dueDay) - 86400000) };
+  }
   const waivedPeriods = new Set((waivers || []).map((w) => monthStart(w.period).toISOString()));
 
   // The rent table, where the lease has one (Taylor, 2026-11-29).

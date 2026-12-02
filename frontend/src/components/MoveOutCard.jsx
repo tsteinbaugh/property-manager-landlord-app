@@ -461,6 +461,11 @@ export default function MoveOutCard({ lease, onSaved }) {
       >
         <p className="text-stone-600">When this tenancy ends, record how and when here. Rent Tracker then bills rent through the date it sets.</p>
         <p className="text-stone-500">Renewed, or went month-to-month? That isn't a move-out: start the new lease, or set this lease's status to Month-to-month.</p>
+        {["EXPIRED", "TERMINATED"].includes(lease.status) && !lease.endDate && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+            This lease is marked {STATUS_LABELS[lease.status] || lease.status} but has no end date, so Rent Tracker can't tell when rent stopped. Until you record the move-out, it bills only through the last month a payment went to.
+          </p>
+        )}
       </CardFrame>
     );
 

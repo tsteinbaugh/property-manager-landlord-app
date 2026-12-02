@@ -111,3 +111,36 @@ describe("Rent Tracker bills through the move-out's date", () => {
     expect(billingLease(l)).toBe(l);
   });
 });
+
+describe("a new lease on the property asks to stop the earlier tenants' rent (Taylor, 2026-12-01)", () => {
+  const { rentOverlaps } = require("./moveOut");
+  const mine = { id: "new", startDate: "2026-04-15T00:00:00.000Z", leaseTenants: [{ tenantId: "t2" }] };
+  const old = (over = {}) => lease({ leaseTenants: [{ tenantId: "t1", role: "PRIMARY", tenant: { firstName: "Jane", lastName: "Old" } }], ...over });
+
+  it("offers the day before the new lease starts, and only once a move-out is recorded can it be set", () => {
+    expect(rentOverlaps(mine, [old()])).toEqual([{ leaseId: "lease-1", tenants: ["Jane Old"], billedThrough: "2026-06-30", stopOn: "2026-04-14", hasMoveOut: false }]);
+    const left = old({ moveOut: { reason: "TENANT_LEFT", movedOutOn: "2026-03-15", rentOwedAfterMoveOut: true } });
+    expect(rentOverlaps(mine, [left])[0]).toMatchObject({ hasMoveOut: true, billedThrough: "2026-06-30" });
+  });
+
+  it("stays quiet once rent stops before the new start, for a renewal (shared tenants), and for a closed settlement", () => {
+    expect(rentOverlaps(mine, [old({ moveOut: { reason: "TENANT_LEFT", movedOutOn: "2026-03-15", rentChargedThrough: "2026-04-14" } })])).toEqual([]);
+    expect(rentOverlaps(mine, [old({ leaseTenants: [{ tenantId: "t2" }] })])).toEqual([]);
+    expect(rentOverlaps(mine, [old({ settlement: { closedAs: "SETTLED" } })])).toEqual([]);
+    expect(rentOverlaps(mine, [old({ leaseType: "MONTH_TO_MONTH", endDate: null })])[0].billedThrough).toBeNull();
+  });
+});
+
+describe("Rent Tracker fixes (2026-12-01)", () => {
+  const today = new Date("2026-09-01T00:00:00.000Z");
+  it("an ended lease with no end date and no move-out bills through the last month a payment went to, not to today", () => {
+    const l = lease({ status: "TERMINATED", endDate: null });
+    const incomes = [{ id: "i", leaseId: "lease-1", category: "RENT", amount: 1500, appliesToPeriod: "2026-03-01T00:00:00.000Z", date: "2026-03-01" }];
+    expect(buildRentTracker({ lease: l, incomes, today }).map((r) => r.period.slice(0, 7))).toEqual(["2026-01", "2026-02", "2026-03"]);
+  });
+
+  it("a month-to-month lease type grows to today even with an old end date on file", () => {
+    const rows = buildRentTracker({ lease: lease({ leaseType: "MONTH_TO_MONTH" }), incomes: [], today });
+    expect(rows.at(-1).period.slice(0, 7)).toBe("2026-09");
+  });
+});

@@ -166,7 +166,38 @@ function moveOutView(lease, mo) {
   };
 }
 
+// An earlier lease on the same property, with other tenants, still billed
+// rent on or after this lease's start (Taylor, 2026-12-01): the lease page
+// offers to stop it the day before. `others` carry moveOut, leaseTenants
+// (with tenant names) and settlement. Pure.
+function rentOverlaps(lease, others) {
+  if (!lease.startDate) return [];
+  const start = new Date(lease.startDate);
+  const mine = new Set((lease.leaseTenants || []).map((lt) => lt.tenantId));
+  const dayBefore = new Date(start.getTime() - 86400000);
+  return others
+    .filter((o) => o.id !== lease.id && !o.deleted && o.startDate && new Date(o.startDate) < start)
+    .filter((o) => !(o.leaseTenants || []).some((lt) => mine.has(lt.tenantId)))
+    .filter((o) => !o.settlement?.closedAs)
+    .map((o) => {
+      const b = billingLease(o);
+      const open = isMonthToMonth(b) || !b.endDate;
+      // An ended lease with no end date bills no further (rentTracker.js).
+      if (open && ["EXPIRED", "TERMINATED"].includes(b.status) && !b.endDate) return null;
+      if (!open && new Date(b.endDate) < start) return null;
+      return {
+        leaseId: o.id,
+        tenants: (o.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant?.firstName || ""} ${lt.tenant?.lastName || ""}`.trim()),
+        billedThrough: open ? null : day(b.endDate),
+        stopOn: day(dayBefore),
+        hasMoveOut: Boolean(o.moveOut?.reason),
+      };
+    })
+    .filter(Boolean);
+}
+
 module.exports = {
+  rentOverlaps,
   REASONS,
   EDUCATION_TOPICS,
   RENT_AFTER_LEAVING_TOPICS,

@@ -2617,6 +2617,17 @@ describe("leases routes", () => {
       expect((await request(app).get("/api/rent-status/settlements-open")).body.map((x) => x.leaseId)).not.toContain(lease.id);
     });
 
+    it("takes rent paid toward the settlement through Rent Tracker's split; a new lease on the property asks about the earlier rent", async () => {
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TENANT_LEFT", movedOutOn: "2020-03-15", rentOwedAfterMoveOut: true });
+      await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ date: "2020-08-01", amount: 1500 });
+      expect((await request(app).get(`/api/leases/${lease.id}/settlement`)).body.figures.rentOwed).toBe(7500);
+      const next = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2020-04-15"), monthlyRent: "1600.00" } });
+      const page = await request(app).get(`/api/leases/${next.id}`);
+      expect(page.body.rentOverlaps).toEqual([expect.objectContaining({ leaseId: lease.id, stopOn: "2020-04-14", hasMoveOut: true })]);
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ rentChargedThrough: "2020-04-14", rentChargedThroughNote: "New lease starts" });
+      expect((await request(app).get(`/api/leases/${next.id}`)).body.rentOverlaps).toEqual([]);
+    });
+
     it("a deleted payment no longer counts as paid in Rent Tracker", async () => {
       const inc = await paid("2020-01-01");
       await request(app).delete(`/api/income/${inc.id}`);

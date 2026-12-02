@@ -15,7 +15,7 @@ const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
-const { moveOutView, validateMoveOut, hasEarlyTerminationClause, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
+const { moveOutView, validateMoveOut, hasEarlyTerminationClause, rentOverlaps, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { CLAUSE_RESEARCH_METADATA } = require("../lib/clauseResearchMetadata");
 const { picked, pickedState, PICKED_RULES, LATE_FEE_IDS } = require("../lib/pickedClauses");
@@ -716,7 +716,12 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     // An answer changed on any page (property, tenant, owner) reaches the draft here.
     if (await syncDraftClauses(lease.id, req.currentUser.id)) lease = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
 
-    res.json(withComputedLeaseFields({ ...lease, priorLease: lease.facts?.rentChanges === true || lease.property?.state === "PA" ? await priorLeaseFor(lease) : null }));
+    // Earlier tenants on this property still billed past this lease's start (2026-12-01).
+    const others = await prisma.lease.findMany({
+      where: { propertyId: lease.propertyId, id: { not: lease.id }, deleted: false },
+      include: { moveOut: true, settlement: { select: { closedAs: true } }, leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } } },
+    });
+    res.json(withComputedLeaseFields({ ...lease, priorLease: lease.facts?.rentChanges === true || lease.property?.state === "PA" ? await priorLeaseFor(lease) : null, rentOverlaps: rentOverlaps(lease, others) }));
   });
 
   router.put("/:id", async (req, res) => {

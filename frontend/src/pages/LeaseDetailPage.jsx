@@ -510,6 +510,10 @@ export default function LeaseDetailPage() {
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
+      {(lease.rentOverlaps || []).map((o) => (
+        <RentOverlap key={o.leaseId} lease={lease} overlap={o} onDone={load} />
+      ))}
+
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         {lease.deleted && (
           <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -674,6 +678,49 @@ const EMPTY_DEPOSIT_FORM = {
   returnedAmount: "",
   returnedDate: "",
 };
+
+// An earlier lease on this property, with other tenants, still billed rent
+// on or after this lease's start (Taylor, 2026-12-01): offer to stop it the
+// day before. Asked, never done on its own.
+function RentOverlap({ lease, overlap, onDone }) {
+  const api = useApi();
+  const [error, setError] = useState(null);
+  const [hidden, setHidden] = useState(false);
+  if (hidden) return null;
+  const who = overlap.tenants.length ? overlap.tenants.join(" and ") : "The earlier tenants";
+  async function stop() {
+    setError(null);
+    try {
+      await api.put(`/api/leases/${overlap.leaseId}/move-out`, { rentChargedThrough: overlap.stopOn, rentChargedThroughNote: `New lease starts ${formatDay(lease.startDate)}` });
+      onDone();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  return (
+    <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p>
+        {who}'s lease at this property is still billed rent {overlap.billedThrough ? `through ${formatDay(overlap.billedThrough)}` : "with no end"}, past this lease's start on {formatDay(lease.startDate)}.{" "}
+        {overlap.hasMoveOut ? `Stop their rent on ${formatDay(overlap.stopOn)}, the day before?` : "Record their move-out first; then their rent can stop the day before this lease starts."}
+      </p>
+      {error && <p className="text-red-700">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        {overlap.hasMoveOut ? (
+          <button type="button" onClick={stop} className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800">
+            Yes, stop it on {formatDay(overlap.stopOn)}
+          </button>
+        ) : (
+          <Link to={`/leases/${overlap.leaseId}#move-out`} className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800">
+            Go to their move-out
+          </Link>
+        )}
+        <button type="button" onClick={() => setHidden(true)} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100">
+          Not now
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed }) {
   const api = useApi();
