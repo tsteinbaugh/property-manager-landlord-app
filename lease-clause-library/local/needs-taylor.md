@@ -104,3 +104,6 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - **Item 13, Denver tenant rights notice:** yes to the recommendation: a "Give the tenant" entry, plus the acknowledgment clause as Optional.
 - **Item 4/7, Frederick business license Town Clerk question:** dropped. The row already gives the cautious course; no one contacts the town.
 - **Item 15, how a flag shows:** Taylor pictures the "Exception due to local rule" note as a note under the state entry, like "About this clause", shown only for a property in that place. Whether a note may also cover the state row's title is still open (recommendation: yes).
+
+## 17. Item 14 done (2026-12-02 morning)
+- **[Local law] Frederick is a statutory town** (DOLA LGIS, LGID 62016, read in Taylor's Chrome). The three rows that rest on C.R.S. 31-15-401 stand as drafted. Details: `frederick-open-items-2026-12-02.md`, "Part 1, settled".
