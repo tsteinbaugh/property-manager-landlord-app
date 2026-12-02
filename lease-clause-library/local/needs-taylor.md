@@ -107,3 +107,4 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 
 ## 17. Item 14 done (2026-12-02 morning)
 - **[Local law] Frederick is a statutory town** (DOLA LGIS, LGID 62016, read in Taylor's Chrome). The three rows that rest on C.R.S. 31-15-401 stand as drafted. Details: `frederick-open-items-2026-12-02.md`, "Part 1, settled".
+- **Item 15, lease text (Taylor asked 2026-12-02 whether a Required local clause is needed):** no new clause. `city-rental-disclosures-boulder` (LEGAL_DUTY, drafted 2026-11-25) already gives B.R.C. 12-2-4(a)(1)(F)'s interest notice as its item 3, with the rest of 12-2-4(a)(1). Legal duty, not Required, because 12-2-4(a)(1) accepts a lease or any other signed written instrument (rule 56). So: a note under the state entry for the Knowledge base, plus this clause for the lease.
