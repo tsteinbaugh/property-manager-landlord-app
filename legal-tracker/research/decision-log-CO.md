@@ -739,3 +739,17 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
     - adds that the trial stays on its date unless continued (512(a), read);
     - is rewritten in four sections for length.
 - **Not taken:** round 2's suggested split of the residence row reworded the waiver as "only by appearing". Round 1 had removed that wording as going beyond the text, so the split kept round 1's wording. Round 3 follows.
+
+## Pilot-miss rows, round 3 and close (2026-12-02 afternoon)
+- The report is `check-pilot-miss-rows-2026-12-02-r3.md`, by a new reader. Nothing Serious. The refiling row was clean.
+- **Minor, fixed:**
+  - The residence row's exception now names damage claims arising from a landlord-tenant relationship.
+  - The after-filing row:
+    - uses the statute's four venue grounds in full;
+    - gives 304(e)'s other conditions (no 304(f) mail or publication; "appropriate under the circumstances") and the court's order to mail;
+    - limits concealment after accrual to "while not subject to service of process" (13-80-118);
+    - says "arising from that ownership, use or possession";
+    - marks the cut quotes with "[...]";
+    - takes its effective date from 304(g), 2020-04-17.
+- **Read before closing:** Claude Code read the round 3 edits against the source (rule 80).
+- **Status:** all three rows are VERIFIED.
