@@ -2479,4 +2479,57 @@ describe("leases routes", () => {
       expect(lease.tenantDocuments.map((d) => d.id)).not.toContain("lead-pamphlet");
     });
   });
+
+  describe("the Move-out card (Taylor, 2026-12-01)", () => {
+    let lease;
+    beforeEach(async () => {
+      lease = await prisma.lease.create({
+        data: { propertyId: property.id, userId: property.userId, startDate: new Date("2020-01-01"), endDate: new Date("2020-06-30"), monthlyRent: "1500.00", stage: "SIGNED" },
+      });
+      await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: tenant.id, role: "PRIMARY" } });
+    });
+
+    it("saves on a signed lease, since it's a record beside the lease, and works out the rent charged through date", async () => {
+      const res = await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TENANT_LEFT", movedOutOn: "2020-03-15", keysReturned: false, belongingsLeft: false });
+      expect(res.status).toBe(200);
+      expect(res.body.moveOut).toMatchObject({ reason: "TENANT_LEFT", asksRentAfterLeaving: true, rentThrough: "2020-03-15", defaultBasis: "UNDECIDED" });
+      expect(res.body.moveOut.left).toEqual(["rentOwedAfterMoveOut", `forwardingAddress:${tenant.id}`]);
+      expect(res.body.status).toBe("ACTIVE");
+      expect(res.body.moveOutEducation.some((r) => r.topicKey === "abandoned-property")).toBe(true);
+      expect(res.body.moveOutEducation.some((r) => r.topicKey === "abandonment-and-mitigation")).toBe(true);
+    });
+
+    it("changes the lease's status only when asked (after the landlord confirms)", async () => {
+      const res = await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_COMPLETED", movedOutOn: "2020-06-30", setStatus: true });
+      expect(res.body.status).toBe("EXPIRED");
+      const bad = await request(app).put(`/api/leases/${(await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2020-01-01"), monthlyRent: "1" } })).id}/move-out`).send({ setStatus: true });
+      expect(bad.status).toBe(400);
+    });
+
+    it("refuses a bad reason, a bad date and rent after the lease's end for a tenant who left early", async () => {
+      expect((await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "GONE" })).status).toBe(400);
+      expect((await request(app).put(`/api/leases/${lease.id}/move-out`).send({ movedOutOn: "soon" })).status).toBe(400);
+      const res = await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TENANT_LEFT", rentChargedThrough: "2020-08-01" });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/stayed past it or an eviction/);
+    });
+
+    it("Rent Tracker bills through the date: new tenants found partway", async () => {
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TENANT_LEFT", movedOutOn: "2020-03-15", rentOwedAfterMoveOut: true, rentChargedThrough: "2020-04-14" });
+      const rows = (await request(app).get(`/api/leases/${lease.id}/rent-tracker`)).body;
+      expect(rows.map((r) => r.period.slice(0, 7))).toEqual(["2020-01", "2020-02", "2020-03", "2020-04"]);
+      expect(rows[3].expectedRent).toBe(700);
+    });
+
+    it("keeps each tenant's forwarding address on the tenant, and removes a move-out started by mistake", async () => {
+      const t = await request(app).put(`/api/tenants/${tenant.id}`).send({ forwardingAddress: "12 Palm Ave, Tampa FL 33601", currentState: "fl", depositReturnMethod: "CHECK_MAIL" });
+      expect(t.status).toBe(200);
+      expect(t.body).toMatchObject({ currentState: "FL", depositReturnMethod: "CHECK_MAIL" });
+      expect((await request(app).put(`/api/tenants/${tenant.id}`).send({ currentState: "ZZ" })).status).toBe(400);
+      expect((await request(app).put(`/api/tenants/${tenant.id}`).send({ depositReturnMethod: "PIGEON" })).status).toBe(400);
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_COMPLETED" });
+      const res = await request(app).delete(`/api/leases/${lease.id}/move-out`);
+      expect(res.body.moveOut).toBeNull();
+    });
+  });
 });

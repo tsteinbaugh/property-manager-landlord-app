@@ -75,8 +75,11 @@ function periodRange(lease, today) {
 // link straight to the one ledger row a given dollar actually lives on.
 const { rentOn } = require("./rentSchedule");
 const { firstPartialPeriod, firstPartialRent, lastPartialPeriod } = require("./firstMonth");
+const { billingLease } = require("./moveOut");
 
-function buildRentTracker({ lease, incomes, waivers = [], today = new Date() }) {
+function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new Date() }) {
+  // After a move-out, rent is billed through its rent charged through date (moveOut.js).
+  const lease = billingLease(leaseIn);
   const relevantIncomes = (incomes || []).filter(
     (i) => i.leaseId === lease.id && i.appliesToPeriod && RENT_TRACKER_CATEGORIES.includes(i.category),
   );

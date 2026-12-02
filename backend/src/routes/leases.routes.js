@@ -15,6 +15,9 @@ const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
+const { moveOutView, validateMoveOut, billingLease, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
+const { stateEducationOn } = require("../lib/clauseAbout");
+const { CLAUSE_RESEARCH_METADATA } = require("../lib/clauseResearchMetadata");
 const { picked, pickedState, PICKED_RULES, LATE_FEE_IDS } = require("../lib/pickedClauses");
 const { validateFacts, mergeFacts } = require("../lib/factCatalog");
 const { missingFacts } = require("../lib/missingFacts");
@@ -174,6 +177,7 @@ const leaseInclude = {
   attachments: { orderBy: { createdAt: "asc" } },
   fees: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
   tenantDocuments: true,
+  moveOut: true,
 };
 
 // A fee row on the lease page's Fees section (Taylor, 2026-11-28).
@@ -271,6 +275,27 @@ function clauseVariablesOf(clauses) {
 // substitution the generated PDF uses, so on-screen display can never drift
 // from what generate-document actually produces.
 function withComputedLeaseFields(lease) {
+  return withMoveOut(computeLeaseFields(lease));
+}
+
+// The Move-out card (Taylor, 2026-12-01): the record with what the reason
+// makes of it, the state's education on ending a tenancy, and the lease's own
+// clauses a landlord rereads before deciding whether rent continues.
+function withMoveOut(lease) {
+  const state = lease.property?.state;
+  const rentClauses = (lease.leaseClauses || [])
+    .filter((c) => RENT_AFTER_LEAVING_TOPICS.includes(CLAUSE_RESEARCH_METADATA[c.sourceTemplateId ?? c.standsInFor]?.topicKey))
+    .map((c) => ({ id: c.id, title: c.title, number: c.sectionLabel ?? null }));
+  return {
+    ...lease,
+    moveOut: moveOutView(lease, lease.moveOut),
+    moveOutEducation: state ? stateEducationOn(state, Object.values(EDUCATION_TOPICS).flat()) : [],
+    moveOutRentClauses: rentClauses,
+    moveOutReasons: Object.entries(MOVE_OUT_REASONS).map(([key, r]) => ({ key, label: r.label, endsLabel: r.endsLabel || null, asksRentAfterLeaving: r.rentFrom === "ASK", allowsAfterEnd: Boolean(r.afterEnd), status: r.status })),
+  };
+}
+
+function computeLeaseFields(lease) {
   // Out for signing or signed: the clauses read exactly as they were locked,
   // with nothing asked and nothing filled in fresh (Taylor, 2026-11-29).
   if (isFrozen(lease)) {
@@ -1445,6 +1470,50 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
     return lease;
   }
+  // The Move-out card (Taylor, 2026-12-01): a record kept beside the lease, so
+  // it saves on a signed lease too. `setStatus: true` also marks the lease
+  // Expired or Terminated for the reason, once the landlord has confirmed it.
+  const MOVE_OUT_FIELDS = ["reason", "noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "notes"];
+  const MOVE_OUT_DATES = ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"];
+  const MOVE_OUT_YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut"];
+  router.put("/:id/move-out", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true } });
+    if (!lease || lease.userId !== req.currentUser.id || lease.deleted) return res.status(404).json({ error: "Lease not found" });
+    const body = req.body || {};
+    const data = {};
+    for (const f of MOVE_OUT_FIELDS) {
+      if (body[f] === undefined) continue;
+      let v = body[f] === "" ? null : body[f];
+      if (MOVE_OUT_DATES.includes(f) && v !== null) {
+        if (!/^\d{4}-\d{2}-\d{2}/.test(String(v)) || Number.isNaN(new Date(v).getTime())) return res.status(400).json({ error: `${f} must be a date` });
+        v = new Date(String(v).slice(0, 10));
+      }
+      if (MOVE_OUT_YES_NO.includes(f) && v !== null && typeof v !== "boolean") return res.status(400).json({ error: `${f} must be true, false or blank` });
+      if (["rentChargedThroughNote", "notes"].includes(f) && v !== null) v = String(v).trim() || null;
+      data[f] = v;
+    }
+    const { id: _i, leaseId: _l, createdAt: _c, updatedAt: _u, ...current } = lease.moveOut || {};
+    const next = { ...current, ...data };
+    const error = validateMoveOut(lease, next);
+    if (error) return res.status(400).json({ error });
+    const fields = Object.fromEntries(MOVE_OUT_FIELDS.map((f) => [f, next[f] ?? null]));
+    const status = body.setStatus === true ? MOVE_OUT_REASONS[next.reason]?.status : null;
+    if (body.setStatus === true && !status) return res.status(400).json({ error: "Pick how the tenancy ended before changing the lease's status" });
+    await prisma.$transaction([
+      prisma.leaseMoveOut.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, ...fields }, update: fields }),
+      ...(status ? [prisma.lease.update({ where: { id: lease.id }, data: { status } })] : []),
+    ]);
+    res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+
+  // Started by mistake: removes the move-out record. The lease's status stays as it is.
+  router.delete("/:id/move-out", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    if (!lease || lease.userId !== req.currentUser.id) return res.status(404).json({ error: "Lease not found" });
+    await prisma.leaseMoveOut.deleteMany({ where: { leaseId: lease.id } });
+    res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+
   router.post("/:id/fees", async (req, res) => {
     const lease = await ownedLease(req, res);
     if (!lease) return;
@@ -1661,7 +1730,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // rows (matched by appliesToPeriod, not `date`) and any LateFeeWaiver rows
   // every time this endpoint is called.
   router.get("/:id/rent-tracker", async (req, res) => {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true } });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
@@ -1685,7 +1754,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(400).json({ error: "amount must be a positive number" });
     }
 
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true } });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
@@ -1717,7 +1786,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(400).json({ error: "Missing required field(s): date" });
     }
 
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true } });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }

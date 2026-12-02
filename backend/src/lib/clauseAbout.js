@@ -62,4 +62,14 @@ function stateEducation(state) {
     .sort((a, b) => a.group.localeCompare(b.group) || a.title.localeCompare(b.title));
 }
 
-module.exports = { aboutSummary, clauseEducation, stateEducation };
+// A state's education rows on some topics (the Move-out card, 2026-12-01), each with its topic.
+function stateEducationOn(state, topics) {
+  if (!EDUCATION_STATES.has(state)) return [];
+  const want = new Set(topics);
+  const federal = [...educationFile("shared").values()].filter((r) => (r.states || []).includes(state));
+  return [...educationFile(state).values(), ...federal]
+    .filter((r) => want.has(r.topicKey))
+    .map(({ id, title, topicKey, bodyText }) => ({ id, title, topicKey, bodyText: readableIds(bodyText, state) }));
+}
+
+module.exports = { aboutSummary, clauseEducation, stateEducation, stateEducationOn };

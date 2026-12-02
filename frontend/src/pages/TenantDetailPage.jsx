@@ -24,6 +24,8 @@ const TEXT_FIELDS = [
   "emergencyContactAddress",
   "deathContact",
   "mailingAddress",
+  "forwardingAddress",
+  "currentState",
   "petCaretaker",
   "rentersInsuranceInsurer",
   "rentersInsurancePolicyNumber",
@@ -318,6 +320,10 @@ export default function TenantDetailPage() {
         <DetailRow key="p" label="Phone" value={withTexts(tenant.phone, tenant.phoneTexts)} />,
         <DetailRow key="e" label="Email" value={tenant.email} />,
         <DetailRow key="m" label="Mailing address" value={tenant.mailingAddress} />,
+        // After move-out (2026-12-01), from the lease's Move-out card.
+        <DetailRow key="f" label="Forwarding address" value={tenant.forwardingAddress} />,
+        <DetailRow key="s" label="State they live in now" value={tenant.currentState} />,
+        <DetailRow key="d" label="Deposit back by" value={tenant.depositReturnMethod && [{ CHECK_MAIL: "Check by mail", ELECTRONIC: "Electronic payment", IN_PERSON: "In person", OTHER: "Other" }[tenant.depositReturnMethod], tenant.depositReturnDetails].filter(Boolean).join(", ")} />,
       ],
       edit: (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -339,6 +345,8 @@ export default function TenantDetailPage() {
           </div>
           {field("email", "Email", { type: "email" })}
           {field("mailingAddress", "Mailing address, if not the rental")}
+          {field("forwardingAddress", "Forwarding address, after moving out")}
+          {field("currentState", "State they live in now (two letters)")}
         </div>
       ),
     },

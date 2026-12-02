@@ -1,4 +1,6 @@
 const express = require("express");
+const { STATE_CODES } = require("../lib/factCatalog");
+const { METHODS } = require("../lib/moveOut");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
@@ -42,6 +44,10 @@ const ASSIGNABLE_FIELDS = [
   "mailingAddress",
   "petCaretaker",
   "hasPets",
+  "forwardingAddress",
+  "currentState",
+  "depositReturnMethod",
+  "depositReturnDetails",
   "rentersInsuranceInsurer",
   "rentersInsurancePolicyNumber",
   "rentersInsuranceCoverageAmount",
@@ -60,7 +66,19 @@ function pickAssignableFields(body) {
   return pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS);
 }
 
+// Where the tenant went after move-out (2026-12-01).
+function moveOutFieldError(body) {
+  if (body.currentState) {
+    body.currentState = String(body.currentState).trim().toUpperCase();
+    if (!STATE_CODES.includes(body.currentState)) return "currentState must be a two-letter state or territory code";
+  }
+  if (body.depositReturnMethod && !METHODS.includes(body.depositReturnMethod)) return `depositReturnMethod must be one of: ${METHODS.join(", ")}`;
+  return null;
+}
+
 function validateTenantBody(body) {
+  const moveOutError = moveOutFieldError(body);
+  if (moveOutError) return moveOutError;
   const missing = REQUIRED_FIELDS.filter((field) => !body[field]);
   if (missing.length > 0) {
     return `Missing required field(s): ${missing.join(", ")}`;
@@ -172,6 +190,8 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
         error: `Invalid applicationStatus. Must be one of: ${APPLICATION_STATUSES.join(", ")}`,
       });
     }
+    const moveOutError = moveOutFieldError(req.body);
+    if (moveOutError) return res.status(400).json({ error: moveOutError });
     if (("firstName" in req.body && !req.body.firstName) || ("lastName" in req.body && !req.body.lastName)) {
       return res.status(400).json({ error: "firstName and lastName can't be blank" });
     }

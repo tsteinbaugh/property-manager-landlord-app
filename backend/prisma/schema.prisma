@@ -259,6 +259,13 @@ model Tenant {
   emergencyContactIsDeathContact Boolean?
   deathContact                   String?
   mailingAddress                 String? // only if mail goes somewhere other than the rental
+  // After move-out (Taylor, 2026-12-01): where the tenant went, for the deposit
+  // statement and refund and for where a former tenant can be sued (lesson 6).
+  forwardingAddress              String?
+  currentState                   String? // two-letter state or territory code
+  // How the tenant would like the deposit back: CHECK_MAIL, ELECTRONIC, IN_PERSON or OTHER.
+  depositReturnMethod            String?
+  depositReturnDetails           String?
   petCaretaker                   String? // who cares for the pets if the tenant can't (name and phone)
   // "Does this tenant have pets?" (Taylor, 2026-11-29): a blank-start Yes/No,
   // so an empty pet list isn't read as "no pets". Picks the Pets clause's wording.
@@ -427,6 +434,7 @@ model Lease {
   fees           LeaseFee[]
   lateFeeWaivers LateFeeWaiver[]
   tenantDocuments LeaseTenantDocument[]
+  moveOut         LeaseMoveOut?
 
   @@index([userId])
   @@index([propertyId])
@@ -585,6 +593,39 @@ model LeaseAttachment {
 // that only applies in some situations, and the signed copy or receipt as
 // proof. Stays editable on a locked or signed lease, since documents are given
 // at and after signing.
+// How and when a tenancy ended (the lease page's Move-out card, Taylor,
+// 2026-12-01). A record kept beside the lease, not a change to it, so it's
+// editable on a signed lease. Rent Tracker bills through the rent charged
+// through date (moveOut.js works out its default from the reason).
+model LeaseMoveOut {
+  id      String @id @default(cuid())
+  leaseId String @unique
+
+  // moveOut.js REASONS
+  reason          String?
+  noticeGivenOn   DateTime?
+  // The date the notice, the agreement or the law ends the tenancy, for the
+  // reasons that have one.
+  tenancyEndsOn   DateTime?
+  // The day the tenant gave possession back; can be after the lease's end.
+  movedOutOn      DateTime?
+  keysReturned    Boolean?
+  keysReturnedOn  DateTime?
+  belongingsLeft  Boolean?
+  // A tenant who left without notice or agreement: does rent continue after
+  // they leave? Yes/No that starts blank; the app never decides it.
+  rentOwedAfterMoveOut Boolean?
+  // The landlord's own date; blank means the default for the reason.
+  rentChargedThrough   DateTime?
+  rentChargedThroughNote String?
+  notes           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+}
+
 model LeaseTenantDocument {
   id            String    @id @default(cuid())
   leaseId       String

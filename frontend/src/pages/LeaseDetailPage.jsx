@@ -5,6 +5,7 @@ import BackLink from "../components/BackLink";
 import FeesSection from "../components/FeesSection";
 import LeaseBuilderSection from "../components/LeaseBuilderSection";
 import TenantDocumentsCard from "../components/TenantDocumentsCard";
+import MoveOutCard from "../components/MoveOutCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
@@ -251,7 +252,9 @@ export default function LeaseDetailPage() {
   const warnOnly = blanks.filter((b) => !b.holds).length;
   const hasClauses = lease.leaseClauses.length > 0;
 
-  const sections = SECTIONS.map((s) => {
+  // Move-out shows once the lease has started, or once one is recorded.
+  const started = lease.startDate && String(lease.startDate).slice(0, 10) <= new Date().toISOString().slice(0, 10);
+  const sections = SECTIONS.filter((s) => s.key !== "moveout" || started || lease.moveOut).map((s) => {
     if (s.key !== "rules") return s;
     const other = otherCard(catalog);
     return other.ids.length ? { ...s, cards: [...s.cards, other] } : s;
@@ -262,6 +265,7 @@ export default function LeaseDetailPage() {
   const sectionLeft = (s) => {
     // Documents are given at and after signing, so they count on a locked lease too.
     if (s.key === "give") return (lease.tenantDocuments || []).filter((d) => !d.done).length;
+    if (s.key === "moveout") return lease.moveOut?.left?.length || 0;
     if (frozen) return 0;
     if (s.key === "clauses")
       return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired + toReview;
@@ -278,6 +282,8 @@ export default function LeaseDetailPage() {
     switch (card.kind) {
       case "fields":
         return <LeaseCard key={card.anchor} lease={lease} catalog={catalog} card={card} onSaved={load} />;
+      case "moveOut":
+        return <MoveOutCard key="move-out" lease={lease} onSaved={load} />;
       case "firstMonth":
         return lockWrap(<FirstMonthSection key="first-month" lease={lease} onSaved={load} />, "first-month");
       case "rentPayment":
