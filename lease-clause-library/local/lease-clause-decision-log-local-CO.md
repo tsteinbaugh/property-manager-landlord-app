@@ -465,3 +465,13 @@ Findings from `check-boulder-county-2026-12-01-r2.md` (independent check round 2
 **Not applied (NOTEs, optional; no FIX rejected):** 2a (meth remedies cumulative), 3b (9.1(D)(5) compost and incinerating toilets; recorded in the septic row's notes), 4a (Wildfire Partners assessment within five years), 6a (no change required). Rows not edited this round: meth, short-term rental, pet limit, marijuana grow, household definition (round 2 OK).
 
 **Edited after the round 2 check (rule 80, for round 3, the last):** `edu-rubbish-weeds-unsafe-structures-boulder-county` (read against 4-516(K)(5)(d) and (e) and 14-200(A)(3)), `edu-septic-permit-maintenance-boulder-county` (6.1(C)(6)), `edu-accessory-dwelling-boulder-county` (4-516(H)(5) to (7), including the narrowing of 5a for agricultural units, and 19-500(F)(2)(b)(x)). All stay NEEDS_REVIEW, inactive, ADDS.
+
+## Boulder County: round 3 and close of the checks (2026-12-01, overnight, Claude Code)
+- Round 3 (`check-boulder-county-2026-12-02-r3.md`, the last round): two serious, four minor. Applied by Claude Code after reading LUC 17-100(A)-(B), 17-300(F)(1)-(3) and 19-500(F)(2)(c)(iv)(A):
+  - Rubbish row: the 17-300(F)(2) fine and jail term no longer attach to Article 14 (17-100(A)(6): Article 14 is enforced by its own terms; it sets no fine). Claude Code kept that penalty for the 4-516(K) outside storage paragraph, which is an Article 4 zoning rule enforced under 17-300 (17-100(A)); the checker's fix had dropped it from the row altogether. Citation line now "17-100(A); 17-300(E), (F)".
+  - Rubbish row: 31-15-402's "unless the lease provides otherwise" and "committed by a tenant" added.
+  - ADU row: the director's good-cause exception to the 900 sq ft limit for a conversion of existing floor area (19-500(F)(2)(c)(iv)(A)(2)).
+  - Not applied (optional): septic 9.2(C)(2) state Division intervals; covered porches; citation 123's summary wording.
+- Rows edited after the last check (rule 80): edu-rubbish-weeds-unsafe-structures-boulder-county, edu-accessory-dwelling-boulder-county; each change read against the code by Claude Code.
+- The eight rows stay NEEDS_REVIEW and inactive until Boulder County's open sources are read (state Regulation 43, fire district codes, the pool code, affordable-housing standards; which towns the septic and meth rules reach; which cities consented to Ord. 2023-02) and Taylor reviews the place.
+- **Lesson for the check routine:** round 3 still found a wrong penalty because no earlier round had read the code's general enforcement section (17-100). A row's penalty sentence needs the code's general penalty and enforcement sections read, not only the article's own.
