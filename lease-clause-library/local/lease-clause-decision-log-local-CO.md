@@ -707,3 +707,9 @@ Findings: `check-weld-county-2026-12-02-r1.md` (0 serious, 20 minor: 12 text ite
 - title: `edu-permit-manufactured-homes-rvs-weld`.
 - Notes only: `edu-home-business-permit-weld`, `edu-cistern-drinking-water-weld`, `edu-noxious-weeds-weld`, `edu-county-road-right-of-way-weld`, `edu-unpermitted-septic-vaults-weld`, `edu-outdoor-lighting-weld`.
 - Citations: 12 rows appended (lines 254-265 of `citations-local-CO.csv`); no existing citation row edited.
+
+## Boulder batch 1: round 3 fixes, applied by Claude Code (2026-12-02)
+Round 3 (`check-boulder-batch1-2026-12-02-r3.md`) was the last: two minor. Claude Code read the sources and applied both (rule 80):
+- edu-smoking-common-areas-entrances-boulder: C.R.S. 25-14-204(1) and 25-14-205(1)(a) read; the doubt now covers only the city rule, and the row states the state ban while a home is used for child care. Citation row added.
+- edu-sidewalks-snow-boulder: B.R.C. 8-2-5 and 8-2-6 read; "The manager may extend the time limit if weather would impede the work."
+Batch 1's 12 rows stay NEEDS_REVIEW (is_active FALSE) for the place review; open sources are listed in the batch 1 section.
