@@ -826,3 +826,18 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
 - **Result:** all 250 staged court rows are VERIFIED (`check-court-research.py CO`: OK).
 - **Next:** merge staging into `court-rules-CO.csv` (Phase 3 close). Phase 4 waits for Taylor.
 - **Clerk questions still open, no row depends on them:** the Weld default waiver; the Kit Carson magistrate; the Weld trial scheduling order. They are in needs-taylor.md.
+
+## Merge into court-rules-CO.csv; pilot courts RESEARCHED (2026-12-02 evening)
+- **Merge:** all 250 VERIFIED rows from the seven staging files are now in `court-rules-CO.csv` (LF), ordered by layer: federal 12, state-statute 56, statewide-rule 45, statewide-form 51, district 14, court 72.
+  - Within a layer, rows keep their file order.
+  - Columns are unchanged.
+  - Every id is unique.
+  - Each row read back from the written file matched its source row.
+  - Line breaks inside cells from the CRLF files were normalized to LF.
+- **Staging files removed** with `git rm` (git history keeps them). Earlier check reports and log entries that name `staging/...` are history. The rows' `notes` were left as written.
+- **courts-CO.csv:** the nine pilot courts (Weld, Denver and Kit Carson: district, county and small claims) went from CHECKING to RESEARCHED, checked 2026-12-02. Each next_step gives its row count and what is still open.
+  - The 13th JD row says only Kit Carson County was checked: the district's orders reach all seven counties, but each county's own court and sheriff are Phase 4.
+- `check-court-research.py CO`: "CO: 151 courts, 250 rule rows / OK".
+- **Phase 3 (pilot) is closed for court research.** Phase 4 waits for Taylor's go-ahead.
+- **Open, no row depends on them:** the three clerk questions in needs-taylor.md.
+- **For wrap-up:** docs/court-research.md's "Files" section doesn't describe the staging step. Note there that staging files merge into `court-rules-<ST>.csv` once every row is VERIFIED.
