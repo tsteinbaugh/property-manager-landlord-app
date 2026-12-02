@@ -968,3 +968,38 @@ Round 3 (`check-pilot-misses-denver-2026-12-02-r3.md`, the last round): no serio
 - Neglected property: "service response" per 10-139 (read in Ord. 2025-0854): an emergency call to the property or the surrounding area due to activity on the property, resulting in a criminal justice record or an administrative violation notice. Claude Code's wording keeps "about activity on the property".
 - Income-restricted units: C.R.S. 29-20-104(1)(e.7)'s precondition added; citation updated.
 All 17 rows stay NEEDS_REVIEW (is_active FALSE) for the place review. Still open before VERIFIED: CB26-0328's signed text and publication date; CB26-0561, CB26-0565 and Ord. 1567-25 effective dates; CB26-1435 (ch. 54 art. VII) unread; the sources listed in the drafting section.
+
+## Consistency calls for every place (2026-12-02 evening)
+These are the three calls in pilot-reconciliation-2026-12-02.md. They are drafting calls, made by Claude Code, and they apply to every place from now on.
+
+**1. Lodging and short-term rental taxes: a row wherever a place levies one.**
+- **Rule:** the landlord must collect and remit the tax, with registration, returns and penalties, as soon as they rent for stays under 30 days. The state entry (`edu-rent-tax-co`) is CONDITIONAL on exactly this.
+- **Row shape:** topic `rent-tax`, parent `edu-rent-tax-co`, ADDS, REQUIRED/CONDITIONAL.
+- **What the row says:** the rate, what stays it reaches, that an ordinary lease of 30 days or more isn't taxed, registration, returns, exemptions, the burden of proof and penalties.
+- **Boulder:** had its row (`edu-short-term-rental-tax-boulder`).
+- **Denver:** had no row for the tax itself. The reconciliation counted it as drafted, but `edu-short-term-rental-denver` only names the lodger's tax account. Drafted `edu-lodgers-tax-denver` (D.R.M.C. 53-150 to 53-174; 53-5, 53-7, 53-16, 53-17, 53-19, 53-20).
+- **Frederick:** drafted `edu-lodging-tax-frederick` (F.M.C. 4-300 to 4-316). It states that 4-310(a)'s one-year jail term is capped at 364 days by C.R.S. 13-10-113(1)(a). The town sales tax is state-collected (4-93, 4-95), and the state entry covers it.
+- **Weld County and Boulder County:** neither saved county code has a lodging tax. Weld's whole-code search covered "lodger" and "excise tax". Open: a county lodging tax adopted by election or resolution outside the codified code. This needs a check of the county's own tax pages before the place review.
+- Both new rows are NEEDS_REVIEW and have had no independent check yet.
+
+**2. Conduct rules that bind "any person" (open burning, fireworks, noise): a row only where one of two things holds.**
+- (a) The code makes the owner answerable for what occupants or guests do: joint liability, "owner or occupant", or a duty to stop it.
+- (b) The code bans something a lease or property rule commonly allows, so a house rule could allow what the place bans. Examples: a fire pit, a portable outdoor fireplace, a grill on a balcony.
+- Otherwise the rule binds whoever acts, and there is no row.
+- **Boulder** open burning meets both tests: 10-8-2's joint and several liability, and the ban on portable outdoor fireplaces. It keeps its row.
+- **Frederick 10-255:** allows a contained outdoor fireplace or fire pit ((a)(3)) and cooking fires, so a lease allowing a fire pit doesn't conflict. Its "burn or permit to be burned" doesn't name the owner. No row.
+- **Frederick 10-262, 10-270:** a total fireworks ban, sparklers included; 10-262(b) reaches the adult supervising a child. Leases and house rules don't commonly allow fireworks, and no owner duty is stated. No row.
+- **Noise everywhere** (Denver 38-101, Frederick 10-198, Weld 14-9, the counties): binds whoever makes the noise. No row.
+  - Boulder's noise notices stay inside `city-rental-disclosures-boulder` and `edu-required-disclosures-boulder`, because the city ties them to renting.
+- These match the earlier "no row" decisions (D19, F14, the counties).
+
+**3. Address posting: no row.**
+- **Frederick 11-57(3)(b):** puts posting the assigned number on "the developer, owner or tenant".
+- **Denver 49-55:** every building numbered.
+- **Weld 2-13-100(C):** names no duty-holder.
+- Posting a building number is a duty of owning or building on the property. Renting doesn't change it, no lease term bears on it, and no place ties it to rentals. This matches the earlier "no row" decisions (F11, D18).
+- Revisit if a place puts it in a rental code or makes the tenant's failure the owner's violation.
+
+**For the reconciliation:** the line "Boulder and Denver drafted theirs" was wrong for Denver. This entry corrects it, and pilot-reconciliation-2026-12-02.md is left as written (history).
+
+Guards: check-local OK.
