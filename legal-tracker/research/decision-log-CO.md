@@ -301,3 +301,25 @@ Findings: `check-statewide-2026-12-01-r2.md` (66 rows checked; 6 to fix, 4 optio
 
 ### Rows edited (for round 3)
 co-rule-503-a-small-claims-venue, co-rule-509-b3-small-claims-property-manager, co-form-jdf248-venue-conflict, co-rule-510-a-small-claims-no-discovery, co-form-mandatory-mediation-odr, co-form-jdf250-claim-limits
+
+## Forms rows: round 1 fixes (2026-12-02)
+
+Applied the round-1 check (`check-forms-2026-12-01-r1.md`) to `staging/forms.csv`. Sources read before each change: the form PDFs (text layer, JDF 99 B, 99 C, 103, 205 raw order, 252A, 1337 caption), C.R.S. 2026 13-40-104 (1)(d)-(e.5), (4)(a), (5)(c)-(d); 13-40-106 whole; 13-40-107(3); 13-40-107.5(4); 13-40-108 whole; 13-40-113.5(1)(a)-(c); 38-12-1302 whole; 38-12-1303(3)(f); Rule Change 2001(16) pp. 1, 7-8, 13-14 as page images (strikes visible). All rows stay NEEDS_REVIEW.
+
+Changes (the report's summary says 10 rows, but its list has 12 fix entries; all 12 applied):
+- `crt-co-form-jdf99b-nonrenewal-periods` (notes): added gap (3), the master tenant and the "residential premises or the owner's adjacent property" test (1302(1)(b)); placed after gap (2) rather than between (1) and (2), so the numbering reads in order.
+- `crt-co-form-jdf99b-substantial-repeat` (notes): 104(1)(e.5)(II)'s 5-day (exempt residential agreement, 104(5)(d)) and 3-day (employer-provided) periods, with 10 as the cautious course; 104(4)(a) bars possession for a repeat violation caused by documented abuse.
+- `crt-co-form-jdf99b-99c-service` (notes): 108(1) doesn't name a 13-40-107 notice (for the courts; same cautious course); 108(2) effective August 6, 2025, after the forms' May 1, 2025 revision.
+- `crt-co-form-jdf99b-99c-required-statements` (rule, notes): the written-notice step is the form's, not 106(2)'s; the footer's primary-language wording differs from 106(3) (for the courts; form's reading is cautious; statute controls); 106 reaches 13-40-104 and 38-12-1303 notices only, and its reach to a 107 notice is for the courts.
+- `crt-co-form-jdf99c-grounds-and-proof` (rule): late-payment ground reworded to match the form and 1303(3)(f)(II).
+- `crt-co-form-jdf99c-who-is-exempt` (notes): master tenant and the premises-or-adjacent-property test.
+- `crt-co-form-jdf103-filing-and-service` (rule): the 48 hours is the form's; under 113.5(1)(a) a later change is the court's call.
+- `crt-co-form-jdf108-documents-96-hours` (lease_row): `habitability-notice-co` replaced by `edu-tenant-records-co` (the habitability-records row); the notice-address clause doesn't fit.
+- `crt-co-form-jdf205-motion-to-waive` (quote): "[...]" added where the raw text has "eFiling and eService Fees (when available)." between Copy and Jury Fees.
+- `crt-co-form-jdf1337-mediation-certificate` (notes): Sec. 1 roles vs. caption roles.
+- `crt-co-form-jdf251-removal` (notes, rule): "treat it as required" removed (Rule 508(c)(2) names no form; the request is "in the answer"); the optional rule addition applied (seven days before the first scheduled trial date, with the other court's filing fee). Also corrected the notes' description of JDF-251 in 2001: the page image shows the whole old Rule 520(b) attorney-transfer text, the only place JDF-251 appears, struck by that order.
+- `crt-co-form-jdf252-interrogatories` (notes): "treat it as required" removed. The checker's wording ("Rule 518(a) names the 252 forms") was not used as written: the 2001 page image (p. 13) shows "JDF-252(a), JDF-252(b), and JDF-252(c)" struck from 518(a), which now reads "pursuant to forms appended to these rules" for a debtor present in court at judgment. The row's earlier quote of 518(a) naming the forms was removed for the same reason. 518(b)(2) names no form.
+
+Rejections: none outright; the 252 fix was applied in substance with the corrected reading of 518(a). Optional items not applied: 99 C's "may only be 45 days" note and 103's employer-housing 3-day note (rows OK; no change needed); 108's (2)(d)(III) detail (not needed for the form row).
+
+Rows edited (for round 2): `crt-co-form-jdf99b-nonrenewal-periods`, `crt-co-form-jdf99b-substantial-repeat`, `crt-co-form-jdf99b-99c-service`, `crt-co-form-jdf99b-99c-required-statements`, `crt-co-form-jdf99c-grounds-and-proof`, `crt-co-form-jdf99c-who-is-exempt`, `crt-co-form-jdf103-filing-and-service`, `crt-co-form-jdf108-documents-96-hours`, `crt-co-form-jdf205-motion-to-waive`, `crt-co-form-jdf1337-mediation-certificate`, `crt-co-form-jdf251-removal`, `crt-co-form-jdf252-interrogatories`. Field diff checked: only these rows and fields changed; header, order and LF line endings unchanged. `check-court-research.py`: OK.
