@@ -509,3 +509,39 @@ Rejected or not taken:
 
 ### Rows edited after round 2 (for round 3)
 status-charter-rules, dcc-efile-attorneys, closures-vs-legal-holidays, civil-appeal-deadlines, foreign-judgments, sheriff-writ-fee, sheriff-collection-fees, civil-fees-state-schedule (8, all prefixed `crt-co-den-`). Lexis waits unchanged (Rule 411, C.R.C.P. 6/306, Rule 305.5). `check-court-research.py`: OK (CO: 151 courts, 221 rule rows).
+
+## Kit Carson County Court and 13th JD (2026-12-02)
+Phase 3 pilot, court 3 (the rural court). 14 rows in `staging/court-kit-carson.csv`, all NEEDS_REVIEW, last checked 2026-12-02: 9 court layer (Kit Carson County Court 7, its Small Claims Division 2) and 5 district layer (13th JD orders; court "13th Judicial District, District Court", each rule opening with the courts the order governs). Every quote was machine-checked against the saved text (whitespace and quote-mark normalization; one footnote marker left out, noted in the row). Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id.
+
+### Saved (`~/court-corpus-build/CO/courts/kit-carson/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- coloradojudicial.gov, 25 requests, one at a time, at least 6 seconds apart, no 429 or 503: the Kit Carson County page; Chief Judge Orders and Directives for the county (topic 39), all 4 pages (40 orders); 12 orders and policies; the self-help clinic flyer (media 6726); the combined court location page; the 13th JD Collections page; Virtual Courtrooms (the livestream URL serves the same page, same SHA-256); Judges and Staff; Cases of Interest (empty); a site search for 13th JD local rules.
+- Orders read: AO 2020-G (FED: CARES assertion before a summons issues), AO 2021-17 (second amended e-filing, Oct. 2023), AO 2013 county court civil e-filing (ICCES), AO 2013-C (expedited district civil assignment, including FED), AO 2013-F and AO 2007-A (scans, OCR at 300 dpi in `kit-carson/ocr/`; nothing quoted from them), AO 2019-A (Division E), policy 2016-A-2 (recordings and transcripts), AO 2021-E amended Nov. 2025 (transcripts sealed; the 2021 original is a Word file, saved, not used), AO 2015-04 (court-fine collections only; no row). The other 28 listed orders are criminal, juvenile, jury, judicial-complaint, public administrator, bond, staffing or acting chief judge orders by title; AO 2023-2 enjoins one named person from filing pro se (no row).
+- Listing defect: media/5785 (listed as the 2013 district court civil e-filing order) serves the same file as media/5784 (county court civil), same SHA-256.
+- No rows from: the Collections page (court fines and fees, payment plans, collections investigators; not a landlord's judgment), Judges and Staff (used in notes: one county judge, six district divisions A-F, a magistrate), Cases of Interest, the location page beyond hours and the stale fair closures.
+
+### What a rural court lacks next to Weld and Denver (a finding)
+- **No FED case management order, no eviction return-day schedule.** The only scheduling line is "County Court Civil return dates are the second Tuesday of the month at 1:30 P.M." A monthly date can't always meet 13-40-111(1)'s 7-to-14-day window (`fed-return-date`); the statute controls, ask the clerk.
+- **No money docket memo** (Weld's list of what to file for a default and the court's review), **no small claims handout, trial days or mediation practice** (Weld requires trial-day mediation; Denver's magistrate sends cases to mediation). Statewide rules and forms are all there is (`sc-no-local-information`).
+- **No posted virtual meeting numbers;** remote appearance only with the court's permission, which doesn't mesh with 13-40-113.5(1)(a) in evictions or CJD 23-03's flexible list in other civil cases (`in-person-unless-permission`, `sc-in-person-trial`). No district order on virtual appearances (CJD 23-03 VIII.B lets a chief judge only expand them).
+- **No local rules** (site search: "No results found"), no eviction or self-help page of the court's own, no sheriff link. Self-help is one district coordinator by appointment and a monthly library clinic by computer link whose linked flyer is the 2023 schedule.
+- **What it has that the others don't:** AO 2020-G, a district FED filing order still listed and not rescinded: the clerk issues no eviction summons without the landlord's assertion that the CARES Act and no other governmental order bars the case. Its own end condition turns on whether CARES section 4024 "remains in effect, as amended"; *Garate* (2023 CO 24) held the notice provision didn't expire. Cautious course: file the assertion with every 13th JD eviction (`ao-2020-g-fed-cares-assertion`). Highest-stakes row in this court; a landlord following only the statewide packet would miss it.
+- **Older, thinner orders:** several are from 2013-2016 with stale addresses (251 16th Street) and old links (courts.state.co.us); AO 2019-A expects no magistrate, but a magistrate is listed now, and it counts five district divisions where the judges page lists six.
+
+### Where a court practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `crt-co-kc-fed-return-date`: monthly civil return date vs. 13-40-111(1) (7 to 14 days after issue) and 13-40-112(3).
+2. `crt-co-kc-in-person-unless-permission`: permission to appear virtually vs. 13-40-113.5(1)(a) (party's choice in a residential eviction) and CJD 23-03 III.B, IV.B (flexible appearance without prior authorization).
+3. `crt-co-kc-ao-2021-17-efiling`: "pro se parties shall e-file" vs. 13-40-113.5(1)(b) ("may") and (1)(e) (court serves a pro se tenant's paper filing free); an eviction can't be started in CCE.
+4. `crt-co-kc-ao-2016-a-2-transcripts`: recordings "merely tools", not handed out vs. 13-6-410 (a small claims tape recording satisfies the transcript on a nominal fee) and 13-6-311(2)(a); whether the policy lets the court refuse the recording is for the courts.
+5. `crt-co-kc-closures`: posted closures (Nov. 27, noon closings) that aren't 24-11-101 legal holidays.
+6. `crt-co-kc-ao-2020-g-fed-cares-assertion`: whether the order is still in effect is for the courts (its own condition, read with *Garate*); filing the assertion satisfies it either way.
+
+### Couldn't reach or not found
+- **Kit Carson County Sheriff:** `www.kitcarsoncounty.org` redirects to `kitcarsoncounty.colorado.gov`, which answered 403 (a CloudFront "request could not be satisfied" page) to one plain request. Not retried, no workaround; logged in `needs-taylor.md`. No sheriff rows.
+- Not opened: Find Dockets (party names), the statewide FAQs, Holidays, Interpreter, Transcript Request and Find a Mediator pages (statewide; mediator page already saved under weld), Colorado Judicial Online Payments.
+- Not read: CJD 05-03 (court reporting; the two transcript orders rest on it), the Colorado Rules for Magistrates and C.R.C.P. 369, 6/306 (Lexis).
+
+### Money claim against a former tenant who has moved (lesson 6; nothing decided)
+- No Kit Carson or 13th JD source addresses a defendant who has moved, in or out of Colorado. The statewide venue rows govern (`co-rule-503-a-small-claims-venue`, `crt-co-small-claims-venue`, `crt-co-long-arm-real-property`, `crt-co-service-outside-state`). A small claims trial in Kit Carson is in person unless the court allows otherwise (`sc-in-person-trial`), which a moved tenant would face too.
+
+### Check
+- `python3 scripts/legal-tracker/check-court-research.py`: OK (CO: 151 courts, 235 rule rows).
