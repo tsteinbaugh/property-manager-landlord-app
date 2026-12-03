@@ -903,3 +903,48 @@ Phase 4, unit 1 (busiest first). 28 rows in `staging/court-arapahoe.csv`, all NE
 - **No statewide court row for 38-12-507(2):** the lease library's VERIFIED `edu-rent-into-court-co` already states it (no bond, no expense, no prior remedy; registry payment within 30 days after the amount is set). After round 2, set `lease_row` on `crt-co-arap-fed-habitability-registry` to it.
 - Round 2 started 2026-12-03 (`check-arapahoe-2026-12-03-r2.md`).
 - Usage: weekly usage 0% at the session's start (sent by the LLT Research app).
+
+## Arapahoe rows: rounds 2 and 3, spot-check, merge (2026-12-03)
+- **Round 2** (`check-arapahoe-2026-12-03-r2.md`): 15 OK, 12 MINOR, 1 SERIOUS. The serious one: the venue row dropped 13-6-411.5(2)'s "the defendant's property". Whether a landlord suing a former tenant can use (2) at all is now stated as for the courts, with the cautious course. Claude Code read every source first (13-40-113(1)(a), 13-40-113.5(1) and (1)(c)(II), 13-40-114, 38-12-507(2)(d) and (h), 24-11-110, C.R.C.P. 338(c), C.R.M. 9) and applied all 13 fixes. Office questions are restated as not published, with the cautious course.
+- **Statewide targeted fix:** `crt-co-delay-bond` said "require that party"; 13-40-114 says "require either of the parties". Corrected.
+- **The habitability row** points to the lease library's `edu-rent-into-court-co`; no statewide court row was needed.
+- **Round 3** (`check-arapahoe-2026-12-03-r3.md`, the last): 20 OK, 8 MINOR, 0 SERIOUS. Claude Code read the sources (13-5-119(1), 13-5-123.1(1), 13-5-123.2, C.R.M. 7 as amended Jan. 2, 2026, C.R.C.P. 6(a), 5-12-102(4)(a), 38-12-507(2)(d)(II)-(III) and (h)) and applied all 8.
+- **Spot-check** by Claude Code against the official text: venue (13-6-411.5, Rule 503), continuances (13-40-113(4)), default (13-40-113.5(2)), return date (Rule 312.5(a), 13-40-113(1)) and transcripts (13-6-410, 13-6-311(2)'s 42 days). All match.
+- **Merge:** the 28 rows are VERIFIED and in `court-rules-CO.csv` (district 7, court 21), read back after writing. The staging file was removed with `git rm`. The 18th JD, Arapahoe County Court and its Small Claims Division are RESEARCHED (checked 2026-12-03); their next_step lists what is open (the sheriff's civil process page; BBPs not posted). Guard: check-court-research OK.
+- **Usage:** rounds 2 and 3 took about 200,000 and 176,000 agent tokens (6.4 and 6.0 minutes).
+
+## Adams County Court and 17th JD (2026-12-03, Phase 4 unit 2)
+Phase 4, unit 2 (busiest first). 14 rows in `staging/court-adams.csv`, all NEEDS_REVIEW, last checked 2026-12-03: 12 court layer (Adams County Court 11, six of them the Adams County Sheriff's practice filed under the court it serves, as in Weld and Kit Carson; its Small Claims Division 1) and 2 district layer (court "17th Judicial District, District Court"). Every quote was machine-checked against the saved text: each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, and Unicode compatibility folding (the sheriff's PDFs print "ff" and "ffi" as ligatures). No scans (every file has a text layer of 20 words or more), so no OCR. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/adams/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 24 requests, one at a time, at least 5 seconds apart, first 2026-12-03T21:15:24Z, last 21:21:47Z; no 403, 429 or 503, no `FAILURES.txt`. Text in `adams/txt/` (`pdftotext -layout` and plain `.raw.txt`; HTML main content as text). `adams/ocr/` is empty.
+- coloradojudicial.gov (18): the Adams County page (topic 9); its Virtual Courtrooms, Judges and Staff, Bond Hearing Schedule, Cases of Interest (empty) and Justice Center location pages; the 17th JD WebEx sheet for all divisions (media/18160, rev. 10.18.26); the 2026 free legal clinics flyer (media/19981); the Statewide Housing Resources list (media/8456; outside organizations, no row); the Collections & Payments page for the 17th (court fines; no row); the Chief Judge Orders and Directives listing for Adams (topic 9), for Broomfield (topic 15, the district's other county, read only to look for district orders) and unfiltered; the Broomfield County page (only for its topic number); three site searches.
+- Adams County Sheriff (6): adcogov.org/sheriff (redirects to the county's "Our County" page, which links the sheriff's own site); adamssheriffco.gov home, Civil Process page, Eviction Information page and PDF, Civil Fee Schedule (UA26) and the Civil Service Information Sheet. The page's contact form shows a CAPTCHA field; nothing was blocked.
+
+### Findings
+- **No 17th JD chief judge orders or local rules are published.** The listing returns no orders for Adams (topic 9) or Broomfield (topic 15), and the unfiltered listing shows none either; site searches for "17th judicial district local rules", "17th judicial district chief judge order" and "Adams chief judge order" return "No results found." (the site search also failed for Arapahoe's local rules, so it is weak evidence). The district layer is two statements the district publishes on the Adams page and flyer: no audio recordings except when required by law, and the shared collection clinic. No row for the absence; it is recorded here.
+- **The court publishes almost nothing for landlords:** one courthouse (Justice Center, Brighton; clerk closed to the public 12 to 1 on the fourth Wednesday), a Residential Evictions section that only links statewide forms and outside help, a "Protection Orders & Small Claims" section that reads "Information to come.", and an "Adams Evictions Returns" WebEx room on the district's sheet. What the return date is, and which division hears evictions, aren't published; the rows send the landlord to the summons and the court's notices in the case.
+- **The sheriff is the richest source:** service requests in person or by mail only, addresses must be in Adams County, prepaid fees within the 30-1-104 caps, zip-code mileage under Resolution 2014-116, a $200 writ fee from January 1, 2026, and an execution practice where the landlord hires movers, must be present and must clear the unit in about an hour or the deputy may cancel.
+
+### Where a court practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-adams-sheriff-notice-periods`: the sheriff's "three days" for a rent demand and "ten days" for "bad tenancy" vs. 13-40-104(1)(d) (ten days residential), (1)(e), (e.5), (j), 13-40-107.5(3) (three days for a substantial violation) and part 13. **Highest stakes:** a landlord following the sheet serves a residential rent demand that doesn't meet the statute.
+2. `crt-co-adams-sheriff-summons-service-sheet`: "not an immediate family member" (stricter than C.R.C.P. 304(c)); posting without 13-40-112(2)'s next-business-day mailing or (1)'s victim-survivor personal-service rule; C.R.C.P. 4 cited for county court.
+3. `crt-co-adams-sheriff-writ-fee`: a flat $200 plus zip mileage, prepaid, no refund after scheduling vs. 30-1-104(1)(gg) (actual expenses up to $200 plus actual transportation costs, charged after a detailed accounting); whether a flat prepaid fee meets (gg) is for the courts.
+4. `crt-co-adams-virtual-prior-approval`: prior approval for any virtual appearance vs. 13-40-113.5(1)(a) in county court residential evictions (and C.R.C.P. 343(i)).
+5. Not a conflict, noted in the row: `crt-co-17jd-transcripts-no-audio` (no audio "except when required by law" beside 13-6-410's tape recording for a small claims appeal; whether the appellant gets a copy is for the courts).
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026: 13-40-104(1)(c)-(j), 13-40-106(1)-(3), 13-40-112(1)-(4), 13-40-113.5(1)-(3), 13-40-122(1)-(4), 13-6-410; 30-1-104(1)(a)-(gg), (1.5), (2); 30-1-108; 30-1-116.
+- C.R.C.P. 304(c)-(e) and (k) (`rules/lexis/crcp-304.txt`).
+- Statewide VERIFIED rows taken as given and pointed to (not re-read against their sources): the notice, service, writ, remote, small claims, self-help and collection rows named in each row.
+
+### Not reached or not found (what's left to do)
+- Not fetched: the Prohibited Items sheet (media/16281), the Spanish pages, the statewide forms category, Find Dockets, the ODR mediator list, the transcript and records request forms (statewide), Adams County Resolution 2014-116 (county site), and the sheriff's Spanish form and Protection Order page.
+- Not published (stated in the rows with the cautious course): what the Adams eviction return date is and which division hears it; Adams small claims practice (mediation, trial days); whether the 17th JD releases a recording for a small claims appeal.
+- Left for the checker: whether the sheriff's "Demand" and "Notice" fees ($35 plus mileage) are for landlord notices and fall under 30-1-104(1)(a.5); whether its $66-an-hour deputy time for an "Order for Possession" reaches a writ of restitution or order of possession of premises ((gg)); C.R.C.P. 4(c) (not on disk) against the sheet's family-member line in a district court eviction.
+- The mobile home paragraph of the sheriff's sheet is a park eviction (out of the app's scope); no row.
+- Then the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows (notice periods, summons service, writ fee, writ execution, virtual approval).
+
+### Check
+- Quote check: 0 missing pieces across 14 rows.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 292 rule rows).
