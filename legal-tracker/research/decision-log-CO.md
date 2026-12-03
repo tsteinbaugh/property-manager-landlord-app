@@ -888,3 +888,10 @@ Phase 4, unit 1 (busiest first). 28 rows in `staging/court-arapahoe.csv`, all NE
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 278 rule rows).
 - **Usage (Claude Code):** the unit 1 agent used 175,241 tokens and 46 tool calls in 11.6 minutes (9:14 to 9:26 PM). Its four clerk questions are now in needs-taylor.md.
 - **District split confirmed:** per the agent's reading of CJO 25-01, the 18th JD has been Arapahoe County only since January 14, 2025. This settles the Phase 4 order's district-numbering note; round 1 rereads the order.
+
+## Arapahoe rows: round 1 (2026-12-02, 9:33 PM)
+- Report: `check-arapahoe-2026-12-02-r1.md`. All 28 rows checked: 20 OK, 5 MINOR, 3 SERIOUS. Quotes verbatim (CJO 12-09 against the page scan); every statewide id exists; CJO 25-01 supports every "adopted" claim but BBP 14-02's.
+- SERIOUS: `crt-co-arap-sc-venue-where-property` (13-6-411.5(2) reaches "damage to property arising from a landlord-tenant relationship"; waiver under (3) and Rule 503(b) missing), `crt-co-arap-fed-jury-money-only` (possession jury is for the courts, 13-40-115(2), Rule 338), `crt-co-arap-fed-habitability-registry` (38-12-507(2)(c), (2)(g)(I): no deposit to raise the defense).
+- **Fixes not applied tonight:** the window ends at 10 PM, and each fix needs the statute read by Claude Code first. Next research day: read 13-6-411.5, 13-40-113(4), 13-40-115(2), 38-12-507(2), C.R.C.P. 312.5 and 338, apply round 1, then rounds 2-3.
+- **Also next research day:** the venue finding may reach the VERIFIED statewide venue rows (`co-rule-503-a-small-claims-venue`, `co-rule-small-claims-venue-check-before-filing`, `co-rule-small-claims-tenant-residence-unknown`). Read 13-6-411.5(2) against each; a change is a targeted fix.
+- Usage: the round 1 checker ran 9:27 to 9:33 PM.
