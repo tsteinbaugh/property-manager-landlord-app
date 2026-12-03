@@ -1370,3 +1370,11 @@ All five are VERIFIED and inactive, which makes 30 VERIFIED local rows. Guard: c
 - `edu-recycling-denver` is VERIFIED (last round clean). Its notes' stale "in part" now says the sections were read whole.
 - The citation rows of every VERIFIED local row (56) now carry VERIFIED too, as in the state citations files.
 - Local rows VERIFIED: 31. Denver's last four (weeds, public nuisance, short-term rental, the tenant rights notice) wait for round 3.
+
+### Denver round 3: the last four rows (2026-12-03)
+Report: `check-denver-2026-12-03-r3.md`. Four rows: 2 OK (weeds and landscaping, public nuisance), 2 MINOR, 0 SERIOUS. Claude Code read 33-49(b) and 32-110 on the page images and Zoning Code 11.8.10.1.C and F before applying:
+- **R3-1:** `edu-short-term-rental-denver`'s first paragraph now says the zoning code allows a short-term rental in an ADU on the host's lot, and that the cautious course is to host there only once the city has licensed it. Chapter 33 speaks only of the primary residence.
+- **R3-2:** citation row for 32-110 ($50 application, $100 a year; CB26-0921 doesn't amend it). This corrects the 2026-12-02 evening entry's "32-110 ... Claude Code didn't read it": the row states it, and it is now read.
+- **R3-3:** citation row for the city's tenant rights notice (November 2025), under `edu-tenant-rights-notice-denver`.
+
+All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows VERIFIED: 35 (Denver 27, Boulder County 8). Guard: check-local OK.
