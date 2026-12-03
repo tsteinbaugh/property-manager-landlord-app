@@ -1250,3 +1250,19 @@ The codes.iccsafe.org free view loaded in Taylor's Chrome with no sign-in, terms
 - the IBC occupancy classes.
 
 Needs-taylor item 19 (the shell block) is answered by the Chrome read. The block itself stands.
+
+### Model-code and backflow check (`check-model-codes-backflow-2026-12-02.md`)
+The check found 0 serious and 17 minor across six rows, with no contradiction of a state row and no base section stated where Boulder changed it. All 17 were applied after Claude Code read the sources:
+- B.R.C. 705.4(1), 705.5(1), 10-8-2(b)(59);
+- 11.39.
+
+Three findings rested on bracketed summaries in the transcripts: 704.6.1.3's exception, the 704.6.2 and 704.6.3 exceptions, and 404.6. Claude Code had read those sections whole on the page that evening, so the summaries were replaced with the page wording and SOURCES.txt was re-hashed. The smoke row now states the conditions in full.
+
+**§13 (edited after the last check, read by Claude Code):**
+- `edu-required-disclosures-boulder`;
+- `edu-indoor-heat-boulder`;
+- `edu-fire-systems-sprinklers-boulder`;
+- `edu-backflow-testing-frederick`;
+- `edu-furnished-heat-frederick` (earlier tonight).
+
+`edu-smoke-co-alarms-boulder` and `edu-valet-trash-boulder` go to round 3.
