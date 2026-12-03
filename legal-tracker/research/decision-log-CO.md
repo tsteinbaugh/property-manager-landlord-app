@@ -948,3 +948,22 @@ Phase 4, unit 2 (busiest first). 14 rows in `staging/court-adams.csv`, all NEEDS
 ### Check
 - Quote check: 0 missing pieces across 14 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 292 rule rows).
+
+## Adams rows: round 1 (2026-12-03)
+- Report: `check-adams-2026-12-03-r1.md`. 14 rows: 4 OK, 9 MINOR, 1 SERIOUS. All 55 quote pieces are verbatim; every id exists.
+- **SERIOUS, `crt-co-adams-sheriff-notice-periods`:** the row cited 13-40-107.5(3), which is the definition; the three-day rule is (4)(a). It also said a three-day rent demand never meets 13-40-104(1)(d) for a residential tenancy, but employer-provided housing is residential and has three days. The (e.5) and (j) periods had dropped their three-day and five-day variants and (j)'s specific-conduct requirement, and the CARES Act 30 days was missing. The rule is replaced.
+- **MINOR:**
+  - The courthouse's interpretation line.
+  - The return date's cautious course: attend.
+  - The WebEx phone line.
+  - Sheriff fees: 30-1-116(1)'s billing-account exception (30-1-106(2)), 30-1-105.5(2)'s multiple-papers fee, the 30-1-109 fee bill, and the full mailing address.
+  - Summons sheet: the three-day notice and 13-40-115(1)-(2).
+  - The transcripts sentence that contradicted itself.
+  - The clinic's Zoom/Webex wording.
+- Claude Code read every source before applying: 13-40-104(1)(d), (e), (e.5), (j) and (5)(c); 13-40-107.5(4)(a); 13-40-115(1)-(2); 30-1-105.5(2), 30-1-106(2), 30-1-109, 30-1-116(1). It also checked that the ids the new text names exist. All fixes applied.
+- **Drafter's questions:**
+  - The sheriff's $35 "Demand"/"Notice" fee has no 30-1-104 paragraph for serving a landlord's demand. Whether it is lawful there is for the courts, and no row states it.
+  - The $66 an hour deputy time is tied on its face to orders for possession, attachments and levies, not to the writ of restitution.
+  - C.R.C.P. 4 is not on disk.
+- **Not checked:** Adams County Resolution 2014-116, which is not on disk.
+- Round 2 started.
