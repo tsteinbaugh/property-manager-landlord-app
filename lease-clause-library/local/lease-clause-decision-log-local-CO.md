@@ -1336,3 +1336,22 @@ Report: `denver-court-fines-2026-12-02.md`. Files: `~/local-corpus-build/CO/denv
 `edu-towing-private-lots-denver` already says the fines are set by the county court's schedule and gives no figure, so the row is unchanged.
 
 **Still open:** the clerk could say whether a 54-4(b) schedule exists (Traffic, Room 135). Recheck the Forms page later.
+
+## Close-out ledger and the first VERIFIED local rows (2026-12-03)
+Ledger: `closeout-ledger-CO-2026-12-03.md`, built by an agent from the log and check files (no fetches, no edits). It covers all 117 rows: 27 ready, 8 one step away (Denver), 4 Phase 4 rows needing more rounds, 78 blocked by ordinances adopted after each code download (Boulder after Ord. 8767, Frederick after Ord. 1410, Weld's 2026-08, -09, -19, -20, -21 and Emergency Ord. 264).
+
+**Counting calls (Claude Code, 2026-12-03):**
+- A clean spot-check is not a row's closing check round. It reads a few high-stakes rules; a round reads the whole row. So `edu-public-nuisance-denver`, `edu-short-term-rental-denver`, `edu-tenant-rights-notice-denver` and `edu-medical-marijuana-frederick` (whatever its exact id) get a round 3. That takes the ledger's 27 ready rows down to 25.
+- An administrative rule a row points to without stating it (Denver's snow, weed and recycling rules; Boulder's city manager rules) doesn't block VERIFIED: the row makes no claim about its content. This replaces the Denver 2026-12-01 note that they block.
+- Denver's open publication dates (CB26-0328, CB26-0561, CB26-0565, Ord. 1567-25) don't block: no row's text depends on the exact date (open-sources entry above). They are rechecked at the next pass.
+- A serious fix in a row's last round, confirmed by Claude Code's rule 80 read, closes the row, as for state rows: Boulder County rubbish and ADU, Denver towing and lodger's tax.
+
+**VERIFIED (25, all still is_active FALSE):**
+- Denver (17): lease copy, sidewalk, the tenant rights notice clause, rental license, vacating building notice, sale and preservation notices, housing discrimination, neglected property, graffiti, Energize Denver, equipment replacement, trash and sewer charges, towing, marijuana plant limit, income-restricted units, lodger's tax, ADU.
+- Boulder County (8): every row.
+
+They stay inactive until the app knows a property is inside the place's limits and local codes are watched. Guard: check-local OK.
+
+**Next:**
+- Denver: page-image reads of the Residential Health Rules (housing standards, indoor heat, hot water, utilities shutoff, pests); citations for the tenant rights notice and recycling rows; round 3 on weeds, public nuisance, short-term rental and the tenant rights notice.
+- Boulder, Frederick, Weld: read the ordinances adopted after each code download.
