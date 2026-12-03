@@ -1,0 +1,28 @@
+# Independent check: `edu-accessory-dwelling-denver`, round 2, 2026-12-02
+
+Result: **0 serious, 1 minor.** All three round 1 fixes are in the row and match their sources.
+
+## Sources read
+- Denver Zoning Code Article 11 (`dzc-article11-2026-12-02.pdf`, extracted with `pdftotext -layout` to scratch; footer "Republished February 25, 2025"). Read whole: 11.7.1.2.A (lead-in and A.1 to A.5), 11.7.1.2.B.1, Division 11.8 lead-in, 11.8.2.1 to 11.8.2.3, 11.8.3, 11.12.2.1.A and B.1 to B.2.a, 11.12.7.1.
+- D.R.M.C. 27-192 (all definitions) and 27-193(a), (b), (c) (`denver-fixed.txt`, lines 145833 to 145980). The two columns interleave there: 27-192's definitions (1) to (6) are mixed with 27-193(b), (c) and the tail of 27-190(h). Read apart, 27-192(3) gives "dwelling unit" the zoning code's meaning, 27-192(6) defines "residential rental property" as "any building(s), structure(s), or accessory dwelling unit that is rented or offered for rent as a residence", and 27-193(a) requires a license for "a residential rental property consisting of two (2) or more dwelling units on a parcel under that person's ownership".
+- C.R.S. 29-35-402 whole and 29-35-403 whole (`crs2026-title-29.txt`).
+- Parent row `edu-accessory-dwelling-unit-co`.
+
+## Finding 1 (minor): the one-license sentence drops 27-193(a)'s "under that person's ownership"
+27-193(a) makes two or more dwelling units on a parcel one residential rental property license only when they are "on a parcel under that person's ownership". In SU districts that is always true, because 11.8.2.2.A requires the ADU to be under the same ownership as the house. Outside SU districts, Article 11 has no same-ownership rule for an ADU: 11.7.1.2.A's lead-in displaces A.3 (same ownership) for ADUs, and 11.8.2.1 doesn't restate it. So as written the sentence is slightly wider than its source. Adding the owner condition fixes it without changing anything else.
+- Old: `(a house and an accessory unit rented on one parcel are two dwelling units under one license, D.R.M.C. sections 27-192(6), 27-193(a))`
+- New: `(a house and an accessory unit you own and rent on one parcel are two dwelling units under one license, D.R.M.C. sections 27-192(6), 27-193(a))`
+
+## Checked, no issue
+- **Paragraph 1, owner occupancy (11.8.2.2.B):** "at least one owner", "existing" house, "primary residence", "at the time a permit application ... is submitted" (B.2.a); the simultaneous-construction exception (B.2.b); the definition, the six documents, "at least two", and only one primary residence (B.2.c); the DHA exception (B.1). Dropping "or policies" from "to carry out public housing authority functions or policies" makes the exception a little narrower, not wider. It is not worth a change.
+- **SU-only scope:** 11.8.2.2 opens "In all SU zone districts, where permitted with limitations". Both the owner-occupancy and same-ownership sentences are scoped to SU. Same ownership (11.8.2.2.A) is stated accurately.
+- **"doesn't require you to keep living there afterward":** the subsection is headed "Owner Occupancy at Time of Accessory Dwelling Unit Permit Application", and nothing in 11.8.2 asks for later occupancy. The sentence is scoped to "the zoning code's owner-occupancy rule", so it doesn't claim more than was read.
+- **State law (403(2)(b), (4)):** "or any other dwelling on the same lot"; the two exceptions, with the round 1 new-construction carve-out from (2)(b)(I) now included; "a license or permit for a short-term rental on the parcel" is fairly given as "a short-term rental license"; exempt parcels (403(4), 402(9)). Denver is a city and county (402(16)) in an MPO, so it is a subject jurisdiction (402(21)(a)). The June 30, 2025 start date has passed, so leaving it out is fine.
+- **"Renting both" (11.7.1.2.A, A.4, 11.8.2):** the A lead-in says ADU uses "shall comply with the specific limitations stated in Section 11.8.2 ... instead of these general limitations in Section 11.7.1.2.A". A.4.a's bar on "residential occupancy in a detached accessory structure offered for rent or for other commercial gain" therefore doesn't reach an ADU. The row's paraphrase leaves out "or for other commercial gain", which narrows it without misstating it. "Use limitations" correctly scopes the claim to Article 11 (titled "Use Limitations"). "Long-term tenants" fits 11.12.2.1.A ("month-to-month or longer"). 11.8.2.1.A.1 allows one ADU per primary dwelling unit, so "the house and the accessory unit" is right.
+- **Rental license (27-192(3), (6); 27-193(a)):** 27-192(6) expressly covers an ADU. "Dwelling unit" takes the zoning meaning (27-192(3)), and 11.12.2.1.B.1 says a dwelling unit "may be either Primary or Accessory", so the house and the ADU are two dwelling units. Apart from Finding 1, this matches.
+- **Short-term rental:** 403(3)(g) keeps local STR law for an ADU and other dwellings on the lot. That is consistent with "short-term rental of either follows the city's short-term rental rules".
+- **Parent row:** this row restates the same state rule and adds Denver's text. It says nothing that makes the parent untrue, and it doesn't touch the parent's owner-on-the-lot lease exemptions.
+- **Pinpoints and citations file:** each section the body cites appears in a citation row: DZC 11.8.2.1.A, 11.8.2.2.A, B; 11.7.1.2.A; C.R.S. 29-35-402(9), (21), 403(2)(b), (4); D.R.M.C. 27-192(6), 27-193(a). The body's "(sections 11.7.1.2.A, 11.8.2)" is a general section cite, and 11.8.2.1.A is in the citation row, so nothing is missing.
+- **Format:** the title names no jurisdiction and has no "(Optional)"; `bodyText` has no team notes.
+
+With the one-phrase fix above, this row is clean. No round 3 is needed.

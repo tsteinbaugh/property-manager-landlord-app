@@ -1315,3 +1315,6 @@ Report: `check-denver-adu-wildland-2026-12-02.md`.
 The ADU goes to round 2.
 
 **Wildland:** 1 minor ("or structure"), applied. Wildland goes in §13.
+
+### Denver ADU round 2
+Report: `check-denver-adu-2026-12-02-r2.md`. It found 0 serious and 1 minor: one license covers the two units only when you own both on one parcel (27-193(a)). Applied; the row goes to round 3.
