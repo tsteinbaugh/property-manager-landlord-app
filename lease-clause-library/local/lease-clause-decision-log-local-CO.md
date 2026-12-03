@@ -1318,3 +1318,6 @@ The ADU goes to round 2.
 
 ### Denver ADU round 2
 Report: `check-denver-adu-2026-12-02-r2.md`. It found 0 serious and 1 minor: one license covers the two units only when you own both on one parcel (27-193(a)). Applied; the row goes to round 3.
+
+### Denver ADU round 3 (the last): clean
+Report: `check-denver-adu-2026-12-02-r3.md`. The checks are done. The row stays NEEDS_REVIEW for Taylor's place review. It doesn't mention PUD lots that take the SU ADU rules (11.8.2.3.B); this is noted, not stated.
