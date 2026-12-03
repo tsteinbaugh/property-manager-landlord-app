@@ -122,3 +122,10 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 ## [Local law] Withdrawn 2026-12-02 night (Taylor: no clerk or agency questions; no review of every row)
 - Every question above for a court clerk, a city or county clerk, or an agency is withdrawn. Each row already states the published rule and the cautious course; points that only affect how an office runs its own work are dropped. See `docs/court-research.md`, "Unpublished court practice", and `docs/local-law.md`, "How local rows show".
 - Place review sheets aren't built. Local rows close the way state rows do (check rounds, rule 80 reads, spot-check).
+
+## 20. [Local law] Municode in Taylor's Chrome (2026-12-03)
+- **Tested:** Claude in Chrome reads Municode codes. Fort Collins shows "Codified through Ordinance No. 131, 2026, enacted October 6, 2026" and its adopted-not-codified list; a whole chapter renders as text. Lakewood first showed "Access blocked: Your browser version can't access this site." (Chrome 158). Nothing was worked around. A retry later loaded normally ("Codified through Ordinance No. O-2026-16, adopted April 27, 2026"), so the block was transient.
+- **Not usable for a saved corpus:** reading chapter by chapter in the page leaves nothing on disk. Saving would mean calling Municode's internal data service, which the rules forbid.
+- **Question (asked in chat, waiting):** may Claude Code use Municode's own "Download (Docx)" panel, with every chapter ticked, to download one Word file per place to ~/Downloads? The places are the 14 Municode ones on the download list: El Paso County, Larimer County, Fort Collins, Lakewood, Pueblo, Westminster, Longmont, Greeley, Thornton, Arvada, Broomfield, Englewood, Centennial and Wheat Ridge. Each file's size is reported after download, and the file is moved into `~/local-corpus-build/CO/<place>/` with a SHA-256.
+- **Recommendation:** yes. It replaces 14 of the 21 hand downloads.
+- **Depends on it:** those places' Phase 4 searches. Nothing else waits.
