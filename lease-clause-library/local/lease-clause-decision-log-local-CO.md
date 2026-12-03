@@ -1321,3 +1321,18 @@ Report: `check-denver-adu-2026-12-02-r2.md`. It found 0 serious and 1 minor: one
 
 ### Denver ADU round 3 (the last): clean
 Report: `check-denver-adu-2026-12-02-r3.md`. The checks are done. The row stays NEEDS_REVIEW for Taylor's place review. It doesn't mention PUD lots that take the SU ADU rules (11.8.2.3.B); this is noted, not stated.
+
+**Update:** the ADU owner-occupancy item is closed: `edu-accessory-dwelling-denver` is drafted and its three rounds are done.
+
+### Denver County Court fine schedule for ch. 54 art. VII: none published (2026-12-02 evening)
+Report: `denver-court-fines-2026-12-02.md`. Files: `~/local-corpus-build/CO/denver/court-fines-2026-12-02/`. Nothing was blocked: no CAPTCHA, sign-in or terms box.
+
+**What the court and city publish:**
+- The county court posts no fine table: traffic fines are printed on the ticket or found by case in its Public Portal.
+- Its Forms page is empty ("Forms under internal review and will return soon"). Its internal data endpoint wasn't used.
+- The city's parking fine schedule (effective Feb. 1, 2022) covers 54-62 to 54-514, not 54-791 to 54-799.
+- The court's bond schedule (effective Sept. 1, 2026) is bail, not fines.
+
+`edu-towing-private-lots-denver` already says the fines are set by the county court's schedule and gives no figure, so the row is unchanged.
+
+**Still open:** the clerk could say whether a 54-4(b) schedule exists (Traffic, Room 135). Recheck the Forms page later.
