@@ -1364,3 +1364,9 @@ Claude Code read the rules' page images (city/9.pdf, pages 6-10 and 12-18; adopt
 - `edu-required-utilities-shutoff-denver`: rule 4-404 isn't limited to occupied units (D.R.M.C. 27-21.5 is); the row now says so.
 
 All five are VERIFIED and inactive, which makes 30 VERIFIED local rows. Guard: check-local OK.
+
+### Denver citations attached; recycling VERIFIED (2026-12-03)
+- New citation rows under their own ids: `edu-tenant-rights-notice-denver` (27-240(b), (d); 27-195(d), 27-200, 27-203; 2-293) and `edu-recycling-denver` (48-130, 48-133 to 48-137, read whole 2026-11-25).
+- `edu-recycling-denver` is VERIFIED (last round clean). Its notes' stale "in part" now says the sections were read whole.
+- The citation rows of every VERIFIED local row (56) now carry VERIFIED too, as in the state citations files.
+- Local rows VERIFIED: 31. Denver's last four (weeds, public nuisance, short-term rental, the tenant rights notice) wait for round 3.
