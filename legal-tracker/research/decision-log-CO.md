@@ -895,3 +895,11 @@ Phase 4, unit 1 (busiest first). 28 rows in `staging/court-arapahoe.csv`, all NE
 - **Fixes not applied tonight:** the window ends at 10 PM, and each fix needs the statute read by Claude Code first. Next research day: read 13-6-411.5, 13-40-113(4), 13-40-115(2), 38-12-507(2), C.R.C.P. 312.5 and 338, apply round 1, then rounds 2-3.
 - **Statewide venue rows checked by Claude Code (9:36 PM):** `crt-co-small-claims-venue`, `co-rule-503-a-small-claims-venue`, `co-rule-small-claims-venue-check-before-filing` and `co-rule-small-claims-tenant-residence-unknown` already carry 13-6-411.5(2)'s wider wording (deposit recovery and damage to property arising from a landlord-tenant relationship), and the first two the waiver. Only the Arapahoe row was narrower; no statewide fix.
 - Usage: the round 1 checker ran 9:27 to 9:33 PM.
+
+## Arapahoe rows: round 1 fixes applied (2026-12-03)
+- Claude Code read each source in the official text before editing (rule 80): C.R.S. 13-6-411.5(1)-(3), 13-40-113(4)(a) and (a.5), 13-40-115(2), 38-12-507(2)(a)-(d) and (2)(g)(I) (C.R.S. 2026); C.R.C.P. 312(a), 312.5(b)-(c), 338(a)-(b). Round 1's quotes match.
+- Applied all 3 SERIOUS and 5 MINOR fixes as written in `check-arapahoe-2026-12-02-r1.md`. Two wording changes by Claude Code: the habitability row's last sentence says the 38-12-507(2)(d) documentation is given "when the other side asks" (the statute ties it to a 13-40-111(6)(b) request); the venue row drops "(lesson 6)" from `rule` (a team note).
+- `crt-co-18jd-cjo-17-02-exhibits`: the BBP 14-02 doubt is now "not published" in notes, not a clerk question (no clerk questions, 2026-12-02).
+- **No statewide court row for 38-12-507(2):** the lease library's VERIFIED `edu-rent-into-court-co` already states it (no bond, no expense, no prior remedy; registry payment within 30 days after the amount is set). After round 2, set `lease_row` on `crt-co-arap-fed-habitability-registry` to it.
+- Round 2 started 2026-12-03 (`check-arapahoe-2026-12-03-r2.md`).
+- Usage: weekly usage 0% at the session's start (sent by the LLT Research app).
