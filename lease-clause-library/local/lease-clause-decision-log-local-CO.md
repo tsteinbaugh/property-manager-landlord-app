@@ -1285,3 +1285,21 @@ The other Boulder rows that mention the 15 percent charge already keep it in its
 - `edu-open-burning-outdoor-fireplaces-boulder`.
 
 The wildland row (round 1 so far) goes to round 2.
+
+### Wildland fences: round 2
+Report: `check-wildland-2026-12-02-r2.md`. It found 0 serious and 2 minor, both applied:
+- existing junipers must be removed only "in that same area" (603.2.5);
+- the rental-license remedy reads "the use of".
+
+Every Boulder enforcement section reads "a violation concerning the use of a residential building under a rental license" (IFC 113.1, IPMC 107.1, IWUIC 109.3.6 and others, read in p3.txt and s10-2-2.txt). Claude Code made the same one-word fix in four more rows:
+- `edu-smoke-co-alarms-boulder`;
+- `edu-smartregs-breakers-boulder`;
+- `edu-open-burning-outdoor-fireplaces-boulder`;
+- `edu-valet-trash-boulder`.
+
+These rows join §13. Wildland goes to round 3.
+
+## Denver ADU row drafted (2026-12-02 evening)
+`edu-accessory-dwelling-denver` (CONDITIONAL/REQUIRED, ADDS to `edu-accessory-dwelling-unit-co`). Sources read: Denver Zoning Code 11.8.2.1.A and 11.8.2.2.A, B (official Article 11 PDF), and C.R.S. 29-35-402(9), (21) and 403, all whole.
+
+The owner-occupancy question is settled. Denver requires the owner to live in an existing house only when the permit application is filed, with exceptions for new construction and DHA. That fits 29-35-403(2)(b)(I), and the state bars any continuing owner-occupancy requirement. So zoning doesn't stop renting both units long-term, and the row says so. The units must stay under the same ownership. Round 1 to follow.
