@@ -1303,3 +1303,15 @@ These rows join §13. Wildland goes to round 3.
 `edu-accessory-dwelling-denver` (CONDITIONAL/REQUIRED, ADDS to `edu-accessory-dwelling-unit-co`). Sources read: Denver Zoning Code 11.8.2.1.A and 11.8.2.2.A, B (official Article 11 PDF), and C.R.S. 29-35-402(9), (21) and 403, all whole.
 
 The owner-occupancy question is settled. Denver requires the owner to live in an existing house only when the permit application is filed, with exceptions for new construction and DHA. That fits 29-35-403(2)(b)(I), and the state bars any continuing owner-occupancy requirement. So zoning doesn't stop renting both units long-term, and the row says so. The units must stay under the same ownership. Round 1 to follow.
+
+### Denver ADU round 1; wildland round 3 (the last)
+Report: `check-denver-adu-wildland-2026-12-02.md`.
+
+**ADU:** 0 serious and 3 minor, all applied after Claude Code read the sources:
+- the state's application exception doesn't cover a unit built with a new house;
+- "renting both" now rests on DZC 11.7.1.2.A: ADUs follow 11.8.2 instead of the general accessory-use limits, including the ban on renting living space in a detached accessory structure;
+- the house and the ADU on one parcel take one two-unit rental license (D.R.M.C. 27-192(6), 27-193(a)).
+
+The ADU goes to round 2.
+
+**Wildland:** 1 minor ("or structure"), applied. Wildland goes in §13.
