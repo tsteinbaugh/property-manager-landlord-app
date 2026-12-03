@@ -976,3 +976,15 @@ Phase 4, unit 2 (busiest first). 14 rows in `staging/court-adams.csv`, all NEEDS
   - 30-1-104(1)(j)'s custodial and transportation costs, read.
   - The repeated clinic date removed.
 - Round 3 next.
+
+## Adams rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-adams-2026-12-03-r3.md`, the last): 13 OK, 1 MINOR, 0 SERIOUS. The minor fix restores "material" in the 13-40-104(1)(e) sentence ("contrary to any material condition or covenant"; read).
+- **Spot-check** by Claude Code against the official text, all matching:
+  - notice periods: 13-40-104(1)(d), (e), (e.5), (j); 13-40-107.5(4)(a); Garate ¶ 17;
+  - summons service: 13-40-112(1)-(3);
+  - writ fee: 30-1-104(1)(gg);
+  - remote appearance: 13-40-113.5(1)(a);
+  - sheriff fees: 30-1-104(1)(j), 30-1-105.5(2), 30-1-106(2), 30-1-116(1).
+- **Merge:** the 14 rows are VERIFIED and in `court-rules-CO.csv` (district 2, court 12), read back after writing. The staging file was removed with `git rm`. The 17th JD, Adams County Court and its Small Claims Division are RESEARCHED (checked 2026-12-03); Broomfield is a later unit. Guard: check-court-research OK.
+- **Usage:** drafting took 237,000 agent tokens (13.8 minutes); rounds 1-3 took 204,000, 178,000 and 144,000.
+- **Next unit:** El Paso County Court and the 4th JD (rank 3).
