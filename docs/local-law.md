@@ -26,10 +26,11 @@ The library covers federal and state law only (SOP rule 3 flags local law withou
   - Where a place allows what the state forbids, the local row says the state rule still controls.
   - Taylor accepts that the layers still read as somewhat conflicting; there's no way around it.
 - **Before a place goes live:**
-  - Taylor reads that place's review sheet: every local row, every flagged state sentence, and every local lease clause.
+  - Its rows are VERIFIED the way state rows are: independent check rounds (at most 3), rows edited after a check read against the source, and a spot-check of about five high-stakes rows. **Taylor does not review every row (Taylor, 2026-12-02: "not feasible"; he didn't for the states either).** He may read any place if he has time; nothing waits on it.
   - The landlord confirms the property is inside the place's limits.
   - A way to watch that place's code for changes exists.
-- **Open:** Taylor reviewing every place may not scale. Decide later, for example by Taylor reading every flag and local clause but only a sample of education rows, or by an attorney batch per state.
+- **A flag may point at a state entry's title** as well as a sentence, under the same test: the title states silence (Claude Code's drafting call, 2026-12-02). The note still shows under the entry; the state entry is never changed.
+- **No questions to clerks or agencies (Taylor, 2026-12-02: it has to scale nationwide).** Where only an office's unpublished practice or reading would settle a point, the row states the published rule and the cautious course, and the point is recorded in notes as not published. Records that will publish later (an ordinance's publication date, a pending bill) are rechecked on the next pass, not asked about.
 
 ## Phase 1: Set up (first local day; small)
 1. `docs/local-law.md`: the procedure. It reuses the SOP's standing and source rules (official text only, quotes checked, verification statuses, three-bucket test, rule 56 tags) and adds only what differs. Rule 3 is amended to point to it: local text still never enters state rows.

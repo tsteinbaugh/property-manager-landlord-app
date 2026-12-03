@@ -79,3 +79,7 @@ Each item: what is stuck, the recommendation, what depends on it.
   - **Arapahoe small claims:** does Best Business Practice 14-02 still govern exhibits? CJO 25-01 doesn't list it, and it isn't posted.
   - **Arapahoe small claims:** will the court release a recording for a small claims appeal under 13-6-410? The court's pages say it gives no audio copies.
 - **To find:** the Arapahoe County Sheriff's civil process page. No court page links it; no sheriff rows until it's read.
+
+## [Court research] Withdrawn 2026-12-02 night (Taylor: no clerk or agency questions; no review of every row)
+- Every question above for a court clerk, a city or county clerk, or an agency is withdrawn. Each row already states the published rule and the cautious course; points that only affect how an office runs its own work are dropped. See `docs/court-research.md`, "Unpublished court practice", and `docs/local-law.md`, "How local rows show".
+- Place review sheets aren't built. Local rows close the way state rows do (check rounds, rule 80 reads, spot-check).

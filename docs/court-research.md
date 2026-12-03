@@ -40,6 +40,11 @@ Official text only, as in the SOP: statutes from the state's official code; cour
 - `phase4-order-<ST>.csv`: the Phase 4 queue in busiest-first order (Colorado: FY2024 eviction filings by county, 2026-12-02).
 - A check script (`scripts/legal-tracker/check-court-research.py`): valid statuses and layers, every row cited and quoted, every pointer to a lease-library row exists.
 
+## Unpublished court practice (Taylor, 2026-12-02)
+No questions go to court clerks, and none to Taylor about a court's practice: the research has to scale to every court in the country. Where a court's published rules, orders and pages don't settle a point:
+- if it only affects how the court runs its own docket (who hears the case, how it handles consent to a magistrate), it is dropped, or noted in `notes` as not published;
+- if the landlord needs it to act in their own case (a scheduling order's requirements, a local fee or form), the row says what is published and that the court's order or clerk in that case controls. The Legal Tracker tells the landlord to follow the court's papers in their case, and it never asks the landlord to research the court.
+
 ## Phase 1: set up (small)
 The files above, the topic list with search terms, and the Colorado court queue from the Judicial Branch's own court list.
 

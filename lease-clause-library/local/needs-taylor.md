@@ -118,3 +118,7 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 
 ## 19. Model codes (2026-12-02 evening)
 - **[Local law] Block logged:** codes.iccsafe.org returns HTTP 403 ("Request blocked.", CloudFront) to Claude Code's shell for every page, robots.txt included. There was no CAPTCHA, sign-in or terms box. Nothing was worked around. Saved 403 pages are in `~/local-corpus-build/CO/_model-codes-2026-12-02/`, and the report is `model-codes-2026-12-02.md`. Next: read in Taylor's Chrome through Claude in Chrome (CLAUDE.md, blocked official sites), stopping at any terms box, sign-in or Premium lock.
+
+## [Local law] Withdrawn 2026-12-02 night (Taylor: no clerk or agency questions; no review of every row)
+- Every question above for a court clerk, a city or county clerk, or an agency is withdrawn. Each row already states the published rule and the cautious course; points that only affect how an office runs its own work are dropped. See `docs/court-research.md`, "Unpublished court practice", and `docs/local-law.md`, "How local rows show".
+- Place review sheets aren't built. Local rows close the way state rows do (check rounds, rule 80 reads, spot-check).

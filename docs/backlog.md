@@ -236,7 +236,7 @@ Taylor wants the clause library to cover Washington, DC, and the five inhabited 
   - **Before any local place goes live (`docs/local-law.md`, "How local rows show"):**
     - a way to know the property is inside the place's limits: a mailing city isn't the legal city, so this needs an address lookup or the landlord's confirmation;
     - a way to watch each place's code for changes. LegiScan doesn't cover local codes; until then the checked date shows age.
-  - **Local law, where it stands:** 117 local rows in Colorado (Boulder, Denver, Frederick, Weld, Boulder County and others), all NEEDS_REVIEW and inactive until Taylor's place review. What's left for Denver needs outside records:
+  - **Local law, where it stands:** 117 local rows in Colorado (Boulder, Denver, Frederick, Weld, Boulder County and others), all NEEDS_REVIEW. They become VERIFIED by the state process (check rounds and a spot-check; no review by Taylor, 2026-12-02) and stay inactive until the app knows a property is inside a place's limits and local codes are watched. What's left for Denver needs outside records:
     - final publication dates for CB26-0328, CB26-0561/0565 and Ord. 1567-25;
     - whether Denver County Court has a fine schedule under § 54-4(b) (ask the clerk);
     - the city's reading of the "and" in § 32-105(b);
