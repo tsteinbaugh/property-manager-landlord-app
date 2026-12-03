@@ -5,7 +5,7 @@
 ## Context
 The Legal Tracker (v2, last in the build order because of legal-accuracy risk; `docs/product-spec.md`) needs to know, for each place a landlord rents, how a case actually runs: notices, filing, service, hearing, judgment, possession, appeal, money claims, and where a former tenant can be sued (lesson 6). That isn't only state law. Taylor's Colorado case went to his county courthouse, which has its own rules and practices. So this research covers every layer a case passes through, the same way the lease library covers every rule a lease must meet.
 
-This is research only. No app or schema work; the Legal Tracker build stays last, Colorado-only first, as decided. The research is a token-heavy track for research days that doesn't wait on Taylor's downloads the way local law does.
+This is research only. No app or schema work; the Legal Tracker build stays last, Colorado-only first, as decided. The research is a token-heavy track for LLT research (formerly research days) that doesn't wait on Taylor's downloads the way local law does.
 
 ## Layers (each checked; an upper layer is never overridden by a lower one)
 1. **Federal:** e.g. the CARES Act 30-day notice, the Servicemembers Civil Relief Act affidavit, and federally assisted housing rules.
@@ -62,11 +62,11 @@ Every county court and judicial district, busiest first (court case counts if th
 ## Phase 5: other states
 After Colorado, report lessons and pace to Taylor. Then other states in the library's research order (the same state's corpus, decision log and citations are already there), each starting with its state step. Order to revisit with Taylor at that point.
 
-## Research-day routine (shared with local law)
-- Runs Tuesday evening to Wednesday 10 PM, alongside local law, in the same session. Up to 4 agents at a time across both tracks. Each agent saves to files as it goes; commit after each unit; one agent per official site.
-- Every question or report starts with **[Court research]** or **[Local law]**; each track has its own `needs-taylor.md`, shown as its own panel in the Research Day app.
+## LLT research routine (shared with local law)
+- Runs every day alongside local law, in the same session, started and restarted by the LLT Research app (until 2026-12-03: Tuesday evening to Wednesday 10 PM). Across both tracks, 2 agents at most while Taylor is here, up to 4 while he's away; the app stops it for the week at 95% weekly usage (`docs/local-law.md`, the routine). Each agent saves to files as it goes; commit after each unit; one agent per official site.
+- Every question or report starts with **[Court research]** or **[Local law]**; each track has its own `needs-taylor.md`, shown as its own panel in the LLT Research app.
 - Commits name only this track's folders. No writes to `docs/backlog.md`, `CLAUDE.md` or `docs/history.md` during the day; notes move there at wrap-up. Backend tests are never run (Taylor may be using the test database).
-- Usage: record weekly usage at the start and end of each research day, and each track's agent token counts, to measure cost per court.
+- Usage: record weekly usage at the start and end of each session, and each track's agent token counts, to measure cost per court.
 - Overnight rules are the local-law plan's (`docs/local-law.md`, "Evening and overnight").
 
 ## Not in this plan (decide later, with Taylor)
