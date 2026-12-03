@@ -36,6 +36,8 @@ Official text only, as in the SOP: statutes from the state's official code; cour
 - `courts-CO.csv`: the queue. Court, type (district, county, Denver County, small claims division), counties served, judicial district, source URLs, status (`NOT_STARTED`, `CHECKING`, `RESEARCHED`, `COULD_NOT_CHECK`), checked date, next step.
 - `court-rules-CO.csv`: one row per rule per layer: topic, layer, court (blank for statewide), the rule in plain words, quoted text, citation, source URL, effective date, last checked, verification status, and the lease-library row it relates to.
 - `decision-log-CO.md` (a section per court) and `needs-taylor.md` (this track's own list).
+- `staging/court-<court>.csv`: an agent's draft rows for one court or layer, NEEDS_REVIEW, kept apart while the independent check runs. A staging file merges into `court-rules-<ST>.csv` once every row in it is VERIFIED, and is then removed (git keeps it); the pilot's seven merged 2026-12-02.
+- `phase4-order-<ST>.csv`: the Phase 4 queue in busiest-first order (Colorado: FY2024 eviction filings by county, 2026-12-02).
 - A check script (`scripts/legal-tracker/check-court-research.py`): valid statuses and layers, every row cited and quoted, every pointer to a lease-library row exists.
 
 ## Phase 1: set up (small)
