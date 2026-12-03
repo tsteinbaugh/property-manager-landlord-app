@@ -841,3 +841,11 @@ From `check-court-rows-2026-12-02-r3.md`, the last independent check round (15 r
 - **Phase 3 (pilot) is closed for court research.** Phase 4 waits for Taylor's go-ahead.
 - **Open, no row depends on them:** the three clerk questions in needs-taylor.md.
 - **For wrap-up:** docs/court-research.md's "Files" section doesn't describe the staging step. Note there that staging files merge into `court-rules-<ST>.csv` once every row is VERIFIED.
+
+## Phase 4: the queue in busiest-first order (2026-12-02, 9:20 PM)
+Taylor gave the go-ahead for Phase 4 at 9:12 PM.
+- **Source:** the Judicial Branch's FY2024 Annual Statistical Report, Table 32, "County Court Civil Filings by Case Type", the Forcible Entry and Detainer (FE) column (`https://www.coloradojudicial.gov/sites/default/files/2025-06/FY2024-Annual-Statistical-Report.pdf`, linked from the Annual Statistical Reports page; FY2024 is the latest listed). Saved with its SHA-256 in `~/court-corpus-build/CO/phase4-order-2026-12-02/`. The parsed FE figures sum to 41,482, the table's State Total.
+- **Order:** `phase4-order-CO.csv`, 61 units, by FY2024 eviction filings, highest first. A court with more than one location (Arapahoe at Centennial and Littleton, Larimer and Loveland, Boulder and Longmont, Garfield and Rifle, Eagle and Basalt, Montrose and Nucla, Rio Blanco at Meeker and Rangely) is counted as one county. The first unit in each district not yet read is "new district plus first county" (20), and the rest are "county only (district read)" (41), as the pilot projection expected. Denver County Court isn't in the table (it sits outside the state system), and it's already researched with Weld and Kit Carson.
+- **Top ten:** Arapahoe (10,232), Adams (7,943), El Paso (7,245), Jefferson (4,130), Larimer (1,940), Douglas (1,888), Boulder (1,423), Pueblo (1,233), Mesa (682), Broomfield (557).
+- **District numbering:** the FY2024 table lists Douglas, Elbert and Lincoln under the 18th. The queue, built in Phase 1 from the Branch's current court list, has them in the 23rd. The queue's district is used for the unit kind. When the 23rd's unit runs, read its own page for when it took them over.
+- **Not used:** renter-occupied homes by county. The plan names it only as a fallback when the Branch publishes no case counts.

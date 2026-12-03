@@ -1,0 +1,62 @@
+rank,court,county,judicial_district,fy2024_fed_filings,court_locations,unit
+1,Arapahoe County Court,Arapahoe,18th,10232,Arapahoe-Centennial 1; Arapahoe-Littleton 10231,new district plus first county
+2,Adams County Court,Adams,17th,7943,,new district plus first county
+3,El Paso County Court,El Paso,4th,7245,,new district plus first county
+4,Jefferson County Court,Jefferson,1st,4130,,new district plus first county
+5,Larimer County Court,Larimer,8th,1940,Larimer 1600; Larimer-Loveland 340,new district plus first county
+6,Douglas County Court,Douglas,23rd,1888,,new district plus first county
+7,Boulder County Court,Boulder,20th,1423,Boulder 1136; Boulder-Longmont 287,new district plus first county
+8,Pueblo County Court,Pueblo,10th,1233,,new district plus first county
+9,Mesa County Court,Mesa,21st,682,,new district plus first county
+10,Broomfield County Court,Broomfield,17th,557,,county only (district read)
+11,Fremont County Court,Fremont,11th,187,,new district plus first county
+12,Garfield County Court,Garfield,9th,171,Garfield 57; Garfield-Rifle 114,new district plus first county
+13,La Plata County Court,La Plata,6th,136,,new district plus first county
+14,Montrose County Court,Montrose,7th,131,Montrose 129; Montrose-Nucla 2,new district plus first county
+15,Otero County Court,Otero,16th,111,,new district plus first county
+16,Alamosa County Court,Alamosa,12th,100,,new district plus first county
+17,Logan County Court,Logan,13th,98,,county only (district read)
+18,Delta County Court,Delta,7th,79,,county only (district read)
+19,Morgan County Court,Morgan,13th,76,,county only (district read)
+20,Montezuma County Court,Montezuma,22nd,64,,new district plus first county
+21,Eagle County Court,Eagle,5th,60,Eagle 54; Eagle-Basalt 6,new district plus first county
+22,Teller County Court,Teller,4th,57,,county only (district read)
+23,Lake County Court,Lake,5th,54,,county only (district read)
+24,Moffat County Court,Moffat,14th,48,,new district plus first county
+25,Routt County Court,Routt,14th,48,,county only (district read)
+26,Summit County Court,Summit,5th,42,,county only (district read)
+27,Chaffee County Court,Chaffee,11th,40,,county only (district read)
+28,Clear Creek County Court,Clear Creek,5th,38,,county only (district read)
+29,Las Animas County Court,Las Animas,3rd,35,,new district plus first county
+30,Rio Grande County Court,Rio Grande,12th,35,,county only (district read)
+31,Prowers County Court,Prowers,15th,32,,new district plus first county
+32,Grand County Court,Grand,14th,31,,county only (district read)
+33,Archuleta County Court,Archuleta,6th,23,,county only (district read)
+34,Gilpin County Court,Gilpin,1st,23,,county only (district read)
+35,Park County Court,Park,11th,23,,county only (district read)
+36,Gunnison County Court,Gunnison,7th,19,,county only (district read)
+37,Huerfano County Court,Huerfano,3rd,17,,county only (district read)
+38,Pitkin County Court,Pitkin,9th,17,,county only (district read)
+39,Elbert County Court,Elbert,23rd,16,,county only (district read)
+40,Lincoln County Court,Lincoln,23rd,15,,county only (district read)
+41,Bent County Court,Bent,16th,14,,county only (district read)
+42,Baca County Court,Baca,15th,12,,county only (district read)
+43,Rio Blanco County Court,Rio Blanco,9th,12,Rio Blanco-Meeker 5; Rio Blanco-Rangely 7,county only (district read)
+44,Saguache County Court,Saguache,12th,11,,county only (district read)
+45,Yuma County Court,Yuma,13th,9,,county only (district read)
+46,Conejos County Court,Conejos,12th,8,,county only (district read)
+47,Costilla County Court,Costilla,12th,8,,county only (district read)
+48,Custer County Court,Custer,11th,7,,county only (district read)
+49,Dolores County Court,Dolores,22nd,7,,county only (district read)
+50,Washington County Court,Washington,13th,7,,county only (district read)
+51,Crowley County Court,Crowley,16th,5,,county only (district read)
+52,Ouray County Court,Ouray,7th,5,,county only (district read)
+53,San Miguel County Court,San Miguel,7th,4,,county only (district read)
+54,Sedgwick County Court,Sedgwick,13th,4,,county only (district read)
+55,Cheyenne County Court,Cheyenne,15th,3,,county only (district read)
+56,Phillips County Court,Phillips,13th,3,,county only (district read)
+57,Jackson County Court,Jackson,8th,2,,county only (district read)
+58,San Juan County Court,San Juan,6th,2,,county only (district read)
+59,Mineral County Court,Mineral,12th,1,,county only (district read)
+60,Hinsdale County Court,Hinsdale,7th,0,,county only (district read)
+61,Kiowa County Court,Kiowa,15th,0,,county only (district read)
