@@ -1355,3 +1355,12 @@ They stay inactive until the app knows a property is inside the place's limits a
 **Next:**
 - Denver: page-image reads of the Residential Health Rules (housing standards, indoor heat, hot water, utilities shutoff, pests); citations for the tenant rights notice and recycling rows; round 3 on weeds, public nuisance, short-term rental and the tenant rights notice.
 - Boulder, Frederick, Weld: read the ordinances adopted after each code download.
+
+### Denver Residential Health Rules: page images read (2026-12-03)
+Claude Code read the rules' page images (city/9.pdf, pages 6-10 and 12-18; adopted June 9, 2016) against the five rows that had rested on the OCR text (rule 80).
+- `edu-indoor-heat-denver` and `edu-pests-shared-areas-denver`: match, no change.
+- `edu-housing-standards-denver`: added 2-211(H)'s exception (no handrails needed on stairs to unused cellar or attic space), and named which stairs 2-211(E) covers.
+- `edu-hot-water-temperature-denver`: "no maximum" now reads "no maximum temperature at the tap"; 2-207(A)(3) requires boiler safety devices that limit water temperatures.
+- `edu-required-utilities-shutoff-denver`: rule 4-404 isn't limited to occupied units (D.R.M.C. 27-21.5 is); the row now says so.
+
+All five are VERIFIED and inactive, which makes 30 VERIFIED local rows. Guard: check-local OK.
