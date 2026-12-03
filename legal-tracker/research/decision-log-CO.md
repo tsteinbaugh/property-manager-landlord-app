@@ -967,3 +967,12 @@ Phase 4, unit 2 (busiest first). 14 rows in `staging/court-adams.csv`, all NEEDS
   - C.R.C.P. 4 is not on disk.
 - **Not checked:** Adams County Resolution 2014-116, which is not on disk.
 - Round 2 started.
+
+## Adams rows: round 2 (2026-12-03)
+- Report: `check-adams-2026-12-03-r2.md`. 14 rows: 10 OK, 3 MINOR, 1 SERIOUS. Round 1's fixes are applied correctly; two of them brought in new problems, both fixed here.
+- **SERIOUS, notice periods:** the CARES sentence now carries Arvada Vill. Gardens v. Garate, 2023 CO 24, ¶ 17 ("must give thirty days' notice before filing for FED in Colorado"). Claude Code read it on the saved opinion. The landlord line adds that no notice under 30 days works at a covered property.
+- **MINOR:**
+  - The return-date cautious course now names JDF 105's 48 hours for remote attendance.
+  - 30-1-104(1)(j)'s custodial and transportation costs, read.
+  - The repeated clinic date removed.
+- Round 3 next.
