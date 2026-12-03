@@ -1266,3 +1266,22 @@ Three findings rested on bracketed summaries in the transcripts: 704.6.1.3's exc
 - `edu-furnished-heat-frederick` (earlier tonight).
 
 `edu-smoke-co-alarms-boulder` and `edu-valet-trash-boulder` go to round 3.
+
+### Smoke and valet: round 3 (the last)
+Report: `check-smoke-valet-2026-12-02-r3.md`. It found 0 serious and 3 minor, all applied:
+- the further alarm exceptions are for alarms "in existing areas";
+- the distances are measured "horizontally", and the bathroom distance is from its "door or opening";
+- the valet row's cost recovery (IFC 113.1(a)(6)) moves out of the notice-and-hearing sentence, which is 113.1(b).
+
+Claude Code then found the same misplacement in two more rows and fixed both after reading the code:
+- `edu-open-burning-outdoor-fireplaces-boulder` (IFC 113.1(a)(5), (6));
+- `edu-wildland-fences-junipers-boulder` (IWUIC 109.3.6(a)(5), (6), (b)(1)).
+
+The other Boulder rows that mention the 15 percent charge already keep it in its own sentence.
+
+**§13 (edited after the last check, read by Claude Code):**
+- `edu-smoke-co-alarms-boulder`;
+- `edu-valet-trash-boulder`;
+- `edu-open-burning-outdoor-fireplaces-boulder`.
+
+The wildland row (round 1 so far) goes to round 2.
