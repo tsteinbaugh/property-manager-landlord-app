@@ -1378,3 +1378,27 @@ Report: `check-denver-2026-12-03-r3.md`. Four rows: 2 OK (weeds and landscaping,
 - **R3-3:** citation row for the city's tenant rights notice (November 2025), under `edu-tenant-rights-notice-denver`.
 
 All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows VERIFIED: 35 (Denver 27, Boulder County 8). Guard: check-local OK.
+
+### Boulder: ordinances after 8767 (currency read) and 21 rows VERIFIED (2026-12-03)
+- **Agent read** (`boulder-later-ordinances-2026-12-03.md`; files in `~/local-corpus-build/CO/boulder/council/2026-12-03/`): the city's two ordinance lists can't be read with plain requests.
+  - PrimeGov's robots.txt disallows all agents. The agent fetched its home page in the same command as robots.txt, before reading it, then stopped. PrimeGov is not to be read by any route.
+  - Laserfiche WebLink is a JavaScript app over an internal data service, which wasn't called.
+  - The city's pages name the expedited-review and 2027 fee ordinances without numbers, plus the vacancy excise tax (voters, Nov. 3, 2026; collected from Jan. 1, 2028).
+- **The list used:** read by Claude Code in Taylor's Chrome, on Municode's Boulder code, a page at a time. The city's codifier posts "Adopted Ordinances Not Yet Codified", and its note tells readers to check them. Online content is Supp. 167, "all ordinances effective July 30, 2026". Each ordinance's title and its "Amended Sections" list were read:
+  - 8757 (9/3/26; pedal cabs): 4-20-9.
+  - 8773 (9/3/26; spirituous liquor permits): ch. 4-2, 3-7-2, 4-20-2.
+  - 8770 (9/17/26; marijuana energy offsets): 6-14-8, 6-14-9, 6-16-8, 6-16-9.
+  - 8780 (10/15/26; fees and taxes, titles 2 to 8): 64 sections, including 3-20-2, 4-20-18, 4-20-45, 5-4-14, 5-4-16, 6-2-3, 6-2-6, 6-3-3, 6-3-8, 6-3-9, 6-3-12, 6-3-18, 6-5-4, 6-6-2, 7-6-2 and 8-2-13.
+  - 8786 (10/15/26; adopts Supp. 168).
+  - 8791 (11/12/26; emergency; 3-14-2, the 3.5% sales and use tax raised to 5.5%).
+  - 8781 (11/19/26; affordable housing expedited review): 9-2-7, 9-2-13 to 9-2-16, 9-4-2, 9-16-1.
+- **Rows matched:** each Boulder row's bodyText and citations were matched against those sections.
+  - **25 rows cite none of them.** Read against the ordinance titles, the indirect references hold too. The fire alarm row says "under the city's fee schedule" with no amount. The water rows' figures are in title 11. The short-term rental tax row's sections (3-15, 3-17-13, 3-2-6(k)) aren't amended, and 8791 amends only 3-14-2.
+  - **21 of the 25 are VERIFIED** (last_checked 2026-12-03, a currency line in notes, citation rows VERIFIED). Their only open item was currency; the ledger's (iii) points stay as stated, nothing asserted.
+  - **Still open:** 3 rows need citations (deposit interest, written lease, solid fuel). `city-rental-disclosures-boulder` needs the (G) fix, round 3 and citations.
+  - **16 rows cite a section 8780 or 8781 amends** and stay NEEDS_REVIEW until the new text is read: required disclosures, rental license, license fees and tax, trash hauling, recycling and compost, weeds, sidewalks, rats, towing signs, ADU, short-term rental license, permanently affordable units, SmartRegs, trash containers, owner fees (stormwater and transportation), graffiti. The ordinance text is in a page-image viewer, so the two PDFs are needed, by download (Taylor's yes) or read page by page.
+- **Limits:**
+  - Ordinances adopted after Nov. 19, 2026 and not yet posted are not checked.
+  - Charter amendments 8761 and 8762 are titled but not read; no row cites the charter.
+  - **New-row candidate:** the vacancy excise tax, once its 2027 ordinance is adopted.
+- **Local rows VERIFIED:** 56 (Denver 27, Boulder County 8, Boulder 21). Guard: check-local OK.
