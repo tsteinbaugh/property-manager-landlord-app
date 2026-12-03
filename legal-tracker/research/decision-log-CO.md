@@ -849,3 +849,42 @@ Taylor gave the go-ahead for Phase 4 at 9:12 PM.
 - **Top ten:** Arapahoe (10,232), Adams (7,943), El Paso (7,245), Jefferson (4,130), Larimer (1,940), Douglas (1,888), Boulder (1,423), Pueblo (1,233), Mesa (682), Broomfield (557).
 - **District numbering:** the FY2024 table lists Douglas, Elbert and Lincoln under the 18th. The queue, built in Phase 1 from the Branch's current court list, has them in the 23rd. The queue's district is used for the unit kind. When the 23rd's unit runs, read its own page for when it took them over.
 - **Not used:** renter-occupied homes by county. The plan names it only as a fallback when the Branch publishes no case counts.
+
+## Arapahoe County Court and 18th JD (2026-12-02, Phase 4 unit 1, started)
+Phase 4, unit 1 (busiest first). 28 rows in `staging/court-arapahoe.csv`, all NEEDS_REVIEW, last checked 2026-12-02: 21 court layer (Arapahoe County Court 16, its Small Claims Division 5) and 7 district layer (18th JD chief judge orders and policies; court "18th Judicial District, District Court"). Every quote was machine-checked against the saved text (whitespace and quote-mark normalization; the one scan's quotes are from OCR, see below). Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/arapahoe/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- coloradojudicial.gov only, 33 requests, one at a time, first 2026-12-03T04:15:23Z, last 2026-12-03T04:26:13Z (UTC), no 403, 429 or 503, no `FAILURES.txt`. Text extractions in `arapahoe/txt/` (`pdftotext -layout` and plain), OCR in `arapahoe/ocr/`.
+- Court pages: the Arapahoe County page, Virtual Courtrooms & Conferences, Judges and Staff, Collections & Payments (court fines only; no row), Self-Help Resources (its landlord-tenant link is coloradohousingconnects.org, not official; not fetched), both location pages.
+- Court documents: Legal Notice About Eviction Cases (media/21533; the "Eviction Notice" link, media/6953, is the same file, same SHA-256), Additional FED/Eviction Resources (21746), the FED returns WebEx sheet (14223), County Civil Case? (money cases, 21535), Small Claims Basic Information (21536), Littleton County Court Filing Schedule (6959), Access to the Virtual Courtroom (20912; a district division's sheet, no row), How to Request a Hearing Transcript (20001), the 18th JD freelance court reporter policy (17528), the Self-Help flyer (16380). Several "PDF" links serve Word .docx files (6959, 20912, 17528, 20001); text read from `document.xml`.
+- Chief Judge Orders and Directives listing for the district (topic 11), all 5 pages (about 45 orders). Fetched 9: CJO 25-01 (adopting prior orders for the new Arapahoe-only district), 25-05 (mandatory attorney e-filing), 26-02 (closures), 23-09 (magistrates), 17-02 (exhibits), 16-08 ($10 balances; fines and costs only, no row), 14-04 (traffic dismissals, no row), 12-09 (official transcripts; a scan, OCR'd at 300 dpi, quotes from the OCR to be checked against the page images in round 1) and the Second Amended AO on reported vs. recorded cases. The rest are criminal, juvenile, grand jury, bond, public administrator, jury, weapons or appointment orders by title.
+
+### Findings
+- **The 18th JD is Arapahoe only since January 14, 2025** (Douglas, Elbert and Lincoln went to the 23rd). CJO 25-01 says which earlier orders survive; anything not on its list is no longer in force (`crt-co-18jd-cjo-25-01-arapahoe-only`). Older orders still name four counties.
+- **No 18th JD local rules:** none on the court pages, and the site search for "18th judicial district local rules" returned "No results found." (`search-18th-local-rules.html`). The chief judge orders are the district layer (as in Weld and Kit Carson).
+- **Evictions and money cases are at the Littleton courthouse** (1790 W. Littleton Blvd.); small claims must be filed there. FED returns Mon, Tue, Thu, Fri at 9:30 a.m. (80 new cases per firm per day); money returns Mon, Wed, Fri at 10:00 and 2:00 (50 per attorney per day). The FED return is not a hearing: a WebEx room is open for questions, and a contested case gets a Notice of Hearing.
+- **Small claims mediation is ordered,** set up by the plaintiff, $60 a side to the mediator (Weld's is a free trial-day volunteer; Denver's magistrate refers).
+
+### Where a court practice and a rule above don't mesh (each row quotes both or points to the statewide row; the rule above controls)
+1. `crt-co-arap-fed-return-not-hearing`: a mailed answer "must arrive at the court before your Summons date" vs. Rule 312.5(a) and 13-40-113(1) (on or before / at or before the day).
+2. `crt-co-arap-fed-default-no-attend`: "if you do not attend, a default judgment will be entered" vs. 13-40-113.5(2) (no default for a remote party's disconnection).
+3. `crt-co-arap-fed-continuances`: "No continuances are allowed unless the landlord agrees" vs. 13-40-113(4)(a) (good cause, justification, tenant waiver, disconnection) and 13-40-114.
+4. `crt-co-arap-fed-writ-wait`: the notice's 10/30 days drops 13-40-122's conditions (48 hours, from judgment, the small-landlord and substantial-violation exceptions, daytime). A summary, not a conflict.
+5. `crt-co-arap-money-return-answer`: mail "at least seven days prior" and "not accepted and filed into the case until fees are paid" vs. Rule 312(a)'s on-or-before.
+6. `crt-co-arap-virtual-prior-approval`: virtual appearance only with prior approval vs. 13-40-113.5(1)(a) in evictions (and Rule 343(i)).
+7. `crt-co-arap-sc-venue-where-property`: "where the property is located" vs. 13-6-411.5 and Rule 503(a) (property county only for a deposit or covenant case). **Lesson 6:** a landlord following the sheet could file a rent-and-damages claim against a moved tenant in Arapahoe small claims where venue isn't proper. Round 1 must read 13-6-411.5(2) in full (its text mentions "damage to property arising from a landlord-tenant relationship").
+8. `crt-co-arap-sc-basic-limits`: "8% compounded annually" without 5-12-102's written-contract exception.
+9. `crt-co-arap-transcripts-no-audio` and `crt-co-18jd-cjo-12-09-certified-transcripts`: no audio copies vs. 13-6-410 (small claims appeal on the tape recording).
+10. `crt-co-arap-sc-service-mediation`: the $60 mediator fee "unless you are declared indigent" beside CJD 98-01 (only State costs are waivable); how it works is a clerk question.
+
+### Not reached or not found (what's left to do)
+- **Arapahoe County Sheriff civil process page** (arapahoeco.gov): not linked from any court page read, so not fetched. Find its link (or have Claude Code fetch it) before sheriff rows.
+- Not read: BBP 17-03 and 14-02 (exhibits), BBP 22-01 (outstanding court registry funds), BBP 12-04 (civil jury reimbursement), the 2016 AO on exemption from e-filing: listed in CJO 25-01 but not posted on the listing. The Spanish versions of the court pages. Find Dockets, the ODR mediator roster.
+- Statute and rule cross-checks the rows flag for round 1: 13-40-114 and C.R.C.P. 338 (eviction jury, `fed-jury-money-only`), 38-12-507 (habitability registry deposit, `fed-habitability-registry`), Rule 312.5(b)-(c) timing (`fed-service-challenge`), 13-6-411.5(2) (`sc-venue-where-property`), 13-5-123.2 (the district split), the $50 attorney scanning fee against the fee schedule and CJD 11-01, CJD 05-03, the Colorado Rules for Magistrates (Lexis).
+- Then the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows (venue, continuances, default, return date, transcripts).
+- Clerk questions (for `needs-taylor.md` at wrap-up; not written there in this pass): whether an emailed money-case answer is filed on the day sent; who the small claims mediators are and how the indigent exception to the $60 fee works; whether BBP 14-02 still governs small claims exhibits; whether a recording is released for a small claims appeal under 13-6-410.
+
+### Check
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 278 rule rows).
+- **Usage (Claude Code):** the unit 1 agent used 175,241 tokens and 46 tool calls in 11.6 minutes (9:14 to 9:26 PM). Its four clerk questions are now in needs-taylor.md.
+- **District split confirmed:** per the agent's reading of CJO 25-01, the 18th JD has been Arapahoe County only since January 14, 2025. This settles the Phase 4 order's district-numbering note; round 1 rereads the order.

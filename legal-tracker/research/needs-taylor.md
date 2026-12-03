@@ -71,3 +71,11 @@ Each item: what is stuck, the recommendation, what depends on it.
 - How the claim ended: Taylor thinks without prejudice ("the more common one"), not sure; the order itself would say. Still to confirm from the order. Question 2 (what told him Weld was the county) re-asked in plainer words.
 - Confirmed: dismissed without prejudice (Taylor, 2026-12-02).
 - Why Weld: it's where the property is, and where he had sued earlier tenants successfully. At filing he believed the tenants were still in Colorado: they had said they were moving to Florida but not when, and he was never told they had moved. He learned otherwise when serving them; at his request for more time to serve them in Florida, the clerk said there might be issues because they were in Florida, without details (no legal advice). No guide, form or clerk pointed him to Weld.
+
+## [Court research] Clerk questions from Arapahoe County Court (2026-12-02 night; not urgent)
+- **Not urgent:** nothing is blocked; the rows say what they do without the answers. Details are in decision-log-CO.md, "Arapahoe County Court and 18th JD".
+  - **Arapahoe County Court:** is an emailed money-case answer filed on the day it's sent, or only once the fee is paid?
+  - **Arapahoe small claims:** who are the mediators, and how does the exception to the $60 mediator fee for people who can't pay work?
+  - **Arapahoe small claims:** does Best Business Practice 14-02 still govern exhibits? CJO 25-01 doesn't list it, and it isn't posted.
+  - **Arapahoe small claims:** will the court release a recording for a small claims appeal under 13-6-410? The court's pages say it gives no audio copies.
+- **To find:** the Arapahoe County Sheriff's civil process page. No court page links it; no sheriff rows until it's read.
