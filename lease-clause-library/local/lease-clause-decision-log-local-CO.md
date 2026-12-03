@@ -1210,3 +1210,43 @@ Report: `county-lodging-taxes-2026-12-02.md`. Files: `~/local-corpus-build/CO/co
 - Boulder County's 1.335 percent sales tax may reach stays under 30 days through the state's rooms definition. The county sales tax statute wasn't read. The state row `edu-rent-tax-co` covers local taxes that follow the state's.
 
 The DR 1003 tables render only in a browser. The agent read them in Chrome and saved transcripts, marked as such in SOURCES.txt.
+
+### Frederick water clause: round 3 (the last) clean
+Report: `check-frederick-water-clause-2026-12-02-r3.md`. Each `allocation_fee` answer (none, percent, flat, unanswered) was rendered through `choosePassages`, and each reads lawfully under 13-3-319 and the state's limits. Every other sentence matches its source. The clause's checks are done, and it stays NEEDS_REVIEW for Taylor's place review.
+
+### Septic (round 3, the last) and backflow (round 2)
+Report: `check-septic-backflow-2026-12-02.md`. Both rows had 0 serious and 4 minor findings, all applied after Claude Code read the sections (rule 80).
+
+**Septic:**
+- the state's Division can also call for more frequent inspection;
+- the county still holds the owner to the permits, records and penalties after any contract with a tenant;
+- a cease-and-desist order allows eliminating the hazard, with district court review on a petition filed within 10 days;
+- the pinpoint is now 43.4.Q.1.g.
+
+**Backflow:**
+- the town's duty is narrowed to the authority and the testing 11.39 names;
+- the alternative schedule is described as written;
+- the two-year rule keeps its alternatives;
+- the business inference is stated.
+
+**§13 (edited after the last check, read by Claude Code):** `edu-septic-permit-maintenance-boulder-county`. Backflow goes to round 3.
+
+## Model codes read in Chrome: IPMC 2024 and IFC 2024 (2026-12-02 evening)
+The codes.iccsafe.org free view loaded in Taylor's Chrome with no sign-in, terms box or Premium lock. A cookie banner was left alone. Earlier the shell had been blocked (logged, needs-taylor item 19). The pages read are the 2024 IPMC (the viewer labels it the "Jul 2023" version, "Historical") and the 2024 IFC. Page-text transcripts are in `~/local-corpus-build/CO/_model-codes-2026-12-02/chrome/`, with SHA-256 values in SOURCES.txt:
+- IPMC 301.2, 304.14, 401.2, 404, 602, 701.2, 702.4, 704, 705;
+- IFC 304.1.1 to 304.1.2, 307 and 308 (headings), 901.6 to 901.6.3.1, and Appendix O.
+
+**Applied:**
+- `edu-valet-trash-boulder`: the base Appendix O rules, which Boulder keeps and only adds to (10-8-2(b)(60)). These cover containers, placement, time limits and suspension, and the owner's written valet rules, hours and penalties, which go to every tenant. Goes to round 2.
+- `edu-smoke-co-alarms-boulder`: the base smoke alarm placement, the exceptions for existing buildings, interconnection, power and 10-year replacement (704.6 to 704.7.1, which Boulder doesn't change), plus CO alarm upkeep and replacement (705.2). Goes to round 2.
+- `edu-required-disclosures-boulder`: the IPMC 404 floor-area limits, as one set of the occupancy limits 12-2-4 refers to (zoning 9-8-5 isn't read or stated). Goes to round 3.
+- `edu-indoor-heat-boulder`: the city's 602.3 lists no exceptions, and the 602.5 measurement rule is added. Goes to round 3.
+- `edu-fire-systems-sprinklers-boulder`: the base 901.6 duties to maintain, inspect, test and keep records. Goes to round 3.
+- `edu-furnished-heat-frederick`: Frederick kept the base exceptions ("The exceptions shall remain unchanged", 18-14-20(f)), and both are now stated along with 602.5. This row had finished round 3, so it goes in §13: Claude Code read it against the source (rule 80).
+- `edu-open-burning-outdoor-fireplaces-boulder`: the 2024 IFC page text has no open-flame cooking device (balcony grill) section in chapter 3 or 6, so the rule may have moved. Nothing is stated, and only the row's notes changed.
+
+**Not read:**
+- the Section 202 definition of valet trash collection (not in the chapter 2 page text);
+- the IBC occupancy classes.
+
+Needs-taylor item 19 (the shell block) is answered by the Chrome read. The block itself stands.
