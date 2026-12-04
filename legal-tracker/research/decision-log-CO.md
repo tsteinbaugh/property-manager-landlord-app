@@ -2077,5 +2077,17 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - 30-1-116(1)'s opening exception for 30-1-106(2) billing accounts (civil service, writ fee; as Fremont round 2);
   - a units slip in the civil-service mileage sentence;
   - 13-40-108(2)'s "all reasonable efforts" sentence added to the eviction-service quote;
-  - notes: each changed row records round 1 and round 2, as the VERIFIED Mesa and Fremont rows do.
+  - notes: round 2 asked for each changed row's notes to record rounds 1 and 2; round 3 found five rows (remote, sheriff civil service, eviction service, writ fee, property and pets) where that wasn't done, and this line overstated it. Fixed in round 3.
 - Guard OK. Round 3 next.
+
+## Garfield rows: round 3, spot-check and merge (2026-12-04)
+- **Report:** `check-garfield-2026-12-04-r3.md`. 0 serious, 9 minor (11 edits), 9 OK. All 167 quote pieces are verbatim; every pointer id exists; round 1's late quote and citation edits hold.
+- **Applied:**
+  - which-orders-govern: AO 25-08's advisement and return-filing dockets are criminal, not eviction returns;
+  - clerk filing: evictions "appear to be" "C" cases, matching the 23-06 row;
+  - returns: C.R.C.P. 312(a)'s exceptions, including Rule 304(e) (as Fremont);
+  - eviction service: "written or actual notice" (13-40-112(1), as Fremont);
+  - notes: the five rows' round 2 record; 10-03's paragraph numbers.
+- **Spot-check** by Claude Code against the 2026 C.R.S. and the saved orders: writ timing (13-40-122(1)(a), (a.5), (b): 48 hours after judgment before issue, 10 or 30 days after judgment before execution, daytime only); property and pets (122(2), (2.5): officer inspects, tenant or animal control takes the pets, none left unattended; landlord immunity for following the officer's directions); eviction service (112(1)-(4): personal service only for a victim-survivor who gave written or actual notice, posting after diligent effort, mailing by the next business day); remote (113.5 and 113(4)(c), after an answer); AO 23-06 (ZIP lists; "C" cases only in the proper location; small claims at either). All match.
+- **Merged:** 18 rows VERIFIED into court-rules-CO.csv with a read-back (the 9th JD's 6 after the 11th JD's district rows; Garfield County Court's 11 and its Small Claims Division's 1 at the end). The staging file is removed. The three courts are RESEARCHED. Pitkin and Rio Blanco county pages are later units.
+- **Next unit:** rank 13, La Plata County Court and the 6th JD.
