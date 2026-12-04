@@ -1729,3 +1729,16 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Not read (in notes):** IPMC and IFC base texts; fee schedules (registration, utility reversion fee); administrative rules (5-281, 15-651, 12-26); 12-203(a)'s phase-in table (doesn't print); the 13-24(d) time limit cited by 13-25 (doesn't print).
 - **Queue:** status HAS_RULES (citations exist). Next: check rounds (at most 3) and spot-check for the 24 rows; the Land Use Code and Ords. 079-131 of 2026 (needs-taylor item 21) remain open.
 - **Guards:** check-local OK; check-brackets OK.
+
+## Douglas County: scanned ordinances read (2026-12-03)
+- **OCR:** 18 PDFs without a usable text layer (the ledger's 17 scans, plus O-025-001, which has text only on Exhibit D) were OCRd with tesseract 5.3.4 at 300 dpi into `~/local-corpus-build/CO/douglas-county/derived/` (manifest and README there; originals untouched). The folder holds 19 PDFs, not 20: the 20th link is O-23-001 (403). `o-223-003-...pdf` is O-023-003 (URL typo). The quotes relied on (O-016-002 pp. 3-4, O-023-003 p. 3) were compared with the page images.
+- **Report:** `douglas-county-scans-read-2026-12-03.md` (one line per ordinance, quotes, candidates).
+- **Snow row:** no change. No ordinance mentions O-007-003 or sidewalk snow. O-996-003, read whole, amends only six named 1991-1995 ordinances (animals, traffic, nude entertainment, fire code, noise, curfew) and predates O-007-003. The $50 cap stands. The row's notes still say "17 scans to OCR"; an optional notes edit is in the report.
+- **Landlord rules found:**
+  - O-016-002 § III.g: a tenant must get the owner's written, notarized permission before growing marijuana. Also 12 plants per primary residence, enclosed and locked, no outdoor or common-area grows, no butane.
+  - O-023-003: short-term rentals (under 30 days). Leases over 30 days are outside it; only the owner of record can be licensed, and "Lessees ... may not be issued" a license.
+  - O-007-004: the alarm duties fall on whoever holds the monitoring contract or takes over the system.
+- **Superseded, seen in the folder:** O-013-001 by O-022-001 (stormwater); O-020-001 by O-025-001 (traffic); O-024-001 by O-024-002.
+- **Candidates, not drafted:** `edu-home-marijuana-grow-douglas-county` and `edu-short-term-rental-douglas-county` (strong); alarm registration (moderate; the fees may be out of date). No row for the fire ban O-012-004 (binds whoever lights the fire; same call as Boulder County), RV and commercial vehicle parking on public roads (O-025-001), or stormwater (O-022-001).
+- **Leads:** noise O-991-001 and wild or exotic animals O-992-001 (named in O-996-003; not on the ordinances page; status unknown).
+- **places-CO.csv:** the searched and next_step fields of the Douglas County row were updated. The status stays HAS_RULES.
