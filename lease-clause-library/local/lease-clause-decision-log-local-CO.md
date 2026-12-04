@@ -2247,3 +2247,14 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - the ADU size exception;
   - 6 citation rows.
 - **Confirmed:** the 15-33 "and" and 15-56 "or" defenses. Guards OK. Round 2 next.
+
+### Wheat Ridge rows: round 2 (2026-12-04)
+- **Report:** `check-wheat-ridge-2026-12-04-r2.md`. 0 serious and 7 minor findings in 6 rows (3 replacements, 5 citation rows added); 12 rows OK. Round 1's text fixes hold.
+- **Missed apply, now covered:** round 1's four citation replacements (26-1004 to 26-1006) were written as "replace (the row for ...):". Claude Code's apply script didn't recognize that form and skipped them silently. Round 2 covers them with a 26-1006 citation row for each zoning row.
+  - Every earlier check report (Mesa through Westminster) was re-scanned, and no other instruction was skipped.
+  - The script now accepts that form and stops on any instruction line it can't parse.
+- **Fixes**, applied after reading each source:
+  - flood: gains 26-1006's penalty line and citation row (26-1006 covers all of chapter 26);
+  - crime property: 15-39's emergency relief, and the $500 civil penalty is mandatory ("shall also order", 15-37(a), read);
+  - home grow: 9-23(c) says only that the smoking article doesn't permit open and public use.
+- Guards OK. Round 3 next.
