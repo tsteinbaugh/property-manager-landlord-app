@@ -11,10 +11,13 @@ const { settlementClosed } = require("../lib/settlement");
 const { CONDITIONS, MEDIA_TYPES, KINDS, specItemsFor, planSync, carryOver, inspectionView } = require("../lib/inspections");
 const { buildInspectionPdf } = require("../lib/inspectionPdf");
 
-// Photos go into the PDF as they are (no resizing library yet), so a large
-// one is listed by name instead of making the PDF huge. pdfkit reads JPEG and PNG only.
-const PDF_IMAGE_TYPES = ["image/jpeg", "image/png"];
-const PDF_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+// Photos are shrunk for the PDF (a phone photo is 3-5 MB) and turned upright
+// from the phone's orientation tag. HEIC can't be read here (it needs a
+// licensed decoder), so an iPhone photo the browser didn't convert is listed by name.
+const sharp = require("sharp");
+const PDF_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const PDF_IMAGE_MAX_BYTES = 40 * 1024 * 1024;
+const forPdf = (bytes) => sharp(bytes).rotate().resize(1200, 1200, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
 // The tenant's signed copy: a scan (PDF) or a phone photo of the pages.
 const SIGNED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/heic", "image/heif"];
 
@@ -265,8 +268,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     for (const m of stored) {
       if (!PDF_IMAGE_TYPES.includes(m.contentType) || (m.sizeBytes && m.sizeBytes > PDF_IMAGE_MAX_BYTES)) continue;
       try {
-        const bytes = await r2.getObject(m.documentKey);
-        if (bytes.length <= PDF_IMAGE_MAX_BYTES) images.set(m.id, bytes);
+        images.set(m.id, await forPdf(await r2.getObject(m.documentKey)));
       } catch {
         // Unreadable: listed by name in the PDF.
       }

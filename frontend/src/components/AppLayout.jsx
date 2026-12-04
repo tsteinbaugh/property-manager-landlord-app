@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { UserButton } from "@clerk/clerk-react";
 import logo from "../assets/logo.svg";
 import { useApi } from "../hooks/useApi";
@@ -26,6 +26,10 @@ function navLinkClass({ isActive }) {
 
 export default function AppLayout() {
   const api = useApi();
+  // On a phone the menu folds into a button (2026-12-03); it closes on each page change.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setMenuOpen(false), [location.pathname]);
 
   // Keeps the default Self / Personal entity's name in sync with your Clerk
   // account name (edited via the account menu below) — runs once per app
@@ -37,17 +41,35 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-stone-50">
-      <header className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-3">
-        <div className="flex items-center gap-2">
+      <header className="flex items-center justify-between gap-2 border-b border-stone-200 bg-white px-3 py-3 md:px-6">
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-medium text-stone-700 md:hidden"
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
           <img src={logo} alt="Steinoak" className="h-8 w-8" />
-          <span className="text-lg font-semibold tracking-tight text-stone-900">Steinoak</span>
+          <span className="hidden text-lg font-semibold tracking-tight text-stone-900 sm:inline">Steinoak</span>
         </div>
         <GlobalSearch />
         <UserButton afterSignOutUrl="/sign-in" />
       </header>
 
-      <div className="mx-auto flex max-w-7xl gap-6 px-6 py-6">
-        <nav className="w-48 shrink-0 space-y-1">
+      {menuOpen && (
+        <nav className="space-y-1 border-b border-stone-200 bg-white px-3 py-2 md:hidden">
+          {NAV_ITEMS.map((item) => (
+            <NavLink key={item.to} to={item.to} className={navLinkClass}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+
+      <div className="mx-auto flex max-w-7xl gap-6 px-3 py-4 md:px-6 md:py-6">
+        <nav className="hidden w-48 shrink-0 space-y-1 md:block">
           {NAV_ITEMS.map((item) => (
             <NavLink key={item.to} to={item.to} className={navLinkClass}>
               {item.label}

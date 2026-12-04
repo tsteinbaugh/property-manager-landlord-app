@@ -22,8 +22,8 @@ function formatDay(date) {
 }
 
 // inspection: with items (each with media and, on a move-out, moveIn) and its
-// own media; images: Map of media id to a JPEG or PNG Buffer (the ones that
-// could be read); tenants: names of the tenants on the lease.
+// own media; images: Map of media id to a JPEG Buffer, already shrunk (the
+// ones that could be read); tenants: names of the tenants on the lease.
 function buildInspectionPdf({ inspection, property, entity, tenants, lease, images = new Map(), generatedAt = new Date(), timeZone = null }) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ margin: 54, bufferPages: true });
