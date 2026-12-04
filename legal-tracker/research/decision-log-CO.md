@@ -1232,3 +1232,91 @@ Phase 4, unit 5 (busiest first): Larimer County Court (Fort Collins and the Love
 - **Contacts:** 10 rows in `court-contacts-CO.csv`. Process servers are in `process-servers-by-court-CO.csv`.
 - **For wrap-up:** targeted fixes to `crt-co-writ-property-immunity` (the lien's limits) and `edu-post-writ-possessions-co` (the public right-of-way sentence).
 - **Next unit:** rank 6 in `phase4-order-CO.csv`.
+
+## Douglas rows: drafting (2026-12-03)
+Phase 4, unit 6 (busiest first): Douglas County Court (Castle Rock), its Small Claims Division and the 23rd JD, District Court. 23 rows in `staging/court-douglas.csv`, all NEEDS_REVIEW, last checked 2026-12-03:
+- court layer, Douglas County Court: 18 (seven of them the Douglas County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1;
+- district layer, "23rd Judicial District, District Court": 4.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 0 missing pieces. One piece, the writ brochure's "As soon as the Writ is issued it is enforceable", matched only with spaces removed, because the PDF's text layer letter-spaces that justified line. The build script is `~/court-corpus-build/CO/tools/build-douglas-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet. Elbert and Lincoln County Courts (also 23rd JD) are later units; they appear here only where a 23rd JD order names them.
+
+### Saved (`~/court-corpus-build/CO/courts/douglas/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 43 requests, one at a time, at least 5 seconds apart (`tools/fetch-douglas.sh`), first 2026-12-04T02:17:50Z, last 02:24:40Z; no 403, 404, 429 or 503 (no `FAILURES.txt`). Text in `douglas/txt/` (`pdftotext -layout` and plain `.raw.txt`; HTML as text; the two Word files through `tools/docx2txt.py`).
+- coloradojudicial.gov (35): the Douglas County page (topic 25), the courthouse location page, Virtual Courtrooms, Judges and Staff, the 23rd JD Douglas page, Collections & Payments D23, E-Filing for Non-Attorneys; the Notice Regarding Eviction Cases, the Notice Regarding County Civil Money Cases (Rev 7/25), Civil Return Dates 2026 (a .docx served as media/16425) and 2027, the Self-Help information sheet (Updated 4/2026), the Douglas FAQs, the virtual appointment flyer, Records Request information, JDF 4 (media/2775), three self-help attachments (no rows); the Chief Judge Orders listing for topic 25 (3 pages, 24 orders) and 10 orders (26-01, a .docx; 25-02, 25-04, 25-11, 25-21, 25-22, 25-27, 25-29, 25-34, 25-38); site searches for "Douglas small claims", "23rd judicial district local rules" and "Douglas eviction" (all "No results found.").
+- Douglas County Sheriff (dcsheriff.net, 8): the home page, the Civil page, Civil Fees, Mileage Fees, Records Fees and Costs, the Civil Process Information Sheet, The Eviction Process brochure (Revised 08/09/2023) and the Sheriff's Requirements for Writs of Restitution brochure (Revised 02/22/2020).
+- **Blocked:** none. Not fetched: Douglas County Resolution 010-014 (the sheriff's fee resolution; county records not searched), the "derces-implementation-guidelines" PDF linked from the Civil page (not read; its subject isn't clear from its name), the Spanish pages, Find Dockets, Cases of Interest, Jury, Probation, the statewide self-help pages the sheet links, and the 23rd JD orders on jury, grand jury, Elbert facilities, misconduct complaints, weapons, wills, appointments and probate (by title).
+- **OCR and scans:** none needed. Every PDF has a text layer (the orders' images are signatures and seals). **For the checker:** the two sheriff brochures are tri-fold and the eviction notice is three-column, so quotes were checked against the plain (non-layout) text; compare those with the PDFs' panels. The letter-spaced writ brochure line above should be compared with the PDF.
+
+### Which orders govern Douglas County (the task's question)
+- The 23rd JD has its own orders listing (24 orders, nearly all dated January 14, 2025). None adopts, continues or rescinds an 18th JD order.
+- The 18th JD's CJO 25-01 adopts its listed orders and best business practices "only as it pertains to Arapahoe County" where they include Douglas, Elbert or Lincoln.
+- No published document says whether any pre-2025 18th JD order still governs Douglas cases.
+- The 23rd has re-enacted several subjects under its own numbers: reporters (25-21), closures (25-34), devices (25-22) and interchangeable judges (25-27).
+- No 23rd JD local rules are published.
+- One leftover 18th JD name: the eviction-return Webex room is `d18-doug-evictionreturns`.
+- The row is `crt-co-23jd-which-orders-govern`. Its landlord line: follow the 23rd's posted orders and the papers in the case, not 18th JD orders.
+
+### Findings
+- **The court's eviction notice is written for tenants, and four of its statements don't match the statutes** (below).
+- **Return dates are published by year:** county court evictions any weekday at 9:30 a.m., no more than 14 days out; money cases weekdays at 9:30 a.m., 30 to 35 days out; for 2027, district court evictions Monday or Tuesday.
+- **Filing:** in person at the clerk's window or by mail. Self-represented e-filing in an eviction opens only after an in-person filing. No faxes.
+- **Remote appearances:** the court's pages require the court's prior approval, which doesn't mesh with 13-40-113.5 in residential county court evictions.
+- **The sheriff's brochures are stale (2020 and 2023):** the writ "enforceable" as soon as issued, posting a notice when no one is home, no victim-survivor rules, and pets handed to the Humane Society or neighbors.
+- **Small claims:** no Douglas-specific procedures are published. The current assignments order names no small claims officer.
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-douglas-fed-notice-lease-ended`: "the only defense to eviction for a lease that has ended is proof of a new lease or ... extended" vs. 38-12-1303(1)-(3) and 1302(1) (cause required for covered tenants). **Highest stakes.**
+2. `crt-co-douglas-fed-answer-fee`: a "$80" answer fee or a fee waiver vs. 13-32-101(1)(c)(V) (no fee for an eviction answer) and 13-40-113.5(1)(c)(II).
+3. `crt-co-douglas-fed-notice-habitability-deposit`: past-due rent into the registry "when you file your answer" vs. 38-12-507(2)(c), (g), (h).
+4. `crt-co-douglas-fed-notice-continuances`: "No continuances are allowed unless the landlord agrees" vs. 13-40-113(4)(a), (a.5), 113.5(2), 114 and 38-12-507(2)(d)(II).
+5. `crt-co-douglas-remote-participation`: prior approval to appear virtually, the judicial officer's discretion, and "if you do not attend, a default judgment will be entered" vs. 13-40-113.5(1)(a), (2), for residential county court evictions only.
+6. `crt-co-douglas-sheriff-writ-timing`: "As soon as the Writ is issued it is enforceable" (2020) vs. 13-40-122(1)(b)'s 10 or 30 days. The court's notice states the 10 and 30 days but leaves out the exceptions and the victim-survivor 30 days.
+7. `crt-co-douglas-sheriff-brochure-service-rules`: posting a notice "If no one is present", with no victim-survivor rules, vs. 13-40-108(1)-(2) and 112(1). The brochure's mailing "the day following" filing is stricter than the next business day and meets it. Its small claims suggestion carries the venue caution.
+8. `crt-co-douglas-sheriff-pets`: the Humane Society, neighbors or pet stores vs. 13-40-122(2.5) (the officer calls animal control).
+9. `crt-co-douglas-sheriff-writ-fee` ("may not mesh"): $135 plus mileage, a $100 execution fee, another $100 to reschedule and $40 an hour after two hours vs. 30-1-104(1)(gg). On their face these fit the $200/two-hour cap; the detailed accounting and a second execution fee are for the courts.
+10. Differences, not called conflicts:
+    - `crt-co-douglas-fed-return-deadline`: a mailed answer must "arrive ... before your Summons date" vs. "at or before the day" (113(1)(a)) and the close of business (111(1)).
+    - `crt-co-douglas-sheriff-removed-property`: property "should be available" at the right-of-way isn't storage, per the Larimer rounds; the (2) and (3) immunity questions are for the courts; the lien is stated with its limits.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-5-123.1; 13-5-123.2;
+  - 13-6-410;
+  - 13-32-101(1)(c)(III.5), (IV), (V), (9);
+  - 13-40-108; 13-40-111(1); 13-40-112; 13-40-113; 13-40-113.5; 13-40-114; 13-40-115; 13-40-118; 13-40-122 (whole);
+  - 24-11-110 (opening);
+  - 30-1-104 (whole); 30-1-105.5; 30-1-109;
+  - 38-12-507(2); 38-12-1302; 38-12-1303(1)-(3);
+  - 38-20-102(3); 38-20-107; 38-20-116(1)-(2).
+- 18th JD CJO 25-01 (the Arapahoe copy) for its Arapahoe-only clause.
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, default, SCRA, trial setting, remote, writ, pets, cause, no-fault, fees, small claims, venue, transcripts, time computation and self-help rows, each named in its row.
+- Not read, so no row states them: C.A.R. 10(b), C.R.C.P. 107, the county civil continuance rules, 13-71-144 (the jury fee) and 35-80-102(10) (pet animal).
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - whether a landlord without an attorney may start an eviction by mail;
+  - whether a landlord must attend the eviction return;
+  - which officer hears small claims now;
+  - whether the $100 execution fee is part of the sheriff's $135;
+  - the sheriff's Civil Section hours;
+  - whether any pre-2025 18th JD order still applies in Douglas.
+- **For the checker:**
+  - the tri-fold and three-column quotes against the PDFs, and the letter-spaced writ line;
+  - whether the court notice's lease-ended FAQ is rightly treated as a conflict even though it is addressed to tenants;
+  - whether `crt-co-douglas-sheriff-writ-fee` should say "may not mesh" or be a plain difference.
+- **For wrap-up (outside this unit):**
+  - the statewide E-Filing for Non-Attorneys page says a party with a fee waiver "can't E-File", against 13-40-113.5(1)(b), (c)(II) for eviction defendants;
+  - the open fixes to `crt-co-writ-property-immunity` and `edu-post-writ-possessions-co` (the Douglas writ brochure uses the same "public right-of-way" wording).
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: lease ended, answer fee, writ timing, remote participation and notice service.
+
+### Contacts
+- `court-contacts-CO.csv`: 8 rows, each from published pages named in `source_file`:
+  - Douglas County Court: clerk, self_help, courthouse and sheriff_civil;
+  - its Small Claims Division: clerk;
+  - the 23rd JD: clerk, self_help and courthouse.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 66 rows).
+
+### Check
+- Quote check: 0 missing pieces across 23 rows (1 matched only without spaces, flagged above).
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 384 rule rows).
