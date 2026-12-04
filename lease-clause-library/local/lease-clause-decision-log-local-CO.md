@@ -2147,3 +2147,50 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - alarms: citation row for 11-12-14(D).
 - **Confirmed by the checker:** no general Colorado landlord-entry statute, the 6-7-12(J)/(K) penalty handling, the assistance-animal handling, and the 25-foot entryway default.
 - Guards OK. Round 2 next.
+
+## Wheat Ridge: rows drafted (2026-12-04)
+- **Source:** the saved Municode publication PDF (Supp. No. 77, November 2026, through Ord. No. 1847, adopted July 13, 2026; `~/local-corpus-build/CO/wheat-ridge/code-2026-12-03/`). Nothing was fetched. Every section a row cites was read whole page by page in the layout text split into columns (`tools/cols.py`), since the joined reading copy interleaves the two columns, with its exceptions kept (rule 80); 9-42 and 9-43 also in the OCR copy. State law read from the 2026 C.R.S. in the state corpus: 13-10-113, 18-18-406(3), 25-14-203(7), 25-14-204(1)(p), (ff), 25-14-205(1)(a), 29-20-111, 29-35-403, 30-11-107.5(1), 31-15-401(1)(c), 38-12-402(1). IPMC base text from the 2026-12-02 Chrome reads.
+- **Rows drafted (18, all NEEDS_REVIEW, inactive, ADDS, jurisdiction 0884440, with 81 citation lines):**
+  - `edu-flood-hazard-lease-disclosure-wheat-ridge` (flood-disclosure, CONDITIONAL/REQUIRED): for property wholly or partly in the special flood hazard area, the lease itself must disclose the existence and boundaries of the floodplain on the property (26-808.G). The only lease-content rule in the code; its notes flag it as a possible future local Required lease clause for Wheat Ridge properties (blanks for the boundary description or map panel, and an in-the-SFHA property fact).
+  - `edu-short-term-rental-wheat-ridge` (sublet-assign): license, owners only, tenants barred from hosting, "permit or allow" liability, caps, two-night minimum, operating rules.
+  - `edu-lodging-tax-wheat-ridge` (rent-tax): 10 percent, in lieu of sales tax; 30-day exemption lost if the accommodation is transferable.
+  - `edu-property-maintenance-code-wheat-ridge` (landlord-maintenance): 2024 IPMC with the weeds, pool, screen and heat amendments; unsafe structures.
+  - `edu-indoor-heat-wheat-ridge` (heating): 68 degrees all year where the lease furnishes heat, no season and no exceptions printed.
+  - `edu-crime-property-wheat-ridge` (criminal-activity): five offenses in 12 months, closure, $500 plus $50 a day, and the evict-AND-prevent defense (first action only).
+  - `edu-chronic-nuisance-property-wheat-ridge` (nuisance): three violations in 12 months (4/5/6 for complexes), strict liability, the evict-OR-prevent defense and the reasonable-care defense.
+  - `edu-disorderly-house-noise-wheat-ridge` (disturbance): disorderly house including occupancy violations and disproportionate police calls; noise heard in another's residence.
+  - `edu-sidewalk-snow-wheat-ridge` (snow-removal): 24 hours after 2 inches; owner, occupant or tenant; no jail.
+  - `edu-weeds-trash-junk-wheat-ridge` (nuisance): weeds and tall grass over 12 inches, trash over seven days, junk, firewood, dangerous containers, neglect, graffiti.
+  - `edu-vehicles-parking-wheat-ridge` (parking-vehicle-rules): repairs, the one covered nonrunning vehicle (owner's property only), work trucks, RVs and trailers, private tows.
+  - `edu-pet-limits-wheat-ridge` (pet-policy): three dogs and four cats without a kennel license; small animals and poultry.
+  - `edu-home-marijuana-grow-wheat-ridge` (cannabis): resident only, locked, inside the dwelling, 25 percent of floor area; the state's 12-plant limit applies.
+  - `edu-smoking-common-areas-wheat-ridge` (smoking-policy): multi-unit common areas, the 25-foot entryway at any doorway, "knowingly permit", owner-posted signs.
+  - `edu-household-definition-wheat-ridge` (permitted-occupants): the three-unrelated "family"; C.R.S. 29-20-111(3) controls.
+  - `edu-rooming-houses-wheat-ridge` (single-family-zone-lease-limit): three or more guest rooms for compensation is a rooming house, not listed in residential districts.
+  - `edu-solid-fuel-high-pollution-days-wheat-ridge` (heating): no wood burning on high pollution days without an exemption.
+  - `edu-accessory-dwelling-wheat-ridge` (accessory-dwelling-unit): one per lot, owner occupancy only for a partial-home STR, unapproved units subject to enforcement after August 15, 2026.
+- **Penalties (the 1-5(a) reading question):** 1-5(a), amended by Ord. No. 1834 (January 26, 2026), applies "Notwithstanding any penalty provisions in this Code to the contrary". Read as setting the maximum for every offense ($2,650, 364 days, or both), including chapters that print their own: 4-3(a) and 16-4(b) ($25 to $1,000 or one year), 26-810 ($1,000 or one year), 9-43 (a fine up to $1,000). Their minimum fines aren't contrary and are stated; jail over 364 days can't be imposed in any case (1-5(a); C.R.S. 13-10-113(1)(a)); where a row's section prints its own figure, the row states it beside the general maximum. 16-68(f)'s bar on jail for snow is quoted as written; whether 1-5(a) displaces it is left unstated. The $2,650 is the code's printed figure (13-10-113(2) holds the judge to the ordinance's limits).
+- **Corrections to the findings file** (the rows follow the code): 16-4(b) prints, for adults, $25 to $1,000 or up to one year; the findings' "$999 ... or 180 days" is wrong ($999 is 16-4(c), ages 10 to 17). 15-33's two defense prongs are joined by "and"; 15-56's by "or". The flood rule's area is the SFHA only (the city's local flood hazard areas aren't named in 26-808.G).
+- **Drafting calls (each in its row's notes):** the 2024 IPMC heat amendment read as year-round with no exceptions; the lodgers' tax transferability sentence (cautious course: named tenants, subletting clause); a tenant's nonrunning vehicle (15-25(11) covers only "property owned by the vehicle owner"; cautious course stated); rooming houses for room-by-room leases (for the courts; cautious course: one lease for the whole home); the smoking entryway at an apartment building and 9-25's owner-posted signs; noise folded into the disorderly-house row (it binds a landlord only by "permit or assist"); C.R.S. 31-15-401(1)(c) stated in the crime, chronic nuisance, disorderly house and weeds rows, its reach over a home rule city left to the courts, as for Fort Collins, Longmont and Thornton. State limits on penalizing police calls: C.R.S. 38-12-402(1) bars lease terms, not the city's counting; no state statute limiting a city's count was found in the sections read.
+- **"Family" cap:** a whole-code search for "family" (excluding compounds such as "single-family") found no operative section of chapter 26 that uses the definition to limit a household; the dwelling definitions say "one (1) or more persons". The row says the state rule controls; the search result is in its notes only.
+- **Proposed "Exception due to local rule" flags** (in the row notes; the state library isn't edited):
+  - `edu-no-flood-disclosure-rule-co`, its title and its first sentence ("Colorado does not require you to tell a residential tenant anything about flood risk."), from the flood row;
+  - `edu-heating-duty-co`, "Colorado sets no minimum indoor temperature...", from the heat row (as for Boulder, Denver, Fort Collins, Lakewood and Longmont);
+  - candidate only, for the check to decide: none on `edu-no-single-family-zone-lease-limit-rule-co` (its silence is about whole-home leases).
+- **Considered, no row:** 24-6 (dead trees, pestilence), 15-19 kept inside the weeds row, 16-61 inside the weeds row, the IFC amendments for R-2 door-side and valet trash permits (5-86; low, owners of apartment buildings), 26-1005 civil enforcement beyond what rows state, 5-24 and 5-32 (inspections, emergency utility disconnection; not read this pass).
+- **Not in the corpus (recorded in the row notes):** ordinances after No. 1847 and the fee resolutions, including the administrative fine schedule and license fees (needs-taylor item 27); the 2024 IPMC base text beyond what the 2026-12-02 reads hold; the sales and use tax enforcement provisions that the lodgers' tax borrows were not read.
+- **Queue:** HAS_RULES in `places-CO.csv` (check-local OK, check-brackets OK); next_step updated. Next: check rounds on the 18 rows (at most 3), rule 80 reads, the place spot-check. Needs-taylor item 27 still stands; nothing new for Taylor.
+
+### Thornton rows: round 3, spot-check, 12 VERIFIED, 5 held (2026-12-04)
+- **Report:** `check-thornton-2026-12-03-r3.md`. 0 serious, 2 minor.
+  - Nuisance: 38-994(c)(1)d excludes the underlying conduct, not just the call.
+  - Marijuana: the citation value carried literal quotation marks, a CSV-quoting slip in Claude Code's round 2 apply. Fixed. No other field in either CSV has the slip, and the apply script now refuses quote-wrapped new text.
+- **Penalties:** checked chapter by chapter against 1-8. Chapter 18 is fines only (18-4(f)); every jail line rests on a section leading to 1-8(b).
+- **Spot-check** by Claude Code against `derived/reading-order.txt`, all matching:
+  - 38-298(b)(2) (six per person, never more than 12 on the lot);
+  - 38-972(d)(1)-(2) (1,000 feet; knowingly renting to a sexually violent predator) and (3) (one adult registrant per unit);
+  - 74-122(a) (the owner pays regardless of occupancy);
+  - 18-STR primary residence (more than 50% of the year);
+  - IFC 907.9.1 as amended (existing R-2 over three stories or 16 units, three years).
+- **Verified:** 12 rows and their citation rows, still inactive.
+- **Held NEEDS_REVIEW:** short-term rental, lodging tax, registered offenders, household definition, ADU. Each rests in part on the printed 2011 Chapter 18, and the current Development Code isn't on disk (needs-taylor item 25). An unreachable primary source keeps a row open. Weeds and pets mention current districts only in notes, and their text avoids them, so they are verified.
