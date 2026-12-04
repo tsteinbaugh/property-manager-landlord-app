@@ -2085,3 +2085,17 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Home rule:** `places-CO.csv` had the field blank; set to "home rule" (the Charter is Part I of the publication).
 - **Queue:** status CHECKING, as for Longmont (HAS_RULES needs citations); the searched field marks it PARTIAL with rules found.
 - **Open:** ordinances after No. 1847 and fee resolutions (needs-taylor item 27); the 2024 IPMC base text beyond 602 is not on disk; Jefferson County is its own unit.
+
+### Thornton rows: round 1 (2026-12-04)
+- **Report:** `check-thornton-2026-12-03-r1.md`. 0 serious, 13 minor in 9 rows (10 replacements, 4 citation rows added); 8 rows OK.
+- **Applied** by Claude Code after reading each source:
+  - neglected buildings: the broken sentence and the plan-stay conditions;
+  - fire alarms: the sprinkler exception's 903.3.1.1/903.3.1.2 condition;
+  - snow: 70-106(b) binds the owner, agent or tenant;
+  - water: the deposit "may be refunded" (74-122(d));
+  - weeds: 38-400's continuing-order conditions, and 31-15-401(1)(c)'s "tenant in lawful possession" and "on the property";
+  - marijuana: the state 12-plant rule's medical exceptions;
+  - lodging tax: the Chapter 18 caveat in notes;
+  - citation rows for 38-994 (snow, weeds, vehicles) and C.R.S. 18-3-414.5 (offenders).
+- The ADU row's "appears to be" hedge on subject jurisdiction stands; it can't be settled from disk.
+- Guards OK. Round 2 next.
