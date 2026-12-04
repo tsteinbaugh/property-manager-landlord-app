@@ -1616,3 +1616,24 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - Ordinance 15's incinerator exception, and the notice wording;
   - citation rows added for the infestation row's statutes and 30-15-402, and 11.02(A) added to the household citation.
 - Applied by Claude Code after reading LDC 6.04(E)(2)(d), C.R.S. 25-1-516(1), 30-28-124(1)(a) and Ordinance 15. check-local and check-brackets OK. Round 2 next.
+
+### Jefferson County rows: round 1 (solid-fuel row: round 3) (2026-12-03 night)
+- **Report:** `check-jefferson-county-2026-12-03-r1.md`. 1 serious, 9 minor in 8 rows; the marijuana row is clean.
+- **Serious: `edu-rvs-mobile-homes-guest-quarters-jefferson-county`.** ZR 34.G.3 bars placing a mobile home outside an allowed zone, and for an RV it only allows two weeks. What bars living in an RV is the Camping definition (two weeks a year in most districts) together with 10.A (a use that isn't listed isn't allowed). The row and its citation now say so. "Mobile home" (built before 1976) is distinguished from a manufactured home, with the cautious course for a newer home in a park.
+- **Minor:**
+  - 29-20-111(3)'s "based only on" sentence (household and ADU rows; citation row added to the ADU row);
+  - 30-15-402(1)'s $1,000 cap on the STR fines (citation row added);
+  - the ADU row's 19.D.2.b relief and its fuller 29-35-402(21)(b) fallback;
+  - defensible-space alternatives and the "distinct danger" condition;
+  - the septic waiver as the department's choice;
+  - pets: 26.D's corridor subdistricts and 10.C.8.c accommodation (citation updated);
+  - registered offenders: "adult" removed;
+  - solid-fuel: the research note removed from landlord text, and the penalty sentence narrowed.
+- Applied by Claude Code after reading ZR 34.G.3, Definitions (Camping), 10.A, C.R.S. 29-20-111(3) and 30-15-402(1). Guards OK. Round 2 next; the solid-fuel row's rounds are done, and its spot-check is next.
+
+### Mesa County rows: round 2 (2026-12-03 night)
+- **Report:** `check-mesa-county-2026-12-03-r2.md`. 0 serious, 3 minor; round 1's fixes all hold.
+- **Applied:**
+  - infestation and rubbish rows: the class 2 misdemeanor is now stated only for the 48-hour order (25-1-516(1)(d)), as in `edu-no-health-district-rule-co`, since the official annotation cites Casey v. People (1959) against the rule-violation limb;
+  - infestation row: 38-12-505(2)'s common-area qualifier, and 38-12-1004(4)'s rule that a tenant pays for bed bug treatment only after knowingly and unreasonably failing to comply.
+- Applied by Claude Code after reading 25-1-516(1), 38-12-505(2) and 38-12-1004(4). Guards OK. Round 3 next.
