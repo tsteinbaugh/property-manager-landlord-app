@@ -1886,3 +1886,67 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - 13.04.080 (B)-(C) (perpetual lien; billing a tenant doesn't release it);
   - 9.38.030(A)(15) (no smoking in common areas of multi-unit residential buildings).
 - **Verified:** the 16 Lakewood rows and their 40 citation rows, still inactive. places-CO.csv is updated, and the open items (Title 17, later ordinances, IPMC base text) are kept.
+
+### Fort Collins rows: round 3, spot-check, VERIFIED (2026-12-03 night)
+- **Report:** `check-fort-collins-2026-12-03-r3.md`. 0 serious, 2 minor.
+- **Applied** by Claude Code after reading each source:
+  - weeds/refuse: 20-42(m) covers refuse or rubbish creating a fire, health or safety hazard or a harborage;
+  - housing standards: the written hearing request goes to the code official within ten days of mailing, for a hearing before the Building Review Commission (IPMC 109.4.1 as amended in 5-47).
+- **Spot-check** by Claude Code against the code text, all matching:
+  - IPMC 602.2 as amended (68°F);
+  - 20-102 (sidewalk snow within 24 hours, owners or occupants);
+  - 5-284 (long-term rental registration);
+  - 15-641/15-644 (primary residence, nine months a year);
+  - 26-718 (unpaid charges a lien).
+- **Verified:** the 24 Fort Collins rows and their 29 citation rows, still inactive. Open: the current Land Use Code and Ords. 079-131 of 2026.
+
+## Longmont: rows drafted (2026-12-03)
+- **Source:** the saved Municode publication PDF (Supp. No. 9, through Ord. No. O-2026-39, enacted June 23, 2026; `~/local-corpus-build/CO/longmont/code-2026-12-03/`, Land Development Code included). Nothing was fetched. Every section a row cites was read whole in `derived/reading-order.txt`, with its exceptions (rule 80). Two-column pages where the reading-order copy splits a section (9.04.130, 9.60.060, 14.12.110, 14.32.170(I), 16.44.030) were read in the layout text, and every quoted passage was matched against the code text by script. State law was read from the 2026 C.R.S. in the state corpus: 6-1-737, 18-18-406(3), 25-18.5-101 to -105, 29-20-111, 29-35-403, 30-11-107.5(1), 31-15-401(1)(c), 38-12-801(3)(a)(VI), (8). The 2024 IPMC base text came from the Chrome transcriptions of 2026-12-02.
+- **Rows drafted (20, all NEEDS_REVIEW, inactive, ADDS, jurisdiction 0845970, with 62 citation lines):**
+  - `edu-short-term-rental-longmont` (sublet-assign): a license, only for the owner's primary dwelling or a natural-person city resident's one second dwelling, so a tenant can't host; two per bedroom plus two, posting, and revocation.
+  - `edu-lodging-tax-longmont` (rent-tax): the 3.53 percent sales tax on lodging and the 2 percent lodgers tax, both only on stays under 30 consecutive days.
+  - `edu-home-marijuana-grow-longmont` (cannabis): primary residence only, the owner's notarized authorization on the city's request, common areas only with every tenant's too, six per resident and 30 per home; the state's 12 given as the cautious course.
+  - `edu-registered-offenders-longmont` (sex-offender-occupancy): 500 feet from schools, child care and parks, no more than three registrants together, and the offense of knowingly renting in violation, for the narrow class 10.70.020 defines.
+  - `edu-water-charges-tenants-longmont` (utility-apportionment): actual proportionate use plus collection costs of no more than 5 percent, alongside the state's stricter limits.
+  - `edu-electricity-resale-longmont` (electric-submetering-disclosure): no resale by submetering; check meters with allocation allowed.
+  - `edu-water-wastewater-owner-liable-longmont` (municipal-utility-lien): the owner stays liable and the premises carry the lien when the tenant pays.
+  - `edu-utility-accounts-tenants-longmont` (utility-transfer): the $100 deposit for non-owner-occupied service, the outgoing customer's notice, and interim service contracts.
+  - `edu-trash-recycling-longmont` (recycling-notice): the owner stays a responsible party; eight or more units subscribe weekly; hauler-served multifamily recycling with bilingual signs and tenant education.
+  - `edu-property-maintenance-code-longmont` (landlord-maintenance): the 2024 IPMC as amended (appliances, year-round screens, pests, CO alarms, no sleeping in sheds or garages, outside rules).
+  - `edu-indoor-heat-longmont` (heating): 68 degrees from September 1 to May 1 where the lease furnishes heat.
+  - `edu-meth-affected-property-longmont` (meth-disclosure): the declaration, vacating, a certified industrial hygienist, appeal, and liens, beside the state cleanup law.
+  - `edu-sidewalk-snow-longmont` (snow-removal): 24 hours; owner and manager, a tenant leasing the entire premises, and adult occupants of a house; civil recovery by injured walkers.
+  - `edu-weeds-trees-longmont` (landscaping-irrigation): weeds over 12 inches and noxious weeds (owner and occupant), and trees over streets and sidewalks (owner).
+  - `edu-junk-rubbish-rats-longmont` (nuisance): junk, rubbish and rats, the abatement duty of owner, occupant or agent, and the city's liens.
+  - `edu-junked-vehicles-longmont` (parking-vehicle-rules): no junked vehicle kept by the owner or tenant in possession, the defenses, and sleeper-vehicle permits on the street.
+  - `edu-solid-fuel-high-pollution-days-longmont` (heating): no burning on high pollution days without an exemption, which must be posted.
+  - `edu-household-definition-longmont` (permitted-occupants): the five-unrelated "family" cap; the state rule controls (29-20-111(3), including "based only on").
+  - `edu-accessory-dwelling-longmont` (accessory-dwelling-unit): a permit, proof of city residency, the standards, and never a short-term rental.
+  - `edu-backyard-hens-longmont` (pet-policy): four hens per parcel, a permit, no roosters.
+- **Corrections to the findings file** (`longmont-whole-code-findings-2026-12-03.md`; the rows follow the code):
+  - The civil penalties in 2.97.040(C) are $100, $200 and $500 per order within 12 months, not $500, $750 and $999. That higher schedule is 2.97.040(D) and applies only to 9.60.060 (marijuana).
+  - The 14.32.170(I)(1) quote dropped "determine a quantity of electric energy and".
+  - "Registered sex offender" in 10.70.020(A)(6) is narrow: a sexually violent predator, or a registrant with a felony against a victim under 18, multiple registrable convictions, or multiple victims. Temporary residence is five or more days in total in a calendar year, or routinely five or more days in a month.
+  - The per-unit waste management fee for multifamily buildings is 14.12.060(B)(1) and 14.12.090(B), not 14.12.080.
+- **Drafting calls (each recorded in its row's notes):**
+  - **Marijuana plant count.** 9.60.060(A)(4)(b) is a cap of 30 per dwelling unit that the code calls an "allowance". Whether that is a local law that "expressly permits" more than twelve under C.R.S. 18-18-406(3)(a)(II)(B) is for the courts. The row gives the state's twelve as the cautious course, and never knowingly letting a tenant exceed the city's limits ("cause, allow, or permit").
+  - **Water pass-through.** "Actual proportionate use" isn't defined, and whether a ratio formula meets it is for the courts. Cautious course: submeter, or include water in the rent. The city's 5 percent and the state's 2 percent or $10 are separate limits, so the stricter controls.
+  - **Check meters.** Whether a landlord's check meter is a "meter or metering device for electric service" reserved to the city under 14.32.170(F) isn't settled by the words. Cautious course: the city's written approval first.
+  - **Meth consultant.** The city requires a certified industrial hygienist, and the state certificates of compliance. Cautious course: one state-certified consultant who is also a CIH.
+  - **Offender grandfathering.** Whether renewing a lease that began before the chapter took effect counts as letting it "prior to the effective date" is for the courts; not stated.
+  - **Wood-burning exemption.** The code doesn't say who applies. Cautious course: the owner applies and posts.
+  - **C.R.S. 31-15-401(1)(c).** Stated in the nuisance row as the state's notice condition. Its reach over a home rule city is left to the courts, as for Fort Collins.
+- **Proposed "Exception due to local rule" flags** (in the row notes; the state library isn't edited):
+  - `edu-heating-duty-co`, "Colorado sets no minimum indoor temperature..." (from the heat row);
+  - `edu-no-sex-offender-occupancy-rule-co`, "There is no distance rule measured from a school, park or day care, no limit on how many registrants may share a dwelling, and no offence of knowingly renting a home to one." (as for Jefferson County);
+  - `edu-no-recycling-notice-rule-co`, "Colorado does not require you ... to provide recycling containers or collection at a rental." (from the trash row).
+- **Not in the corpus or not read (recorded in the row notes):**
+  - ordinances after O-2026-39 (needs-taylor item 24);
+  - fee resolutions (STR license, IPMC fees, wood-burning exemption);
+  - 2024 IPMC base 309.2-309.5 and Table 404.5's figures, so the rows don't say who pays for extermination or give occupancy numbers;
+  - the end of 14.20.060(B)'s waiver sentence ("A letter from another electric utility indicat-"), cut at a page break.
+- **Considered, no row:**
+  - 10.20.090 (unreasonable noise) binds whoever makes, permits or assists the noise and isn't aimed at rentals. It appears only in the STR row (the posted license must show it).
+  - Ch. 9.40 (smoking): "A private residence is not a public place"; no rental rule.
+  - The 2.97 civil penalty and 1.12.010 general penalty sections are cited under each row, not given rows.
+- **Queue:** HAS_RULES in `places-CO.csv` (check-local OK, check-brackets OK); next_step updated. Next: check rounds on the 20 rows (at most 3), rule 80 reads, the place spot-check. Needs-taylor item 24 still stands; nothing new for Taylor.
