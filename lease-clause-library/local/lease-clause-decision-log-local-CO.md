@@ -2347,3 +2347,14 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - The other rows mentioning 364 days quote the city's own figure.
 - **Checker confirmed:** the 1-292/1-293 counts, the 24-plant exception (Greeley's grow limit is by area), and the self-referral lease wording.
 - Guards OK. Round 2 next.
+
+### Greeley rows: round 2 (2026-12-04)
+- **Report:** `check-greeley-2026-12-04-r2.md`. 0 serious and 6 minor findings in 6 rows; 13 rows OK. Round 1's fixes hold, and the jail-term rows don't overclaim either way.
+- **Applied** by Claude Code after reading each source:
+  - property maintenance: IPMC 307 named as handrails and guardrails;
+  - vehicles: 16-610(e)'s notice form and affidavit at least 24 hours before a private-property tow, with clearer wording;
+  - chronic nuisance: posting and mailing only when personal service fails, service complete 7 days after mailing (2-1029(h)), and 2-1050's "or to manage them";
+  - smoking: 12-153's "within 25 feet in any direction" (read) may reach homes opening onto a shared hallway, so it is for the courts, and the cautious course is a smoke-free lease;
+  - watering: "excessive" runoff (20-223(c));
+  - household: a citation row for 1-261.
+- Guards OK. Round 3 next.
