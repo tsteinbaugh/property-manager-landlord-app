@@ -2025,3 +2025,48 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - 9.04.130 (24 hours; owners, managers, a tenant leasing the entire premises, adult occupants of a single-family home);
   - 15.10.020 Family (not more than five unrelated; state rule controls).
 - **Verified:** the 20 Longmont rows and their citation rows, still inactive. Open: ordinances after O-2026-39 (item 24), fee resolutions, IPMC base text.
+
+## Thornton: rows drafted (2026-12-03)
+- **Source:** the saved Municode publication PDF (Supp. No. 65, through Ord. No. 3773, adopted June 9, 2026; `~/local-corpus-build/CO/thornton/code-2026-12-03/`). Nothing was fetched. Every section a row cites was read whole in `derived/columns.txt` (the word-box column copy), with paragraph numbers checked in the layout text where the column copy drops them (38-994(d)), and its exceptions kept (rule 80). State law read from the 2026 C.R.S. in the state corpus: 13-10-113(1), 18-18-406(3)(a), 25-14-204(1)(p), 29-20-111, 29-35-402(21), 29-35-403 and 31-15-401(1)(c). Reads finished after midnight, so the rows say 2026-12-04.
+- **Rows drafted (17, all NEEDS_REVIEW, inactive, ADDS, jurisdiction 0877290, with 82 citation lines):**
+  - `edu-short-term-rental-thornton` (sublet-assign): a license only a natural-person or trust-beneficiary owner can hold, only at the owner's primary residence, so a tenant can't host; operating rules and renewal limits.
+  - `edu-lodging-tax-thornton` (rent-tax): the 7 percent lodgings tax and its exemption, which needs a written agreement for 30 consecutive days or more made before occupancy.
+  - `edu-home-marijuana-grow-thornton` (cannabis): only in a detached house or manufactured home, six per person and 12 per lot, locked, and "cause, allow, or permit".
+  - `edu-registered-offenders-thornton` (sex-offender-occupancy): knowingly renting to a sexually violent predator within 1,000 feet of listed places, and one registered adult per dwelling unit.
+  - `edu-nuisance-property-thornton` (nuisance): the nuisance property code (3/5/10/15 activities a year, ten-day plan, closure up to 364 days, liens), with C.R.S. 31-15-401(1)(c) and the general code's owner-or-occupant notice.
+  - `edu-water-sewer-owner-liable-thornton` (municipal-utility-lien): owner liable "Regardless of the occupancy", perpetual lien, shutoffs.
+  - `edu-neglected-derelict-buildings-thornton` (landlord-maintenance): multifamily and nonresidential property; plans, agent registration, fees, liens, receivers.
+  - `edu-fire-alarms-apartments-thornton` (fire-code-standard): IFC 907.9.1 as amended, existing R-2 over three stories or 16 units, with the four exceptions.
+  - `edu-household-definition-thornton` (permitted-occupants): the four-unrelated "family" cap; the state rule controls (29-20-111(3), including "based only on").
+  - `edu-accessory-dwelling-thornton` (accessory-dwelling-unit): owner occupancy and the deed restriction; 29-35-403(2)(b) controls where Thornton is a subject jurisdiction, as it appears to be.
+  - `edu-sidewalk-snow-thornton` (snow-removal): 24 hours, owner, agent or tenant; accessible parking spaces; sanding materials.
+  - `edu-weeds-blight-thornton` (nuisance): weeds over eight inches, landscaping, blight (multifamily common areas free of trash), junk, appliances, vacant-dwelling windows.
+  - `edu-trash-carts-thornton` (recycling-notice): optional city service; carts assigned to the unit, storage, set-out times.
+  - `edu-pet-limits-thornton` (pet-policy): four dogs or cats per dwelling unit; hens; the owner's signed approval for goat and bee permits.
+  - `edu-smoking-common-areas-thornton` (smoking-policy): no smoking or vaping in multi-unit common areas; 15-foot entryways; open marijuana use in common areas is public use.
+  - `edu-vehicles-parking-thornton` (parking-vehicle-rules): inoperable, stored and prohibited vehicles, RVs and trailers.
+  - `edu-solid-fuel-high-pollution-days-thornton` (heating): no burning on high pollution days without an exemption.
+- **Chapter 18 (needs-taylor item 25):** the short-term rental, ADU and family rows, and the 18-901 sentence in the offender row, rest on the printed 2011 Development Code, which seems out of date. Each says so in its notes only; the landlord text states only what the saved code says. They must be rechecked against the current Development Code before VERIFIED.
+- **Corrections to the findings file** (the rows follow the code):
+  - The neighborhood-nuisance factor about owners "obligated by law or lease" is 10-307(j)(7), within the definition that 10-307(h)(6) points to.
+  - The findings' "10-312: ... within at most 30 days" plan is right, but the owner's agent registration (10-316, 30 days, $500 a day up to $15,000) was missing; added to the row.
+  - 6-53's districts are the current Development Code's names, not the printed chapter's; the pet row says "the listed residential districts".
+- **Drafting calls (each recorded in its row's notes):**
+  - **Lodgings exemption.** 26-467 requires a written agreement made "prior to occupancy"; on its words an oral tenancy, or a lease signed after move-in, isn't plainly exempt. Cautious course: every lease in writing, signed before move-in. Renewals aren't addressed and aren't stated. No natural-person limit (unlike Lakewood).
+  - **Sales tax rules in Article VII.** Whether 26-391's license and filing rules reach the lodgings tax isn't stated in Article VII, so the row cites only the STR application's license requirement and gives no filing schedule.
+  - **Offender (d)(3).** One registered adult per unit has no knowledge element and names no liable person; the row states the words and the cautious course.
+  - **Subject jurisdiction.** Thornton's state demography office population and MPO membership weren't read from those sources; the ADU row says "appears to be one" and the notes leave it open for the check rounds.
+  - **Fire alarm three years.** Which adopting ordinance starts the period isn't in the code; the cautious course is to install now. Group R-2's definition (IBC) isn't in the corpus; the row says it "generally covers apartment buildings".
+  - **Smoking entryways.** Whether an apartment building's main door is the "entryway" of a listed building isn't stated; cautious course: 15 feet smoke-free. Whether a landlord can extend the ban into a leased unit by posting (38-461(a)) isn't stated; the row points to the lease clause.
+  - **"Harbor or allow" and "cause, allow, or permit."** The pet and marijuana rules may reach a landlord; cautious course stated, as for Lakewood and Longmont.
+  - **C.R.S. 31-15-401(1)(c).** Stated in the nuisance property and weeds rows; the nuisance property code notifies owner and occupants, the general code (38-391, 1-15) owner or occupant. Its reach over a home rule city is left to the courts, as for Fort Collins and Longmont.
+  - **Penalties.** 1-8 refers to the state limit for municipal court fines, so the rows give C.R.S. 13-10-113's $2,650, adjusted for inflation each January 1. 6-37 prints one year in jail; the row adds the state's 364-day cap. The administrative civil penalties ($150/$500/$1,000) are stated only for the provisions 1-13(b) lists.
+- **Proposed "Exception due to local rule" flag** (in the row notes; the state library isn't edited): `edu-no-sex-offender-occupancy-rule-co`, its silence sentence on distance rules, registrant limits and knowing rentals (as for Jefferson County and Longmont).
+- **Considered, no row:**
+  - 38-441 (noise): binds whoever makes or permits it; appears only in the nuisance property row.
+  - 74-57 to 74-60, 74-106 (water use rules, leak repairs, owner and customer penalties up to $3,000 for master-metered multifamily in Stage 3, meter access): a real owner rule, left for a later row (one subject per row; not in this unit's list).
+  - 10-159, 10-159.1 (dangerous buildings), 46-102, 46-103 (trees), 38-443 (dust), 10-181 (no graywater): general owner rules, low relevance; not drafted this pass.
+  - IFC 105.5.36 and 307 as amended (fire pits exempt from the permit only at R-3 occupancies): binds whoever burns; noted in the fire alarm row's notes.
+  - 38-297(l) (marijuana in apartment common areas): folded into the smoking row.
+- **Not in the corpus (recorded in the row notes):** the current Development Code (item 25); ordinances after No. 3773; fee resolutions (STR license, water deposits, list fees); the IBC's Group R-2 definition.
+- **Queue:** HAS_RULES in `places-CO.csv` (check-local OK, check-brackets OK); next_step updated. Next: check rounds on the 17 rows (at most 3), rule 80 reads, the place spot-check. Needs-taylor item 25 still stands; nothing new for Taylor.
