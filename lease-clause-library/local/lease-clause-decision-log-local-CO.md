@@ -1861,3 +1861,7 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - citation rows: § 1-15 and IPMC 107.3/107.4;
   - two grammar fixes.
 - Guards OK. Round 3 next.
+
+### Douglas County new rows: round 3 (2026-12-03 night)
+- **Report:** `check-douglas-county-new-2026-12-03-r3.md`. Clean: 0 serious, 0 minor. All three rounds are done for the marijuana and STR rows.
+- **Status:** they stay NEEDS_REVIEW, with the snow row, until the place is finished. The unsaved Zoning Resolution (needs-taylor item 21) may hold its own marijuana or STR rules. The place's spot-check comes with its close.
