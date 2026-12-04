@@ -2194,3 +2194,12 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - IFC 907.9.1 as amended (existing R-2 over three stories or 16 units, three years).
 - **Verified:** 12 rows and their citation rows, still inactive.
 - **Held NEEDS_REVIEW:** short-term rental, lodging tax, registered offenders, household definition, ADU. Each rests in part on the printed 2011 Chapter 18, and the current Development Code isn't on disk (needs-taylor item 25). An unreachable primary source keeps a row open. Weeds and pets mention current districts only in notes, and their text avoids them, so they are verified.
+
+### Westminster rows: round 2 (2026-12-04)
+- **Report:** `check-westminster-2026-12-03-r2.md`. 0 serious, 4 minor (6 replacements); 15 rows OK. Round 1's fixes hold.
+- **Applied** by Claude Code after reading 1-23-3(C) and (E), and 6-7-12(F)(1), (H) and (I):
+  - site standards: remedies are cumulative. Round 1 had listed this row OK, so this is a new catch, not a missed apply.
+  - short-term rentals: 1-23-3(C)'s 10-day wait between citations for the same violation;
+  - pets: the pig permit's spay or neuter proof, and the citation note now covers (H) and (I);
+  - home grow: a repeated pointer removed, and the 24-plant medical exception described as separate from the local-law exception.
+- Guards OK. Round 3 next.
