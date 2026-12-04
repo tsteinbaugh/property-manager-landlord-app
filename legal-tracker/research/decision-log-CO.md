@@ -1627,3 +1627,81 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
 - **Blocked:** county.pueblo.org answered 403 to a plain request. It wasn't retried or worked around; the sheriff's own site served everything.
 - **Next unit:** rank 9, Mesa County Court (21st JD).
+
+## Mesa rows: drafting (2026-12-03)
+Phase 4, unit 9 (busiest first): Mesa County Court (Grand Junction), its Small Claims Division and the 21st JD, District Court (Mesa County only). 16 rows in `staging/court-mesa.csv`, all NEEDS_REVIEW, last checked 2026-12-03:
+- court layer, Mesa County Court: 10 (six of them the Mesa County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1;
+- district layer, "21st Judicial District, District Court": 5.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 0 missing pieces, none matched only without spaces. The build script is `~/court-corpus-build/CO/tools/build-mesa-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/mesa/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 32 requests through `tools/fetch-mesa.sh`, plain curl, one at a time, at least 5 seconds apart, first 2026-12-04T04:20:19Z, last 04:27:31Z. Text in `mesa/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`).
+- coloradojudicial.gov (17): the Mesa County page (topic 45; it is also the 21st JD's page in the by-district list); the Mesa County Justice Center location page; Judges and Staff; Virtual Courtrooms (and its "Appearing Virtually" link, the same page); Collections & Payments D21; the Chief Judge Orders and Directives listing (one page, 5 items); all 5 orders (2025-02, 2024-10, 2024-08, 2021-17, 15-03 as media/5783) plus 15-03 as linked from the county page (media/15903); the Frequently Requested Phone Numbers sheet; site searches for "Mesa small claims", "21st judicial district local rules" and "Mesa eviction" (all "No results found.").
+- Mesa County Sheriff (www.mesacounty.us; sheriff.mesacounty.us redirects there) (15): the sheriff home page, Services, Divisions, Support Services, Civil Process, Evictions, Court-Ordered Civil Standby (no row), FAQ and How Do I (no eviction content beyond a link), and the PDFs: The Eviction Process pamphlet (2024), MCSO Civil Fees for Service (Revised January 1, 2024; two links, the same file), the Writ of Restitution - Eviction Procedures form (Revised December 2019; two links, same text, different files) and the Civil Process Information Sheet (Revised 2024).
+- **Blocked:** nothing. `FAILURES.txt` records that no request was refused.
+- Not fetched: Cases of Interest, Jury, Probation, the bond hearing schedule, the divorce clinic page, the statewide interpreter, transcript, mediator and records request pages linked from the county page, the sheriff's Protection Orders, Court Services and Records pages, and the mobile home eviction instructions (a phone line only).
+- **OCR and scans: the checker should compare these quotes with the page images.** AO 15-03 exists only as a one-page scan: media/15903 carries the scanner's own text layer (quoted in `crt-co-21jd-ao-15-03-transcripts`), and media/5783 has none. Both were OCR'd at 300 dpi with tesseract into `mesa/ocr/` (`tools/ocr-mesa.sh`) for comparison. Every other quoted PDF has a text layer.
+- Copied for the quote check: `crt-co-mesa-clerk-filing` quotes the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; `crt-co-mesa-sc-not-published` quotes the saved Lexis C.R.C.P. 507 and 515.
+
+### Which orders govern Mesa County
+- The 21st JD is Mesa County only: one district court and one county court in the Mesa County Justice Center.
+- No local rules are linked from the county page, and the site search found none (weak evidence, as for the earlier districts).
+- The chief judge's 5 listed orders include none on evictions, county civil money cases or small claims procedure. Rows: 2025-02 (district civil assignment; county court appeals to Division 8), 2024-10 (magistrates: small claims, and FED and civil money trials with consent, in Division 6), 15-03 (transcripts). Read, no row: 2024-08 (competency docket), 2021-17 (security and conduct).
+- Unlike Pueblo, the county court publishes no civil procedures notice: no FED docket days, return times or mediation program. Row: `crt-co-mesa-fed-hearings-not-published`.
+
+### Findings
+- **Email filing:** the 21st JD takes emailed documents at MesaCourtDocuments@judicial.state.co.us, checked twice a day; a document isn't filed until the court responds. How a filing fee is paid by email isn't published, so the row's cautious course is the clerk's window for a new case.
+- **Self-represented e-filing** in eviction cases is offered to "named parties to a case"; the statewide page says an eviction can't be started in CCE. Fee waiver requests must be on paper.
+- **AO 2024-10's magistrate names are out of date** (Hardin in Division 6, Garcia in 7; the staff pages now list Garcia in 6 and Hardin in 7); the division assignments stand.
+- **The sheriff's materials are current on writ timing** (48 hours, 49 days) and summons service, unlike Pueblo's FAQ, but point to 13-40-107 for every notice and allow posting when no one is home.
+- **The sheriff's fees:** zone mileage "per attempt", with the customer prepaying a chosen number of attempts; writ fees of $193.50 (Zone 1) and $219.00 (Zone 2) including mileage and one hour for two deputies, then $63 an hour per deputy.
+- **Small claims:** nothing Mesa-specific is published beyond AO 2024-10's Division 6 assignment.
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-mesa-sheriff-notices`: "initiated by posting or serving ... Notice to Vacate, Notice to Quit; For time constraints, see State Statute 13-40-107" and posting "If no one is present" vs. 13-40-107(1) (exempt and nonresidential premises only), 38-12-1302(1), 1303(1), (3), (5) (cause; 90-day no-fault, 45 for an active-duty move-in), 13-40-104(1)(d)-(e) and 13-40-108 (two days' attempts; victim-survivor service). **Highest stakes.**
+2. `crt-co-mesa-remote`: "prior approval from the court" vs. 13-40-113.5(1)(a), (2) in residential county court evictions.
+3. `crt-co-mesa-sheriff-civil-service`: zone mileage "per attempt" and a prepaid number of attempts vs. 30-1-104(1)(h.5)(II) ("regardless of the number of attempts" within an operational period).
+4. `crt-co-mesa-sheriff-writ-fee`: $63 an hour per deputy after the first hour vs. 30-1-104(1)(gg)'s $200 cap for work within two hours (and its detailed accounting); the base writ fees aren't called a conflict (they include mileage, not broken out); a late-cancellation move-out fee is for the courts.
+5. `crt-co-21jd-ao-15-03-transcripts`: no copies of recordings as a matter of course vs. 13-6-410 (a tape recording satisfies the transcript for a small claims appeal); small claims appeals only.
+6. Differences, not called conflicts, stated in the rows:
+    - `crt-co-mesa-sheriff-property-pets`: "The statute states the property must remain for a 'reasonable amount of time'" isn't in the current 13-40-122, which gives no duty to store and immunity for following the officer's lawful directions; how long is reasonable is for the courts; the pamphlet's pet line is completed from 122(2.5); the lien's limits from 38-20-102(3), 107, 109(1), 116;
+    - `crt-co-mesa-sheriff-pamphlet-summons`: "next day" mailing of "a copy of the summons" vs. 13-40-112(2)'s summons and complaint by the next business day (the pamphlet is never later), and the victim-survivor personal-service rule (112(1)) the pamphlet leaves out;
+    - `crt-co-mesa-clerk-filing`: the county page's self-represented e-filing in eviction cases vs. the statewide "An Eviction case cannot be started in CCE";
+    - `crt-co-21jd-ao-2024-10-magistrates`: the order's consent requirement matches 13-6-501(5); only its names are out of date.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-6-410; 13-6-501(5);
+  - 13-40-104(1)(d)-(e); 13-40-107; 13-40-108; 13-40-111(1); 13-40-112; 13-40-113(4)(a), (a.5); 13-40-113.5; 13-40-115; 13-40-117; 13-40-118; 13-40-122 (whole);
+  - 30-1-104(1)(a.5), (b.5), (h), (h.5), (gg), (1.5), (2); 30-1-105.5; 30-1-106(1);
+  - 38-12-1302(1); 38-12-1303(1)-(3);
+  - 38-20-102(1)-(3); 38-20-107; 38-20-109; 38-20-116(1)-(2).
+- C.R.C.P. 507 and 515 (`rules/lexis/`).
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, posting, notice, demand, for-cause, no-fault, mediation, trial setting, remote, writ, pets, property, appeal, magistrate, fee waiver, small claims, venue, time computation and self-help rows, each named in its row.
+- Not read, so no row states them: C.R.M. 6 and 8 (named by AO 2024-10), CJD 05-03 (named by AO 15-03), 13-40-120 and 38-12-1303(5) beyond the VERIFIED rows that state them, C.R.C.P. 306(a) beyond co-rule-306-a-time-computation, 30-11-107(1)(t), 30-10-520 (cited by the pamphlet), Resolution MCM 2023-47, and the subpoena and other fees on the schedule.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - FED docket days, return times and the division that hears evictions;
+  - how a filing fee is paid for an emailed new case, and whether the clerk takes filings by mail;
+  - which magistrate now sits in Division 6, and on what days small claims are heard;
+  - how much of each writ fee is mileage, and the move-out fee's amount.
+- **For the checker:**
+  - the AO 15-03 quote (scanner text layer) against the page image;
+  - whether `crt-co-mesa-sheriff-writ-fee` rightly calls only the hourly charge a conflict;
+  - whether `crt-co-mesa-sheriff-notices` is rightly a conflict given the pages call themselves a general guide;
+  - whether `crt-co-mesa-sheriff-property-pets` should call the "reasonable amount of time" statement a conflict.
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: the notices pointer and posting, the zone mileage, the writ fee, remote participation and the writ timing.
+
+### Contacts
+- `court-contacts-CO.csv`: 8 rows, each from published pages named in `source_file`:
+  - Mesa County Court: clerk, self_help, courthouse and sheriff_civil;
+  - its Small Claims Division: clerk;
+  - the 21st JD: clerk, self_help and courthouse.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 92 rows).
+
+### Check
+- Quote check: 0 missing pieces across 16 rows.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 443 rule rows).
