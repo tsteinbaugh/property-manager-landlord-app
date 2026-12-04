@@ -1637,3 +1637,13 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - infestation and rubbish rows: the class 2 misdemeanor is now stated only for the 48-hour order (25-1-516(1)(d)), as in `edu-no-health-district-rule-co`, since the official annotation cites Casey v. People (1959) against the rule-violation limb;
   - infestation row: 38-12-505(2)'s common-area qualifier, and 38-12-1004(4)'s rule that a tenant pays for bed bug treatment only after knowingly and unreasonably failing to comply.
 - Applied by Claude Code after reading 25-1-516(1), 38-12-505(2) and 38-12-1004(4). Guards OK. Round 3 next.
+
+### Mesa County rows: round 3, spot-check, VERIFIED (2026-12-03 night)
+- **Report:** `check-mesa-county-2026-12-03-r3.md`. 0 serious, 1 minor. The rubbish row's container sentence now carries 38-12-505(1)(b)(IX)'s "substantially lacks" and 38-12-506's unsubsidized single-family exception, with 506 added to its citation. Claude Code read both before applying.
+- **Spot-check** by Claude Code against the saved sources, all matching:
+  - LDC 6.04(E)(2)(d), the representative rule with both readings;
+  - the LDC "Household" definition (not more than five unrelated) against C.R.S. 29-20-111(3);
+  - LDC 6.02(BB), short-term rental stays under 30 days and site plan review;
+  - Public Health Rule 2018-01-02 4.05, clearing out waste before vacating;
+  - Ordinance 15 3.4, disposal with its incinerator exception.
+- The 5 Mesa rows and their 12 citation rows are VERIFIED, still inactive. places-CO.csv is updated. The next pass rechecks whether the LDC update was adopted.
