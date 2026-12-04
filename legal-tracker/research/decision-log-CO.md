@@ -1855,3 +1855,19 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - 13-40-113.5(1)(b) lets either party without an attorney (landlords too) e-file motions and other papers, so the fee-waiver bar is framed as "doesn't mesh, for the courts".
   - 13-6-410 is in the small claims citation.
 - Guard OK. Round 3 next.
+
+## Broomfield rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-broomfield-2026-12-03-r3.md`, the last): 10 OK, 1 minor (a line-break space in a quote), 0 serious.
+- **Spot-check:** Claude Code read the official text behind five high-stakes rows while applying rounds 1 to 3, and each matches:
+  - refund retention: 30-1-106 whole;
+  - authority: Colo. Const. art. XX, sec. 12, and Ordinance 2269's first-reading copy;
+  - e-filing: 13-40-113.5(1)(b);
+  - small claims default: C.R.C.P. 515(a);
+  - lien: 38-20-107(1), 109(1).
+- **Merge:** the 11 rows are VERIFIED and in `court-rules-CO.csv`, read back after writing:
+  - Broomfield County Court: 10;
+  - its Small Claims Division: 1.
+
+  The staging file was removed with `git rm`. Both courts are RESEARCHED; the 17th JD stays with the Adams unit. Guards OK.
+- **Contacts:** 5 rows in `court-contacts-CO.csv`.
+- **Next unit:** rank 11, Fremont County Court (11th JD).
