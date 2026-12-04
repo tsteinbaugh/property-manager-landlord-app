@@ -77,6 +77,7 @@ function periodRange(lease, today) {
 const { rentOn } = require("./rentSchedule");
 const { firstPartialPeriod, firstPartialRent, lastPartialPeriod } = require("./firstMonth");
 const { billingLease } = require("./moveOut");
+const { addedPetRentOn } = require("./addenda");
 
 function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new Date() }) {
   // After a move-out, rent is billed through its rent charged through date (moveOut.js).
@@ -122,7 +123,8 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
   const specs = [];
   for (const period of periodRange(lease, today)) {
     const dueDate = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth(), dueDay));
-    specs.push({ period, dueDate, rent: fullRentOn(dueDate), petRent: monthlyPetRent, firstPeriod: null, lastPeriod: null });
+    // A signed pet addendum adds its pet rent from the first rent due on or after its date (addenda.js).
+    specs.push({ period, dueDate, rent: fullRentOn(dueDate), petRent: round(monthlyPetRent + addedPetRentOn(lease, dueDate)), firstPeriod: null, lastPeriod: null });
   }
   if (first?.partial && specs.length) {
     const choice = (lease.facts || {}).firstMonthRent || null;

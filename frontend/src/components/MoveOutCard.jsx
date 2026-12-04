@@ -184,7 +184,7 @@ function WhereTheyWent({ lt, onSaved }) {
   );
 }
 
-export default function MoveOutCard({ lease, onSaved }) {
+export default function MoveOutCard({ lease, onSaved, addenda = null }) {
   const api = useApi();
   const mo = lease.moveOut;
   const reasons = lease.moveOutReasons || [];
@@ -526,7 +526,17 @@ export default function MoveOutCard({ lease, onSaved }) {
           The keys came back while belongings were still there, which can count as accepting the home back. See what {JURISDICTION_NAMES[state] || state}'s law says below.
         </p>
       )}
-      {paperLabel && (
+      {/* A termination agreement made in the app: the signed addendum is the paper (2026-12-04). */}
+      {mo.addendumId && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-2">
+          <p className="font-medium text-stone-800">The signed agreement</p>
+          <a href="#addenda" className="text-emerald-700 hover:underline">
+            Addendum {(addenda?.addenda || []).find((a) => a.id === mo.addendumId)?.number ?? ""}, under Addenda
+          </a>
+          <span className="text-xs text-stone-500">Its end date and signing date filled in this card.</span>
+        </div>
+      )}
+      {paperLabel && !mo.addendumId && (
         <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-2">
           <p className="font-medium text-stone-800">{paperLabel}</p>
           {mo.documentKey ? (
@@ -549,7 +559,7 @@ export default function MoveOutCard({ lease, onSaved }) {
             </button>
           )}
           <input ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={handleFile} />
-          {mo.reason === "EARLY_AGREEMENT" && <p className="w-full text-xs text-stone-500">Later, an agreement made in the app will be an addendum to this lease.</p>}
+          {mo.reason === "EARLY_AGREEMENT" && <p className="w-full text-xs text-stone-500">For an agreement made outside the app. One made in the app is an addendum: start it under Addenda.</p>}
         </div>
       )}
       <div className="border-t border-stone-100 pt-2">

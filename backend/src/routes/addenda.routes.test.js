@@ -1,0 +1,215 @@
+const request = require("supertest");
+const createApp = require("../app");
+const prisma = require("../lib/prisma");
+const { normalizeTerms, questionsLeft, firstDueOnOrAfter, petRentProblem, renderAddendum, terminationMoveOut } = require("../lib/addenda");
+
+const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
+const mockR2 = {
+  getUploadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/upload/${key}`)),
+  getDownloadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/download/${key}`)),
+  deleteObject: vi.fn(() => Promise.resolve()),
+  putObject: vi.fn(() => Promise.resolve()),
+};
+const app = createApp({
+  r2: mockR2,
+  clerkMiddleware: () => (req, res, next) => next(),
+  getAuth: (req) => mockGetAuth(req),
+  clerkClient: {
+    users: {
+      getUser: () =>
+        Promise.resolve({ id: "clerk_test_user_1", primaryEmailAddressId: "e1", emailAddresses: [{ id: "e1", emailAddress: "landlord@example.com" }], firstName: "Taylor", lastName: null }),
+    },
+  },
+});
+
+async function resetDatabase() {
+  await prisma.leaseSettlement.deleteMany();
+  await prisma.lease.deleteMany();
+  await prisma.pet.deleteMany();
+  await prisma.tenant.deleteMany();
+  await prisma.property.deleteMany();
+  await prisma.entity.deleteMany();
+  await prisma.user.deleteMany();
+}
+
+describe("addenda logic", () => {
+  it("normalizes answers and refuses bad ones", () => {
+    expect(normalizeTerms("PET", { petRentCharged: true, petRentAmount: "30", effectiveDate: "2026-10-15T00:00:00Z" }).terms).toMatchObject({ petRentCharged: true, petRentAmount: 30, effectiveDate: "2026-10-15" });
+    expect(normalizeTerms("PET", { petRentAmount: "-1" }).error).toMatch(/more than \$0/);
+    expect(normalizeTerms("PET", { petRentCharged: "yes" }).error).toMatch(/true, false or blank/);
+    expect(normalizeTerms("NOPE", {}).error).toMatch(/kind must be/);
+  });
+
+  it("counts what's left: blank Yes/Nos, a Yes without its amount, the payment date for a fee or deposit", () => {
+    expect(questionsLeft("PET", { petIds: [] })).toEqual(["petIds", "effectiveDate", "petRentCharged", "petFeeCharged", "petDepositCharged"]);
+    expect(questionsLeft("PET", { petIds: ["p"], effectiveDate: "2026-10-15", petRentCharged: false, petFeeCharged: false, petDepositCharged: true })).toEqual(["petDepositAmount", "paymentDueDate"]);
+    expect(questionsLeft("TERMINATION", { endDate: "2027-01-31", feeCharged: true, feeAmount: 500 })).toEqual(["feeDueDate"]);
+    expect(questionsLeft("CUSTOM", { effectiveDate: "2026-12-01", body: "Text" })).toEqual([]);
+  });
+
+  it("starts pet rent with the first rent due on or after the addendum's date", () => {
+    expect(firstDueOnOrAfter("2026-10-15", 1).toISOString().slice(0, 10)).toBe("2026-11-01");
+    expect(firstDueOnOrAfter("2026-10-01", 1).toISOString().slice(0, 10)).toBe("2026-10-01");
+    expect(firstDueOnOrAfter("2026-10-15", 20).toISOString().slice(0, 10)).toBe("2026-10-20");
+  });
+
+  it("limits Colorado pet rent to $35 or 1.5% of the rent, whichever is greater (C.R.S. 38-12-106(2))", () => {
+    const lease = { monthlyRent: 1800, facts: {} };
+    expect(petRentProblem({ state: "CO", lease, totalPetRent: 35 })).toBeNull();
+    expect(petRentProblem({ state: "CO", lease, totalPetRent: 36 })).toMatch(/more than \$35\.00/);
+    expect(petRentProblem({ state: "CO", lease: { monthlyRent: 3000, facts: {} }, totalPetRent: 45 })).toBeNull();
+    expect(petRentProblem({ state: "WY", lease, totalPetRent: 500 })).toBeNull();
+  });
+
+  it("writes the termination agreement onto the Move-out card, unless it has another reason", () => {
+    const a = { id: "a1", kind: "TERMINATION", terms: { endDate: "2027-01-31" } };
+    expect(terminationMoveOut(a, null, new Date("2026-12-04T15:00:00Z"))).toMatchObject({ reason: "EARLY_AGREEMENT", addendumId: "a1" });
+    expect(terminationMoveOut(a, { reason: "EVICTION" }, new Date())).toBeNull();
+  });
+
+  it("states every charge, or that there is none, as the Pets clause promises", () => {
+    const lease = { startDate: new Date("2026-09-01"), rentDueDay: 1, property: { address1: "123 Main St", city: "Frederick", state: "CO", zip: "80530" }, leaseTenants: [{ role: "PRIMARY", tenant: { firstName: "Jamie", lastName: "Rivera", pets: [{ id: "p1", type: "dog", name: "Max", breed: "Labrador" }] } }] };
+    const text = renderAddendum({ addendum: { number: 1, kind: "PET", terms: { petIds: ["p1"], effectiveDate: "2026-10-15", petRentCharged: true, petRentAmount: 30, petFeeCharged: false, petDepositCharged: false } }, lease, entity: { legalName: "Steinbaugh Estates LLC" } });
+    expect(text.title).toBe("Addendum 1: Pet Addendum");
+    expect(text.paragraphs[0]).toContain("Max, a dog (Labrador), belonging to Jamie Rivera");
+    expect(text.paragraphs[1]).toContain("Starting with the rent due on November 1, 2026");
+    expect(text.paragraphs[2]).toBe("No pet fee is charged.");
+    expect(text.paragraphs[3]).toBe("No additional pet deposit is charged.");
+  });
+});
+
+describe("addenda routes", () => {
+  let user, property, tenant, pet, lease;
+  const base = () => `/api/leases/${lease.id}/addenda`;
+
+  afterAll(resetDatabase);
+
+  beforeEach(async () => {
+    mockGetAuth.mockReturnValue({ userId: "clerk_test_user_1" });
+    await resetDatabase();
+    user = await prisma.user.create({ data: { clerkId: "clerk_test_user_1", email: "landlord@example.com", name: "Taylor" } });
+    const entity = await prisma.entity.create({ data: { userId: user.id, legalName: "Steinbaugh Estates LLC", entityType: "LLC" } });
+    property = await prisma.property.create({ data: { entityId: entity.id, userId: user.id, address1: "123 Main St", city: "Frederick", state: "CO", zip: "80530" } });
+    tenant = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Jamie", lastName: "Rivera", applicationStatus: "APPROVED" } });
+    pet = await prisma.pet.create({ data: { tenantId: tenant.id, type: "dog", name: "Max" } });
+    lease = await prisma.lease.create({ data: { propertyId: property.id, userId: user.id, startDate: new Date("2026-09-01"), endDate: new Date("2027-08-31"), leaseType: "FIXED", monthlyRent: "1800.00", stage: "SIGNED", signedAt: new Date("2026-08-20") } });
+    await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: tenant.id, role: "PRIMARY" } });
+  });
+
+  async function signed(kind, terms) {
+    const created = await request(app).post(base()).send({ kind });
+    const id = created.body.addenda.at(-1).id;
+    expect((await request(app).put(`${base()}/${id}`).send(terms)).status).toBe(200);
+    expect((await request(app).post(`${base()}/${id}/lock`).send({})).status).toBe(200);
+    expect((await request(app).post(`${base()}/${id}/signed/confirm`).send({ key: `leases/${lease.id}/addenda/${id}/signed/x.pdf`, fileName: "signed.pdf" })).status).toBe(201);
+    const res = await request(app).post(`${base()}/${id}/mark-signed`).send({});
+    expect(res.status).toBe(200);
+    return { id, res };
+  }
+  const petTerms = (o = {}) => ({ petIds: [pet.id], effectiveDate: "2026-10-15", petRentCharged: true, petRentAmount: 30, petFeeCharged: false, petDepositCharged: false, ...o });
+
+  it("only adds an addendum to a signed lease", async () => {
+    await prisma.lease.update({ where: { id: lease.id }, data: { stage: "DRAFT" } });
+    const res = await request(app).post(base()).send({ kind: "PET" });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/change the lease itself/);
+  });
+
+  it("numbers addenda, counts what's left and lists the lease's pets", async () => {
+    await request(app).post(base()).send({ kind: "PET" });
+    const res = await request(app).post(base()).send({ kind: "CUSTOM" });
+    expect(res.status).toBe(201);
+    expect(res.body.addenda.map((a) => a.number)).toEqual([1, 2]);
+    expect(res.body.addenda[0].left).toContain("petIds");
+    expect(res.body.pets).toEqual([expect.objectContaining({ id: pet.id, tenantName: "Jamie Rivera" })]);
+  });
+
+  it("refuses pet rent over Colorado's limit and a pet deposit over $300", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "PET" });
+    const id = body.addenda[0].id;
+    const rent = await request(app).put(`${base()}/${id}`).send(petTerms({ petRentAmount: 50 }));
+    expect(rent.status).toBe(400);
+    expect(rent.body.error).toMatch(/Colorado limits pet rent/);
+    const deposit = await request(app).put(`${base()}/${id}`).send(petTerms({ petDepositCharged: true, petDepositAmount: 400, paymentDueDate: "2026-10-15" }));
+    expect(deposit.status).toBe(400);
+    expect(deposit.body.error).toMatch(/\$300/);
+  });
+
+  it("refuses a pet that isn't a tenant's on this lease", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "PET" });
+    const res = await request(app).put(`${base()}/${body.addenda[0].id}`).send({ petIds: ["someone-elses-pet"] });
+    expect(res.status).toBe(400);
+  });
+
+  it("holds the PDF until every question is answered", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "PET" });
+    const res = await request(app).post(`${base()}/${body.addenda[0].id}/generate-document`).send({});
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/left/);
+  });
+
+  it("locks, signs and freezes a pet addendum, and Rent Tracker adds its pet rent from the first due date", async () => {
+    const { id, res } = await signed("PET", petTerms());
+    const a = res.body.addenda.find((x) => x.id === id);
+    expect(a.stage).toBe("SIGNED");
+    expect(a.text.paragraphs[0]).toContain("Max, a dog");
+    expect(a.effects).toEqual([{ term: "petRent", amount: 30, from: "2026-11-01" }]);
+    expect((await request(app).put(`${base()}/${id}`).send({ petRentAmount: 20 })).status).toBe(409);
+    expect((await request(app).delete(`${base()}/${id}`)).status).toBe(409);
+    // A pet renamed later doesn't change the signed text.
+    await prisma.pet.update({ where: { id: pet.id }, data: { name: "Rex" } });
+    const after = await request(app).get(base());
+    expect(after.body.addenda[0].text.paragraphs[0]).toContain("Max");
+    const tracker = await request(app).get(`/api/leases/${lease.id}/rent-tracker`);
+    const byPeriod = Object.fromEntries(tracker.body.map((r) => [r.period.slice(0, 7), r.expectedPetRent]));
+    expect(byPeriod["2026-10"]).toBe(0);
+    expect(byPeriod["2026-11"]).toBe(30);
+  });
+
+  it("counts a signed pet addendum's pet rent against the lease's own pet rent limit", async () => {
+    await signed("PET", petTerms());
+    // Signed leases refuse term changes anyway; this checks the limit on a draft with the same addendum.
+    await prisma.lease.update({ where: { id: lease.id }, data: { stage: "DRAFT" } });
+    const res = await request(app).put(`/api/leases/${lease.id}`).send({ petRentAmount: 10 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/\$40\.00/);
+  });
+
+  it("cancels signing back to a draft only after the signed copy is removed", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "CUSTOM" });
+    const id = body.addenda[0].id;
+    await request(app).put(`${base()}/${id}`).send({ title: "Parking space", effectiveDate: "2026-12-15", body: "Tenant may use space 4." });
+    await request(app).post(`${base()}/${id}/lock`).send({});
+    await request(app).post(`${base()}/${id}/signed/confirm`).send({ key: `leases/${lease.id}/addenda/${id}/signed/x.pdf`, fileName: "signed.pdf" });
+    expect((await request(app).post(`${base()}/${id}/cancel-signing`).send({})).status).toBe(409);
+    expect((await request(app).delete(`${base()}/${id}/signed`)).status).toBe(200);
+    const res = await request(app).post(`${base()}/${id}/cancel-signing`).send({});
+    expect(res.status).toBe(200);
+    expect(res.body.addenda[0]).toMatchObject({ stage: "DRAFT", text: expect.objectContaining({ title: "Addendum 1: Parking space" }) });
+  });
+
+  it("refuses a termination date on or after the lease's own end", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "TERMINATION" });
+    const res = await request(app).put(`${base()}/${body.addenda[0].id}`).send({ endDate: "2027-08-31" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/already ends/);
+  });
+
+  it("a signed termination agreement fills the Move-out card, and its fee goes on the settlement once", async () => {
+    const { id, res } = await signed("TERMINATION", { endDate: "2027-01-31", feeCharged: true, feeAmount: 900, feeDueDate: "2027-01-15" });
+    expect(res.body.terminationFees).toEqual([{ addendumId: id, description: "Early termination fee (Addendum 1)", amount: 900, dueDate: "2027-01-15" }]);
+    const mo = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
+    expect(mo).toMatchObject({ reason: "EARLY_AGREEMENT", addendumId: id });
+    expect(mo.tenancyEndsOn.toISOString().slice(0, 10)).toBe("2027-01-31");
+    const charge = { description: "Early termination fee (Addendum 1)", amount: 900, addendumId: id };
+    expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(201);
+    expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(409);
+  });
+
+  it("deletes a draft", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "CUSTOM" });
+    const res = await request(app).delete(`${base()}/${body.addenda[0].id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.addenda).toEqual([]);
+  });
+});

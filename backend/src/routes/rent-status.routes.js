@@ -29,6 +29,8 @@ router.get("/", async (req, res) => {
       status: { in: ["ACTIVE", "MONTH_TO_MONTH"] },
       property: { archived: false },
     },
+    // Billed as on the lease page: through a move-out, with signed addenda's pet rent.
+    include: { moveOut: true, addenda: { where: { stage: "SIGNED" } } },
   });
 
   const results = await Promise.all(

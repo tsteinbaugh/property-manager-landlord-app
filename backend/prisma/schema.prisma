@@ -437,6 +437,7 @@ model Lease {
   moveOut         LeaseMoveOut?
   inspections     Inspection[]
   settlement      LeaseSettlement?
+  addenda         LeaseAddendum[]
 
   @@index([userId])
   @@index([propertyId])
@@ -627,11 +628,14 @@ model LeaseMoveOut {
   fileName               String?
   documentKey            String?
   uploadedAt             DateTime?
+  // The signed termination agreement addendum that filled this record in (2026-12-04).
+  addendumId             String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  lease    Lease          @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  addendum LeaseAddendum? @relation(fields: [addendumId], references: [id], onDelete: SetNull)
 }
 
 model LeaseTenantDocument {
@@ -1547,10 +1551,13 @@ model SettlementCharge {
   amount           Decimal  @db.Decimal(10, 2)
   // A charge added from a Damaged or Missing item on the move-out inspection (2026-12-03).
   inspectionItemId String?
+  // A fee from a signed termination agreement addendum (2026-12-04).
+  addendumId       String?
   createdAt        DateTime @default(now())
 
   settlement     LeaseSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
   inspectionItem InspectionItem? @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
+  addendum       LeaseAddendum?  @relation(fields: [addendumId], references: [id], onDelete: SetNull)
 
   @@index([settlementId])
 }
@@ -1642,4 +1649,41 @@ model InspectionMedia {
 
   @@index([inspectionId])
   @@index([itemId])
+}
+
+// A change to a signed lease (Taylor, 2026-11-29 and 2026-12-04): its own
+// draft, lock for signing and signed copy, like the lease. The signed lease
+// never changes; a signed addendum's terms reach the app's records from its
+// date (lib/addenda.js): a pet addendum's pet rent in Rent Tracker, a
+// termination agreement on the Move-out card and its fee on the Settlement card.
+model LeaseAddendum {
+  id            String     @id @default(cuid())
+  leaseId       String
+  // Addendum 1, 2, ... on its lease, never reused.
+  number        Int
+  // PET, TERMINATION or CUSTOM (lib/addenda.js KINDS).
+  kind          String
+  // The kind's answers (lib/addenda.js); a CUSTOM addendum's title and text too.
+  terms         Json       @default("{}")
+  stage         LeaseStage @default(DRAFT)
+  // The addendum exactly as it reads, when locked for signing (lib/addenda.js renderAddendum).
+  frozen        Json?
+  lockedAt      DateTime?
+  signedAt      DateTime?
+  // The app's PDF (a draft preview, or the copy for signature) and the uploaded signed copy.
+  generatedDocumentKey String?
+  generatedDocumentAt  DateTime?
+  documentKey          String?
+  documentFileName     String?
+  documentUploadedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lease             Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  moveOuts          LeaseMoveOut[]
+  settlementCharges SettlementCharge[]
+
+  @@unique([leaseId, number])
+  @@index([leaseId])
 }

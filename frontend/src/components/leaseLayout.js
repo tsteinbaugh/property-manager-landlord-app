@@ -132,6 +132,8 @@ export const SECTIONS = [
     title: "Lease document",
     cards: [{ kind: "document" }, { kind: "fields", anchor: "notes", title: "Notes", core: ["notes"], alwaysEditable: true }],
   },
+  // Changes after signing (Taylor, 2026-12-04); shows once the lease is signed.
+  { key: "addenda", title: "Addenda", cards: [{ kind: "addenda" }] },
   // How and when the tenancy ended, and the settlement (Taylor, 2026-12-01); shows once the lease has started.
   // Move-in and move-out inspections (Taylor, 2026-12-03); the move-out one shows with the Move-out section.
   { key: "inspections", title: "Inspections", cards: [{ kind: "inspection", which: "move-in" }, { kind: "inspection", which: "move-out" }] },

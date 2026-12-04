@@ -1,0 +1,414 @@
+import { useState } from "react";
+import { useApi } from "../hooks/useApi";
+import { CardFrame } from "./PageSections";
+import YesNo from "./YesNo";
+import { formatDay } from "../lib/dates";
+
+// Addenda to a signed lease (Taylor, 2026-11-29 and 2026-12-04; backend
+// lib/addenda.js). A signed lease never changes: a change after signing is an
+// addendum, drafted here, locked for signing, then signed with its signed copy
+// uploaded, the same steps as the lease. Once signed, its terms reach the
+// app's records from its date: a pet addendum's pet rent in Rent Tracker, a
+// termination agreement on the Move-out card and its fee on the Settlement card.
+
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
+const smallButton = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
+const primaryButton = "rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50";
+const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const STAGE = { DRAFT: "Draft", OUT_FOR_SIGNING: "Out for signing", SIGNED: "Signed" };
+
+function Field({ label, help, children }) {
+  return (
+    <div className="space-y-1">
+      <p className="font-medium text-stone-800">{label}</p>
+      {children}
+      {help && <p className="text-xs text-stone-500">{help}</p>}
+    </div>
+  );
+}
+
+function MoneyInput({ value, onChange }) {
+  return <input type="number" min="0" step="0.01" value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? null : e.target.value)} className={`${input} max-w-40`} />;
+}
+
+function DateInput({ value, onChange }) {
+  return <input type="date" value={value || ""} onChange={(e) => onChange(e.target.value || null)} className={`${input} max-w-48`} />;
+}
+
+// A Yes/No with its amount, shown once the answer is Yes.
+function Charge({ label, help, yes, amount, onYes, onAmount }) {
+  return (
+    <Field label={label} help={help}>
+      <YesNo value={yes} onChange={onYes} />
+      {yes === true && (
+        <div className="flex items-center gap-2 pt-1">
+          <span className="text-stone-600">Amount</span>
+          <MoneyInput value={amount} onChange={onAmount} />
+        </div>
+      )}
+    </Field>
+  );
+}
+
+function PetQuestions({ t, set, pets }) {
+  const ids = t.petIds || [];
+  return (
+    <>
+      <Field label="Which pets does this addendum approve?" help="Not for an assistance animal: no pet rent, fee or deposit may be charged for one.">
+        {pets.length === 0 ? (
+          <p className="text-stone-600">No pets on this lease's tenants yet. Add the pet on the tenant's page first.</p>
+        ) : (
+          pets.map((p) => (
+            <label key={p.id} className="flex items-center gap-2">
+              <input type="checkbox" checked={ids.includes(p.id)} onChange={(e) => set({ petIds: e.target.checked ? [...ids, p.id] : ids.filter((x) => x !== p.id) })} className="h-4 w-4" />
+              <span className="text-stone-700">
+                {[p.name, p.type, p.breed].filter(Boolean).join(", ")} <span className="text-stone-500">({p.tenantName})</span>
+              </span>
+            </label>
+          ))
+        )}
+      </Field>
+      <Field label="The pets may live at the property from">
+        <DateInput value={t.effectiveDate} onChange={(v) => set({ effectiveDate: v })} />
+      </Field>
+      <Charge label="Do you charge monthly pet rent for them?" help="It starts with the first rent due on or after that date, on top of any pet rent the lease already has." yes={t.petRentCharged} amount={t.petRentAmount} onYes={(v) => set({ petRentCharged: v })} onAmount={(v) => set({ petRentAmount: v })} />
+      <Charge label="Do you charge a one-time, nonrefundable pet fee?" yes={t.petFeeCharged} amount={t.petFeeAmount} onYes={(v) => set({ petFeeCharged: v })} onAmount={(v) => set({ petFeeAmount: v })} />
+      <Charge label="Do you take an additional pet deposit?" help="Refundable, held and returned like a security deposit." yes={t.petDepositCharged} amount={t.petDepositAmount} onYes={(v) => set({ petDepositCharged: v })} onAmount={(v) => set({ petDepositAmount: v })} />
+      {(t.petFeeCharged === true || t.petDepositCharged === true) && (
+        <Field label="The fee and deposit are due by">
+          <DateInput value={t.paymentDueDate} onChange={(v) => set({ paymentDueDate: v })} />
+        </Field>
+      )}
+      <Field label="Anything else about these pets (optional)" help="Printed as its own paragraph. Leave a blank line between paragraphs.">
+        <textarea rows={3} value={t.otherTerms || ""} onChange={(e) => set({ otherTerms: e.target.value })} className={input} />
+      </Field>
+    </>
+  );
+}
+
+function TerminationQuestions({ t, set }) {
+  return (
+    <>
+      <Field label="The lease ends early on" help="The tenant moves out and returns the keys by this date, and pays rent through it.">
+        <DateInput value={t.endDate} onChange={(v) => set({ endDate: v })} />
+      </Field>
+      <Charge label="Do you charge an early termination fee?" yes={t.feeCharged} amount={t.feeAmount} onYes={(v) => set({ feeCharged: v })} onAmount={(v) => set({ feeAmount: v })} />
+      {t.feeCharged === true && (
+        <Field label="The fee is due by">
+          <DateInput value={t.feeDueDate} onChange={(v) => set({ feeDueDate: v })} />
+        </Field>
+      )}
+      <Field label="Anything else you agreed (optional)" help="Printed as its own paragraph. Leave a blank line between paragraphs.">
+        <textarea rows={3} value={t.otherTerms || ""} onChange={(e) => set({ otherTerms: e.target.value })} className={input} />
+      </Field>
+    </>
+  );
+}
+
+function CustomQuestions({ t, set }) {
+  return (
+    <>
+      <Field label="Title" help={'Printed as "Addendum N: [title]". Leave blank for "Addendum".'}>
+        <input value={t.title || ""} onChange={(e) => set({ title: e.target.value })} maxLength={120} className={input} />
+      </Field>
+      <Field label="It takes effect on">
+        <DateInput value={t.effectiveDate} onChange={(v) => set({ effectiveDate: v })} />
+      </Field>
+      <Field label="What it says" help="Leave a blank line between paragraphs. Each prints numbered.">
+        <textarea rows={6} value={t.body || ""} onChange={(e) => set({ body: e.target.value })} className={input} />
+      </Field>
+    </>
+  );
+}
+
+function AddendumText({ text }) {
+  if (!text) return null;
+  return (
+    <div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-stone-800">
+      <p className="font-semibold">{text.title}</p>
+      <p>{text.intro}</p>
+      <ol className="list-decimal space-y-1.5 pl-5">
+        {text.paragraphs.map((p, i) => (
+          <li key={i}>{p}</li>
+        ))}
+      </ol>
+      <p>{text.closing}</p>
+    </div>
+  );
+}
+
+function effectLine(e, number) {
+  const by = `Addendum ${number}`;
+  if (e.term === "petRent") return `Pet rent: ${money(e.amount)} a month more from the rent due ${formatDay(e.from)}, in Rent Tracker (changed by ${by}).`;
+  if (e.term === "petDeposit") return `Pet deposit: ${money(e.amount)} more, due ${formatDay(e.from)}. Record it under Deposits held once it's paid.`;
+  if (e.term === "petFee") return `Pet fee: ${money(e.amount)}, due ${formatDay(e.from)}.`;
+  if (e.term === "endDate") return `The tenancy ends ${formatDay(e.date)}, on the Move-out card (changed by ${by}).`;
+  return null;
+}
+
+function Addendum({ a, data, base, onChange, onSigned }) {
+  const api = useApi();
+  const [t, setT] = useState(a.terms || {});
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const url = `${base}/${a.id}`;
+  const draft = a.stage === "DRAFT";
+  const set = (patch) => {
+    setT((cur) => ({ ...cur, ...patch }));
+    setDirty(true);
+  };
+
+  async function run(key, fn) {
+    setBusy(key);
+    setError(null);
+    try {
+      const next = await fn();
+      if (next) onChange(next);
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+  const save = () => run("save", () => api.put(url, t)).then((ok) => ok && setDirty(false));
+  async function openFile(path, body) {
+    await run(path, async () => {
+      if (body) await api.post(`${url}/generate-document`, body).then(onChange);
+      const { downloadUrl } = await api.get(`${url}/${path}?timeZone=${encodeURIComponent(TIME_ZONE)}`);
+      window.open(downloadUrl, "_blank", "noopener,noreferrer");
+      return null;
+    });
+  }
+  async function upload(file) {
+    await run("upload", async () => {
+      const { uploadUrl, key } = await api.post(`${url}/signed/upload-url`, { fileName: file.name, contentType: file.type });
+      const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+      if (!put.ok) throw new Error("Upload to storage failed");
+      return api.post(`${url}/signed/confirm`, { key, fileName: file.name });
+    });
+  }
+
+  const left = a.left.length;
+  return (
+    <div className="space-y-3 rounded-lg border border-stone-200 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold text-stone-900">{a.text?.title || `Addendum ${a.number}`}</p>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${a.stage === "SIGNED" ? "bg-emerald-50 text-emerald-800" : a.stage === "DRAFT" ? "bg-stone-100 text-stone-700" : "bg-sky-50 text-sky-800"}`}>
+          {STAGE[a.stage]}
+          {a.stage === "SIGNED" && a.signedAt ? ` ${formatDay(a.signedAt)}` : ""}
+          {draft && left > 0 ? ` · ${left} left` : ""}
+        </span>
+      </div>
+      {error && <p className="text-red-700">{error}</p>}
+
+      {draft && (
+        <>
+          {a.kind === "PET" && <PetQuestions t={t} set={set} pets={data.pets} />}
+          {a.kind === "TERMINATION" && <TerminationQuestions t={t} set={set} />}
+          {a.kind === "CUSTOM" && <CustomQuestions t={t} set={set} />}
+          {(data.education?.[a.kind] || []).length > 0 && (
+            <details className="rounded-lg bg-stone-50 px-3 py-2">
+              <summary className="cursor-pointer font-medium text-stone-700">Things to know</summary>
+              <div className="mt-2 space-y-2">
+                {data.education[a.kind].map((e) => (
+                  <div key={e.id}>
+                    <p className="font-medium text-stone-800">{e.title}</p>
+                    <p className="text-stone-600">{e.bodyText}</p>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={!dirty || Boolean(busy)} onClick={save} className={primaryButton}>
+              {busy === "save" ? "Saving..." : "Save"}
+            </button>
+          </div>
+          {a.problems.refuse.map((p) => (
+            <p key={p} className="rounded-lg bg-red-50 px-3 py-2 text-red-800">{p}</p>
+          ))}
+          {a.problems.warn.map((p) => (
+            <p key={p} className="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">{p}</p>
+          ))}
+          <details>
+            <summary className="cursor-pointer text-stone-700">How it reads{dirty ? " (as last saved)" : ""}</summary>
+            <div className="mt-2">
+              <AddendumText text={a.text} />
+            </div>
+          </details>
+          <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+            <button type="button" disabled={dirty || left > 0 || a.problems.refuse.length > 0 || Boolean(busy)} onClick={() => openFile("generated-document-url", { timeZone: TIME_ZONE })} className={smallButton}>
+              {busy === "generated-document-url" ? "Making the PDF..." : "Preview PDF"}
+            </button>
+            {confirm === "lock" ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-stone-700">Locking freezes the text and makes the copy for signature.</span>
+                <button type="button" disabled={Boolean(busy)} onClick={() => run("lock", () => api.post(`${url}/lock`, { timeZone: TIME_ZONE })).then(() => setConfirm(null))} className={primaryButton}>
+                  Lock it
+                </button>
+                <button type="button" onClick={() => setConfirm(null)} className={smallButton}>
+                  Not yet
+                </button>
+              </span>
+            ) : (
+              <button type="button" disabled={dirty || left > 0 || a.problems.refuse.length > 0 || Boolean(busy)} onClick={() => setConfirm("lock")} className={smallButton}>
+                Lock for signing
+              </button>
+            )}
+            {confirm === "delete" ? (
+              <span className="flex items-center gap-2">
+                <button type="button" onClick={() => run("delete", () => api.del(url))} className="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50">
+                  Delete this draft
+                </button>
+                <button type="button" onClick={() => setConfirm(null)} className={smallButton}>
+                  Keep it
+                </button>
+              </span>
+            ) : (
+              <button type="button" onClick={() => setConfirm("delete")} className="px-2 py-1.5 text-sm text-red-600 hover:underline">
+                Delete
+              </button>
+            )}
+          </div>
+          {(dirty || left > 0) && <p className="text-xs text-stone-500">{dirty ? "Save first." : "Answer every question to make the PDF."}</p>}
+        </>
+      )}
+
+      {!draft && (
+        <>
+          <details open={a.stage === "OUT_FOR_SIGNING"}>
+            <summary className="cursor-pointer text-stone-700">How it reads</summary>
+            <div className="mt-2">
+              <AddendumText text={a.text} />
+            </div>
+          </details>
+          {a.effects.length > 0 && (
+            <ul className="list-disc space-y-1 pl-5 text-stone-700">
+              {a.effects.map((e, i) => (
+                <li key={i}>{effectLine(e, a.number)}</li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
+            {a.hasGeneratedDocument && (
+              <button type="button" disabled={Boolean(busy)} onClick={() => openFile("generated-document-url")} className={smallButton}>
+                Copy for signature
+              </button>
+            )}
+            {a.signedCopy && (
+              <button type="button" disabled={Boolean(busy)} onClick={() => openFile("signed/download-url")} className={smallButton}>
+                Signed copy
+              </button>
+            )}
+            {a.stage === "OUT_FOR_SIGNING" && !a.signedCopy && (
+              <label className={`${smallButton} cursor-pointer`}>
+                {busy === "upload" ? "Uploading..." : "Upload the signed copy"}
+                <input
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png"
+                  className="hidden"
+                  disabled={Boolean(busy)}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) upload(f);
+                  }}
+                />
+              </label>
+            )}
+            {a.stage === "OUT_FOR_SIGNING" && a.signedCopy && (
+              <>
+                <span className="text-xs text-stone-500">
+                  {a.signedCopy.fileName}, uploaded {formatDay(a.signedCopy.uploadedAt)}
+                </span>
+                <button type="button" disabled={Boolean(busy)} onClick={() => run("remove", () => api.del(`${url}/signed`))} className="px-2 py-1.5 text-sm text-red-600 hover:underline">
+                  Remove
+                </button>
+              </>
+            )}
+          </div>
+          {a.stage === "OUT_FOR_SIGNING" && (
+            <div className="flex flex-wrap items-center gap-2">
+              {confirm === "sign" ? (
+                <>
+                  <span className="text-stone-700">Signed is for good: the addendum can't be changed or deleted afterward, and its terms reach your records.</span>
+                  <button type="button" disabled={Boolean(busy)} onClick={() => run("sign", () => api.post(`${url}/mark-signed`, {})).then((ok) => { setConfirm(null); if (ok) onSigned(); })} className={primaryButton}>
+                    Mark as signed
+                  </button>
+                  <button type="button" onClick={() => setConfirm(null)} className={smallButton}>
+                    Not yet
+                  </button>
+                </>
+              ) : (
+                <button type="button" disabled={!a.signedCopy || Boolean(busy)} onClick={() => setConfirm("sign")} className={primaryButton}>
+                  Mark as signed
+                </button>
+              )}
+              <button type="button" disabled={Boolean(a.signedCopy) || Boolean(busy)} onClick={() => run("cancel", () => api.post(`${url}/cancel-signing`, {}))} className={smallButton}>
+                Cancel signing
+              </button>
+              {!a.signedCopy && <span className="text-xs text-stone-500">Upload the signed copy to mark it signed. Canceling returns it to a draft.</span>}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function AddendaCard({ lease, data, onChange, onLeaseChanged }) {
+  const api = useApi();
+  const [kind, setKind] = useState("");
+  const [error, setError] = useState(null);
+  const base = `/api/leases/${lease.id}/addenda`;
+  if (!data) return null;
+  const left = data.addenda.filter((a) => a.stage === "DRAFT").reduce((n, a) => n + a.left.length, 0);
+  const closed = Boolean(lease.settlement?.closedAs);
+
+  async function start() {
+    setError(null);
+    try {
+      onChange(await api.post(base, { kind }));
+      setKind("");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <CardFrame
+      id="addenda"
+      title="Addenda"
+      left={left}
+      alwaysEditable
+      note="The signed lease doesn't change. A change after signing is an addendum: drafted here, locked for signing, then signed. Once signed, its terms reach Rent Tracker and the Move-out card from its date."
+    >
+      {error && <p className="text-red-700">{error}</p>}
+      {data.addenda.length === 0 && <p className="text-stone-500">None yet.</p>}
+      {data.addenda.map((a) => (
+        // Keyed by stage too, so the questions reset from the saved answers after a lock or cancel.
+        <Addendum key={`${a.id}:${a.stage}`} a={a} data={data} base={base} onChange={onChange} onSigned={onLeaseChanged} />
+      ))}
+      {data.canAdd && !closed && (
+        <div className="flex flex-wrap items-center gap-2">
+          <select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
+            <option value="">New addendum...</option>
+            {data.kinds.map((k) => (
+              <option key={k.key} value={k.key}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+          <button type="button" disabled={!kind} onClick={start} className={smallButton}>
+            Start
+          </button>
+        </div>
+      )}
+    </CardFrame>
+  );
+}

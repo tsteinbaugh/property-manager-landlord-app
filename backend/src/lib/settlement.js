@@ -25,7 +25,7 @@ function computeSettlement({ rows, deposits, settlement }) {
   const rentOwed = sum(rows, (r) => r.rentBalance);
   const lateFeesOwed = sum(rows, (r) => r.feeBalance);
   const charges = [
-    ...(settlement?.charges || []).map((c) => ({ id: c.id, description: c.description, amount: cents(c.amount), from: "SETTLEMENT", inspectionItemId: c.inspectionItemId || null })),
+    ...(settlement?.charges || []).map((c) => ({ id: c.id, description: c.description, amount: cents(c.amount), from: "SETTLEMENT", inspectionItemId: c.inspectionItemId || null, addendumId: c.addendumId || null })),
     ...deposits.flatMap((d) => (d.deductions || []).map((x) => ({ id: x.id, description: x.description, amount: cents(x.amount), from: d.type === "PET" ? "PET_DEPOSIT" : "SECURITY_DEPOSIT" }))),
   ];
   const chargesTotal = sum(charges, (c) => c.amount);

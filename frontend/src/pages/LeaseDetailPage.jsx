@@ -8,6 +8,7 @@ import TenantDocumentsCard from "../components/TenantDocumentsCard";
 import MoveOutCard from "../components/MoveOutCard";
 import SettlementCard from "../components/SettlementCard";
 import InspectionCard from "../components/InspectionCard";
+import AddendaCard from "../components/AddendaCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
@@ -68,6 +69,7 @@ export default function LeaseDetailPage() {
   const [pets, setPets] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [inspections, setInspections] = useState([]);
+  const [addenda, setAddenda] = useState(null);
 
   // Reloads in place: only the first load shows "Loading...", so saving a card
   // never sends the page back to the top.
@@ -75,7 +77,7 @@ export default function LeaseDetailPage() {
     setLoading(true);
     try {
       const data = await api.get(`/api/leases/${id}`);
-      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData] = await Promise.all([
+      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData, addendaData] = await Promise.all([
         api.get(`/api/tenants?propertyId=${data.propertyId}`),
         api.get(`/api/deposits?leaseId=${id}`),
         api.get(`/api/occupants?leaseId=${id}`),
@@ -83,6 +85,7 @@ export default function LeaseDetailPage() {
         api.get(`/api/vehicles?leaseId=${id}`),
         api.get(`/api/leases/${id}/applicability`).catch(() => null),
         api.get(`/api/leases/${id}/inspections`).catch(() => []),
+        api.get(`/api/leases/${id}/addenda`).catch(() => null),
       ]);
       setLease(data);
       setApplicability(applies);
@@ -92,6 +95,7 @@ export default function LeaseDetailPage() {
       setPets(petData);
       setVehicles(vehicleData);
       setInspections(inspectionData);
+      setAddenda(addendaData);
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -259,7 +263,7 @@ export default function LeaseDetailPage() {
 
   // Move-out shows once the lease has started, or once one is recorded.
   const started = lease.startDate && String(lease.startDate).slice(0, 10) <= new Date().toISOString().slice(0, 10);
-  const sections = SECTIONS.filter((s) => s.key !== "moveout" || started || lease.moveOut).map((s) => {
+  const sections = SECTIONS.filter((s) => (s.key !== "moveout" || started || lease.moveOut) && (s.key !== "addenda" || lease.stage === "SIGNED")).map((s) => {
     if (s.key !== "rules") return s;
     const other = otherCard(catalog);
     return other.ids.length ? { ...s, cards: [...s.cards, other] } : s;
@@ -271,6 +275,7 @@ export default function LeaseDetailPage() {
     // Documents are given at and after signing, so they count on a locked lease too.
     if (s.key === "give") return (lease.tenantDocuments || []).filter((d) => !d.done).length;
     if (s.key === "moveout") return lease.moveOut?.left?.length || 0;
+    if (s.key === "addenda") return (addenda?.addenda || []).filter((a) => a.stage === "DRAFT").reduce((n, a) => n + a.left.length, 0);
     if (s.key === "inspections") return inspections.filter((i) => !i.frozen && !(i.kind === "MOVE_OUT" && lease.settlement?.closedAs)).reduce((n, i) => n + i.left, 0);
     if (frozen) return 0;
     if (s.key === "clauses")
@@ -289,9 +294,11 @@ export default function LeaseDetailPage() {
       case "fields":
         return <LeaseCard key={card.anchor} lease={lease} catalog={catalog} card={card} onSaved={load} />;
       case "moveOut":
-        return <MoveOutCard key="move-out" lease={lease} onSaved={load} />;
+        return <MoveOutCard key="move-out" lease={lease} addenda={addenda} onSaved={load} />;
       case "settlement":
-        return <SettlementCard key="settlement" lease={lease} onSaved={load} />;
+        return <SettlementCard key="settlement" lease={lease} addenda={addenda} onSaved={load} />;
+      case "addenda":
+        return <AddendaCard key="addenda" lease={lease} data={addenda} onChange={setAddenda} onLeaseChanged={load} />;
       case "inspection": {
         const kind = card.which === "move-in" ? "MOVE_IN" : "MOVE_OUT";
         const inspection = inspections.find((i) => i.kind === kind) || null;
@@ -395,6 +402,12 @@ export default function LeaseDetailPage() {
             </LeaseCard>
             <LeaseCard lease={lease} catalog={catalog} card={petsCard(lease)} onSaved={load}>
               <RecordList items={pets} empty={noPetsText(lease)} summary={(x) => [x.name, x.type, x.breed].filter(Boolean).join(" · ")} />
+              {/* Signed pet addenda change the pet rent from their date (2026-12-04). */}
+              {(addenda?.addenda || []).flatMap((a) => a.effects.filter((e) => e.term === "petRent").map((e) => (
+                <p key={`${a.id}-rent`} className="text-stone-600">
+                  Pet rent changed by <a href="#addenda" className="text-emerald-800 underline">Addendum {a.number}</a>: ${Number(e.amount).toFixed(2)} a month more from the rent due {formatDay(e.from)}.
+                </p>
+              )))}
             </LeaseCard>
             <CardFrame id="vehicles" title="Vehicles">
               <RecordList

@@ -95,7 +95,7 @@ function AddPayment({ base, leaseBase, onDone, closed }) {
   );
 }
 
-export default function SettlementCard({ lease, onSaved }) {
+export default function SettlementCard({ lease, addenda = null, onSaved }) {
   const api = useApi();
   const base = `/api/leases/${lease.id}/settlement`;
   const [s, setS] = useState(null);
@@ -189,7 +189,7 @@ export default function SettlementCard({ lease, onSaved }) {
           <Line label="Unpaid rent" amount={f.rentOwed} note={`From Rent Tracker${lease.moveOut.rentThrough ? `, billed through ${formatDay(lease.moveOut.rentThrough)}` : ""}`} />
           <Line label="Unpaid late fees" amount={f.lateFeesOwed} />
           {f.charges.map((c) => (
-            <Line key={c.id} label={c.description} amount={c.amount} note={c.inspectionItemId ? "from the move-out inspection" : FROM[c.from]}>
+            <Line key={c.id} label={c.description} amount={c.amount} note={c.inspectionItemId ? "from the move-out inspection" : c.addendumId ? "from the signed termination agreement" : FROM[c.from]}>
               {!closed && c.from === "SETTLEMENT" && (
                 <button type="button" onClick={() => run(() => api.del(`${base}/charges/${c.id}`))} className="text-xs text-red-600 hover:underline">
                   Remove
@@ -199,6 +199,21 @@ export default function SettlementCard({ lease, onSaved }) {
           ))}
           <Line label="Total charges" amount={f.totalOwed} strong />
         </div>
+        {/* A signed termination agreement's fee (2026-12-04): added only if it's still owed, the landlord's call. */}
+        {!closed &&
+          (addenda?.terminationFees || [])
+            .filter((fee) => !f.charges.some((c) => c.addendumId === fee.addendumId))
+            .map((fee) => (
+              <div key={fee.addendumId} className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-stone-50 px-3 py-2">
+                <span className="text-stone-700">
+                  {fee.description}: {money(fee.amount)}
+                  {fee.dueDate ? `, due ${formatDay(fee.dueDate)}` : ""}. If it hasn't been paid,
+                </span>
+                <button type="button" onClick={() => run(() => api.post(`${base}/charges`, { description: fee.description, amount: fee.amount, addendumId: fee.addendumId }))} className="rounded-lg border border-stone-300 px-3 py-1 text-xs font-medium text-stone-700 hover:bg-white">
+                  Add charge
+                </button>
+              </div>
+            ))}
         {!closed && (
           <form onSubmit={addCharge} className="mt-2 space-y-1">
             <div className="flex gap-2">
@@ -208,7 +223,7 @@ export default function SettlementCard({ lease, onSaved }) {
                 Add
               </button>
             </div>
-            <p className="text-xs text-stone-500">Damage, cleaning, rekeying, unreturned keys. Charges from the move-out inspection will come in here once inspections are built.</p>
+            <p className="text-xs text-stone-500">Damage, cleaning, rekeying, unreturned keys. Items on the move-out inspection are added there, with Add charge.</p>
           </form>
         )}
       </div>
