@@ -1576,3 +1576,21 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Check
 - Quote check: 0 missing pieces across 23 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 427 rule rows).
+
+## Pueblo rows: round 1 (2026-12-03)
+- **Report:** `check-pueblo-2026-12-03-r1.md`. 1 serious, 5 minor, 17 OK. All quotes verbatim; the AO 18-02 and 16-07 OCR matches the page images.
+- **Serious: `sheriff-faq-notices`.** The FAQ's "no written notice when the term ends" is now sized:
+  - for part 13 premises, holding over isn't a cause, so ending a tenancy at the end of the term needs a for-cause ground or a 90-day no-fault notice (38-12-1303(2)(c), (3), (5));
+  - for exempt premises, 13-40-107(1) has the landlord serve a non-renewal notice, and 107(4) excuses only the tenant;
+  - "exempt residential premises" is now spelled out (38-12-1302(1)).
+- **Minor:**
+  - dockets: (a.5) turns on asserting the 104(4)(a) defense, and the four categories are kept;
+  - ZIP-code mileage: within one operational period;
+  - lease termination: fixed-term non-renewal and 107(4);
+  - liens: the 102(3)(b) access duty;
+  - 18-05: no deposit at filing means the appeal isn't perfected, and a missed later deposit means affirm.
+- **The checker's answers:**
+  - the $210 writ fee is $10 over the cap (mileage is billed separately);
+  - pets are the only item the FAQ's exempt list leaves out;
+  - AO 18-05 conflicts with 13-6-410 only in small claims appeals.
+- Each fix was applied after Claude Code read its source. Guard OK.
