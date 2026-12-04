@@ -2218,3 +2218,17 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Home rule:** `places-CO.csv` had the field blank; set to "home rule" (Charter in Part I; 14-416(a)).
 - **Queue:** status CHECKING, as for Wheat Ridge (HAS_RULES needs citations); the searched field marks it PARTIAL with rules found.
 - **Open:** ordinances after Ord. No. 1, 2026 and the 1-38 fee schedules (needs-taylor item 28); the 2021 IPMC base text is not on disk; table 24-4-3 (livestock) prints garbled; Weld County is its own unit.
+
+### Westminster rows: round 3, spot-check, VERIFIED (2026-12-04)
+- **Report:** `check-westminster-2026-12-03-r3.md`. 1 serious and 7 minor findings in 8 rows (9 replacements, 1 citation row added).
+- **Serious, floor area:** the worked example said 650 square feet for five people. 11-12-4(B)(2)(a) (read: 150 for the first, 100 for each additional) gives 550, so it's corrected. The error understated the lawful household size.
+- **Minor fixes:**
+  - inspections: the tenant's say covers any leased unit, and refusing entry under a court order breaks the Rental Code (11-12-11(C), 11-12-14(D)), with a citation row added;
+  - six citation notes now carry 1-23-3(C)'s 10-day wait and (E)'s cumulative remedies.
+- **Spot-check** by Claude Code against the code text, all matching:
+  - 5-12 (owner or agent within 50 miles);
+  - 11-12 heat (68°F, October through April);
+  - 4-4-3(C) (the 30-consecutive-day exemption);
+  - 6-17-3(B) (knowingly renting to a sexual predator for a residence that violates the chapter);
+  - sidewalk snow (24 hours after the last measurable snowfall).
+- **Verified:** the 19 rows and their citation rows, still inactive. Ordinances after December 15, 2025 and the fee resolutions (needs-taylor item 26) stay open before go-live, as for the other verified places.
