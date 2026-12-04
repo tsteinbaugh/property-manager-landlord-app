@@ -1594,3 +1594,13 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - pets are the only item the FAQ's exempt list leaves out;
   - AO 18-05 conflicts with 13-6-410 only in small claims appeals.
 - Each fix was applied after Claude Code read its source. Guard OK.
+
+## Pueblo rows: round 2 (2026-12-03)
+- **Report:** `check-pueblo-2026-12-03-r2.md`. 0 serious, 5 minor, 18 OK. Round 1's end-of-term analysis holds for covered and exempt premises.
+- **Applied** by Claude Code after reading each source:
+  - faq-notices: 1302(1)(e) is about how long the tenant has been a tenant, not the lease length (my round 1 wording followed the checker's misreading); the 45-day notice for an active-duty landlord's or spouse's move-in (1303(3)(c)(II)), worded by Claude Code from the subsection rather than "some military move-ins";
+  - faq-lease-termination: "exempt residential premises" spelled out;
+  - faq-procedure: 112(1)'s notice trigger;
+  - faq-liens: 109(1)'s $90 keeping-cost cap and the residue;
+  - which-orders-govern: 18-02 and 13-06 reach county civil cases.
+- Guard OK.
