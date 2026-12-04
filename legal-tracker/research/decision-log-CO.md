@@ -2409,3 +2409,71 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - **Rule 80 reads (Claude Code):** the two rows round 3 changed in `rule` or `quote` (closures, 2021-03) machine-checked against the county page, Rule 306(a) with its annotations cut and the order's OCR and text layer: 18 pieces, 0 missing; a planted near miss caught.
 - **Spot-check (Claude Code, official 2026 C.R.S. text):** payment and balances against 30-1-106(1)-(3) and 30-1-116(1); civil service against 30-1-104(1)(h.5)(II) and 30-1-105.5(1)-(2); eviction not published against 13-40-112(1)-(4) and 13-40-122(1)(a), (a.5), (b), (c); 2021-01 against 13-40-113.5(1)(a), (2); closures against C.R.C.P. 306(a). All match.
 - **Merged:** 16 rows VERIFIED into `court-rules-CO.csv` (4 district rows after the 7th JD block, 12 court rows at the end), read back field by field against staging (0 differences; the 526 earlier rows unchanged); staging removed. The 16th JD, Otero County Court and its Small Claims Division are RESEARCHED in `courts-CO.csv`. Guard: 151 courts, 542 rule rows OK.
+
+## Alamosa rows: drafting (2026-12-04)
+Phase 4, unit 16 (busiest first): Alamosa County Court (Alamosa; no other location), its Small Claims Division and the 12th JD, District Court (Alamosa, Conejos, Costilla, Mineral, Rio Grande and Saguache; the other five county courts are later units, and the district rows apply to them). 16 rows in `staging/court-alamosa.csv`, all NEEDS_REVIEW, last checked 2026-12-04:
+- district layer, "12th Judicial District, District Court": 9;
+- court layer, Alamosa County Court: 6 (one of them the sheriff, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding), with case annotations cut out first (Lexis rule files after their "Annotations"/"ANNOTATION" heading; C.R.S. ANNOTATION blocks to the next section heading): 165 pieces, 0 missing, none matched only without spaces. `--negative-test` plants twelve pieces and all twelve were caught: a made-up sentence; nine near misses (Thursdays for the Wednesday returns, 4:30 for 2011-04's 4:00 p.m., $25.00 for 2017-01's $50.00, "Expedited (14 days)" for 10, an $89.00 jury fee for $98.00, "for one year after" in 2017-02, a wrong Webex code digit, "Monday through Friday" for the sheriff's Monday through Thursday, "at least ten days" for 13-40-112(3)'s seven); and two pieces found only in annotations (the Rule 306 Rule of Seven comment and a title 13 case annotation; the script confirms both are in the raw files, so the cut is what catches them). The build script is `~/court-corpus-build/CO/tools/build-alamosa-staging.py` (rows in `alamosa-rows.py`); it also checks that every id a row names exists and every source file is on disk. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/alamosa/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 59 requests through `tools/fetch-alamosa.sh`, plain curl, one at a time, at least 5 seconds apart, 2026-12-04T23:09:11Z to 23:19:59Z; the script stops all requests to a host at its first non-200 or bot page. Text in `alamosa/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`; .docx through `tools/docx2txt.py`).
+- coloradojudicial.gov (52, all 200; no 403, 429, CAPTCHA or bot page): the Alamosa County page (topic 10); the Alamosa Combined Court location page; Advisements & Local Court Procedure and FAQ (both "under construction"); Court Business Resources; Judges and Staff; Self-Help Resources & Services; Virtual Courtrooms (and the county page's Webex link, the same page); Collections & Payments D12; the 12th JD Transcript Ordering Policy (April 2024); the Chief Judge Orders and Directives listing, all 7 pages (62 items); 29 listed orders (below); the Eviction Clinic PowerPoint (September 2026), the E-Filing Primer and the jury trial brochure linked from the self-help page; site searches for "Alamosa eviction", "Alamosa small claims" and "12th judicial district local rules" (all "No results found.").
+- **alamosacounty.colorado.gov (1 request): refused.** The home page failed at the TLS handshake (curl exit 35, "sslv3 alert handshake failure", no HTTP status) at 23:18:48Z. It was the only request to that site; the script blocked the host at once. No retry, no change of client, no workaround. Logged in `alamosa/FAILURES.txt` and `needs-taylor.md` ("Alamosa County's colorado.gov site (alamosacounty.colorado.gov) refused the connection ...").
+- www.alamosacounty.org ("Alamosa County, CO | Official Website"; 6, all 200): the home page, Departments, Sheriff (/185/Sheriff), a site search for "civil process" (no results in the saved page; they may load by script, so weak evidence) and the site map (no other sheriff page). A web search (not relied on) found no Alamosa civil process fee schedule.
+- Not fetched: the JDF 4 PDF, the live-captioning PDF, Cases of Interest, Jury, Probation, Bond Hearing Schedule, ADA, interpreter, records and Find a Mediator pages, the Warranty of Habitability and mobile home slides, the clinic flyers, the truancy, domestic relations and probate materials, the 33 listed orders read by title only, and the other five counties' pages (later units).
+- **OCR and scans:** 2003-02, 2003-06 and 2011-04 are scans with no usable text layer, and the E-Filing Primer is image only; each was OCR'd at 300 dpi with tesseract (`tools/ocr-alamosa.sh`; `alamosa/ocr/`, page images kept; copied to `txt/*.ocr.txt`, marked OCR). 2003-06's OCR reads "12™" for 12th; the quote is cut there. The other orders are born digital (2003-09's recitals are letter-spaced in its text layer; not quoted).
+- Copied for the quote check: `crt-co-alamosa-clerk-filing` quotes the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; rows quote C.R.C.P. 305.5(o), 306(a), 312(a), 411(b), 507 and 515(a) from `rules/lexis/` (rule text only) and C.R.S. title 13 from the official 2026 text (annotations cut).
+
+### Which orders govern Alamosa County
+- The 12th JD is Alamosa, Conejos, Costilla, Mineral, Rio Grande and Saguache Counties. In Alamosa County the district court and the county court sit together at the Alamosa Combined Court, 8955 Independence Way.
+- No local rules are linked from the county page (its "Advisements & Local Court Procedure" page is under construction), and the site search found none (weak evidence, as for the earlier districts).
+- The listing holds 62 items (2003-2025), all tagged for the six counties; none is on eviction or small claims procedure. Read in full: 2025-01, 2024-02, 2023-02, 2022-02, 2022-01, 2021-03, 2021-01, 2020-09, 2020-08, 2020-07, 2020-06, 2020-03, 2020-01, 2018-03, 2017-02, 2017-01, 2016-06, 2015-02, 2014-02, 2013-03, 2012-03, 2011-04, 2011-02, 2010-01, 2005-06, 2004-02, 2003-09, 2003-06, 2003-02. Rows: 2017-01, 2003-06, 2011-04 and 2021-01 (filing); 2016-06 (closures); 2024-02 and 2010-01 (devices); 2020-01 (civility); 2013-03 and 2012-03 (weapons, smoking); 2005-06, 2003-09, 2011-02 and the Transcript Ordering Policy; 2017-02 and 2015-02 (exhibits); and `crt-co-12jd-which-orders-govern`. Read, no row: 2025-01 (civil arrests), 2023-02 (legal advertising), the COVID orders (superseded or ended, except 2021-01's counter hours), 2020-07 (SB 20-211 collection notice "for the duration of SB20-211"), 2018-03 (in camera, criminal), 2014-02 (acting judges), 2004-02 (reporter priorities), 2003-02 (attorney withdrawals).
+
+### Findings
+- **Filing:** in person at the clerk's counter; parties without attorneys file on paper, scanned at no charge; attorneys must e-file (2017-01; $50 a paper document after notice, which fits C.R.C.P. 305.5(o)); no fax filings (2003-06). Public hours by order 8:00-noon and 1:00-4:00 (2011-04, 2021-01); the pages say 8:00-5:00.
+- **Returns:** "Alamosa County Court Civil Return Dates are set on Wednesdays at 8:30 a.m." (county page); evictions not named.
+- **Judges:** County Court Judges Jason Kelly (all six counties) and Daniel Walzl (Alamosa); the virtual page also lists Tamara Sullivan (Costilla County Judge under 2014-02).
+- **Remote:** the Virtual Courtrooms page requires prior approval (as in Otero, Montrose, La Plata, Garfield and Fremont); the jury brochure says parties can't appear virtually for a jury trial.
+- **Recordings:** copies only for small claims appeals (2005-06), which fits 13-6-410; transcripts through the Transcript Coordinator on JDF 4, started only after payment arrangements.
+- **Exhibits:** a party without an attorney leaves physical exhibits with the court through the appeal period; in e-filed cases a photo of each physical exhibit is e-filed in advance; audio and video on flash drive or DVD.
+- **Mediation:** no order or program published; the self-help page's Eviction Clinic slides mention court referrals to the Center for Restorative Programs.
+- **The sheriff:** the county's Sheriff page publishes no civil process information.
+
+### Where a court practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-alamosa-remote`: the virtual page's prior approval vs. 13-40-113.5(1)(a) in residential county court evictions (as in the earlier units).
+2. `crt-co-12jd-jury-brochure`: "Parties cannot appear virtually for a jury trial" vs. 13-40-113.5(1)(a)'s "at any ... trial" in a residential county court eviction. The published brochure itself carries a Word comment recording county judges' unease on this point (notes only).
+3. `crt-co-alamosa-clerk-filing`: the statewide page's fee-waiver e-filing bar vs. 13-40-113.5(1)(b); whether they mesh is for the courts (as in the earlier units).
+4. Differences, not called conflicts, stated in the rows:
+   - `crt-co-12jd-filing-efiling-hours`: the orders' public hours (8-noon, 1-4) vs. the pages' 8-5;
+   - `crt-co-12jd-devices`: 2010-01's "phone function must be off" vs. 2024-02's muted devices;
+   - `crt-co-12jd-exhibits` and `crt-co-alamosa-sc-not-published`: whether small claims cases are "e-filed" cases;
+   - `crt-co-alamosa-self-help`: the coordinator named Lisa Mizell on one page and Caitlin Mizell on another; the clinic slides call the writ form "JDF 103" (the Answer);
+   - `crt-co-alamosa-civil-return-dates`: the return line doesn't say it covers evictions; a holiday or closure on the only Wednesday in a 7-to-14-day window would leave none (13-40-111(1) controls).
+   - Fits the rule above, not called a conflict: 2017-01 with C.R.C.P. 305.5(o); 2005-06 with 13-6-410; the brochure's $98 jury fee and juror meals with 13-71-144(1)(b)-(c) and 13-71-145; Wednesday returns with 13-40-111(1).
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026: 13-6-410; 13-40-111(1); 13-40-112(3); 13-40-113(4)(c); 13-40-113.5; 13-71-144(1); 13-71-145.
+- C.R.C.P. 305.5(c), (o); 306(a); 312(a); 411(b); 507; 515(a) (`rules/lexis/`, rule text only).
+- Statewide VERIFIED rows taken as given and pointed to, each named in its row.
+- Not read, so no row states them: CJD 95-01, 05-01, 05-03 (transcript rates and dates), 11-01; C.R.C.P. 121 § 1-25 (faxes); C.R.S. 13-22-311, 18-9-111, 18-9-117, 18-12-214, 30-1-104; SB 20-211.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course): whether the Wednesday returns include evictions, and who hears county civil, eviction and small claims cases; small claims days; whether the court refers eviction cases to mediation; email filing; everything about the sheriff's civil process.
+- **Blocked:** alamosacounty.colorado.gov (TLS handshake refused; `needs-taylor.md`). If Taylor's Chrome finds sheriff civil process pages there, add sheriff rows before round 1 or as a later targeted addition.
+- **For the checker:**
+  - whether `crt-co-12jd-jury-brochure` rightly calls the brochure's in-person line a conflict with 113.5(1)(a), and whether the Word comment belongs in `notes` at all;
+  - whether `crt-co-12jd-filing-efiling-hours` sizes the hours difference rightly (orders vs. pages) and is right to rely on 2021-01 (a COVID order not expressly rescinded) only for its counter hours;
+  - whether `crt-co-alamosa-mediation-not-published` may quote the clinic slides (court-hosted education, not a rule) as it does, and whether its course stays within "follow the court's papers";
+  - whether `crt-co-alamosa-sheriff-not-published`'s course ("paying its fee when you deliver the papers") says more than the page supports;
+  - whether 2020-07 (SB 20-211 notice) should get a row: it is still listed and runs "for the duration of SB20-211", whose text and duration weren't read;
+  - whether the OCR-based quotes (2003-06, 2011-04) match the page images (`alamosa/ocr/<name>/`).
+
+### Contacts
+- `court-contacts-CO.csv`: 8 rows from published pages only: Alamosa County Court clerk, self_help, courthouse and sheriff_civil (the Sheriff's Office, with notes that it names no civil unit and publishes no email); the Small Claims Division clerk; the 12th JD clerk, self_help and courthouse (Alamosa County's location only).
+
+### Check
+- Quote check: 0 missing pieces across 16 rows (165 pieces), annotations cut; twelve planted pieces (including two annotation-only pieces) all caught; every id a row names exists; every source file is on disk.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 151 rows). `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 558 rule rows, staging included).
