@@ -1,0 +1,87 @@
+name: Process servers (CO)
+
+# Monthly check of the Colorado process server list for the Legal Tracker
+# (2026-12-03): re-reads the NAPPS directory's Colorado pages (napps.org,
+# one request every 6 seconds) and compares them with
+# legal-tracker/research/process-servers-CO.csv: members removed, members
+# added and changed fields. Commits the updated lists and emails the alert
+# address when anything changed. No LegiScan queries. See
+# scripts/legal-tracker/checkProcessServers.js.
+
+on:
+  schedule:
+    # Monthly, day 27 at 17:00 UTC: no other workflow runs at that hour
+    # (the state watches run at 13:00 and 14:00, shipped documents the 28th
+    # at 16:00).
+    - cron: "0 17 27 * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = real run; dry-run = print findings, touch nothing"
+        type: choice
+        options:
+          - check
+          - dry-run
+        default: check
+
+permissions:
+  contents: write # needed to commit the updated lists
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check process servers (dry-run)
+        if: ${{ inputs.mode == 'dry-run' }}
+        working-directory: scripts/legal-tracker
+        run: node checkProcessServers.js --dry-run
+
+      - name: Check process servers
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'check' }}
+        working-directory: scripts/legal-tracker
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL_TO: ${{ vars.ALERT_EMAIL_TO }}
+        run: node checkProcessServers.js
+
+      - name: Check the lists
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'check' }}
+        run: python3 scripts/legal-tracker/check-process-servers.py
+
+      - name: Commit updated lists, if any
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'check' }}
+        run: |
+          git config user.name "legal-watch-bot"
+          git config user.email "actions@github.com"
+          git add legal-tracker/research/process-servers-CO.csv legal-tracker/research/process-servers-by-court-CO.csv legal-tracker/research/process-servers-CO-changes.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Process servers (CO): monthly check [skip ci]"
+            attempt=1
+            until git push; do
+              if [ "$attempt" -ge 5 ]; then
+                echo "git push failed after $attempt attempts, giving up"
+                exit 1
+              fi
+              git fetch origin main
+              git rebase origin/main
+              attempt=$((attempt + 1))
+              sleep $((RANDOM % 10 + 1))
+            done
+          else
+            echo "No changes to commit."
+          fi
+
+      - name: Email a failure notice
+        if: ${{ failure() && (github.event_name == 'schedule' || inputs.mode == 'check') }}
+        working-directory: scripts/legal-tracker
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL_TO: ${{ vars.ALERT_EMAIL_TO }}
+        run: node checkProcessServers.js --notify-failure

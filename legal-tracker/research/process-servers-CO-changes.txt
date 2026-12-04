@@ -1,0 +1,66 @@
+Colorado process servers (NAPPS), checked 2026-12-03 from saved pages in /home/tsteinbaugh/court-corpus-build/CO/napps/2026-12-03.
+26 city pages, 80 listings, 62 members; 2870 court rows. 0 requests.
+62 added, 0 removed, 0 changed.
+ADDED Dawson-Taylor, Judy (7035): Arvada
+ADDED Chely, John (1712): Aspen|Aurora|Boulder|Denver|Glenwood Springs|Golden|Longmont|Vail
+ADDED Simpson, Lori J. (1417): Aurora|Parker
+ADDED Markowitz, Richard (5695): Aurora
+ADDED Bellington, Tabitha (14838): Brighton
+ADDED Cordes, Jamie (13656): Castle Rock|Franktown|Pueblo
+ADDED Payne, Jan (13515): Castle Rock
+ADDED Harmes, Sara (14570): Colorado Springs
+ADDED Zeller, Aron (8591): Colorado Springs|Denver|Fort Collins|Sterling
+ADDED Korum, Amanda (13499): Colorado Springs
+ADDED Bennett, Jeannie (10195): Colorado Springs
+ADDED Denzmore Jr., Calvin (15207): Colorado Springs
+ADDED Compton, Chad (9757): Colorado Springs
+ADDED Ramos, Danielle (11883): Colorado Springs
+ADDED Buck, Brian (14358): Colorado Springs
+ADDED Bjorklund, Eric (15249): Colorado Springs
+ADDED Mays, Lesley (14837): Colorado Springs
+ADDED Boffano, Victoria (14677): Colorado Springs
+ADDED Scott, Andrew Thomas (9915): Colorado Springs|Denver
+ADDED Mills, David (5869): Delta
+ADDED Dougherty, Amanda (14469): Denver
+ADDED Aspinall, Layla M. (3147): Denver
+ADDED Greenberg, David (9567): Denver
+ADDED Paulson, Michael (14558): Denver
+ADDED Flagg, Gregory (13391): Denver
+ADDED Wilson, Steven (8550): Denver
+ADDED Hahn-Callaway, Lucas (14371): Denver
+ADDED Benson, Bobbi-Jo (14777): Denver
+ADDED Williams, Kevin Lee (11680): Denver
+ADDED Young, Katherine (14714): Denver
+ADDED Fajardo, Holly (15077): Denver
+ADDED Edington, Melvin J. (6604): Denver
+ADDED Grimes, Lynne A. (4034): Denver
+ADDED Hill, Robert Douglas (10152): Denver
+ADDED Grealish, Christopher (3607): Denver
+ADDED Carlyle, Stephen John (1093): Denver|Fort Collins
+ADDED Koster, Scott (15406): Denver
+ADDED Taylor-Coleman, Austin 'Budd' (15305): Denver
+ADDED Paison, Lindsey (13631): Denver
+ADDED Glenn, Steven D. (15329): Denver
+ADDED Owen, Patrick (6080): Denver
+ADDED Jurim, Alex (6107): Denver
+ADDED McGuiness, James (13835): Denver|Lakewood
+ADDED Howell, Adam (14015): Durango
+ADDED Montoya, Frank (9638): Durango
+ADDED Zappia Cook, Kim (5001): Fort Collins
+ADDED Ryan, Kristina (5063): Fort Morgan
+ADDED Olinger, Greg (14313): Grand Junction
+ADDED Scott, Eric (10442): Grand Junction
+ADDED Johnson, Ronald (6184): Grand Junction
+ADDED Scofield, Shane (13722): Greeley
+ADDED Morris, John (8827): Greeley
+ADDED Dobson, Cori (11879): Gunnison
+ADDED Rozycki, Greggory (13306): Lakewood
+ADDED Quinlan, William (14614): Littleton
+ADDED Owen, David Edward (9335): Longmont
+ADDED Pryor, Bryce (15228): Northglenn
+ADDED Toledo, Joanne L. (15064): Parker
+ADDED Boissiere, Carissa (14967): Parker
+ADDED Guadagnoli, Frank D. (2577): Pueblo
+ADDED Hartman, Jr., Larry (13517): Pueblo
+ADDED Chavez, Jeff (5966): Sterling
+Process server listings from NAPPS, napps.org.
