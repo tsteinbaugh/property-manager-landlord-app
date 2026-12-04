@@ -1323,7 +1323,7 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 
 ## Douglas rows: round 1 (2026-12-03)
 - **Report:** `check-douglas-2026-12-03-r1.md`. 1 serious, 7 minor, 15 OK. All quotes verbatim; the notice and both sheriff brochures match their page images.
-- **Serious: `sheriff-writ-timing`.** The landlord line now carries 13-40-122(1)(a.5): with a documented victim-survivor defense, the writ request must say so and that the writ isn't executable for 30 days, with no small-landlord exception. It also says when to mark the 30-day box, and that the writ expires after 49 days (122(3)).
+- **Serious: `sheriff-writ-timing`.** The landlord line now carries 13-40-122(1)(a.5): with a documented victim-survivor defense, the writ request must say so and that the writ isn't executable for 30 days, with no small-landlord exception. It also says when to mark the 30-day box, and that the writ expires after 49 days (13-40-115(3)).
 - **Minor:**
   - fed-return-deadline: the Webex room has no stated time; the 113(1)(b) relief is for a victim-survivor motion;
   - civil-return-dates: avoid September 12 to 15, 2027 (the sheet's dates and weekdays don't match);
@@ -1333,3 +1333,16 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - records-transcripts: 13-6-311 stated directly;
   - which-orders-govern: only 10 of the 24 orders were read.
 - Each fix was applied after Claude Code read its source. Guard OK.
+
+## Douglas rows: round 2 (2026-12-03)
+- **Report:** `check-douglas-2026-12-03-r2.md`. 0 serious, 7 minor, 16 OK, plus round 1 leftovers.
+- **Applied** by Claude Code after reading each source:
+  - writ-timing: a documented victim-survivor defense means the 30-day box, with no small-landlord exception;
+  - habitability: repaired the verbless clause my round 1 edit left; added 507(2)(h)'s 14-day pay window and the frivolous-defense exception; 13-40-118 limited to county court nonpayment appeals;
+  - continuances: "to the extent practicable";
+  - money-case-notice: fees change July 1, 2027 (13-32-101 2027 version, 13-1-505 surcharge); "received", not "served with";
+  - service-request: 30-1-105.5(2) ZIP-code mileage;
+  - records-transcripts and which-orders-govern: claims sized to what was read;
+  - round 1's citation and notes edits applied.
+- **Correction:** the 49-day writ expiry is 13-40-115(3), not 122(3). Fixed in the notes and in the round 1 entry above.
+- Guard OK.
