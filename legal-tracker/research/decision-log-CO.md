@@ -1945,3 +1945,16 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Check
 - Quote check: 0 missing pieces across 15 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 469 rule rows).
+
+## Fremont rows: round 1 (2026-12-03 night)
+- **Report:** `check-fremont-2026-12-03-r1.md`, worked from disk only. 0 serious, 8 minor (11 edits), 7 OK. The high-stakes conflicts are sized right: zone mileage, the under-$5 refund, remote, 18-03 against 13-6-410, 17-01, and 08-03.
+- **Applied** by Claude Code after reading each source:
+  - 113(1)(b): "asserts", not "shows";
+  - Thursday returns usually fit, but not around closure days such as December 24, 2026;
+  - 113(4)(c) applies after an answer;
+  - eviction-posting: the summons mailing is now stated as tied to posting, with mailing in every case as the cautious course; 108(2)'s steps given in full;
+  - 116(1)'s billing-account exception;
+  - "Chief Justice Directive 05-03" (17-06 voided the district's own 05-03);
+  - "@ 3:00" as the page puts it;
+  - 17-02 reaches all district and county court cases.
+- Guard OK.
