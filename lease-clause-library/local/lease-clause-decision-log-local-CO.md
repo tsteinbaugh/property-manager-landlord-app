@@ -2258,3 +2258,58 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - crime property: 15-39's emergency relief, and the $500 civil penalty is mandatory ("shall also order", 15-37(a), read);
   - home grow: 9-23(c) says only that the smoking article doesn't permit open and public use.
 - Guards OK. Round 3 next.
+
+## Greeley: rows drafted (2026-12-04)
+
+**Source.** Greeley Municipal Code, Municode publication PDF (Supp. No. 5, February 2026, through Ord. No. 1, 2026), `~/local-corpus-build/CO/greeley/code-2026-12-03/` (SHA-256 in `MANIFEST.sha256`); every section cited was read whole in the layout text split into columns (`tools/cols.py`, `tools/rd.sh`), with page 1033 (24-706.a.3) read from the page image. State statutes read in the 2026 C.R.S. on disk: 13-10-113, 18-18-406(3)(a), 25-1.5-106(8.5)(a.5)(I) and (8.6)(a)(I.5), 25-14-204(1)(p), 29-20-111, 30-11-107.5(1), 31-15-401(1)(c). Nothing fetched. Ordinances after Ord. No. 1, 2026 not checked (needs-taylor item 28).
+
+**Rows drafted** (19, all NEEDS_REVIEW, inactive, jurisdiction 0832155, ADDS; 72 citation rows):
+1. `edu-registered-offenders-greeley` (14-381 to 14-386; parent edu-no-sex-offender-occupancy-rule-co)
+2. `edu-self-referral-lease-greeley` (2-1036, 2-1046(3), 12-6, 2-1029(f); parent edu-maintenance-duty-shift-co)
+3. `edu-chronic-nuisance-greeley` (1-291 to 1-298, 2-1029, 2-1045 to 2-1050; noise 12-325, 12-329, 12-12 folded in; parent edu-nuisance-co)
+4. `edu-property-maintenance-code-greeley` (22-192 to 22-206; parent edu-habitability-operational-duties-co)
+5. `edu-indoor-heat-greeley` (22-205; parent edu-heating-duty-co)
+6. `edu-water-sewer-owner-liable-greeley` (20-151 to 20-158, 20-328 to 20-331; parent edu-municipal-utility-lien-co)
+7. `edu-drug-lab-cleanup-greeley` (22-196, 22-198; parent edu-meth-contamination-co)
+8. `edu-lead-service-lines-greeley` (20-193; parent landlord-maintenance)
+9. `edu-home-marijuana-grow-greeley` (24-1104; C.R.S. 18-18-406(3)(a), 25-1.5-106; parent edu-cannabis-co)
+10. `edu-lodging-tax-greeley` (6-275 to 6-295, 6-90(4), 6-112, 24-402; parent edu-rent-tax-co)
+11. `edu-smoking-common-areas-greeley` (12-151 to 12-158; C.R.S. 25-14-204(1)(p); parent smoking-policy)
+12. `edu-home-occupation-greeley` (24-403.c, 24-104; parent edu-home-business-co)
+13. `edu-sidewalk-snow-greeley` (18-194 to 18-196; parent snow-removal)
+14. `edu-weeds-greeley` (12-502, 12-503, 12-564, 12-565, 12-568, 12-606 to 12-608; parent landscaping-irrigation)
+15. `edu-watering-rules-greeley` (20-223, 20-226; parent landscaping-irrigation)
+16. `edu-refuse-graffiti-greeley` (12-3 to 12-11, 12-240 to 12-245, 12-269 to 12-273, 12-2(a), 20-974, 14-285; parent edu-nuisance-co)
+17. `edu-vehicles-rvs-greeley` (12-409 to 12-414, 24-706, 14-283, 16-610(b); parent parking-vehicle-rules)
+18. `edu-camping-greeley` (14-490, 14-491, 24-706.b.3; parent guest-policy)
+19. `edu-household-definition-greeley` (24-1301, 24-402, table 24-4-2; C.R.S. 29-20-111; parent permitted-occupants)
+
+**Corrections to the findings file** (greeley-whole-code-findings-2026-12-03.md):
+- The "discarded furniture" definition (upholstered indoor furniture kept outdoors) is 20-974's, "for the purpose of this chapter" (chapter 10 of title 20, the environmental sanitation code per 20-973). Title 12 has its own "Refuse" definition "when used in this title" (12-2(a)) without it. Which governs 12-269 isn't stated; the row gives the cautious course.
+- Watering: the address-parity day schedules are definitions (20-226(a)) for single-family and duplex homes; the drought levels apply day limits to water-budget customers and to multi-family, nonresidential and association customers not on the water budget. The row states both as written.
+- The 12-inch weed height applies only to vacant lots (12-606(b)(2)); developed lots must replace weeds with landscaping.
+
+**Drafting calls:**
+- **8-58 business license: no row.** 8-58 reaches businesses "selling ... goods" or "rendering ... any service for charge", including any business that "regularly sells, leases, rents ... tangible personal property". Renting a home is real property, not tangible personal property, and isn't plainly a "service"; 8-3 defines no "business"; 6-4's sales-tax definition is limited to that chapter. The code doesn't clearly reach landlords, so no row. Cautious course, if the check rounds want it stated somewhere: a landlord running rentals as a business may ask the city whether a license is needed. A home occupation does need a concurrent business license (24-403.c.11), stated in the home occupation row.
+- **Noise: no separate row.** 12-325 and 12-329 bind whoever makes or permits the noise, not a landlord as such; folded into the chronic nuisance row as a common public nuisance activity (as for Thornton).
+- **Chronic nuisance counts:** 1-292's definition counts (two in 12 months, three in 18) differ from 1-293(a)'s (three in 120 days, five in 12 months, two drug-related in 30 days, one at a vacant property). Both stated; cautious course to act on the first violation. 1-294's "not less than $1,000.00" against 1-229(b)'s and 1-261(a)'s $1,000 caps: quoted, no maximum stated; for the courts.
+- **C.R.S. 31-15-401(1)(c)** stated in the chronic nuisance, weeds and refuse rows; whether it limits a home rule city is for the courts.
+- **Home grow:** Greeley limits area (32 square feet), not plant count, so the state's 24-plant patient and caregiver exception (25-1.5-106(8.5)(a.5)(I)(A), (8.6)(a)(I.5)(A)) "appears to be available"; the 12-plant state limit stated (18-18-406(3)(a)(II)).
+- **Camping:** 14-490's first clause ("use of property for the purpose of overnight occupancy") read in context with shelters and vehicles; the row doesn't say a tenant living in the home is camping. Whether a tenant's permission counts as "the property owner's" isn't stated; cautious course.
+- **Lodging tax:** the 6-279(1) exemption needs a written agreement for at least 30 consecutive days and names hotels, apartment houses and similar places, not houses; cautious course a written lease of 30 days or more. Whether 6-90(4)'s sales tax on accommodations "operated for ... the general public" reaches a short-term rental of a home isn't stated; the row tells the landlord to ask the city's finance department before hosting.
+- **Smoking:** "common areas" (12-152) aren't limited to multi-unit buildings; whether a duplex's shared entry is one isn't stated; cautious course.
+- **Property maintenance code publication slips:** 22-193 lists 108.1, 111.1.1 and 111.4 as amended but sets out no such amendments; 22-204's heading deletes section 308 (rubbish and garbage) but its text deletes "Sec. 307" (handrails and guardrails in the 2021 IPMC, by the model code's numbering as known to Claude Code; the base text isn't on disk). The row follows the heading and list and adds the cautious course on handrails. For the check rounds.
+- **Heat:** 22-205 prints a stray "Exceptions: 906."; not stated. No season and no 65-degree exception; read as year-round.
+- **Household:** the two-unrelated-adult cap is used operatively (a single-family dwelling is "used ... by one family"), so the row says C.R.S. 29-20-111(3) controls ("based only on"). Boarding houses and room-by-room leases folded into the same row (prohibited in R-E, R-L, R-M by table 24-4-2); when separate room leases make a boarding house is for the courts; cautious course one lease for the household in those districts. No IPMC chapter 4 numbers stated (2021 base text not on disk).
+- **Self-referral (possible lease-clause note, for the product backlog):** 2-1036 works only if the lease "states that the tenant and property owner have agreed that property maintenance is the obligation of the tenant". No library clause contains that statement; a Greeley "About this clause" note, or an optional local clause, could carry it, without purporting to shift habitability duties. Recorded in the row's notes; not decided here (a product decision, and local rows are inactive).
+- **Lead service lines:** the December 31, 2026 deadline falls this month; recheck the row after it passes (in places-CO.csv next_step).
+
+**Proposed "Exception due to local rule" flags** (for review; the state library isn't edited):
+- edu-heating-duty-co, sentence "Colorado sets no minimum indoor temperature, so if you want a temperature floor you have to put one in the lease.": Greeley (68°F where the landlord furnishes heat, no season).
+- edu-no-sex-offender-occupancy-rule-co, sentence "There is no distance rule measured from a school, park or day care, no limit on how many registrants may share a dwelling, and no offence of knowingly renting a home to one.": Greeley (300 feet; unlawful to knowingly rent in violation).
+
+**Considered, no row:** accessory dwelling units (24-403.b; owner-built, not a rental rule beyond zoning); vacant buildings (12-383 to 12-388; owner's duty to secure a vacant building; appears only through the chronic nuisance row's vacant-property count); prairie dogs, dead animals and false alarms (not landlord rules); trees beyond the weeds row's sentence (12-585 sends enforcement to title 18, not read); short-term rental use-table entry (stated in the lodging row; no licensing or safety rules found); 12-1 manure, 12-9 businesses.
+
+**Not in corpus:** the 2021 IPMC base text (the 2024 IPMC chapters read in Chrome 2026-12-02 are a different edition); water and sewer board rate and fee schedules; the council's current drought-level resolution; 6 CCR 1014-3; 22-40, 22-41 and 24-206 (not read, referred to generally).
+
+**Queue:** independent check (at most 3 rounds) of the 19 rows, then rule 80 reads of rows edited after the last round and the place spot-check; needs-taylor item 28 (ordinances after Ord. No. 1, 2026) stays open; nothing new for Taylor.
