@@ -2581,3 +2581,17 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Open:**
   - ordinances after Ord. No. 11209 (item 29);
   - **for wrap-up (to the backlog, a targeted fix to a state row):** `edu-no-recycling-notice-rule-co` (VERIFIED) still says to say in the lease who arranges and pays for waste collection, which the trash pattern check found inconsistent with 38-12-503(10), 505(1)(b)(IX), 506 and 6-1-737(4)(f); it's outside this track's folders, so it isn't edited today.
+
+### Englewood rows: round 3, spot-check, VERIFIED (2026-12-04)
+- **Report:** `check-englewood-2026-12-04-r3.md`. 0 serious, 11 minor, all stale or missing notes (7 row-note and 9 citation-note replacements, 1 citation row added for 8-2F-1); no landlord-facing text changed. Every city exception was compared with the state rule on the same subject; none is left standing where the state forbids the conduct.
+- **Spot-check** by Claude Code against the Englewood column text and the 2026 C.R.S., all matching:
+  - 7-3-3(B) (knowingly letting or renting to a person barred from residing there) and 7-3-4's exceptions;
+  - 5-31-2(A), (B) (sales and use tax license plus an annual STR license before renting or advertising; ineligible properties, including an apartment in a complex of rental units);
+  - 16-13-2 "Household" (up to 4 adults of any relationship), with the row saying C.R.S. 29-20-111(3) controls;
+  - 15-7-3(B), (G) (owner or occupant subscribes to a licensed hauler; collection at least once a week), with the state duty the lease can't shift;
+  - 7-6D-12(C) (enclosed, locked space; no outdoor, accessory-structure or garage grows), with the state's 12-plant limit (18-18-406(3)(a)(II), read).
+- **Verified:** the 16 rows and their citation rows, still inactive.
+- **Open:**
+  - ordinances after Ord. No. 25-2026 (item 30);
+  - **a possible pattern check (not a finding):** C.R.S. 31-15-401(1)(d)(I) lets a city charge weed and rubbish abatement at cost plus 5 percent, while Englewood (a home rule city) charges plus 25 percent and a 25 percent penalty (15-3-7). Rows quote the city's printed figure, as for the other home rule places; whether (d) limits a home rule city is one check across all of them, for a later pass;
+  - the state row `edu-no-recycling-notice-rule-co` (wrap-up item, logged under Pueblo round 3).
