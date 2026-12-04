@@ -1605,3 +1605,14 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - **Solid-fuel row:** text unchanged. Its notes and last_checked are updated, and its round 3 is still pending.
 - **Status:** RESEARCHED in `places-CO.csv`. Next: check rounds on the 9 new rows (at most 3), round 3 on the solid-fuel row, rule 80 reads and the place spot-check, then VERIFIED.
 - **Seen in passing, not Jefferson's (for a scalpel fix, not done here):** HB 26-1239 (effective Aug. 12, 2026) rewrote C.R.S. 30-28-124. The county zoning penalty is now a court civil penalty of $100 to $2,650 per violation, each day separate, or a civil infraction up to $3,000; subsection (1)(b)(I) shows "Deleted by amendment, L. 2026", and the section as amended has no misdemeanor penalty. Weld County rows that quote the county code's misdemeanor penalty (23-10-20; for example `edu-permit-manufactured-homes-rvs-weld`) may need a sentence on the state law now in force.
+
+### Mesa County rows: round 1 (2026-12-03 night)
+- **Report:** `check-mesa-county-2026-12-03-r1.md`. 1 serious, 9 minor, across the 5 rows.
+- **Serious: `edu-accessory-dwelling-mesa-county`.** LDC 6.04(E)(2)(d) requires a local representative "If the principal dwelling or the accessory dwelling is not occupied by the owner". The row now states the text and both readings. On the literal one, an owner who lives in the main home and rents the ADU still needs a representative. Which reading is right is for the county or the courts, and the cautious course is to have a representative. Title, body and notes were all changed.
+- **Minor:**
+  - 25-1-516's "under his or her control" and its act-of-God exception;
+  - the daily penalty under 30-28-124(1)(a) (each day is a separate offense);
+  - the exact half-acre lot;
+  - Ordinance 15's incinerator exception, and the notice wording;
+  - citation rows added for the infestation row's statutes and 30-15-402, and 11.02(A) added to the household citation.
+- Applied by Claude Code after reading LDC 6.04(E)(2)(d), C.R.S. 25-1-516(1), 30-28-124(1)(a) and Ordinance 15. check-local and check-brackets OK. Round 2 next.
