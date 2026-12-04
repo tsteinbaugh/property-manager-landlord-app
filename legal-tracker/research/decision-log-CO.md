@@ -1733,3 +1733,21 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - AO 2024-10 and sc-not-published: no division named. The Judges and Staff page and the Virtual Courtrooms page list the magistrates in different divisions.
 - **Correction:** the clerk-filing quote edit first went into the rule text by mistake; it was moved to the quote column.
 - Guard OK.
+
+## Mesa rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-mesa-2026-12-03-r3.md`, the last): 15 OK, 1 minor, 0 serious.
+  - The fix: pamphlet-summons now mails the summons and complaint by the next business day after filing, in every case (13-40-112(2)).
+  - Applied after Claude Code read the subsection.
+- **Spot-check:** Claude Code read the official text behind five high-stakes rows while applying rounds 1 to 3, and each matches:
+  - notice contents and service: 13-40-106(1)-(4), 108(1)-(2);
+  - writ fee: 30-1-104(1)(gg), 106(2), 109, 116(1);
+  - summons mailing: 112(2);
+  - lien disposal: 38-20-116;
+  - writ statement: 122(1)(a.5).
+- **Merge:** the 16 rows are VERIFIED and in `court-rules-CO.csv`, read back after writing:
+  - Mesa County Court: 10;
+  - its Small Claims Division: 1;
+  - the 21st JD: 5.
+
+  The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
+- **Next unit:** rank 10, Broomfield County Court (17th JD, county only).
