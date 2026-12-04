@@ -1482,3 +1482,15 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
   - Ord. 1417's text (new Chapter 12; did 11-58 move?);
   - 1425's publication date.
 - **Leads from 1425, outside these rows:** a short-term rental definition (fewer than 30 days); district-dependent ADU caps (up to 1,500 sq ft in A, AOS, R-E); sign durations.
+
+### Boulder: Ord. 8781 read; the last 3 Boulder rows VERIFIED (2026-12-03)
+- **Source:** Municode doesn't serve 8781, so it was read in the city's own Laserfiche archive (documents.bouldercolorado.gov), in Taylor's Chrome.
+  - The Nov. 19, 2026 council packet (id 206500, 355 pages) holds the second-reading text.
+  - The action summary (id 206882) records "ADOPTED 8:0". Effective Dec. 19, 2026 under charter § 18.
+  - Both files, with text, page images and the manifest, are in `~/local-corpus-build/CO/boulder/ordinances-2026-12-03/`.
+- **What 8781 amends:**
+  - 9-2-7, 9-2-13 to 9-2-16, 9-2-22 and 9-4-2: the expedited review procedure;
+  - 9-16-1: Section 8 adds only the definition "Affordable housing expedited review" (underlined on the p. 220 image).
+- **Rows:** none of the three rows (owner fees, ADU, permanently affordable units) changes, and all three are VERIFIED.
+- **Boulder:** 41 of 41 VERIFIED. **Local rows VERIFIED:** 91.
+- **Lead to watch:** on Nov. 19 the council asked staff for research on rental license saturation caps (Ord. 8666). Check at the next Boulder watch.
