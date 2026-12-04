@@ -2232,3 +2232,18 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - 6-17-3(B) (knowingly renting to a sexual predator for a residence that violates the chapter);
   - sidewalk snow (24 hours after the last measurable snowfall).
 - **Verified:** the 19 rows and their citation rows, still inactive. Ordinances after December 15, 2025 and the fee resolutions (needs-taylor item 26) stay open before go-live, as for the other verified places.
+
+### Wheat Ridge rows: round 1 (2026-12-04)
+- **Report:** `check-wheat-ridge-2026-12-04-r1.md`. 1 serious and 17 minor findings in 13 rows (18 replacements, 6 citation rows added); 5 rows OK.
+- **Serious, home grow:** the 24-plant medical exception was dropped. 26-640.B (read whole) limits floor area (25%), place and who grows, but sets no plant count. So the state exception, which applies where the place doesn't limit plants per residential property (C.R.S. 25-1.5-106(8.5)(a.5)(I)), is stated.
+- **Penalties:** the drafter's reading of 1-5(a) holds, confirmed by reading it.
+  - Smoking: 1-5(b) (read) limits the court to the state limits for conduct identical to a state offense, so the row now gives the petty-offense limit for C.R.S. 25-14-208 conduct.
+  - The four zoning rows gain 26-1006.C.
+  - Snow: whether 16-68(f)'s no-jail bar survives 1-5(a) is for the courts.
+- **Flood (26-808.G):** the notice may be in "the lease, rental agreement or other written instrument" (read). Title and text adjusted.
+- **Other fixes:**
+  - short-term rentals: remedies cumulative (11-506(d));
+  - 31-15-401(1)(c)'s "on the property" in 4 rows;
+  - the ADU size exception;
+  - 6 citation rows.
+- **Confirmed:** the 15-33 "and" and 15-56 "or" defenses. Guards OK. Round 2 next.
