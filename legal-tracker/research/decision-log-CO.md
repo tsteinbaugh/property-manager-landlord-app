@@ -1198,3 +1198,17 @@ Phase 4, unit 5 (busiest first): Larimer County Court (Fort Collins and the Love
   - hearing-after-answer: a trial 7 to 10 days after the answer, a possible pretrial conference with 316.5(b) sanctions, and what to do if no setting arrives;
   - AO 2019-16: dated by hand September 5, 2019.
 - **Outside this unit, for wrap-up:** state lease row `edu-post-writ-possessions-co` says unstored property "must remain available ... from the public right-of-way". No statute read supports that. It's a targeted fix, after reading 13-40-122 against it.
+
+## Larimer rows: round 2 (2026-12-03)
+- **Report:** `check-larimer-2026-12-03-r2.md`. 2 serious, 2 minor, 15 OK.
+- **Serious: `sheriff-removed-property`.** The title 38 sentence now carries the lien's limits:
+  - what it secures, and which items it excludes (38-20-102(3)(a));
+  - access to remove property the lien doesn't cover (102(3)(b));
+  - disposal without suit only for abandoned property, with the good-faith condition and the 15-day certified notice, publication and one-year records (107(3), 116);
+  - otherwise a foreclosure action within 60 days and a sale on judgment (107(1), 109(1));
+  - the owner's value-plus-$100-and-fees remedy (107(2)).
+  The landlord line was rewritten to match.
+- **Serious: `sc-filing`.** The landlord line no longer invites using the security deposit venue exception for rent or damage beyond the deposit; it points to co-rule-small-claims-venue-check-before-filing (Taylor's lesson 6).
+- **Minor:** 2019-16 now names C.R.C.P. 305.5(c)(2) pro se e-filing registration; the mediator "may see" the case file.
+- Each fix was applied after Claude Code read its source. Guard OK.
+- **For wrap-up:** statewide `crt-co-writ-property-immunity` carries the short lien wording without its limits. It's a targeted fix candidate, alongside `edu-post-writ-possessions-co`.
