@@ -2091,3 +2091,77 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - **Spot-check** by Claude Code against the 2026 C.R.S. and the saved orders: writ timing (13-40-122(1)(a), (a.5), (b): 48 hours after judgment before issue, 10 or 30 days after judgment before execution, daytime only); property and pets (122(2), (2.5): officer inspects, tenant or animal control takes the pets, none left unattended; landlord immunity for following the officer's directions); eviction service (112(1)-(4): personal service only for a victim-survivor who gave written or actual notice, posting after diligent effort, mailing by the next business day); remote (113.5 and 113(4)(c), after an answer); AO 23-06 (ZIP lists; "C" cases only in the proper location; small claims at either). All match.
 - **Merged:** 18 rows VERIFIED into court-rules-CO.csv with a read-back (the 9th JD's 6 after the 11th JD's district rows; Garfield County Court's 11 and its Small Claims Division's 1 at the end). The staging file is removed. The three courts are RESEARCHED. Pitkin and Rio Blanco county pages are later units.
 - **Next unit:** rank 13, La Plata County Court and the 6th JD.
+
+## La Plata rows: drafting (2026-12-04)
+Phase 4, unit 13 (busiest first): La Plata County Court (Durango), its Small Claims Division and the 6th JD, District Court (Archuleta, La Plata and San Juan; the Archuleta and San Juan county courts are later units, and the district rows apply to them). 11 rows in `staging/court-la-plata.csv`, all NEEDS_REVIEW, last checked 2026-12-04:
+- district layer, "6th Judicial District, District Court": 4;
+- court layer, La Plata County Court: 6 (one of them the La Plata County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 79 pieces, 0 missing, none matched only without spaces; a planted wrong piece was caught (negative test, `--negative-test`). The build script is `~/court-corpus-build/CO/tools/build-la-plata-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/la-plata/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 26 requests through `tools/fetch-la-plata.sh`, plain curl, one at a time, at least 5 seconds apart, first saved 2026-12-04T20:53:09Z, last 21:00:47Z (the three 403s at 20:58:01-20:58:13Z). Text in `la-plata/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`).
+- coloradojudicial.gov (20, all 200; no 403, 429, CAPTCHA or bot page): the La Plata County page (topic 40); the La Plata County Courthouse location page; Judges and Staff; Virtual Courtrooms; Collections & Payments D06; the Chief Judge Orders and Directives listing, all 3 pages (21 items); 8 orders (2021-24, 2021-21, 2021-22, 2021-15, 2022-2, 17-15, 2009-1, 2005-8); the statewide Transcript Request page the county page links; site searches for "La Plata eviction", "La Plata small claims" and "6th judicial district local rules" (all "No results found.").
+- **lpcgov.org (La Plata County's own site, which hosts the sheriff's pages; 6 requests):** the county home page, the Sheriff's Office page and its Civil Process page answered 200. The three PDFs that page links (Civil Fees updated 04.29.2026; Civil Process Request Form, April 2024; Information on Evictions and Writs of Restitution) each answered **403**. The fetch loop sent the second and third PDF requests (6 and 12 seconds after the first 403) before it stopped, which it shouldn't have; nothing more has gone to lpcgov.org. Logged in `la-plata/FAILURES.txt` and `needs-taylor.md` ("La Plata County's site (lpcgov.org) answered 403 ..."). The 403 bodies weren't saved.
+- Not fetched: Cases of Interest, Jury, Probation, the Weekend Bond Hearing page, the parenting class list, the 6th JD ODR mediator roster (an outside application), JDF 4 itself, the interpreter, ADA, records and Find a Mediator pages, the sheriff's contact page and other pages, the "State of Colorado Eviction Forms" link (courts.state.co.us), the Archuleta and San Juan county pages (later units), and the 13 orders read by title only (criminal advisements, warrants, juvenile transport, tribal court civil commitments, bond schedule, administrative authority, traffic tickets, misdemeanor filings).
+- **OCR and scans:** six orders are scans with no text layer and were OCR'd at 300 dpi with tesseract (`tools/ocr-la-plata.sh`; `la-plata/ocr/`, copied to `txt/*.ocr.txt`, marked OCR): 2021-24, 2021-21, 2021-22, 2021-15, 2022-2, 17-15. 2005-8 (21 pages) has a poor embedded text layer ("kanscripts", "ChiefJustice"), so its pages 1-3 (the order and the La Plata Combined Court recording form) were OCR'd again; the quotes from 2005-8 are checked against the fresh OCR. 2009-1 has a usable text layer.
+- Copied for the quote check: `crt-co-la-plata-clerk-filing` quotes the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; `crt-co-6jd-ao-2005-8-recordings` quotes the saved Lexis C.R.C.P. 411; `crt-co-la-plata-returns-not-published` quotes C.R.C.P. 312(a); `crt-co-6jd-ao-2021-15-county-dismissal` quotes C.R.C.P. 341(a); `crt-co-la-plata-closures` quotes C.R.C.P. 306(a); `crt-co-la-plata-sc-not-published` quotes C.R.C.P. 507 and 515.
+
+### Which orders govern La Plata County
+- The 6th JD is Archuleta, La Plata and San Juan Counties. La Plata has one location, the La Plata County Courthouse (1060 East Second Ave, Suite 106, Durango), where both the district court and the county court sit; the building also houses federal court offices and a courtroom the federal court sometimes uses (2021-24).
+- No local rules are linked from the county page, and the site search found none (weak evidence, as for the earlier districts).
+- The chief judge's 21 listed orders (2005-2023) include none on eviction or small claims procedure, and none on weather closures. Rows: 2005-8 (transcripts; no copies of recordings without a court order; with 2021-22 on filing transcripts), 2021-24 (devices in court facilities) and 2021-15 (a plaintiff's pre-answer motion to dismiss in county court civil cases becomes a C.R.C.P. 341(a)(1) notice, dismissed by the clerk's minute order). Read, no row: 2021-21 (pro se filing in domestic relations cases: in person, by mail or e-filing), 2022-2 (magistrates in family law cases), 17-15 (JDF 208 in criminal cases), 2009-1 (payment order across criminal and traffic cases). Row: `crt-co-6jd-which-orders-govern`.
+- The county court publishes no return days, civil procedures notice, mediation program or small claims page.
+
+### Findings
+- **Filing:** in person in Durango; the clerk's office is open 7:30 to 4:30 and closed at 3:00 on seven listed 2026 staff-meeting dates. No email, fax or mail filing is published for civil cases (2021-21's mail filing is domestic relations only).
+- **Two county judges** (Reynolds, Division A; Schmittel, Division B) and a District Court Magistrate (Law); who hears FED and small claims isn't published.
+- **Dismissal before an answer (2021-15):** the clerk may treat a plaintiff's motion to dismiss without prejudice as a Rule 341(a)(1) notice and close the case by minute order. Useful for a landlord whose tenant paid or left before the return.
+- **Recordings:** the district bars copies of recordings without good cause and a court order, and won't arrange listening (2005-8), but the order's own 2005 La Plata form sells a listening CD ($10 search fee and $35 a hearing). Transcripts start only after payment arrangements; only a court-designated transcriptionist's transcript is accepted; transcripts from an e-filed case are filed in it (2021-22).
+- **Remote:** the county page says to appear in person "unless previously authorized", and the virtual page requires prior approval, as in Garfield and Fremont.
+- **The sheriff's** Civil Process page gives the office (283 Girard Street), the phone, Monday-to-Friday service, the information needed (a physical address and a place of employment), La Plata addresses only and fees paid before any attempt. Its fee list, request form and eviction information couldn't be read (403), so La Plata has no sheriff fee, writ or eviction-day rows yet.
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-la-plata-remote`: "Parties should appear in person ... unless previously authorized" and "prior approval from the court" vs. 13-40-113.5(1)(a), (2) and 113(4)(c) in residential county court evictions (as in Garfield and Fremont).
+2. `crt-co-6jd-ao-2005-8-recordings`: no copies of recordings without a court order vs. 13-6-410 (a tape recording satisfies the transcript for a small claims appeal); small claims appeals only.
+3. `crt-co-6jd-ao-2021-15-county-dismissal`: the clerk's minute order dismisses "without prejudice" vs. C.R.C.P. 341(a)(1)'s two-dismissal rule (a notice of dismissal by a plaintiff who has once dismissed an action on the same claim is an adjudication on the merits); and the rule's window closes when an answer is filed or served, whichever first.
+4. `crt-co-la-plata-clerk-filing`: the statewide page's fee-waiver e-filing bar vs. 13-40-113.5(1)(b); whether they mesh is for the courts (as in Mesa, Broomfield, Fremont and Garfield).
+5. Differences, not called conflicts, stated in the rows:
+   - `crt-co-6jd-ao-2005-8-recordings`: the order and its own attached form disagree on CDs; which one the clerk follows today isn't published;
+   - `crt-co-la-plata-closures`: the listed closed days count as legal holidays under C.R.C.P. 306(a)(2); a 3:00 early close isn't a day the court is closed.
+   - Fits the statute, no conflict: the sheriff's fees in advance (30-1-116(1), with its 30-1-106(2) billing-account exception).
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-6-410;
+  - 13-40-111(1); 13-40-113(4)(c); 13-40-113.5; 13-40-117; 13-40-118;
+  - 30-1-104(1)(gg), 30-1-106, 30-1-109, 30-1-116.
+- C.R.C.P. 306(a), 312(a), 341(a), 411, 507, 515 (`rules/lexis/`).
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, posting, notice service, mediation, trial setting, remote, writ timing, expiry, pets and property, appeal, magistrate, fee, fee waiver, county civil venue and limit, civil rules in FED, small claims, venue, time computation and self-help rows, each named in its row.
+- Not read, so no row states them: CJD 05-03 as now amended (2005-8 attaches the 2005 text, not relied on), C.R.C.P. 107 and C.R.S. 18-9-111, 18-9-117 (named by 2021-24), 13-40-120 beyond the VERIFIED row that states it, and the sheriff's three PDFs.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - FED and county civil return days, who hears FED and small claims, and small claims days;
+  - whether civil pleadings may be emailed, faxed or mailed, and how a filing fee is paid by mail;
+  - whether the clerk today sells listening CDs (the 2005 form) or follows 2005-8's bar;
+  - a weather closure policy.
+- **Blocked:** the sheriff's fee list, request form and eviction information (403; `needs-taylor.md`). If Taylor's Chrome can open them, add the sheriff fee, writ and eviction-day rows (as Garfield's) before round 1 or as a later targeted addition.
+- **For the checker:**
+  - whether `crt-co-6jd-ao-2021-15-county-dismissal` rightly calls the minute order's "without prejudice" a conflict with 341(a)(1)'s two-dismissal rule, and whether its reading of "before the service or filing of an answer" is right; whether the order reaches FED cases (the row says it appears to, through `crt-co-fed-civil-rules-apply`);
+  - whether `crt-co-la-plata-closures` rightly treats a 3:00 early close as an ordinary day under 306(a)(2);
+  - whether `crt-co-6jd-ao-2005-8-recordings` rightly reports the 2005 form's CD charges as the form's, not a current practice;
+  - whether `crt-co-la-plata-sheriff-civil-service` says too much about statewide limits for a row whose practice is mostly unread.
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: the dismissal order and Rule 341, remote participation, the recordings and 13-6-410, the closures and 306(a), and the sheriff's fees in advance (30-1-116, 30-1-106).
+
+### Contacts
+- `court-contacts-CO.csv`: 8 rows, each from published pages named in `source_file`:
+  - La Plata County Court: clerk, self_help, courthouse and sheriff_civil (283 Girard Street; no email published);
+  - its Small Claims Division: clerk;
+  - the 6th JD (La Plata location only): clerk, self_help and courthouse.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 125 rows).
+
+### Check
+- Quote check: 0 missing pieces across 11 rows (79 pieces); negative test caught the planted piece.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 498 rule rows).
