@@ -1871,3 +1871,77 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   The staging file was removed with `git rm`. Both courts are RESEARCHED; the 17th JD stays with the Adams unit. Guards OK.
 - **Contacts:** 5 rows in `court-contacts-CO.csv`.
 - **Next unit:** rank 11, Fremont County Court (11th JD).
+
+## Fremont rows: drafting (2026-12-03)
+Phase 4, unit 11 (busiest first): Fremont County Court (Cañon City), its Small Claims Division and the 11th JD, District Court (Chaffee, Custer, Fremont and Park; the other three county courts are later units, and the district rows apply to them). 15 rows in `staging/court-fremont.csv`, all NEEDS_REVIEW, last checked 2026-12-03:
+- court layer, Fremont County Court: 9 (four of them the Fremont County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1;
+- district layer, "11th Judicial District, District Court": 5.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 0 missing pieces, none matched only without spaces. The build script is `~/court-corpus-build/CO/tools/build-fremont-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/fremont/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 44 requests through `tools/fetch-fremont.sh`, plain curl, one at a time, at least 5 seconds apart, first 2026-12-04T05:19:27Z, last 05:25:31Z; 41 saved. Text in `fremont/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`).
+- coloradojudicial.gov (36): the Fremont County page (topic 29); the Fremont Combined Court location page; Judges and Staff; Virtual Courtrooms; Self-Help Resources; Collections & Payments D11; the bond hearing page (no row); the Chief Judge Orders and Directives listing, all 8 pages (73 items); 14 directives (26-01, 16-04, 18-03, 17-05, 17-06, 17-03, 17-02, 17-01, 16-05, 08-03, 08-02, 06-02, 02-01, 00-02); media/6593 (linked as "Chief Justice Directive 23-02"; it is CJD 23-03); the Legal Resource Day flyer (media/20385); the Ask an Attorney flyer (media/16240); the 2026 Free Legal Clinics flyer (media/19190); site searches for "Fremont eviction", "Fremont small claims" and "11th judicial district local rules" (all "No results found.").
+- Fremont County Sheriff (5): the county's home page www.fremontco.com (to find the sheriff's link); fremontsheriff.org (home); the Civil Process page and its two PDFs (the 2026 civil fee and mileage schedule, the Civil Process Information Form) on crimewatch.net, the host the county site links for the sheriff's pages.
+- **Blocked:** coloradojudicial.gov answered **403** to media/16238 (the Self-Help page's "Free Legal Clinics" link) at 05:25:25Z. One request already queued in the same loop (media/19190) went out 6 seconds later; after that, no further request went to coloradojudicial.gov in this unit, and nothing was retried or worked around. Logged in `FAILURES.txt`.
+- Not blocks (also in `FAILURES.txt`): www.fremontco.gov didn't resolve (a wrong guess at the county's host; the county is www.fremontco.com); the sheriff home's relative civil-process link answered 404 on fremontsheriff.org, and the same path on crimewatch.net, the host the county site links, served it.
+- Not fetched: Cases of Interest, Jury, Probation, the "11th Judicial District Webex and Phone Conference Information" link (/livestream-and-virtual-courtrooms?topic=29), the Webex participant controls PDF, the interpreter, transcript (JDF 4), records and mediator pages, the remaining directives (read by title: criminal, juvenile, jury, security and personnel matters), the sheriff's other pages, and any Fremont County commissioners' resolution on the sheriff's zone fees (not searched for).
+- **OCR and scans:** none. Every saved PDF has a text layer; no page image needs comparing. The flyers are laid out in columns, so their quotes are short pieces.
+- Copied for the quote check: `crt-co-fremont-clerk-filing` and `crt-co-11jd-cjd-08-03-district-efiling` quote the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; `crt-co-11jd-cjd-17-01-cost-bonds` and `-18-03-recordings` quote the saved Lexis C.R.C.P. 411; `crt-co-fremont-money-returns` quotes C.R.C.P. 312(a); `crt-co-fremont-sc-not-published` quotes C.R.C.P. 507 and 515.
+
+### Which orders govern Fremont County
+- The 11th JD is Chaffee, Custer, Fremont and Park Counties; Fremont's district and county courts share the Fremont Combined Court and its clerk's office.
+- No local rules are linked from the county page, and the site search found none (weak evidence, as for the earlier districts).
+- The chief judge's 73 listed directives (1989-2026) include none on evictions, county civil money cases or small claims. Rows: 18-03 (no audio recordings), 17-01 (no cost bond for civil appeals), 16-05 (closures), 08-03 (attorneys' mandatory e-filing in district court civil cases, with 17-02 on original documents). Read, no row: 26-01, 16-04, 17-03, 17-05, 17-06, 06-02 (stated in the 18-03 row), 08-02, 02-01, 00-02. Row: `crt-co-11jd-which-orders-govern`.
+- The county court publishes only its return days: "County Civil Money - Monday at 9:00 a.m." and "County Court FED - Thursday at 9:00 a.m." No civil procedures notice, mediation program or small claims page.
+
+### Findings
+- **Filing:** pleadings may be faxed (719-204-2275), mailed or brought in; "Emailed pleadings will not be accepted or docketed." The county page flags e-filing for non-attorneys in DR and FED cases; an eviction still can't be started in CCE.
+- **One county judge** (Robak, Division A) and a County Court Magistrate (Talbot, Division C); who hears FED and small claims isn't published.
+- **The sheriff's office is closed Fridays**, takes papers until 3:00 p.m. for same-day processing, charges zone mileage for each attempt (recommending three prepaid attempts), and keeps refunds under $5. Its writ fee ($155 plus mileage) and order of possession deposit ($200, actual expenses) are within 30-1-104(1)(gg). No eviction-day procedure is published.
+- **The district gives no audio recordings** (18-03), as Pueblo and Mesa.
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-fremont-sheriff-civil-service`: zone mileage "calculated on a roundtrip for each service attempt", with one-, two- and three-attempt columns, vs. 30-1-104(1)(h.5)(II) ("regardless of the number of attempts" within an operational period) and (h.5)(I) (actual miles).
+2. `crt-co-fremont-sheriff-refund-under-5`: no refund of an overpayment under $5.00 vs. 30-1-106(1) ("any greater sum") and 30-1-116(1) (fees in advance "if the same can be ascertained"); the same conflict as Broomfield's under-$25 retention.
+3. `crt-co-fremont-remote`: "prior approval from the court" vs. 13-40-113.5(1)(a), (2) and 113(4)(c) in residential county court evictions.
+4. `crt-co-11jd-cjd-18-03-recordings`: no audio recordings vs. 13-6-410 (a tape recording satisfies the transcript for a small claims appeal); small claims appeals only.
+5. `crt-co-fremont-clerk-filing`: the statewide page's fee-waiver e-filing bar vs. 13-40-113.5(1)(b); whether they mesh is for the courts (as in Mesa and Broomfield).
+6. Differences, not called conflicts, stated in the rows:
+   - `crt-co-fremont-sheriff-eviction-posting`: the form's "posted on the final attempt? YES or NO" is a choice the statutes limit: posting only after diligent effort, never on a victim-survivor who gave written or actual notice (112(1)), mailing by the next business day after filing in every case (112(2)), 7 days before the return counted backward (112(3), Rule 306(a)), possession only after posting (115(1)); for notices, two separate days of attempts and the victim-survivor steps of 108(2);
+   - `crt-co-11jd-cjd-17-01-cost-bonds`: the directive names only C.A.R. 7; whether it reaches the C.R.C.P. 411(a) appeal bond (which for a defendant also secures the judgment) is for the courts; the 13-40-118 rent deposit is separate;
+   - `crt-co-11jd-cjd-08-03-district-efiling`: pro se parties file on paper in district court; 13-40-113.5(1)(b) reaches only county court residential actions, so no conflict;
+   - `crt-co-fremont-sheriff-writ-fee`: within (gg); the detailed accounting and once-per-location transportation are stated from the statute.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-6-410; 13-6-501(5);
+  - 13-40-108; 13-40-111(1); 13-40-112; 13-40-113(1), (4); 13-40-113.5; 13-40-115; 13-40-118; 13-40-122(1)-(2);
+  - 30-1-104 (whole), 30-1-105.5, 30-1-106, 30-1-109, 30-1-116; 30-11-107(1)(t).
+- C.R.C.P. 312(a), 411, 507, 515 (`rules/lexis/`).
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, posting, notice service and contents, mediation, trial setting, remote, writ, pets, property, appeal, magistrate, fee, fee waiver, county civil venue and limit, small claims, venue, time computation and self-help rows, each named in its row.
+- Not read, so no row states them: C.A.R. 7 (named by 17-01), C.R.M. 7(b) (named by 26-01), CJDs 05-01, 05-03, 95-01, C.R.C.P. 121 § 1-26 beyond the directives' quotations, 13-40-106 and 13-40-120 beyond the VERIFIED rows that state them, any Fremont commissioners' resolution on zone fees, and the federal standard mileage rate behind the sheriff's $.725.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - who hears FED returns and small claims (the county judge or the County Court Magistrate), and small claims days;
+  - how a filing fee is paid with a mailed or faxed new case;
+  - the sheriff's eviction-day procedure, how many attempts and days come before posting "on the final attempt", and whether a commissioners' resolution sets the zone fees.
+- **For the checker:**
+  - whether `crt-co-fremont-sheriff-refund-under-5` is rightly a conflict (the refund policy is the county finance office's, stated on the sheriff's page);
+  - whether `crt-co-fremont-sheriff-civil-service` should measure the per-attempt zone fees against (h.5)(I) as well as (II), given the schedule cites the per-mile rate;
+  - whether `crt-co-11jd-cjd-17-01-cost-bonds` rightly leaves the reach of 17-01 to C.R.C.P. 411(a) bonds "for the courts";
+  - whether `crt-co-fremont-sheriff-eviction-posting` is rightly a difference, not a conflict.
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: the eviction posting choice, the zone mileage, the refund retention, remote participation and the writ fee.
+
+### Contacts
+- `court-contacts-CO.csv`: 8 rows, each from published pages named in `source_file`:
+  - Fremont County Court: clerk, self_help, courthouse and sheriff_civil;
+  - its Small Claims Division: clerk;
+  - the 11th JD (Fremont location only): clerk, self_help and courthouse.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 105 rows).
+
+### Check
+- Quote check: 0 missing pieces across 15 rows.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 469 rule rows).

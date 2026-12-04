@@ -83,3 +83,8 @@ Each item: what is stuck, the recommendation, what depends on it.
 ## [Court research] Withdrawn 2026-12-02 night (Taylor: no clerk or agency questions; no review of every row)
 - Every question above for a court clerk, a city or county clerk, or an agency is withdrawn. Each row already states the published rule and the cautious course; points that only affect how an office runs its own work are dropped. See `docs/court-research.md`, "Unpublished court practice", and `docs/local-law.md`, "How local rows show".
 - Place review sheets aren't built. Local rows close the way state rows do (check rounds, rule 80 reads, spot-check).
+
+## [Court research] coloradojudicial.gov answered 403 (2026-12-04, about 05:25 UTC, logged while Taylor was away)
+- **What happened:** while drafting Fremont, a plain request for coloradojudicial.gov/media/16238 (the self-help page's "Free Legal Clinics" PDF) got a 403. One request already queued in the same loop (media/19190) went out 6 seconds later; nothing has gone to the site since. No retry, no workaround.
+- **What's stuck:** new Phase 4 drafting units (rank 12, Garfield, onward) all need coloradojudicial.gov pages. They're paused until you say the site may be tried again. Check rounds and merges work from saved files and continue.
+- **Recommendation:** in the morning, try one ordinary page of the site in your Chrome. If it loads, tell me to resume with one plain request. If the 403 repeats on other pages, we treat the site as blocking the shell and read it through Chrome, one page at a time, as for mass.gov.
