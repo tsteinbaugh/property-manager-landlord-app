@@ -116,21 +116,21 @@ function ItemRow({ item, editable, moveOut, run, upload, uploading }) {
       {moveOut && ["DAMAGED", "MISSING"].includes(item.condition) && (
         <p className="text-xs text-stone-500">Charging for it comes with the move-out comparison (next in the build).</p>
       )}
-      {noteOpen || !editable ? (
-        item.note || editable ? (
-          editable ? (
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} rows={2} placeholder="" aria-label={`Note on ${item.name}`} className={input} />
-          ) : (
-            <p className="whitespace-pre-wrap text-stone-700">{item.note}</p>
-          )
-        ) : null
-      ) : (
-        <button type="button" onClick={() => setNoteOpen(true)} className="text-sm text-emerald-800 hover:underline">
-          Add a note
-        </button>
+      {editable && noteOpen && (
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} rows={2} aria-label={`Note on ${item.name}`} className={input} />
       )}
+      {!editable && item.note && <p className="whitespace-pre-wrap text-stone-700">{item.note}</p>}
       <Media items={item.media} editable={editable} onDelete={(m) => run("DELETE", `media/${m.id}`)} />
-      {editable && <AddMedia label={uploading === item.id ? "Uploading…" : "Add photo or video"} busy={Boolean(uploading)} onFiles={(files) => upload(files, item.id)} />}
+      {editable && (
+        <div className="flex flex-wrap items-center gap-3">
+          <AddMedia label={uploading === item.id ? "Uploading…" : "Add photo or video"} busy={Boolean(uploading)} onFiles={(files) => upload(files, item.id)} />
+          {!noteOpen && (
+            <button type="button" onClick={() => setNoteOpen(true)} className={smallButton}>
+              Add a note
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

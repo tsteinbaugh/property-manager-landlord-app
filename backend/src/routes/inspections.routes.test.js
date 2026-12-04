@@ -161,7 +161,7 @@ describe("inspections routes", () => {
 
     const video = (await request(app).post(`${base()}/move-in/media/upload-url`).send({ fileName: "walkthrough.mov", contentType: "video/quicktime" })).body;
     res = await request(app).post(`${base()}/move-in/media`).send({ key: video.key, fileName: "walkthrough.mov", contentType: "video/quicktime" });
-    expect(res.body.media.map((m) => m.fileName)).toEqual(["door 1.jpg", "walkthrough.mov"]);
+    expect(res.body.media.map((m) => m.fileName)).toEqual(["walkthrough.mov"]);
 
     res = await request(app).delete(`${base()}/move-in/media/${onDoor[0].id}`);
     expect(res.status).toBe(200);

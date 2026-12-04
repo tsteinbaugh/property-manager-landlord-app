@@ -11,7 +11,8 @@ const { settlementClosed } = require("../lib/settlement");
 const { CONDITIONS, MEDIA_TYPES, KINDS, specItemsFor, planSync, carryOver, inspectionView } = require("../lib/inspections");
 
 const media = { orderBy: { uploadedAt: "asc" } };
-const include = { items: { orderBy: { sortOrder: "asc" }, include: { media } }, media };
+// The inspection's own media are the ones on no item (a walk-through video).
+const include = { items: { orderBy: { sortOrder: "asc" }, include: { media } }, media: { ...media, where: { itemId: null } } };
 const sanitizeFileName = (name) => String(name).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120);
 
 function createInspectionsRoutes({ r2 = defaultR2 } = {}) {

@@ -25,7 +25,8 @@ const SPEC_SOURCES = [
   { type: "countertop", model: "countertopSpec", name: (r) => withDetail("Countertop", r.material) },
   { type: "backsplash", model: "backsplashSpec", name: (r) => withDetail("Backsplash", r.material) },
   { type: "fixture", model: "fixture", name: (r) => withDetail(FIXTURE_LABELS[r.fixtureType] || "Fixture", r.description) },
-  { type: "appliance", model: "appliance", name: (r) => withDetail(kindLabel(r.kind) || "Appliance", r.description) },
+  // An older appliance may have no type: its make tells it apart.
+  { type: "appliance", model: "appliance", name: (r) => withDetail(kindLabel(r.kind) || "Appliance", r.description || (!kindLabel(r.kind) && [r.make, r.model].filter(Boolean).join(" "))) },
   { type: "furniture", model: "furnitureItem", name: (r) => withDetail(kindLabel(r.kind) || r.kind || "Furniture", r.description) },
   { type: "exterior", model: "exteriorFeature", name: (r) => r.name || "Exterior feature" },
 ];
