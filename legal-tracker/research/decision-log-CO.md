@@ -1320,3 +1320,16 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Check
 - Quote check: 0 missing pieces across 23 rows (1 matched only without spaces, flagged above).
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 384 rule rows).
+
+## Douglas rows: round 1 (2026-12-03)
+- **Report:** `check-douglas-2026-12-03-r1.md`. 1 serious, 7 minor, 15 OK. All quotes verbatim; the notice and both sheriff brochures match their page images.
+- **Serious: `sheriff-writ-timing`.** The landlord line now carries 13-40-122(1)(a.5): with a documented victim-survivor defense, the writ request must say so and that the writ isn't executable for 30 days, with no small-landlord exception. It also says when to mark the 30-day box, and that the writ expires after 49 days (122(3)).
+- **Minor:**
+  - fed-return-deadline: the Webex room has no stated time; the 113(1)(b) relief is for a victim-survivor motion;
+  - civil-return-dates: avoid September 12 to 15, 2027 (the sheet's dates and weekdays don't match);
+  - fed-notice-lease-ended: file a no-fault case only after the notice's deadline passes (1303(5)(a));
+  - habitability: the 96 hours is for providing documents. Claude Code added (III)'s condition that documents are limited at trial only for a late delivery without good cause that substantially prejudices the other side;
+  - writ fee: $235 would exceed the cap if the $100 is charged on top;
+  - records-transcripts: 13-6-311 stated directly;
+  - which-orders-govern: only 10 of the 24 orders were read.
+- Each fix was applied after Claude Code read its source. Guard OK.
