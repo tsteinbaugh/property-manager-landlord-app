@@ -2313,3 +2313,20 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 **Not in corpus:** the 2021 IPMC base text (the 2024 IPMC chapters read in Chrome 2026-12-02 are a different edition); water and sewer board rate and fee schedules; the council's current drought-level resolution; 6 CCR 1014-3; 22-40, 22-41 and 24-206 (not read, referred to generally).
 
 **Queue:** independent check (at most 3 rounds) of the 19 rows, then rule 80 reads of rows edited after the last round and the place spot-check; needs-taylor item 28 (ordinances after Ord. No. 1, 2026) stays open; nothing new for Taylor.
+
+### Wheat Ridge rows: round 3, spot-check, VERIFIED (2026-12-04)
+- **Report:** `check-wheat-ridge-2026-12-04-r3.md`. 0 serious, 12 minor (the report's summary said 13; it holds 12 instructions, all applied and confirmed present):
+  - crime property: the closure minimums "may apply", act (14), and 38-12-402's wording with the bar on a lease waiver;
+  - flood: the definition's own words;
+  - lodging tax: 22-100(a)'s special-agreement qualifier;
+  - weeds: firewood storage;
+  - vehicles: personal recreational vehicles;
+  - wood burning: the exemption's tail;
+  - four stale notes.
+- **Spot-check** by Claude Code against `derived/columns.txt`, all matching:
+  - 26-808.G (disclose the floodplain to each potential tenant, at a minimum in "the lease, rental agreement or other written instrument");
+  - 11-502 (only the legal owner may apply, and "A renter/tenant of a property may not apply for a license nor operate a short-term rental");
+  - 5-82 as amended (68 degrees in all habitable rooms, bathrooms and toilet rooms);
+  - 26-640.B.3 (only a person who resides in the dwelling may grow);
+  - 16-68(a) (owner, occupant or tenant; 24 hours after each snowfall of two inches or more).
+- **Verified:** the 18 rows and their 92 citation rows, still inactive. Open: ordinances after No. 1847 (item 27). The flood disclosure is a candidate Wheat Ridge lease clause, to raise with Taylor at wrap-up.
