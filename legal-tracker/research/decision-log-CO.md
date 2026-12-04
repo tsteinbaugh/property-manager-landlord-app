@@ -1184,3 +1184,17 @@ Phase 4, unit 5 (busiest first): Larimer County Court (Fort Collins and the Love
 ### Check
 - Quote check: 0 missing pieces across 19 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 361 rule rows).
+
+## Larimer rows: round 1 (2026-12-03)
+- **Report:** `check-larimer-2026-12-03-r1.md`. 1 serious, 3 minor, 15 OK. All 110 quote pieces verbatim, and the 7 scanned orders match their page images.
+- **Serious: `sheriff-removed-property`.** Claude Code read 13-40-122 whole and 38-20-116(1)-(2).
+  - The row is rewritten with no "doesn't mesh": the sheriff's "reasonable time" for property left outside isn't storage, so it doesn't conflict with (3)'s no-duty-to-store rule.
+  - (3)'s loss-or-damage immunity follows "Such storage", so whether it reaches property left at the curb is for the courts.
+  - The (2) immunity turns on following the officer's lawful directions.
+  - Storing for costs means disposing of the property under the title 38 lien (a 30-day abandonment presumption and 15 days' certified mail notice).
+  - The landlord line now tells landlords to follow the deputy's directions.
+- **Minor:**
+  - return-date: default after posting gives possession only, the next-day mailing, and victim-survivor personal service;
+  - hearing-after-answer: a trial 7 to 10 days after the answer, a possible pretrial conference with 316.5(b) sanctions, and what to do if no setting arrives;
+  - AO 2019-16: dated by hand September 5, 2019.
+- **Outside this unit, for wrap-up:** state lease row `edu-post-writ-possessions-co` says unstored property "must remain available ... from the public right-of-way". No statute read supports that. It's a targeted fix, after reading 13-40-122 against it.
