@@ -1369,3 +1369,86 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - The Douglas notice's $80 answer fee conflicts with 13-32-101(1)(c)(V). It's a court practice, not a statewide row, so there's nothing to fix in the library.
   - The 2027 return-date sheet's weekday mismatch.
 - **Next unit:** rank 7, Boulder County Court (20th JD).
+
+## Boulder rows: drafting (2026-12-03)
+Phase 4, unit 7 (busiest first): Boulder County Court (Boulder and the Longmont location), its Small Claims Division and the 20th JD, District Court (Boulder County only). 20 rows in `staging/court-boulder.csv`, all NEEDS_REVIEW, last checked 2026-12-03:
+- court layer, Boulder County Court: 12 (two of them the Boulder County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 3;
+- district layer, "20th Judicial District, District Court": 5.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 0 missing pieces, none matched only without spaces. The build script is `~/court-corpus-build/CO/tools/build-boulder-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/boulder/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 57 requests, one at a time, at least 5 seconds apart (`tools/fetch-boulder.sh`), first 2026-12-04T02:57:51Z, last 03:08:35Z; no 403, 404, 429 or 503 (no `FAILURES.txt`). Text in `boulder/txt/` (`pdftotext -layout` and plain `.raw.txt`; HTML as text through `tools/h2t.py`).
+- coloradojudicial.gov (51): the Boulder County page (topic 69); Evictions (the "schedule changes" link served the same page, saved twice); Small Claims (the `/topic/69/small-claims` link served the same page, saved twice); the 20th JD page (bond hearing times only); the Boulder and Longmont location pages; Free Classes and Legal Resources; Judges and Staff; Virtual Courtrooms; Collections & Payments D20; the county court assignment dockets for 2026 and 2027 (no row); the Chief Judge Orders and Directives listing, all 9 pages (82 orders); 18 orders in 20 files (20-108 in both the October 3, 2025 version the county page links and the January 16, 2026 amendment on the listing; 21-116, which the listing serves as media/276, the same bytes as the county page's media/190; 05-102, 03-106, 03-101, 03-105, 03-110, 01-101, 10-101, 11-101, 11-102, 19-102, 19-103, 20-101, 20-109, 20-113, 24-103, 26-101); the small claims brochure, sample case management order, handbook, rules copy, collection instructions and mediation sheet; the self-represented litigant coordinator brochure; the free legal clinics sheet.
+- Boulder County Sheriff (bouldercounty.gov, 6): `departments/sheriff/` (landed on the sheriff's jobs page; saved as `sheriff-home.html`, no row), the sheriff's section page, Court Related Services (no row), the Civil Section page, Civil Section Balance Dues and Evictions and Writs of Restitution.
+- **Blocked:** none. Not fetched: the sheriff's Colorado.gov payment page (third-party payment vendor), the internal-data paths of any site (none used), the Spanish pages and brochure, Find Dockets, Cases of Interest, Jury, Probation, Legal Postings (Rule 120 and domestic relations notices), the district court rotation and assignment dockets, the statewide self-help forms and fee pages the county pages link, the Boulder County Bar Association pages and Google Forms link (not official), Bridge to Justice and the city mediation programs (outside organizations), 20-114 (freelance court reporters), 26-102 (clerk appointment) and the rest of the listing by title (criminal, juvenile, probate, domestic relations, jury, bond and appointment orders).
+- **OCR and scans: the checker should compare these quotes with the page images.** Eleven PDFs have no text layer and were OCR'd at 300 dpi with tesseract into `boulder/ocr/` (`tools/ocr-boulder.sh`): 21-116, 03-106, 03-101, 03-110, 01-101, 10-101, 11-101, 19-102, 19-103, 20-101, and pages 2-9 of 20-108 (both versions; page 1 has a text layer). Quoted from OCR text:
+  - 20-108's attachment, "Preparing for Eviction Court" and the mediation sheet (pages 3-7), in `crt-co-boulder-fed-return-mediation`, `crt-co-boulder-fed-handout-answer-trial` and `crt-co-boulder-fed-handout-writ-48-hours`;
+  - 21-116 sec. E (and sec. C), in `crt-co-boulder-fed-remote` and `crt-co-boulder-civil-returns`;
+  - 03-106 paras. 1, 2, 6 and 13, in `crt-co-20jd-ao-03-106-efiling`.
+  - 10-101 sec. A, in `crt-co-boulder-clerk-filing`.
+  The small claims brochure is a tri-fold; its quotes were checked against the plain (non-layout) text, so compare those with the PDF's panels too.
+
+### Which orders govern Boulder County
+- The 20th JD is Boulder County only, with one county court sitting in Boulder and Longmont. It publishes no local rules: none are linked from the county or district pages, the 20th JD page lists only bond hearing times, and the site search wasn't run for this unit (weak evidence, as for the earlier districts). AO 03-110 (2019) says it replaced "Twentieth Judicial District Local Rule 5-1", so the district once had local rules; none is published now.
+- The chief judge's administrative orders are the district layer. Orders read for rows: 20-108 (eviction procedures), 05-102 (county civil), 21-116 (operations), 03-106 (e-filing), 10-101 (email to judicial assistants), 11-102 (exhibits), 20-113 and 24-103 (audio and reporters), 03-105 (weather), 20-109 (expired debt-collection order). Read, no row: 26-101 (delegation of administrative authority), 01-101 (rotation of county judges to Longmont), 03-101 (county court memorandum of operation: criminal dockets, and civil trial days that only affect the docket), 03-110 (probate clerk authority), 20-101 (staff hours; business hours 8:00 a.m.-5:00 p.m.), 11-101 (no recording in courtrooms; devices on silent), 19-102 (no picketing or soliciting at the courthouses) and 19-103 (civility). The county page and Evictions page link the October 3, 2025 version of 20-108, which the January 16, 2026 amendment on the listing replaces; the county page still names 21-116 (June 18, 2021) as outlining current operations. Row: `crt-co-20jd-which-orders-govern`.
+
+### Findings
+- **Evictions are centralized and capped.** Since November 7, 2025 every eviction is filed and heard in Boulder (Friday mornings); filing closes the Wednesday before the Friday return (4:00 p.m. in person, 5:00 p.m. e-filed); the court takes at most 65 eviction filings a week (15 pro se, 50 law firm, 30 per firm). With a 7-day service minimum, a filing on the deadline leaves about two days to serve.
+- **The return is an appearance with mediation.** The court orders mediation on the morning of the first appearance if the parties haven't mediated; two named programs (EPRAS, Bridge to Justice) are authorized to see suppressed eviction records.
+- **The court's own eviction handout (attached to 20-108) is out of date on the answer, the trial and the writ** (below).
+- **County money cases** follow AO 05-102 (2012): Wednesday returns in Boulder and Friday returns in Longmont at 1:30 p.m. (the order says 2:00 p.m. for Longmont), clerk defaults when the plaintiff appears, a 35-day Delay Prevention Order otherwise, and ADR within 63 days after an answer with mediators capped at $50 per party per hour.
+- **The sheriff publishes little:** Civil Section hours, email submission, zone-based round-trip mileage, a $160 eviction fee plus mileage, and "several weeks" to schedule against the writ's 49 days. No posting, property or pet practice is published.
+- **Small claims:** the 2022 brochure, the 2016 sample CMO and the 2014 mediation sheet disagree on whether trial follows mediation the same day; the brochure's filing cap leaves out the 18-a-year limit; the Small Claims page links 2008, 2011 and 2013 statewide materials, one with obsolete form numbers.
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-boulder-fed-handout-writ-48-hours`: "the tenant will have 48 hours to move out" and the writ lets the sheriff remove the tenant "as early as 48 hours" vs. 13-40-122(1)(b) (no execution of a residential writ until 10 days after judgment, 30 days for SSI, SSDI or Colorado Works tenants with the statute's exceptions) and (1)(a.5) (30 days for a documented victim-survivor defense, no small-landlord exception). **Highest stakes.**
+2. `crt-co-boulder-fed-handout-answer-trial`: the judge has a tenant with "a legal defense" file an answer at the return and sets trial "within the next week" / "usually within 5 days" vs. 13-40-113(1)(a) (answer at or before the return), 113(4)(a)-(a.5) and C.R.C.P. 316.5(b) (trial 7 to 10 days after the answer, with the statute's exceptions).
+3. `crt-co-boulder-fed-remote`: the Virtual Courtrooms page's "prior approval from the court" vs. 13-40-113.5(1)(a), (2) in residential county court evictions; the district's own 20-108 para. 5 follows the statute.
+4. `crt-co-20jd-ao-03-106-efiling`: pro se parties "shall continue to file documents in the traditional paper format" vs. 13-40-113.5(1)(b), (e); the county page itself now allows pro se e-filing in evictions.
+5. `crt-co-20jd-ao-20-113-audio`: an audio recording "may not be used as the official record" vs. 13-6-410 (a tape recording satisfies the transcript for a small claims appeal).
+6. Differences, not called conflicts, stated in the rows:
+   - `crt-co-boulder-fed-filing-deadline-cap`: the "Wednesday ten days prior" count (nine calendar days by the plain count) and the unpublished handling of filings over the weekly cap;
+   - `crt-co-boulder-civil-returns`: 05-102's 2:00 p.m. Longmont return vs. the county page's 1:30 p.m.; "default judgment will be entered by the clerk" with the statewide venue and SCRA checks still applying;
+   - `crt-co-boulder-sheriff-civil-service`: "zone system" mileage charged "on a round trip, per mile basis", while 30-1-104(1)(h.5) has either per-mile mileage or a single zone fee set by commissioners' resolution; which one applies isn't published;
+   - `crt-co-boulder-sheriff-writ`: $160 plus mileage is within 30-1-104(1)(gg) on its face; whether charging it without the detailed accounting meets (gg) is for the courts;
+   - `crt-co-boulder-sc-brochure`: "No more than two Small Claims cases ... during a month" leaves out 13-6-411(1)'s eighteen a year;
+   - `crt-co-boulder-sc-service-mediation`: the three small claims papers disagree with each other on mediation, trial and proof of service; the CMO in the case controls;
+   - `crt-co-boulder-sc-dated-materials`: the 2013 collection sheet's "JDF 105" and "JDF 108" are now eviction forms.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-1-505(1);
+  - 13-6-410; 13-6-411;
+  - 13-32-101(1)(c)(IV) (current and 2027 versions), (9), (10);
+  - 13-40-104(1)(d); 13-40-108; 13-40-110.5; 13-40-111; 13-40-112; 13-40-113; 13-40-113.5; 13-40-115; 13-40-118; 13-40-120; 13-40-122 (whole);
+  - 30-1-104 (all of (1)(a)-(h.5), (gg), (1.5), (2)); 30-1-105.5; 13-32-104(1)(i).
+- C.R.C.P. 304(c), 355, 504, 505, 506, 508, 512 and 515 (`rules/lexis/`).
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, default, SCRA, trial setting, remote, mediation, writ, pets, suppression, fees, small claims, venue, appeal and self-help rows, each named in its row.
+- Not read, so no row states them: CJD 89-1 (cited by 05-102), CJD 05-01 and 05-03 (cited by 20-113 and 24-103), CJD 11-01 and C.R.C.P. 121 section 1-26 (cited by 03-106 and 11-102), 13-1-127 (an LLC landlord's representation; the weekly cap's "pro se" and "law firm" categories don't name it), title 13 article 80 (the brochure's limitation periods) and 38-20 (no Boulder page states a storage or lien practice).
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - what happens to an eviction filing once the week's cap is reached;
+  - who mediates on the morning of the eviction return, and at what cost;
+  - which courtroom hears the Friday eviction returns;
+  - whether a landlord's rent-and-damages suit is a "collection case" under 05-102;
+  - the sheriff's mileage method and any commissioners' resolution, its fee schedule for serving papers, and its posting, property and pet practice at an eviction;
+  - whether Longmont takes money or small claims filings in person.
+- **For the checker:**
+  - the OCR'd quotes above against the page images, and the tri-fold brochure against its panels;
+  - whether the "Wednesday ten days prior" reading (the Wednesday of the week before the return) is the right cautious course;
+  - whether the handout rows are rightly treated as court statements that don't mesh, given the handout was written by the city mediation services but attached to the chief judge's order.
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: the 48-hour writ handout, the answer-and-trial handout, the filing deadline and cap, remote participation and the e-filing order.
+
+### Contacts
+- `court-contacts-CO.csv`: 10 rows, each from published pages named in `source_file`:
+  - Boulder County Court: clerk (Boulder), clerk (Longmont), self_help, two courthouses and sheriff_civil;
+  - its Small Claims Division: clerk;
+  - the 20th JD: clerk, self_help and courthouse.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 76 rows).
+
+### Check
+- Quote check: 0 missing pieces across 20 rows.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 404 rule rows).
