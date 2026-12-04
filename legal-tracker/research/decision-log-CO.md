@@ -1115,3 +1115,13 @@ Phase 4, unit 4 (busiest first): Jefferson County Court, its Small Claims Divisi
   - writ fee: a set fee isn't itself the gap;
   - the return-date wording.
 - **Applied** by Claude Code after reading 13-40-108(2), 112(1)-(2), 113.5(1)(a)-(b), 115(1), 13-32-101(9) and 30-1-104(2) in the official 2026 text. Guard OK.
+
+## Jefferson rows: round 2 (2026-12-03)
+- **Report:** `check-jefferson-2026-12-03-r2.md`. 0 serious, 5 minor, 16 OK. Round 1's fixes held, apart from two refinements.
+- **Applied** by Claude Code after reading the sources:
+  - div-h-settings: the 48-hour limit added, and the notes squared with the remote-appearance line (13-40-113.5(1)(a));
+  - courtroom-basics: the unread business-records exception dropped; admission of a record is for the judge under the CRE;
+  - transcripts-no-audio: the order's own CJD 05-03 § V(E) exception;
+  - sc-response-form: the two local forms that also serve small claims;
+  - sheriff-writ-execution: "should", not "must".
+- Guard OK. Round 3 next.
