@@ -2358,3 +2358,21 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - watering: "excessive" runoff (20-223(c));
   - household: a citation row for 1-261.
 - Guards OK. Round 3 next.
+
+### Greeley rows: round 3, spot-check, VERIFIED (2026-12-04)
+- **Report:** `check-greeley-2026-12-04-r3.md`. 0 serious, 7 minor (8 replacements):
+  - four stale citation notes (chronic nuisance, property maintenance, lead lines, watering);
+  - self-referral: the opening narrowed to 12-6;
+  - weeds: the city "may" certify a lien (12-502);
+  - camping: a repeated exception.
+- **Spot-check** by Claude Code against `derived/columns.txt`, all matching:
+  - 14-383(b) (knowingly renting to a sexual predator or specified sex offender for a residence violating the chapter);
+  - 2-1036 (30 days without a notice of violation only with a lease stating property maintenance is the tenant's obligation);
+  - 20-193(d) (replace by December 31, 2026 or within six months of notice, whichever is later);
+  - 24-1104.f.1 (detached single-family only; the grower's ownership or the owner's written permission);
+  - sidewalk snow within 24 hours after each snowfall.
+- **Verified:** the 19 rows and their 79 citation rows, still inactive.
+- **Open:**
+  - ordinances after Ord. No. 1, 2026 (item 28);
+  - a lead-line recheck after December 31, 2026;
+  - a self-referral lease-wording clause, to raise with Taylor at wrap-up.
