@@ -1,66 +1,51 @@
-Colorado process servers (NAPPS), checked 2026-12-03 from saved pages in /home/tsteinbaugh/court-corpus-build/CO/napps/2026-12-03.
+Colorado process servers (NAPPS), checked 2026-12-04 from saved pages in /home/tsteinbaugh/court-corpus-build/CO/napps/2026-12-03.
 26 city pages, 80 listings, 62 members; 2870 court rows. 0 requests.
-62 added, 0 removed, 0 changed.
-ADDED Dawson-Taylor, Judy (7035): Arvada
-ADDED Chely, John (1712): Aspen|Aurora|Boulder|Denver|Glenwood Springs|Golden|Longmont|Vail
-ADDED Simpson, Lori J. (1417): Aurora|Parker
-ADDED Markowitz, Richard (5695): Aurora
-ADDED Bellington, Tabitha (14838): Brighton
-ADDED Cordes, Jamie (13656): Castle Rock|Franktown|Pueblo
-ADDED Payne, Jan (13515): Castle Rock
-ADDED Harmes, Sara (14570): Colorado Springs
-ADDED Zeller, Aron (8591): Colorado Springs|Denver|Fort Collins|Sterling
-ADDED Korum, Amanda (13499): Colorado Springs
-ADDED Bennett, Jeannie (10195): Colorado Springs
-ADDED Denzmore Jr., Calvin (15207): Colorado Springs
-ADDED Compton, Chad (9757): Colorado Springs
-ADDED Ramos, Danielle (11883): Colorado Springs
-ADDED Buck, Brian (14358): Colorado Springs
-ADDED Bjorklund, Eric (15249): Colorado Springs
-ADDED Mays, Lesley (14837): Colorado Springs
-ADDED Boffano, Victoria (14677): Colorado Springs
-ADDED Scott, Andrew Thomas (9915): Colorado Springs|Denver
-ADDED Mills, David (5869): Delta
-ADDED Dougherty, Amanda (14469): Denver
-ADDED Aspinall, Layla M. (3147): Denver
-ADDED Greenberg, David (9567): Denver
-ADDED Paulson, Michael (14558): Denver
-ADDED Flagg, Gregory (13391): Denver
-ADDED Wilson, Steven (8550): Denver
-ADDED Hahn-Callaway, Lucas (14371): Denver
-ADDED Benson, Bobbi-Jo (14777): Denver
-ADDED Williams, Kevin Lee (11680): Denver
-ADDED Young, Katherine (14714): Denver
-ADDED Fajardo, Holly (15077): Denver
-ADDED Edington, Melvin J. (6604): Denver
-ADDED Grimes, Lynne A. (4034): Denver
-ADDED Hill, Robert Douglas (10152): Denver
-ADDED Grealish, Christopher (3607): Denver
-ADDED Carlyle, Stephen John (1093): Denver|Fort Collins
-ADDED Koster, Scott (15406): Denver
-ADDED Taylor-Coleman, Austin 'Budd' (15305): Denver
-ADDED Paison, Lindsey (13631): Denver
-ADDED Glenn, Steven D. (15329): Denver
-ADDED Owen, Patrick (6080): Denver
-ADDED Jurim, Alex (6107): Denver
-ADDED McGuiness, James (13835): Denver|Lakewood
-ADDED Howell, Adam (14015): Durango
-ADDED Montoya, Frank (9638): Durango
-ADDED Zappia Cook, Kim (5001): Fort Collins
-ADDED Ryan, Kristina (5063): Fort Morgan
-ADDED Olinger, Greg (14313): Grand Junction
-ADDED Scott, Eric (10442): Grand Junction
-ADDED Johnson, Ronald (6184): Grand Junction
-ADDED Scofield, Shane (13722): Greeley
-ADDED Morris, John (8827): Greeley
-ADDED Dobson, Cori (11879): Gunnison
-ADDED Rozycki, Greggory (13306): Lakewood
-ADDED Quinlan, William (14614): Littleton
-ADDED Owen, David Edward (9335): Longmont
-ADDED Pryor, Bryce (15228): Northglenn
-ADDED Toledo, Joanne L. (15064): Parker
-ADDED Boissiere, Carissa (14967): Parker
-ADDED Guadagnoli, Frank D. (2577): Pueblo
-ADDED Hartman, Jr., Larry (13517): Pueblo
-ADDED Chavez, Jeff (5966): Sterling
+0 added, 0 removed, 36 changed.
+CHANGED Chely, John (1712) firm: "Quality Process Servers & Investigations || Legal Eyes" -> "Legal Eyes || Quality Process Servers & Investigations"
+CHANGED Chely, John (1712) counties_served: "Boulder|Jefferson|Adams|Denver|Douglas|Broomfield|Weld|Arapahoe|Larimer|Gilpin|Pitkin|Eagle|Summit|Grand|Park|Garfield|Clear Creek|Elbert|Morgan|Teller|El Paso|Yuma|Washington|Montrose|Gunnison" -> "Adams|Arapahoe|Boulder|Broomfield|Clear Creek|Denver|Douglas|Eagle|El Paso|Elbert|Garfield|Gilpin|Grand|Gunnison|Jefferson|Larimer|Montrose|Morgan|Park|Pitkin|Summit|Teller|Washington|Weld|Yuma"
+CHANGED Chely, John (1712) counties_as_listed: "State of COLORADO || States of COLORADO, WYOMING || Boulder, Jefferson, Adams, Denver, Douglas, Broomfield, Weld, Arapahoe, Larimer, Gilpin, Pitkin, Eagle, Summit, Grand, Park, Garfield, Clear Creek, Elbert, Morgan, Teller, El Paso, Yuma, Washington, Montrose, Gunnison, Mes || Boulder, Jefferson, Adams, Denver, Douglas, Broomfield, Weld, Arapahoe, Larimer, Gilpin, Pitkin, Eagle, Summit, Grand, Park, Garfield, Clear Creek, Elbert, Morgan, Teller, El paso, Yuma, Washingto" -> "Boulder, Jefferson, Adams, Denver, Douglas, Broomfield, Weld, Arapahoe, Larimer, Gilpin, Pitkin, Eagle, Summit, Grand, Park, Garfield, Clear Creek, Elbert, Morgan, Teller, El Paso, Yuma, Washington, Montrose, Gunnison, Mes || Boulder, Jefferson, Adams, Denver, Douglas, Broomfield, Weld, Arapahoe, Larimer, Gilpin, Pitkin, Eagle, Summit, Grand, Park, Garfield, Clear Creek, Elbert, Morgan, Teller, El paso, Yuma, Washingto || State of COLORADO || States of COLORADO, WYOMING"
+CHANGED Chely, John (1712) mailing_address: "312 11th Ave.; Longmont, Colorado 80501 || 17064 E Buchanan Pl # 45; Aurora, Colorado 80011 || 2525 Arapahoe Ave., Ste. E4-139; Boulder, Colorado 80302 || 2525 Arapahoe Ave., Ste. 139; Boulder, Colorado 80302 || 608 N Traver Trail; Glenwood Springs, Colorado 81601 || 601 16th St. C-146; Golden, Colorado 80401 || Quality Process Servers; 312 11th Ave.; Longmont, Colorado 80501" -> "17064 E Buchanan Pl # 45; Aurora, Colorado 80011 || 2525 Arapahoe Ave., Ste. 139; Boulder, Colorado 80302 || 2525 Arapahoe Ave., Ste. E4-139; Boulder, Colorado 80302 || 312 11th Ave.; Longmont, Colorado 80501 || 601 16th St. C-146; Golden, Colorado 80401 || 608 N Traver Trail; Glenwood Springs, Colorado 81601 || Quality Process Servers; 312 11th Ave.; Longmont, Colorado 80501"
+CHANGED Chely, John (1712) services: "PS CF CRS SP ST PI (Fee in advance) || PS CF CRS ST PI (Fee in advance) || PS CF CRS ST PI || PS CF CRS PC ST PI (Fee in advance) || PS CF CRS PC ST PI (Fee in advance) Surveilance" -> "PS CF CRS PC ST PI (Fee in advance) || PS CF CRS PC ST PI (Fee in advance) Surveilance || PS CF CRS SP ST PI (Fee in advance) || PS CF CRS ST PI || PS CF CRS ST PI (Fee in advance)"
+CHANGED Simpson, Lori J. (1417) services: "PS CF PC ST (Fee in advance) || PS CF CRS PC ST (Fee in advance)" -> "PS CF CRS PC ST (Fee in advance) || PS CF PC ST (Fee in advance)"
+CHANGED Markowitz, Richard (5695) counties_served: "Denver|Arapahoe" -> "Arapahoe|Denver"
+CHANGED Cordes, Jamie (13656) counties_served: "Douglas|Arapahoe|El Paso|Denver|Boulder|Broomfield|Pueblo|Fremont|Alamosa|Jefferson|Adams|Larimer|Weld" -> "Adams|Alamosa|Arapahoe|Boulder|Broomfield|Denver|Douglas|El Paso|Fremont|Jefferson|Larimer|Pueblo|Weld"
+CHANGED Cordes, Jamie (13656) counties_as_listed: "State of COLORADO; Douglas, Arapahoe, El Paso, Denver, Boulder, Broomfield, Elber || Castle Rock, Centennial, Highlands Ranch, Parker, Lone Tree, Littleton, Greenwood Village, Castle Pines, Denver Tech Center, Sedalia, Monument, Larkspur, Elizabeth, Franktow || Pueblo, El Paso, Fremont, Alamosa, Douglas, Arapahoe, Jefferson, Boulder, Denver, Adams, Larimer, Weld, Broomfiel" -> "Castle Rock, Centennial, Highlands Ranch, Parker, Lone Tree, Littleton, Greenwood Village, Castle Pines, Denver Tech Center, Sedalia, Monument, Larkspur, Elizabeth, Franktow || Pueblo, El Paso, Fremont, Alamosa, Douglas, Arapahoe, Jefferson, Boulder, Denver, Adams, Larimer, Weld, Broomfiel || State of COLORADO; Douglas, Arapahoe, El Paso, Denver, Boulder, Broomfield, Elber"
+CHANGED Cordes, Jamie (13656) mailing_address: "220 S Wilcox St. Unit #143; Castle Rock, Colorado 80104 || 7519 East State Highway 86 Suite 1024; Franktown, Colorado 80116 || 1022 Fortino Blvd, Unit 9022; Pueblo, Colorado 81008" -> "1022 Fortino Blvd, Unit 9022; Pueblo, Colorado 81008 || 220 S Wilcox St. Unit #143; Castle Rock, Colorado 80104 || 7519 East State Highway 86 Suite 1024; Franktown, Colorado 80116"
+CHANGED Cordes, Jamie (13656) services: "PS CF PC ST (Fee in advance) Mobile Notary, Surveillance, Stakeouts || PS CF PC Notary, Surveillance, Stakeouts || PS CF CRS ST (Fee in advance)" -> "PS CF CRS ST (Fee in advance) || PS CF PC Notary, Surveillance, Stakeouts || PS CF PC ST (Fee in advance) Mobile Notary, Surveillance, Stakeouts"
+CHANGED Zeller, Aron (8591) mailing_address: "5142 N Academy Blvd, #1006; Colorado Springs, Colorado 80918 || 9878 W Belleview Ave. #163; Littleton, Colorado 80123 || 2519 S Shields St, Ste 1K, #1170; Fort Collins, Colorado 80526 || 631 W Main St, #534; Sterling, Colorado 80751" -> "2519 S Shields St, Ste 1K, #1170; Fort Collins, Colorado 80526 || 5142 N Academy Blvd, #1006; Colorado Springs, Colorado 80918 || 631 W Main St, #534; Sterling, Colorado 80751 || 9878 W Belleview Ave. #163; Littleton, Colorado 80123"
+CHANGED Zeller, Aron (8591) services: "PS CF CRS SP ST PI (Fee in advance) || PS ST || PS CF CRS SP ST (Fee in advance) || PS ST (Fee in advance)" -> "PS CF CRS SP ST (Fee in advance) || PS CF CRS SP ST PI (Fee in advance) || PS ST || PS ST (Fee in advance)"
+CHANGED Korum, Amanda (13499) counties_served: "El Paso|Teller|Pueblo" -> "El Paso|Pueblo|Teller"
+CHANGED Compton, Chad (9757) counties_served: "El Paso|Arapahoe|Teller|Jefferson|Douglas|Denver|Adams|Weld" -> "Adams|Arapahoe|Denver|Douglas|El Paso|Jefferson|Teller|Weld"
+CHANGED Ramos, Danielle (11883) counties_served: "El Paso|Denver|Teller|Douglas|Pueblo|Fremont|Boulder|Broomfield|Weld|Larimer|Adams|Arapahoe" -> "Adams|Arapahoe|Boulder|Broomfield|Denver|Douglas|El Paso|Fremont|Larimer|Pueblo|Teller|Weld"
+CHANGED Buck, Brian (14358) counties_served: "Pueblo|El Paso|Douglas|Denver|Boulder|Adams|Arapahoe|Jefferson|Larimer" -> "Adams|Arapahoe|Boulder|Denver|Douglas|El Paso|Jefferson|Larimer|Pueblo"
+CHANGED Boffano, Victoria (14677) counties_served: "El Paso|Pueblo|Teller|Douglas|Denver|Arapahoe|Jefferson|Broomfield|Boulder|Adams|Larimer" -> "Adams|Arapahoe|Boulder|Broomfield|Denver|Douglas|El Paso|Jefferson|Larimer|Pueblo|Teller"
+CHANGED Mills, David (5869) counties_served: "Delta|Montrose|Ouray|San Miguel|Gunnison|Mesa|Garfield" -> "Delta|Garfield|Gunnison|Mesa|Montrose|Ouray|San Miguel"
+CHANGED Dougherty, Amanda (14469) counties_served: "Arapahoe|Adams|Boulder|Denver|Douglas|Jefferson" -> "Adams|Arapahoe|Boulder|Denver|Douglas|Jefferson"
+CHANGED Greenberg, David (9567) counties_served: "Jefferson|Boulder|Douglas|Arapahoe|Denver|Adams|Broomfield|Summit|Clear Creek" -> "Adams|Arapahoe|Boulder|Broomfield|Clear Creek|Denver|Douglas|Jefferson|Summit"
+CHANGED Paulson, Michael (14558) counties_served: "Denver|Adams" -> "Adams|Denver"
+CHANGED Hahn-Callaway, Lucas (14371) counties_served: "Denver|Arapahoe" -> "Arapahoe|Denver"
+CHANGED Benson, Bobbi-Jo (14777) counties_served: "Denver|Arapahoe|Jefferson|Adams|Douglas|Broomfield|El Paso|Teller|Larimer|Weld|Boulder|Gilpin|Park|Clear Creek|Fremont|Grand|Summit|Eagle|Chaffee" -> "Adams|Arapahoe|Boulder|Broomfield|Chaffee|Clear Creek|Denver|Douglas|Eagle|El Paso|Fremont|Gilpin|Grand|Jefferson|Larimer|Park|Summit|Teller|Weld"
+CHANGED Williams, Kevin Lee (11680) counties_served: "Adams|Arapahoe|Boulder|Broomfield|Denver|Douglas|Elbert|El Paso|Jefferson|Larimer" -> "Adams|Arapahoe|Boulder|Broomfield|Denver|Douglas|El Paso|Elbert|Jefferson|Larimer"
+CHANGED Young, Katherine (14714) counties_served: "Denver|El Paso|Jefferson|Arapahoe|Weld|Broomfield|Boulder|Summit|Mesa" -> "Arapahoe|Boulder|Broomfield|Denver|El Paso|Jefferson|Mesa|Summit|Weld"
+CHANGED Edington, Melvin J. (6604) counties_served: "Denver|Jefferson|Adams|Douglas|Arapahoe" -> "Adams|Arapahoe|Denver|Douglas|Jefferson"
+CHANGED Hill, Robert Douglas (10152) counties_served: "Arapahoe|Adams|Broomfield|Boulder|Denver|Douglas|El Paso|Jefferson|Larimer|Weld" -> "Adams|Arapahoe|Boulder|Broomfield|Denver|Douglas|El Paso|Jefferson|Larimer|Weld"
+CHANGED Carlyle, Stephen John (1093) mailing_address: "303 S. Broadway, Ste. 200; Denver, Colorado 80209 || 145 W. Swallow Road; Fort Collins, Colorado 80525" -> "145 W. Swallow Road; Fort Collins, Colorado 80525 || 303 S. Broadway, Ste. 200; Denver, Colorado 80209"
+CHANGED Carlyle, Stephen John (1093) phone: "(888) 387-3783; (970) 566-8380 || (888) 387-3783; (970) 267-9109" -> "(888) 387-3783; (970) 267-9109 || (888) 387-3783; (970) 566-8380"
+CHANGED Carlyle, Stephen John (1093) services: "PS CF CRS SP PC ST PI Nationwide service; Within minutes of Prentice Hall & Denver County Courthouse || PS CF CRS SP PC ST PI Nationwide service" -> "PS CF CRS SP PC ST PI Nationwide service || PS CF CRS SP PC ST PI Nationwide service; Within minutes of Prentice Hall & Denver County Courthouse"
+CHANGED Koster, Scott (15406) counties_served: "Denver|Arapahoe|Douglas|Jefferson|Adams" -> "Adams|Arapahoe|Denver|Douglas|Jefferson"
+CHANGED Taylor-Coleman, Austin 'Budd' (15305) counties_served: "Denver|Arapahoe|Jefferson|Adams" -> "Adams|Arapahoe|Denver|Jefferson"
+CHANGED Glenn, Steven D. (15329) counties_served: "Adams|Arapahoe|Broomfield|Denver|Douglas|Jefferson|Boulder" -> "Adams|Arapahoe|Boulder|Broomfield|Denver|Douglas|Jefferson"
+CHANGED Glenn, Steven D. (15329) counties_as_listed: "Adams, Arapahoe, Broomfield, Denver, Douglas, Jefferson || Adams, Arapahoe, Boulder, Broomfield, Denver, Douglas, Jefferso" -> "Adams, Arapahoe, Boulder, Broomfield, Denver, Douglas, Jefferso || Adams, Arapahoe, Broomfield, Denver, Douglas, Jefferson"
+CHANGED McGuiness, James (13835) email: "james@chameleoninvestigations.co || info@chameleoninvestigations.co" -> "info@chameleoninvestigations.co || james@chameleoninvestigations.co"
+CHANGED Howell, Adam (14015) counties_served: "La Plata|Montezuma|Archuleta" -> "Archuleta|La Plata|Montezuma"
+CHANGED Montoya, Frank (9638) counties_served: "La Plata|Archuleta|Montezuma" -> "Archuleta|La Plata|Montezuma"
+CHANGED Zappia Cook, Kim (5001) counties_served: "Larimer|Weld|Boulder" -> "Boulder|Larimer|Weld"
+CHANGED Scott, Eric (10442) counties_served: "Mesa|Garfield|Montrose|Delta" -> "Delta|Garfield|Mesa|Montrose"
+CHANGED Morris, John (8827) counties_served: "Weld|Larimer" -> "Larimer|Weld"
+CHANGED Dobson, Cori (11879) counties_served: "Gunnison|Chaffee|Ouray|Hinsdale|Saguache" -> "Chaffee|Gunnison|Hinsdale|Ouray|Saguache"
+CHANGED Quinlan, William (14614) counties_served: "Adams|Denver|Arapahoe|Jefferson|Broomfield" -> "Adams|Arapahoe|Broomfield|Denver|Jefferson"
+CHANGED Owen, David Edward (9335) counties_served: "Adams|Larimer|Boulder|Weld" -> "Adams|Boulder|Larimer|Weld"
+CHANGED Pryor, Bryce (15228) counties_served: "Denver|Adams|Broomfield|Boulder|Jefferson|Lake|Arapahoe" -> "Adams|Arapahoe|Boulder|Broomfield|Denver|Jefferson|Lake"
+CHANGED Toledo, Joanne L. (15064) counties_served: "Douglas|Elbert|Arapahoe|Adams|Jefferson|Denver|El Paso" -> "Adams|Arapahoe|Denver|Douglas|El Paso|Elbert|Jefferson"
+CHANGED Hartman, Jr., Larry (13517) counties_served: "Pueblo|El Paso|Fremont|Chaffee|Teller|Otero|Bent|Prowers|Baca|Crowley|Kiowa|Lincoln|Huerfano|Las Animas|Custer|Saguache|Alamosa|Costilla|Conejos|Rio Grande|Gunnison" -> "Alamosa|Baca|Bent|Chaffee|Conejos|Costilla|Crowley|Custer|El Paso|Fremont|Gunnison|Huerfano|Kiowa|Las Animas|Lincoln|Otero|Prowers|Pueblo|Rio Grande|Saguache|Teller"
 Process server listings from NAPPS, napps.org.

@@ -1,8 +1,8 @@
 court,napps_id,name,why
-"1st Judicial District, District Court",14777,"Benson, Bobbi-Jo","serves Jefferson, Gilpin"
+"1st Judicial District, District Court",14777,"Benson, Bobbi-Jo","serves Gilpin, Jefferson"
 "1st Judicial District, District Court",14677,"Boffano, Victoria",serves Jefferson
 "1st Judicial District, District Court",14358,"Buck, Brian",serves Jefferson
-"1st Judicial District, District Court",1712,"Chely, John","serves Jefferson, Gilpin"
+"1st Judicial District, District Court",1712,"Chely, John","serves Gilpin, Jefferson"
 "1st Judicial District, District Court",9757,"Compton, Chad",serves Jefferson
 "1st Judicial District, District Court",13656,"Cordes, Jamie",serves Jefferson
 "1st Judicial District, District Court",7035,"Dawson-Taylor, Judy",serves Jefferson
@@ -93,7 +93,7 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "4th Judicial District, District Court",15249,"Bjorklund, Eric",serves El Paso
 "4th Judicial District, District Court",14677,"Boffano, Victoria","serves El Paso, Teller"
 "4th Judicial District, District Court",14358,"Buck, Brian",serves El Paso
-"4th Judicial District, District Court",1712,"Chely, John","serves Teller, El Paso"
+"4th Judicial District, District Court",1712,"Chely, John","serves El Paso, Teller"
 "4th Judicial District, District Court",9757,"Compton, Chad","serves El Paso, Teller"
 "4th Judicial District, District Court",13656,"Cordes, Jamie",serves El Paso
 "4th Judicial District, District Court",15207,"Denzmore Jr., Calvin",serves El Paso
@@ -118,10 +118,10 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "4th Judicial District, District Court",8550,"Wilson, Steven",serves all of Colorado (lists the State of Colorado)
 "4th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "4th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
-"5th Judicial District, District Court",14777,"Benson, Bobbi-Jo","serves Clear Creek, Summit, Eagle"
-"5th Judicial District, District Court",1712,"Chely, John","serves Eagle, Summit, Clear Creek"
+"5th Judicial District, District Court",14777,"Benson, Bobbi-Jo","serves Clear Creek, Eagle, Summit"
+"5th Judicial District, District Court",1712,"Chely, John","serves Clear Creek, Eagle, Summit"
 "5th Judicial District, District Court",15077,"Fajardo, Holly",serves Clear Creek
-"5th Judicial District, District Court",9567,"Greenberg, David","serves Summit, Clear Creek"
+"5th Judicial District, District Court",9567,"Greenberg, David","serves Clear Creek, Summit"
 "5th Judicial District, District Court",14313,"Olinger, Greg",serves Eagle
 "5th Judicial District, District Court",15228,"Pryor, Bryce",serves Lake
 "5th Judicial District, District Court",14714,"Young, Katherine",serves Summit
@@ -138,8 +138,8 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "5th Judicial District, District Court",8550,"Wilson, Steven",serves all of Colorado (lists the State of Colorado)
 "5th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "5th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
-"6th Judicial District, District Court",14015,"Howell, Adam","serves La Plata, Archuleta"
-"6th Judicial District, District Court",9638,"Montoya, Frank","serves La Plata, Archuleta"
+"6th Judicial District, District Court",14015,"Howell, Adam","serves Archuleta, La Plata"
+"6th Judicial District, District Court",9638,"Montoya, Frank","serves Archuleta, La Plata"
 "6th Judicial District, District Court",14313,"Olinger, Greg","serves La Plata, San Juan"
 "6th Judicial District, District Court",3147,"Aspinall, Layla M.",serves all of Colorado (lists the State of Colorado)
 "6th Judicial District, District Court",14838,"Bellington, Tabitha",serves all of Colorado (lists the State of Colorado)
@@ -155,12 +155,12 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "6th Judicial District, District Court",8550,"Wilson, Steven",serves all of Colorado (lists the State of Colorado)
 "6th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "6th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
-"7th Judicial District, District Court",1712,"Chely, John","serves Montrose, Gunnison"
-"7th Judicial District, District Court",11879,"Dobson, Cori","serves Gunnison, Ouray, Hinsdale"
+"7th Judicial District, District Court",1712,"Chely, John","serves Gunnison, Montrose"
+"7th Judicial District, District Court",11879,"Dobson, Cori","serves Gunnison, Hinsdale, Ouray"
 "7th Judicial District, District Court",13517,"Hartman, Jr., Larry",serves Gunnison
-"7th Judicial District, District Court",5869,"Mills, David","serves Delta, Montrose, Ouray, San Miguel, Gunnison"
+"7th Judicial District, District Court",5869,"Mills, David","serves Delta, Gunnison, Montrose, Ouray, San Miguel"
 "7th Judicial District, District Court",14313,"Olinger, Greg","serves Delta, Gunnison, Hinsdale, Montrose, Ouray, San Miguel"
-"7th Judicial District, District Court",10442,"Scott, Eric","serves Montrose, Delta"
+"7th Judicial District, District Court",10442,"Scott, Eric","serves Delta, Montrose"
 "7th Judicial District, District Court",3147,"Aspinall, Layla M.",serves all of Colorado (lists the State of Colorado)
 "7th Judicial District, District Court",14838,"Bellington, Tabitha",serves all of Colorado (lists the State of Colorado)
 "7th Judicial District, District Court",1093,"Carlyle, Stephen John",serves all of Colorado (lists the State of Colorado)
@@ -198,7 +198,7 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "8th Judicial District, District Court",1417,"Simpson, Lori J.",serves all of Colorado (lists the State of Colorado)
 "8th Judicial District, District Court",8550,"Wilson, Steven",serves all of Colorado (lists the State of Colorado)
 "8th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
-"9th Judicial District, District Court",1712,"Chely, John","serves Pitkin, Garfield"
+"9th Judicial District, District Court",1712,"Chely, John","serves Garfield, Pitkin"
 "9th Judicial District, District Court",5869,"Mills, David",serves Garfield
 "9th Judicial District, District Court",14313,"Olinger, Greg","serves Garfield, Pitkin, Rio Blanco"
 "9th Judicial District, District Court",10442,"Scott, Eric",serves Garfield
@@ -235,11 +235,11 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "10th Judicial District, District Court",8550,"Wilson, Steven",serves all of Colorado (lists the State of Colorado)
 "10th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "10th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
-"11th Judicial District, District Court",14777,"Benson, Bobbi-Jo","serves Park, Fremont, Chaffee"
+"11th Judicial District, District Court",14777,"Benson, Bobbi-Jo","serves Chaffee, Fremont, Park"
 "11th Judicial District, District Court",1712,"Chely, John",serves Park
 "11th Judicial District, District Court",13656,"Cordes, Jamie",serves Fremont
 "11th Judicial District, District Court",11879,"Dobson, Cori",serves Chaffee
-"11th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Fremont, Chaffee, Custer"
+"11th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Chaffee, Custer, Fremont"
 "11th Judicial District, District Court",11883,"Ramos, Danielle",serves Fremont
 "11th Judicial District, District Court",9915,"Scott, Andrew Thomas",serves Fremont
 "11th Judicial District, District Court",3147,"Aspinall, Layla M.",serves all of Colorado (lists the State of Colorado)
@@ -256,7 +256,7 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "11th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
 "12th Judicial District, District Court",13656,"Cordes, Jamie",serves Alamosa
 "12th Judicial District, District Court",11879,"Dobson, Cori",serves Saguache
-"12th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Saguache, Alamosa, Costilla, Conejos, Rio Grande"
+"12th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Alamosa, Conejos, Costilla, Rio Grande, Saguache"
 "12th Judicial District, District Court",,,No NAPPS member lists this county (Mineral)
 "12th Judicial District, District Court",3147,"Aspinall, Layla M.",serves all of Colorado (lists the State of Colorado)
 "12th Judicial District, District Court",14838,"Bellington, Tabitha",serves all of Colorado (lists the State of Colorado)
@@ -272,7 +272,7 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "12th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "12th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
 "13th Judicial District, District Court",5966,"Chavez, Jeff","serves Logan, Morgan, Phillips, Sedgwick, Yuma"
-"13th Judicial District, District Court",1712,"Chely, John","serves Morgan, Yuma, Washington"
+"13th Judicial District, District Court",1712,"Chely, John","serves Morgan, Washington, Yuma"
 "13th Judicial District, District Court",5063,"Ryan, Kristina",serves Morgan
 "13th Judicial District, District Court",,,No NAPPS member lists this county (Kit Carson)
 "13th Judicial District, District Court",3147,"Aspinall, Layla M.",serves all of Colorado (lists the State of Colorado)
@@ -304,7 +304,7 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "14th Judicial District, District Court",8550,"Wilson, Steven",serves all of Colorado (lists the State of Colorado)
 "14th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "14th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
-"15th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Prowers, Baca, Kiowa"
+"15th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Baca, Kiowa, Prowers"
 "15th Judicial District, District Court",,,No NAPPS member lists this county (Cheyenne)
 "15th Judicial District, District Court",3147,"Aspinall, Layla M.",serves all of Colorado (lists the State of Colorado)
 "15th Judicial District, District Court",14838,"Bellington, Tabitha",serves all of Colorado (lists the State of Colorado)
@@ -320,7 +320,7 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "15th Judicial District, District Court",8550,"Wilson, Steven",serves all of Colorado (lists the State of Colorado)
 "15th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "15th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
-"16th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Otero, Bent, Crowley"
+"16th Judicial District, District Court",13517,"Hartman, Jr., Larry","serves Bent, Crowley, Otero"
 "16th Judicial District, District Court",3147,"Aspinall, Layla M.",serves all of Colorado (lists the State of Colorado)
 "16th Judicial District, District Court",14838,"Bellington, Tabitha",serves all of Colorado (lists the State of Colorado)
 "16th Judicial District, District Court",1093,"Carlyle, Stephen John",serves all of Colorado (lists the State of Colorado)
@@ -336,12 +336,12 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "16th Judicial District, District Court",5001,"Zappia Cook, Kim",serves all of Colorado (lists the State of Colorado)
 "16th Judicial District, District Court",8591,"Zeller, Aron",serves all of Colorado (lists the State of Colorado)
 "17th Judicial District, District Court",14777,"Benson, Bobbi-Jo","serves Adams, Broomfield"
-"17th Judicial District, District Court",14677,"Boffano, Victoria","serves Broomfield, Adams"
+"17th Judicial District, District Court",14677,"Boffano, Victoria","serves Adams, Broomfield"
 "17th Judicial District, District Court",14967,"Boissiere, Carissa","serves Adams, Broomfield"
 "17th Judicial District, District Court",14358,"Buck, Brian",serves Adams
 "17th Judicial District, District Court",1712,"Chely, John","serves Adams, Broomfield"
 "17th Judicial District, District Court",9757,"Compton, Chad",serves Adams
-"17th Judicial District, District Court",13656,"Cordes, Jamie","serves Broomfield, Adams"
+"17th Judicial District, District Court",13656,"Cordes, Jamie","serves Adams, Broomfield"
 "17th Judicial District, District Court",7035,"Dawson-Taylor, Judy",serves Adams
 "17th Judicial District, District Court",14469,"Dougherty, Amanda",serves Adams
 "17th Judicial District, District Court",6604,"Edington, Melvin J.",serves Adams
@@ -355,7 +355,7 @@ Denver District Court,8591,"Zeller, Aron",serves all of Colorado (lists the Stat
 "17th Judicial District, District Court",14558,"Paulson, Michael",serves Adams
 "17th Judicial District, District Court",15228,"Pryor, Bryce","serves Adams, Broomfield"
 "17th Judicial District, District Court",14614,"Quinlan, William","serves Adams, Broomfield"
-"17th Judicial District, District Court",11883,"Ramos, Danielle","serves Broomfield, Adams"
+"17th Judicial District, District Court",11883,"Ramos, Danielle","serves Adams, Broomfield"
 "17th Judicial District, District Court",9915,"Scott, Andrew Thomas","serves Adams, Broomfield"
 "17th Judicial District, District Court",15305,"Taylor-Coleman, Austin 'Budd'",serves Adams
 "17th Judicial District, District Court",15064,"Toledo, Joanne L.",serves Adams

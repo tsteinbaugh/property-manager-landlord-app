@@ -353,11 +353,12 @@ async function gather(src, previous) {
     // Not in the statewide search: search the member's own ZIP code.
     const zip = ls.map((l) => l.zip).find(Boolean);
     if (!gridRows.length && zip) gridRows = (await src.zipSearch(zip, "10", true)).filter((r) => r.state === "CO" && match(r));
-    const companies = [...new Set(gridRows.map((r) => r.company).filter(Boolean))];
-    const uniq = (vals) => [...new Set(vals.filter(Boolean))].join(" || ");
+    const companies = [...new Set(gridRows.map((r) => r.company).filter(Boolean))].sort();
+    // Sorted, so a member listed in several cities reads the same whatever order the pages come in.
+    const uniq = (vals) => [...new Set(vals.filter(Boolean))].sort().join(" || ");
     // The firm leads the mailing lines when the member has one.
     const mailing = ls.map((l) => (companies.includes(l.mailingLines[0]) ? l.mailingLines.slice(1) : l.mailingLines).join("; "));
-    const raw = [...new Set(ls.map((l) => l.countiesRaw).filter(Boolean))];
+    const raw = [...new Set(ls.map((l) => l.countiesRaw).filter(Boolean))].sort();
     const found = [];
     let statewide = false;
     for (const r of raw) {
@@ -373,7 +374,7 @@ async function gather(src, previous) {
       name,
       firm: companies.join(" || "),
       member_since: uniq(ls.map((l) => l.member_since)),
-      counties_served: found.join("|"),
+      counties_served: [...found].sort().join("|"),
       statewide: statewide ? "Yes" : "",
       counties_as_listed: raw.join(" || "),
       mailing_address: uniq(mailing),
@@ -381,7 +382,7 @@ async function gather(src, previous) {
       email: uniq(ls.map((l) => l.email)),
       website: uniq(ls.map((l) => l.website)),
       services: uniq(ls.map((l) => l.services)),
-      cities_listed: [...new Set(ls.map((l) => l.pageCity))].join("|"),
+      cities_listed: [...new Set(ls.map((l) => l.pageCity))].sort().join("|"),
       source_url: id ? `${BASE}ProcessServers.aspx?id=${id}` : `${BASE}process-servers/Colorado/${encodeURIComponent(ls[0].pageCity)}`,
     });
   }
