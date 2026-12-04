@@ -2408,3 +2408,8 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Home rule:** `places-CO.csv` had the field blank; set to "home rule" (Home Rule Charter of 1958; 16-1-2(A) and (B)).
 - **Queue:** status CHECKING, as for Greeley (HAS_RULES needs citations); the searched field marks it PARTIAL with rules found; the code URL is the Municode library entry recorded in `SOURCES.txt`.
 - **Open:** ordinances after Ord. No. 25-2026, the Fee Schedule and the fire code amendments (needs-taylor item 30); base I-code texts not on disk; Arapahoe County is its own unit.
+
+### Pattern gap check: lead service lines (2026-12-04)
+- Englewood's checker noted that the `pests-health` pattern misses "lead service line".
+- Claude Code searched every finished or started place's saved code text for "lead (pipe) service line(s)": Fort Collins, Lakewood, Longmont, Thornton, Westminster, Wheat Ridge, Mesa, Jefferson, Douglas, Denver, Boulder, Boulder County, Weld County and Frederick. There are 0 hits, so no place lost a rule.
+- Greeley and Englewood, where it appears, were found by reading. Adding the term to `subjects-CO.csv` is a wrap-up item.
