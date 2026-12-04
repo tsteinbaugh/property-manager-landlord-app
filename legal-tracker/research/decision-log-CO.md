@@ -2067,4 +2067,15 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - writ timing: counting from issue ends later than counting from judgment, so the tenant's time isn't cut, but the sheriff may count from issue; the "48 hours after issuance" and the missing 30-day cases are the faults;
   - writ fee: ask for the deposit's unused balance (30-1-106(1));
   - eviction day and property: 38-20-116's good-faith and notice conditions, and the same cautious course in both rows (store the property, follow the lien statute; whether 13-40-122(2)'s immunity covers discarding it is for the courts).
+- **Correction (round 2):** round 1 also asked for six edits to `quote` and `citation` (written as "Add to `quote` ...", "widen the 116(1) piece ..."). Claude Code's apply script recognized only "Replace:" blocks and skipped them without an error, so this entry overstated what was applied. Round 2 restated them; the script now applies "In `field`, replace:" blocks and refuses any fix line it doesn't recognize.
 - Guard OK. Round 2 next.
+
+## Garfield rows: round 2 (2026-12-04)
+- **Report:** `check-garfield-2026-12-04-r2.md`, worked from disk only. 0 serious, 10 minor (21 edits), 8 OK. Round 1's 17 `rule` edits hold.
+- **Applied** after machine-checking the 12 new quote pieces against the saved sources (0 missing):
+  - round 1's six skipped edits: 113(4)'s "After an answer is provided" piece (remote); the civil page's per-mile round-trip piece (civil service); 30-1-106(1) in `citation` and `quote` (writ fee); 38-20-116(1), (2) widened to the good-faith condition, "signed by the addressee only" and publication (property and pets);
+  - 30-1-116(1)'s opening exception for 30-1-106(2) billing accounts (civil service, writ fee; as Fremont round 2);
+  - a units slip in the civil-service mileage sentence;
+  - 13-40-108(2)'s "all reasonable efforts" sentence added to the eviction-service quote;
+  - notes: each changed row records round 1 and round 2, as the VERIFIED Mesa and Fremont rows do.
+- Guard OK. Round 3 next.
