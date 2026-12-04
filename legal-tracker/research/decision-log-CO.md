@@ -1723,3 +1723,13 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - fed-hearings: (a.5) worded the right way round;
   - pamphlet-summons: venue as in the statewide row.
 - Each fix was applied after Claude Code read its source. Guard OK.
+
+## Mesa rows: round 2 (2026-12-03)
+- **Report:** `check-mesa-2026-12-03-r2.md`. 0 serious, 5 minor, 11 OK. Round 1's fixes hold.
+- **Applied** by Claude Code after reading each source:
+  - sheriff-notices: 106(4)'s nine-month repayment plan;
+  - writ fee: the order of possession passes $200 at two deputy-hours ($201);
+  - clerk-filing: registering and opting in, the statewide page's fee-waiver bar (quote added), and a note that whether that bar meshes with 113.5(1)(b) is for the courts;
+  - AO 2024-10 and sc-not-published: no division named. The Judges and Staff page and the Virtual Courtrooms page list the magistrates in different divisions.
+- **Correction:** the clerk-filing quote edit first went into the rule text by mistake; it was moved to the quote column.
+- Guard OK.
