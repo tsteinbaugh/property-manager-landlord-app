@@ -1033,3 +1033,16 @@ Phase 4, unit 3 (busiest first). 29 rows in `staging/court-el-paso.csv`, all NEE
 ### Check
 - Quote check: 0 missing pieces across 29 rows (`~/court-corpus-build/CO/tools/build-el-paso-staging.py`, which also checks that every id a row names exists).
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 321 rule rows).
+
+## El Paso rows: round 1 (2026-12-03)
+- Report: `check-el-paso-2026-12-03-r1.md`. 29 rows: 22 OK, 6 MINOR, 1 SERIOUS. All 125 quote pieces verbatim.
+- Every fix was applied after Claude Code read the text: 13-40-104(1)(e), 13-40-111(4)(c), 13-40-113.5(1)(a), 13-40-115(4)-(5), 13-40-122(1)(a.5); Garate ¶ 17 (read earlier today).
+- **SERIOUS, the sheriff's landlord pamphlet:** the row now gives the breach notice (10/3/5 days) and the CARES Act 30 days before filing, and the landlord line names the 30 days.
+- **MINOR:**
+  - The non-appearance returns don't mesh with 13-40-113.5(1)(a) and 111(4)(c); the statute controls, and the 48-hour line is added.
+  - The advisement row adds 13-40-122(1)(a.5).
+  - The stipulation's no-judgment options keep the unwaivable right to pay until judgment.
+  - The drop-off hours sit under the Jury Commissioner's Office.
+  - The $25,000 pointer now goes to crt-co-county-court-civil-limit.
+  - The self-help page says "allow 48 hours".
+- Round 2 next.
