@@ -1843,3 +1843,15 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - property and pets: 38-20-107(1)'s sixty days;
   - small claims: 515(a)'s venue and evidence clause.
 - Guard OK.
+
+## Broomfield rows: round 2 (2026-12-03)
+- **Report:** `check-broomfield-2026-12-03-r2.md`. 0 serious, 13 minor (16 edits in 8 rows), 3 rows fully OK.
+- **Applied** by Claude Code after reading each source:
+  - Ordinance 2269: the saved copy is the first-reading version (published April 2025), so the rule says it sets out the code unchanged for a May 13 second reading. It doesn't claim the approval, since that line was printed before the vote.
+  - The six rows' leftover "no separate sheriff's office" notes are removed.
+  - 30-1-116(1)'s "if the same can be ascertained".
+  - The city council does a board of county commissioners' duties under Colo. Const. art. XX, sec. 12, read in the official C.R.S. title 00 text.
+  - 38-20-109(1): posting only where the county has no newspaper; 107(1)'s extension of up to 30 days by agreement.
+  - 13-40-113.5(1)(b) lets either party without an attorney (landlords too) e-file motions and other papers, so the fee-waiver bar is framed as "doesn't mesh, for the courts".
+  - 13-6-410 is in the small claims citation.
+- Guard OK. Round 3 next.
