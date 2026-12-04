@@ -2054,3 +2054,17 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Check
 - Quote check: 0 missing pieces across 18 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 487 rule rows).
+
+## Garfield rows: round 1 (2026-12-04)
+- **Report:** `check-garfield-2026-12-04-r1.md`, worked from disk only. 0 serious, 10 minor (17 edits), 8 OK. The checker's 28 quoted source pieces were machine-checked by Claude Code against the Garfield texts, the 2026 C.R.S. and the saved rules (0 missing) before applying.
+- **Applied:**
+  - district e-filing: points to `crt-co-closely-held-entity-rep` for a landlord without an attorney;
+  - closures: a process word removed from `rule`;
+  - AO 23-06: evictions "appear to be included" as "C" cases (one sample case number isn't enough to state it), with a cautious course that works either way;
+  - remote: 113(4)(c) applies after an answer (as in Fremont);
+  - sheriff civil service: the mileage conflict narrowed (the three attempts are on different dates, so (h.5)(II) doesn't bar a fee for a further set; only extra miles "outside city limits" in the same ZIP code clearly fail (II), and a fixed figure regardless of miles fails (I)); 30-1-116(1)'s "if the same can be ascertained"; ask for a certified fee bill (30-1-109);
+  - eviction service: mailing tied to posting (112(2), as in Fremont); two separate days of attempts for notices; 108(2)'s "all reasonable efforts" and courier option;
+  - writ timing: counting from issue ends later than counting from judgment, so the tenant's time isn't cut, but the sheriff may count from issue; the "48 hours after issuance" and the missing 30-day cases are the faults;
+  - writ fee: ask for the deposit's unused balance (30-1-106(1));
+  - eviction day and property: 38-20-116's good-faith and notice conditions, and the same cautious course in both rows (store the property, follow the lien statute; whether 13-40-122(2)'s immunity covers discarding it is for the courts).
+- Guard OK. Round 2 next.
