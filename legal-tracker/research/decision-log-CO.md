@@ -1452,3 +1452,14 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Check
 - Quote check: 0 missing pieces across 20 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 404 rule rows).
+
+## Boulder rows: round 1 (2026-12-03)
+- **Report:** `check-boulder-2026-12-03-r1.md`. 0 serious, 6 minor, 14 OK. All quotes verbatim, and the scanned orders and brochure match their page images.
+- **Applied** by Claude Code after reading each source:
+  - clerk-filing: "must" phone on urgent email (AO 10-101 A.7); in-person filing named only at the Boulder office;
+  - filing deadline: a landlord without an attorney can't start an eviction by e-filing, so the 5:00 p.m. e-filing deadline is through an attorney;
+  - answer-trial: 113(4)(a)'s "is a result of" kept;
+  - small claims: the brochure's 7-day answer deadline called a conflict with C.R.C.P. 507/515(a);
+  - which-orders-govern: "links no local rules", not "publishes none";
+  - 20-113-audio: 13-40-118's "shall affirm".
+- Guard OK.
