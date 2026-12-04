@@ -1873,3 +1873,16 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - vehicles/parking: 31-15-401(1)(c)'s notice to owner and tenant (citation row added);
   - marijuana: 9.43.085(B)'s under-21 defense limited to medical grows.
 - Guards OK. Round 3 next.
+
+### Lakewood rows: round 3, spot-check, VERIFIED (2026-12-03 night)
+- **Report:** `check-lakewood-2026-12-03-r3.md`. 0 serious, 2 minor.
+- **Applied** by Claude Code after reading 14.19, 9.43.040(C), 9.38.030(A)(15) and 9.38.045:
+  - the property maintenance row now says the city's own rules cover "many of" the deleted model-code subjects;
+  - the marijuana row says smoking marijuana in apartment common areas stays banned (citation row added).
+- **Spot-check** by Claude Code against the code body, all matching:
+  - 5.55 primary residence (with an ADU on the lot counted as part of it);
+  - IPMC 602.3 as amended (68°F, October 31 to May 31, where the lease furnishes heat);
+  - 15.03.020 (vacant property registration from January 1, 2024);
+  - 13.04.080 (B)-(C) (perpetual lien; billing a tenant doesn't release it);
+  - 9.38.030(A)(15) (no smoking in common areas of multi-unit residential buildings).
+- **Verified:** the 16 Lakewood rows and their 40 citation rows, still inactive. places-CO.csv is updated, and the open items (Title 17, later ordinances, IPMC base text) are kept.
