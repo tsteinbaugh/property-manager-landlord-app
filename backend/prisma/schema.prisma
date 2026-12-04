@@ -160,10 +160,10 @@ model Property {
 
   // Answers to the applicability questions (src/lib/factCatalog.js), keyed by
   // question id; the lease builder's rules read them (2026-11-22).
-  facts Json @default("{}")
+  facts     Json @default("{}")
   // When each answer that can change between leases was last given (Known
   // conditions, 2026-11-28): { questionId: ISO time }.
-  factDates              Json       @default("{}")
+  factDates Json @default("{}")
 
   // Utilities (2026-08-20 follow-up) — each split into provider name + a contact/account
   // field, replacing the earlier single freeform `utilityProviders` blob. Telephone/cable
@@ -248,11 +248,11 @@ model Tenant {
   isServicemember  Boolean? // active-duty servicemember; Yes/No that starts blank (2026-11-22)
   nonresidentAlien Boolean? // for U.S. tax purposes; Yes/No that starts blank, asked for Alaska leases
 
-  emergencyContactName       String?
-  emergencyContactPhone      String?
-  emergencyContactPhoneTexts Boolean? // can receive text messages; null = not known yet
-  emergencyContactRelation   String?
-  emergencyContactAddress    String?
+  emergencyContactName           String?
+  emergencyContactPhone          String?
+  emergencyContactPhoneTexts     Boolean? // can receive text messages; null = not known yet
+  emergencyContactRelation       String?
+  emergencyContactAddress        String?
   // Is the emergency contact also who to contact if the tenant dies or can't
   // act for themselves? Yes/No that starts blank; on No, deathContact names
   // that person (Taylor, 2026-11-28).
@@ -377,8 +377,8 @@ model Lease {
   // A draft's clauses follow its answers (Taylor, 2026-11-29). Provided clauses
   // the landlord removed stay off ("t:<templateId>", "c:<clauseId>" for their
   // own defaults); clauses the app took off are listed with why, until acknowledged.
-  removedClauseKeys     String[] @default([])
-  clauseChangeNotes     Json     @default("[]")
+  removedClauseKeys String[] @default([])
+  clauseChangeNotes Json     @default("[]")
 
   // Yes/No that starts blank, like the deposit: true needs an amount over $0 (2026-11-22).
   lateFeeCharged   Boolean?
@@ -425,16 +425,17 @@ model Lease {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  property       Property          @relation(fields: [propertyId], references: [id])
-  leaseTenants   LeaseTenant[]
-  incomes        Income[]
-  deposits       Deposit[]
-  leaseClauses   LeaseClause[]
-  attachments    LeaseAttachment[]
-  fees           LeaseFee[]
-  lateFeeWaivers LateFeeWaiver[]
+  property        Property              @relation(fields: [propertyId], references: [id])
+  leaseTenants    LeaseTenant[]
+  incomes         Income[]
+  deposits        Deposit[]
+  leaseClauses    LeaseClause[]
+  attachments     LeaseAttachment[]
+  fees            LeaseFee[]
+  lateFeeWaivers  LateFeeWaiver[]
   tenantDocuments LeaseTenantDocument[]
   moveOut         LeaseMoveOut?
+  inspections     Inspection[]
   settlement      LeaseSettlement?
 
   @@index([userId])
@@ -451,34 +452,33 @@ model Lease {
 // ExpenseCategory.LANDSCAPING). sectionNumber deliberately does not exist here: numbering is
 // computed at read time from a lease clause's group + attach order, never typed by anyone.
 model Clause {
-  id        String   @id @default(cuid())
-  userId    String
-  title     String
-  bodyText  String
-  group     String
+  id                 String   @id @default(cuid())
+  userId             String
+  title              String
+  bodyText           String
+  group              String
   // Two-letter state codes (e.g. ["CO"], or ["HI", "KY", "RI", "DC"] when several states share
   // identical language for the same rule) this clause's language is specific to, or [] if it's
   // generic/universal. Filters the library view and "Add my default clauses" by the lease's
   // property state — not a Legal Tracker notice-period/deadline engine, just a content tag.
-  states    String[] @default([])
+  states             String[] @default([])
   // "Add my default clauses" (leases.routes.js) attaches every Clause with
   // isDefault: true in one action, instead of the landlord attaching their
   // usual set by hand on every new lease.
-  isDefault Boolean  @default(false)
+  isDefault          Boolean  @default(false)
   // "Your version" of a provided clause (Taylor, 2026-11-24): it takes the
   // provided clause's place in the builder, for defaults and for the law's
   // requirement checks, while `inUse`; "Go back to the provided version" turns
   // that off and keeps it, recoverable. One per provided clause.
   replacesTemplateId String?
   inUse              Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   user         User          @relation(fields: [userId], references: [id])
   leaseClauses LeaseClause[]
 
   @@unique([userId, replacesTemplateId])
-
   @@index([userId])
 }
 
@@ -520,13 +520,13 @@ model LeaseClause {
   // On a draft, a provided clause's bodyText/title are the wording the landlord
   // last reviewed and approved; the page shows the library's current wording
   // and flags any difference (Taylor, 2026-11-24, 2026-11-29).
-  title    String
-  bodyText String
-  group    String
-  order    Int
+  title       String
+  bodyText    String
+  group       String
+  order       Int
   // The clause exactly as it reads, filled in, when the lease was locked for
   // signing; null on a draft.
-  frozenText String?
+  frozenText  String?
   // The provided clause a "Your version" copy stands in for on this lease, so
   // it counts for that clause's requirement checks, defaults and pick-one group.
   standsInFor String?
@@ -603,30 +603,30 @@ model LeaseMoveOut {
   leaseId String @unique
 
   // moveOut.js REASONS
-  reason          String?
-  noticeGivenOn   DateTime?
+  reason                 String?
+  noticeGivenOn          DateTime?
   // Who gave the notice or used the clause: TENANT or LANDLORD.
-  noticeGivenBy   String?
+  noticeGivenBy          String?
   // The date the notice, the agreement or the law ends the tenancy, for the
   // reasons that have one.
-  tenancyEndsOn   DateTime?
+  tenancyEndsOn          DateTime?
   // The day the tenant gave possession back; can be after the lease's end.
-  movedOutOn      DateTime?
-  keysReturned    Boolean?
-  keysReturnedOn  DateTime?
-  belongingsLeft  Boolean?
+  movedOutOn             DateTime?
+  keysReturned           Boolean?
+  keysReturnedOn         DateTime?
+  belongingsLeft         Boolean?
   // A tenant who left without notice or agreement: does rent continue after
   // they leave? Yes/No that starts blank; the app never decides it.
-  rentOwedAfterMoveOut Boolean?
+  rentOwedAfterMoveOut   Boolean?
   // The landlord's own date; blank means the default for the reason.
-  rentChargedThrough   DateTime?
+  rentChargedThrough     DateTime?
   rentChargedThroughNote String?
-  notes           String?
+  notes                  String?
   // The paper behind the reason: the signed agreement, or the notice
   // (Taylor, 2026-12-01). An agreement made in the app becomes an addendum later.
-  fileName        String?
-  documentKey     String?
-  uploadedAt      DateTime?
+  fileName               String?
+  documentKey            String?
+  uploadedAt             DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -635,22 +635,22 @@ model LeaseMoveOut {
 }
 
 model LeaseTenantDocument {
-  id            String    @id @default(cuid())
-  leaseId       String
-  documentId    String
-  givenOn       DateTime?
-  notApplicable Boolean   @default(false)
+  id                     String    @id @default(cuid())
+  leaseId                String
+  documentId             String
+  givenOn                DateTime?
+  notApplicable          Boolean   @default(false)
   // Why it doesn't apply, so the landlord can show it wasn't needed.
-  notApplicableReason String?
+  notApplicableReason    String?
   // A document kept on the property (association rules, radon or bed bug
   // records) that was uploaded before this lease: when the landlord confirmed
   // it's still the current version for this lease.
   propertyDocConfirmedAt DateTime?
-  fileName      String?
-  documentKey   String?
-  uploadedAt    DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  fileName               String?
+  documentKey            String?
+  uploadedAt             DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
   lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
 
@@ -710,12 +710,12 @@ model Occupant {
   id     String @id @default(cuid())
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  tenantId   String
+  tenantId    String
   name        String
   dateOfBirth DateTime? // replaces age (Taylor, 2026-11-28)
-  phone      String?
-  phoneTexts Boolean? // can receive text messages; null = not known yet
-  email      String?
+  phone       String?
+  phoneTexts  Boolean? // can receive text messages; null = not known yet
+  email       String?
 
   isStudent       Boolean? // full-time student; Yes/No that starts blank (2026-11-22)
   isServicemember Boolean? // active-duty servicemember; Yes/No that starts blank (2026-11-22)
@@ -1550,4 +1550,66 @@ model SettlementCharge {
   settlement LeaseSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
 
   @@index([settlementId])
+}
+
+// Move-in and move-out inspections (Taylor, 2026-12-03; docs/product-spec.md).
+// One of each kind per lease. Items list the property's Property Specs items,
+// copied in (room and name) so a signed inspection never changes when Specs do.
+enum InspectionKind {
+  MOVE_IN
+  MOVE_OUT
+}
+
+enum InspectionCondition {
+  GOOD
+  FAIR
+  POOR
+  MISSING
+  DAMAGED
+}
+
+model Inspection {
+  id            String         @id @default(cuid())
+  leaseId       String
+  kind          InspectionKind
+  inspectedOn   DateTime?
+  notes         String?
+  // The move-out this move-in was carried over from (a prior lease on the property).
+  carriedFromId String?
+  // Set when the tenant's signed copy is uploaded (move-in) or the settlement
+  // closes (move-out); nothing on a frozen inspection changes.
+  frozenAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lease Lease            @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  items InspectionItem[]
+
+  @@unique([leaseId, kind])
+}
+
+model InspectionItem {
+  id                String               @id @default(cuid())
+  inspectionId      String
+  // Which Property Specs record: paint, flooring, countertop, backsplash,
+  // fixture, appliance, exterior or furniture, and its id.
+  specType          String
+  specId            String
+  room              String
+  name              String
+  condition         InspectionCondition?
+  note              String?
+  // Copied from the last move-out; counts as left until the landlord confirms or changes it.
+  carriedOver       Boolean              @default(false)
+  carriedFromItemId String?
+  sortOrder         Int                  @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inspection Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+
+  @@unique([inspectionId, specType, specId])
+  @@index([inspectionId])
 }

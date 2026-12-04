@@ -1,0 +1,152 @@
+const request = require("supertest");
+const createApp = require("../app");
+const prisma = require("../lib/prisma");
+const { planSync, carryOver, itemLeft } = require("../lib/inspections");
+
+const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
+const app = createApp({
+  clerkMiddleware: () => (req, res, next) => next(),
+  getAuth: (req) => mockGetAuth(req),
+  clerkClient: {
+    users: {
+      getUser: () =>
+        Promise.resolve({ id: "clerk_test_user_1", primaryEmailAddressId: "e1", emailAddresses: [{ id: "e1", emailAddress: "landlord@example.com" }], firstName: "Taylor", lastName: null }),
+    },
+  },
+});
+
+async function resetDatabase() {
+  await prisma.inspection.deleteMany();
+  await prisma.leaseSettlement.deleteMany();
+  await prisma.lease.deleteMany();
+  await prisma.paintSpec.deleteMany();
+  await prisma.flooringSpec.deleteMany();
+  await prisma.fixture.deleteMany();
+  await prisma.appliance.deleteMany();
+  await prisma.furnitureItem.deleteMany();
+  await prisma.property.deleteMany();
+  await prisma.entity.deleteMany();
+  await prisma.user.deleteMany();
+}
+
+describe("inspection logic", () => {
+  const item = (o) => ({ id: o.specId, specType: "fixture", room: "Kitchen", name: "Sink", sortOrder: 0, condition: null, note: null, ...o });
+
+  it("adds new Specs items, renames moved ones, drops retired unrated ones, keeps retired rated ones", () => {
+    const existing = [item({ specId: "a" }), item({ specId: "b" }), item({ specId: "c", condition: "GOOD" })];
+    const current = [{ specType: "fixture", specId: "a", room: "Bathroom 1", name: "Sink", sortOrder: 0 }, { specType: "fixture", specId: "d", room: "Kitchen", name: "Door", sortOrder: 1 }];
+    const plan = planSync(existing, current);
+    expect(plan.add.map((a) => a.specId)).toEqual(["d"]);
+    expect(plan.update).toEqual([{ id: "a", room: "Bathroom 1", name: "Sink", sortOrder: 0 }]);
+    expect(plan.remove).toEqual(["b"]);
+  });
+
+  it("carries over the last move-out's rated items only, marked as carried over", () => {
+    const items = [{ specType: "fixture", specId: "a" }, { specType: "fixture", specId: "b" }];
+    const out = carryOver(items, [{ id: "x", specType: "fixture", specId: "a", condition: "DAMAGED", note: "Chipped" }, { id: "y", specType: "fixture", specId: "b", condition: null, note: null }]);
+    expect(out[0]).toMatchObject({ condition: "DAMAGED", note: "Chipped", carriedOver: true, carriedFromItemId: "x" });
+    expect(out[1].carriedOver).toBeUndefined();
+  });
+
+  it("counts an unrated or unconfirmed carried-over item as left", () => {
+    expect(itemLeft({ condition: null })).toBe(true);
+    expect(itemLeft({ condition: "GOOD", carriedOver: true })).toBe(true);
+    expect(itemLeft({ condition: "GOOD", carriedOver: false })).toBe(false);
+  });
+});
+
+describe("inspections routes", () => {
+  let user, entity, property, lease;
+  const base = () => `/api/leases/${lease.id}/inspections`;
+  const spec = (model, data) => prisma[model].create({ data: { userId: user.id, entityId: entity.id, propertyId: property.id, ...data } });
+
+  // Other test files don't clear the Specs tables this one fills, so leave none behind.
+  afterAll(resetDatabase);
+
+  beforeEach(async () => {
+    mockGetAuth.mockReturnValue({ userId: "clerk_test_user_1" });
+    await resetDatabase();
+    user = await prisma.user.create({ data: { clerkId: "clerk_test_user_1", email: "landlord@example.com", name: "Taylor" } });
+    entity = await prisma.entity.create({ data: { userId: user.id, legalName: "Steinbaugh Estates LLC", entityType: "LLC" } });
+    property = await prisma.property.create({ data: { entityId: entity.id, userId: user.id, address1: "123 Main St", city: "Frederick", state: "CO", zip: "80530" } });
+    lease = await prisma.lease.create({ data: { propertyId: property.id, userId: user.id, startDate: new Date("2026-09-01"), monthlyRent: "1800.00" } });
+    await spec("paintSpec", { location: "Bedroom 1", colorName: "Agreeable Gray" });
+    await spec("fixture", { location: "Bedroom 1", fixtureType: "DOOR", description: "Closet door" });
+    await spec("furnitureItem", { location: "Living room", kind: "couch" });
+    await spec("fixture", { location: "Kitchen", fixtureType: "SINK", active: false });
+  });
+
+  it("starts a move-in inspection from the property's active Specs items, by room", async () => {
+    const res = await request(app).post(base()).send({ kind: "move-in" });
+    expect(res.status).toBe(201);
+    expect(res.body.kind).toBe("MOVE_IN");
+    expect(res.body.items.map((i) => [i.room, i.name])).toEqual([
+      ["Bedroom 1", "Walls and ceiling (Agreeable Gray)"],
+      ["Bedroom 1", "Door (Closet door)"],
+      ["Living room", "Couch or sofa"],
+    ]);
+    expect(res.body.left).toBe(3);
+  });
+
+  it("refuses a second inspection of the same kind, and an unknown kind", async () => {
+    await request(app).post(base()).send({ kind: "move-in" });
+    expect((await request(app).post(base()).send({ kind: "move-in" })).status).toBe(409);
+    expect((await request(app).post(base()).send({ kind: "midway" })).status).toBe(400);
+  });
+
+  it("rates and notes an item, and refuses an unknown condition", async () => {
+    const created = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const door = created.items.find((i) => i.name.startsWith("Door"));
+    const res = await request(app).patch(`${base()}/move-in/items/${door.id}`).send({ condition: "DAMAGED", note: "Hole near the handle" });
+    expect(res.status).toBe(200);
+    expect(res.body.items.find((i) => i.id === door.id)).toMatchObject({ condition: "DAMAGED", note: "Hole near the handle" });
+    expect(res.body.left).toBe(2);
+    expect((await request(app).patch(`${base()}/move-in/items/${door.id}`).send({ condition: "BROKEN" })).status).toBe(400);
+  });
+
+  it("picks up an item added to Specs after the inspection started", async () => {
+    await request(app).post(base()).send({ kind: "move-in" });
+    await spec("fixture", { location: "Bedroom 1", fixtureType: "WINDOW" });
+    const res = await request(app).get(`${base()}/move-in`);
+    expect(res.body.items.map((i) => i.name)).toContain("Window");
+  });
+
+  it("carries the last move-out into the next lease's move-in, until confirmed", async () => {
+    await request(app).post(base()).send({ kind: "move-out" });
+    const out = (await request(app).get(`${base()}/move-out`)).body;
+    const couch = out.items.find((i) => i.name === "Couch or sofa");
+    await request(app).patch(`${base()}/move-out/items/${couch.id}`).send({ condition: "POOR", note: "Stained cushion" });
+
+    const next = await prisma.lease.create({ data: { propertyId: property.id, userId: user.id, startDate: new Date("2027-09-01"), monthlyRent: "1850.00" } });
+    const moveIn = (await request(app).post(`/api/leases/${next.id}/inspections`).send({ kind: "move-in" })).body;
+    const carried = moveIn.items.find((i) => i.name === "Couch or sofa");
+    expect(carried).toMatchObject({ condition: "POOR", note: "Stained cushion", carriedOver: true });
+    expect(moveIn.left).toBe(3);
+
+    const confirmed = await request(app).patch(`/api/leases/${next.id}/inspections/move-in/items/${carried.id}`).send({ confirm: true });
+    expect(confirmed.body.items.find((i) => i.id === carried.id).carriedOver).toBe(false);
+    expect(confirmed.body.left).toBe(2);
+  });
+
+  it("freezes a signed move-in inspection", async () => {
+    const created = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    await prisma.inspection.update({ where: { id: created.id }, data: { frozenAt: new Date() } });
+    expect((await request(app).patch(`${base()}/move-in/items/${created.items[0].id}`).send({ condition: "GOOD" })).status).toBe(409);
+    expect((await request(app).delete(`${base()}/move-in`)).status).toBe(409);
+  });
+
+  it("freezes the move-out inspection once the settlement is closed", async () => {
+    const created = (await request(app).post(base()).send({ kind: "move-out" })).body;
+    await prisma.leaseSettlement.create({ data: { leaseId: lease.id, closedAs: "SETTLED", closedAt: new Date() } });
+    expect((await request(app).patch(`${base()}/move-out/items/${created.items[0].id}`).send({ condition: "GOOD" })).status).toBe(409);
+  });
+
+  it("hides another landlord's lease", async () => {
+    const other = await prisma.user.create({ data: { clerkId: "clerk_other", email: "other@example.com" } });
+    const otherEntity = await prisma.entity.create({ data: { userId: other.id, legalName: "Other LLC", entityType: "LLC" } });
+    const otherProperty = await prisma.property.create({ data: { entityId: otherEntity.id, userId: other.id, address1: "1 Elm", city: "Denver", state: "CO", zip: "80202" } });
+    const otherLease = await prisma.lease.create({ data: { propertyId: otherProperty.id, userId: other.id, startDate: new Date("2026-09-01"), monthlyRent: "1500.00" } });
+    expect((await request(app).post(`/api/leases/${otherLease.id}/inspections`).send({ kind: "move-in" })).status).toBe(404);
+    expect((await request(app).get(`/api/leases/${otherLease.id}/inspections`)).status).toBe(404);
+  });
+});
