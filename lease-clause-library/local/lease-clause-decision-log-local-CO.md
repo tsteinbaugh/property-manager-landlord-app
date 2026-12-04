@@ -1665,3 +1665,15 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 ### Douglas County snow row: round 3 (2026-12-03 night)
 - **Report:** `check-douglas-county-2026-12-03-r3.md`. 0 serious, 1 minor. The bodyText is OK against O-007-003 (OCR checked against the page images) and the current 30-15-402. Claude Code added the missing C.R.S. 30-15-401(1)(n)/402 citation row after reading 402.
 - **Status:** all three rounds are done. The row stays NEEDS_REVIEW until the place is finished: 17 scans to OCR, the zoning resolution unsaved (needs-taylor item 21), and O-23-001 a 403. Its spot-check comes with the place's close.
+
+### Jefferson County rows: round 2 (2026-12-03 night)
+- **Report:** `check-jefferson-county-2026-12-03-r2.md`. 0 serious, 8 minor in 7 rows. Round 1's fixes all hold. Short-term rental and household are clean.
+- **Applied** by Claude Code after checking each quoted source in the corpus:
+  - RV title narrowed: rental parks allow them (34.B), and the Board of Adjustment can extend temporary quarters (10.C.10.c);
+  - the offender special use in the corridor district only in LR and MR (26.E);
+  - pets: 10.C.8.c's exclusions and conditions;
+  - ADU: 29-35-403(2)(b)(I)'s same-time construction exception;
+  - marijuana: an enclosed, locked "structure" (2.Q);
+  - defensible space: the mature-tree exception (WRC 502.1.4), with a citation row for the Regulation Updates page;
+  - septic: the reduced frequency only for treatment units (OWTS 10.3.D, not vaults 10.4.F).
+- Guards OK. Round 3 next.
