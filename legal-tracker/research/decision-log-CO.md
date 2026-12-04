@@ -1212,3 +1212,23 @@ Phase 4, unit 5 (busiest first): Larimer County Court (Fort Collins and the Love
 - **Minor:** 2019-16 now names C.R.C.P. 305.5(c)(2) pro se e-filing registration; the mediator "may see" the case file.
 - Each fix was applied after Claude Code read its source. Guard OK.
 - **For wrap-up:** statewide `crt-co-writ-property-immunity` carries the short lien wording without its limits. It's a targeted fix candidate, alongside `edu-post-writ-possessions-co`.
+
+## Larimer rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-larimer-2026-12-03-r3.md`, the last): 18 OK, 1 minor, 0 serious.
+  - The fix: removed-property's foreclosure sale now carries 38-20-109(1)'s conditions: public auction for cash, the owner's copy of the notice, the $90 cap on keeping costs, and the surplus returned.
+  - Applied by Claude Code after reading 109(1) whole.
+- **Spot-check:** Claude Code read the official text behind five high-stakes rows, and each matches:
+  - removed property: 13-40-122 whole; 38-20-102, 107, 109 and 116;
+  - trial after answer: 13-40-113(4)(a), with the waiver, good-cause and remote-disconnection exceptions;
+  - writ fee: 30-1-104(1)(gg), plus the "actual expenses" definition, which excludes mileage;
+  - return date and default: 13-40-112(1)-(2), 115(1);
+  - pretrial conference: C.R.C.P. 316.5(b).
+- **Merge:** the 19 rows are VERIFIED and in `court-rules-CO.csv`, read back after writing:
+  - Larimer County Court: 13;
+  - its Small Claims Division: 3;
+  - the 8th JD: 3.
+
+  The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
+- **Contacts:** 10 rows in `court-contacts-CO.csv`. Process servers are in `process-servers-by-court-CO.csv`.
+- **For wrap-up:** targeted fixes to `crt-co-writ-property-immunity` (the lien's limits) and `edu-post-writ-possessions-co` (the public right-of-way sentence).
+- **Next unit:** rank 6 in `phase4-order-CO.csv`.
