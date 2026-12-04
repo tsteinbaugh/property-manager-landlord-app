@@ -22,7 +22,7 @@ export default function FinancesSnapshotCard({ propertyId, incomes, expenses }) 
           View full ledger →
         </Link>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-4">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <div>
           <p className="text-xs font-medium text-stone-500">Total income</p>
           <p className="mt-1 text-lg font-semibold text-emerald-700">{money(totalIncome)}</p>

@@ -302,7 +302,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                   <p className="text-sm font-medium text-stone-900">
                     {clause.sectionLabel} {clause.title}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{clause.resolvedBodyText}</p>
+                  <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{clause.resolvedBodyText}</p>
                 </div>
               </div>
             );
@@ -475,7 +475,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                       </div>
                     )}
                     {clause.library && <LibraryChange clause={clause} onReview={(action) => handleReview(clause.id, action)} onRemove={() => handleRemove(clause.id)} />}
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{clause.resolvedBodyText}</p>
+                    <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{clause.resolvedBodyText}</p>
                     <ClauseTerms clause={clause} lease={lease} onSaved={onChange} />
                     <AboutClause
                       template={templatesById.get(clause.sourceTemplateId || clause.standsInFor)}
@@ -809,7 +809,7 @@ function LibraryChange({ clause, onReview, onRemove }) {
               <del className="bg-red-50 text-red-700">{clause.approvedTitle}</del> <ins className="bg-emerald-50 text-emerald-800 no-underline">{clause.title}</ins>
             </p>
           )}
-          <p className="whitespace-pre-wrap text-xs leading-relaxed">
+          <p className="whitespace-pre-wrap wrap-anywhere text-xs leading-relaxed">
             {wordDiff(clause.approvedBodyText, clause.bodyText).map(([kind, text], i) =>
               kind === "same" ? (
                 <span key={i}>{text}</span>

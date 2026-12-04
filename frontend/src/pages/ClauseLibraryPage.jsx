@@ -490,7 +490,7 @@ export default function ClauseLibraryPage() {
                   <div key={clause.id} className="rounded-lg border border-stone-200 p-3">
                     <p className="text-sm font-medium text-stone-900">{clause.title}</p>
                     {stateFilter === ALL_STATES && <StateTags states={clause.states} />}
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(clause.bodyText)}</p>
+                    <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{readable(clause.bodyText)}</p>
                     <div className="mt-2 flex items-center justify-end gap-3 text-sm">
                       <label className="flex items-center gap-1.5 text-xs text-stone-600">
                         <input
@@ -558,7 +558,7 @@ export default function ClauseLibraryPage() {
                               <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Your version</span>
                               <ClauseTag tag={dutyHere(template) ? template.tag : template.tagElsewhere} />
                             </p>
-                            <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(mine.bodyText)}</p>
+                            <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{readable(mine.bodyText)}</p>
                             <div className="mt-2 flex items-center justify-end gap-3 text-sm">
                               {defaultBox}
                               <button onClick={() => openForm(mine)} className="text-emerald-700 hover:underline">
@@ -597,7 +597,7 @@ export default function ClauseLibraryPage() {
                                     .join(" · ")}
                                 </p>
                               )}
-                              <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(template.bodyText)}</p>
+                              <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{readable(template.bodyText)}</p>
                               <AboutClause
                                 key={stateFilter}
                                 template={template}
@@ -632,7 +632,7 @@ export default function ClauseLibraryPage() {
                                   {openProvided.has(`mine-${template.id}`) && (
                                     <div className="w-full rounded-lg border border-stone-200 bg-white p-3">
                                       <p className="text-sm font-medium text-stone-900">{mine.title}</p>
-                                      <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{readable(mine.bodyText)}</p>
+                                      <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{readable(mine.bodyText)}</p>
                                     </div>
                                   )}
                                 </div>

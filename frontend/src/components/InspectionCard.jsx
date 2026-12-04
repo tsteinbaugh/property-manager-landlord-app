@@ -200,7 +200,7 @@ function ItemRow({ lease, item, editable, moveOut, run, upload, uploading, onCha
       {editable && noteOpen && (
         <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} rows={2} aria-label={`Note on ${item.name}`} className={input} />
       )}
-      {!editable && item.note && <p className="whitespace-pre-wrap text-stone-700">{item.note}</p>}
+      {!editable && item.note && <p className="whitespace-pre-wrap wrap-anywhere text-stone-700">{item.note}</p>}
       <Media items={item.media} editable={editable} onDelete={(m) => run("DELETE", `media/${m.id}`)} />
       {editable && (
         <div className="flex flex-wrap items-center gap-3">
@@ -551,7 +551,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
         {editable ? (
           <textarea defaultValue={inspection.notes || ""} onBlur={(e) => e.target.value.trim() !== (inspection.notes || "") && run("PATCH", "", { notes: e.target.value })} rows={2} className={input} />
         ) : (
-          <span className="whitespace-pre-wrap text-stone-800">{inspection.notes || "None"}</span>
+          <span className="whitespace-pre-wrap wrap-anywhere text-stone-800">{inspection.notes || "None"}</span>
         )}
       </label>
 

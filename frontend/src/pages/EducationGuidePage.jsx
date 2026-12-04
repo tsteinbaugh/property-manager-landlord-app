@@ -75,7 +75,7 @@ export default function EducationGuidePage() {
             <select
               value={state ?? ""}
               onChange={(e) => setState(e.target.value)}
-              className="rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
+              className="w-44 rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none sm:w-auto"
             >
               {choices.map((s) => (
                 <option key={s} value={s}>

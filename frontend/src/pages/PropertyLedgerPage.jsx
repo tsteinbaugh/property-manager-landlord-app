@@ -502,12 +502,12 @@ export default function PropertyLedgerPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-stone-200 text-left text-xs font-medium text-stone-500">
-                    <th className="px-4 py-2">Date</th>
-                    <th className="px-4 py-2">Category</th>
-                    <th className="px-4 py-2">Details</th>
-                    <th className="px-4 py-2 text-right">Amount</th>
-                    <th className="px-4 py-2 text-right">Balance</th>
-                    <th className="px-4 py-2 text-right">Actions</th>
+                    <th className="hidden px-2 py-2 sm:px-4 sm:table-cell">Date</th>
+                    <th className="px-2 py-2 sm:px-4">Category</th>
+                    <th className="hidden px-2 py-2 sm:px-4 sm:table-cell">Details</th>
+                    <th className="px-2 py-2 sm:px-4 text-right">Amount</th>
+                    <th className="hidden px-2 py-2 sm:px-4 text-right sm:table-cell">Balance</th>
+                    <th className="px-2 py-2 sm:px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -521,13 +521,19 @@ export default function PropertyLedgerPage() {
                             entry.kind === "income" && entry.id === highlightIncomeId ? "bg-emerald-50" : ""
                           }`}
                         >
-                          <td className="whitespace-nowrap px-4 py-2 text-stone-500">
+                          <td className="hidden whitespace-nowrap px-2 py-2 sm:px-4 text-stone-500 sm:table-cell">
                             {formatDay(entry.date)}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-2 text-stone-700">
-                            {categoryLabel(entry.category)}
+                          <td className="px-2 py-2 sm:px-4 text-stone-700">
+                            <span className="whitespace-nowrap">{categoryLabel(entry.category)}</span>
+                            {/* On a phone the date and details sit under the category. */}
+                            <span className="block text-xs text-stone-500 sm:hidden">
+                              {formatDay(entry.date)}
+                              {entry.kind === "expense" && !entry.paid ? " · Unpaid" : ""}
+                              {[entry.payee, entry.method, entry.notes].filter(Boolean).map((x) => ` · ${x}`).join("")}
+                            </span>
                           </td>
-                          <td className="px-4 py-2 text-stone-500">
+                          <td className="hidden px-2 py-2 sm:px-4 text-stone-500 sm:table-cell">
                             {entry.kind === "expense" && !entry.paid && (
                               <span className="mr-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                                 Unpaid
@@ -543,16 +549,16 @@ export default function PropertyLedgerPage() {
                             {[entry.payee, entry.method, entry.notes].filter(Boolean).join(" · ")}
                           </td>
                           <td
-                            className={`whitespace-nowrap px-4 py-2 text-right font-medium ${entry.kind === "income" ? "text-emerald-700" : "text-red-700"}`}
+                            className={`whitespace-nowrap px-2 py-2 sm:px-4 text-right font-medium ${entry.kind === "income" ? "text-emerald-700" : "text-red-700"}`}
                           >
                             {entry.kind === "income" ? "+" : "-"}
                             {money(entry.amount)}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-2 text-right text-stone-500">
+                          <td className="hidden whitespace-nowrap px-2 py-2 sm:px-4 text-right text-stone-500 sm:table-cell">
                             {money(entry.balance)}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-2 text-right text-xs">
-                            <div className="flex justify-end gap-3">
+                          <td className="whitespace-nowrap px-2 py-2 sm:px-4 text-right text-xs">
+                            <div className="flex flex-col items-end gap-1 sm:flex-row sm:justify-end sm:gap-3">
                               <button
                                 onClick={() => setExpandedKey(expandedKey === key ? null : key)}
                                 className="text-stone-500 hover:underline"

@@ -236,12 +236,12 @@ export function NoticesSection({ lease, onSaved }) {
             <div>
               {own ? (
                 <>
-                  <p className="whitespace-pre-wrap text-stone-800">{own}</p>
+                  <p className="whitespace-pre-wrap wrap-anywhere text-stone-800">{own}</p>
                   <p className="mt-1 text-xs text-stone-500">A different address for this lease.</p>
                 </>
               ) : entity?.mailingAddress ? (
                 <>
-                  <p className="whitespace-pre-wrap text-stone-800">{entity.mailingAddress}</p>
+                  <p className="whitespace-pre-wrap wrap-anywhere text-stone-800">{entity.mailingAddress}</p>
                   <p className="mt-1 text-xs text-stone-500">{entity.legalName}'s mailing address (the default).</p>
                 </>
               ) : (
@@ -381,7 +381,7 @@ export function RentPaymentSection({ lease, onSaved }) {
                 .map((r) => (
                   <div key={r.id} className="contents">
                     <dt className="text-stone-500">{r.label}</dt>
-                    <dd className="whitespace-pre-wrap text-stone-800">
+                    <dd className="whitespace-pre-wrap wrap-anywhere text-stone-800">
                       {r.value}
                       {r.isDefault && <span className="ml-2 text-xs text-stone-500">(default)</span>}
                     </dd>

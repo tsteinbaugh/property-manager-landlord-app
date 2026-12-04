@@ -377,8 +377,8 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
         <div className="space-y-2">
           {items.map((request) => (
             <div key={request.id} className="rounded-lg border border-stone-200 p-3">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
                   <span className="font-medium text-stone-900">{request.title}</span>
                   <span
                     className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${MAINTENANCE_STATUS_STYLES[request.status]}`}
@@ -397,7 +397,7 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
                     {request.actualCost ? ` · ${money(request.actualCost)}` : ""}
                   </p>
                 </div>
-                <div className="flex gap-3 text-sm">
+                <div className="flex shrink-0 flex-wrap gap-3 text-sm">
                   <button
                     onClick={() => setExpandedId(expandedId === request.id ? null : request.id)}
                     className="text-stone-500 hover:underline"

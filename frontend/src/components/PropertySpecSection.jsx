@@ -220,8 +220,8 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
                 onClick={() => setExpandedId(expanded ? null : item.id)}
                 className={`cursor-pointer rounded-lg border bg-white px-3 py-2 hover:border-emerald-300 ${item.active === false ? "border-stone-200 opacity-60" : "border-stone-200"}`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <p className="text-sm text-stone-700">{renderSummary(item)}</p>
                     {item.active === false && (
                       <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-500">Retired</span>
@@ -238,7 +238,7 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
                       Delete
                     </button>
                   ) : (
-                    <div className="flex gap-3 text-sm">
+                    <div className="flex shrink-0 gap-3 text-sm">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();

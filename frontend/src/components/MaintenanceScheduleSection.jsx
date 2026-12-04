@@ -281,8 +281,8 @@ export default function MaintenanceScheduleSection({ items, vendors, onChange, p
         <div className="space-y-2">
           {items.map((schedule) => (
             <div key={schedule.id} className="rounded-lg border border-stone-200 p-3">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
                   <span className="font-medium text-stone-900">{schedule.title}</span>
                   {schedule.overdue && (
                     <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">
@@ -300,7 +300,7 @@ export default function MaintenanceScheduleSection({ items, vendors, onChange, p
                     {schedule.nextDueDate ? ` · Next due ${formatDay(schedule.nextDueDate)}` : ""}
                   </p>
                 </div>
-                <div className="flex gap-3 text-sm">
+                <div className="flex shrink-0 flex-wrap gap-3 text-sm">
                   <button
                     onClick={() => setExpandedId(expandedId === schedule.id ? null : schedule.id)}
                     className="text-stone-500 hover:underline"
