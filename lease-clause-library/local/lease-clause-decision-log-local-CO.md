@@ -1981,3 +1981,17 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Reading questions for drafting:** the current Development Code's versions of the family cap, ADU and STR rules; subject-jurisdiction status; 26-467's written-agreement condition; whether 38-459(29)'s entryway rule reaches multifamily buildings and whether a landlord can extend the ban into a leased unit by posting (38-461(a)); enforcement of 38-972(d)(3); the start of IFC 907.9.1's three years.
 - **Queue:** status CHECKING, as for Lakewood, Fort Collins and Longmont (HAS_RULES needs citations); the searched field marks it PARTIAL with rules found; home rule recorded.
 - **Open:** the current Development Code and ordinances after No. 3773 (needs-taylor item 25); fee resolutions; Adams County and Weld County are their own units.
+
+### Longmont rows: round 2 (2026-12-04, just after midnight)
+- **Report:** `check-longmont-2026-12-03-r2.md`. 0 serious, 9 minor in 8 rows (12 replacements, 1 citation row added). Round 1's fixes hold.
+- **Applied** by Claude Code after reading each source:
+  - heat: IPMC 602.2's 65°F exception;
+  - junk: 9.04.160's emergency order;
+  - weeds: 9.32.010(B)'s agricultural-crops exemption;
+  - hens: the setback exemption for coops existing Feb 1, 2009;
+  - meth: 25-18.5-103(2)'s certificate copies and loss of immunity, with its citation notes corrected;
+  - utility accounts: citation notes corrected;
+  - electricity: the 2% or $10 allowance cited to C.R.S. 38-12-801(3)(a)(VI)(A) (citation row added);
+  - wood burning: 16.44.020(A) requires "that person" operating the stove to hold the exemption, so the cautious course is the tenant who uses it holding one.
+- **Log correction:** the round 1 entry's presumption section is 10.70.050, not 10.70.030.
+- Guards OK. Round 3 next.
