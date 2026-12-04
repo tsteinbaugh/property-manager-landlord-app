@@ -2469,3 +2469,46 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 **No rows** (reading recorded): IFC Chapter 11 (above); household definition 17-2-1(21) (consistent with C.R.S. 29-20-111; nothing to add); ADU 17-4-16 and boarding houses 17-2-2(22) (use permissions not settled from the code; not a landlord duty as drafted); 11-1-608 and 11-1-613 marijuana use (bind the user, not the landlord); asbestos 7-5-6, trees 10-2-4 and building numbers 4-10 (owner duties not specific to renting; not drafted); 1-1-5(18) (owner includes a lessee) noted in the rows' notes.
 
 **Queue:** Pueblo city set to HAS_RULES (citations exist; check-local OK), checked 2026-12-04. Next: the independent check (at most 3 rounds), rule 80 reads and the place spot-check. Open: ordinances after Ord. No. 11209 (needs-taylor item 29); 2009 IPMC and 2021 IFC base texts; Board of Water Works and City-County Health Department rules; Pueblo County its own unit (item 8). Nothing new for needs-taylor.
+
+## Englewood: rows drafted (2026-12-04)
+- **Source:** the saved Municode publication PDF (Supp. No. 66, August 2026, through Ord. No. 25-2026, enacted April 6, 2026; `~/local-corpus-build/CO/englewood/code-2026-12-03/`). Nothing was fetched. Every section a row cites was read whole in the joined column copy (`derived/columns-joined.txt`, ligatures normalized, `tools/sec.py`), with the layout text where the column split misplaces lines (6-1-11(B)(1); 15-7 on page 833) and page images rendered for the heat amendment (page 606) and the use table (page 911). State law read from the 2026 C.R.S. in the state corpus: 13-10-103, 13-10-113, 18-1.3-501(1)(a.5), 18-1.3-503(1.5), 18-18-406(3), 25-1.5-106(8.5)(a.5) and (8.6)(a)(I.5), 29-20-111, 31-15-401(1)(c). IPMC base text from the 2026-12-02 Chrome reads.
+- **Rows drafted (16, all NEEDS_REVIEW, inactive, ADDS, jurisdiction 0824785, with 71 citation lines):**
+  - `edu-short-term-rental-englewood` (sublet-assign): license and tax license before renting; no corporate, REIT, I-1/I-2/PUD or "apartment in a complex comprised of rental units"; owner's primary residence in the R-1, R-2 and MU-R-3 districts unless waived; owners strictly liable; operating rules; minimum fines $500/$1,000/$1,500 and certificate of occupancy suspension.
+  - `edu-registered-offenders-englewood` (sex-offender-occupancy): knowingly letting to a sexually violent predator or listed registrant within 1,000 feet of schools, parks, playgrounds, licensed day care, recreation centers or pools, or adjacent to bus stops, walk-to-school routes or trails (7-3-3(B)); stated narrowly; no victim-age element.
+  - `edu-lodging-tax-englewood` (rent-tax): 3.8 plus 2 percent; exempt only to a natural person for more than 30 consecutive days.
+  - `edu-utility-owner-liable-englewood` (municipal-utility-lien): water, sewer, stormwater and concrete utility charges the owner's and a lien; shutoff notice may go to the occupant only.
+  - `edu-property-maintenance-code-englewood` (landlord-maintenance): 2024 IPMC; correction orders 30/180 days; placarded premises; screens with no season; weeds, vehicles and graffiti left to Title 15.
+  - `edu-indoor-heat-englewood` (heating): the heat amendment as printed (see below).
+  - `edu-contractor-license-englewood` (landlord-maintenance): 5-7-2(A)'s homeowner exemption excludes "income or rental property".
+  - `edu-lead-service-lines-englewood` (landlord-maintenance): inspection with consent, city program and refusal list, replacement within 90 days after a sale, water shutoff after 30 days' notice; old sewer pipe variance for owner-occupied property only.
+  - `edu-home-marijuana-grow-englewood` (cannabis): enclosed and locked; never in common areas, outdoors, accessory structures or garages; no city plant count, so the state 12-plant limit and the 24-plant patient exception apply.
+  - `edu-sidewalk-snow-englewood` (snow-removal): 24 hours after the storm ends; one notice per season; $50-$500, no jail.
+  - `edu-trash-service-englewood` (recycling-notice): licensed hauler subscription by every occupant or owner; weekly removal; container placement; no personal property stored in the front yard or porch (moving goods 7 days).
+  - `edu-weeds-englewood` (landscaping-irrigation): weeds over six inches; graffiti, iceboxes and water nuisances folded in.
+  - `edu-pet-limits-englewood` (pet-policy): three dogs, three cats, four in all; the "dog or cat owner" definition includes knowingly permitting an animal on premises one controls.
+  - `edu-vehicles-englewood` (parking-vehicle-rules): inoperable vehicles, trailers and ORVs, no parking on grass, no living in a vehicle except a seven-day visitor RV permit.
+  - `edu-household-definition-englewood` (permitted-occupants): "up to 4 adults of any relationship"; C.R.S. 29-20-111(3) controls; boarding houses folded in (definition "four or more" rooms, table "5+ rooms", not permitted in R-1 or R-2).
+  - `edu-solid-fuel-high-pollution-days-englewood` (heating): no burning on high pollution days without an exemption; only certified stoves installed.
+- **Penalties:** 1-4-1(A), a fine up to $2,650, up to 360 days, or both, each day separate, stated from the code's own figures. Englewood is home rule, and C.R.S. 13-10-103 lets its ordinances supersede article 10, so 13-10-113(1)(a)'s 364-day cap and inflation-adjusted fine cap aren't applied over the printed figures. 1-4-1(E)'s identical-state-offense limit is stated only in the home grow row (unlawful cultivation is a state drug offense); whether its references to 18-1.3-501(1)(a.5) and 503(1.5) reach drug offense classes is left open in the notes. The other rows have no identical state offense (the registered offender rule has no state counterpart). Snow uses its own $50-$500, no-jail penalty (11-3-2(C)(5)).
+- **Heat amendment (drafting call):** 8-2F-2(C)(1), checked on the page image, prints "Every owner and operator ... to furnish heat to the occupants thereof (20° C) in all habitable rooms, bathrooms and toilet rooms", with no verb, season, Fahrenheit figure or exceptions, and "dwelling units" only. The row says what can be read (who, which rooms, 20°C = 68°F) and what can't, and quotes the base 2024 IPMC 602.3 it replaces. It leaves the missing duty and season to the courts, with the cautious course of 68°F all year where the lease furnishes heat. The 602.2 facilities standard is unamended.
+- **Other drafting calls (each in its row's notes):**
+  - STR: 5-31-9(A)'s strict liability where a tenant hosts (cautious course: no tenant hosting); stale cross-references in 5-31-1 and 5-31-6(B).
+  - Offenders: the run-on distance rule read as covering every class in (A)(i)-(ii); 7-3-4's exceptions read as also protecting the landlord through 7-3-3(B)'s "any person prohibited"; validity stated as for Greeley, Longmont, Thornton and Westminster.
+  - Lodging tax: a company lease over 30 days (cautious course: ask the city).
+  - Contractor rule: whether an owner doing unpaid work on their own rental is "engaged in business as a contractor" (cautious course: use or become a licensed contractor).
+  - Property maintenance code: 8-2F-2(B)(1)'s "Hotel/Motel Owners" heading; the row relies on the base 301.2. 8-2F-1's pointer to 8-2C-2 for the amendments, which are in 8-2F-2.
+  - Home grow: 5-3D-19's 30-plant caregiver limit stated beside the state 24-plant exception without deciding how they interact; "common areas" undefined (cautious course).
+  - Pets: the owner definition could reach a landlord who knowingly permits.
+  - Trash: who must hold the hauler subscription isn't stated (lease should say).
+  - C.R.S. 31-15-401(1)(c) is stated in the trash, weeds and vehicle rows, its reach over a home rule city left to the courts. 15-1-1(A) declares nuisance abatement "of local concern" (notes only).
+- **Corrections to the findings file:** none of substance. The findings' "4-4-4-3(A)(12)" holds. The use table's boarding house columns were confirmed on the page image: conditional in MU-R-3-A to -C, M-1 and M-2; blank elsewhere, including MU-B-1 and MU-B-2.
+- **Proposed "Exception due to local rule" flags** (in row notes; the state library isn't edited):
+  - `edu-no-sex-offender-occupancy-rule-co`, its silence sentence, from the offender row;
+  - `edu-heating-duty-co`, "Colorado sets no minimum indoor temperature...", from the heat row.
+- **Considered, no row this pass** (recorded in the queue's next_step):
+  - ADUs (16-4-4.B: size, permits before occupancy; no owner-occupancy rule; the STR row states the one-license limit);
+  - home occupations (16-4-4.C: bind the resident; no owner authorization);
+  - noise (6-2: binds whoever makes or permits it; the STR row states 5-31-5(H));
+  - false alarms (7-6B-11), right-of-way upkeep (11-5-4) and fire lanes (7-7-6; mainly commercial lots), not read this pass;
+  - the IRC and IEBC amendments (construction-time rules).
+- **Queue:** HAS_RULES in `places-CO.csv` (check-local OK, check-brackets OK); next_step updated, keeping the open items. Next: check rounds on the 16 rows (at most 3), rule 80 reads, the place spot-check. Needs-taylor item 30 still stands; nothing new for Taylor.
