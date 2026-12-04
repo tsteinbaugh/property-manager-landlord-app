@@ -2200,3 +2200,86 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - **Spot-check** by Claude Code against the 2026 C.R.S., the court rules and the saved order: notice sheet (13-40-104(1)(d): ten days residential, three nonresidential or employer-provided, five exempt, no waiver); writ timing (122(1)(a): 48 hours before issue; the substantial-violation and small-landlord exceptions attach to the 30-day benefits wait; (a.5) victim-survivor statement and 30 days; daytime only); eviction service and remote (13-40-112 and 113.5, as read for Garfield today); 2021-15 dismissal (the order's OCR: the clerk "may treat such a motion as a notice to dismiss pursuant to CRCP 341(a)(1)" and dismisses "without prejudice"; C.R.C.P. 341(a)(1)'s "whichever first occurs" and second-dismissal adjudication quoted verbatim). All match.
 - **Merged:** 16 rows VERIFIED into court-rules-CO.csv with a read-back (the 6th JD's 4 after the 9th JD's district rows; La Plata County Court's 11 and its Small Claims Division's 1 at the end). The staging file is removed. The three courts are RESEARCHED.
 - **Next unit:** rank 14 in phase4-order-CO.csv.
+
+## Montrose rows: drafting (2026-12-04)
+Phase 4, unit 14 (busiest first): Montrose County Court (Montrose, and its Nucla location), its Small Claims Division and the 7th JD, District Court (Delta, Gunnison, Hinsdale, Montrose, Ouray and San Miguel; the other county courts are later units, and the district rows apply to them). 23 rows in `staging/court-montrose.csv`, all NEEDS_REVIEW, last checked 2026-12-04:
+- district layer, "7th Judicial District, District Court": 11;
+- court layer, Montrose County Court: 11 (six of them the Montrose County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 283 pieces, 0 missing, none matched only without spaces; a planted wrong piece was caught (`--negative-test`), and five planted near-miss pieces ("seven (7) days" for the sheriff's ten, $65.00 for the $60.00 writ fee, "10 days" for "48 hours" in the writ sheet, "first-class mail" for 2003-05's certified mail, "$24.99" for 97-6's $14.99) were each caught. The build script is `~/court-corpus-build/CO/tools/build-montrose-staging.py` (rows in `montrose-rows.py`); it also checks that every id a row names exists and every source file is on disk. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/montrose/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 69 requests through `tools/fetch-montrose.sh`, plain curl, one at a time, at least 5 seconds apart, 2026-12-04T21:38:26Z to 21:47:30Z. Every response was 200; no 403, 429, CAPTCHA or bot page from any site (`montrose/FAILURES.txt` says so; no `needs-taylor.md` item). The script stops all requests to a host at its first non-200 or bot page. Text in `montrose/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`; .docx through `tools/docx2txt.py`).
+- coloradojudicial.gov: the Montrose County page (topic 49); the Montrose County Justice Center and Nucla Montrose Associate Court location pages; Judges and Staff; Virtual Courtrooms; Collections & Payments D07; the Chief Judge Orders and Directives listing, all 18 pages (176 items; index `txt/cjo-index.tsv`); 32 listed orders, the Transcript Ordering Policy (media/16263) and the Pro Bono Resources sheet (media/11998), both linked from the county page; the statewide Transcript Request page; site searches for "Montrose eviction", "Montrose small claims" and "7th judicial district local rules" (all "No results found.").
+- montrosecounty.net: the county home page (it links the sheriff's site).
+- montrosecountysheriffsoffice.com: the home page, the Civil Process page, the Civil Process Information Sheet (PDF, REV: 6-30-25, text layer), Civil Process - Fees (.docx, July 2025), Execution of a Writ of Restitution - Informational Sheet (.docx, June 2025; its "attached example" Notice of Writ isn't in the file) and the Permits and Fees page.
+- Not fetched: the JDF 4 PDF, CJD 05-03, CJD 06-01, CJD 95-02, the interpreter, ADA, records, Find a Mediator and Office of Dispute Resolution pages, the Weekend Bond Hearing page, the 2026 On-Call Judge List, the legal aid programs' sites, the Delta, Gunnison, Hinsdale, Ouray and San Miguel county pages (later units), and the 144 listed orders read by title only.
+- **OCR and scans:** 18 orders are Canon scanner files with embedded text layers of mixed quality; all were OCR'd again at 300 dpi with tesseract (`tools/ocr-montrose.sh`; `montrose/ocr/`, copied to `txt/*.ocr.txt`, marked OCR): 2020-18, 2019-03, 2018-04, 2008-05, 2007-02, 2003-05, 2003-04, 2002-05, 2000-07, 97-6, 97-4, 97-2, 96-04, 95-5, the 2008-05 procedures, 2008-04, 2015-03 and 2022-02. 97-2's embedded layer is poor ("IltcJfHi", "bv", "davs"), so its quotes are checked against whichever text reads cleanly; 2003-05, 97-4 and 97-6 are quoted from the fresh OCR. The other orders and the sheriff's files are born digital.
+- Copied for the quote check: `crt-co-montrose-clerk-filing` quotes the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; the rows quote C.R.C.P. 121 § 1-26 (Chrome transcription), 304, 306(a), 312(a), 369, 411, 504, 507 and 515 from `rules/lexis/`, and C.R.S. titles 13, 30, 37 and 38 from the official 2026 text in `~/local-corpus-build/CO/_state/statutes/`.
+
+### Which orders govern Montrose County
+- The 7th JD is Delta, Gunnison, Hinsdale, Montrose, Ouray and San Miguel Counties. In Montrose County the district court, the county court and Water Court Division 4 sit at the Montrose County Justice Center (1200 North Grand Avenue, Bin A, Montrose). Montrose County Court also sits at Nucla (300 Main Street, the courthouse annex), on 4th Wednesdays, for the part of the county in the Southwestern Water Conservation District (C.R.S. 13-6-208(4), 13-6-209(1), 37-47-103).
+- No local rules are linked from the county page, and the site search found none (weak evidence, as for the earlier districts).
+- The chief judge's 176 listed items (1995-2026) include one on evictions (2023-04, return dates and remote appearance) and none on small claims. Rows: 2023-04, 2014-2 (no cost bond on civil appeals), 2016-05 (closures, amended December 11, 2025), 2010-05 (devices), 2008-05, 2010-04 and 97-2 (e-filing, paper, faxes), 2018-04 with the Transcript Ordering Policy and 2021-12 (transcripts and recordings), 2010-03 and 95-5 (exhibits), 2003-05 (interrogatories), 97-4 and 97-6 (minute orders, mailing, SASE, overpayments), 96-04 (settlement conferences); 2008-06 (amended July 15, 2026) and 2019-03 (the Montrose associate judge, Beckenhauer, on county civil and small claims) in `crt-co-montrose-returns-not-published`. Read, no row: the CDC moratorium orders (2020-18, 2021-03) and the SB 20-211 collection orders (2020-17, 2021-02), past by their own terms; 2022-02 (COVID measures ended February 28, 2022); 2002-05 (C.R.C.P. 1.1); 2000-07; 2015-03 and 2003-04 (reporters); 2012-02; 2012-01 (staff dress code); 2008-05 originals procedures; 2008-04 (Gunnison) and 2007-02 (Ouray). Row: `crt-co-7jd-which-orders-govern`.
+- The county court publishes no return days, civil procedures notice, mediation program or small claims page.
+
+### Findings
+- **Filing:** in person at the Justice Center (7:30 to 4:30) or at Nucla on 4th Wednesdays (the Collections page's Nucla hours, Monday to Friday 7:30 to 4:30, differ; the location page's are used). Attorneys must e-file (2008-05, 2010-04); parties without attorneys file on paper; faxes only with approval and never with a fee (97-2).
+- **Judges:** County Court Judges Beckenhauer (Division E; county civil and small claims under 2019-03) and Hess (Division D); District Court Magistrate Newman (MD1). Return days aren't published.
+- **Remote:** 2023-04 says a return date "is not a court proceeding" (so no remote right at it), and the virtual courtroom page requires prior approval; both measured against 13-40-113.5(1)(a).
+- **Recordings:** copies of digital audio only for small claims appeals (2018-04), which fits 13-6-410; transcripts through the clerk on JDF 4, started only after payment arrangements with the transcriber; completed transcripts aren't put in the e-filed case.
+- **Interrogatories (2003-05):** the creditor may serve the pattern interrogatories by certified mail or in person, paying only for forms; the attached 2003 rule and statute text are out of date (10 days, $15 + $15).
+- **Self-help:** a 7th JD Self-Represented Litigant Coordinator (Trudy Gastineau, 07SRLC@judicial.state.co.us, 970-252-4312) and a Pro Bono Resources sheet.
+- **The sheriff:** two civil offices (Montrose-Olathe; Nucla-Naturita, P.O. Box 128, Naturita); an information sheet with every set of papers; a $50 prepayment; $0.76 a mile round trip; $35 per paper served, $10 not-found return, $60 writ of restitution; papers for an eviction summons at least 10 days before the return date; executions not on Fridays, weekends or holidays, with the sheriff's own notice to the tenant at least 48 hours before; the landlord brings movers, and a move over two hours or too few movers means a new date; extra time given after execution means a new eviction case.
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-7jd-ao-2023-04-return-remote`: a return date "is not a court proceeding" so 113.5(1)(a)'s choice doesn't apply vs. the statute's "at any return, conference, hearing, trial, or other court proceeding".
+2. `crt-co-montrose-remote`: the virtual page's prior approval vs. 13-40-113.5(1)(a) in residential county court evictions (as in La Plata, Garfield and Fremont).
+3. `crt-co-montrose-sheriff-writ-timing`: "a Writ of Restitution cannot be executed until 48 hours have passed from the court's entry of judgment" vs. 13-40-122(1)(a) (48 hours is when the writ may issue) and (b) (execution not until 10 days after judgment for a residential tenancy, or 30 days for the listed benefits, with the exceptions reaching only the 30-day wait; (a.5) victim-survivor 30 days, no small-landlord exception; daytime only); 115(3)'s 49 days.
+4. `crt-co-montrose-sheriff-property-pets`: "the physical removal and storage of the tenant's property is the responsibility of the landlord" vs. 122(3)'s no duty to store; read as the sheriff not moving or storing, it fits.
+5. `crt-co-montrose-sheriff-civil-service`: "Refunds under $5.00 will be applied to mileage", if it means an unused balance is kept, vs. 30-1-106(1).
+6. `crt-co-montrose-sheriff-collection-fees`: a $35 certificate of levy, if for making it, vs. 104(1)(m), (dd)'s $30; a flat $90 sheriff's sale vs. the bid-based charges in (r), (s), (x), (y).
+7. `crt-co-7jd-ao-2003-05-interrogatories`: service by certified mail vs. C.R.C.P. 369(g) ("in accordance with rule 304") and 304(f) (mail only on a verified motion and order, in rem); whether the creditor's service "commences" a supplemental proceeding under 13-32-103(6)(a)'s docket fee is for the courts.
+8. `crt-co-montrose-clerk-filing`: the statewide page's fee-waiver e-filing bar vs. 13-40-113.5(1)(b); whether they mesh is for the courts (as in Mesa, Broomfield, Fremont, Garfield and La Plata).
+9. Differences, not called conflicts, stated in the rows:
+   - `crt-co-7jd-ao-2014-2-cost-bond`: no cost bond names only C.A.R. 7; a county court appeal's bond is C.R.C.P. 411(a)'s;
+   - `crt-co-montrose-sheriff-eviction-service`: the sheriff wants papers 10 days before the return date; the statute's service deadline stays 7 days (13-40-112(3));
+   - `crt-co-montrose-sheriff-civil-service`: $35 per paper with no mention of 30-1-105.5's $10 for each further paper served at once;
+   - `crt-co-7jd-efiling-paper-fax`: 97-2's "only means ... is by e-file" sentence vs. 2008-05's paper filing for parties without attorneys (and C.R.C.P. 121 § 1-26(3)(b), (13));
+   - `crt-co-montrose-nucla-location`: the location page's and the Collections page's Nucla hours differ;
+   - `crt-co-montrose-sheriff-writ-timing`: the sheet opens "A writ of execution is a legal document" (it describes the writ of restitution).
+   - Fits the statute, not called a conflict: the service fees at the (a.5), (b.5), (c.5) caps; the $60 writ of restitution within (gg)'s $200; garnishments with mileage within (g) and (h.5); 2018-04's small claims recordings with 13-6-410; the 10-day lead time.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-6-208(4), 13-6-209(1), 13-6-410; 13-32-103(6);
+  - 13-40-108; 13-40-112; 13-40-113(4)(c); 13-40-113.5; 13-40-115; 13-40-118; 13-40-122;
+  - 30-1-104, 30-1-105.5, 30-1-106, 30-1-109, 30-1-116;
+  - 37-47-103; 38-20-116(1)-(2).
+- C.R.C.P. 121 § 1-26, 304, 306(a), 312(a), 369, 407(c) (opening only), 411, 504, 507, 515 (`rules/lexis/`).
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, posting, notice service, mediation, trial setting, remote, writ timing, expiry, pets and property, appeal and rent deposit, magistrate, fees, fee waiver, interrogatories, county civil venue and limit, civil rules in FED, small claims, venue, time computation, self-help and interpreter rows, each named in its row.
+- Not read, so no row states them: C.R.C.P. 121 § 1-25 in its current text (97-2 attaches the 2011 text, not relied on), CJD 05-03, CJD 06-01, CJD 95-02, the Records Management Manual (95-5), the county's mileage rate under 30-11-107(1)(t), and the sheriff's Notice of Writ example.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - FED and county civil return days, and small claims days, at Montrose and Nucla;
+  - whether civil pleadings may be emailed (faxes only with approval);
+  - whether the sheriff serves eviction summonses in person or by posting, how many deputies attend an execution, and whether a rescheduled execution is charged again;
+  - what the sheriff's "CERTIFICATE OF LEVY" and "SHERIFF'S SALE" lines cover;
+  - whether a county court eviction is ever set for a settlement conference (96-04).
+- **Blocked:** nothing.
+- **For the checker:**
+  - whether `crt-co-7jd-ao-2023-04-return-remote` rightly calls the order's "not a court proceeding" a conflict with 113.5(1)(a), given the statute's "at any return";
+  - whether `crt-co-7jd-ao-2003-05-interrogatories` reads 369(g) and 304(f) rightly in calling certified-mail service unsupported, and rightly leaves the docket-fee question to the courts;
+  - whether `crt-co-montrose-sheriff-collection-fees` sizes the certificate-of-levy and sale lines no wider than the list supports;
+  - whether `crt-co-montrose-sheriff-civil-service` reads "Refunds under $5.00 will be applied to mileage" both ways fairly;
+  - whether `crt-co-7jd-efiling-paper-fax` is right to treat 97-2's "only means" sentence as a difference within the orders rather than a conflict, and whether it should name 97-2 at all without the current § 1-25;
+  - whether the OCR-based quotes (2003-05, 97-4, 97-6, 96-04, 97-2) match the PDFs' images.
+
+### Contacts
+- `court-contacts-CO.csv`: 10 rows from published pages only: Montrose County Court clerk (Justice Center) and clerk (Nucla), self-help (the 7th JD coordinator), courthouse, and sheriff_civil (Montrose-Olathe and Naturita offices); the Small Claims Division clerk; the 7th JD clerk, self-help and courthouse (Montrose County's location only). The shared fax number (970-252-4309) is in the notes.
+
+### Check
+- Quote check: 0 missing pieces across 23 rows (283 pieces); negative test and five near-miss pieces caught; every id a row names exists.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK. `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 526 rule rows).
