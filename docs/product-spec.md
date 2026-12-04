@@ -35,14 +35,16 @@ Everything else is **v2**. Do not scope creep into v2 during v1.
 - Venue check before filing a money claim (Taylor's real-world lesson 6, 2026-10): where the former tenant now lives can decide which court may hear it, even when the property is in the landlord's state. In Colorado small claims, a security deposit dispute was the exception the magistrate named; unpaid rent and damages beyond the deposit were not. Track each tenant's current state and forwarding address, and flag an out-of-state former tenant before suggesting a court.
 
 ### Move-in / Move-out inspections (v2)
-- Organized by room
-- Per-room: photo/video uploads, condition ratings (Good / Fair / Poor) per item
-- Move-out: damage notes with estimated repair cost per item
-- Compare tab: side-by-side move-in vs move-out photo for every item that changed condition
-- Signatures tab: tenant acknowledgment (email confirmation counts) with timestamp
-- Deposit deduction letter generator: auto-generates the formal written notice to tenant
-  itemizing damage deductions from deposit — required by Colorado law within 30 days of move-out
-- Key lesson (Taylor): document everything before handing over keys, get tenant acknowledgment in writing
+Design agreed with Taylor 2026-12-03 (the earlier sketch is in git history).
+- **Where:** an Inspections section on the lease page with a move-in and a move-out inspection. One page that works on a phone (walking the unit) and on a computer.
+- **One list with Property Specs (Taylor):** an inspection lists the property's Specs items, grouped by the room each one is assigned to (the Specs room picker; By room view). Adding an item during an inspection adds it to Specs in that room. Rooms start empty: no "common items" added for you (Taylor). Things that aren't paint, flooring, countertops, appliances, systems or furniture (doors, windows, blinds, light fixtures, outlets and switches, cabinets, closets, screens, ceiling fans) are new Fixture types, alongside sink, faucet, shower/tub, toilet and hardware. The ceiling is part of the room's paint item (Taylor).
+- **Each item:** a condition (Good / Fair / Poor / Missing / Damaged), a note, photos and videos (R2, uploaded straight from the browser by presigned URL, keyed under the lease).
+- **Charges, at move-out only:** an item the landlord marks Damaged or Missing gets "Add charge", which puts a charge on the Settlement card linked to the item and its photos. Whether something is wear or damage is the landlord's call; the app never decides it. An item already Damaged or Missing at move-in warns before a charge is added.
+- **Compare:** move-out shows each item's move-in condition, note and photos beside it. Lessons 4 and 5: it shows where the touch-up paint is stored and how many spare flooring boxes are left.
+- **Carry-over (Taylor):** the next lease's move-in starts from the last move-out (condition, note, photos), each item marked as carried over until the landlord confirms or changes it; an unconfirmed item counts as left, like "Still true?".
+- **Tenant sign-off, on paper for now:** the app makes a PDF of the report; the signed copy is uploaded. A signed move-in inspection keeps its own copy of the list and is frozen; retiring or replacing a Specs item later doesn't change it. The move-out inspection freezes with the settlement. The signed move-in report checks off the state's move-in item in "Give the tenant", and the furnishings clauses' `{{furnishings_inventory}}` fills from the furniture items and their move-in condition.
+- **Later:** state-prescribed forms and wording (MA statement of condition, MI inventory checklist, WA checklist and the others; state rules show as Knowledge base education until then), mid-lease and routine inspections, tenant sign-off in a tenant portal, the deposit deduction letter.
+- Key lesson (Taylor): document everything before handing over keys, get tenant acknowledgment in writing.
 
 ### Insurance (v2)
 - Landlord policy: insurer, policy type, policy number, effective/expiration dates, named insured (LLC — pulls from Entity), agent contact, claims phone, annual premium, payment schedule
