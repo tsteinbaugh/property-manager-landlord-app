@@ -2131,3 +2131,19 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - weeds: the surface-distress exception covers only detached single-family homes;
   - marijuana: the citation row now cites 18-18-406(3)(b).
 - Guards OK. Round 3 next.
+
+### Westminster rows: round 1 (2026-12-04)
+- **Report:** `check-westminster-2026-12-03-r1.md`. 1 serious and 11 minor findings in 12 rows (13 replacements, 2 citation rows added); 7 rows OK.
+- **Serious, home grow:** the row dropped the 24-plant exception for registered medical patients and caregivers. Claude Code read C.R.S. 18-18-406(3)(a)(II)(B) and 25-1.5-106(8.5)(a.5)(I): the exception applies where the place "does not limit the number of marijuana plants that may be grown on or in a residential property". Westminster's 6-12-2 limit is per person, so the row now states the exception and leaves its reach in Westminster to the courts.
+- **Same check elsewhere:** every other place's marijuana row has a per-home or per-lot limit (Douglas, Boulder County, Denver, Jefferson, Fort Collins, Lakewood, Thornton) or already states the exception (Longmont). No change needed.
+- **Minor fixes**, applied after reading each source:
+  - 1-23-3(E) makes remedies cumulative, so "may instead" was removed in 4 rows;
+  - nuisance: 38-12-402(1)'s situations;
+  - smoking: 6-13-5(A)'s designated areas;
+  - pets: fish;
+  - license: kept "on site" (5-12-5(D));
+  - occupancy: 29-20-111(3)'s affordable housing guidelines;
+  - inspections: 38-12-503(6)(a)(III)'s narrower notice exceptions;
+  - alarms: citation row for 11-12-14(D).
+- **Confirmed by the checker:** no general Colorado landlord-entry statute, the 6-7-12(J)/(K) penalty handling, the assistance-animal handling, and the 25-foot entryway default.
+- Guards OK. Round 2 next.
