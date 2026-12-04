@@ -1509,3 +1509,13 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
 - **VERIFIED:** 21 rows.
 - **Graffiti:** waits for its round 3, since its round 2 fixes were never rechecked.
 - **Local rows VERIFIED:** 112.
+
+### Municode code downloads for the Phase 4 places (2026-12-03)
+- **Approved:** Taylor approved the Municode downloads for 14 places (2026-12-03).
+- **Format:** Municode offers each place's whole current publication as a single "Download publication PDF". That is the same text as the per-chapter Word files, with no chapter-by-chapter ticking, so the PDF was used. It was clicked in Taylor's Chrome, since a script-driven click doesn't start a download.
+- **Saved:** 13 publications, in `~/local-corpus-build/CO/<place>/code-2026-12-03/`, each with SOURCES.txt, MANIFEST.sha256 and a pdftotext copy:
+  - Fort Collins Municipal Code; El Paso County Land Development Code; Lakewood; Pueblo; Westminster; Longmont; Greeley; Thornton; Arvada; Broomfield; Englewood; Centennial; Wheat Ridge.
+  - The date shown on each publication's page runs from Aug. 18 to Nov. 17, 2026. Read each PDF's own currency line before relying on it.
+- **Not on Municode:**
+  - Larimer County isn't in Municode's Colorado list, so its code comes from larimer.gov's own link (needs-taylor item 4).
+  - El Paso County's "Ordinances" publication (updated 2019) has no PDF; only its Land Development Code does.
