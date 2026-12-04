@@ -1848,3 +1848,16 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - STR: the citation for the agent-can't-be-a-lessee rule is now sections II and IV.C;
   - marijuana: III.b.1's location read as the home or an accessory structure to it.
 - Guards OK. Round 3 next.
+
+### Fort Collins rows: round 2 (2026-12-03 night)
+- **Report:** `check-fort-collins-2026-12-03-r2.md`. 0 serious, 10 minor in 10 rows (12 replacements). Round 1's fixes hold except the STR tenant sentence, now corrected: the code licenses neither kind for a tenant's home.
+- **Applied** by Claude Code after reading each source:
+  - water-sewer-lines: 26-96, a service line not of copper or ductile iron is the owner's whole line;
+  - chronic nuisance: 20-116's presumption is rebuttable and limited to activity before a sale or lease;
+  - housing standards: the 10-day hearing request runs from the notice's mailing, and missing it waives the contest;
+  - STR: the non-primary definition, "in part or in whole";
+  - trash: the dumpster opt-in;
+  - the lodging tax's government exemption;
+  - citation rows: § 1-15 and IPMC 107.3/107.4;
+  - two grammar fixes.
+- Guards OK. Round 3 next.
