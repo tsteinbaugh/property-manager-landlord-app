@@ -1831,3 +1831,12 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - the marijuana row's outside-locks rule is limited to adult personal-use grows (art. XVIII § 16);
   - the notes' "29-1.5-106(13.5)" typo corrected to 25-1.5-106(13.5).
 - Guards OK. Round 2 next.
+
+### Lakewood rows: round 1 (2026-12-03 night)
+- **Report:** `check-lakewood-2026-12-03-r1.md`. 0 serious, 4 minor in 3 rows; 13 rows OK.
+- **Applied** by Claude Code after reading each source:
+  - lodging tax: the license fee as set by the city (not fixed), 3.01.310(F)'s under-$5,000 informal business exception, and the citation widened to 3.01.250 and 3.01.430;
+  - vacant property: the fee trigger as defined in 15.03.010(J);
+  - weeds/rubbish/rodents: C.R.S. 31-15-401(1)(c)'s notice to owner and tenant before a tenant's nuisance is charged to the owner (citation row added).
+- **Flags:** the heat flag on edu-heating-duty-co stays a wrap-up item; the candidate flag on edu-no-landlord-registration-rule-co is dropped (the code lets an owner be the agent wherever they live).
+- Guards OK. Round 2 next.
