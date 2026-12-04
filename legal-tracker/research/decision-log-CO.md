@@ -1975,3 +1975,82 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - **Spot-check** by Claude Code against the 2026 C.R.S.: sheriff-civil-service ((h.5)(I)-(II); "during a sheriff's operational period"), refund-under-5 (30-1-106(1), 116(1)), remote (113.5(1)(a)), eviction-posting (112(1)-(2)), writ-fee ((gg)'s $200, two hours and detailed accounting). All match.
 - **Merged:** 15 rows VERIFIED into court-rules-CO.csv in layer order, with a read-back: Fremont County Court 9, Small Claims 1, 11th JD 5. The staging file is removed. The three courts are RESEARCHED. Chaffee, Custer and Park county pages are still unread.
 - **Next unit:** rank 12, Garfield, which needs coloradojudicial.gov. It's paused after the 403 until Taylor says the site may be tried again (needs-taylor.md).
+
+## Garfield rows: drafting (2026-12-04)
+Phase 4, unit 12 (busiest first): Garfield County Court (Glenwood Springs, plus the Associate Court in Rifle), its Small Claims Division and the 9th JD, District Court (Garfield, Pitkin and Rio Blanco; the Pitkin and Rio Blanco county courts are later units, and the district rows apply to them). 18 rows in `staging/court-garfield.csv`, all NEEDS_REVIEW, last checked 2026-12-04:
+- court layer, Garfield County Court: 11 (six of them the Garfield County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1;
+- district layer, "9th Judicial District, District Court": 6.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 0 missing pieces, none matched only without spaces; a planted wrong piece was caught (negative test). The build script is `~/court-corpus-build/CO/tools/build-garfield-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/garfield/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 47 requests through `tools/fetch-garfield.sh`, plain curl, one at a time, at least 5 seconds apart, first 2026-12-04T20:04:12Z, last 20:14:30Z; all 47 answered 200 and were saved. Text in `garfield/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`). coloradojudicial.gov answered normally throughout; no 403, 429, CAPTCHA or bot page (`FAILURES.txt` records none).
+- coloradojudicial.gov (39): the Garfield County page (topic 30); the Garfield County Courthouse and Rifle Associate Court location pages; Judges and Staff; Virtual Courtrooms (and the county page's "Link to Virtual Courtrooms By Judge", a byte-identical page); Collections & Payments D09; the Chief Judge Orders and Directives listing, all 6 pages (60 items); 22 orders (25-09, 25-08, 25-06, 25-05, 25-01, 24-03, 23-06, 23-02, 20-02, 20-05, 20-09, 17-03, 05-07, 16-01, 14-02, 11-01, 10-03, 09-02, 08-03, 03-05, 93-4, 05-06) plus the county page's own link to 20-02 (the same file); site searches for "Garfield eviction", "Garfield small claims" and "9th judicial district local rules" (all "No results found.").
+- Garfield County Sheriff (8): the county's home page www.garfield-county.com (canonical www.garfieldcountyco.gov; to find the sheriff's link); www.garcosheriff.com (home); the Civil, Civil Process Fees and Evictions pages; the Civil Process Information Sheet, the REQUIRED Eviction Acknowledgment Form (Landlord Stipulations and Responsibilities for Evictions) and the 2021 Rental Assistance flyer.
+- Not fetched: Cases of Interest, Jury, Probation, the weekend bond and bond hearing pages, the record-search forms (media/6673, 6674), the judicial nominating pages, JDF 4 and the statewide transcript request page, the interpreter, ADA, records and Find a Mediator pages, the Civil Standby sheet, the sheriff's other pages, the remaining orders (read by title: criminal, juvenile, dependency, domestic relations, probate, water, jury, bond and personnel matters), and any Garfield commissioners' resolution on the sheriff's ZIP-code mileage (not searched for).
+- **OCR and scans:** five orders are scans with no text layer and were OCR'd at 300 dpi with tesseract (`tools/ocr-garfield.sh`; `garfield/ocr/`, copied to `txt/*.ocr.txt`, marked OCR): 17-03, 08-03, 03-05, 93-4, 05-06. 23-06 has a poor embedded text layer ("Cotnty", "firsrnamed"), so it was OCR'd again and page 1 compared with the page image; the ZIP lists and the "only be accepted" sentence match. The quotes from 23-06 are checked against the fresh OCR. Every other saved PDF has a text layer.
+- Copied for the quote check: `crt-co-garfield-clerk-filing` and `crt-co-9jd-ao-10-03-district-efiling` quote the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; `crt-co-garfield-ao-23-06-location` quotes the Jefferson eviction packet (media/14796) for the "C" case number; `crt-co-9jd-ao-05-07-recordings` quotes the saved Lexis C.R.C.P. 411; `crt-co-garfield-returns-not-published` quotes C.R.C.P. 312(a); `crt-co-garfield-sc-not-published` quotes C.R.C.P. 507 and 515.
+
+### Which orders govern Garfield County
+- The 9th JD is Garfield, Pitkin and Rio Blanco Counties. Garfield County Court has two locations, Glenwood Springs (109 8th St.) and the Special Associate County Court in Rifle (200 E. 18th St.); the district court sits in Glenwood Springs.
+- No local rules are linked from the county page, and the site search found none (weak evidence, as for the earlier districts).
+- The chief judge's 60 listed orders (1990-2026) include none on eviction, county civil money or small claims procedure. Rows: 05-07 (no copies of recordings; transcripts), 10-03 (attorneys' mandatory e-filing in district court civil cases), 16-01 (closures), 23-02 (devices in court facilities), 20-02 (WebEx procedures, linked from the county page) and 23-06 (which Garfield County Court location takes a county civil case, by the defendant's ZIP code). Read, no row: 25-08 (district case assignments; supersedes 25-05), 25-09, 25-06, 24-03, 14-02, 09-02, 25-01, 17-03, 11-01, 08-03 (the older Garfield ZIP list), 93-4, 03-05, 05-06, 20-05 and 20-09. Row: `crt-co-9jd-which-orders-govern`.
+- The county court publishes no return days, civil procedures notice, mediation program or small claims page.
+
+### Findings
+- **Two locations, assigned by ZIP code (AO 23-06):** county civil "C" cases go to Glenwood Springs (81601, 81623) or Rifle (81647, 81652, 81650, 81635) by the first-named defendant's residence and "shall only be accepted for filing in the proper Court"; small claims may be filed at either. The order is silent on unlisted Garfield ZIP codes (81630 De Beque, 81637 Sweet Water, post office boxes) and on defendants outside the county; the row says to follow where the clerk accepts the case and the court's papers. That evictions are "C" cases rests on the Judicial Branch's Jefferson eviction packet example ("26C00123").
+- **Filing:** in person; the pages don't publish email or fax filing. Glenwood is open 8:00 to 4:50; Rifle closes 12:00 to 1:00.
+- **Two county judges** (Pototsky in Rifle, Division I; Roff in Glenwood Springs, Division K), no county court magistrate listed; who hears FED and small claims isn't published.
+- **Recordings:** the district doesn't copy recordings (05-07), as Pueblo, Mesa and Fremont; transcript requests go by email to Courtreporter09@, and e-filing a request doesn't reach the transcriber.
+- **The sheriff** has two civil offices (Glenwood for the East Division, the Rifle Annex for the West), is open Monday to Friday with a 4:00 close on Wednesdays, prices mileage by ZIP code with three attempts included, takes a $200 writ deposit, requires a signed eviction acknowledgment form, and publishes eviction-day duties (crew size, bags, curb, vehicles towed, 24 hours' notice to cancel).
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-garfield-sheriff-civil-service`: ZIP-code mileage figures that "include three (3) service attempts" with "additional fees" for more, described as "actual mileage traveled", plus more for miles outside city limits, vs. 30-1-104(1)(h.5)(I) (actual miles) and (II) (a single ZIP-code fee "regardless of the number of attempts or actual mileage" within an operational period, set by commissioners' resolution).
+2. `crt-co-garfield-sheriff-writ-timing`: the writ "normally not effective until ten (10) days after the courts issue it" and "not effective until 48 hours after issuance" vs. 13-40-122(1)(a), (a.5), (b) (48 hours after judgment before issue; 10 or 30 days after judgment before execution).
+3. `crt-co-garfield-sheriff-property-pets`: "The Plaintiff or their representative is responsible for animals and/or pets" vs. 13-40-122(2.5) (the officer inspects, gives pets to the tenant or calls animal control; no pet left unattended).
+4. `crt-co-garfield-remote`: "prior approval from the court" vs. 13-40-113.5(1)(a), (2) and 113(4)(c) in residential county court evictions (as in Fremont).
+5. `crt-co-9jd-ao-05-07-recordings`: no copies of recordings vs. 13-6-410 (a tape recording satisfies the transcript for a small claims appeal); small claims appeals only.
+6. `crt-co-garfield-clerk-filing`: the statewide page's fee-waiver e-filing bar vs. 13-40-113.5(1)(b); whether they mesh is for the courts (as in Mesa, Broomfield and Fremont).
+7. Differences, not called conflicts, stated in the rows:
+   - `crt-co-garfield-sheriff-eviction-service`: notices and the FED packet "can be served personally, or can be posted"; the statutes limit posting (13-40-108's two separate days and the victim-survivor steps; 13-40-112's diligent effort, personal service only for a victim-survivor, mailing by the next business day after filing, 7 days before the return); the sheriff's three attempts on different dates fit the two-day rule;
+   - `crt-co-garfield-sheriff-writ-fee`: a $200 deposit with a $60 posting fee, two deputies, $64 an hour and fees for rescheduling, measured against (gg)'s $200 actual-expense limit for the first two hours, detailed accounting and once-per-location transportation; whether a rescheduled eviction is a new "execution" is for the courts;
+   - `crt-co-garfield-sheriff-property-pets`: removed property "considered abandoned" vs. 13-40-122(2)-(4) and 38-20-116 (the lien's thirty-day presumption and fifteen days' certified notice before disposal);
+   - `crt-co-garfield-ao-23-06-location`: a within-county choice of location, not venue;
+   - `crt-co-9jd-ao-10-03-district-efiling`: pro se parties file on paper in district court; 13-40-113.5(1)(b) reaches only county court residential actions;
+   - `crt-co-9jd-ao-20-02-webex`: the 2020 order's premise (all hearings by WebEx) and access codes are out of date; the current page's prior-approval rule and codes govern.
+   - Fits the statute, no conflict: the under-$1.00 refund policy (refunded on request), the $35, $20, $60 and $20 service fees and the $10 further paper (30-1-104(1)(a.5), (b.5), (c.5), (g), 30-1-105.5), and the 49-day writ expiry (13-40-115(3)).
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-1-117, 13-1-118 (cited by 16-01); 13-6-410;
+  - 13-40-108; 13-40-111(1); 13-40-112; 13-40-113(4)(c); 13-40-113.5; 13-40-115; 13-40-117; 13-40-118; 13-40-122;
+  - 30-1-104 (whole), 30-1-105.5, 30-1-106, 30-1-108, 30-1-109, 30-1-116;
+  - 38-20-116(1)-(2).
+- C.R.C.P. 312(a), 411, 507, 515 (`rules/lexis/`).
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, posting, notice service and contents, mediation, trial setting, remote, writ timing and expiry, pets, property, appeal, magistrate, fee, fee waiver, county civil venue and limit, small claims, venue, time computation and self-help rows, each named in its row.
+- Not read, so no row states them: CJD 05-03 (named by 05-07), CJD 08-04 (named by 16-01), C.R.C.P. 107 and C.R.S. 18-9-111, 18-9-117 (named by 23-02), C.R.C.P. 121 § 1-26 (named by 10-03), C.R.M. 6, 13-40-120 beyond the VERIFIED row that states it, the state towing rules for vehicles left at an eviction, any Garfield commissioners' resolution on mileage, and the mileage rate behind the sheriff's $0.50 a mile.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - FED and county civil return days, who hears FED and small claims, and small claims days;
+  - whether either location takes emailed or faxed pleadings, and how a filing fee is paid by mail;
+  - where 23-06 sends a case whose first-named defendant's ZIP code isn't listed or who lives outside the county;
+  - whether a commissioners' resolution sets the sheriff's ZIP-code mileage; how the $200 writ deposit is settled after a cancellation.
+- **For the checker:**
+  - whether `crt-co-garfield-sheriff-civil-service` rightly measures the ZIP-code figures against both (h.5)(I) and (II), given the page calls them both "ZIP Code specific" and "actual mileage";
+  - whether `crt-co-garfield-sheriff-property-pets` rightly calls the pets statement a conflict (the form's "plan in place" could be read as the landlord's access duty under (2.5)(a)(III)) and the "abandoned property" statement a difference;
+  - whether `crt-co-garfield-sheriff-writ-fee` rightly leaves rescheduling charges "for the courts";
+  - whether the "C" designation evidence (the Jefferson packet's example case number) is enough for `crt-co-garfield-ao-23-06-location` to say evictions are included.
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: the ZIP-code mileage, the writ timing, the pets, remote participation and 23-06's location rule.
+
+### Contacts
+- `court-contacts-CO.csv`: 12 rows, each from published pages named in `source_file`:
+  - Garfield County Court: clerk (Glenwood Springs, Rifle), self_help, courthouse (Glenwood Springs, Rifle) and sheriff_civil (Glenwood Springs office, Rifle Annex);
+  - its Small Claims Division: clerk (Glenwood Springs, Rifle);
+  - the 9th JD (Garfield location only): clerk, self_help and courthouse.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 117 rows).
+
+### Check
+- Quote check: 0 missing pieces across 18 rows.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 487 rule rows).
