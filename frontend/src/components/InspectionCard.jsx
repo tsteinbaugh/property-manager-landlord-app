@@ -285,6 +285,108 @@ function AddItem({ rooms, propertyId, onAdded }) {
   );
 }
 
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const SIGNED_ACCEPT = "application/pdf,image/jpeg,image/png,image/heic,image/heif";
+
+// The report to print and sign, and the signed copy, which locks the
+// inspection for good (Taylor, 2026-12-03).
+function Report({ which, base, inspection, editable, onChange }) {
+  const api = useApi();
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const [confirmSign, setConfirmSign] = useState(false);
+  const [progress, setProgress] = useState("");
+  const ready = inspection.left === 0;
+
+  async function open(path, body) {
+    setBusy(path);
+    setError(null);
+    try {
+      const { downloadUrl } = body ? await api.post(`${base}/${which}/${path}`, body) : await api.get(`${base}/${which}/${path}`);
+      window.open(downloadUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function saveSigned(file) {
+    setBusy("signed");
+    setError(null);
+    try {
+      const { uploadUrl, key } = await api.post(`${base}/${which}/signed/upload-url`, { fileName: file.name, contentType: file.type });
+      await putWithProgress(uploadUrl, file, (pct) => setProgress(`${file.name}, ${pct}%`));
+      onChange(which, await api.post(`${base}/${which}/signed`, { key, fileName: file.name }));
+      setConfirmSign(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(null);
+      setProgress("");
+    }
+  }
+
+  const fileButton = (label) => (
+    <label className={`${smallButton} inline-block cursor-pointer`}>
+      {busy === "signed" ? "Uploading…" : label}
+      <input
+        type="file"
+        accept={SIGNED_ACCEPT}
+        className="hidden"
+        disabled={Boolean(busy)}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) saveSigned(f);
+        }}
+      />
+    </label>
+  );
+
+  return (
+    <div className="space-y-2 border-t border-stone-100 pt-3">
+      <p className="font-medium text-stone-700">Report and signed copy</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={Boolean(busy)} onClick={() => open("pdf", { timeZone: TIME_ZONE })} className={smallButton}>
+          {busy === "pdf" ? "Making the PDF…" : "Print the report (PDF)"}
+        </button>
+        {inspection.signed && (
+          <button type="button" disabled={Boolean(busy)} onClick={() => open("signed-url")} className={smallButton}>
+            View the signed copy
+          </button>
+        )}
+      </div>
+      {inspection.signed ? (
+        <div className="flex flex-wrap items-center gap-2 text-stone-700">
+          <span>
+            Signed copy: {inspection.signedFileName}, uploaded {new Date(inspection.signedUploadedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.
+          </span>
+          {fileButton("Replace the file")}
+        </div>
+      ) : !editable ? null : !ready ? (
+        <p className="text-stone-600">Once every item is rated (and carried-over ones confirmed), upload the signed report here.</p>
+      ) : confirmSign ? (
+        <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+          <p>Saving the signed copy locks this inspection for good: its ratings, notes, photos and videos can't change after.</p>
+          <div className="flex flex-wrap gap-2">
+            {fileButton("Choose the signed file")}
+            <button type="button" onClick={() => setConfirmSign(false)} className={smallButton}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirmSign(true)} className={smallButton}>
+          Upload the signed copy
+        </button>
+      )}
+      {progress && <p className="text-stone-600">Uploading {progress}</p>}
+      {error && <p className="text-red-700">{error}</p>}
+    </div>
+  );
+}
+
 export default function InspectionCard({ lease, which, inspection, onChange, onLeaseChanged }) {
   const api = useApi();
   const [error, setError] = useState(null);
@@ -452,6 +554,8 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
           <span className="whitespace-pre-wrap text-stone-800">{inspection.notes || "None"}</span>
         )}
       </label>
+
+      <Report which={which} base={base} inspection={inspection} editable={editable} onChange={onChange} />
 
       {editable && (
         <div className="border-t border-stone-100 pt-3">

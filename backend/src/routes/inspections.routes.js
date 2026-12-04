@@ -9,6 +9,14 @@ const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
 const { CONDITIONS, MEDIA_TYPES, KINDS, specItemsFor, planSync, carryOver, inspectionView } = require("../lib/inspections");
+const { buildInspectionPdf } = require("../lib/inspectionPdf");
+
+// Photos go into the PDF as they are (no resizing library yet), so a large
+// one is listed by name instead of making the PDF huge. pdfkit reads JPEG and PNG only.
+const PDF_IMAGE_TYPES = ["image/jpeg", "image/png"];
+const PDF_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+// The tenant's signed copy: a scan (PDF) or a phone photo of the pages.
+const SIGNED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/heic", "image/heif"];
 
 const media = { orderBy: { uploadedAt: "asc" } };
 // The inspection's own media are the ones on no item (a walk-through video).
@@ -21,7 +29,9 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
   // The inspection as the page reads it: each photo and video with a
   // short-lived view link (the bucket is private), never its storage key.
   async function present(inspection) {
-    const view = inspectionView(inspection);
+    // The signed copy's storage key stays on the server; its URL comes from /signed-url.
+    const { signedDocumentKey, ...view } = inspectionView(inspection);
+    view.signed = Boolean(signedDocumentKey);
     const withUrl = async ({ documentKey, ...m }) => ({ ...m, url: await r2.getDownloadUrl(documentKey, m.fileName, 60 * 60) });
     const earlier = async (item) => (item ? { condition: item.condition, note: item.note, media: await Promise.all((item.media || []).map(withUrl)) } : null);
     const key = (i) => `${i.specType}:${i.specId}`;
@@ -237,6 +247,74 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     res.json(await present(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
   });
 
+  // The report to print and sign (lib/inspectionPdf.js), remade each time and
+  // kept at one key, so old copies don't pile up.
+  router.post("/:kind/pdf", async (req, res) => {
+    const found = await inspectionFor(req, res);
+    if (!found) return;
+    const { lease } = found;
+    const inspection = await sync(lease, found.inspection);
+    const view = await present(inspection);
+    const full = await prisma.lease.findUnique({
+      where: { id: lease.id },
+      include: { property: { include: { entity: true } }, leaseTenants: { include: { tenant: true } } },
+    });
+    const tenants = full.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
+    const stored = [...inspection.media, ...inspection.items.flatMap((i) => i.media || [])];
+    const images = new Map();
+    for (const m of stored) {
+      if (!PDF_IMAGE_TYPES.includes(m.contentType) || (m.sizeBytes && m.sizeBytes > PDF_IMAGE_MAX_BYTES)) continue;
+      try {
+        const bytes = await r2.getObject(m.documentKey);
+        if (bytes.length <= PDF_IMAGE_MAX_BYTES) images.set(m.id, bytes);
+      } catch {
+        // Unreadable: listed by name in the PDF.
+      }
+    }
+    const pdf = await buildInspectionPdf({ inspection: view, property: full.property, entity: full.property.entity, tenants, lease: full, images, timeZone: req.body?.timeZone });
+    const key = `leases/${lease.id}/inspections/${req.params.kind}/report.pdf`;
+    await r2.putObject(key, pdf, "application/pdf");
+    res.json({ downloadUrl: await r2.getDownloadUrl(key, `${req.params.kind}-inspection.pdf`) });
+  });
+
+  // The signed copy freezes the inspection for good (Taylor, 2026-12-03): the
+  // record the tenant signed never changes. Replacing the file (a better scan)
+  // stays possible; unfreezing doesn't.
+  router.post("/:kind/signed/upload-url", async (req, res) => {
+    const found = await inspectionFor(req, res);
+    if (!found) return;
+    const { fileName, contentType } = req.body || {};
+    if (!fileName || !SIGNED_TYPES.includes(contentType)) return res.status(400).json({ error: "Upload a PDF or a photo (JPEG, PNG or HEIC) of the signed report." });
+    const key = `leases/${found.lease.id}/inspections/${req.params.kind}/signed-${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+
+  router.post("/:kind/signed", async (req, res) => {
+    const found = await inspectionFor(req, res);
+    if (!found) return;
+    const { lease, inspection } = found;
+    const { key, fileName } = req.body || {};
+    if (!key || !fileName || !key.startsWith(`leases/${lease.id}/inspections/${req.params.kind}/signed-`)) return res.status(400).json({ error: "Upload the file first." });
+    if (!inspection.frozenAt && inspection.items.some((i) => !i.condition || i.carriedOver)) {
+      return res.status(400).json({ error: "Rate every item (and confirm the carried-over ones) before saving the signed copy: it freezes the inspection." });
+    }
+    const now = new Date();
+    const updated = await prisma.inspection.update({
+      where: { id: inspection.id },
+      data: { signedFileName: fileName, signedDocumentKey: key, signedUploadedAt: now, frozenAt: inspection.frozenAt || now },
+      include,
+    });
+    if (inspection.signedDocumentKey && inspection.signedDocumentKey !== key) await r2.deleteObject(inspection.signedDocumentKey);
+    res.json(await present(updated));
+  });
+
+  router.get("/:kind/signed-url", async (req, res) => {
+    const found = await inspectionFor(req, res);
+    if (!found) return;
+    if (!found.inspection.signedDocumentKey) return res.status(404).json({ error: "No signed copy uploaded" });
+    res.json({ downloadUrl: await r2.getDownloadUrl(found.inspection.signedDocumentKey, found.inspection.signedFileName) });
+  });
+
   // Started by mistake: only while it can still change. Its files go too.
   router.delete("/:kind", async (req, res) => {
     const found = await inspectionFor(req, res, { write: true });
@@ -244,6 +322,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const files = await prisma.inspectionMedia.findMany({ where: { inspectionId: found.inspection.id }, select: { documentKey: true } });
     await prisma.inspection.delete({ where: { id: found.inspection.id } });
     for (const f of files) await r2.deleteObject(f.documentKey);
+    await r2.deleteObject(`leases/${found.lease.id}/inspections/${req.params.kind}/report.pdf`);
     res.status(204).send();
   });
 

@@ -147,6 +147,8 @@ const leaseInclude = {
   fees: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
   tenantDocuments: true,
   moveOut: true,
+  // The furniture on the move-in inspection fills {{furnishings_inventory}}.
+  inspections: { where: { kind: "MOVE_IN" }, select: { items: { where: { specType: "furniture" }, orderBy: { sortOrder: "asc" }, select: { name: true, room: true, condition: true, note: true } } } },
 };
 
 // A fee row on the lease page's Fees section (Taylor, 2026-11-28).

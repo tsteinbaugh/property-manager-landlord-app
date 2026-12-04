@@ -63,4 +63,10 @@ function putObject(key, buffer, contentType) {
   return client.send(command);
 }
 
-module.exports = { getUploadUrl, getDownloadUrl, deleteObject, putObject };
+// Reads a stored file's bytes (an inspection photo going into its PDF).
+async function getObject(key) {
+  const out = await client.send(new GetObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: key }));
+  return Buffer.from(await out.Body.transformToByteArray());
+}
+
+module.exports = { getUploadUrl, getDownloadUrl, deleteObject, putObject, getObject };

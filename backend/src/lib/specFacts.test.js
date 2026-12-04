@@ -44,4 +44,11 @@ describe("lease answers from Property Specs items", () => {
     expect(DERIVE.landlordFurniture.get({ property })).toBe("couch or sofa (Living room)");
     expect(DERIVE.excludedAppliances.get({ property })).toBeNull();
   });
+
+  it("lists the furniture and its condition from the move-in inspection, once every piece is rated", () => {
+    const items = [{ name: "Couch or sofa", room: "Living Room", condition: "GOOD", note: null }, { name: "Dining set", room: "No room picked", condition: "FAIR", note: "Scratch on the top" }];
+    expect(DERIVE.furnishingsInventory.get({ lease: { inspections: [{ items }] } })).toBe("Couch or sofa (Living Room): Good; Dining set: Fair, Scratch on the top");
+    expect(DERIVE.furnishingsInventory.get({ lease: { inspections: [{ items: [{ ...items[0], condition: null }] }] } })).toBeNull();
+    expect(DERIVE.furnishingsInventory.get({ lease: {} })).toBeNull();
+  });
 });

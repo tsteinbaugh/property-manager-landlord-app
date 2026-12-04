@@ -444,7 +444,7 @@ export default function LeaseDetailPage() {
       case "notices":
         return lockWrap(<NoticesSection key="notices" lease={lease} onSaved={load} />, "notices");
       case "tenantDocuments":
-        return <TenantDocumentsCard key="tenantDocuments" api={api} lease={lease} onChange={load} />;
+        return <TenantDocumentsCard key="tenantDocuments" api={api} lease={lease} onChange={load} moveIn={inspections.find((i) => i.kind === "MOVE_IN") || null} />;
       case "builder":
         return <LeaseBuilderSection key="builder" lease={lease} onChange={load} applicability={applicability} />;
       case "document": {

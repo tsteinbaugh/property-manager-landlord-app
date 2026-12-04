@@ -107,7 +107,7 @@ function KeptFile({ d, onView, onConfirm, onReplace, busy, propertyId }) {
   );
 }
 
-export default function TenantDocumentsCard({ api, lease, onChange }) {
+export default function TenantDocumentsCard({ api, lease, onChange, moveIn = null }) {
   const docs = lease.tenantDocuments || [];
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -203,6 +203,24 @@ export default function TenantDocumentsCard({ api, lease, onChange }) {
                 )}
                 {d.propertyDocKind && <KeptFile d={d} onView={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url`)} busy={busy === d.id} onConfirm={() => run(d.id, () => api.post(`/api/leases/${lease.id}/tenant-documents/${d.id}/confirm-property-file`))} onReplace={() => { setUploadFor({ ...d, replacing: true }); fileRef.current?.click(); }} propertyId={lease.propertyId} />}
                 <p className="text-xs text-stone-500">{d.citation || d.basisNote || "A clause on this lease promises it; no law requires it."}</p>
+                {d.inspectionReport && !d.givenOn && (
+                  moveIn?.signed ? (
+                    <p className="flex flex-wrap items-center gap-2 text-stone-700">
+                      <span>The signed move-in inspection is on the Inspections card. If it's what you gave the tenant for this:</span>
+                      <button type="button" disabled={busy === d.id} onClick={() => save(d, { givenOn: new Date(moveIn.signedUploadedAt).toLocaleDateString("en-CA") })} className="text-emerald-700 hover:underline disabled:opacity-50">
+                        Record it as given {new Date(moveIn.signedUploadedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                      </button>
+                    </p>
+                  ) : (
+                    <p className="text-stone-600">
+                      The move-in inspection under{" "}
+                      <a href="#inspection-move-in" className="text-emerald-800 underline">
+                        Inspections
+                      </a>{" "}
+                      makes a report the tenant signs.
+                    </p>
+                  )
+                )}
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <label className="flex items-center gap-2">
                     <span className="text-stone-700">Given on</span>

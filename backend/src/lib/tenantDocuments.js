@@ -32,6 +32,19 @@ const { propertyDocumentCheck } = require("./propertyDocuments");
 const WHEN = ["EARLIER", "BEFORE_SIGNING", "AT_SIGNING", "AT_MOVE_IN", "LATER"];
 const WHEN_ORDER = Object.fromEntries(WHEN.map((w, i) => [w, i]));
 const BY_ID = new Map(TENANT_DOCUMENTS.map((d) => [d.id, d]));
+// The move-in condition records the app's signed move-in inspection may be
+// (Inspections, 2026-12-03). The landlord records it as given with one click;
+// the app never decides that its report meets the state's own requirements.
+// Left out: forms that aren't the record itself (MI's blank copies, NY's
+// offer, MN's notice, NH's receipt, MT's prior charges, WI's notice).
+const INSPECTION_REPORTS = new Set([
+  "premises-condition-statement-ak", "move-in-defect-form-ar", "move-in-condition-report-as", "move-in-form-az",
+  "preoccupancy-walkthrough-ct", "move-in-damage-list-ga", "move-in-condition-report-gu", "move-in-inventory-hi",
+  "move-in-condition-report-id", "move-in-condition-report-il", "move-in-inventory-ks", "move-in-damage-list-ky",
+  "statement-of-condition-ma", "move-in-damage-list-md", "move-in-condition-report-mp", "condition-report-ms",
+  "condition-statement-mt", "condition-statement-nd", "move-in-inventory-nv", "move-in-condition-record-ut",
+  "move-in-inspection-report-va", "move-in-checklist-wa", "check-in-sheet-wi",
+]);
 
 // The documents a lease needs, in the order they're given, each with what the
 // landlord recorded. `ctx` is { property, lease, account } as the rules read it;
@@ -55,6 +68,7 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
         when: d.when,
         whenNote: d.whenNote || null,
         tenantSigns: !!d.tenantSigns,
+        inspectionReport: INSPECTION_REPORTS.has(d.id),
         onlyIf: d.onlyIf || null,
         citation: d.citation || null,
         // No law requires it; the lease's own clause promises it.
@@ -76,4 +90,4 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
     .sort((a, b) => WHEN_ORDER[a.when] - WHEN_ORDER[b.when] || a.title.localeCompare(b.title));
 }
 
-module.exports = { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID: BY_ID, WHEN };
+module.exports = { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID: BY_ID, WHEN, INSPECTION_REPORTS };

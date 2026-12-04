@@ -121,6 +121,16 @@ function petList(tenants) {
   if (pets.length === 0) return null;
   return pets.map((p) => [`a ${p.type}`, p.name, p.breed].filter(Boolean).join(", ")).join("; ");
 }
+const INSPECTION_CONDITION = { GOOD: "Good", FAIR: "Fair", POOR: "Poor", MISSING: "Missing", DAMAGED: "Damaged" };
+// "Couch or sofa (Living Room): Good; Dining set (Dining Room): Fair, scratch on the top".
+function furnishingsFromInspection(lease) {
+  const items = lease?.inspections?.[0]?.items || [];
+  if (!items.length || items.some((i) => !i.condition)) return null;
+  return items
+    .map((i) => `${i.name}${i.room && i.room !== "No room picked" ? ` (${i.room})` : ""}: ${INSPECTION_CONDITION[i.condition]}${i.note ? `, ${i.note}` : ""}`)
+    .join("; ");
+}
+
 const DERIVE = {
   // A condo unit's designation is usually the address's unit number ("Unit 4B"
   // prints as "4B"); an answer on the property, for a declaration that names
@@ -551,6 +561,9 @@ Object.assign(DERIVE, {
   // Built from the items on Property Specs (Taylor, 2026-11-28).
   excludedAppliances: { from: "the appliances marked \"There as-is\" on Property Specs", get: ({ property }) => specFacts.excludedAppliances(property) },
   landlordFurniture: { from: "the furniture on Property Specs", get: ({ property }) => specFacts.furnitureList(property) },
+  // Each piece of furniture and its condition, once the move-in inspection has
+  // rated every one (Taylor, 2026-12-03); until then it's asked.
+  furnishingsInventory: { from: "the furniture on the move-in inspection", get: ({ lease }) => furnishingsFromInspection(lease) },
   alarmList: { from: "the alarms under Systems on Property Specs", get: ({ property }) => specFacts.alarmList(property) },
   // The landlord's own answer first (it can say a listed system isn't working).
   buildingFireSprinkler: { from: "the systems on Property Specs", get: ({ property }) => property?.facts?.buildingFireSprinkler ?? specFacts.fireSafetyFromItems(property).buildingFireSprinkler ?? null },

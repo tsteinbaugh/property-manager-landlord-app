@@ -8,6 +8,9 @@ const mockR2 = {
   getUploadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/upload/${key}`)),
   getDownloadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/download/${key}`)),
   deleteObject: vi.fn(() => Promise.resolve()),
+  putObject: vi.fn(() => Promise.resolve()),
+  // A 1x1 PNG, for the photo in the PDF.
+  getObject: vi.fn(() => Promise.resolve(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"))),
 };
 const app = createApp({
   r2: mockR2,
@@ -220,6 +223,39 @@ describe("inspections routes", () => {
     const carried = mi.items.find((i) => i.name === "Couch or sofa");
     expect(carried.carriedFrom.condition).toBe("POOR");
     expect(carried.carriedFrom.media.map((m) => m.fileName)).toEqual(["stain.jpg"]);
+  });
+
+  it("makes the report PDF with the photos in it", async () => {
+    const mi = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const item = mi.items[0];
+    await request(app).patch(`${base()}/move-in/items/${item.id}`).send({ condition: "FAIR", note: "Scuffs by the door" });
+    const up = (await request(app).post(`${base()}/move-in/media/upload-url`).send({ fileName: "wall.png", contentType: "image/png", itemId: item.id })).body;
+    await request(app).post(`${base()}/move-in/media`).send({ key: up.key, fileName: "wall.png", contentType: "image/png", itemId: item.id, sizeBytes: 70 });
+    mockR2.putObject.mockClear();
+    const res = await request(app).post(`${base()}/move-in/pdf`).send({ timeZone: "America/Denver" });
+    expect(res.status).toBe(200);
+    expect(res.body.downloadUrl).toContain(`leases/${lease.id}/inspections/move-in/report.pdf`);
+    const [key, pdf, type] = mockR2.putObject.mock.calls[0];
+    expect(key).toBe(`leases/${lease.id}/inspections/move-in/report.pdf`);
+    expect(type).toBe("application/pdf");
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(pdf.toString("latin1")).toMatch(/\/Subtype \/Image/);
+  });
+
+  it("saves the signed copy only once every item is rated, then freezes the inspection", async () => {
+    const mi = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const up = (await request(app).post(`${base()}/move-in/signed/upload-url`).send({ fileName: "signed.pdf", contentType: "application/pdf" })).body;
+    expect((await request(app).post(`${base()}/move-in/signed/upload-url`).send({ fileName: "x.docx", contentType: "application/msword" })).status).toBe(400);
+    expect((await request(app).post(`${base()}/move-in/signed`).send({ key: up.key, fileName: "signed.pdf" })).status).toBe(400);
+    for (const i of mi.items) await request(app).patch(`${base()}/move-in/items/${i.id}`).send({ condition: "GOOD" });
+    expect((await request(app).post(`${base()}/move-in/signed`).send({ key: "leases/other/x", fileName: "signed.pdf" })).status).toBe(400);
+    const signed = await request(app).post(`${base()}/move-in/signed`).send({ key: up.key, fileName: "signed.pdf" });
+    expect(signed.status).toBe(200);
+    expect(signed.body).toMatchObject({ signed: true, frozen: true, signedFileName: "signed.pdf" });
+    expect(signed.body.signedDocumentKey).toBeUndefined();
+    expect((await request(app).patch(`${base()}/move-in/items/${mi.items[0].id}`).send({ condition: "POOR" })).status).toBe(409);
+    expect((await request(app).delete(`${base()}/move-in`)).status).toBe(409);
+    expect((await request(app).get(`${base()}/move-in/signed-url`)).body.downloadUrl).toContain(up.key);
   });
 
   it("hides another landlord's lease", async () => {

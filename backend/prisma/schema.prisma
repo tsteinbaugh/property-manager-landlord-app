@@ -1572,16 +1572,20 @@ enum InspectionCondition {
 }
 
 model Inspection {
-  id            String         @id @default(cuid())
-  leaseId       String
-  kind          InspectionKind
-  inspectedOn   DateTime?
-  notes         String?
+  id                String         @id @default(cuid())
+  leaseId           String
+  kind              InspectionKind
+  inspectedOn       DateTime?
+  notes             String?
   // The move-out this move-in was carried over from (a prior lease on the property).
-  carriedFromId String?
+  carriedFromId     String?
   // Set when the tenant's signed copy is uploaded (move-in) or the settlement
   // closes (move-out); nothing on a frozen inspection changes.
-  frozenAt      DateTime?
+  frozenAt          DateTime?
+  // The signed copy (the app's PDF, signed and scanned or photographed).
+  signedFileName    String?
+  signedDocumentKey String?
+  signedUploadedAt  DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

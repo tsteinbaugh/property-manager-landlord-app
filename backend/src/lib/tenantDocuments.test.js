@@ -2,7 +2,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const path = require("path");
 const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
-const { tenantDocumentsFor, WHEN } = require("./tenantDocuments");
+const { tenantDocumentsFor, WHEN, INSPECTION_REPORTS, TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
 const { CLAUSE_TEMPLATES } = require("./clauseTemplates");
 const { FACT_PATHS, factsIn } = require("./ruleConditions");
 const { PROPERTY_DOCUMENT_KINDS } = require("./propertyDocuments");
@@ -10,6 +10,10 @@ const { PROPERTY_DOCUMENT_KINDS } = require("./propertyDocuments");
 // "Give the tenant" (2026-11-30): the list's guard, then how a lease's list is
 // worked out.
 describe("documents to give the tenant", () => {
+  it("marks only real documents as ones the signed move-in inspection may be", () => {
+    for (const id of INSPECTION_REPORTS) expect(TENANT_DOCUMENT_BY_ID.has(id), id).toBe(true);
+  });
+
   const templates = new Map(CLAUSE_TEMPLATES.map((t) => [t.id, t]));
   const educationIds = new Set(
     fs
