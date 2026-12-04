@@ -1823,3 +1823,11 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - registration's inspection-failure ground;
   - and the narrower wording points listed in the report.
 - Guards OK. Round 2 next.
+
+### Douglas County new rows: round 1 (2026-12-03 night)
+- **Report:** `check-douglas-county-new-2026-12-03-r1.md`. 0 serious, 3 minor.
+- **Applied** by Claude Code after reading C.R.S. 18-18-406(3)(b)(II) and O-023-003's definition:
+  - the STR row now covers renting out the whole home for stays under 30 days ("but not a portion thereof");
+  - the marijuana row's outside-locks rule is limited to adult personal-use grows (art. XVIII § 16);
+  - the notes' "29-1.5-106(13.5)" typo corrected to 25-1.5-106(13.5).
+- Guards OK. Round 2 next.
