@@ -97,6 +97,19 @@ describe("fixtures routes", () => {
     expect(res.body.finish).toBe("Brushed nickel");
   });
 
+  it("creates a room item fixture with a description (inspections, 2026-12-03)", async () => {
+    const res = await request(app).post("/api/fixtures").send({
+      propertyId: property.id,
+      fixtureType: "DOOR",
+      location: "Bedroom 1",
+      description: "Closet door",
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body.fixtureType).toBe("DOOR");
+    expect(res.body.description).toBe("Closet door");
+  });
+
   it("rejects a fixture missing fixtureType", async () => {
     const res = await request(app).post("/api/fixtures").send({ propertyId: property.id, location: "Kitchen" });
 

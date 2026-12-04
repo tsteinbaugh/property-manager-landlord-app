@@ -81,11 +81,22 @@ const FIXTURE_TYPE_OPTIONS = [
   { value: "SHOWER_TUB", label: "Shower / Tub" },
   { value: "TOILET", label: "Toilet" },
   { value: "HARDWARE", label: "Hardware" },
+  { value: "DOOR", label: "Door" },
+  { value: "WINDOW", label: "Window" },
+  { value: "WINDOW_COVERING", label: "Blinds or window covering" },
+  { value: "LIGHT_FIXTURE", label: "Light fixture" },
+  { value: "OUTLET_SWITCH", label: "Outlets and switches" },
+  { value: "CABINET", label: "Cabinets" },
+  { value: "CLOSET", label: "Closet" },
+  { value: "SCREEN", label: "Screen" },
+  { value: "CEILING_FAN", label: "Ceiling fan" },
+  { value: "OTHER", label: "Other" },
 ];
 
 const FIXTURE_FIELDS = [
   { key: "location", label: "Location" },
   { key: "fixtureType", label: "Type", type: "select", required: true, options: FIXTURE_TYPE_OPTIONS },
+  { key: "description", label: "Description", help: "Which one, if the room has more than one: closet door, front window." },
   { key: "brand", label: "Brand" },
   { key: "model", label: "Model" },
   { key: "finish", label: "Finish" },
@@ -186,7 +197,7 @@ function roomSummary(item) {
     case "Countertops":
       return [item.brand, item.material].filter(Boolean).join(" · ") || "Countertop";
     case "Fixtures":
-      return [item.fixtureType?.replace("_", "/"), item.brand, item.model].filter(Boolean).join(" · ") || "Fixture";
+      return [FIXTURE_TYPE_OPTIONS.find((o) => o.value === item.fixtureType)?.label, item.description, item.brand, item.model].filter(Boolean).join(" · ") || "Fixture";
     case "Furniture":
       return furnitureName(item) || "Furniture";
     case "Appliances":
@@ -432,7 +443,7 @@ export default function PropertySpecsPage() {
             propertyId={id}
             onChange={load}
             renderSummary={(f) =>
-              [f.location, FIXTURE_TYPE_OPTIONS.find((o) => o.value === f.fixtureType)?.label, f.brand, f.model, f.finish]
+              [f.location, FIXTURE_TYPE_OPTIONS.find((o) => o.value === f.fixtureType)?.label, f.description, f.brand, f.model, f.finish]
                 .filter(Boolean)
                 .join(" · ")
             }
