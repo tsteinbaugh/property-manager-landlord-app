@@ -1829,3 +1829,17 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Check
 - Quote check: 0 missing pieces across 11 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 454 rule rows).
+
+## Broomfield rows: round 1 (2026-12-03)
+- **Report:** `check-broomfield-2026-12-03-r1.md`. 0 serious, 8 minor (9 edits in 6 rows), 5 rows fully OK.
+  - The notices row is sized right against 38-12-1302, 1303 and 13-40-104 to 108.
+  - The under-$25 refund retention is a real conflict with 30-1-106(1), which bars charging "any greater sum" than the fees allowed. Claude Code read 106 whole.
+- **Applied** by Claude Code after reading each source:
+  - authority: no "separate sheriff's office" claim, and Ordinance 2269's "as far as applicable" kept;
+  - writ fee: measured against the statute Broomfield's own guide and schedule cite;
+  - civil process: the 7-day service deadline placed correctly;
+  - summons: the landlord line made consistent, and posting supports only a possession judgment;
+  - writ execution: "all other occupants" attributed to the guide, and the 72-hour warning no longer called municipal code;
+  - property and pets: 38-20-107(1)'s sixty days;
+  - small claims: 515(a)'s venue and evidence clause.
+- Guard OK.
