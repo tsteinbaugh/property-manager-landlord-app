@@ -1519,3 +1519,9 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
 - **Not on Municode:**
   - Larimer County isn't in Municode's Colorado list, so its code comes from larimer.gov's own link (needs-taylor item 4).
   - El Paso County's "Ordinances" publication (updated 2019) has no PDF; only its Land Development Code does.
+
+### Frederick: graffiti row VERIFIED; all 22 Frederick rows done (2026-12-03)
+- **Round 3** (`check-frederick-graffiti-2026-12-03-r3.md`): 0 serious, 1 minor.
+  - The fix restores 10-76(i)(3)'s "or such other time as deemed reasonable" in the due date. Applied after reading the section.
+  - No ordinance from 1411 to 1427 touches these sections, and the 2026 LUC has no graffiti provision.
+- **Local rows VERIFIED:** 113 of 117. The 4 left close when their places' research finishes (Jefferson, Douglas and Mesa counties).
