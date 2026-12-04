@@ -1604,3 +1604,26 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - faq-liens: 109(1)'s $90 keeping-cost cap and the residue;
   - which-orders-govern: 18-02 and 13-06 reach county civil cases.
 - Guard OK.
+
+## Pueblo rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-pueblo-2026-12-03-r3.md`, the last): 19 OK, 4 minor, 0 serious.
+  - faq-liens: the sale notice is delivered to the owner (mailed only if the owner lives outside the county), and the residue goes to the owner;
+  - lease-termination: notes;
+  - civil-service: 30-1-105.5's highest fee and same-person case;
+  - dockets: the (a.5) citation.
+
+  Applied after Claude Code read the sources.
+- **Spot-check:** Claude Code read the official text behind five high-stakes rows while applying rounds 1 to 3, and each matches:
+  - end of term: 38-12-1302(1), 1303(2)(c), (3), (5); 13-40-107(1), (4);
+  - appeal deposit: 13-40-118;
+  - trial timing: 113(4)(a), (a.5);
+  - ZIP mileage and service fees: 30-1-104(1)(h.5)(II), 105.5;
+  - lien: 38-20-102(3), 109(1).
+- **Merge:** the 23 rows are VERIFIED and in `court-rules-CO.csv`, read back after writing:
+  - Pueblo County Court: 16;
+  - its Small Claims Division: 1;
+  - the 10th JD: 6.
+
+  The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
+- **Blocked:** county.pueblo.org answered 403 to a plain request. It wasn't retried or worked around; the sheriff's own site served everything.
+- **Next unit:** rank 9, Mesa County Court (21st JD).
