@@ -1677,3 +1677,13 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - defensible space: the mature-tree exception (WRC 502.1.4), with a citation row for the Regulation Updates page;
   - septic: the reduced frequency only for treatment units (OWTS 10.3.D, not vaults 10.4.F).
 - Guards OK. Round 3 next.
+
+### Jefferson County rows: round 3, spot-check, VERIFIED (2026-12-03 night)
+- **Report:** `check-jefferson-county-2026-12-03-r3.md`. 0 serious, 1 minor. The marijuana row now says "knowingly grow", per C.R.S. 18-18-406(3)(a)(II)(A), which Claude Code read before applying.
+- **Spot-check** by Claude Code against the saved sources, all matching:
+  - ZR 46.B.21 (only the owner can hold an STR license);
+  - 19.D.2.b(1) (the owner of record occupies one of the two homes as primary residence; waiver for temporary absences after two years);
+  - Definitions, FAMILY;
+  - Policy Manual solid-fuel "sole source of heat";
+  - OWTS 19.2.A (good working order).
+- **Verified:** the 10 Jefferson rows (the 9 new and solid-fuel) and their 30 citation rows, still inactive. The ADU row's census counts for Ken Caryl and Dakota Ridge stay open in places-CO.csv; the row states the cautious course meanwhile.
