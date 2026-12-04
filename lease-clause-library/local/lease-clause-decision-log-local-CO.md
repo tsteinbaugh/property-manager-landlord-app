@@ -2566,3 +2566,18 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - vehicles: "an inoperable vehicle may be kept" (not a count of one);
   - trash and weeds: citation rows only.
 - check-local OK. Round 3 next.
+
+### Pueblo rows: round 3, spot-check, VERIFIED (2026-12-04)
+- **Report:** `check-pueblo-2026-12-04-r3.md`. 1 serious and 7 minor findings (1 bodyText replacement, 4 row-note replacements, 8 citation-note replacements).
+  - Serious, applied: the smoking row's private-residence exemption ("unless used as a licensed child care ...", 7-6-8(a)(1)) is wider than the state's: C.R.S. 25-14-205(1)(a) (read) applies the Act to any home "being used for child care or day care", licensed or not, and 207(2)(a)(I) bars a less stringent local rule. The row now says the state ban applies there.
+  - Minor: stale notes after the earlier fixes (trash, property maintenance, marijuana, utility liens, noise, weeds, pets).
+- **Spot-check** by Claude Code against `derived/columns.txt` and the 2026 C.R.S., all matching:
+  - smoking where the state controls (25-14-204(1)(p), 205(1)(a), 207(2)(a)(I), (II)(B); 7-6-8(a)(1), (4));
+  - trash the lease can't shift (7-3-16(4); 38-12-505(1)(b)(IX), 503(10), 506; 6-1-737(4)(f));
+  - home grow (17-15-20(2): locked space in a detached one-family residence or accessory structure; 100 and 150 contiguous square feet);
+  - vacant registration (4-9-2(a), (b), (e), 4-9-8, 4-9-9: $500, due by January 31, changes within ten days, strict liability, Class 1);
+  - owner liability for a tenant's nuisance (1-2-7(a)-(c): notice to both first, except emergency summary abatement) and the abatement charge (7-1-3(b): cost plus 25 percent and 10 percent interest).
+- **Verified:** the 15 rows and their 60 citation rows, still inactive.
+- **Open:**
+  - ordinances after Ord. No. 11209 (item 29);
+  - **for wrap-up (to the backlog, a targeted fix to a state row):** `edu-no-recycling-notice-rule-co` (VERIFIED) still says to say in the lease who arranges and pays for waste collection, which the trash pattern check found inconsistent with 38-12-503(10), 505(1)(b)(IX), 506 and 6-1-737(4)(f); it's outside this track's folders, so it isn't edited today.
