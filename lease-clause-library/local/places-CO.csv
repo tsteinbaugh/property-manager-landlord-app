@@ -27,7 +27,7 @@ Grand Junction city,0831660,municipality,Mesa County,,10811,,,NOT_STARTED,,,
 Englewood city,0824785,municipality,Arapahoe County,,8531,,,NOT_STARTED,,,
 Littleton city,0845255,municipality,Arapahoe County; Douglas County; Jefferson County,,7835,,,NOT_STARTED,,,
 Centennial city,0812815,municipality,Arapahoe County,,7744,,,NOT_STARTED,,,
-Wheat Ridge city,0884440,municipality,Jefferson County,,7163,,,NOT_STARTED,,,
+Wheat Ridge city,0884440,municipality,Jefferson County,home rule,7163,"Municode publication PDF (Supp. No. 77, November 2026, through Ord. No. 1847, adopted July 13, 2026), saved 2026-12-03; Zoning and Development (ch. 26) included",https://library.municode.com/co/wheat_ridge/codes/code_of_ordinances,CHECKING,2026-12-03,"PARTIAL: rules found; whole Code of Laws (with Zoning and Development, ch. 26) searched for all 372 topics (16 patterns) over layout and joined text and OCR of 265 image pages; no garbled pages; control 0; own-text positive (short-term rental) found; rental hits read; no long-term rental license or registration and no landlord-tenant ordinance in the code; ordinances after No. 1847 not checked",Check ordinances after No. 1847 (needs-taylor item 27); draft rows from wheat-ridge-whole-code-findings-2026-12-03.md; set HAS_RULES when citations exist. Jefferson County is its own unit
 Garfield County,08045,county,Garfield County,,6987,,,NOT_STARTED,,,
 Eagle County,08037,county,Eagle County,,6781,,,NOT_STARTED,,,
 La Plata County,08067,county,La Plata County,,6738,,,NOT_STARTED,,,
