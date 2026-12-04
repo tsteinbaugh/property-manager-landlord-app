@@ -1402,3 +1402,21 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
   - Charter amendments 8761 and 8762 are titled but not read; no row cites the charter.
   - **New-row candidate:** the vacancy excise tax, once its 2027 ordinance is adopted.
 - **Local rows VERIFIED:** 56 (Denver 27, Boulder County 8, Boulder 21). Guard: check-local OK.
+
+### Weld currency read; citations attached; 13 more rows VERIFIED (2026-12-03)
+- **Weld County** (Municode, read in Taylor's Chrome). The code is Supp. 96, "Codified through August 16, 2026". The corpus (`weld-county/code/wc.txt`, downloaded 2026-11-25) already holds Supp. 96's changes: new 5-8-10 is in it, and it cites Ords. through 2026-11. The ledger's "corpus ends at Ord. 2026-04" was wrong. The posted Adopted Ordinances Not Yet Codified:
+  - 2026-12 (10/26/26): repeals and reenacts ch. 14, Health and Animals.
+  - 2026-13 (listed as "Adopted 10/26/27", as printed): repeals and reenacts ch. 8, Public Works.
+  - Emergency 264 (11/4/26): lease-purchase financing; not code.
+  - Ords. 2026-19 to -21 (ch. 12 and 5) are not on the list. The ledger's question of whether ch. 12 holds a short-term rental license stays open until one is posted.
+- **Weld rows:**
+  - 5 rows cite ch. 14 or 8 and wait for the two ordinances' text: pet and livestock limits, meth lab, cistern, stormwater, county road right of way.
+  - 10 rows are VERIFIED. 8 had citations; 2 septic rows got theirs today.
+- **Citation pass** (agent; `citations-weld-boulder-2026-12-03.md`): 14 citation rows for the 2 Weld septic rows and 3 Boulder rows (deposit interest, written lease, solid fuel). No serious finding. The two business days are confirmed in W.C.C. 30-4-30(H)(1) and C.R.S. 25-10-106(1)(j).
+- **4 minor fixes** applied after Claude Code read the text:
+  - 25-10-106(1)(k) "not to exceed thirty days" and 25-10-112(4) added to the sewage row's cites.
+  - Boulder's general penalty in full (5-2-4(a), (e)).
+  - 12-2-6(e)'s state claim named.
+- **Boulder:** the 3 rows are VERIFIED; their currency was clean in the Municode read. `city-rental-disclosures-boulder` waits for the (G) fix and round 3.
+- **Frederick:** the code site (frederick.municipal.codes) showed a Cloudflare bot check in Chrome. It didn't clear by waiting and wasn't worked around. Logged as blocked. Next is the town's CivicClerk agenda portal. Taylor approved downloads 2026-12-03 for: Boulder Ords. 8780 and 8781, Weld Ords. 2026-12 and -13, Frederick's Board of Trustees agendas since Feb. 4, 2026, and the 14 Municode Word files.
+- **Local rows VERIFIED:** 69 (Denver 27, Boulder County 8, Boulder 24, Weld 10). Guard: check-local OK.
