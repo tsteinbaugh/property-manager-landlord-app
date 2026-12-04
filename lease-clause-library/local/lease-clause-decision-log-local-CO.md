@@ -1467,3 +1467,18 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
   - m3: `clauseFields.js` entries for `nuisance_notices_received` (a pick that holds the PDF) and `nuisance_violation_notices` (M.14);
   - recheck the city's current form m16435, whose penalty note predates Ord. 8780.
 - **Local rows VERIFIED:** 88 (Boulder 38 of 41; still open: owner fees, ADU and permanently affordable units, which wait on Ord. 8781).
+
+### Frederick: ordinances after 1410 read against the 22 rows (2026-12-03)
+- **Sources:** the town's code site is behind a Cloudflare check, logged as blocked and not bypassed. Ordinances were read from the town's CivicClerk portal.
+  - Votes: 1414 passed 6-0 (May 6), 1420 6-0 (Aug. 5), 1425 3-0 (Oct. 21).
+  - Files are in `~/local-corpus-build/CO/frederick/ordinances-2026-12-03/` with SOURCES.txt and MANIFEST.sha256.
+- **Report** (`frederick-later-ordinances-read-2026-12-03.md`): no later ordinance changes any row's figure, deadline, duty or penalty. 18 rows unchanged.
+- **Ord. 1425 § 32** moves the Land Use Code's administrative citations paragraph unchanged from 16-6-180(C)(8) to (C)(3)(g). Read by Claude Code in the transcript.
+  - Its effective date is 30 days after publication (C.R.S. 31-16-105), and the publication date isn't on file. The three rows (right-of-way landscaping, historic landmark, boarding house) therefore cite "(C)(3)(g), formerly (C)(8)".
+- **Ord. 1414's** Historic Preservation Committee is advisory and matches LUC 16-11-30 and -40, so the historic row is unchanged.
+- **Citations:** 17 rows added, giving the four rows that had none (medical marijuana, weeds, graffiti, water leaks) their citations, plus 1425 and 1414 rows. The 16-6-180 citation notes record the move.
+- **Open:**
+  - Ord. 1416's text, for the water-leaks shortage-plan sentence (its title names 13-2-230, which in the code through 1410 is water dedications);
+  - Ord. 1417's text (new Chapter 12; did 11-58 move?);
+  - 1425's publication date.
+- **Leads from 1425, outside these rows:** a short-term rental definition (fewer than 30 days); district-dependent ADU caps (up to 1,500 sq ft in A, AOS, R-E); sign durations.
