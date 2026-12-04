@@ -26,6 +26,7 @@ export function createApiClient(getToken) {
     get: (path) => request(getToken, path),
     post: (path, body) => request(getToken, path, { method: "POST", body }),
     put: (path, body) => request(getToken, path, { method: "PUT", body }),
+    patch: (path, body) => request(getToken, path, { method: "PATCH", body }),
     del: (path) => request(getToken, path, { method: "DELETE" }),
   };
 }

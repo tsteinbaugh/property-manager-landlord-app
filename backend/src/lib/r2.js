@@ -32,13 +32,14 @@ function getUploadUrl(key, contentType) {
 // Bucket is private (sensitive documents) — reads always go through a
 // short-lived signed URL, never a stored public link.
 // `fileName`, when given, is the name the browser shows and saves it as.
-function getDownloadUrl(key, fileName) {
+// `expiresIn` (seconds) is longer for inspection videos, which play for minutes.
+function getDownloadUrl(key, fileName, expiresIn = DOWNLOAD_URL_EXPIRY_SECONDS) {
   const command = new GetObjectCommand({
     Bucket: process.env.R2_BUCKET_NAME,
     Key: key,
     ...(fileName ? { ResponseContentDisposition: `inline; filename="${fileName.replace(/["\\\r\n]/g, "")}"` } : {}),
   });
-  return getSignedUrl(client, command, { expiresIn: DOWNLOAD_URL_EXPIRY_SECONDS });
+  return getSignedUrl(client, command, { expiresIn });
 }
 
 function deleteObject(key) {

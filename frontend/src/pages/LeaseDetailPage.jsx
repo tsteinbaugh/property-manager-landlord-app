@@ -7,6 +7,7 @@ import LeaseBuilderSection from "../components/LeaseBuilderSection";
 import TenantDocumentsCard from "../components/TenantDocumentsCard";
 import MoveOutCard from "../components/MoveOutCard";
 import SettlementCard from "../components/SettlementCard";
+import InspectionCard from "../components/InspectionCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
@@ -66,6 +67,7 @@ export default function LeaseDetailPage() {
   const [occupants, setOccupants] = useState([]);
   const [pets, setPets] = useState([]);
   const [vehicles, setVehicles] = useState([]);
+  const [inspections, setInspections] = useState([]);
 
   // Reloads in place: only the first load shows "Loading...", so saving a card
   // never sends the page back to the top.
@@ -73,13 +75,14 @@ export default function LeaseDetailPage() {
     setLoading(true);
     try {
       const data = await api.get(`/api/leases/${id}`);
-      const [tenants, depositData, occupantData, petData, vehicleData, applies] = await Promise.all([
+      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData] = await Promise.all([
         api.get(`/api/tenants?propertyId=${data.propertyId}`),
         api.get(`/api/deposits?leaseId=${id}`),
         api.get(`/api/occupants?leaseId=${id}`),
         api.get(`/api/pets?leaseId=${id}`),
         api.get(`/api/vehicles?leaseId=${id}`),
         api.get(`/api/leases/${id}/applicability`).catch(() => null),
+        api.get(`/api/leases/${id}/inspections`).catch(() => []),
       ]);
       setLease(data);
       setApplicability(applies);
@@ -88,6 +91,7 @@ export default function LeaseDetailPage() {
       setOccupants(occupantData);
       setPets(petData);
       setVehicles(vehicleData);
+      setInspections(inspectionData);
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -267,6 +271,7 @@ export default function LeaseDetailPage() {
     // Documents are given at and after signing, so they count on a locked lease too.
     if (s.key === "give") return (lease.tenantDocuments || []).filter((d) => !d.done).length;
     if (s.key === "moveout") return lease.moveOut?.left?.length || 0;
+    if (s.key === "inspections") return inspections.filter((i) => !i.frozen && !(i.kind === "MOVE_OUT" && lease.settlement?.closedAs)).reduce((n, i) => n + i.left, 0);
     if (frozen) return 0;
     if (s.key === "clauses")
       return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired + toReview;
@@ -287,6 +292,21 @@ export default function LeaseDetailPage() {
         return <MoveOutCard key="move-out" lease={lease} onSaved={load} />;
       case "settlement":
         return <SettlementCard key="settlement" lease={lease} onSaved={load} />;
+      case "inspection": {
+        const kind = card.which === "move-in" ? "MOVE_IN" : "MOVE_OUT";
+        const inspection = inspections.find((i) => i.kind === kind) || null;
+        // The move-out inspection shows with the Move-out section: once the lease has started.
+        if (card.which === "move-out" && !inspection && !started && !lease.moveOut) return null;
+        return (
+          <InspectionCard
+            key={card.which}
+            lease={lease}
+            which={card.which}
+            inspection={inspection}
+            onChange={(which, next) => setInspections((list) => [...list.filter((i) => i.kind !== (which === "move-in" ? "MOVE_IN" : "MOVE_OUT")), ...(next ? [next] : [])])}
+          />
+        );
+      }
       case "firstMonth":
         return lockWrap(<FirstMonthSection key="first-month" lease={lease} onSaved={load} />, "first-month");
       case "rentPayment":

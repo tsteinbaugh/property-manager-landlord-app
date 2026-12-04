@@ -21,7 +21,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
   // short-lived view link (the bucket is private), never its storage key.
   async function present(inspection) {
     const view = inspectionView(inspection);
-    const withUrl = async ({ documentKey, ...m }) => ({ ...m, url: await r2.getDownloadUrl(documentKey, m.fileName) });
+    const withUrl = async ({ documentKey, ...m }) => ({ ...m, url: await r2.getDownloadUrl(documentKey, m.fileName, 60 * 60) });
     return {
       ...view,
       media: await Promise.all(view.media.map(withUrl)),
