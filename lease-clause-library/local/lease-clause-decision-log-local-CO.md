@@ -1494,3 +1494,18 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
 - **Rows:** none of the three rows (owner fees, ADU, permanently affordable units) changes, and all three are VERIFIED.
 - **Boulder:** 41 of 41 VERIFIED. **Local rows VERIFIED:** 91.
 - **Lead to watch:** on Nov. 19 the council asked staff for research on rental license saturation caps (Ord. 8666). Check at the next Boulder watch.
+
+### Frederick: Ords. 1416 and 1417 read; 21 of 22 rows VERIFIED (2026-12-03)
+- **Ord. 1416** (May 20, 2026, 4-0), read whole by Claude Code:
+  - it amends 13-3-327 (the board by motion, or the town manager or a designee);
+  - it replaces 13-3-329 (exemptions per the plan);
+  - it adds 13-3-330 (failing to follow the plan is a non-criminal violation, enforceable in municipal court or through LUC procedures).
+  - `edu-water-leaks-frederick`: its 13-3-327 sentence was updated and a 13-3-330 sentence added; a citation row was added. The portal's "13-2-230" title doesn't match the text.
+- **Ord. 1417** (June 3, 2026, 5-0):
+  - it replaces 10-74 and 10-246 (littering) and adds 10-184 (camping);
+  - it creates Chapter 12, Parks and Open Space (definitions, park use, permits, fires).
+  - No Frederick row cites any of these, and 11-58 is untouched.
+- **Currency:** every ordinance from 1411 to 1427 was checked on the portal, and the rows were updated where needed.
+- **VERIFIED:** 21 rows.
+- **Graffiti:** waits for its round 3, since its round 2 fixes were never rechecked.
+- **Local rows VERIFIED:** 112.
