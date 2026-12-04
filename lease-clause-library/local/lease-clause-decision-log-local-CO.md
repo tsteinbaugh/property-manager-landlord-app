@@ -2555,3 +2555,14 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Same wording elsewhere:** the trash sentence from the targeted fix carried the same shortened 506 conditions in Lakewood, Longmont, Westminster and Englewood; all four now carry the full conditions.
 - **For round 3:** the row says private residences are exempt "unless used as a licensed child care, adult day care or health care facility" (7-6-3(13), 7-6-8(a)(1)); the state Act applies to any home "being used for child care or day care" (25-14-205(1)(a), read), licensed or not. Check whether the row needs a state-controls sentence.
 - check-local OK. Round 3 next.
+
+### Englewood rows: round 2 (2026-12-04)
+- **Report:** `check-englewood-2026-12-04-r2.md`. 0 serious and 7 minor findings in 7 rows (5 replacements, 5 citation rows added); 9 rows OK. Round 1's 14 fixes hold; the trash row's targeted fixes match 6-1-737(4)(a), (f) and 506(1), (3). The checker compared every city exception with the state rule on the same subject (the Pueblo lesson): no row lets the city be less strict.
+- **Applied** after machine-checking the 25 quoted source pieces against the Englewood text and the 2026 C.R.S. (the two unmatched ones read in place: 6-1-737(4) across a page break, 42-4-304(20) in title 42):
+  - short-term rental: 5-31-3(A)(4)'s insurer-notice affidavit and declarations page;
+  - contractor licensing: the state's own-property exemptions from electrical and plumbing licensing don't cover a tenant-occupied rental (C.R.S. 12-115-116(2), (4), 12-155-118(2));
+  - lead service lines: 12-1B-5(E)'s city-funded replacement after a sale while the program lasts;
+  - solid fuel: the city's installation rule needs a building permit, but state law bars installing used non-certified devices in the program area and limits new or remodeled fireplaces either way (25-7-405.5, 25-7-407(8)); whether 407(8) reaches Englewood under 25-7-106.3(2) is for the courts, with a cautious course;
+  - vehicles: "an inoperable vehicle may be kept" (not a count of one);
+  - trash and weeds: citation rows only.
+- check-local OK. Round 3 next.
