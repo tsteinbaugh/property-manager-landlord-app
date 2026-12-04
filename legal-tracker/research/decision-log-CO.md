@@ -1125,3 +1125,16 @@ Phase 4, unit 4 (busiest first): Jefferson County Court, its Small Claims Divisi
   - sc-response-form: the two local forms that also serve small claims;
   - sheriff-writ-execution: "should", not "must".
 - Guard OK. Round 3 next.
+
+## Jefferson rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-jefferson-2026-12-03-r3.md`, the last): 20 OK, 1 minor, 0 serious.
+  - The fix: the sheriff takes only a check or money order with mailed papers, per its page, read by Claude Code before applying.
+- **Spot-check:** while applying rounds 1 and 2, Claude Code read the official text behind the five highest-stakes rows, and each matches:
+  - notice service, 13-40-108(1)-(2);
+  - summons service, 13-40-112(1)-(2), 115(1);
+  - pro se filing, 13-40-113.5(1)(a)-(c);
+  - filing fees, 13-32-101(9);
+  - writ fee, 30-1-104(2).
+- **Merge:** the 21 rows are VERIFIED and in `court-rules-CO.csv` (court 18, district 3), read back after writing. The staging file was removed with `git rm`. The 1st JD, Jefferson County Court and its Small Claims Division are RESEARCHED. Guard OK.
+- **Contacts:** 8 rows are in `court-contacts-CO.csv`. Process servers are in `process-servers-by-court-CO.csv`.
+- **Next unit:** rank 5, Larimer County Court (8th JD).
