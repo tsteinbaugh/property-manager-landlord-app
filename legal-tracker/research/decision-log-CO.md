@@ -1046,3 +1046,13 @@ Phase 4, unit 3 (busiest first). 29 rows in `staging/court-el-paso.csv`, all NEE
   - The $25,000 pointer now goes to crt-co-county-court-civil-limit.
   - The self-help page says "allow 48 hours".
 - Round 2 next.
+
+## El Paso rows: round 2 (2026-12-03)
+- Report: `check-el-paso-2026-12-03-r2.md`. 24 OK, 5 MINOR, 0 SERIOUS. Five of round 1's seven fixes were clean; two needed text repairs.
+- Fixes applied after Claude Code read 13-40-113.5(1)(a) and 13-1-127(1)(a), (2), (2.3):
+  - **Advisement:** the doubled "and" removed.
+  - **Pro se filing:** a missing full stop added.
+  - **Habitability hearings:** the order's Webex-only setting doesn't mesh with 13-40-113.5(1)(a); the statute controls, and the row says how to ask to appear in person.
+  - **Business affidavit:** the landlord sentence carries 13-1-127's conditions. The statute's "no more than three owners" is used, not the report's "members".
+  - **Exhibits:** CJO 2025-06's receipt, photographs and 21 days added.
+- Round 3 (last) next.
