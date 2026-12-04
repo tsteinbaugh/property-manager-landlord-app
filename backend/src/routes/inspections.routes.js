@@ -23,10 +23,47 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
   async function present(inspection) {
     const view = inspectionView(inspection);
     const withUrl = async ({ documentKey, ...m }) => ({ ...m, url: await r2.getDownloadUrl(documentKey, m.fileName, 60 * 60) });
+    const earlier = async (item) => (item ? { condition: item.condition, note: item.note, media: await Promise.all((item.media || []).map(withUrl)) } : null);
+    const key = (i) => `${i.specType}:${i.specId}`;
+
+    // Move-out: each item beside its move-in, the charges added for it, and
+    // lessons 4 and 5 (where the touch-up paint is, how many spare flooring boxes are left).
+    let moveIn = new Map();
+    let charges = new Map();
+    let turnover = new Map();
+    if (inspection.kind === "MOVE_OUT") {
+      const mi = await prisma.inspection.findUnique({ where: { leaseId_kind: { leaseId: inspection.leaseId, kind: "MOVE_IN" } }, include: { items: { include: { media } } } });
+      moveIn = new Map((mi?.items || []).map((i) => [key(i), i]));
+      const linked = await prisma.settlementCharge.findMany({ where: { inspectionItemId: { in: inspection.items.map((i) => i.id) } }, orderBy: { createdAt: "asc" } });
+      for (const c of linked) charges.set(c.inspectionItemId, [...(charges.get(c.inspectionItemId) || []), { id: c.id, description: c.description, amount: Number(c.amount) }]);
+      const ids = (type) => inspection.items.filter((i) => i.specType === type).map((i) => i.specId);
+      const [paint, floors] = await Promise.all([
+        prisma.paintSpec.findMany({ where: { id: { in: ids("paint") } }, select: { id: true, touchUpStorageLocation: true } }),
+        prisma.flooringSpec.findMany({ where: { id: { in: ids("flooring") } }, select: { id: true, boxesLeftover: true, leftoverStorageLocation: true } }),
+      ]);
+      for (const p of paint) turnover.set(`paint:${p.id}`, p.touchUpStorageLocation ? `Touch-up paint: ${p.touchUpStorageLocation}` : "Touch-up paint: where it's stored isn't recorded in Property Specs");
+      for (const f of floors) {
+        // Lesson 5: say plainly when the spare boxes have run out.
+        const count = f.boxesLeftover == null ? "not recorded in Property Specs" : f.boxesLeftover === 0 ? "none left" : `${f.boxesLeftover} ${f.boxesLeftover === 1 ? "box" : "boxes"} left`;
+        const kept = f.leftoverStorageLocation && f.boxesLeftover !== 0 ? `. Kept: ${f.leftoverStorageLocation}` : "";
+        turnover.set(`flooring:${f.id}`, `Spare flooring: ${count}${kept}`);
+      }
+    }
+    // Move-in: a carried-over item shows the move-out it came from, photos included.
+    const fromIds = inspection.items.map((i) => i.carriedFromItemId).filter(Boolean);
+    const carried = new Map(fromIds.length ? (await prisma.inspectionItem.findMany({ where: { id: { in: fromIds } }, include: { media } })).map((i) => [i.id, i]) : []);
+
     return {
       ...view,
       media: await Promise.all(view.media.map(withUrl)),
-      items: await Promise.all(view.items.map(async ({ media: itemMedia, ...item }) => ({ ...item, media: await Promise.all((itemMedia || []).map(withUrl)) }))),
+      items: await Promise.all(
+        view.items.map(async ({ media: itemMedia, ...item }) => ({
+          ...item,
+          media: await Promise.all((itemMedia || []).map(withUrl)),
+          ...(inspection.kind === "MOVE_OUT" ? { moveIn: await earlier(moveIn.get(key(item))), charges: charges.get(item.id) || [], turnover: turnover.get(key(item)) || null } : {}),
+          ...(item.carriedFromItemId ? { carriedFrom: await earlier(carried.get(item.carriedFromItemId)) } : {}),
+        })),
+      ),
     };
   }
 

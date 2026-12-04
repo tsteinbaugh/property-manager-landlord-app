@@ -1616,10 +1616,16 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   router.post("/:id/settlement/charges", async (req, res) => {
     const lease = await settlementLease(req, res, { write: true });
     if (!lease) return;
-    const { description, amount } = req.body || {};
+    const { description, amount, inspectionItemId } = req.body || {};
     if (!description?.trim() || !(Number(amount) > 0)) return res.status(400).json({ error: "A charge needs a description and an amount over $0." });
+    // From the move-out inspection: an item on this lease's move-out marked Damaged or Missing.
+    if (inspectionItemId) {
+      const item = await prisma.inspectionItem.findUnique({ where: { id: inspectionItemId }, include: { inspection: true } });
+      if (!item || item.inspection.leaseId !== lease.id || item.inspection.kind !== "MOVE_OUT") return res.status(404).json({ error: "Item not found on this lease's move-out inspection" });
+      if (!["DAMAGED", "MISSING"].includes(item.condition)) return res.status(400).json({ error: "Mark the item Damaged or Missing before adding a charge for it." });
+    }
     const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
-    await prisma.settlementCharge.create({ data: { settlementId: s.id, description: description.trim(), amount: Number(amount) } });
+    await prisma.settlementCharge.create({ data: { settlementId: s.id, description: description.trim(), amount: Number(amount), inspectionItemId: inspectionItemId || null } });
     await sendSettlement(res, lease.id, 201);
   });
 

@@ -303,6 +303,7 @@ export default function LeaseDetailPage() {
             lease={lease}
             which={card.which}
             inspection={inspection}
+            onLeaseChanged={load}
             onChange={(which, next) => setInspections((list) => [...list.filter((i) => i.kind !== (which === "move-in" ? "MOVE_IN" : "MOVE_OUT")), ...(next ? [next] : [])])}
           />
         );

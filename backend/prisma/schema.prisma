@@ -1541,13 +1541,16 @@ model LeaseSettlement {
 }
 
 model SettlementCharge {
-  id           String   @id @default(cuid())
-  settlementId String
-  description  String
-  amount       Decimal  @db.Decimal(10, 2)
-  createdAt    DateTime @default(now())
+  id               String   @id @default(cuid())
+  settlementId     String
+  description      String
+  amount           Decimal  @db.Decimal(10, 2)
+  // A charge added from a Damaged or Missing item on the move-out inspection (2026-12-03).
+  inspectionItemId String?
+  createdAt        DateTime @default(now())
 
-  settlement LeaseSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  settlement     LeaseSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  inspectionItem InspectionItem? @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
 
   @@index([settlementId])
 }
@@ -1609,8 +1612,9 @@ model InspectionItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  inspection Inspection        @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  inspection Inspection         @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
   media      InspectionMedia[]
+  charges    SettlementCharge[]
 
   @@unique([inspectionId, specType, specId])
   @@index([inspectionId])

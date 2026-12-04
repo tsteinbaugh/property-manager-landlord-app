@@ -185,6 +185,43 @@ describe("inspections routes", () => {
     expect(res.body.items.map((i) => i.name)).toContain("Couch or sofa");
   });
 
+  it("shows each move-out item beside its move-in, with the touch-up paint's location", async () => {
+    await prisma.paintSpec.updateMany({ data: { touchUpStorageLocation: "Garage shelf" } });
+    const mi = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const door = mi.items.find((i) => i.name.startsWith("Door"));
+    await request(app).patch(`${base()}/move-in/items/${door.id}`).send({ condition: "GOOD", note: "Like new" });
+    const mo = (await request(app).post(base()).send({ kind: "move-out" })).body;
+    const outDoor = mo.items.find((i) => i.name.startsWith("Door"));
+    expect(outDoor.moveIn).toMatchObject({ condition: "GOOD", note: "Like new", media: [] });
+    expect(outDoor.charges).toEqual([]);
+    expect(mo.items.find((i) => i.specType === "paint").turnover).toBe("Touch-up paint: Garage shelf");
+  });
+
+  it("adds a settlement charge from a Damaged move-out item, and only from one", async () => {
+    await prisma.leaseMoveOut.create({ data: { leaseId: lease.id, reason: "TERM_ENDED", movedOutOn: new Date("2027-08-31") } });
+    const mo = (await request(app).post(base()).send({ kind: "move-out" })).body;
+    const door = mo.items.find((i) => i.name.startsWith("Door"));
+    const charge = { description: "Bedroom 1: Door (Closet door), damaged", amount: 150, inspectionItemId: door.id };
+    expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(400);
+    await request(app).patch(`${base()}/move-out/items/${door.id}`).send({ condition: "DAMAGED" });
+    expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(201);
+    const after = (await request(app).get(`${base()}/move-out`)).body;
+    expect(after.items.find((i) => i.id === door.id).charges).toEqual([expect.objectContaining({ amount: 150, description: charge.description })]);
+  });
+
+  it("shows a carried-over move-in item's move-out photos", async () => {
+    const mo = (await request(app).post(base()).send({ kind: "move-out" })).body;
+    const couch = mo.items.find((i) => i.name === "Couch or sofa");
+    await request(app).patch(`${base()}/move-out/items/${couch.id}`).send({ condition: "POOR" });
+    const up = (await request(app).post(`${base()}/move-out/media/upload-url`).send({ fileName: "stain.jpg", contentType: "image/jpeg", itemId: couch.id })).body;
+    await request(app).post(`${base()}/move-out/media`).send({ key: up.key, fileName: "stain.jpg", contentType: "image/jpeg", itemId: couch.id });
+    const next = await prisma.lease.create({ data: { propertyId: property.id, userId: user.id, startDate: new Date("2027-09-01"), monthlyRent: "1850.00" } });
+    const mi = (await request(app).post(`/api/leases/${next.id}/inspections`).send({ kind: "move-in" })).body;
+    const carried = mi.items.find((i) => i.name === "Couch or sofa");
+    expect(carried.carriedFrom.condition).toBe("POOR");
+    expect(carried.carriedFrom.media.map((m) => m.fileName)).toEqual(["stain.jpg"]);
+  });
+
   it("hides another landlord's lease", async () => {
     const other = await prisma.user.create({ data: { clerkId: "clerk_other", email: "other@example.com" } });
     const otherEntity = await prisma.entity.create({ data: { userId: other.id, legalName: "Other LLC", entityType: "LLC" } });

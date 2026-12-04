@@ -80,7 +80,79 @@ function AddMedia({ label, onFiles, busy }) {
   );
 }
 
-function ItemRow({ item, editable, moveOut, run, upload, uploading }) {
+const conditionLabel = (v) => CONDITIONS.find((c) => c.value === v)?.label;
+const money = (n) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// What the item was like earlier: at move-in (on the move-out), or at the last move-out (on a carried-over move-in).
+function Earlier({ label, earlier }) {
+  if (!earlier) return null;
+  return (
+    <div className="space-y-1 rounded-lg bg-stone-50 px-3 py-2">
+      <p className="text-stone-700">
+        <span className="font-medium">{label}:</span> {conditionLabel(earlier.condition) || "Not rated"}
+        {earlier.note ? ` (${earlier.note})` : ""}
+      </p>
+      <Media items={earlier.media} editable={false} />
+    </div>
+  );
+}
+
+// "Add charge" on a Damaged or Missing move-out item (Taylor, 2026-12-03): the
+// landlord decided it's damage, not wear; the charge goes on the Settlement card.
+function AddCharge({ lease, item, onAdded }) {
+  const api = useApi();
+  const state = item.condition === "MISSING" ? "missing" : "damaged";
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ description: `${item.room}: ${item.name}, ${state}`, amount: "" });
+  const [error, setError] = useState(null);
+  const wasAlready = ["DAMAGED", "MISSING"].includes(item.moveIn?.condition);
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className={smallButton}>
+        Add charge
+      </button>
+    );
+  }
+  async function save(e) {
+    e.preventDefault();
+    setError(null);
+    try {
+      await api.post(`/api/leases/${lease.id}/settlement/charges`, { description: form.description, amount: Number(form.amount), inspectionItemId: item.id });
+      setOpen(false);
+      onAdded();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  return (
+    <form onSubmit={save} className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+      {wasAlready && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+          This item was already {item.moveIn.condition === "MISSING" ? "missing" : "damaged"} at move-in. Check that this is new before charging for it.
+        </p>
+      )}
+      <label className="block">
+        <span className="mb-1 block font-medium text-stone-700">Charge</span>
+        <input required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={input} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block font-medium text-stone-700">Amount</span>
+        <input required type="number" min="0.01" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className={`${input} max-w-[10rem]`} />
+      </label>
+      {error && <p className="text-red-700">{error}</p>}
+      <div className="flex gap-2">
+        <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+          {wasAlready ? "Add charge anyway" : "Add to the settlement"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className={smallButton}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ItemRow({ lease, item, editable, moveOut, run, upload, uploading, onCharged }) {
   const [note, setNote] = useState(item.note || "");
   const [noteOpen, setNoteOpen] = useState(Boolean(item.note));
   const saveNote = () => note.trim() !== (item.note || "") && run("PATCH", `items/${item.id}`, { note });
@@ -90,6 +162,9 @@ function ItemRow({ item, editable, moveOut, run, upload, uploading }) {
         <p className="font-medium text-stone-900">{item.name}</p>
         {!item.condition && editable && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Not rated</span>}
       </div>
+      {moveOut && (item.moveIn ? <Earlier label="At move-in" earlier={item.moveIn} /> : <p className="text-xs text-stone-500">Not on the move-in inspection.</p>)}
+      {item.turnover && <p className="text-xs text-stone-600">{item.turnover}</p>}
+      {item.carriedOver && <Earlier label="At the last move-out" earlier={item.carriedFrom} />}
       {item.carriedOver && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-amber-900">
           <span>From the last move-out. Is it still like this?</span>
@@ -113,9 +188,15 @@ function ItemRow({ item, editable, moveOut, run, upload, uploading }) {
           </button>
         ))}
       </div>
-      {moveOut && ["DAMAGED", "MISSING"].includes(item.condition) && (
-        <p className="text-xs text-stone-500">Charging for it comes with the move-out comparison (next in the build).</p>
-      )}
+      {moveOut && (item.charges || []).map((c) => (
+        <p key={c.id} className="text-stone-700">
+          Charged {money(c.amount)}: {c.description}.{" "}
+          <a href="#settlement" className="text-emerald-800 underline">
+            On the Settlement card
+          </a>
+        </p>
+      ))}
+      {moveOut && editable && ["DAMAGED", "MISSING"].includes(item.condition) && <AddCharge lease={lease} item={item} onAdded={onCharged} />}
       {editable && noteOpen && (
         <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} rows={2} aria-label={`Note on ${item.name}`} className={input} />
       )}
@@ -204,7 +285,7 @@ function AddItem({ rooms, propertyId, onAdded }) {
   );
 }
 
-export default function InspectionCard({ lease, which, inspection, onChange }) {
+export default function InspectionCard({ lease, which, inspection, onChange, onLeaseChanged }) {
   const api = useApi();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -341,7 +422,20 @@ export default function InspectionCard({ lease, which, inspection, onChange }) {
               </summary>
               <div className="space-y-2 px-3 pb-3">
                 {r.items.map((item) => (
-                  <ItemRow key={item.id} item={item} editable={editable} moveOut={which === "move-out"} run={run} upload={upload} uploading={uploading} />
+                  <ItemRow
+                    key={item.id}
+                    lease={lease}
+                    item={item}
+                    editable={editable}
+                    moveOut={which === "move-out"}
+                    run={run}
+                    upload={upload}
+                    uploading={uploading}
+                    onCharged={() => {
+                      reload();
+                      onLeaseChanged?.();
+                    }}
+                  />
                 ))}
               </div>
             </details>

@@ -189,7 +189,7 @@ export default function SettlementCard({ lease, onSaved }) {
           <Line label="Unpaid rent" amount={f.rentOwed} note={`From Rent Tracker${lease.moveOut.rentThrough ? `, billed through ${formatDay(lease.moveOut.rentThrough)}` : ""}`} />
           <Line label="Unpaid late fees" amount={f.lateFeesOwed} />
           {f.charges.map((c) => (
-            <Line key={c.id} label={c.description} amount={c.amount} note={FROM[c.from]}>
+            <Line key={c.id} label={c.description} amount={c.amount} note={c.inspectionItemId ? "from the move-out inspection" : FROM[c.from]}>
               {!closed && c.from === "SETTLEMENT" && (
                 <button type="button" onClick={() => run(() => api.del(`${base}/charges/${c.id}`))} className="text-xs text-red-600 hover:underline">
                   Remove
