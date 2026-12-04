@@ -1751,3 +1751,81 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 
   The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
 - **Next unit:** rank 10, Broomfield County Court (17th JD, county only).
+
+## Broomfield rows: drafting (2026-12-03)
+Phase 4, unit 10 (busiest first): Broomfield County Court, its Small Claims Division, and the Broomfield Police Department's Civil Unit (Broomfield's sheriff function). 11 rows in `staging/court-broomfield.csv`, all NEEDS_REVIEW, last checked 2026-12-03:
+- court layer, Broomfield County Court: 10 (six of them the Civil Unit's practice, filed under the court it serves, as the sheriffs' practices are in the earlier units);
+- court layer, its Small Claims Division: 1;
+- district layer: 0. The 17th JD rows (`crt-co-17jd-*`, from the Adams unit) were not redrafted. No 17th JD document applies to Broomfield differently: the Broomfield page carries the same district statements (no audio recordings except when required by law; the free clinics flyer), the same WebEx sheet (same SHA-256) and no chief judge orders (topic 15 listing empty, as in the Adams unit).
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding, zero-width spaces dropped): 0 missing pieces, none matched only without spaces. The build script is `~/court-corpus-build/CO/tools/build-broomfield-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/broomfield/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 21 requests through `tools/fetch-broomfield.sh`, plain curl, one at a time, at least 5 seconds apart, first 2026-12-04T04:52:53Z, last 04:56:49Z; 20 saved. Text in `broomfield/txt/` (`pdftotext -layout` and plain `.raw.txt`; HTML through `tools/h2t.py`).
+- coloradojudicial.gov (10): the Broomfield County page (topic 15); the Broomfield Combined Courts location page; Judges and Staff; Virtual Courtrooms; the "17th Judicial District - Broomfield" page (bond hearing time only, no row); the Chief Judge Orders and Directives listing (empty); Cases of Interest (empty); the 17th JD WebEx sheet (media/18160); site searches for "Broomfield eviction" and "Broomfield small claims" (both "No results found.").
+- City and County of Broomfield, www.broomfield.org (10): the Police Civil Unit page; Police Divisions and Units; the police home page; the Civil Unit FAQs; the Eviction Procedures and Guidelines (April 2025, 11 pages); the simplified Civil Fee Schedule (February 2024); the full Civil Fee Schedule (Resolution 2011-152); the Information for Service form; the 2026 mileage zone map; and Ordinance No. 2269 as published (DocumentCenter/View/48037: Municipal Code chapter 2-60, approved on second reading May 13, 2025).
+- **Blocked:** nothing refused. `FAILURES.txt` records one DNS failure, not a block: the Civil Unit page links the full fee schedule at `http://co-broomfield.civicplus.com/DocumentCenter/View/2308`, a host that didn't resolve; the same path on www.broomfield.org served it.
+- Not fetched: Jury, Probation, the bond schedule, the Prohibited Items sheet (media/16284), the child care and parenting class pages, the statewide forms, transcript, records and interpreter pages, the Google map tool, Broomfield's rental assistance and resources pages, and the Broomfield Municipal Code itself (code compliance; the codified 2-60-060).
+- **OCR and scans: the checker should compare with the page image.** The 2026 zone map (`bpd-zone-map.pdf`) is one image with no text layer; OCR'd at 150 dpi with tesseract into `broomfield/ocr/zone-map.txt`; its legend shows the same five zone fees ($7, $3, $2, $4, $6) as the schedules. No row quotes it. Every quoted PDF has a text layer.
+- Copied for the quote check: `crt-co-broomfield-courthouse` quotes the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; `crt-co-broomfield-sc-not-published` quotes the saved Lexis C.R.C.P. 507 and 515; Colo. Const. art. XX, sec. 11 is from the official 2026 text (`crs2026-title-00.txt`).
+
+### Who serves civil process and executes writs in Broomfield
+- Broomfield has no sheriff's office. Colo. Const. art. XX, sec. 11: Broomfield's ordinances "shall designate the officers who shall perform the acts and duties required of county officers". Ordinance No. 2269's text of Municipal Code 2-60-060: "The police department includes all municipal police functions and all county sheriff functions, including but not limited to court security, jail management, and civil process." The Civil Unit page: "All evictions in Broomfield are executed by the Broomfield Police Department Civil Unit."
+- The codified section wasn't read (only the ordinance as published, approved on second reading, "effective seven days after publication following final passage"). The rows say "as set out in Ordinance No. 2269".
+- **30-1-104 applies to "sheriffs".** Whether it binds Broomfield's police department in its sheriff function isn't settled by the statutes read. Broomfield's own fee schedule says it is "pursuant to C.R.S. 30-1-104" and "30-1-116", and the eviction guide cites 30-1-104(1)(gg), so the rows measure Broomfield's fees against the sections it cites and say so (`crt-co-broomfield-bpd-civil-process` notes). (h.5)(II) has zone fees set by a board of county commissioners' resolution; Broomfield's council resolution for the June 2026 zones wasn't found or read.
+
+### Findings
+- **The court publishes almost nothing for landlords,** as in Adams: one courthouse; a "Protection Orders & Small Claims" section reading "New content here. Under construction."; a Residential Evictions section linking statewide forms and outside help; a "Broomfield Eviction Returns" WebEx room on the district sheet; "contact the Clerk's Office for questions related to Civil Returns on monetary cases". The Clerk's Office closes 11:30 to 12:30 daily. No filing email.
+- **The Civil Unit is the richest source:** service in person, by mail or by email (unlike Mesa); Broomfield addresses only; $35 / $20 plus a zone fee; a $200 writ deposit with itemized charges; a two-hour limit with the landlord supplying workers; property to the public right of way; a 72-hour code compliance warning.
+
+### Where a court or Civil Unit practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-broomfield-bpd-notices`: the guide's "anywhere from 3 to 30 days", "A Notice to Quit may let the tenant know the lease period is ending", and "served or posted", against:
+   - 38-12-1303(1), (2)(c), (3), (5) (cause; 90 days no-fault, 45 for an active-duty move-in) and 1302(1);
+   - 13-40-107(1)-(2) (91 days for exempt tenancies of a year or more);
+   - 13-40-104(1)(d)-(e), 106(1)-(4) (contents, with 106(4)'s nine-month repayment plan);
+   - 108(1)-(2) (older than fifteen; attempts on two separate days; victim-survivor: three attempts, then posting plus certified mail or courier);
+   - the CARES Act 30 days.
+   **Highest stakes.**
+2. `crt-co-broomfield-bpd-writ-fee`: the full schedule's note (2), keeping a difference under $25 between actual costs and the deposit "to administrative costs", vs. 30-1-104(1)(gg) (actual expenses, detailed accounting) and 30-1-106(1) ("nor shall he or she charge, demand, or receive any greater sum"). The itemized charges adding past $200 within two hours aren't called a conflict, since the guide bills extra only past two hours.
+3. `crt-co-broomfield-virtual-prior-approval`: "prior approval" vs. 13-40-113.5(1)(a), (2) in county court residential evictions.
+4. Differences, not called conflicts, stated in the rows:
+   - `crt-co-broomfield-bpd-summons-guide`: "typically ... at least 10-14 days" vs. 13-40-111(1)'s 7 to 14; the guide leaves out 112(2)'s next-business-day mailing, 112(3)'s seven days (Rule 306(a)), 112(1)'s victim-survivor personal-service rule, and 115(1)'s possession-only judgment on posting;
+   - `crt-co-broomfield-bpd-property-pets`: the guide's "minimum standard of care" beside 13-40-122(2)'s "lawful directions"; the lien's limits (38-20-102(3)(a)-(b), 107, 109(1), 116); the landlord's pet posting duty (122(2.5));
+   - `crt-co-broomfield-bpd-civil-process`: the FAQ's "$2.00 per person, per location" mileage, out of date beside the posted zone fees;
+   - `crt-co-broomfield-court-resource-center`: two different Thursday closed hours on the same page.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 8-4-123; 13-6-501(5);
+  - 13-40-104(1)(d)-(e); 13-40-106; 13-40-107; 13-40-108; 13-40-111(1); 13-40-112; 13-40-113.5; 13-40-115; 13-40-122 (whole);
+  - 30-1-104 (whole), 30-1-105.5, 30-1-106 to 30-1-111, 30-1-116;
+  - 38-12-1302(1); 38-12-1303(1)-(3);
+  - 38-20-102, 38-20-107, 38-20-109, 38-20-116(1)-(2).
+- Colo. Const. art. XX, secs. 10 and 11; C.R.S. 13-5-118 (the 17th JD is Adams and Broomfield).
+- C.R.C.P. 507 and 515 (`rules/lexis/`).
+- Statewide VERIFIED rows taken as given and pointed to: notice, demand, for-cause, no-fault, service, summons, posting, remote, trial setting, writ, pets, property, small claims, venue, time computation, fee waiver and self-help rows, each named in its row.
+- Not read, so no row states them: the Broomfield Municipal Code (codified 2-60-060; code compliance), Resolution 2011-152 itself and any zone resolution, 16-2.5-103, 30-11-107(1)(t), 38-12-1303(5) beyond the VERIFIED row, C.R.C.P. 306(a) beyond co-rule-306-a-time-computation, CJD 23-03 beyond its row.
+- Read, no row: the guide's mobile home section (park evictions, out of scope) and its section on removing a former employee under 8-4-123 (no court case; the civil standby fee, $66 an hour for two officers, has no 30-1-104 paragraph, for the courts if it matters).
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - FED return-date practice, docket days, mediation and the division that hears evictions;
+  - who hears small claims, and on what days;
+  - which of the two Thursday closed hours is current;
+  - the council's adoption of the June 2026 zones.
+- **For the checker:**
+  - whether `crt-co-broomfield-bpd-writ-fee` rightly calls note (2)'s $25 retention a conflict, and rightly doesn't call the itemized charges one;
+  - whether `crt-co-broomfield-bpd-notices` is rightly a conflict given the guide calls itself general information;
+  - whether the rows say no more about 30-1-104 reaching Broomfield's police department than the statutes support;
+  - the zone map OCR against the page image (no row quotes it).
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: the notices, the writ fee, remote participation, summons service and writ execution.
+
+### Contacts
+- `court-contacts-CO.csv`: 5 rows, each from published pages named in `source_file`:
+  - Broomfield County Court: clerk, self_help, courthouse and sheriff_civil (the Police Department's Civil Unit);
+  - its Small Claims Division: clerk.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 97 rows).
+
+### Check
+- Quote check: 0 missing pieces across 11 rows.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 454 rule rows).
