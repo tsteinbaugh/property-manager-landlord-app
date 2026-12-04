@@ -1705,3 +1705,21 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Check
 - Quote check: 0 missing pieces across 16 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 443 rule rows).
+
+## Mesa rows: round 1 (2026-12-03)
+- **Report:** `check-mesa-2026-12-03-r1.md`. 1 serious, 6 minor, 9 OK. All quotes verbatim; AO 15-03 matches its page image.
+- **Serious: `sheriff-notices`.** The pamphlet's list of notice contents is now sized against 13-40-106(1)-(4):
+  - the description of the violation and the premises;
+  - the SSI, SSDI and Colorado Works mediation statement;
+  - the language rule;
+  - the victim-survivor repayment-plan statement for rent demands.
+  
+  The pamphlet's ageless "other occupant" is measured against 108(1)'s "older than fifteen", and 108(2)'s victim-survivor service steps and the CARES Act 30-day notice are added.
+- **Minor:**
+  - writ fee: the order of possession's hourly charge over $200; advance fees and certified fee bills (30-1-116(1), 106(2), 109); the base fees read as $186 plus zone mileage, under the cap;
+  - clerk-filing: non-attorneys can e-file only domestic relations and eviction cases;
+  - property-pets: 38-20-116's good faith, one-year records and publication;
+  - writ-execution: the (a.5) writ statement;
+  - fed-hearings: (a.5) worded the right way round;
+  - pamphlet-summons: venue as in the statewide row.
+- Each fix was applied after Claude Code read its source. Guard OK.
