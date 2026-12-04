@@ -1661,3 +1661,7 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Repealed:** the radon article (12-110 to 12-112), Ord. No. 161, 2025.
 - **Queue:** status CHECKING, not HAS_RULES: `check-local.py` requires citations for HAS_RULES, and nothing is drafted yet; the searched field marks it PARTIAL with rules found. Set to HAS_RULES when the first rows and citations are drafted.
 - **Open:** Land Use Code; ordinances after No. 078, 2026; page 20-16; administrative rules (5-281, 15-651); whether an apartment building is an "establishment" for the smoking sign duties (12-63); whether C.R.S. 31-15-401(1)(c) limits the home rule nuisance code; Larimer County is its own unit.
+
+### Douglas County snow row: round 3 (2026-12-03 night)
+- **Report:** `check-douglas-county-2026-12-03-r3.md`. 0 serious, 1 minor. The bodyText is OK against O-007-003 (OCR checked against the page images) and the current 30-15-402. Claude Code added the missing C.R.S. 30-15-401(1)(n)/402 citation row after reading 402.
+- **Status:** all three rounds are done. The row stays NEEDS_REVIEW until the place is finished: 17 scans to OCR, the zoning resolution unsaved (needs-taylor item 21), and O-23-001 a 403. Its spot-check comes with the place's close.
