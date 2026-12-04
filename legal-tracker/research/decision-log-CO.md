@@ -1963,3 +1963,15 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - **Report:** `check-fremont-2026-12-03-r2.md`. 0 serious, 1 minor, 14 OK. All 11 of round 1's edits hold.
 - **Applied:** writ-fee now carries 30-1-116(1)'s billing-account exception (30-1-106(2)), matching the refund row. Claude Code read both earlier in this session.
 - Guard OK. Round 3 next.
+
+## Fremont rows: round 3, spot-check and merge (2026-12-03 night)
+- **Report:** `check-fremont-2026-12-03-r3.md`. 0 serious, 5 minor (6 edits), 10 OK. All 96 quote pieces are verbatim.
+- **Applied** by Claude Code after reading each source:
+  - money-returns: C.R.C.P. 312(a)'s exceptions, including Rule 304(e)'s appearance date at least 14 days after service by publication or mail;
+  - eviction-posting: "written or actual notice" (13-40-112(1));
+  - writ-fee: "within the statute's cap", noting that the schedule is silent on the detailed accounting 30-1-104(1)(gg) requires;
+  - 17-01: C.R.C.P. 411(a)'s record-fee deposit and docketing in the district court within 35 days;
+  - which-orders-govern: Directive 26-01 covers district court magistrates only.
+- **Spot-check** by Claude Code against the 2026 C.R.S.: sheriff-civil-service ((h.5)(I)-(II); "during a sheriff's operational period"), refund-under-5 (30-1-106(1), 116(1)), remote (113.5(1)(a)), eviction-posting (112(1)-(2)), writ-fee ((gg)'s $200, two hours and detailed accounting). All match.
+- **Merged:** 15 rows VERIFIED into court-rules-CO.csv in layer order, with a read-back: Fremont County Court 9, Small Claims 1, 11th JD 5. The staging file is removed. The three courts are RESEARCHED. Chaffee, Custer and Park county pages are still unread.
+- **Next unit:** rank 12, Garfield, which needs coloradojudicial.gov. It's paused after the 403 until Taylor says the site may be tried again (needs-taylor.md).
