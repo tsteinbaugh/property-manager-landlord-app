@@ -2330,3 +2330,20 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - 26-640.B.3 (only a person who resides in the dwelling may grow);
   - 16-68(a) (owner, occupant or tenant; 24 hours after each snowfall of two inches or more).
 - **Verified:** the 18 rows and their 92 citation rows, still inactive. Open: ordinances after No. 1847 (item 27). The flood disclosure is a candidate Wheat Ridge lease clause, to raise with Taylor at wrap-up.
+
+### Greeley rows: round 1 (2026-12-04)
+- **Report:** `check-greeley-2026-12-04-r1.md`. 0 serious and 11 minor findings in 8 rows (11 replacements, 6 citation rows added); 11 rows OK.
+- **Applied** by Claude Code after reading each source:
+  - property maintenance: 1-5(a) says a heading is no part of a section, so whether 22-204 deletes IPMC 307 or 308 is unsettled, and the row tells landlords to meet both;
+  - jail term: C.R.S. 13-10-103 (read) lets a home rule city's charter or ordinances supersede article 10, including 13-10-113(1)(a)'s 364-day cap. The three Greeley rows now say so rather than applying the cap.
+  - drug lab: the state-duty citation;
+  - lodging tax: "or similar place";
+  - chronic nuisance: 38-12-402(1)'s listed situations;
+  - vehicles: abandonment needs intent;
+  - two titles, and the lead-line testing notice.
+- **Same issue elsewhere:** every row was scanned for the 364-day claim.
+  - `edu-pet-limits-thornton` (VERIFIED; Thornton is home rule; 6-37(b)(2) prints one year) had applied the state cap. Its parenthetical was removed as a targeted fix.
+  - `edu-lodging-tax-frederick` applies the cap correctly: Frederick's own ordinances call it "a statutory municipality created and organized pursuant to Title 31".
+  - The other rows mentioning 364 days quote the city's own figure.
+- **Checker confirmed:** the 1-292/1-293 counts, the 24-plant exception (Greeley's grow limit is by area), and the self-referral lease wording.
+- Guards OK. Round 2 next.
