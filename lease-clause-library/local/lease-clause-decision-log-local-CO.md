@@ -1434,3 +1434,20 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
   - **Ord. 8780** downloaded the same way: `~/local-corpus-build/CO/boulder/ordinances-2026-12-03/ord-8780.pdf`, 62 pp., with a text layer. Strike-through and underline don't survive text extraction, so the 16 rows' sections are to be compared with the current code and confirmed on the page images.
   - **Ord. 8781:** Municode's viewer stays blank and its Download PDF link returns a browser error page. Logged as unavailable there; it reaches 3 rows through 9-16-1 (ADU, permanently affordable units, owner fees). Laserfiche WebLink in Chrome is the next source to try.
 - **Local rows VERIFIED:** 74 (Denver 27, Boulder County 8, Boulder 24, Weld 15). Guard: check-local OK.
+
+### Boulder: Ord. 8780 read; 12 more rows VERIFIED (2026-12-03)
+- **The read:** an agent (`boulder-ord-8780-read-2026-12-03.md`) read Ord. 8780 against 14 rows on its page images (`boulder/ordinances-2026-12-03/img/`).
+- **Effective date:** adopted on second reading Oct. 15, 2026. It isn't an emergency ordinance and has no effective-date section, so it took effect Nov. 14, 2026 under Charter § 18 ("shall not take effect until thirty days after final passage", read). Whether the city bills the new license fee and excise tax from that date or from the next license cycle isn't stated in the ordinance; the rows give the figures now in the code.
+- **Checked by Claude Code before applying:** each new figure grepped in the ordinance text; pp. 15 (4-20-18: $220 underlined, $190 struck) and 58 (6-3-18(a)-(f)) read on the page images.
+- **Changed (17 replacements in 8 rows, plus owner fees):**
+  - License fee $220 and excise tax $82.57.
+  - Trash penalties: 6-3-3(e), 6-3-9(f) and 6-3-12(e) are struck. A chapter-wide $100/$250/$500 sits in 6-3-18(b); $500/$1,000/$2,000 is now only for 6-3-13 and 6-3-14 (6-3-18(a)), adjustable. The bear row's duplicate penalty sentence was removed, since its Penalties paragraph now gives the chapter schedule.
+  - City cleanup and administrative charges are now $75: 6-2-6(c), 6-6-2(d), 6-3-8(c), 6-5-4(c), 8-2-13(d), 5-4-14(f).
+  - Weeds: the penalty moves to the new 6-2-11.
+  - Stormwater fees updated, and "the download's" / "in the download" wording dropped.
+- **Unchanged:** rental license, towing (notes updated: 7-6-2(d), (e) now agree), short-term rental license, SmartRegs, required disclosures.
+- **VERIFIED:** 12 rows (4 unchanged, 8 changed). The fee and tax citation rows note 8780.
+- **Still open (5 Boulder rows):**
+  - required disclosures and city-rental-disclosures: the (G) fix, and round 3 for the clause;
+  - owner fees, ADU and permanently affordable units: 9-16-1 under Ord. 8781, which Municode doesn't serve (viewer blank, Download PDF an error page).
+- **Local rows VERIFIED:** 86 (Denver 27, Boulder County 8, Boulder 36, Weld 15). Guard: check-local OK.
