@@ -4,7 +4,13 @@ const prisma = require("../lib/prisma");
 const { planSync, carryOver, itemLeft } = require("../lib/inspections");
 
 const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
+const mockR2 = {
+  getUploadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/upload/${key}`)),
+  getDownloadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/download/${key}`)),
+  deleteObject: vi.fn(() => Promise.resolve()),
+};
 const app = createApp({
+  r2: mockR2,
   clerkMiddleware: () => (req, res, next) => next(),
   getAuth: (req) => mockGetAuth(req),
   clerkClient: {
@@ -139,6 +145,44 @@ describe("inspections routes", () => {
     const created = (await request(app).post(base()).send({ kind: "move-out" })).body;
     await prisma.leaseSettlement.create({ data: { leaseId: lease.id, closedAs: "SETTLED", closedAt: new Date() } });
     expect((await request(app).patch(`${base()}/move-out/items/${created.items[0].id}`).send({ condition: "GOOD" })).status).toBe(409);
+  });
+
+  it("uploads a photo to an item and a walk-through video to the inspection, with view links and no storage keys", async () => {
+    const created = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const door = created.items.find((i) => i.name.startsWith("Door"));
+    const photo = (await request(app).post(`${base()}/move-in/media/upload-url`).send({ fileName: "door 1.jpg", contentType: "image/jpeg", itemId: door.id })).body;
+    expect(photo.key).toMatch(new RegExp(`^leases/${lease.id}/inspections/move-in/.+-door_1\\.jpg$`));
+    let res = await request(app).post(`${base()}/move-in/media`).send({ key: photo.key, fileName: "door 1.jpg", contentType: "image/jpeg", itemId: door.id, sizeBytes: 2048 });
+    expect(res.status).toBe(201);
+    const onDoor = res.body.items.find((i) => i.id === door.id).media;
+    expect(onDoor).toHaveLength(1);
+    expect(onDoor[0].url).toBe(`https://r2.example.com/download/${photo.key}`);
+    expect(onDoor[0].documentKey).toBeUndefined();
+
+    const video = (await request(app).post(`${base()}/move-in/media/upload-url`).send({ fileName: "walkthrough.mov", contentType: "video/quicktime" })).body;
+    res = await request(app).post(`${base()}/move-in/media`).send({ key: video.key, fileName: "walkthrough.mov", contentType: "video/quicktime" });
+    expect(res.body.media.map((m) => m.fileName)).toEqual(["door 1.jpg", "walkthrough.mov"]);
+
+    res = await request(app).delete(`${base()}/move-in/media/${onDoor[0].id}`);
+    expect(res.status).toBe(200);
+    expect(mockR2.deleteObject).toHaveBeenCalledWith(photo.key);
+    expect(res.body.items.find((i) => i.id === door.id).media).toHaveLength(0);
+  });
+
+  it("refuses a file that isn't a photo or video, and a key from somewhere else", async () => {
+    await request(app).post(base()).send({ kind: "move-in" });
+    expect((await request(app).post(`${base()}/move-in/media/upload-url`).send({ fileName: "a.pdf", contentType: "application/pdf" })).status).toBe(400);
+    expect((await request(app).post(`${base()}/move-in/media`).send({ key: "leases/other/x.jpg", fileName: "x.jpg", contentType: "image/jpeg" })).status).toBe(400);
+  });
+
+  it("keeps a photographed item when its Specs record is retired", async () => {
+    const created = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const couch = created.items.find((i) => i.name === "Couch or sofa");
+    const up = (await request(app).post(`${base()}/move-in/media/upload-url`).send({ fileName: "c.jpg", contentType: "image/jpeg", itemId: couch.id })).body;
+    await request(app).post(`${base()}/move-in/media`).send({ key: up.key, fileName: "c.jpg", contentType: "image/jpeg", itemId: couch.id });
+    await prisma.furnitureItem.updateMany({ data: { active: false } });
+    const res = await request(app).get(`${base()}/move-in`);
+    expect(res.body.items.map((i) => i.name)).toContain("Couch or sofa");
   });
 
   it("hides another landlord's lease", async () => {

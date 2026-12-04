@@ -4,14 +4,30 @@
 // lists stay the same: an item added in Specs (or while inspecting, through
 // the Specs routes) shows up here.
 const express = require("express");
+const crypto = require("crypto");
 const prisma = require("../lib/prisma");
+const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
-const { CONDITIONS, KINDS, specItemsFor, planSync, carryOver, inspectionView } = require("../lib/inspections");
+const { CONDITIONS, MEDIA_TYPES, KINDS, specItemsFor, planSync, carryOver, inspectionView } = require("../lib/inspections");
 
-const include = { items: { orderBy: { sortOrder: "asc" } } };
+const media = { orderBy: { uploadedAt: "asc" } };
+const include = { items: { orderBy: { sortOrder: "asc" }, include: { media } }, media };
+const sanitizeFileName = (name) => String(name).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120);
 
-function createInspectionsRoutes() {
+function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
   const router = express.Router({ mergeParams: true });
+
+  // The inspection as the page reads it: each photo and video with a
+  // short-lived view link (the bucket is private), never its storage key.
+  async function present(inspection) {
+    const view = inspectionView(inspection);
+    const withUrl = async ({ documentKey, ...m }) => ({ ...m, url: await r2.getDownloadUrl(documentKey, m.fileName) });
+    return {
+      ...view,
+      media: await Promise.all(view.media.map(withUrl)),
+      items: await Promise.all(view.items.map(async ({ media: itemMedia, ...item }) => ({ ...item, media: await Promise.all((itemMedia || []).map(withUrl)) }))),
+    };
+  }
 
   async function leaseFor(req, res) {
     const lease = await prisma.lease.findUnique({ where: { id: req.params.leaseId } });
@@ -62,7 +78,7 @@ function createInspectionsRoutes() {
     if (!lease) return;
     const found = await prisma.inspection.findMany({ where: { leaseId: lease.id }, include, orderBy: { kind: "asc" } });
     const synced = [];
-    for (const i of found) synced.push(inspectionView(await sync(lease, i)));
+    for (const i of found) synced.push(await present(await sync(lease, i)));
     res.json(synced);
   });
 
@@ -92,13 +108,13 @@ function createInspectionsRoutes() {
       }
     }
     const created = await prisma.inspection.create({ data: { leaseId: lease.id, kind, carriedFromId, items: { create: items } }, include });
-    res.status(201).json(inspectionView(created));
+    res.status(201).json(await present(created));
   });
 
   router.get("/:kind", async (req, res) => {
     const found = await inspectionFor(req, res);
     if (!found) return;
-    res.json(inspectionView(await sync(found.lease, found.inspection)));
+    res.json(await present(await sync(found.lease, found.inspection)));
   });
 
   router.patch("/:kind", async (req, res) => {
@@ -113,7 +129,7 @@ function createInspectionsRoutes() {
     }
     if (body.notes !== undefined) data.notes = String(body.notes || "").trim() || null;
     const updated = await prisma.inspection.update({ where: { id: found.inspection.id }, data, include });
-    res.json(inspectionView(updated));
+    res.json(await present(updated));
   });
 
   // Rate an item, note it, or confirm a carried-over one as it is.
@@ -137,14 +153,59 @@ function createInspectionsRoutes() {
     // Changing or confirming a carried-over item makes it this inspection's own.
     if (item.carriedOver && (body.confirm === true || data.condition !== undefined || data.note !== undefined)) data.carriedOver = false;
     await prisma.inspectionItem.update({ where: { id: item.id }, data });
-    res.json(inspectionView(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
+    res.json(await present(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
   });
 
-  // Started by mistake: only while it can still change.
+  // Photos and videos: a presigned upload straight to R2, then a record of it.
+  // `itemId` puts it on an item; without one it's on the whole inspection.
+  const prefix = (lease, kind) => `leases/${lease.id}/inspections/${kind}/`;
+  function checkItem(inspection, itemId, res) {
+    if (itemId && !inspection.items.some((i) => i.id === itemId)) {
+      res.status(404).json({ error: "Item not found on this inspection" });
+      return false;
+    }
+    return true;
+  }
+  router.post("/:kind/media/upload-url", async (req, res) => {
+    const found = await inspectionFor(req, res, { write: true });
+    if (!found) return;
+    const { fileName, contentType, itemId } = req.body || {};
+    if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+    if (!MEDIA_TYPES.includes(contentType)) return res.status(400).json({ error: `Photos and videos only: ${MEDIA_TYPES.join(", ")}` });
+    if (!checkItem(found.inspection, itemId, res)) return;
+    const key = `${prefix(found.lease, req.params.kind)}${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+  router.post("/:kind/media", async (req, res) => {
+    const found = await inspectionFor(req, res, { write: true });
+    if (!found) return;
+    const { key, fileName, contentType, itemId, sizeBytes } = req.body || {};
+    if (!key || !fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): key, fileName, contentType" });
+    if (!String(key).startsWith(prefix(found.lease, req.params.kind))) return res.status(400).json({ error: "Key does not belong to this inspection" });
+    if (!MEDIA_TYPES.includes(contentType)) return res.status(400).json({ error: `Photos and videos only: ${MEDIA_TYPES.join(", ")}` });
+    if (!checkItem(found.inspection, itemId, res)) return;
+    await prisma.inspectionMedia.create({
+      data: { inspectionId: found.inspection.id, itemId: itemId || null, documentKey: key, fileName: String(fileName).slice(0, 200), contentType, sizeBytes: Number.isInteger(sizeBytes) ? sizeBytes : null },
+    });
+    res.status(201).json(await present(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
+  });
+  router.delete("/:kind/media/:mediaId", async (req, res) => {
+    const found = await inspectionFor(req, res, { write: true });
+    if (!found) return;
+    const m = await prisma.inspectionMedia.findUnique({ where: { id: req.params.mediaId } });
+    if (!m || m.inspectionId !== found.inspection.id) return res.status(404).json({ error: "Photo or video not found on this inspection" });
+    await prisma.inspectionMedia.delete({ where: { id: m.id } });
+    await r2.deleteObject(m.documentKey);
+    res.json(await present(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
+  });
+
+  // Started by mistake: only while it can still change. Its files go too.
   router.delete("/:kind", async (req, res) => {
     const found = await inspectionFor(req, res, { write: true });
     if (!found) return;
+    const files = await prisma.inspectionMedia.findMany({ where: { inspectionId: found.inspection.id }, select: { documentKey: true } });
     await prisma.inspection.delete({ where: { id: found.inspection.id } });
+    for (const f of files) await r2.deleteObject(f.documentKey);
     res.status(204).send();
   });
 

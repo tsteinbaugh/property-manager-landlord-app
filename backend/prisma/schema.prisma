@@ -1583,8 +1583,9 @@ model Inspection {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  lease Lease            @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  lease Lease             @relation(fields: [leaseId], references: [id], onDelete: Cascade)
   items InspectionItem[]
+  media InspectionMedia[]
 
   @@unique([leaseId, kind])
 }
@@ -1608,8 +1609,29 @@ model InspectionItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  inspection Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  inspection Inspection        @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  media      InspectionMedia[]
 
   @@unique([inspectionId, specType, specId])
   @@index([inspectionId])
+}
+
+// Photos and videos (Taylor, 2026-12-03): on an item, or on the inspection
+// itself (a walk-through video of the whole unit). Private R2 files under
+// leases/{leaseId}/inspections/{kind}/, uploaded straight from the browser.
+model InspectionMedia {
+  id           String   @id @default(cuid())
+  inspectionId String
+  itemId       String?
+  documentKey  String
+  fileName     String
+  contentType  String
+  sizeBytes    Int?
+  uploadedAt   DateTime @default(now())
+
+  inspection Inspection      @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  item       InspectionItem? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([inspectionId])
+  @@index([itemId])
 }

@@ -5,6 +5,8 @@
 const { kindLabel } = require("./specKinds");
 
 const CONDITIONS = ["GOOD", "FAIR", "POOR", "MISSING", "DAMAGED"];
+// Phone photos and videos. iPhones send HEIC unless the browser converts it.
+const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "video/mp4", "video/quicktime", "video/webm"];
 const KINDS = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT" };
 
 const FIXTURE_LABELS = {
@@ -54,7 +56,7 @@ const keyOf = (item) => `${item.specType}:${item.specId}`;
 
 // What a sync does to a draft inspection: add Specs items it doesn't list yet,
 // update the room and name of the ones it does, and drop items whose Specs
-// record was retired or deleted, unless the landlord already rated or noted them.
+// record was retired or deleted, unless the landlord already rated, noted or photographed them.
 function planSync(existing, current) {
   const now = new Map(current.map((c) => [keyOf(c), c]));
   const had = new Set(existing.map(keyOf));
@@ -64,7 +66,7 @@ function planSync(existing, current) {
   for (const e of existing) {
     const c = now.get(keyOf(e));
     if (!c) {
-      if (!e.condition && !e.note) remove.push(e.id);
+      if (!e.condition && !e.note && !(e.media && e.media.length)) remove.push(e.id);
     } else if (c.room !== e.room || c.name !== e.name || c.sortOrder !== e.sortOrder) {
       update.push({ id: e.id, room: c.room, name: c.name, sortOrder: c.sortOrder });
     }
@@ -91,4 +93,4 @@ const inspectionView = (inspection) => ({
   frozen: Boolean(inspection.frozenAt),
 });
 
-module.exports = { CONDITIONS, KINDS, FIXTURE_LABELS, SPEC_SOURCES, NO_ROOM, specItemsFor, sortItems, planSync, carryOver, itemLeft, inspectionView };
+module.exports = { CONDITIONS, MEDIA_TYPES, KINDS, FIXTURE_LABELS, SPEC_SOURCES, NO_ROOM, specItemsFor, sortItems, planSync, carryOver, itemLeft, inspectionView };
