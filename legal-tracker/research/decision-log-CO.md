@@ -1463,3 +1463,10 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - which-orders-govern: "links no local rules", not "publishes none";
   - 20-113-audio: 13-40-118's "shall affirm".
 - Guard OK.
+
+## Boulder rows: round 2 (2026-12-03)
+- **Report:** `check-boulder-2026-12-03-r2.md`. 0 serious, 2 minor, 18 OK. Round 1's six fixes hold.
+- **Applied** by Claude Code after reading the sources:
+  - suppressed-records: the 13-40-110.5(5)-(6) access (an attorney with a party's permission; the attorney general);
+  - weather closures: C.R.C.P. 306(a)'s backward count for periods before an event, such as service at least 7 days before the return.
+- Guard OK. Round 3 next.
