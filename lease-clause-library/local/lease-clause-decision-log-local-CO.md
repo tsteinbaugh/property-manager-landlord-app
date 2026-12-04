@@ -1451,3 +1451,19 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
   - required disclosures and city-rental-disclosures: the (G) fix, and round 3 for the clause;
   - owner fees, ADU and permanently affordable units: 9-16-1 under Ord. 8781, which Municode doesn't serve (viewer blank, Download PDF an error page).
 - **Local rows VERIFIED:** 86 (Denver 27, Boulder County 8, Boulder 36, Weld 15). Guard: check-local OK.
+
+### Boulder: the two disclosure rows VERIFIED (2026-12-03)
+- **(G) fix:** 12-2-4(a)(1)(G) still names 10-2.5-6 by its old title.
+  - The education row states the duty as written. It says whether the duty reaches 10-2.5-5 notices to abate is for the courts, and that listing both is the cautious course.
+  - The clause discloses both kinds of notice, so it works under either reading.
+- **Round 3** (`check-boulder-disclosures-2026-12-03-r3.md`, the last round): 0 serious, 5 minor.
+  - Applied after reading 10-2.5-2's parcel definition, 5-11-3 and 5-4-12:
+    - m1: item 4 now also covers the building or parcel;
+    - m2: the odor rule follows 5-11-3's "person" and "premises where it originates";
+    - m4: the 5-4-12 wording.
+  - m5: 404.5.2 added to the IPMC citation.
+  - 14 citation rows added: 10 for the clause, 4 copied to the education row. C.R.S. 13-40-104(1) was read by Claude Code, so it is READ rather than a lead.
+- **Before activation** (noted on both rows):
+  - m3: `clauseFields.js` entries for `nuisance_notices_received` (a pick that holds the PDF) and `nuisance_violation_notices` (M.14);
+  - recheck the city's current form m16435, whose penalty note predates Ord. 8780.
+- **Local rows VERIFIED:** 88 (Boulder 38 of 41; still open: owner fees, ADU and permanently affordable units, which wait on Ord. 8781).
