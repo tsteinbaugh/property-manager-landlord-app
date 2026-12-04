@@ -2117,3 +2117,17 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Proposed flags** (the state library isn't edited): `edu-heating-duty-co` (no minimum indoor temperature sentence) and `edu-no-sex-offender-occupancy-rule-co` (no offence of knowingly renting sentence), as for earlier places. None on the registration, inspection, alarm, utility-lien or recycling rows.
 - **Not drafted this pass:** inoperable vehicles and RVs (8-1-12, 10-1-17), graffiti (8-1-9), wood burning (8-5-3), noise (6-2-3); recorded in the queue's next step.
 - **Queue:** HAS_RULES (check-local OK, check-brackets OK); next: check rounds (at most 3), rule 80 reads, the place spot-check. Needs-taylor item 26 still stands; nothing new for Taylor.
+
+### Thornton rows: round 2 (2026-12-04)
+- **Report:** `check-thornton-2026-12-03-r2.md`. 1 serious and 8 minor findings in 8 rows (11 replacements, 1 citation row added). Round 1's fixes hold.
+- **Serious, ADU:** 18-4(f) makes Chapter 18 violations "subject only to the fines provided for in Section 1-8(a)" (read in the reading-order copy, which separates the interleaved columns). The 364-day jail line was removed and 18-4(f) cited.
+- **Checked for the same error:** the five other rows with a jail line (marijuana grow, offenders, nuisance property, pets, smoking) rest on Chapters 38 and 6, not 18, so they stand.
+- **Minor fixes**, applied after reading each section:
+  - neglected buildings: unsafe parcels and utilities, and the appeal limit on license withholding;
+  - STR: only a home "rented out in full";
+  - vehicles: the commercial-vehicle weight, plus the mixed-use districts and loading exception;
+  - solid fuel: the burndown applies only on high pollution days;
+  - nuisance property: 31-15-401(1)(c)'s "on the property";
+  - weeds: the surface-distress exception covers only detached single-family homes;
+  - marijuana: the citation row now cites 18-18-406(3)(b).
+- Guards OK. Round 3 next.
