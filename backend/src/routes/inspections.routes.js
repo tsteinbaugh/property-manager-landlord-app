@@ -13,7 +13,8 @@ const { buildInspectionPdf } = require("../lib/inspectionPdf");
 
 // Photos are shrunk for the PDF (a phone photo is 3-5 MB) and turned upright
 // from the phone's orientation tag. HEIC can't be read here (it needs a
-// licensed decoder), so an iPhone photo the browser didn't convert is listed by name.
+// licensed decoder); Safari turns it into a JPEG before upload
+// (frontend/src/lib/heic.js), and a HEIC photo another browser sent is listed by name.
 const sharp = require("sharp");
 const PDF_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const PDF_IMAGE_MAX_BYTES = 40 * 1024 * 1024;

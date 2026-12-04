@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 import { formatDay } from "../lib/dates";
+import { toJpegIfHeic } from "../lib/heic";
 
 // A move-in or move-out inspection (Taylor, 2026-12-03; docs/product-spec.md).
 // It lists the property's Property Specs items by room: the same list as Specs,
@@ -286,7 +287,8 @@ function AddItem({ rooms, propertyId, onAdded }) {
 }
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-const SIGNED_ACCEPT = "application/pdf,image/jpeg,image/png,image/heic,image/heif";
+// image/* rather than naming HEIC: an iPhone then hands the page a JPEG itself.
+const SIGNED_ACCEPT = "application/pdf,image/*";
 
 // The report to print and sign, and the signed copy, which locks the
 // inspection for good (Taylor, 2026-12-03).
@@ -311,10 +313,11 @@ function Report({ which, base, inspection, editable, onChange }) {
     }
   }
 
-  async function saveSigned(file) {
+  async function saveSigned(picked) {
     setBusy("signed");
     setError(null);
     try {
+      const file = await toJpegIfHeic(picked);
       const { uploadUrl, key } = await api.post(`${base}/${which}/signed/upload-url`, { fileName: file.name, contentType: file.type });
       await putWithProgress(uploadUrl, file, (pct) => setProgress(`${file.name}, ${pct}%`));
       onChange(which, await api.post(`${base}/${which}/signed`, { key, fileName: file.name }));
@@ -427,7 +430,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     try {
       let latest = null;
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+        const file = await toJpegIfHeic(files[i]);
         const label = files.length > 1 ? `${i + 1} of ${files.length}: ` : "";
         setProgress(`${label}${file.name}`);
         const { uploadUrl, key } = await api.post(`${base}/${which}/media/upload-url`, { fileName: file.name, contentType: file.type, itemId });
