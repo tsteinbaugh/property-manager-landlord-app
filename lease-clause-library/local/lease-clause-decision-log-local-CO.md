@@ -1950,3 +1950,18 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - Ch. 9.40 (smoking): "A private residence is not a public place"; no rental rule.
   - The 2.97 civil penalty and 1.12.010 general penalty sections are cited under each row, not given rows.
 - **Queue:** HAS_RULES in `places-CO.csv` (check-local OK, check-brackets OK); next_step updated. Next: check rounds on the 20 rows (at most 3), rule 80 reads, the place spot-check. Needs-taylor item 24 still stands; nothing new for Taylor.
+
+### Longmont rows: round 1 (2026-12-03 night)
+- **Report:** `check-longmont-2026-12-03-r1.md`. 0 serious, 13 minor across 9 rows; 11 OK.
+- **Applied** by Claude Code after reading each source:
+  - offenders: a unit partly inside 500 feet is "presumed to be" the residence (10.70.030);
+  - water: 14.04.530(A) penalties (citation row added);
+  - trees: the 13.24.190 penalty;
+  - heat: a 2.97 citation row;
+  - electricity: the contradiction about the state markup allowance removed;
+  - utility accounts: interim service lists the city's utilities (not "heat"), and 14.20.060(B)'s second route around the deposit (a letter from another electric utility);
+  - meth: every consultant is state-certified and independent of the contractor (C.R.S. 25-18.5-101(4));
+  - wood burning: the city "may grant" the exemption, and the state duty is working heating facilities;
+  - property maintenance: June 9, 2026 is the adoption date, and the fence's six-inch lean limit is added.
+- **Correction to "Longmont: rows drafted":** the end of 14.20.060(B) was in the corpus (layout line 43488) after all, and it adds the second route above.
+- Guards OK. Round 2 next.
