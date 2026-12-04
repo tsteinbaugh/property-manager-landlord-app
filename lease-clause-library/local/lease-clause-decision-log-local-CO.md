@@ -1525,3 +1525,83 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
   - The fix restores 10-76(i)(3)'s "or such other time as deemed reasonable" in the due date. Applied after reading the section.
   - No ordinance from 1411 to 1427 touches these sections, and the 2026 LUC has no graffiti provision.
 - **Local rows VERIFIED:** 113 of 117. The 4 left close when their places' research finishes (Jefferson, Douglas and Mesa counties).
+
+## Mesa County: place finished (2026-12-03)
+Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-county/2026-12-03/SOURCES.txt` (MANIFEST.sha256 updated). All by plain curl, one request at a time, at least 5 seconds apart. mesacounty.us now redirects to www.mesacounty.us; the redirect was followed on the county's own host. No block, CAPTCHA or sign-in was met.
+- **Rubbish, Refuse and Garbage Code: read whole.** It is Mesa County Public Health Rule 2018-01-02 (the footer repeats the infestation rule's 2018-01-01). The re-fetched PDF is byte-identical to the 2026-11-25 copy. Section IV was checked on the page image.
+  - **It adds to Ordinance 15:**
+    - container standards: rodent-proof, insect-proof, water-tight, with tight covers; bags only as liners (4.02)
+    - enough container capacity for all occupants between collections (4.03)
+    - the occupant's duty to clean the containers (4.01)
+    - the occupant's duty to clear out all waste before moving out (4.05)
+    - countywide reach, cities and towns included unless one runs its own health agency (C.R.S. 25-1-506(2)(a)(I))
+  - **Who provides the containers:** the rule doesn't say. State law puts it on the landlord (C.R.S. 38-12-505(1)(b)(IX), read), so the row says so.
+  - **Enforcement:** section 2.04 adapts C.R.S. 25-1-518(3) (read); the class 2 misdemeanor is from 25-1-516 (read).
+  - **Row:** `edu-rubbish-mesa-county` has new health-rule paragraphs and a new title. Its Ordinance 15 text is unchanged.
+- **LDC update (PRO2026-0092): not shown as adopted.**
+  - It was an individual item at the commissioners' Land Use Hearing of Nov. 17, 2026. The staff recommendation was to approve the resolution; the Planning Commission had voted 5-2 to recommend it on Oct. 15.
+  - The county's OnBase Agenda Online lists that hearing with Agenda, Agenda Packet and View Media, but no minutes. No adoption resolution is posted.
+  - The Dec. 8 administrative agenda approves only the Nov. 17 administrative minutes. Land use minutes go to a later land use hearing.
+  - Both LDC pages still list "Land Development Code - 2020 (Amended 04-23-24)" as current. The news page has nothing on the update.
+  - The hearing video wasn't watched; the outcome is left to the published record.
+  - **So the current LDC is the 2020 code, amended Apr. 23, 2024.** Recheck the minutes and resolution on the next pass (no question to the county).
+- **Current LDC, landlord-relevant hits read:** 1.03 (unincorporated only), 4.16, 6.01 and Table 6-1 (page images of pp. 6-1 and 6-4), 6.02(BB) vacation rentals, 6.02(C), 6.04(E) accessory dwellings, the chapter 12 definitions (Dwelling Unit, Duplex, Household, Multi Family), 12.03, and chapter 11 whole. State law read: C.R.S. 30-28-124(1), 29-20-111, 29-35-402(21) and 29-35-403.
+- **Rows added** (inactive, NEEDS_REVIEW, ADDS, with citations):
+  - `edu-short-term-rental-mesa-county` (topic sublet-assign; parent no-sublet-assign). Stays under 30 days need site plan review. It gives the allowed districts and dwelling types, occupancy set at approval, parking, detectors and egress, a county-resident representative, and revocation after three verified complaints in a year. Penalties are under 30-28-124(1). Mesa County isn't on CDOR's county lodging tax list (DR 1003, July 2026).
+  - `edu-accessory-dwelling-mesa-county` (accessory-dwelling-unit; parent edu-accessory-dwelling-unit-co). One per lot, beside one single-family detached home, on a lot of at least 6,500 square feet. It gives the sizes and parking. Where the owner lives in neither dwelling, a county-resident representative is required, and the property may not be rented while the representative is unavailable.
+    - Which dwelling "the home" means isn't stated; the row gives the cautious course.
+    - The state ADU law doesn't reach the county: its largest CDP, Clifton, has 7,598 households.
+  - `edu-household-definition-mesa-county` (permitted-occupants; parent permitted-occupants). The code's household allows "not more than five" unrelated people. That is a limit based on family relationship, which C.R.S. 29-20-111(3) has barred since July 1, 2024, so the row says the state rule controls. It also covers the second-kitchen rule (a building with more than one kitchen is a multi-dwelling structure).
+  - The pending update would rename vacation rentals as short-term rentals and rewrite them, change ADUs for HB24-1152, and redefine Household without the family test. Each row's notes say to redraft from the adopted text if it passes.
+- **Not rows:**
+  - Ordinance 14 (residing on county-owned land): not a rental rule.
+  - Agricultural labor and temporary employee housing (6.02(B), (Y)): development permits, not landlord duties.
+  - Bed and breakfast (6.02(C)): a separate lodging use.
+  - Rooming/boarding house: a use-table row only.
+- **Proposed flag** (in the short-term rental and ADU rows' notes): "Exception due to local rule" on the `edu-no-landlord-registration-rule-co` sentence that says no out-of-state individual owner must appoint an in-state agent. It states silence, and 6.02(BB)(7) and 6.04(E)(2)(d) require a county-resident representative.
+- **Not located:** Mesa County Public Health's septic (OWTS) rules and the county's building code adoption. The site search loads its results by script, so it was not worked around. Try those pages directly on the next pass.
+- **Infestation row:** unchanged. Its round 1 edits and the 2026-11-25 rubbish edits are still unchecked by a second reader.
+- **Status:** Mesa County stays HAS_RULES, checked 2026-12-03, with 5 rows, all NEEDS_REVIEW.
+- **Next:** independent check rounds on all 5 rows (at most 3), rule 80 reads, and a spot-check.
+- **Nothing for Taylor.**
+
+
+## Jefferson County: place finished (2026-12-03)
+- **Sources:** the corpus saved 2026-11-25 (`~/local-corpus-build/CO/jefferson-county/`), plus two folders added today by the shell (plain curl, 6-second pauses):
+  - `jcph-2026-12-03/`: Jefferson County Public Health's Onsite Wastewater Regulations, effective June 15, 2026 (jeffco.us DocumentCenter/View/58093), and the JCPH pages. JCPH's pages are on jeffco.us. `www.jcph.co` is an unrelated site (its sitemap lists "femmes" and "beaute" pages), so it wasn't used.
+  - `currency-2026-12-03/`: re-downloads for the currency check.
+- **Read in full:** Zoning Resolution (edition adopted March 10, 2026, effective July 1, 2026) section 46 (short-term rentals), 34 (Mobile Home Park district), 19.A, 19.C and 19.D (renting rooms, urban agriculture, accessory dwellings), 39 (wildfire overlay), 2.Q (marijuana), 10.A to 10.C (enforcement, temporary living quarters), and the definitions they use; the special-use tables of sections 25 to 34; the pet footnotes of 30 to 33; the Vacation Rental Services Ordinance; the Wildfire Resiliency Code (chapters 1, 3, 5); the OWTS regulations (sections 1, 2, 4.6, 4.7, 6, 9, 10, 12.1, 19 and the vault and filter parts).
+- **State law read:** C.R.S. 30-28-124 (amended by HB 26-1239, effective Aug. 12, 2026), 29-20-111(3), 29-35-402(21) and -403, and 18-18-406(3)(a). All are from the 2026 C.R.S. text in the state corpus.
+- **Rows drafted (9, all NEEDS_REVIEW, inactive, ADDS, with 26 citation lines):**
+  - `edu-short-term-rental-jefferson-county`: a license is needed for stays under 30 days, and only the owner can hold one, so a tenant can't host.
+  - `edu-accessory-dwelling-jefferson-county`: the owner must live in one of the two homes, three people at most in the unit.
+  - `edu-household-roomers-jefferson-county`: the Family definition, and renting rooms to five people at most.
+  - `edu-registered-offenders-jefferson-county`: a shared home with more than one adult registrant who isn't related to the others needs a special use.
+  - `edu-home-marijuana-grow-jefferson-county`: growing must be locked, at the grower's primary residence, 12 plants at most.
+  - `edu-pets-chickens-bees-jefferson-county`: three dogs or cats in the R-1 to R-3A, MR and SR districts; a tenant's chickens or bees need the owner's written permission.
+  - `edu-rvs-mobile-homes-guest-quarters-jefferson-county`: detached guest quarters, temporary living quarters and RVs or older mobile homes outside a park can't be rented as homes. The park rules for a home the landlord owns in a park are included.
+  - `edu-defensible-space-jefferson-county`: the landowner maintains defensible space that was created under a permit.
+  - `edu-septic-permits-upkeep-jefferson-county`: the owner keeps up the system, and repair, operating and use (sale) permits are needed. Enforcement stays with the owner even when the work is delegated.
+- **Drafting calls (recorded in each row's notes):**
+  - **The room-renting limit** counts the people renting rooms.
+  - **The 29-20-111(3) question:** whether it reaches the room limit and the registrant rule is stated as for the courts, with the cautious course.
+  - **The wildfire code** doesn't clearly reach a home whose defensible space no permit required (101.2 and 101.4). The row says so.
+  - **The pet limit:** per lot or per home isn't stated, so the row gives the cautious course.
+- **Proposed "Exception due to local rule" flags** (in the row notes; the state library isn't edited):
+  - `edu-no-single-family-zone-lease-limit-rule-co`, its owner-occupancy silence clause (from the ADU row);
+  - `edu-no-sex-offender-occupancy-rule-co`, its "no limit on how many registrants may share a dwelling" clause.
+- **Open item (no Taylor):** the ADU row needs the 2020 decennial counts for Ken Caryl and Dakota Ridge CDPs. Their ACS household totals (13,655 and 13,062) don't settle the 40,000-person test of 29-35-402(21)(b), and census.gov was outside this unit's Jefferson-only sources. The row says the places "appear to be smaller" and states the fallback.
+- **Considered, no row:**
+  - **Noise policy:** binds everyone, not a landlord duty.
+  - **Unsafe Buildings ordinance (CC26-094):** it sets the penalty for ignoring an unsafe-building notice. The Appendix Y text isn't in the corpus and is left as a lead.
+  - **Home occupations (section 21):** not read whole; a lead.
+  - **Indian Hills OWTS policy:** area permitting for construction.
+  - **JCPH's other programs:** air quality enforces state rules, and lead is outreach. No housing or nuisance rule was found.
+  - **County lodging tax:** none found in the corpus.
+  - **Building code (CC26-095):** construction only, as read 2026-11-25.
+- **Currency (task 3):**
+  - **Re-downloaded:** the solid-fuel policy, the STR section and ordinance, sections 19, 34 and 39, the definitions, the whole Zoning Resolution and the Wildfire Resiliency Code. Every SHA-256 matches the 2026-11-25 copy.
+  - **Pages:** the Regulations page lists the same documents. The Regulation Updates page lists nothing adopted after the March 10, 2026 edition (a Unified Land Use Code is in progress).
+  - **Solid-fuel row:** text unchanged. Its notes and last_checked are updated, and its round 3 is still pending.
+- **Status:** RESEARCHED in `places-CO.csv`. Next: check rounds on the 9 new rows (at most 3), round 3 on the solid-fuel row, rule 80 reads and the place spot-check, then VERIFIED.
+- **Seen in passing, not Jefferson's (for a scalpel fix, not done here):** HB 26-1239 (effective Aug. 12, 2026) rewrote C.R.S. 30-28-124. The county zoning penalty is now a court civil penalty of $100 to $2,650 per violation, each day separate, or a civil infraction up to $3,000; subsection (1)(b)(I) shows "Deleted by amendment, L. 2026", and the section as amended has no misdemeanor penalty. Weld County rows that quote the county code's misdemeanor penalty (23-10-20; for example `edu-permit-manufactured-homes-rvs-weld`) may need a sentence on the state law now in force.
