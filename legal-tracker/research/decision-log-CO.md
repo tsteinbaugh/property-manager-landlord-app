@@ -1470,3 +1470,24 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - suppressed-records: the 13-40-110.5(5)-(6) access (an attorney with a party's permission; the attorney general);
   - weather closures: C.R.C.P. 306(a)'s backward count for periods before an event, such as service at least 7 days before the return.
 - Guard OK. Round 3 next.
+
+## Boulder rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-boulder-2026-12-03-r3.md`, the last): 19 OK, 1 minor, 0 serious.
+  - The fix: answer-trial now allows an earlier trial on a tenant's waiver, or in a substantial-violation or 38-12-203(1)(f) case outside the victim-survivor proviso (13-40-113(4)(a)).
+  - Applied by Claude Code after reading the section.
+- **Spot-check:** Claude Code read the official text behind five high-stakes rows, and each matches:
+  - writ timing: the handout's "48 hours", against 13-40-122(1)(a), (a.5) and (b), and 115(3);
+  - trial after answer: 113(4)(a);
+  - remote and pro se filing: 113.5(1)-(2);
+  - appeal deposit: 13-40-118 and 120;
+  - suppressed records: 110.5(5)-(6).
+
+  Rules 507, 515(a) and 306(a)(1) were also read.
+- **Merge:** the 20 rows are VERIFIED and in `court-rules-CO.csv`, read back after writing:
+  - Boulder County Court: 12;
+  - its Small Claims Division: 3;
+  - the 20th JD: 5.
+
+  The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
+- **Contacts:** 10 rows in `court-contacts-CO.csv`.
+- **Next unit:** rank 8, Pueblo County Court (10th JD).
