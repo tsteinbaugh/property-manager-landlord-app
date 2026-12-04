@@ -2302,3 +2302,73 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - **Spot-check** by Claude Code: 2023-04 (the order's own words: "The return date is not a court proceeding, therefore the language of C.R.S. § 13-40-113.5(1)(a) ... does not apply"; against 113.5(1)(a)'s "at any return", as quoted in the order itself); sheriff writ timing (the writ sheet: "cannot be executed until 48 hours have passed from the court's entry of judgment", against 13-40-122(1), read today: 48 hours is when the writ may issue); sheriff property ("the physical removal and storage of the tenant's property is the responsibility of the landlord", against 122(2)-(3)); 2014-2 cost bond (C.R.C.P. 411(a)'s rule text: notice and bond within 14 days; 13-40-118: rent deposit at filing or the appeal isn't perfected, later deposits as rent comes due, affirmance on the appellee's motion); exhibits (95-5's form: "30 days after judgment is entered and the appeal period has passed"). All match.
 - **Merged:** 23 rows VERIFIED into court-rules-CO.csv with a read-back (the 7th JD's 11 after the 6th JD's district rows; Montrose County Court's 11 and its Small Claims Division's 1 at the end). The staging file is removed. The three courts are RESEARCHED.
 - **Next unit:** rank 15, Otero County Court (16th JD).
+
+## Otero rows: drafting (2026-12-04)
+Phase 4, unit 15 (busiest first): Otero County Court (La Junta; it has no other location), its Small Claims Division and the 16th JD, District Court (Bent, Crowley and Otero; the Bent and Crowley county courts are later units, and the district rows apply to them). 10 rows in `staging/court-otero.csv`, all NEEDS_REVIEW, last checked 2026-12-04:
+- district layer, "16th Judicial District, District Court": 4;
+- court layer, Otero County Court: 5 (no sheriff rows: the county's site refused the first request, below);
+- court layer, its Small Claims Division: 1.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding), with case annotations cut out first: in each saved Lexis rule file everything after the "Annotations"/"ANNOTATION" heading, and in the C.R.S. title texts each ANNOTATION block up to the next section heading. 74 pieces, 0 missing, none matched only without spaces. `--negative-test` plants eight pieces and all eight were caught: a made-up sentence, five near misses ("Tuesday or Wednesday" for the return days, "4:30 p.m." for the 5:00 p.m. hours, "by video only" for 2021-01's "by audio only", "shall be muted" for 2021-03's "turned off", "at least ten days" for 13-40-112(3)'s seven), and two pieces that appear only in annotations (the Rule 306 Rule of Seven comment and a title 13 case annotation; the script confirms both are in the raw files, so the cut is what catches them). The build script is `~/court-corpus-build/CO/tools/build-otero-staging.py` (rows in `otero-rows.py`); it also checks that every id a row names exists and every source file is on disk. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/otero/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 14 requests through `tools/fetch-otero.sh`, plain curl, one at a time, at least 5 seconds apart, 2026-12-04T22:24:23Z to 22:29:15Z. The script stops all requests to a host at its first non-200 or bot page. Text in `otero/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`).
+- coloradojudicial.gov (13, all 200; no 403, 429, CAPTCHA or bot page): the Otero County page (topic 51); the Otero Combined Court location page; Judges and Staff; Virtual Courtrooms; Collections & Payments D16; the Chief Judge Orders and Directives listing (one page, three items, no pager); the three orders (media/17743, 17553, 17555); the "Fed Evictions Information" link (the statewide Housing Cases page, /taxonomy/term/451); site searches for "Otero eviction", "Otero small claims" and "16th judicial district local rules" (all "No results found.").
+- **oterocounty.colorado.gov (Otero County's own site, which hosts the sheriff's pages; 1 request):** the home page answered **403** at 22:26:34Z. It was the only request to that site; the script blocked the host at once and nothing more went to it. No retry, no workaround; the 403 body wasn't saved. Logged in `otero/FAILURES.txt` and `needs-taylor.md` ("Otero County's site (oterocounty.colorado.gov) answered 403 ..."). The sheriff's Sheriff Services page, Civil Process Information Sheet and Civil Process Fees Quick Guide were located by a web search only and aren't read; nothing from that search is relied on.
+- Not fetched: Cases of Interest, Jury, Probation, the Weekend Bond Hearing page, the Record Search Request Form, the Housing Cases category pages, the interpreter, ADA, records and Find a Mediator pages, the statewide Transcript Request page, the Family Court Facilitator's links, the Spanish version of the county page, and the Bent and Crowley county pages and order listings (later units).
+- **OCR and scans:** all three orders are Canon scanner files with poor embedded text layers ("ORDPR", "COT NTY", "Sixtcenth"); each was OCR'd again at 300 dpi with tesseract (`tools/ocr-otero.sh`; `otero/ocr/`, page images kept there, copied to `txt/*.ocr.txt`, marked OCR), and every quote from them is checked against the fresh OCR, cut around the words it damaged ("16\"" for 16th, "18-9-1 11", "swrsemployees").
+- Copied for the quote check: `crt-co-otero-clerk-filing` quotes the statewide E-Filing for Non-Attorneys page saved in the Douglas unit; the rows quote C.R.C.P. 306(a), 312(a), 507 and 515 from `rules/lexis/` (rule text only) and C.R.S. title 13 from the official 2026 text in `~/local-corpus-build/CO/_state/statutes/` (annotations cut).
+
+### Which orders govern Otero County
+- The 16th JD is Bent, Crowley and Otero Counties. In Otero County the district court and the county court sit together at the Otero Combined Court (13 West Third St., Room 207, La Junta); the other courts are the Bent Combined Court (Las Animas) and the Crowley Combined Court (Ordway).
+- No local rules are linked from the county page, and the site search found none (weak evidence, as for the earlier districts).
+- The listing holds three orders, each tagged for all three counties: 2021-01 (decorum in virtual proceedings), 2021-02 (prohibited conduct in court facilities) and 2021-03 (electronic devices). None is on eviction, civil or small claims procedure, e-filing, recordings, exhibits, bonds or closures. Rows: all three, plus `crt-co-16jd-which-orders-govern`.
+- Unlike the 6th and 7th JDs, Otero's own court practices are on the county page itself: civil return dates, a filing-by-email-or-mail notice, closures and self-help.
+
+### Findings
+- **Return dates (published):** "Otero County Court - any non-holiday Monday or Wednesday at 2:30 p.m."; "Otero District Court - any non-holiday weekday at 8:15 a.m." The page doesn't say whether the county line covers evictions; every 7-to-14-day eviction window holds a Monday and a Wednesday, so it usually fits 13-40-111(1).
+- **Filing:** in person at Room 207, Monday to Friday 8:00 to 5:00. The county page lets "attorneys and pro se parties" email pleadings "to the appropriate county email address" or mail them in cases "not subject to electronic filing", but gives no filing email address and doesn't say which cases those are. The row's cautious course is the clerk's office in person; no email filing; mail early if at all; no audio or video exhibits by email.
+- **Judges:** one county judge (Culver, Division 1); District Court Magistrates Brewer (Division D, district civil and protective proceedings) and Fouracre (Division M); who hears county civil, eviction and small claims cases isn't published.
+- **Remote:** the Virtual Courtrooms page requires prior approval (as in La Plata, Garfield, Fremont and Montrose); 2021-01 requires video, with audio only on request and at the judge's discretion.
+- **Devices:** 2021-03 has devices turned off in courtrooms (the 6th and 9th JD orders have them muted), so a landlord's phone exhibits need the judge's leave.
+- **Closures:** a partial-day closure (December 4, 2026, 10:00 to 4:00, the day this was read), Christmas and New Year's Day.
+- **Self-help:** 16thSelfHelp@judicial.state.co.us, (719) 383-7152 on the county page; the coordinator (Kathy Tompkins) shows the main number on the Judges and Staff page. "Fed Evictions Information" is the statewide Housing Cases page.
+
+### Where a court practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-16jd-ao-2021-01-virtual-decorum`: participants "shall appear via live video and audio connection", with audio only "may request ... Judicial officers will have discretion", vs. 13-40-113.5(1)(a)'s choice to appear "remotely by phone or video" in a residential county court eviction (and 113.5(2) on disconnections).
+2. `crt-co-otero-remote`: the virtual page's prior approval vs. 13-40-113.5(1)(a) (as in La Plata, Garfield, Fremont and Montrose).
+3. `crt-co-otero-clerk-filing`: the statewide page's fee-waiver e-filing bar vs. 13-40-113.5(1)(b); whether they mesh is for the courts (as in the earlier units).
+4. Differences, not called conflicts, stated in the rows:
+   - `crt-co-otero-civil-return-dates`: the county page's return line doesn't say whether it covers evictions; a holiday or closure on the only Monday and Wednesday in a 7-to-14-day window would leave none (13-40-111(1) controls);
+   - `crt-co-otero-closures`: whether a partial-day closure is a day "when the court is closed" under C.R.C.P. 306(a)(2) is for the courts; the row's course doesn't rely on it moving a deadline;
+   - `crt-co-otero-clerk-filing`: the page names "the appropriate county email address" but none is published; the row doesn't treat a staff member's own address as one;
+   - `crt-co-otero-self-help`: the two pages give different phones for self-help;
+   - `crt-co-16jd-which-orders-govern`: the listing dates 2021-01 06/06/2025 (signed March 26, 2021) and titles 2021-03 "Electronic Equipment Devices".
+   - Fits the rule above, not called a conflict: Monday or Wednesday 2:30 returns within 13-40-111(1) and C.R.C.P. 312(a); 2021-03's courtroom rule ("unless otherwise authorized by the Court"); 2021-02.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026: 13-40-111(1); 13-40-112(3); 13-40-113(4)(c); 13-40-113.5.
+- C.R.C.P. 121 § 1-26(3)(b), (13); 306(a); 312(a); 507; 515(a) (`rules/lexis/`, rule text only).
+- Statewide VERIFIED rows taken as given and pointed to: summons timing, answer, trial setting, mediation, remote, complaint, JDF 105, trials in person, time computation, appearance date, county civil venue and limit, filing county and fees, e-filing return date, fee waiver, self-help limits, interpreters, entity representation, small claims rows, each named in its row.
+- Not read, so no row states them: CJD 95-01 (named by 2021-01), C.R.S. 18-9-111 and 18-9-117 and C.R.C.P. 107 (named by 2021-02 and 2021-03), the Supreme Court's media-coverage rule (Chapter 38, Rule 3), and the sheriff's pages.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - whether the county court's Monday and Wednesday returns include evictions, and who hears county civil, eviction and small claims cases;
+  - which cases are "not subject to electronic filing", the "county email address", and when a mailed paper counts as filed;
+  - small claims days;
+  - a weather or emergency closure policy.
+- **Blocked:** the Otero County Sheriff's civil process pages (oterocounty.colorado.gov, 403; `needs-taylor.md`). If Taylor's Chrome can open them, add the sheriff's service, fee, writ and eviction-day rows (as for La Plata) before round 1 or as a later targeted addition.
+- **For the checker:**
+  - whether `crt-co-16jd-ao-2021-01-virtual-decorum` rightly calls the video requirement a conflict with 113.5(1)(a)'s "by phone or video", and rightly leaves the order's rescheduling sanction alone;
+  - whether `crt-co-otero-civil-return-dates` reads the window point rightly (8 consecutive days hold every weekday) and sizes it no wider than the page supports, given the page doesn't say evictions are included;
+  - whether `crt-co-otero-clerk-filing`'s cautious course (in person; no email; mail early) fairly reads the county page's email and mail sentence;
+  - whether `crt-co-otero-closures` is right to leave the partial-day closure to the courts under 306(a)(2);
+  - whether the OCR-based quotes (2021-01, 2021-02, 2021-03) match the PDFs' page images (`otero/ocr/<name>/`).
+
+### Contacts
+- `court-contacts-CO.csv`: 7 rows from published pages only: Otero County Court clerk, self_help (16th JD self-help, both phones) and courthouse; the Small Claims Division clerk; the 16th JD clerk, self_help and courthouse (Otero County's location only). No sheriff_civil row (the sheriff's pages weren't read). No filing email is published; fax 719-384-4991 and staff addresses are in the notes.
+
+### Check
+- Quote check: 0 missing pieces across 10 rows (74 pieces), annotations cut; eight planted pieces (including two annotation-only pieces) all caught; every id a row names exists.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 142 rows). `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 536 rule rows).
