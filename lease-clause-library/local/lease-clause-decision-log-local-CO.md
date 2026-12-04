@@ -1840,3 +1840,11 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
   - weeds/rubbish/rodents: C.R.S. 31-15-401(1)(c)'s notice to owner and tenant before a tenant's nuisance is charged to the owner (citation row added).
 - **Flags:** the heat flag on edu-heating-duty-co stays a wrap-up item; the candidate flag on edu-no-landlord-registration-rule-co is dropped (the code lets an owner be the agent wherever they live).
 - Guards OK. Round 2 next.
+
+### Douglas County new rows: round 2 (2026-12-03 night)
+- **Report:** `check-douglas-county-new-2026-12-03-r2.md`. 0 serious, 3 minor. Round 1's fixes hold.
+- **Applied** by Claude Code after reading C.R.S. 30-15-401(1)(s) and O-023-003:
+  - STR: a tenant can't get a license (III.D), with the wider question of a tenant renting out left for the courts in notes, since the ordinance and 401(1)(s) reach only owners and their agents;
+  - STR: the citation for the agent-can't-be-a-lessee rule is now sections II and IV.C;
+  - marijuana: III.b.1's location read as the home or an accessory structure to it.
+- Guards OK. Round 3 next.
