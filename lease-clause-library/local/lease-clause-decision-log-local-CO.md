@@ -1742,3 +1742,46 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Candidates, not drafted:** `edu-home-marijuana-grow-douglas-county` and `edu-short-term-rental-douglas-county` (strong); alarm registration (moderate; the fees may be out of date). No row for the fire ban O-012-004 (binds whoever lights the fire; same call as Boulder County), RV and commercial vehicle parking on public roads (O-025-001), or stormwater (O-022-001).
 - **Leads:** noise O-991-001 and wild or exotic animals O-992-001 (named in O-996-003; not on the ordinances page; status unknown).
 - **places-CO.csv:** the searched and next_step fields of the Douglas County row were updated. The status stays HAS_RULES.
+
+## Lakewood: rows drafted (2026-12-03)
+- **Source:** the saved Municode publication PDF (Supp. No. 15, through Ord. No. O-2026-16, adopted April 27, 2026; `~/local-corpus-build/CO/lakewood/code-2026-12-03/`). Nothing was fetched. Every section a row cites was read whole in `derived/reading-order.txt`, with its exceptions (rule 80); the letter of 3.01.430(I) was checked in the layout text. State law read from the 2026 C.R.S. in the state corpus: 25-7-142(2)(j), 25-14-203(7), 25-14-204(1), 25-14-205(1)(a), 25-7-106.3 and 18-18-406(3)(a).
+- **Rows drafted (16, all NEEDS_REVIEW, inactive, ADDS, jurisdiction 0843000, with 37 citation lines):**
+  - `edu-short-term-rental-lakewood` (sublet-assign): an annual license, only for the owner's primary residence; "A long-term renter is not an 'Owner'", so a tenant can't host.
+  - `edu-lodging-tax-lakewood` (rent-tax): the 3 percent sales tax and 3 percent accommodations tax on lodging, which includes apartments and houses.
+  - `edu-property-maintenance-code-lakewood` (landlord-maintenance): the 2021 IPMC as amended. The owner maintains, no required service may be shut off, heat to 68 degrees from October 31 to May 31 where the lease furnishes heat, and screens from May 1 to November 1.
+  - `edu-vacant-property-registration-lakewood` (landlord-registration): registration after more than 30 days empty, an agent, monthly inspection, a posted sign, and strict liability.
+  - `edu-energy-benchmarking-lakewood` (energy-data-release): buildings of 10,000 sq ft or more; 2025 data due December 31, 2026; $2,000 a year.
+  - `edu-water-sewer-owner-liable-lakewood` (municipal-utility-lien): a perpetual lien, and the owner stays liable when the tenant is billed.
+  - `edu-trash-containers-removal-lakewood` (recycling-notice): containers, where they're stored, weekly removal by the owner, and a dumpster on notice for three or more units.
+  - `edu-sidewalk-snow-lakewood` (snow-removal): 24 hours after the last snow; $25 to $300 a day.
+  - `edu-weeds-rubbish-rodents-lakewood` (nuisance): weeds over six inches, junk, rodents, the strip to the curb, and the declared nuisances.
+  - `edu-vehicles-parking-lakewood` (parking-vehicle-rules): inoperable vehicles (none outside a multifamily building), vehicle counts, and no living in an RV for more than two weeks.
+  - `edu-graffiti-lakewood` (landlord-maintenance): five days after notice; the city removes it and liens the cost.
+  - `edu-smoking-common-areas-lakewood` (smoking-policy): no smoking in multi-unit common areas, plus the 25-foot entryway and sign rules.
+  - `edu-home-marijuana-grow-lakewood` (cannabis): primary residence only, indoors, locked, six plants per home.
+  - `edu-solid-fuel-high-pollution-days-lakewood` (heating): no burning on high pollution days, and the low-income sole-source exemption.
+  - `edu-animal-noise-dog-license-lakewood` (pet-policy): the animal noise rule reaches whoever owns the premises; the dog license is the tenant's duty.
+  - `edu-discarded-appliances-lakewood` (appliances-included): no disused refrigerator or latching container left with its door on.
+- **Drafting calls (each recorded in its row's notes):**
+  - **Lodging tax exemption.** It covers only a "natural Person" under a "written agreement" for 30 consecutive days or more, and exemptions "shall not be expanded by implication or similarity". On the code's words, a company lease or an unwritten tenancy of 30 days or more is taxed, so the row gives the cautious course: written leases naming each adult, and treating a company lease as taxable.
+  - **Booking platforms.** The tax code both relieves marketplace sellers (3.01.250(A)) and makes third-party collectors jointly liable (3.01.250(B)). The row states only the joint liability.
+  - **Vacant between leases.** 15.03.010(L) has no exception for a rental between tenants. The exclusions are permitted rehabilitation and the unread regulations. Whether one empty unit in an occupied building is a "Property" isn't stated. The row says only what the text says, with the cautious course of registering.
+  - **Vacant property agent.** Whether the 25-mile limit also binds an owner acting as agent is unclear from the words. Cautious course: name a local agent.
+  - **Smoking entryways.** The code doesn't say whether an apartment building's entrance is a "public entrance", or whether the building is "open to the public" (9.38.080). Cautious course: keep 25 feet smoke-free and post the sign.
+  - **Marijuana.** The "cause, allow, or permit" wording may reach a landlord. Cautious course: never knowingly let a tenant exceed the limits.
+  - **Graffiti.** The chapter sets no fine for failing to remove, so none is stated.
+  - **Snow.** The rule names the owner and the tenant, but doesn't say "jointly and severally", so the row doesn't either.
+- **Proposed "Exception due to local rule" flags** (in the row notes; the state library isn't edited):
+  - `edu-heating-duty-co`, "Colorado sets no minimum indoor temperature..." (from the IPMC row, as for Frederick);
+  - candidate only, for the check to decide: `edu-no-landlord-registration-rule-co`, its clause "no requirement that an out-of-state individual owner appoint an in-state agent or broker" (from the vacant property row).
+- **Not in the corpus (recorded in every row's notes):**
+  - the Zoning Ordinance (Title 17, on file with the City Clerk);
+  - the 2021 IPMC base text, so only the local amendments in 14.19.040 are stated (309 pest elimination and 404 occupancy are unread);
+  - ordinances after O-2026-16;
+  - the STR rules and fine schedule, vacant property regulations, benchmarking rules, and the fee resolutions.
+- **Considered, no row:**
+  - 10.42.010-10.42.020 (police towing from private property): binds drivers and police; noted in the vehicles row.
+  - 9.60.050 (defacing): binds whoever defaces.
+  - 5.56 (lodging facilities in commercial zones): not a residential landlord rule.
+  - Whether C.R.S. 31-15-401(1)(c) limits this home-rule city's nuisance, trash and graffiti chapters: not checked (open for Fort Collins too).
+- **Queue:** HAS_RULES in `places-CO.csv` (check-local OK); next_step updated. Next: check rounds on the 16 rows (at most 3), rule 80 reads, the place spot-check. Needs-taylor item 23 (Zoning Ordinance and later ordinances) still stands; nothing new for Taylor.
