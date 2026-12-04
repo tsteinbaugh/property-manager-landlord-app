@@ -1346,3 +1346,26 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - round 1's citation and notes edits applied.
 - **Correction:** the 49-day writ expiry is 13-40-115(3), not 122(3). Fixed in the notes and in the round 1 entry above.
 - Guard OK.
+
+## Douglas rows: round 3, spot-check, merge (2026-12-03)
+- **Round 3** (`check-douglas-2026-12-03-r3.md`, the last): 21 OK, 2 minor, 0 serious.
+  - habitability: the rent deposit on appeal also covers district court appeals (13-40-120). 13-40-121 was read; it only covers paying deposited rent out.
+  - answer-fee: the related id moved to the 113.5 sentence.
+  - Both applied after Claude Code read the sources.
+- **Spot-check:** Claude Code read the official text behind five high-stakes rows, and each matches:
+  - answer fee: 13-32-101(1)(c)(V), 13-40-113.5(1)(c)(II);
+  - writ timing: 13-40-122(1)(a.5), 115(3);
+  - lease ended: 38-12-1303(5)(a);
+  - habitability: 38-12-507(2)(d), (h);
+  - writ fee and service: 30-1-104(1)(gg), 30-1-105.5.
+- **Merge:** the 23 rows are VERIFIED and in `court-rules-CO.csv`, read back after writing:
+  - Douglas County Court: 18;
+  - its Small Claims Division: 1;
+  - the 23rd JD: 4.
+
+  The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
+- **Contacts:** 8 rows in `court-contacts-CO.csv`.
+- **For wrap-up:** two leads.
+  - The Douglas notice's $80 answer fee conflicts with 13-32-101(1)(c)(V). It's a court practice, not a statewide row, so there's nothing to fix in the library.
+  - The 2027 return-date sheet's weekday mismatch.
+- **Next unit:** rank 7, Boulder County Court (20th JD).
