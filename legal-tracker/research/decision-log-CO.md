@@ -1098,3 +1098,20 @@ Phase 4, unit 4 (busiest first): Jefferson County Court, its Small Claims Divisi
 ### Check
 - Quote check: 0 missing pieces across 21 rows.
 - `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 342 rule rows).
+
+## Jefferson rows: round 1 (2026-12-03)
+- **Report:** `check-jefferson-2026-12-03-r1.md`. 2 serious, 9 minor, 10 OK. All 80 quote pieces were verbatim, and the three quoted chief judge order scans match their page images.
+- **Serious, both "For a landlord:" lines:**
+  - summons service: mail the summons and complaint in every case by the next business day after filing, since whether posting will be needed isn't known by then; and serve a victim-survivor tenant only personally (13-40-112(1)-(2));
+  - notice service: for a victim-survivor tenant, personal service on that tenant, then after three failed attempts posting plus certified mail or courier (13-40-108(2)).
+- **Minor:**
+  - sc-response-form: the form's fees are the statute's docket fees; the fee list adds the 13-32-101(9) equal justice fee;
+  - mediation is expected, not optional;
+  - the tenant instructions sheet is named;
+  - both money-case sheets are served;
+  - pro se e-filing in an eviction, with the cautious 7 business days;
+  - the hearsay line qualified;
+  - remote appearance at a contempt hearing in an eviction case;
+  - writ fee: a set fee isn't itself the gap;
+  - the return-date wording.
+- **Applied** by Claude Code after reading 13-40-108(2), 112(1)-(2), 113.5(1)(a)-(b), 115(1), 13-32-101(9) and 30-1-104(2) in the official 2026 text. Guard OK.
