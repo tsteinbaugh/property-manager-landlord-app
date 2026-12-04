@@ -1420,3 +1420,17 @@ All four are VERIFIED, so all 27 Denver rows are VERIFIED (inactive). Local rows
 - **Boulder:** the 3 rows are VERIFIED; their currency was clean in the Municode read. `city-rental-disclosures-boulder` waits for the (G) fix and round 3.
 - **Frederick:** the code site (frederick.municipal.codes) showed a Cloudflare bot check in Chrome. It didn't clear by waiting and wasn't worked around. Logged as blocked. Next is the town's CivicClerk agenda portal. Taylor approved downloads 2026-12-03 for: Boulder Ords. 8780 and 8781, Weld Ords. 2026-12 and -13, Frederick's Board of Trustees agendas since Feb. 4, 2026, and the 14 Municode Word files.
 - **Local rows VERIFIED:** 69 (Denver 27, Boulder County 8, Boulder 24, Weld 10). Guard: check-local OK.
+
+### Weld: the two later ordinances read; all 15 Weld rows VERIFIED (2026-12-03)
+- **Downloaded** with Taylor's permission from Municode's Download PDF links, in Chrome. Saved to `~/local-corpus-build/CO/weld-county/ordinances-2026-12-03/` with SOURCES.txt and MANIFEST.sha256.
+  - Ord. 2026-12 (2 pp.) and 2026-13 (3 pp.). Both had final reading Oct. 26, 2026 (the vote line prints "2027") and took effect Nov. 4, 2026.
+  - Each "repeals and reenacts" its chapter but sets out only the amended parts; the rest is marked "No change".
+- **2026-12** amends only 14-3-80 (cistern permit review). (A) gains "Additional cost to the property owner or cistern permit applicant to obtain drinking water from a domestic well or public water system is not proof of lack of availability". New (E) bars cistern drinking water for an ADU (C.R.S. 29-35-402(2)) unless the primary residence is already cistern-served.
+  - `edu-cistern-drinking-water-weld` now states both points, read on the ordinance and 29-35-402(2), and has a new citation row.
+  - The pet and livestock and meth lab rows (other ch. 14 articles) are untouched.
+- **2026-13** amends only Appendix 8-P (the use permit for utility lines in county right-of-way, and an emergency action plan for hydrocarbon pipelines). No row cites it. The stormwater and right-of-way rows are untouched.
+- **5 rows VERIFIED;** all 15 Weld rows are now VERIFIED.
+- **Boulder:**
+  - **Ord. 8780** downloaded the same way: `~/local-corpus-build/CO/boulder/ordinances-2026-12-03/ord-8780.pdf`, 62 pp., with a text layer. Strike-through and underline don't survive text extraction, so the 16 rows' sections are to be compared with the current code and confirmed on the page images.
+  - **Ord. 8781:** Municode's viewer stays blank and its Download PDF link returns a browser error page. Logged as unavailable there; it reaches 3 rows through 9-16-1 (ADU, permanently affordable units, owner fees). Laserfiche WebLink in Chrome is the next source to try.
+- **Local rows VERIFIED:** 74 (Denver 27, Boulder County 8, Boulder 24, Weld 15). Guard: check-local OK.
