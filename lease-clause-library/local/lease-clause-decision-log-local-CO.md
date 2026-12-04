@@ -1865,3 +1865,11 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 ### Douglas County new rows: round 3 (2026-12-03 night)
 - **Report:** `check-douglas-county-new-2026-12-03-r3.md`. Clean: 0 serious, 0 minor. All three rounds are done for the marijuana and STR rows.
 - **Status:** they stay NEEDS_REVIEW, with the snow row, until the place is finished. The unsaved Zoning Resolution (needs-taylor item 21) may hold its own marijuana or STR rules. The place's spot-check comes with its close.
+
+### Lakewood rows: round 2 (2026-12-03 night)
+- **Report:** `check-lakewood-2026-12-03-r2.md`. 0 serious, 4 minor in 3 rows. Round 1's fixes otherwise hold.
+- **Applied** by Claude Code after reading each source:
+  - lodging tax: the held-in-trust rule tied to city sales tax only (3.01.410(A)(2), not carried into 3.03.040(A)), and the under-$5,000 license exception as "commercial" activity, with the tax still due (3.01.430);
+  - vehicles/parking: 31-15-401(1)(c)'s notice to owner and tenant (citation row added);
+  - marijuana: 9.43.085(B)'s under-21 defense limited to medical grows.
+- Guards OK. Round 3 next.
