@@ -2429,3 +2429,43 @@ Sources saved this pass, with URLs and SHA-256: `~/local-corpus-build/CO/mesa-co
 - **Home rule:** `places-CO.csv` had the field blank; set to "home rule" (the Charter's Preamble and 1.1).
 - **Queue:** status CHECKING, as for Greeley (HAS_RULES needs citations); the searched field marks it PARTIAL with rules found.
 - **Open:** ordinances after Ord. No. 4932, the STR Program Rules and the fee schedules (needs-taylor item 31); the IPMC base text is not on disk; Adams County is its own unit (NOT_STARTED), and Jefferson County's rules reach unincorporated land only.
+
+## Pueblo: rows drafted (2026-12-04)
+
+**Source.** Pueblo Municipal Code, Municode publication PDF (Supp. No. 110, September 2026, through Ord. No. 11209, adopted June 25, 2026), `~/local-corpus-build/CO/pueblo/code-2026-12-03/` (SHA-256 in `MANIFEST.sha256`); every section cited was read whole in `derived/columns.txt` (`tools/sc.py`), with the scanned page 813 (12-3-14 to 12-3-16, garbled text layer) read from `derived/ocr-joined.txt`. State statutes read in the 2026 C.R.S. (`~/local-corpus-build/CO/_state/statutes/`): 13-10-103, 18-18-406(3)(a)-(b), 25-1.5-106(8.5)(a.5)(I), 25-14-204(1)(p), 30-11-107.5(1), 31-15-401(1)(c), (d)(I). Nothing fetched.
+
+**Rows drafted** (15, all NEEDS_REVIEW, inactive, jurisdiction 0862000, ADDS; 54 citation rows):
+1. `edu-owner-liable-tenant-nuisance-pueblo` (1-2-7, 7-1-1 to 7-1-3, 1-2-4, 1-1-5(18); parent edu-nuisance-co)
+2. `edu-trash-collection-pueblo` (7-3-1 to 7-3-5, 7-3-16; graffiti 11-9-2(i), 11-9-7, 11-9-8 folded in; parent edu-no-recycling-notice-rule-co)
+3. `edu-home-marijuana-grow-pueblo` (17-15-1, 17-15-20, 17-15-30 to 17-15-34; C.R.S. 18-18-406(3), 25-1.5-106; parent edu-cannabis-co)
+4. `edu-property-maintenance-code-pueblo` (4-8-1 to 4-8-8; 4-7-1, 4-7-2, 4-13, 4-1-9 folded in; parent edu-habitability-operational-duties-co)
+5. `edu-smoking-common-areas-pueblo` (7-6; C.R.S. 25-14-204(1)(p); parent smoking-policy)
+6. `edu-lodging-tax-pueblo` (14-9; 14-4-21(16), 14-4-61, 14-4-76(15), 14-4-85; C.R.S. 30-11-107.5(1); parent edu-rent-tax-co)
+7. `edu-short-term-rental-pueblo` (9-5, 9-1-2, 17-2-2(20), 17-4-10, 17-7-3; parent no-sublet-assign)
+8. `edu-sidewalk-snow-pueblo` (12-3-14 to 12-3-16, 12-3-21, 12-3-28, 12-3-30; parent snow-removal)
+9. `edu-weeds-pueblo` (7-4-1 to 7-4-5; parent landscaping-irrigation)
+10. `edu-utility-liens-pueblo` (16-6-21, 16-12-11, 12-11-9; parent edu-municipal-utility-lien-co)
+11. `edu-noise-disorderly-premises-pueblo` (11-1-201, 11-1-405, 11-1-607, 1-2-7; parent no-disturbance)
+12. `edu-vacant-property-registration-pueblo` (4-9-1 to 4-9-11; parent edu-no-landlord-registration-rule-co)
+13. `edu-vehicles-rvs-pueblo` (7-3-39 to 7-3-44, 7-3-16, 17-4-27, 17-4-28, 17-7-3; parent parking-vehicle-rules)
+14. `edu-pet-limits-pueblo` (11-4-1, 11-4-9, 11-4-20, 11-4-31 to 11-4-33, 11-4-43; parent pet-policy)
+15. `edu-alarm-permits-pueblo` (9-13-3, 9-13-6, 9-13-12; parent edu-security-devices-co)
+
+**Penalties and home rule.** Pueblo is home rule (Charter of 1954 under Colo. Const. art. XX). 1-2-1: where no specific penalty, Class 2 (fine up to $1,000), each day separate, habitual offenders. 11-1-103(b), (c), stated to apply "throughout this Municipal Code": Class 1 = fine up to $1,000, up to 364 days, or both; Class 2 = fine up to $1,000. Charter 3-5(b) allows fines up to the 13-10-113 amount and imprisonment up to one year; the rows quote the code's own figures (364 days), and since C.R.S. 13-10-103 lets a home rule charter or ordinance supersede article 10, no state cap is applied over them. No provision tying a municipal offense's penalty to a comparable or identical state offense was found. Some sections set their own fines (7-3-16: up to $1,000 plus a $50 surcharge, no class; 7-4-5: $50 to $1,000 plus $25; 14-9-13: up to $1,000; 17-7-3: up to $1,000, strict liability); quoted as printed.
+
+**Drafting calls:**
+- **1-2-7** matches C.R.S. 31-15-401(1)(c) in the city's own text, so the "whether it limits a home rule city" caveat used for Greeley and Thornton isn't needed; stated in the nuisance and noise rows.
+- **Heat: no separate row.** IPMC 602 is neither deleted (4-8-2(a)) nor amended (4-8-4), and the 2009 base text isn't on disk, so no temperature or season is stated; the IPMC row says the model code's heating section applies as published and points to Colorado's heat entry.
+- **IFC Chapter 11 (3-2-21 to 3-2-28): no row.** Only 1101.1's scope (existing buildings built before the code's adoption) is printed; the requirements are in the 2021 IFC base text, not on disk, so nothing reaching a residential landlord can be stated from the code.
+- **Trash:** 7-3-16(4) keeps the owner liable even where the lease shifts collection to the tenant; whether the landlord may bill the tenant for service isn't stated (state entry on trash receptacles covers the habitability duty). Graffiti folded in (owner-or-responsible-party upkeep).
+- **Snow:** 12-3-21(b)'s "agent" definition (tenants, except of multi-unit buildings) is for the curbs and sidewalks provisions; 12-3-14 names the "tenant or occupant" directly, so it doesn't change who clears snow. Multi-unit buildings: cautious course, the landlord arranges it.
+- **Lodging tax:** the 14-4-76(15) exemption needs a permanent resident under a written agreement of at least 30 consecutive days at a listed establishment; houses aren't named; cautious course a written lease of 30 days or more. 14-4-85(g) is internally inconsistent after 2027; the row states 3.7 percent through 2027 only.
+- **Short stays:** no STR license or zoning use; 9-5's lodging facility license reaches "other similar facility" with lodging rooms in commercial or mixed use zones only; bed and breakfast homes are owner-occupied only. The row tells the landlord to ask the license office or zoning administration before hosting (the landlord's own step, not a research question routed to an office).
+- **Vacant registration:** 4-9-1(11) counts a total of 30 days in any 364 with no exception for a unit between tenants; 4-9-1(4) defines "days" as consecutive, which sits uneasily with "a total"; cautious course to register (as for Lakewood). Vacancy registration isn't a rental registry, so the parent's sentences aren't silenced; no flag.
+- **Alarms (UNSURE in the findings): row.** 9-13-3(8) names tenants and lessees and anyone on whose premises a system is maintained; 9-13-6(g) makes whoever obtains possession of premises with a system apply within 30 days; that reaches a rental.
+- **Animals:** 11-4-32(g)'s two pet units sits uneasily with (d)'s and (f)'s counts of ten; both stated. 11-4-1(1)'s "owner" (permits an animal to remain on the premises 30 days) against a landlord isn't stated in the row; for the check rounds.
+- **Home grow:** no city plant count (area only), so the 24-plant exception "appears to be available"; 17-15-20(12)'s owner authorization form isn't in the corpus; the row says where it is obtained.
+
+**No rows** (reading recorded): IFC Chapter 11 (above); household definition 17-2-1(21) (consistent with C.R.S. 29-20-111; nothing to add); ADU 17-4-16 and boarding houses 17-2-2(22) (use permissions not settled from the code; not a landlord duty as drafted); 11-1-608 and 11-1-613 marijuana use (bind the user, not the landlord); asbestos 7-5-6, trees 10-2-4 and building numbers 4-10 (owner duties not specific to renting; not drafted); 1-1-5(18) (owner includes a lessee) noted in the rows' notes.
+
+**Queue:** Pueblo city set to HAS_RULES (citations exist; check-local OK), checked 2026-12-04. Next: the independent check (at most 3 rounds), rule 80 reads and the place spot-check. Open: ordinances after Ord. No. 11209 (needs-taylor item 29); 2009 IPMC and 2021 IFC base texts; Board of Water Works and City-County Health Department rules; Pueblo County its own unit (item 8). Nothing new for needs-taylor.
