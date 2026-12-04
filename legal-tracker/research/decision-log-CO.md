@@ -1491,3 +1491,88 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   The staging file was removed with `git rm`. The three courts are RESEARCHED. Guards OK.
 - **Contacts:** 10 rows in `court-contacts-CO.csv`.
 - **Next unit:** rank 8, Pueblo County Court (10th JD).
+
+## Pueblo rows: drafting (2026-12-03)
+Phase 4, unit 8 (busiest first): Pueblo County Court, its Small Claims Division and the 10th JD, District Court (Pueblo County only). 23 rows in `staging/court-pueblo.csv`, all NEEDS_REVIEW, last checked 2026-12-03:
+- court layer, Pueblo County Court: 16 (seven of them the Pueblo County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1;
+- district layer, "10th Judicial District, District Court": 6.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding): 0 missing pieces, none matched only without spaces. The build script is `~/court-corpus-build/CO/tools/build-pueblo-staging.py`; it also checks that every id a row names exists. Only additions or differences from the statewide layers are drafted; statewide rows are pointed to by id. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/pueblo/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 39 requests through `tools/fetch-pueblo.sh`, one at a time, at least 5 seconds apart, first 2026-12-04T03:42:44Z, last 03:51:41Z. Before that, two plain-curl probes (no file kept) looked for the sheriff's site: `county.pueblo.org/sheriffs-office` answered **403**, so that site was stopped and logged in `FAILURES.txt`; `www.pueblosheriff.com` (the sheriff's official site) answered 200 and was then fetched through the script. Text in `pueblo/txt/` (`pdftotext -layout` and plain `.raw.txt`; HTML through `tools/h2t.py`).
+- coloradojudicial.gov (26): the Pueblo County page (topic 57); the Pueblo Combined Court location page; the 10th JD page (bond hearing times only); Judges and Staff; Virtual Courtrooms; Collections & Payments D10; the FAQs page (no row); the county court's Notice to Attorneys, "Procedures in Pueblo County Court Civil Cases" (Revised 04/08/2026, media/6817, linked as "County Court Civil Procedures"); the Chief Judge Orders and Directives listing, all 4 pages (34 items); 10 orders (26-01, 23-02, 18-05, 18-02, 16-07, 15-14, 15-13, 15-12, 13-06, 11-04); one legal notice (a public sale notice; scanned, no row); site searches for "Pueblo small claims", "10th judicial district local rules" and "Pueblo eviction" (all "No results found.").
+- Pueblo County Sheriff (pueblosheriff.com, 13): the home page, Law Enforcement, Civil / Fugitive, Civil Fees, Eviction, Writ of Restitution, Services (no row), Landlord / Tenant Issues, Landlord Liens, Lease Termination, and the FAQ pages for Eviction (TID=16), Liens (TID=17) and Lease Termination (TID=19).
+- **Blocked:** county.pueblo.org (403 on the first request; not retried, no workaround). Nothing on coloradojudicial.gov or pueblosheriff.com was refused.
+- Not fetched: the foreclosure legal notices on the county page, Cases of Interest, Jury, Probation, the bond and court visitor forms, the old courts.state.co.us links in the Notice (Webex list, ODR program page), the sheriff's other landlord-tenant pages (The Lease, Moving In, Peace & Quiet, Repairs & Maintenance, Security Deposit, Bankruptcy & Foreclosure) and its sheriff web contact form, and the orders listed by title in `crt-co-10jd-which-orders-govern`.
+- **OCR and scans: the checker should compare these quotes with the page images.** Four orders have no text layer and were OCR'd at 300 dpi with tesseract into `pueblo/ocr/` (`tools/ocr-pueblo.sh`): 18-02 (2 pages, quoted in `crt-co-10jd-ao-18-02-efiling`), 16-07 (2 pages, quoted in `crt-co-10jd-ao-16-07-closures`), 15-12 and 15-14 (read, no row). The public sale notice is a scan and wasn't OCR'd (no row). Every other quoted PDF has a text layer.
+- Copied for the quote check: `pueblo/txt/jdf102.txt` is `pdftotext -layout` of the statewide `forms/JDF102.pdf` (saved 2026-12-02); `crt-co-10jd-ao-18-02-efiling` also quotes the statewide E-Filing for Non-Attorneys page saved in the Douglas unit.
+
+### Which orders govern Pueblo County
+- The 10th JD is Pueblo County only: one district court and one county court in the Pueblo Combined Court (Dennis Maes Judicial Building).
+- No local rules are linked from the county or 10th JD pages, and the site search found none (weak evidence, as for the earlier districts).
+- The chief judge's 34 listed orders (1991-2026) include none on evictions, county civil money cases or small claims. Rows: 18-02 (e-filing), 18-05 (transcripts), 16-07 (closures), 13-06 (notice to set), 23-02 (fee waiver review). Read, no row: 15-13, 15-12, 15-14, 26-01, 11-04.
+- The county court's working rules are in its Notice to Attorneys (Revised 04/08/2026): assignments, Webex, interpreters, civil returns, garnishee and contempt hearings, FED times, mediation, filing standards, trials. Row: `crt-co-10jd-which-orders-govern`.
+
+### Findings
+- **All county civil and FED cases are in Division 304** (Judge Silva). FED returns are Mondays and Thursdays: 8:30 a.m. on the county page, 8:30 a.m. for attorney cases and 9:30 a.m. for pro se cases in the Notice. County money returns are Mondays and Wednesdays at 1:30 and 2:00 p.m.
+- **The Notice still points to the 6/22 eviction summons.** The statute's summons contents changed in 2024 and 2025, and the current JDF 102 is dated August 8, 2025.
+- **Remote appearances:** the Virtual Courtrooms page requires prior approval and the Notice a motion, but the Notice's FED section follows the statute (choice marked on the complaint or answer).
+- **The sheriff's landlord-tenant FAQ pages are far out of date:** three-day demands, no-cause evictions, 10-day notices to vacate, a 5-to-10-day summons, five days' service, an answer fee, "48 hours to vacate", and a lien exemption list without pets.
+- **The sheriff's fees:** a writ of restitution at $60 to serve plus $150 executed ("Combined Total - $210.00"), above (gg)'s $200 cap for a two-hour eviction; ZIP-code mileage "charged for every attempt", against (h.5)(II).
+- **Small claims:** nothing Pueblo-specific is published.
+
+### Where a court or sheriff practice and a rule above don't mesh (each row quotes the practice and states the rule above; the rule above controls)
+1. `crt-co-pueblo-sheriff-faq-notices`: three-day nonpayment and cure periods, "No Cause" eviction on a 10-day notice to vacate, posting without the two-day attempts, and rent accepted only within the notice vs. 13-40-104(1)(d)-(e), 38-12-1303(1)-(3), (5), 13-40-107, 13-40-108 and 13-40-115(4). **Highest stakes.**
+2. `crt-co-pueblo-sheriff-faq-procedure`: a 5-to-10-day summons, five days' service, an answer fee, and "48 hours to vacate" before the sheriff evicts vs. 13-40-111(1), 112(1), (3), 13-32-101(1)(c)(V), 113.5(1)(c)(II) and 122(1)(a)-(b). Its same-day mailing meets the next-business-day rule.
+3. `crt-co-pueblo-sheriff-faq-lease-termination`: periodic tenancies ended "for any reason or for no reason at all" on 10-day, one-month or three-month notices vs. 38-12-1303(1)-(3) and 13-40-107(2), with posting under 13-40-108.
+4. `crt-co-pueblo-fed-summons-form`: the Notice's "C.R.C.C.P. Form 1A (rev 6/22)" vs. 13-40-111(1), (4), (6)(d)-(e) (amended 2024 and 2025) and the current JDF 102 (R: August 8, 2025).
+5. `crt-co-pueblo-remote`: "prior approval from the court" and a motion and proposed order vs. 13-40-113.5(1)(a), (2) in residential county court evictions.
+6. `crt-co-pueblo-sheriff-writ-fee`: $210 combined for serving and executing a writ vs. 30-1-104(1)(gg)'s $200 for work within two hours; keeping the execution fee on a late cancellation is for the courts.
+7. `crt-co-pueblo-sheriff-civil-service`: ZIP-code mileage "charged for every attempt" vs. 30-1-104(1)(h.5)(II) ("regardless of the number of attempts") and (h.5)(I) (actual miles).
+8. `crt-co-pueblo-sheriff-faq-liens`: the exempt list leaves out pet animals vs. 38-20-102(3)(a) (and 13-40-122(2.5)); the lien's other limits stated from 38-20-102(3), 107, 109(1) and 116.
+9. `crt-co-10jd-ao-18-05-transcripts`: only a transcriptionist's transcript is the record for appeal, no audio copies vs. 13-6-410 (a tape recording satisfies the transcript for a small claims appeal).
+10. Differences, not called conflicts, stated in the rows:
+    - `crt-co-pueblo-fed-dockets`: 8:30 a.m. (county page) vs. 9:30 a.m. for pro se cases (Notice); the summons controls;
+    - `crt-co-10jd-ao-18-02-efiling`: "pro se litigants do not have access to electronic filing" is out of date for evictions (13-40-113.5(1)(b), (e)), but the paper option is permissive;
+    - `crt-co-pueblo-sheriff-writ-execution`: the Writ page is silent on timing and pets, which the statute supplies;
+    - `crt-co-10jd-ao-18-05-transcripts`: whether a transcriptionist meets 13-6-311(2)(a)'s preparation in the clerk's office is for the courts;
+    - `crt-co-pueblo-civil-returns`: the answer "by 4 pm" on the return day is within C.R.C.P. 312(a).
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026:
+  - 13-1-505(1);
+  - 13-6-311(1)-(2); 13-6-410;
+  - 13-32-101(1)(c)(V) (current and 2027 versions);
+  - 13-40-104(1)(c)-(e.8); 13-40-107; 13-40-108; 13-40-109 (opening); 13-40-110(1)(a)-(b); 13-40-110.5; 13-40-111 (whole, with its source note); 13-40-112; 13-40-113(1); 13-40-113.5; 13-40-114; 13-40-115(1)-(4); 13-40-117; 13-40-118; 13-40-120; 13-40-122 (whole);
+  - 30-1-104(1)(a)-(l), (h), (h.5), (gg), (1.5), (2); 30-1-105.5; 30-1-106;
+  - 38-20-102; 38-20-107; 38-20-109; 38-20-116(1)-(2).
+- C.R.C.P. 306(a) and 312 (`rules/lexis/`); JDF 102 (R: August 8, 2025).
+- Statewide VERIFIED rows taken as given and pointed to: summons, service, notice, demand, for-cause, no-fault, mediation, trial setting, remote, writ, pets, property, appeal, fees, fee waiver, collection, small claims, venue, time computation and self-help rows, each named in its row.
+- Not read, so no row states them: C.R.C.P. 403 (garnishee hearings; the row states only the Notice's words), C.R.C.P. 121 section 1-26, 303(a), 305 and 305.5 and CJDs 05-01, 11-01 and 95-01 (cited by the Notice or the orders), 30-11-107(1)(t) (the county mileage rate), 13-40-104(1)(c) beyond its text above, 13-32-101(9) (as stated in the VERIFIED Douglas and Boulder rows) and the bill histories of the FAQ's outdated rules.
+
+### Not reached or not found (what's left to do)
+- **Not published** (each row states the cautious course):
+  - whether the clerk takes filings by mail or email;
+  - which division hears small claims, and on what days;
+  - whether a commissioners' resolution sets the sheriff's ZIP-code mileage;
+  - whether the sheriff charges both the $60 and $150 writ fees on one visit (the page's "Combined Total" reads that way);
+  - the Civil Section's email (a web form only).
+- **For the checker:**
+  - the OCR'd quotes (18-02, 16-07) against the page images;
+  - whether the sheriff's FAQ rows are rightly treated as practices that don't mesh, given the pages call themselves "only a guide";
+  - whether `crt-co-pueblo-sheriff-writ-fee` should call $210 a conflict, given the page doesn't say both fees are always charged;
+  - whether `crt-co-pueblo-fed-summons-form` is a conflict (the Notice names an old form) or a difference (the court may still accept the current JDF 102).
+- **Then** the independent check, rounds 1-3 (SOP rule 80), and a spot-check of about five high-stakes rows: the FAQ notice periods, the FAQ 48 hours and summons timing, the summons form, the writ fee and remote participation.
+
+### Contacts
+- `court-contacts-CO.csv`: 8 rows, each from published pages named in `source_file`:
+  - Pueblo County Court: clerk, self_help, courthouse and sheriff_civil;
+  - its Small Claims Division: clerk;
+  - the 10th JD: clerk, self_help and courthouse.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 84 rows).
+
+### Check
+- Quote check: 0 missing pieces across 23 rows.
+- `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 427 rule rows).
