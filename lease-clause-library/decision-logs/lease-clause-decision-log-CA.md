@@ -3569,3 +3569,8 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 ## Emergency rent limit, Penal Code § 396 (Claude Code, 2026-11-30)
 
 Taylor, 2026-11-30: "write the California 396 row". California had no row on the price-gouging statute's rent limit (found while building the Rent card's emergency reminder). Read Pen. Code § 396 on leginfo.legislature.ca.gov in Chrome (as amended by Stats. 2020, ch. 339, effective 2021-01-01): subdivisions (e) to (j). Added `edu-disaster-rent-limits-ca` (topic `disaster-duties`, Landlord Responsibilities): the 10 percent limit for housing with an initial term of one year or less, for 30 days after a federal, state or local emergency and any extension; the starting rent; the two defences (amortized repair or addition costs; an increase the tenant agreed to by contract before the declaration, so a scheduled change in a lease signed earlier may take effect); the no-defence list; the local rent control proviso; the evict-and-rerent bar; extensions; the misdemeanor and unfair competition penalties. Mobilehome park and campground spaces are left out of the text (out of scope). The Rent card's reminder now opens this row for a California lease with rent changes. Citations file updated.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

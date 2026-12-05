@@ -2592,3 +2592,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Mo. Rev. Stat. §§ 441.005, 441.043, 441.060 and 407.020 read on revisor.mo.gov; no notice, cap or frequency rule for an ordinary lease.
 
 `edu-no-rent-escalation-rule-mo` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

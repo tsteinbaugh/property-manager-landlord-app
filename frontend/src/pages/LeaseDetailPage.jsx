@@ -7,6 +7,7 @@ import LeaseBuilderSection from "../components/LeaseBuilderSection";
 import TenantDocumentsCard from "../components/TenantDocumentsCard";
 import MoveOutCard from "../components/MoveOutCard";
 import SettlementCard from "../components/SettlementCard";
+import RenewalCard, { LeaseEnd, leaseEndOffered } from "../components/RenewalCard";
 import { DepositReturnLine } from "../components/DepositReturnSection";
 import InspectionCard from "../components/InspectionCard";
 import AddendaCard from "../components/AddendaCard";
@@ -71,6 +72,9 @@ export default function LeaseDetailPage() {
   const [vehicles, setVehicles] = useState([]);
   const [inspections, setInspections] = useState([]);
   const [addenda, setAddenda] = useState(null);
+  // The Move-out card shows once a move-out is recorded, or once "Lease end" →
+  // Move out is picked (Taylor, 2026-12-05).
+  const [movingOut, setMovingOut] = useState(() => typeof window !== "undefined" && window.location.hash === "#move-out");
 
   // Reloads in place: only the first load shows "Loading...", so saving a card
   // never sends the page back to the top.
@@ -262,9 +266,11 @@ export default function LeaseDetailPage() {
   const warnOnly = blanks.filter((b) => !b.holds).length;
   const hasClauses = lease.leaseClauses.length > 0;
 
-  // Move-out shows once the lease has started, or once one is recorded.
-  const started = lease.startDate && String(lease.startDate).slice(0, 10) <= new Date().toISOString().slice(0, 10);
-  const sections = SECTIONS.filter((s) => (s.key !== "moveout" || started || lease.moveOut) && (s.key !== "addenda" || lease.stage === "SIGNED")).map((s) => {
+  // Move-out, and the move-out inspection, show once a move-out is recorded
+  // or "Lease end" → Move out is picked (Taylor, 2026-12-05).
+  const showMoveOut = Boolean(lease.moveOut) || movingOut || inspections.some((i) => i.kind === "MOVE_OUT");
+  const sections = SECTIONS.filter((s) => (s.key !== "moveout" || showMoveOut) && (s.key !== "addenda" || lease.stage === "SIGNED")).map((s) => {
+    if (s.key === "inspections" && !showMoveOut) return { ...s, cards: s.cards.filter((c) => c.which !== "move-out") };
     if (s.key !== "rules") return s;
     const other = otherCard(catalog);
     return other.ids.length ? { ...s, cards: [...s.cards, other] } : s;
@@ -295,16 +301,16 @@ export default function LeaseDetailPage() {
       case "fields":
         return <LeaseCard key={card.anchor} lease={lease} catalog={catalog} card={card} onSaved={load} />;
       case "moveOut":
-        return <MoveOutCard key="move-out" lease={lease} addenda={addenda} onSaved={load} />;
+        return <MoveOutCard key="move-out" lease={lease} addenda={addenda} onSaved={load} startOpen={movingOut && !lease.moveOut} onCancel={() => setMovingOut(false)} />;
       case "settlement":
         return <SettlementCard key="settlement" lease={lease} addenda={addenda} onSaved={load} />;
+      case "renewalPlan":
+        return <RenewalCard key="renewal-plan" lease={lease} />;
       case "addenda":
         return <AddendaCard key="addenda" lease={lease} data={addenda} onChange={setAddenda} onLeaseChanged={load} />;
       case "inspection": {
         const kind = card.which === "move-in" ? "MOVE_IN" : "MOVE_OUT";
         const inspection = inspections.find((i) => i.kind === kind) || null;
-        // The move-out inspection shows with the Move-out section: once the lease has started.
-        if (card.which === "move-out" && !inspection && !started && !lease.moveOut) return null;
         return (
           <InspectionCard
             key={card.which}
@@ -574,6 +580,16 @@ export default function LeaseDetailPage() {
               {address ? ` · ${address}` : ""}
               {p.state ? `, ${p.state}` : ""}
             </p>
+            {leaseEndOffered(lease) && (
+              <LeaseEnd
+                lease={lease}
+                onSaved={load}
+                onMoveOut={() => {
+                  setMovingOut(true);
+                  setTimeout(() => scrollTo("move-out"), 100);
+                }}
+              />
+            )}
           </div>
           <div className="flex flex-col items-end gap-2">
             {lease.stage === "SIGNED" ? (

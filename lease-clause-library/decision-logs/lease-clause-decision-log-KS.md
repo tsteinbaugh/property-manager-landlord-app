@@ -4261,3 +4261,7 @@ It said no price-gouging law reaches rent. K.S.A. 50-6,106 (read 2026-12-04) lis
 
 The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-holdover-ks`, `edu-automatic-renewal-ks`, `edu-tenancy-at-will-ks`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
 
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

@@ -419,6 +419,11 @@ model Lease {
   generatedDocumentAt  DateTime?
   documentUploadedAt   DateTime?
 
+  // The lease this one renews (Taylor, 2026-12-04): "Renew this lease" makes a
+  // new full lease for the same tenants starting the day after this one ends.
+  // When the renewal is signed, the deposits held move to it.
+  renewsLeaseId String?
+
   // Soft delete (2026-08-21) — see Tenant.deleted for the full reasoning.
   deleted   Boolean   @default(false)
   deletedAt DateTime?
@@ -427,6 +432,8 @@ model Lease {
   updatedAt DateTime @updatedAt
 
   property        Property              @relation(fields: [propertyId], references: [id])
+  renews          Lease?                @relation("Renewal", fields: [renewsLeaseId], references: [id])
+  renewals        Lease[]               @relation("Renewal")
   leaseTenants    LeaseTenant[]
   incomes         Income[]
   deposits        Deposit[]
@@ -442,6 +449,7 @@ model Lease {
 
   @@index([userId])
   @@index([propertyId])
+  @@index([renewsLeaseId])
 }
 
 // The landlord's personal clause library — scoped by userId only, not

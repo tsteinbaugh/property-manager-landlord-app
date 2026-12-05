@@ -2123,3 +2123,8 @@ Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" 
 ## Scheduled rent changes from the Rent card (Claude Code, 2026-11-29)
 
 Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card, each place once its law is read. Not offered; the NM log §6.1 decline stands. NMSA 1978, § 47-8-15(F) (read on nmonesource.com 2026-11-29) sets the notice route for raising rent ('in the case of a fixed term residency, at least thirty days prior to the end of the term'), and § 47-8-16 bars waiving rights under the Act. If (F) is the only lawful way to raise rent, a mid-term step fails however it is drafted; § 47-8-39(C)'s 'or as provided under the terms of the rental agreement' points the other way, but no statute or case settles it, so it is for the courts and the Rent card doesn't ask in New Mexico (edu-rent-escalation-nm already gives the cautious course).
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

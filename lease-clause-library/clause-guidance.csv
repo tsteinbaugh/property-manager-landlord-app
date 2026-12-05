@@ -2318,3 +2318,4 @@ rent-escalation-ca,,"The base rent changes during a fixed term on dates set at s
 rent-escalation-ca,CA,,edu-rent-escalation-ca,
 rent-escalation-dc,,"The base rent changes during a fixed term on dates set at signing, listed on the lease's Rent card.",,
 rent-escalation-dc,DC,,edu-rent-escalation-dc,
+deposit-carryover-renewal,,"This lease renews an earlier lease with the same tenants, and you keep holding their deposit.",,

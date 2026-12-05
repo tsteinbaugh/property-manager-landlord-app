@@ -108,7 +108,8 @@ function oregonProblems(lease, prior) {
     }
   }
   const built = Number(lease.property?.yearBuilt) || null;
-  const periods = rentPeriods(lease);
+  // The earlier lease's last rent too, so a renewal's new rent is checked (2026-12-04).
+  const periods = [...(prior ? rentPeriods(prior) : []), ...rentPeriods(lease)].sort((a, b) => a.start.localeCompare(b.start));
   for (let i = 1; i < periods.length; i++) {
     const { start, amount } = periods[i];
     const before = periods[i - 1].amount;
@@ -208,6 +209,29 @@ function californiaProblems(lease, prior) {
   return out;
 }
 
+// C.R.S. § 38-12-702(1): no more than one increase in any twelve-month
+// period of consecutive occupancy, for any kind of tenancy.
+function coloradoOncePerYear(lease, prior) {
+  const out = [];
+  const ups = increaseDates(lease, prior);
+  for (let i = 1; i < ups.length; i++) {
+    if (asDate(ups[i]) < addMonths(ups[i - 1], 12)) {
+      out.push(`Colorado allows at most one rent increase in any 12 months of a tenant's stay (C.R.S. § 38-12-702). The increases on ${longDate(ups[i - 1])} and ${longDate(ups[i])} are less than 12 months apart.`);
+    }
+  }
+  return out;
+}
+
+// A renewal whose rent rises only at its start (no table of changes): the
+// same state limits, read across the two leases (Taylor, 2026-12-04).
+function renewalRentProblems(lease, state, prior) {
+  if (!prior) return [];
+  if (state === "CO") return coloradoOncePerYear(lease, prior);
+  if (state === "OR") return oregonProblems(lease, prior);
+  if (state === "CA") return californiaProblems(lease, prior);
+  return [];
+}
+
 // What's wrong with the table, in plain words; empty when it's fine.
 function scheduleProblems(lease, state, prior = null) {
   const rows = scheduleRows(lease);
@@ -235,14 +259,7 @@ function scheduleProblems(lease, state, prior = null) {
     seen.add(r.start);
   }
   if (state === "CO") {
-    // C.R.S. § 38-12-702(1): no more than one increase in any twelve-month
-    // period of consecutive occupancy, for any kind of tenancy.
-    const ups = increaseDates(lease, prior);
-    for (let i = 1; i < ups.length; i++) {
-      if (asDate(ups[i]) < addMonths(ups[i - 1], 12)) {
-        problems.push(`Colorado allows at most one rent increase in any 12 months of a tenant's stay (C.R.S. § 38-12-702). The increases on ${longDate(ups[i - 1])} and ${longDate(ups[i])} are less than 12 months apart.`);
-      }
-    }
+    problems.push(...coloradoOncePerYear(lease, prior));
     // C.R.S. § 6-1-737(4)(b): no required amount may rise more than 2% over a
     // rental agreement of one year or less. Whether rent counts as an
     // "amount" there is for the courts; the app keeps to the cautious reading.
@@ -271,4 +288,4 @@ function scheduleProblems(lease, state, prior = null) {
   return [...new Set(problems)];
 }
 
-module.exports = { RENT_TABLE_STATES, californiaCap, scheduleRows, rentPeriods, rentOn, scheduleText, scheduleProblems, increaseDates };
+module.exports = { RENT_TABLE_STATES, californiaCap, scheduleRows, rentPeriods, rentOn, scheduleText, scheduleProblems, renewalRentProblems, increaseDates };

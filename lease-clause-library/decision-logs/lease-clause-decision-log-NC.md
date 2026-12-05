@@ -1622,3 +1622,7 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 
 The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-automatic-renewal-nc`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
 
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

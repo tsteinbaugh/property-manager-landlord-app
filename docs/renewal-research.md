@@ -142,4 +142,9 @@ Everywhere else there is no just-cause limit on nonrenewal, so a landlord may ma
 
 ## What the build uses
 
-(filled in when the renewal feature is built)
+Built 2026-12-04 (`backend/src/lib/renewal.js`, `RULES`, one entry per place):
+- **Notice days** for a new rent or changed terms, counted back from the renewal's start: CT 45; DE 60; DC 61 (the first rent day more than 60 days after notice); ID, IN, IA, NM, NH 30; ME 45 or 75 (10% or more); MD 90 (60 month to month); NV, RI, VT, VA 60; NY 30, 60 or 90 by stay or term; OR and WA 90. Everywhere else the card shows the place's rule as text with no date.
+- **Nonrenewal days:** CO 91 (exempt tenancies; covered ones need a cause), DE 60, ID 30, IA 30, MD 60, MT 30, NH 60, NY 30/60/90, PA 15 or 30, VT 30 or 60. Just-cause places are flagged; the unpaid-charge note uses `LIMITED_NONRENEWAL` (CA, CO, DC, NJ, NY, OR, WA, NH).
+- **Deposit:** the carry-over clause everywhere; warnings for OR (first year, three months to pay), DE (over 10%, spread over the term), CT (no mid-tenancy use), FL (new deposit), and the nine places with a literal return trigger (sign before the old lease ends). PA's renewal cap is `depositCaps.js`.
+- **Rent limits across leases:** CO one increase in 12 months, OR and CA caps (`renewalRentProblems` in `rentSchedule.js`).
+- Not built: the renewal walk-through and an unpaid charge carried to the Settlement card; sending the notices (the Notifications item); New Mexico beyond its two notice rules (leads).

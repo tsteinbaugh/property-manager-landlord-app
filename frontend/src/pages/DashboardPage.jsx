@@ -4,6 +4,7 @@ import { useUser } from "@clerk/clerk-react";
 import { useApi } from "../hooks/useApi";
 import { CardFrame, PageHeader, StatusChip } from "../components/PageSections";
 import { rentSeverity, maintenanceSeverity, severityStyle, buildFlags } from "../lib/domainStatus";
+import { formatDay } from "../lib/dates";
 
 const STATEMENT_TONE = { late: "text-red-700", soon: "text-amber-700", due: "text-stone-700", waiting: "text-stone-600" };
 
@@ -15,6 +16,7 @@ export default function DashboardPage() {
   const [rentStatuses, setRentStatuses] = useState([]);
   const [maintenanceStatuses, setMaintenanceStatuses] = useState([]);
   const [settlementsOpen, setSettlementsOpen] = useState([]);
+  const [ending, setEnding] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,9 +26,11 @@ export default function DashboardPage() {
       api.get("/api/rent-status"),
       api.get("/api/maintenance-status"),
       api.get("/api/rent-status/settlements-open"),
+      api.get("/api/leases/ending"),
     ])
-      .then(([entityData, propertyData, rentStatusData, maintenanceStatusData, settlementData]) => {
+      .then(([entityData, propertyData, rentStatusData, maintenanceStatusData, settlementData, endingData]) => {
         setSettlementsOpen(settlementData);
+        setEnding(endingData);
         setEntities(entityData);
         setProperties(propertyData);
         setRentStatuses(rentStatusData);
@@ -118,6 +122,25 @@ export default function DashboardPage() {
                   {x.tenants.length ? `: ${x.tenants.join(", ")}` : ""}
                 </Link>
                 <span className={`text-sm font-medium ${STATEMENT_TONE[x.depositReturn.tone]}`}>{x.depositReturn.text}</span>
+              </li>
+            ))}
+          </ul>
+        </CardFrame>
+      )}
+
+      {!loading && ending.length > 0 && (
+        <CardFrame id="leases-ending" title="Leases ending" note="Renew, go month to month, or plan the move-out. Shown from 90 days before the end (earlier where a notice is due sooner) until a renewal is signed.">
+          <ul className="divide-y divide-stone-100">
+            {ending.map((x) => (
+              <li key={x.leaseId} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                <Link to={`/leases/${x.leaseId}#lease-end`} className="font-medium text-emerald-700 hover:underline">
+                  {x.property}
+                  {x.tenants.length ? `: ${x.tenants.join(", ")}` : ""}
+                </Link>
+                <span className={`text-sm ${x.ended ? "font-medium text-red-700" : "text-stone-700"}`}>
+                  {x.ended ? `Ended ${formatDay(x.endsOn)}` : `Ends ${formatDay(x.endsOn)}`}
+                  {x.renewalId ? " · renewal started" : x.nextDeadline ? ` · ${x.nextDeadline.label.toLowerCase()} by ${formatDay(x.nextDeadline.by)}` : ""}
+                </span>
               </li>
             ))}
           </ul>

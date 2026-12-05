@@ -1378,3 +1378,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Not re-read (Lexis-hosted): the only rent-increase statute reaches increases after the agreement expires (Miss. Code Ann. § 89-8-17(2)); no notice or cap statute (library searches). The emergency price rule (§ 75-24-25) is event-driven. A Yes hides rent-increase-midterm-ky.
 
 `edu-no-rent-escalation-rule-ms` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

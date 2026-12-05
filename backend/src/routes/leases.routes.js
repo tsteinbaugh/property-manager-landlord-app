@@ -131,7 +131,8 @@ function validateLeaseBody(body) {
   return null;
 }
 
-const { scheduleProblems } = require("../lib/rentSchedule");
+const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSchedule");
+const { renewalGuide, renewalWarnings, renewalDates } = require("../lib/renewal");
 const { depositCapProblem } = require("../lib/depositCaps");
 const { addedPetRentOn, petRentProblem } = require("../lib/addenda");
 const { feeProblem, leaseFeeProblems } = require("../lib/petFees");
@@ -158,6 +159,8 @@ const leaseInclude = {
   fees: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
   tenantDocuments: true,
   moveOut: true,
+  // A renewal's earlier lease: its end and the deposits that carry over (2026-12-04).
+  renews: { select: { id: true, endDate: true, deposits: { select: { amountHeld: true, status: true } } } },
   // The furniture on the move-in inspection fills {{furnishings_inventory}}.
   inspections: { where: { kind: "MOVE_IN" }, select: { items: { where: { specType: "furniture" }, orderBy: { sortOrder: "asc" }, select: { name: true, room: true, condition: true, note: true } } } },
 };
@@ -228,6 +231,71 @@ async function priorLeaseFor(lease) {
   const monthBefore = new Date(new Date(lease.startDate).getTime() - 31 * 24 * 60 * 60 * 1000);
   return !prior.endDate || new Date(prior.endDate) >= monthBefore ? prior : null;
 }
+
+// Renewal (Taylor, 2026-12-04; docs/renewal-research.md). The lease a renewal
+// renews is its renewsLeaseId, or, for leases made before "Renew this lease",
+// the earlier lease found by priorLeaseFor.
+async function renewedLeaseOf(lease) {
+  if (lease.renewsLeaseId) return prisma.lease.findUnique({ where: { id: lease.renewsLeaseId }, include: { deposits: true } });
+  return null;
+}
+
+// When the tenant's stay began: walk back through renewals and earlier leases
+// with the same tenants at the property.
+async function tenancyStartFor(lease) {
+  let current = lease;
+  for (let i = 0; i < 20; i++) {
+    const prior = current.renewsLeaseId
+      ? await prisma.lease.findUnique({ where: { id: current.renewsLeaseId }, include: { leaseTenants: true } })
+      : await priorLeaseFor({ ...current, leaseTenants: current.leaseTenants || (await prisma.leaseTenant.findMany({ where: { leaseId: current.id } })) });
+    if (!prior) break;
+    current = prior;
+  }
+  return current.startDate;
+}
+
+const heldTotal = (deposits) => (deposits || []).filter((d) => d.status === "HELD").reduce((n, d) => n + Number(d.amountHeld || 0), 0);
+
+// A signed renewal takes over the deposits held under the lease it renews
+// (Taylor, 2026-12-04), as its carry-over clause says: each deposit keeps its
+// date received and history. Not when that lease's settlement is open or
+// closed (the deposit is being returned), or when the renewal already holds a
+// deposit of that kind.
+async function carryDepositsOver(renewal) {
+  const prior = await prisma.lease.findUnique({ where: { id: renewal.renewsLeaseId }, include: { deposits: true, settlement: { select: { id: true } } } });
+  if (!prior || prior.settlement) return;
+  const have = new Set((await prisma.deposit.findMany({ where: { leaseId: renewal.id }, select: { type: true } })).map((d) => d.type));
+  for (const d of prior.deposits) {
+    if (d.status !== "HELD" || have.has(d.type)) continue;
+    await prisma.deposit.update({ where: { id: d.id }, data: { leaseId: renewal.id } });
+  }
+}
+
+// The lease page's Renewal card: what the place requires around this lease's
+// end, a renewal already started, and on a renewal, the checks against the
+// lease it renews.
+async function renewalView(lease) {
+  const state = lease.property?.state;
+  if (!state || lease.deleted) return null;
+  const renewals = await prisma.lease.findMany({ where: { renewsLeaseId: lease.id, deleted: false }, select: { id: true, stage: true, startDate: true, endDate: true, monthlyRent: true } });
+  const renews = await renewedLeaseOf(lease);
+  const tenancyStart = await tenancyStartFor(lease);
+  const out = { renewals, renews: null, guide: null, warnings: [] };
+  const ended = Boolean(lease.moveOut) || ["TERMINATED"].includes(lease.status);
+  // A renewal not yet signed shows only what it renews, not its own end.
+  if (lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" && !ended && !(renews && lease.stage !== "SIGNED")) {
+    out.guide = renewalGuide({ state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart, newRent: renewals[0]?.monthlyRent ?? null });
+  }
+  if (renews) {
+    const carriedOver = lease.stage === "SIGNED" ? 0 : heldTotal(renews.deposits);
+    out.renews = { id: renews.id, startDate: renews.startDate, endDate: renews.endDate, monthlyRent: rentOn(renews, renews.endDate) ?? renews.monthlyRent, carriedOver, depositsMoved: lease.stage === "SIGNED" };
+    out.warnings = renewalWarnings({ state, renewal: lease, prior: { ...renews, monthlyRent: out.renews.monthlyRent }, tenancyStart, carriedOver });
+    // The state's own rent limits, read across the two leases (rentSchedule.js).
+    if (!(lease.facts?.rentChanges === true)) out.warnings.push(...renewalRentProblems({ ...lease, facts: {} }, state, renews));
+  }
+  return out;
+}
+
 
 // The security deposit against the state's limit (depositCaps.js). A saved
 // lease reads its tenants' dates of birth, the property's furnished answer and,
@@ -723,6 +791,123 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     res.json(leases.map(withComputedLeaseFields));
   });
 
+  // Leases nearing their end, for the Dashboard (Taylor, 2026-12-04): from 90
+  // days before (earlier where a notice deadline needs it) until a renewal is
+  // signed, the lease goes month to month, or a move-out is recorded.
+  router.get("/ending", async (req, res) => {
+    const today = new Date();
+    const soon = new Date(today.getTime() + 200 * 86400000);
+    const leases = await prisma.lease.findMany({
+      where: { userId: req.currentUser.id, deleted: false, property: { archived: false }, endDate: { not: null, lte: soon }, status: { in: ["ACTIVE", "EXPIRED"] }, leaseType: { not: "MONTH_TO_MONTH" }, moveOut: { is: null }, OR: [{ stage: { not: "DRAFT" } }, { renewsLeaseId: null, startDate: { lte: today } }] },
+      include: { property: { select: { id: true, name: true, address1: true, state: true } }, leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } }, renewals: { where: { deleted: false }, select: { id: true, stage: true } } },
+    });
+    const out = [];
+    for (const lease of leases) {
+      if (lease.renewals.some((r) => r.stage === "SIGNED")) continue;
+      const guide = renewalGuide({ state: lease.property.state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart: await tenancyStartFor(lease), today });
+      if (!guide || guide.remindFrom > today.toISOString().slice(0, 10)) continue;
+      const next = guide.deadlines.find((d) => !d.passed) || null;
+      out.push({
+        leaseId: lease.id,
+        propertyId: lease.property.id,
+        property: lease.property.name || lease.property.address1,
+        tenants: lease.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`),
+        endsOn: guide.endsOn,
+        ended: guide.endsOn < today.toISOString().slice(0, 10),
+        nextDeadline: next ? { label: next.label, by: next.by } : null,
+        renewalId: lease.renewals[0]?.id || null,
+      });
+    }
+    res.json(out.sort((a, b) => a.endsOn.localeCompare(b.endsOn)));
+  });
+
+  // "Renew this lease" (Taylor, 2026-12-04): a new full lease for the same
+  // tenants, as a draft, starting the day after this one ends and running as
+  // long. It copies the tenants, answers, fees and clauses, each clause in
+  // today's library wording (the draft then follows its answers), and the rent
+  // the lease ends on unless a new rent is given. The deposits held move to it
+  // when it's signed; the lease says they carry over.
+  router.post("/:id/renew", async (req, res) => {
+    const lease = await prisma.lease.findUnique({
+      where: { id: req.params.id },
+      include: { leaseTenants: { include: { tenant: { select: { deleted: true } } } }, leaseClauses: { orderBy: { order: "asc" } }, fees: true, moveOut: true, property: { select: { state: true, archived: true } } },
+    });
+    if (!lease || lease.userId !== req.currentUser.id || lease.deleted) return res.status(404).json({ error: "Lease not found" });
+    if (!lease.endDate) return res.status(409).json({ error: "This lease has no end date. A month-to-month tenancy goes on without renewing." });
+    if (lease.moveOut) return res.status(409).json({ error: "The tenants have moved out (see the Move-out card), so there's nothing to renew. Start a new lease instead." });
+    if (lease.property.archived) return res.status(409).json({ error: "Property is archived — unarchive it before adding new records" });
+    const existing = await prisma.lease.findFirst({ where: { renewsLeaseId: lease.id, deleted: false }, select: { id: true } });
+    if (existing) return res.status(409).json({ error: "This lease already has a renewal.", renewalId: existing.id });
+    const tenants = lease.leaseTenants.filter((lt) => !lt.tenant.deleted);
+    if (!tenants.some((lt) => lt.role !== "GUARANTOR")) return res.status(409).json({ error: "This lease has no tenants left to renew with." });
+
+    let monthlyRent = rentOn(lease, lease.endDate) ?? Number(lease.monthlyRent);
+    if (req.body?.monthlyRent !== undefined && req.body.monthlyRent !== "") {
+      const n = Number(req.body.monthlyRent);
+      if (!Number.isFinite(n) || n <= 0) return res.status(400).json({ error: "The new rent must be more than $0." });
+      monthlyRent = n;
+    }
+    const { startDate, endDate } = renewalDates(lease);
+    // Answers about this lease only (the holding deposit, the table of rent
+    // changes) don't carry over; the "Still true?" checks are asked again.
+    const facts = { ...(lease.facts || {}) };
+    for (const k of Object.keys(facts)) if (/^holdingDeposit/.test(k) || ["rentChanges", "rentSchedule"].includes(k)) delete facts[k];
+
+    const versions = await versionsInUse(req.currentUser.id);
+    const ownClauses = await prisma.clause.findMany({ where: { id: { in: lease.leaseClauses.map((c) => c.sourceClauseId).filter(Boolean) } } });
+    const ownById = new Map(ownClauses.map((c) => [c.id, c]));
+    const clauses = [];
+    for (const c of lease.leaseClauses) {
+      if (c.sourceTemplateId) {
+        const tpl = TEMPLATE_BY_ID.get(c.sourceTemplateId);
+        if (!tpl) continue; // retired from the library
+        clauses.push(snapshotFor(tpl, versions));
+      } else if (c.sourceClauseId && ownById.get(c.sourceClauseId)) {
+        const own = ownById.get(c.sourceClauseId);
+        clauses.push({ sourceClauseId: own.id, standsInFor: c.standsInFor, title: own.title, bodyText: own.bodyText, group: own.group });
+      } else {
+        clauses.push({ title: c.title, bodyText: c.bodyText, group: c.group, standsInFor: c.standsInFor });
+      }
+    }
+
+    const created = await prisma.$transaction(async (tx) => {
+      const renewal = await tx.lease.create({
+        data: {
+          userId: req.currentUser.id,
+          propertyId: lease.propertyId,
+          renewsLeaseId: lease.id,
+          startDate,
+          endDate,
+          leaseType: "FIXED",
+          monthlyRent,
+          rentDueDay: lease.rentDueDay,
+          securityDepositAmount: lease.securityDepositAmount,
+          securityDepositTaken: lease.securityDepositTaken,
+          facts,
+          removedClauseKeys: lease.removedClauseKeys,
+          lateFeeCharged: lease.lateFeeCharged,
+          lateFeeAmount: lease.lateFeeAmount,
+          lateFeeGraceDays: lease.lateFeeGraceDays,
+          petPolicy: lease.petPolicy,
+          petRentAmount: lease.petRentAmount,
+          tenantInsuranceMinimumCoverage: lease.tenantInsuranceMinimumCoverage,
+          renewalRentIncreaseCap: lease.renewalRentIncreaseCap,
+        },
+      });
+      await tx.leaseTenant.createMany({ data: tenants.map((lt) => ({ leaseId: renewal.id, tenantId: lt.tenantId, role: lt.role })) });
+      if (lease.fees.length) {
+        await tx.leaseFee.createMany({
+          data: lease.fees.map(({ id, leaseId, createdAt, updatedAt, ...f }) => ({ ...f, leaseId: renewal.id })),
+        });
+      }
+      if (clauses.length) await tx.leaseClause.createMany({ data: clauses.map((c, i) => ({ ...c, leaseId: renewal.id, order: i + 1 })) });
+      return renewal;
+    });
+    await syncDraftClauses(created.id, req.currentUser.id);
+    const full = await prisma.lease.findUnique({ where: { id: created.id }, include: leaseInclude });
+    res.status(201).json(withComputedLeaseFields(full));
+  });
+
   router.get("/:id", async (req, res) => {
     let lease = await prisma.lease.findUnique({
       where: { id: req.params.id },
@@ -740,7 +925,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       where: { propertyId: lease.propertyId, id: { not: lease.id }, deleted: false },
       include: { moveOut: true, settlement: { select: { closedAs: true } }, leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } } },
     });
-    res.json(withComputedLeaseFields({ ...lease, priorLease: lease.facts?.rentChanges === true || lease.property?.state === "PA" ? await priorLeaseFor(lease) : null, rentOverlaps: rentOverlaps(lease, others) }));
+    res.json(withComputedLeaseFields({ ...lease, priorLease: lease.facts?.rentChanges === true || lease.property?.state === "PA" ? await priorLeaseFor(lease) : null, rentOverlaps: rentOverlaps(lease, others), renewal: await renewalView(lease) }));
   });
 
   router.put("/:id", async (req, res) => {
@@ -2208,6 +2393,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
     if (!lease.documentKey) return res.status(409).json({ error: "Upload the signed copy first." });
     await prisma.lease.update({ where: { id: lease.id }, data: { stage: "SIGNED", signedAt: new Date() } });
+    if (lease.renewsLeaseId) await carryDepositsOver(lease);
     const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
     res.json(withComputedLeaseFields(updated));
   });

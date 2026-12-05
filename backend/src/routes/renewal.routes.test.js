@@ -1,0 +1,198 @@
+const request = require("supertest");
+const createApp = require("../app");
+const prisma = require("../lib/prisma");
+const { renewalGuide, renewalWarnings, renewalDates, RULES } = require("../lib/renewal");
+
+const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
+const mockR2 = {
+  getUploadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/upload/${key}`)),
+  getDownloadUrl: vi.fn((key) => Promise.resolve(`https://r2.example.com/download/${key}`)),
+  deleteObject: vi.fn(() => Promise.resolve()),
+  putObject: vi.fn(() => Promise.resolve()),
+};
+const app = createApp({
+  r2: mockR2,
+  clerkMiddleware: () => (req, res, next) => next(),
+  getAuth: (req) => mockGetAuth(req),
+  clerkClient: {
+    users: {
+      getUser: () =>
+        Promise.resolve({ id: "clerk_test_user_1", primaryEmailAddressId: "e1", emailAddresses: [{ id: "e1", emailAddress: "landlord@example.com" }], firstName: "Taylor", lastName: null }),
+    },
+  },
+});
+
+async function resetDatabase() {
+  await prisma.leaseSettlement.deleteMany();
+  await prisma.deposit.deleteMany();
+  await prisma.leaseMoveOut.deleteMany();
+  await prisma.lease.deleteMany();
+  await prisma.tenant.deleteMany();
+  await prisma.property.deleteMany();
+  await prisma.entity.deleteMany();
+  await prisma.user.deleteMany();
+}
+
+const day = (d) => new Date(d).toISOString().slice(0, 10);
+
+describe("renewal rules", () => {
+  it("has a rule for every one of the 56 places", () => {
+    expect(Object.keys(RULES)).toHaveLength(56);
+  });
+
+  it("starts the renewal the day after and runs as long", () => {
+    const d = renewalDates({ startDate: "2026-09-01", endDate: "2027-08-31" });
+    expect(day(d.startDate)).toBe("2027-09-01");
+    expect(day(d.endDate)).toBe("2028-08-31");
+    const six = renewalDates({ startDate: "2026-01-15", endDate: "2026-07-14" });
+    expect([day(six.startDate), day(six.endDate)]).toEqual(["2026-07-15", "2027-01-14"]);
+  });
+
+  it("counts each notice back from the renewal's start", () => {
+    const lease = { startDate: "2026-09-01", endDate: "2027-08-31", monthlyRent: 1800 };
+    const ct = renewalGuide({ state: "CT", lease, today: new Date("2027-05-01") });
+    expect(ct.deadlines).toEqual([expect.objectContaining({ key: "increase", days: 45, by: "2027-07-18", passed: false })]);
+    expect(ct.remindFrom).toBe("2027-06-02");
+    expect(renewalGuide({ state: "WY", lease }).deadlines).toEqual([]);
+  });
+
+  it("varies the period where the law does (New York by stay, Maine by size, Colorado's early offer)", () => {
+    const lease = { startDate: "2026-09-01", endDate: "2027-08-31", monthlyRent: 2000 };
+    expect(renewalGuide({ state: "NY", lease, tenancyStart: "2026-09-01" }).deadlines.map((d) => d.days)).toEqual([60, 60]);
+    expect(renewalGuide({ state: "NY", lease, tenancyStart: "2024-09-01" }).deadlines.map((d) => d.days)).toEqual([90, 90]);
+    expect(renewalGuide({ state: "ME", lease, newRent: 2100 }).deadlines[0].days).toBe(45);
+    expect(renewalGuide({ state: "ME", lease, newRent: 2200 }).deadlines[0].days).toBe(75);
+    const co = renewalGuide({ state: "CO", lease });
+    expect(co.justCause).toBe(true);
+    expect(co.deadlines[0]).toMatchObject({ key: "nonrenewal", days: 91, by: "2027-06-02" });
+    // 91 days plus two weeks to spare.
+    expect(co.remindFrom).toBe("2027-05-18");
+    expect(co.unpaidChargesCanHoldSigning).toBe(false);
+    expect(renewalGuide({ state: "TX", lease }).unpaidChargesCanHoldSigning).toBe(true);
+  });
+
+  it("warns on a renewal: the increase notice, Oregon's deposit, a late signing where the deposit clock may start", () => {
+    const prior = { startDate: "2026-09-01", endDate: "2027-08-31", monthlyRent: 1800 };
+    const renewal = { startDate: "2027-09-01", endDate: "2028-08-31", monthlyRent: 1900, securityDepositAmount: 2400, stage: "DRAFT" };
+    const wa = renewalWarnings({ state: "WA", renewal, prior, today: new Date("2027-07-01") });
+    expect(wa[0]).toMatch(/^The notice date has passed: the rent goes up from \$1,800\.00 to \$1,900\.00, which needs written notice by June 3, 2027/);
+    expect(renewalWarnings({ state: "OR", renewal, prior, tenancyStart: "2026-09-01", carriedOver: 1800 }).join(" ")).toMatch(/at least three months to pay/);
+    expect(renewalWarnings({ state: "WY", renewal, prior }).join(" ")).toMatch(/Sign this renewal before August 31, 2027/);
+    expect(renewalWarnings({ state: "WY", renewal: { ...renewal, stage: "SIGNED" }, prior }).join(" ")).not.toMatch(/Sign this renewal/);
+    expect(renewalWarnings({ state: "CO", renewal: { ...renewal, startDate: "2027-09-15" }, prior }).join(" ")).toMatch(/a gap with no lease/);
+  });
+});
+
+describe("renewal routes", () => {
+  let user, property, tenant, lease;
+
+  afterAll(resetDatabase);
+
+  beforeEach(async () => {
+    mockGetAuth.mockReturnValue({ userId: "clerk_test_user_1" });
+    await resetDatabase();
+    user = await prisma.user.create({ data: { clerkId: "clerk_test_user_1", email: "landlord@example.com", name: "Taylor" } });
+    const entity = await prisma.entity.create({ data: { userId: user.id, legalName: "Steinbaugh Estates LLC", entityType: "LLC" } });
+    property = await prisma.property.create({ data: { entityId: entity.id, userId: user.id, address1: "123 Main St", city: "Frederick", state: "CO", zip: "80530" } });
+    tenant = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Jamie", lastName: "Rivera", applicationStatus: "APPROVED" } });
+    lease = await prisma.lease.create({
+      data: {
+        propertyId: property.id,
+        userId: user.id,
+        startDate: new Date("2026-09-01"),
+        endDate: new Date("2027-08-31"),
+        leaseType: "FIXED",
+        monthlyRent: "1800.00",
+        securityDepositTaken: true,
+        securityDepositAmount: "1800.00",
+        stage: "SIGNED",
+        signedAt: new Date("2026-08-20"),
+        facts: { holdingDeposit: true, holdingDepositAmount: 200, rentChanges: true, rentSchedule: [{ start: "2027-03-01", amount: 1850 }] },
+      },
+    });
+    await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: tenant.id, role: "PRIMARY" } });
+    await prisma.leaseFee.create({ data: { leaseId: lease.id, name: "Trash", amount: "25.00", frequency: "MONTHLY", required: true, due: "WITH_RENT" } });
+    await prisma.leaseClause.create({ data: { leaseId: lease.id, sourceTemplateId: "holdover", title: "Old title", bodyText: "Old wording", frozenText: "Old wording, filled in", group: "Default & Termination", order: 1 } });
+    await prisma.deposit.create({ data: { userId: user.id, entityId: entity.id, propertyId: property.id, leaseId: lease.id, type: "SECURITY", amountHeld: "1800.00", dateReceived: new Date("2026-08-20") } });
+  });
+
+  it("makes a draft for the same tenants, starting the day after, at the rent the lease ends on", async () => {
+    const res = await request(app).post(`/api/leases/${lease.id}/renew`).send({});
+    expect(res.status).toBe(201);
+    const r = res.body;
+    expect(r.stage).toBe("DRAFT");
+    expect(r.renewsLeaseId).toBe(lease.id);
+    expect([day(r.startDate), day(r.endDate)]).toEqual(["2027-09-01", "2028-08-31"]);
+    expect(Number(r.monthlyRent)).toBe(1850);
+    expect(r.leaseTenants.map((lt) => lt.tenantId)).toEqual([tenant.id]);
+    expect(r.fees.map((f) => f.name)).toEqual(["Trash"]);
+    // Answers about the earlier lease only don't come along.
+    expect(r.facts.holdingDeposit).toBeUndefined();
+    expect(r.facts.rentSchedule).toBeUndefined();
+    // Today's library wording, not the earlier lease's frozen text.
+    const holdover = r.leaseClauses.find((c) => c.sourceTemplateId === "holdover");
+    expect(holdover.bodyText).not.toBe("Old wording");
+    expect(holdover.frozenText).toBeNull();
+    // The carry-over clause goes on, filled from the earlier lease.
+    const carry = r.leaseClauses.find((c) => c.sourceTemplateId === "deposit-carryover-renewal");
+    expect(carry).toBeTruthy();
+    const page = await request(app).get(`/api/leases/${r.id}`);
+    const shown = page.body.leaseClauses.find((c) => c.sourceTemplateId === "deposit-carryover-renewal");
+    expect(shown.resolvedBodyText).toMatch(/ends on 8\/31\/2027/);
+    expect(shown.resolvedBodyText).toMatch(/totaling \$1,800\.00/);
+    expect(page.body.renewal.renews).toMatchObject({ id: lease.id, carriedOver: 1800, depositsMoved: false });
+    // A draft renewal shows what it renews, not its own end.
+    expect(page.body.renewal.guide).toBeNull();
+  });
+
+  it("takes a new rent, and refuses a second renewal or one after a move-out", async () => {
+    const res = await request(app).post(`/api/leases/${lease.id}/renew`).send({ monthlyRent: 1900 });
+    expect(Number(res.body.monthlyRent)).toBe(1900);
+    const again = await request(app).post(`/api/leases/${lease.id}/renew`).send({});
+    expect(again.status).toBe(409);
+    expect(again.body.renewalId).toBe(res.body.id);
+    await prisma.lease.update({ where: { id: res.body.id }, data: { deleted: true, deletedAt: new Date() } });
+    await prisma.leaseMoveOut.create({ data: { leaseId: lease.id, reason: "TERM_ENDED", movedOutOn: new Date("2027-08-31") } });
+    expect((await request(app).post(`/api/leases/${lease.id}/renew`).send({})).body.error).toMatch(/moved out/);
+  });
+
+  it("shows the ending lease's deadlines and its renewal", async () => {
+    const renewal = (await request(app).post(`/api/leases/${lease.id}/renew`).send({ monthlyRent: 1900 })).body;
+    const page = await request(app).get(`/api/leases/${lease.id}`);
+    expect(page.body.renewal.renewals.map((x) => x.id)).toEqual([renewal.id]);
+    expect(page.body.renewal.guide).toMatchObject({ endsOn: "2027-08-31", justCause: true });
+    expect(page.body.renewal.guide.deadlines[0]).toMatchObject({ key: "nonrenewal", by: "2027-06-02" });
+  });
+
+  it("moves the deposits held to the renewal when it's signed", async () => {
+    const renewal = (await request(app).post(`/api/leases/${lease.id}/renew`).send({})).body;
+    await prisma.lease.update({ where: { id: renewal.id }, data: { stage: "OUT_FOR_SIGNING", documentKey: `leases/${renewal.id}/signed.pdf` } });
+    expect((await request(app).post(`/api/leases/${renewal.id}/mark-signed`).send({})).status).toBe(200);
+    const deposits = await prisma.deposit.findMany({ where: { propertyId: property.id } });
+    expect(deposits.map((d) => [d.leaseId, Number(d.amountHeld), day(d.dateReceived)])).toEqual([[renewal.id, 1800, "2026-08-20"]]);
+  });
+
+  it("doesn't move a deposit whose return has started", async () => {
+    const renewal = (await request(app).post(`/api/leases/${lease.id}/renew`).send({})).body;
+    await prisma.leaseSettlement.create({ data: { leaseId: lease.id } });
+    await prisma.lease.update({ where: { id: renewal.id }, data: { stage: "OUT_FOR_SIGNING", documentKey: "k" } });
+    await request(app).post(`/api/leases/${renewal.id}/mark-signed`).send({});
+    expect((await prisma.deposit.findFirst()).leaseId).toBe(lease.id);
+  });
+
+  it("lists leases nearing their end for the Dashboard, until a renewal is signed", async () => {
+    const end = new Date(Date.now() + 60 * 86400000);
+    const start = new Date(end.getTime() - 364 * 86400000);
+    await prisma.lease.update({ where: { id: lease.id }, data: { startDate: start, endDate: end, facts: {} } });
+    const far = await prisma.lease.create({ data: { propertyId: property.id, userId: user.id, startDate: new Date(), endDate: new Date(Date.now() + 300 * 86400000), leaseType: "FIXED", monthlyRent: "1000.00", stage: "SIGNED" } });
+    let list = (await request(app).get("/api/leases/ending")).body;
+    expect(list.map((x) => x.leaseId)).toEqual([lease.id]);
+    expect(list[0]).toMatchObject({ property: "123 Main St", tenants: ["Jamie Rivera"], renewalId: null, ended: false });
+    const renewal = (await request(app).post(`/api/leases/${lease.id}/renew`).send({})).body;
+    expect((await request(app).get("/api/leases/ending")).body[0].renewalId).toBe(renewal.id);
+    await prisma.lease.update({ where: { id: renewal.id }, data: { stage: "SIGNED" } });
+    list = (await request(app).get("/api/leases/ending")).body;
+    expect(list).toEqual([]);
+    expect(far.id).toBeTruthy();
+  });
+});

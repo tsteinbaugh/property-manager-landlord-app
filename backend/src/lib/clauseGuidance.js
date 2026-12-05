@@ -2137,6 +2137,7 @@ const CLAUSE_GUIDANCE = {
   "animal-care-access-ct": {"useWhen": "An animal is permitted at the property.", "education": {"CT": ["edu-animal-care-access-ct"]}},
   "special-district-disclosure-ms": {"useWhen": "The property is within a public improvement district established under Miss. Code Ann. Title 19, Chapter 31.", "education": {"MS": ["edu-special-district-disclosure-ms"]}},
   "utility-cosigner-reimbursement-as": {"useWhen": "The tenant will hold electric, water or solid waste service in the tenant's own name with the American Samoa Power Authority.", "education": {"AS": ["edu-municipal-utility-lien-as"]}},
+  "deposit-carryover-renewal": {"useWhen": "This lease renews an earlier lease with the same tenants, and you keep holding their deposit.", "education": {}},
 };
 
 module.exports = { CLAUSE_GUIDANCE };

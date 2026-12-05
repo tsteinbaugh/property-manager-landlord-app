@@ -182,6 +182,9 @@ const DERIVED = {
     if (a === null || a === undefined) return null;
     return Number(a) > 0;
   },
+  // A lease made with "Renew this lease" (2026-12-04).
+  // Unknown until the lease is saved, so an empty context hides nothing.
+  "lease.isRenewal": ({ lease }) => (lease?.id ? Boolean(lease.renewsLeaseId) : null),
   "lease.leaseType": ({ lease }) => lease?.leaseType ?? null,
   "lease.startDate": ({ lease }) => iso(lease?.startDate),
   "lease.endDate": ({ lease }) => iso(lease?.endDate),

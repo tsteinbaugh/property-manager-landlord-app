@@ -3813,3 +3813,8 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The Rent card's table of rent changes fills `rent-escalation-va`; a Yes picks it. Va. Code § 55.1-1204.1 requires the rent due per payment period for the lease period on the first page: with the table, fee-disclosure-statement-va's {{rent_itemization}} now lists every scheduled base rent, so the clause's 'These amounts are listed in the fee disclosure statement' holds.
 
 `edu-rent-escalation-va` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

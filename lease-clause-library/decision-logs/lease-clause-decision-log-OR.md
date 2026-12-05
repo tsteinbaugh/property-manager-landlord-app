@@ -1695,3 +1695,7 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 
 The three-violations nonrenewal bullet gave no notice period. ORS 90.427(7)(c) (read 2026-12-04) ends the tenancy on the fixed term's ending date or a date at least 90 days after delivery, whichever is later, and (9)(a) makes a violation cost three months' rent plus actual damages. Both added.
 
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

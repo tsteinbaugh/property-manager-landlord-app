@@ -10665,3 +10665,8 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 ## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
 
 `required-fees-mn`: with a rent table, the Total Monthly Payment now lists each rent period's total after the starting one (`{{total_monthly_payment_changes}}`, filled from the table and the Fees, printing nothing without a table). Minn. Stat. § 504B.120, subd. 1, re-read on revisor.mn.gov: the total must be on the first page, and the statute doesn't say which period's total to give when the rent changes, so every period's is given (treble damages under subd. 2).
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

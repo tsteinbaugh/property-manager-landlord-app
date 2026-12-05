@@ -1,0 +1,232 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useApi } from "../hooks/useApi";
+import { CardFrame } from "./PageSections";
+import { editButton } from "./LeaseCard";
+import { formatDay } from "../lib/dates";
+
+// The end of a lease (Taylor, 2026-12-04/05; research in docs/renewal-research.md).
+// The lease page's top card carries one line (when the lease ends and the next
+// notice date) and a "Lease end" button. A fixed-term lease's chooser offers
+// Renew, Month to month or Move out; a month-to-month lease's, Move out only
+// (which also covers leaving early). Once a choice is made, the line shows it:
+// the renewal, "month to month", or the Move-out card below. A renewal lease
+// has its own card saying what it renews and the deposit carried over.
+// Everything warns; nothing blocks.
+
+const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const STAGE = { DRAFT: "draft", OUT_FOR_SIGNING: "out for signing", SIGNED: "signed" };
+const today = () => new Date().toISOString().slice(0, 10);
+
+// The Renewal card, on a lease made with Renew.
+export default function RenewalCard({ lease }) {
+  const r = lease.renewal?.renews;
+  if (!r) return null;
+  const warnings = lease.renewal.warnings || [];
+  const required = lease.securityDepositTaken === false ? 0 : Number(lease.securityDepositAmount || 0);
+  const diff = Math.round((required - r.carriedOver) * 100) / 100;
+  return (
+    <CardFrame id="renewal-of" title="Renewal" alwaysEditable>
+      <p className="text-stone-700">
+        This lease renews the{" "}
+        <Link to={`/leases/${r.id}`} className="text-emerald-700 hover:underline">
+          lease that ends {formatDay(r.endDate)}
+        </Link>{" "}
+        (rent there: {money(r.monthlyRent)}).
+      </p>
+      {r.depositsMoved ? (
+        <p className="text-stone-600">The deposits held under the earlier lease moved to this one when it was signed. See Deposits held.</p>
+      ) : (
+        <p className="text-stone-600">
+          Deposits held under the earlier lease: {money(r.carriedOver)}. They carry over to this lease when it's signed, as its "Deposit Carried Over" clause says.
+          {required > 0 && diff > 0 && ` This lease asks for ${money(required)}, so ${money(diff)} more is to collect.`}
+          {required > 0 && diff < 0 && ` This lease asks for ${money(required)}, so ${money(-diff)} goes back to the tenant when it starts.`}
+          {r.carriedOver === 0 && " No deposit is recorded as held on the earlier lease; record it there under Deposits held if one was paid."}
+        </p>
+      )}
+      {warnings.length > 0 && (
+        <ul className="space-y-1">
+          {warnings.map((w) => (
+            <li key={w} className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+              {w}
+            </li>
+          ))}
+        </ul>
+      )}
+    </CardFrame>
+  );
+}
+
+// Whether the lease page offers "Lease end": a lease that has started (Move
+// out covers leaving early), or one whose reminder window has opened, with no
+// move-out recorded yet. Not on a renewal still being drafted or signed.
+export function leaseEndOffered(lease) {
+  if (lease.deleted || lease.moveOut) return false;
+  if (lease.renewal?.renews && lease.stage !== "SIGNED") return false;
+  const started = lease.startDate && String(lease.startDate).slice(0, 10) <= today();
+  const g = lease.renewal?.guide;
+  return Boolean(started || (g && g.remindFrom <= today()));
+}
+
+// The top card's line and chooser.
+export function LeaseEnd({ lease, onSaved, onMoveOut }) {
+  const api = useApi();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState(null);
+  const [rent, setRent] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const g = lease.renewal?.guide || null;
+  const renewal = lease.renewal?.renewals?.[0] || null;
+  const monthToMonth = lease.status === "MONTH_TO_MONTH" || lease.leaseType === "MONTH_TO_MONTH" || !lease.endDate;
+  const next = g?.deadlines.find((d) => !d.passed) || null;
+  const passed = g?.deadlines.filter((d) => d.passed) || [];
+  const ended = lease.endDate && String(lease.endDate).slice(0, 10) < today();
+  const increaseRule = g?.deadlines.find((d) => d.key === "increase")?.text || g?.increase || null;
+
+  async function renew(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await api.post(`/api/leases/${lease.id}/renew`, rent ? { monthlyRent: Number(rent) } : {});
+      navigate(`/leases/${created.id}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function goMonthToMonth() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.put(`/api/leases/${lease.id}`, { status: "MONTH_TO_MONTH" });
+      setOpen(false);
+      onSaved?.();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // What's already decided, in place of the next notice date.
+  const decided = renewal ? (
+    <>
+      <Link to={`/leases/${renewal.id}`} className="text-emerald-700 hover:underline">
+        Renewal
+      </Link>{" "}
+      from {formatDay(renewal.startDate)} at {money(renewal.monthlyRent)} ({STAGE[renewal.stage]})
+    </>
+  ) : lease.status === "MONTH_TO_MONTH" && lease.leaseType !== "MONTH_TO_MONTH" && lease.endDate ? (
+    <>month to month after it</>
+  ) : null;
+
+  return (
+    <div id="lease-end" className="scroll-mt-4 space-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span className="text-stone-700">
+          {lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" ? `${ended ? "Ended" : "Ends"} ${formatDay(lease.endDate)}` : "Month to month"}
+          {decided ? <> · {decided}</> : next ? ` · ${next.label.toLowerCase()} by ${formatDay(next.by)}` : ""}
+        </span>
+        {!decided && passed.length > 0 && <span className="text-xs font-medium text-red-700">{passed.map((d) => `${d.label.toLowerCase()} was due ${formatDay(d.by)}`).join("; ")}</span>}
+        <button type="button" onClick={() => setOpen(!open)} className={editButton}>
+          {open ? "Close" : "Lease end"}
+        </button>
+      </div>
+
+      {open && (
+        <div className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm">
+          <div className="flex flex-wrap gap-2">
+            {!monthToMonth && !renewal && <Choice label="Renew" on={choice === "renew"} onClick={() => setChoice("renew")} />}
+            {!monthToMonth && !renewal && <Choice label="Month to month" on={choice === "mtm"} onClick={() => setChoice("mtm")} />}
+            <Choice label="Move out" on={choice === "out"} onClick={() => setChoice("out")} />
+          </div>
+
+          {!choice && g && !monthToMonth && (
+            <div className="space-y-1 text-xs text-stone-600">
+              {g.deadlines.map((d) => (
+                <p key={d.key} className={d.passed ? "text-red-800" : ""}>
+                  <span className="font-medium">
+                    {d.label}: by {formatDay(d.by)}
+                    {d.passed ? " (passed)" : ""}.
+                  </span>{" "}
+                  {d.text}
+                </p>
+              ))}
+              {[g.increase, g.nonrenewal].filter(Boolean).map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+            </div>
+          )}
+
+          {choice === "renew" &&
+            (lease.property?.archived ? (
+              <p className="text-xs text-stone-600">This property is archived: unarchive it to renew.</p>
+            ) : (
+              <form onSubmit={renew} className="space-y-2">
+                <p className="text-xs text-stone-600">
+                  Makes a new lease for the same tenants, as a draft, starting {g ? formatDay(g.renewalStart) : "the day after this one ends"}, with this lease's answers, fees and clauses in today's wording. The deposits held carry over when it's signed.
+                </p>
+                {increaseRule && <p className="text-xs text-stone-600">{increaseRule}</p>}
+                <p className="text-xs text-stone-600">
+                  {g?.unpaidChargesCanHoldSigning === false
+                    ? "Here, not renewing is limited, so a charge the tenants owe for damage isn't by itself a reason not to renew: bill it."
+                    : "If the tenants owe you for damage, you may make paying it a condition of signing the renewal."}
+                </p>
+                {g?.deposit && <p className="text-xs text-stone-600">{g.deposit}</p>}
+                {g?.returnAtEnd && <p className="text-xs text-amber-800">Sign the renewal before {formatDay(g.endsOn)}: this place's deposit law starts its return clock when a lease ends and says nothing about renewals.</p>}
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="text-xs text-stone-600">
+                    New monthly rent (blank keeps {money(lease.monthlyRent)})
+                    <input type="number" step="0.01" min="0.01" value={rent} onChange={(e) => setRent(e.target.value)} className="mt-1 block w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                  </label>
+                  <button type="submit" disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                    Make the renewal
+                  </button>
+                </div>
+              </form>
+            ))}
+
+          {choice === "mtm" && (
+            <div className="space-y-2">
+              {g?.staying && <p className="text-xs text-stone-600">{g.staying}</p>}
+              <p className="text-xs text-stone-600">Rent Tracker keeps billing each month on this lease's terms after {formatDay(lease.endDate)}, until a move-out is recorded.</p>
+              <button type="button" onClick={goMonthToMonth} disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                Continue month to month
+              </button>
+            </div>
+          )}
+
+          {choice === "out" && (
+            <div className="space-y-2">
+              <p className="text-xs text-stone-600">The tenants are leaving or have left: at the lease's end, on notice, early, or by eviction. The Move-out card records how and when; the move-out inspection and the settlement follow it.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onMoveOut?.();
+                }}
+                className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              >
+                Record the move-out
+              </button>
+            </div>
+          )}
+          {error && <p className="text-xs text-red-700">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Choice({ label, on, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className={`rounded-full border px-3 py-1 text-sm ${on ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-stone-300 bg-white text-stone-700 hover:bg-stone-100"}`}>
+      {label}
+    </button>
+  );
+}

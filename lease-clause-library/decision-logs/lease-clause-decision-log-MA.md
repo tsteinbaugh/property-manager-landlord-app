@@ -992,3 +992,8 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The Rent card's table of rent changes fills {{rent_change_terms}} in `rent-increase-terms-ma`; a Yes picks it and a No hides it. 940 CMR 3.17(3)(a)2 makes it unfair to omit 'clearly and conspicuously in the rental agreement the conditions upon which an automatic increase in rent shall be determined' (the library's quote, MA log §1; mass.gov is blocked and was not re-read). A table of exact amounts and dates leaves nothing to be determined, and it prints in the body of the lease under this clause's heading in the lease's own type, so it meets the condition; the clause's text is unchanged. Retaliation: a 'notice ... of increase in rent' within six months after protected activity is presumed a reprisal (G.L. c. 186, § 18, read on malegislature.gov 2026-11-29), so the clause promises no separate notice before each step; the signed lease is the landlord's evidence that the step predates any complaint.
 
 `edu-rent-escalation-retaliation-ma` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

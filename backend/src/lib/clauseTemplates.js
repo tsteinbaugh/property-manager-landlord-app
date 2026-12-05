@@ -22662,6 +22662,16 @@ const CLAUSE_TEMPLATES = [
     bodyText:
       "UTILITY ACCOUNTS LANDLORD CO-SIGNS. Tenant understands that the American Samoa Power Authority requires Landlord, as owner, to co-sign Tenant's application for service or the transfer of an account to Tenant, and holds Landlord responsible for Tenant's past-due bills on that account. Tenant will keep every such account current and will not leave a balance owing on it when Tenant moves out. If Landlord pays the Authority any amount owed on an account Landlord co-signed for Tenant, for service during the Term or until Tenant returns possession of the property, Tenant will repay Landlord that amount within {{utility_reimbursement_days}} days after Landlord gives Tenant written notice of the payment with a copy of the Authority's bill or receipt. This repayment returns the Authority's own charges to Landlord: it is not a fee or charge of Landlord's, and Landlord will add nothing to it. An amount Tenant does not repay when due is a default under this Lease, and Landlord may apply the Security Deposit to it as this Lease allows.",
   },
+  // Security Deposit
+  {
+    id: "deposit-carryover-renewal",
+    title: "Deposit Carried Over From the Earlier Lease",
+    group: "Security Deposit",
+    states: ["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "PR", "GU", "VI", "AS", "MP"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Deposit Carried Over. This Lease renews Tenant's lease of the Premises that ends on {{previous_lease_end_date}}. Landlord and Tenant agree that the deposits Landlord holds under that lease, totaling {{deposit_carried_over}}, are not refunded when that lease ends. They carry over to this Lease: from the start of this Lease, Landlord holds them under this Lease's terms, and they count toward the deposits this Lease requires. If this Lease requires more, Tenant will pay the difference when this Lease says its deposit is due. If they are more than this Lease requires, Landlord will refund the difference to Tenant when this Lease begins. Carrying the deposits over does not change any right either party has under the law to interest on them.",
+  },
 ];
 
 module.exports = { CLAUSE_TEMPLATES };

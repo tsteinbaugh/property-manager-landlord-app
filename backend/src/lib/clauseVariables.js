@@ -1120,6 +1120,11 @@ function registeredAgentFor(entity, property) {
   return { name: entity.registeredAgent, address: entity.registeredAgentAddress };
 }
 
+function carriedOver(prior) {
+  const held = (prior?.deposits || []).filter((d) => d.status === "HELD").reduce((n, d) => n + Number(d.amountHeld || 0), 0);
+  return held > 0 ? money(held) : null;
+}
+
 // Flat dict of {{variable}} values resolved from data the lease already has
 // linked (Property/Entity/Tenant/Occupant/Appliance/Deposit), not new
 // structured fields invented just to back a variable. Anything not already
@@ -1165,6 +1170,10 @@ function buildVariableContext({ lease, property, entity, tenants, occupants = []
     tenant_insurance_minimum: money(lease.tenantInsuranceMinimumCoverage),
     start_date: formatDate(lease.startDate),
     end_date: formatDate(lease.endDate),
+    // A renewal's earlier lease (2026-12-04): its end date and the deposits it
+    // holds, which carry over. Blank once none are recorded.
+    previous_lease_end_date: formatDate(lease.renews?.endDate),
+    deposit_carried_over: carriedOver(lease.renews),
     tenant_names: renters.length > 0 ? renters.map(fullName).join(", ") : null,
     // Filled only when every tenant has one, so no tenant is silently left out.
     tenant_email: joinOrNull(renters.map((t) => t.email)),
@@ -1269,6 +1278,8 @@ function substituteVariables(bodyText, context, { named = false } = {}) {
 
 // Where the variables that aren't clause fields come from, for the blank list.
 const SOURCE = {
+  previous_lease_end_date: ["Earlier lease's end date", "the lease this one renews"],
+  deposit_carried_over: ["Deposit carried over", "the Deposits held on the lease this one renews"],
   monthly_rent: ["Monthly rent", "this lease"],
   security_deposit: ["Security deposit", "this lease"],
   pet_deposit: ["Pet deposit", "this lease's Deposits"],

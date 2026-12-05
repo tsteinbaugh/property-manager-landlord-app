@@ -18,6 +18,8 @@ export const SECTIONS = [
     title: "Basics",
     cards: [
       { kind: "fields", anchor: "term", title: "Term", core: ["startDate", "endDate", "leaseType", "status"], blanks: ["Start date", "End date"], ids: ["seasonal", "seasonalDescription", "tenantOtherResidence", "holdoverDailyRate"] },
+      // Lease end and renewal (Taylor, 2026-12-04): RenewalCard.jsx.
+      { kind: "renewalPlan" },
       { kind: "fields", anchor: "renewal", title: "Renewal", core: ["renewalRentIncreaseCap"], blanks: ["Renewal rent increase cap"], ids: ["renewalNoticeDays"] },
       { kind: "fields", anchor: "situations", title: "Special situations", ids: ["foreclosureUnderway", "foreclosureContact", "foreclosureSale", "contractForDeedCancellation", "brokerInvolved"] },
     ],

@@ -569,3 +569,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Not re-read (Lexis-hosted; legvi.org refused): no statute regulates escalation clauses; the 1947 rent-control subchapter's status (28 V.I.C. §§ 831-846) is for the courts and edu-rent-escalation-vi already gives the cautious course; the emergency price freeze includes rents (23 V.I.C. § 1005(g)(10)), event-driven; Bill 36-0022 (rent-increase notice) is pending, not enacted. A Yes hides rent-increase-midterm-ky.
 
 `edu-rent-escalation-vi` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

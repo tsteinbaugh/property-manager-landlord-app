@@ -2261,3 +2261,8 @@ The BUILDER note on `rent-single-figure-nv` ("every mandatory monthly fee ... mu
 ## Required fees list from the Fees card; no separate base-rent figure (Claude Code, 2026-11-30)
 
 `required-fees-nv`'s {{required_fees_list}} is built from the Fees card: each required monthly charge with its amount and purpose, marked as included in the Monthly Rent, then each other required fee with when it's due and its purpose (NRS 118A.200(3)(e): "Fees which are required and the purposes for which they are required"). The base rent is not printed as its own figure: NRS 118A.200(6) applies "in each place where a landlord lists the amount of rent due", and 118A.200(9) makes a nonconforming provision void and its use unlawful. Whether a base-rent line in a breakdown is such a place is for the courts, so the cautious course leaves it out; the fees and the single figure are both stated. No clause text changed.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

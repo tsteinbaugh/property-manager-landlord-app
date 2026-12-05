@@ -1037,3 +1037,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Cód. Civ. arts. 1249, 1335, 1340 (Ley 55-2020 as signed, SUTRA) read; rent is what the parties agree, and a schedule fixed at signing is not a unilateral change under art. 1249(b); no notice or cap statute; the emergency freeze (Ley 52-2019) is event-driven and not re-read (OGP unreachable).
 
 `edu-rent-escalation-pr` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

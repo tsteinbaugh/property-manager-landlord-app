@@ -2158,3 +2158,8 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the last sentence's exception now reads 'except as any Section of this Lease that passes on increases in taxes, insurance or utility costs, if used, provides' (was 'any tax and insurance escalation Section'), so a utility or operating-cost pass-through clause the lease also uses (Michigan's rent-cost-adjustment-mi, Georgia's rent-escalation-ga) is not contradicted by 'will not change during the Term in any other way'. Checked against each tagged state: it only names the lawful pass-through clauses a lease may already carry, and changes nothing where none is used.
 
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

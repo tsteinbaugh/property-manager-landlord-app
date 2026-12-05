@@ -2158,3 +2158,8 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 ## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
 
 Re-read in Chrome on ilga.gov: 765 ILCS 721/5, /15, /20 (retaliation, including a rent increase; an action begun before the protected activity isn't retaliatory; the one-year presumption doesn't arise when the activity came after) and 50 ILCS 825/5, /10 (no local rent control). They match the earlier reads.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

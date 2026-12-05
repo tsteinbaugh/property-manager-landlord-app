@@ -2229,3 +2229,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. A.R.S. §§ 33-1312, 33-1314, 33-1329, 33-1375, 33-1381 read on azleg.gov; no notice, cap or frequency rule; the retaliation presumption (§ 33-1381(B)) is for the courts as to an agreed step. A Yes hides rent-increase-midterm-ky.
 
 `edu-rent-escalation-az` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

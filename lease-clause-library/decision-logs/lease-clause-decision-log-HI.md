@@ -542,3 +542,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
 
 Maui wildfire proclamation updated in `edu-emergency-rent-freeze-hi`, `edu-disaster-displaced-guests-hi` and `edu-emergency-termination-limits-hi`: the Thirty-Fourth (November 6, 2026, through December 15, 2026) replaces the Thirty-Second; read from governor.hawaii.gov (PDF read by OCR). The rent limit, the hotel-stay order and the statewide suspension of HRS § 127A-30 are unchanged.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

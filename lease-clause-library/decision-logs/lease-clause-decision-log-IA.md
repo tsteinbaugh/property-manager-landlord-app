@@ -1910,3 +1910,8 @@ Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" 
 ## Scheduled rent changes from the Rent card (Claude Code, 2026-11-29)
 
 Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card, each place once its law is read. Not offered. Iowa Code § 562A.13(5) (read on legis.iowa.gov 2026-11-29): 'Each tenant shall be notified, in writing, of any rent increase at least thirty days before the effective date. Such effective date shall not be sooner than the expiration date of original rental agreement or any renewal or extension thereof.' Nothing exempts an increase agreed in the original lease; whether a pre-agreed step is a 'rent increase' is for the courts, and no clause wording works under the reading that it is, so the Rent card doesn't ask in Iowa (edu-rent-escalation-ia already says this).
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

@@ -76,6 +76,12 @@ const PICKED_RULES = {
       { condition: { fact: "lease.rentChanges", op: "eq", value: true }, warning: "The rent changes during this lease, but the lease has no clause listing the changes.", added: "Added because the rent changes during the lease." },
     ]),
   ),
+  // The deposit carry-over clause on a renewal (Taylor, 2026-12-04).
+  "deposit-carryover-renewal": {
+    condition: { fact: "lease.isRenewal", op: "eq", value: true },
+    warning: "This lease renews an earlier one, but has no clause carrying the deposit over.",
+    added: "Added because this lease renews the earlier one, and the deposit carries over.",
+  },
   "no-pets": {
     condition: { fact: "property.petsAllowed", op: "eq", value: false },
     // Not where the law bars a pet ban; an unanswered housing program doesn't stop it.

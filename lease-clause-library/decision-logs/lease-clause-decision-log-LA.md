@@ -1555,3 +1555,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. La. Civ. Code arts. 2676, 2724, 2728 and La. R.S. 29:732 read on legis.la.gov; no frequency, cap or notice rule; the emergency price rule (29:732) is event-driven and whether it reaches rent agreed before the emergency is for the courts.
 
 `edu-rent-escalation-la` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

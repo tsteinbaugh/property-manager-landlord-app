@@ -644,3 +644,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. 21 GCA ch. 48 (§ 48104(a)), 21 GCA § 9110, 18 GCA §§ 51105, 51111 and 5 GCA § 32201 read on col.guamcourts.gov (through P.L. 38-143); the 5% cap in § 51111 doesn't apply to written leases; a Governor's post-disaster rent freeze (§ 32201(c)(21)(B), up to 120 days) is event-driven. A Yes hides rent-increase-midterm-gu.
 
 `edu-rent-escalation-gu` gained a closing pointer to the Rent card's table.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

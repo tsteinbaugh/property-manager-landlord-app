@@ -10,6 +10,11 @@
 const { evaluate } = require("./ruleConditions");
 
 const PICKER_RULES = {
+  // A renewal's deposit carry-over (2026-12-04): only on a lease made with "Renew this lease".
+  "deposit-carryover-renewal": {
+    condition: {"fact":"lease.isRenewal","op":"eq","value":true},
+    note: "when this lease doesn't renew an earlier one",
+  },
   // Added 2026-11-23: the employee-housing clauses (two-part question) and five
   // of the low-confidence drafts, reviewed against each clause's text.
   "employer-housing-pr": {

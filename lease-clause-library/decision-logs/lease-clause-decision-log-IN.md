@@ -1921,3 +1921,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
 
 Re-read in Chrome on the official site: 32-31-5-4, which matches the earlier read (a rent change listed in the signed lease isn't a later modification). Rows noted: `midterm-rent-increase-in`, `edu-midterm-rent-increase-in`, `rent-escalation-la`.
+
+## Shared clause added: `deposit-carryover-renewal` (Claude Code, 2026-12-04)
+
+"Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
+

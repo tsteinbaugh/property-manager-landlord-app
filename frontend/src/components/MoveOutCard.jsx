@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
@@ -184,7 +184,10 @@ function WhereTheyWent({ lt, onSaved }) {
   );
 }
 
-export default function MoveOutCard({ lease, onSaved, addenda = null }) {
+// Hidden until "Lease end" → Move out (Taylor, 2026-12-05): then it opens
+// with its form (`startOpen`), and canceling before anything is saved closes
+// it again (`onCancel`).
+export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen = false, onCancel = null }) {
   const api = useApi();
   const mo = lease.moveOut;
   const reasons = lease.moveOutReasons || [];
@@ -235,6 +238,11 @@ export default function MoveOutCard({ lease, onSaved, addenda = null }) {
     }
     setDraft(init);
   }
+
+  useEffect(() => {
+    if (startOpen && !mo) open();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startOpen]);
 
   async function send(setStatus) {
     setSaving(true);
@@ -434,7 +442,14 @@ export default function MoveOutCard({ lease, onSaved, addenda = null }) {
               <button type="submit" disabled={saving || !draft.reason} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
                 {saving ? "Saving..." : "Save"}
               </button>
-              <button type="button" onClick={() => setDraft(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(null);
+                  if (!mo) onCancel?.();
+                }}
+                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              >
                 Cancel
               </button>
             </div>
