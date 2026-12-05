@@ -4369,3 +4369,14 @@ Round 2's own fixes:
 - **Returns:**
   - December 25, 2029 and January 1, 2030 are back-to-back Tuesday holidays: file December 26, 2029 or later.
   - A spurious `[...]` is removed.
+
+### Prowers and the 15th JD: round 3, rule 80 reads, merge (2026-12-05)
+`check-prowers-2026-12-05-r3.md`: 9 OK, 1 MINOR, 0 serious. The one edit drops research-process words ("later units") from `crt-co-15jd-which-orders-govern`, and it is applied. The checker confirmed that every edit from rounds 1 and 2 is in the text, including round 1's skipped edits that round 2 re-applied.
+
+Rule 80 reads by Claude Code:
+- CJD 05-03 VI.D.3(a)'s ADA sentence, read in the saved PDF: word for word.
+- The weekdays of the dated examples: July 4, 2028, December 25, 2029 and January 1, 2030 are Tuesdays; the October 26, 2027 trial means serving by Friday, October 8, with Columbus Day on October 11.
+
+The spot-check of five rules all matched. All 10 rows are VERIFIED and merged, and the staging file is removed. The 15th JD District Court, Prowers County Court and its Small Claims Division are RESEARCHED.
+
+Lead applied: `crt-co-22jd-which-orders-govern` loses the same kind of research-process words ("a later unit", "for the Dolores unit"); what it claims is unchanged.
