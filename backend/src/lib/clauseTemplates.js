@@ -22907,7 +22907,7 @@ const CLAUSE_TEMPLATES = [
     states: ["MI"],
     tag: "RECOMMENDED",
     choiceGroup: "mi-rent-after-abandonment",
-    choiceGroupDefault: false,
+    choiceGroupDefault: true,
     bodyText:
       "If Tenant abandons the property before the end of the Term, Landlord may retake possession as the law allows and will make reasonable efforts to re-rent the property at a fair rent. Tenant will remain liable for the Rent for the rest of the Term as each installment comes due, less the rent Landlord receives from re-renting the property for any part of that period, plus Landlord's reasonable costs of re-renting, such as advertising and showing the property. Tenant's liability for Rent ends on the day a new tenant's lease begins. Retaking possession or re-renting the property does not by itself release Tenant from this Lease. This Section does not make future Rent due all at once and does not limit any right the law gives Tenant, or anyone acting for Tenant after Tenant's death, to end this Lease early.",
   },

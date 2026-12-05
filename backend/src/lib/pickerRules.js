@@ -346,6 +346,20 @@ const PICKER_RULES = {
     condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
     note: "when the lease is month-to-month",
   },
+  // Mich. Comp. Laws § 554.139(2): the repair covenants may be modified only
+  // where the lease "has a current term of at least 1 year" (MI log §10).
+  "tenant-repair-agreement-mi": {
+    condition: {"all":[{"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},{"fact":"lease.termDays","op":"gte","value":364}]},
+    note: "unless the lease has a fixed Term of at least one year",
+  },
+  "casualty-termination-mi": {
+    condition: {"all":[{"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},{"fact":"lease.termDays","op":"gte","value":364}]},
+    note: "unless the lease has a fixed Term of at least one year",
+  },
+  "rent-acceleration-mi": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
   "reletting-after-abandonment-mi": {
     condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
     note: "when the lease is month-to-month",
