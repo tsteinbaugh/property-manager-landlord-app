@@ -4063,3 +4063,5 @@ Report: `check-sc-15-days-2026-12-05.md`. It checked 9 rows: 9 MINOR, all fixed.
 - **Rule 306 and small claims:** Rule 306 governs small claims timing as part of county court procedure (Rule 501(a): the small claims rules are "additions to C.R.C.P."). District court's Rule 6(a) also counts back, so the course is safe under either reading.
 
 **Lead:** the Pueblo, Fremont and La Plata sheriff rows count back with Columbus Day but don't include the closed-day clause.
+
+The Pueblo, Fremont and La Plata sheriff rows now include the closed-day clause as well (Claude Code, 2026-12-05).
