@@ -3891,3 +3891,20 @@ C.R.S. 2-4-108; 13-6-407(2)(b), 410, 411.5, 501(5); 13-40-104(1)(d), 106, 108, 1
 - `crt-co-5jd-which-orders-govern`: its 2026-13 description could name Clear Creek's reassignment (Judge Jones's recusals to Judge Gregory), if it doesn't already.
 - Resolutions R-10-81 and R-10-95 (the zone mileage and criminal mileage resolutions) aren't linked from the sheriff's pages; if Claude Code can reach them by an allowed route, the service-fees row's "set by resolution" point could be measured.
 - The 2021 eviction PDF is still the sheriff's linked eviction guide; its mobile home park items (A to I) aren't measured (lot rentals are out of scope).
+
+### Chaffee: round 3, rule 80 reads, merge (2026-12-05)
+`check-chaffee-2026-12-05-r3.md`: 4 OK, 3 MINOR, 0 serious. All 3 staging edits and 1 contact edit are applied:
+- the money-case appearance date avoids holidays and closure days and leaves time to serve;
+- two quote pieces were added (the Ask an Attorney flyer; 13-40-110(1)(a)(II)(B));
+- the line 224 contact gives 18-05's full wording.
+
+Round 2's work held up. The round 3 checker recomputed the Monday-holiday squeeze for every weekday from 2026-12-01 to 2027-12-31, and it holds.
+
+Rule 80 read and spot-check: five rules, all matching:
+- 24-11-101(1);
+- 13-40-110(3.5);
+- C.R.C.P. 312(a);
+- 306(a)(2);
+- 18-12-114.5(1).
+
+All 7 rows are VERIFIED and merged. The staging file is removed. Both Chaffee courts are RESEARCHED; the sheriff wasn't drafted because no official page linked its site.
