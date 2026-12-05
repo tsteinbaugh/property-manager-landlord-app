@@ -6,6 +6,7 @@ const PROPERTY_DOCUMENT_KINDS = {
   ASSOCIATION: { label: "Association rules and covenants", card: "association", help: "The association's rules, declaration, covenants and restrictions that apply to residents. Give the tenant offers them on each lease with an association clause." },
   RADON: { label: "Radon test reports", card: "disclosures", help: "Any radon test results or mitigation records you have for the property. Give the tenant offers them where the law has you disclose radon." },
   BED_BUGS: { label: "Bed bug inspection and treatment records", card: "disclosures", help: "Inspection or treatment records for bed bugs. Give the tenant offers them where the law has you disclose bed bug history." },
+  ENVIRONMENTAL_COVENANT: { label: "Environmental covenant or land use restriction", card: "disclosures", help: "A recorded environmental covenant, use restriction or activity and use limitation that affects the property. Give the tenant offers it where the law has you give tenants a copy." },
 };
 
 // A property document uploaded before the lease was made needs the landlord's

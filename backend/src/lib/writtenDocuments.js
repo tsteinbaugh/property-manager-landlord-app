@@ -97,9 +97,61 @@ const WRITERS = {
       ];
     },
   },
+
+  // C.R.S. § 40-10.1-805(2), (4)(b) (read 2026-12-05 from the official 2026
+  // C.R.S.): a property owner with tenants issues each tenant "a written
+  // document containing any applicable parking regulations before the
+  // regulations are adopted or amended or before the person agrees to be a
+  // tenant"; where vehicles may be immobilized, (4)(a)(II) also needs notice
+  // that a vehicle parked in violation "is subject to immobilization at the
+  // vehicle owner's expense". The Parking card's answers fill what they can.
+  "parking-rules-co": {
+    title: "Parking Regulations",
+    cite: "C.R.S. § 40-10.1-805",
+    questions: [
+      { key: "rules", type: "text", label: "The parking rules", help: "Each rule tenants, occupants and guests must follow: where and when vehicles may park, which vehicles are allowed, permits or tags, snow removal and the like. What the Parking card already says about spaces and guest parking is filled in for you." },
+      { key: "boot", type: "yesno", label: "Can a vehicle parked against these rules be booted (immobilized)?", help: "If so, the law has the document say the vehicle is subject to immobilization at the owner's expense." },
+      { key: "tow", type: "yesno", label: "Can a vehicle parked against these rules be towed?" },
+      { key: "change", type: "yesno", label: "Does this change parking rules the tenant already has?", help: "New or changed rules go to every tenant before they take effect." },
+      { key: "effectiveOn", type: "text", label: "When the changed rules take effect", showIf: { key: "change", is: true } },
+    ],
+    warnings(answers, { property }) {
+      const w = [];
+      if (answers.change === true) w.push("Give this to every tenant at the property before the changed rules take effect.");
+      if (property?.facts?.enforcesParkingRules === false && (answers.boot === true || answers.tow === true)) w.push("The property's Parking card says you don't enforce parking or towing rules.");
+      return w;
+    },
+    render(answers, { property, lease }) {
+      const f = property?.facts || {};
+      const lf = lease?.facts || {};
+      const types = { GARAGE: "a garage", DRIVEWAY: "a driveway", ASSIGNED: "assigned spaces", LOT: "a parking lot", STREET: "street parking" };
+      const facts = [];
+      const kinds = (f.parkingTypes || []).filter((t) => types[t]).map((t) => types[t]);
+      if (kinds.length) facts.push(`Parking at the Property: ${kinds.join(", ")}${typeof f.parkingSpaces === "number" ? `, ${f.parkingSpaces} space${f.parkingSpaces === 1 ? "" : "s"} in all` : ""}.`);
+      if (typeof lf.parkingAssigned === "number") facts.push(`Spaces assigned to Tenant: ${lf.parkingAssigned}${lf.parkingSpaceNumbers ? ` (${lf.parkingSpaceNumbers})` : ""}. Tenant and occupants park only there.`);
+      if (f.guestParking === false) facts.push("There is no parking for guests at the Property.");
+      if (f.guestParking === true) facts.push(`Guests may park ${f.guestParkingWhere || "only where marked for guests"}${f.guestParkingLimits && !/^none$/i.test(f.guestParkingLimits.trim()) ? `; limits: ${f.guestParkingLimits}` : ""}.`);
+      const consequences = [answers.boot === true && "immobilization (booting)", answers.tow === true && "towing"].filter(Boolean);
+      return [
+        { text: answers.change === true ? `These parking regulations replace the parking regulations given earlier. They take effect on ${answers.effectiveOn || "________"}.` : "Landlord gives Tenant these parking regulations before Tenant agrees to rent the Property. They apply to Tenant, every occupant and their guests." },
+        ...(facts.length ? [{ heading: "Parking at the Property" }, ...facts.map((text) => ({ text }))] : []),
+        { heading: "Parking rules" },
+        { text: answers.rules || "________" },
+        ...(consequences.length
+          ? [
+              { heading: "Vehicles parked against these rules" },
+              ...(answers.boot === true ? [{ text: "A vehicle parked in violation of these regulations is subject to immobilization at the vehicle owner's expense.", bold: true }] : []),
+              ...(answers.tow === true ? [{ text: "A vehicle parked in violation of these regulations may be towed at the vehicle owner's expense, as the law allows." }] : []),
+            ]
+          : []),
+        { heading: "Tenant's acknowledgment" },
+        { text: "By signing below, Tenant acknowledges receiving these parking regulations." },
+      ];
+    },
+  },
 };
 
-const writerFor = (documentId) => (Object.hasOwn(WRITERS, documentId) ? WRITERS[documentId] : null);
+const writerFor =(documentId) => (Object.hasOwn(WRITERS, documentId) ? WRITERS[documentId] : null);
 const shown = (q, answers) => !q.showIf || answers[q.showIf.key] === q.showIf.is;
 
 // Clean a save; returns { answers } or { error }.
