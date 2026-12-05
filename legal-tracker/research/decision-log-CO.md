@@ -4100,3 +4100,5 @@ Report: `check-clear-creek-2026-12-05-r3.md`. 11 rows: 6 OK, 5 MINOR, 0 serious.
 **Leads:**
 - The clerk rows changed by the mail-filing fix still end "with a fee waiver ... file at the counter or by mail". That wording could say "later papers".
 - Earlier service-fees rows may quote 105.5(1)'s "Except as provided in subsection (2)" in `rule` without it in `quote`.
+
+Wording fix (Claude Code, 2026-12-05): in the 6 clerk rows the mail-filing fix touched, the fee-waiver sentence now reads "file later papers at the counter (window) or by mail", so a new eviction stays at the counter.
