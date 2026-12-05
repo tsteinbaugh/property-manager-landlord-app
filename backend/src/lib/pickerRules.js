@@ -341,6 +341,107 @@ const PICKER_RULES = {
     condition: {"fact":"lease.depositTaken","op":"eq","value":true},
     note: "when the lease takes no security deposit",
   },
+  // Re-renting after abandonment (2026-12-05): only a lease with a fixed term.
+  "reletting-after-abandonment": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-new-tenancy": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-al": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-co": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-ct": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-de": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-fl": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-gu": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-hi": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-il": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-ma": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-md": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-me": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-mt": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-ne": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-nv": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-ny": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-or": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-ri": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-ut": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-va": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-wa": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-wi": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-wv": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
+  "reletting-after-abandonment-wy": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
   "reletting-damages-ms": {
     condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
     note: "when the lease is month-to-month",

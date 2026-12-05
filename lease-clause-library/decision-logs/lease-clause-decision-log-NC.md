@@ -1626,3 +1626,7 @@ The renewal and month-to-month research read this place's statutes against offic
 
 "Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
 
+
+## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
+
+`reletting-after-abandonment`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination, shared with 15 other places. Taylor's decision 2026-12-05 ("All 53 places now"): Colorado's education advises a re-letting clause and the library had one only in CA, MS and MI. If the tenant abandons the property during the term, the landlord may retake possession as the law allows and makes reasonable efforts to re-rent; the tenant stays liable as the rent comes due, as this place's law allows, with no acceleration, and the last sentence keeps any early-termination right the law gives. Read from official text 2026-12-05 (`~/abandonment-research/`), two independent check rounds (round 2: no serious issue; its minor fixes applied and read at merge, rule 80). The row's notes give each sentence's basis. Hidden on a month-to-month lease (pickerRules.js).
