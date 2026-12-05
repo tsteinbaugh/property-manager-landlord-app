@@ -2790,3 +2790,14 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - Writ: mileage fits (gg) only as actual costs, once per location.
   - Security zones: placed on the map with parking between them and Warner Street.
 - The checker answered every drafting question and agreed with the drafters' calls.
+
+### Morgan: round 2 (2026-12-05)
+- `check-morgan-2026-12-05-r2.md`: 13 rows, 0 serious, minor findings in 3 rows. All edits applied:
+  - 4 finding edits, applied by the tool.
+  - 13 housekeeping notes edits, which record rounds 1 and 2 in every row; applied by script.
+  - 2 optional contact edits, applied by hand with the csv module.
+- What the findings fixed:
+  - Service fees: the refund step limited to an unserved summons under (b.5), and the mileage steps tied to their readings.
+  - Eviction papers: the notes now say 504 was read.
+  - Small claims: 504(a), not 515(a), for the sheriff's 15 days.
+- The checker confirmed round 1's contact edits (a6f453a) are in and right.
