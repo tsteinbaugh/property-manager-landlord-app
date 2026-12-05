@@ -4221,3 +4221,8 @@ Report: `check-redo-serious-2026-12-05.md`. 1 SERIOUS and 11 MINOR; all 44 fixes
 - **Wording:** in `rule` and the notes.
 
 Lead: crt-co-adams-sc-no-local-info also says "linked only from".
+
+### Adams money mediation row: round 2 applied (2026-12-05)
+`check-adams-money-2026-12-05-r2.md`: 2 MINOR, 0 serious; 6 edits applied.
+- **ODR fee:** the $120 is now the order's 2020 rate, since ODR fees are set by supreme court order (13-22-305(3)) and may differ today.
+- **Abuse objection:** while it is pending, keep to the order's deadlines.
