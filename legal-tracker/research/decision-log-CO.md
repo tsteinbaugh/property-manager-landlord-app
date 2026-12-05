@@ -4472,3 +4472,10 @@ Lead: `crt-co-14jd-cjo-19-02-audio` also lacks D.3(a).
 
 ### Targeted fix: ADA copies in the 14th JD audio row (2026-12-05)
 `crt-co-14jd-cjo-19-02-audio` now states CJD 05-03 VI.D.3(a): ADA requests for copies of recordings are considered case by case. Its quote was read in the saved directive. The order and the page don't mention it, and the directive controls; the course gives the ADA request. This is the same treatment as the 15th JD row, and it covers the Moffat and Routt small claims rows that point here.
+
+### Grand: round 2 applied (2026-12-05)
+Report: `check-grand-2026-12-05-r2.md`. 8 OK, 2 MINOR, 0 serious; both edits are applied.
+- **Small claims row:** round 1 had dropped D.2(c)'s "sell them", and it is restored. Where 13-6-410 meets D.2(b), the row now uses the VERIFIED rows' conditional wording.
+- **Clerk row:** the notes now say the ext. 7 sentence is quoted.
+
+The calendar was recomputed again, and it matches.
