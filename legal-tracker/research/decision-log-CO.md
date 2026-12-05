@@ -3046,3 +3046,28 @@ C.R.S. 2-4-108; 13-6-403, 410, 411.5; 13-32-101(1)(c)(V); 13-40-104, 107.5, 108,
 
   The sentence names 9058(c) itself, since in some rows it sits after a later clause. The statewide rows were fixed too: `crt-co-cares-adopted-state` gets the cautious course, and `crt-co-cares-30-day-notice` the 1502 sentence plus a Legal Tracker note: recommend no filing until 30 days after the demand in any nonpayment eviction, covered or not. The lease library's `edu-cares-act-notice-co` already explains 1502 and leaves its reach open; no change. Guard OK.
 - Lesson: a check round's fix can add a new error (round 2's "state statute" sentence); read every fix's new claims against the statute, not only the finding it answers.
+
+### Eagle: rule 80 reads, spot-check and merge (2026-12-05)
+- **Rule 80 reads of round 3's changes (Claude Code):**
+  - 38-12-1502(1)-(2): read whole (above).
+  - 30-1-105.5(1)-(2): the zone or ZIP-code mileage alternative, quoted exactly.
+  - 13-6-411.5(1)-(3): the no-Colorado-county course matches (1), and (2) stays open as the VERIFIED venue rows leave it.
+  - 2026-13's two dates: "Effective: February 1, 2026" in the heading and listing, "effective September 15, 2026" in the last paragraph, both in the saved order (media-21444) and the list.
+  - The research note moved out of `rule`.
+  
+  All hold.
+- **Spot-check (five rules, official text):**
+  1. 9058(c), 2023 CO 24 and 38-12-1502: the 30 days, as above.
+  2. 13-6-411.5: small claims venue.
+  3. 13-40-122(1)(a)-(b), (a.5): 48 hours to issue; 10 days to execute, or 30 for SSI, SSDI or Colorado Works with the statute's exceptions attached to the 30 only, and 30 for a documented victim-survivor.
+  4. 30-1-104(1)(gg): actual expenses up to $200 unless the work exceeds two hours, only after a detailed accounting, transportation once per location.
+  5. 13-40-113.5(1)(a)-(b): the remote choice, with the court's discretion within 48 hours, and pro se e-filing of evidence.
+  
+  All five rows match.
+- **Merge:**
+  - 14 rows VERIFIED, notes recording rounds 1-3.
+  - The 3 5th JD district rows go before the first Denver County Court row (a new district). The 11 court rows go at the end.
+  - Earlier rows asserted unchanged and in order, and each merged row read back field by field.
+  - Staging removed. court-rules-CO.csv now has 627 rows.
+  - courts-CO.csv: the 5th JD district court, Eagle County Court and its Small Claims Division are RESEARCHED.
+  - Guards OK.
