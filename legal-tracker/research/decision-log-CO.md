@@ -5312,3 +5312,17 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - `crt-co-9jd-which-orders-govern` notes call Rio Blanco a later unit and don't list 25-03/25-04 under "Read, no row"; a notes-only fix after merge. The 9th JD queue line in `courts-CO.csv` and the Garfield clerk contact say the same.
 - The collections page's Rangely phone (970-625-2342 vs. the location page's 970-675-2342): nothing for the landlord to do beyond the row's course.
 - The search listed a 9th JD notice of Rio Blanco county judgeship vacancies (not fetched); the Judges page still lists Judge Edwards. If the judge changes, the remote row's Courtroom A name and the contacts' notes need a refresh.
+
+### Rio Blanco: rounds 1-3, rule 80 reads, merge (2026-12-05)
+
+- **Round 1** (`check-rio-blanco-2026-12-05-r1.md`): 0 serious, 2 minor, applied.
+  - A Rangely afternoon return continued under 24-11-110 goes to a Tuesday or Wednesday.
+  - A money-case appearance at Rangely is on a Tuesday, a Wednesday or a Thursday morning.
+  - A note on order 08-03.
+- **Round 1, Task B:** applied to the VERIFIED `crt-co-9jd-ao-05-07-recordings`. Its rule, quote, citation and notes now give RBCtyMeeker@ (Meeker) and RBCtyRangely@ (Rangely) from the Rio Blanco County page.
+- **Round 2** (`-r2.md`): 0 serious, 1 minor, applied. A morning Rangely return continued to a Thursday is for the courts, with this course: go that Thursday and, if the case isn't heard or reset, go on the next Tuesday or Wednesday Rangely is open. It also fixed punctuation in the 05-07 notes.
+- **Round 3** (`-r3.md`): 0 serious, 1 minor, applied. A Wednesday legal holiday continues the return to "the next succeeding day" under 24-11-101(2), so also be at Rangely that Thursday at the original time. Task B and the contacts were OK.
+- **Rule 80 reads** (Claude Code): 24-11-101(2) read whole. It continues a holiday return or adjourned day "to the next succeeding day at the same time and place", unless that day is a Sunday. The rule's single-quoted phrase is in the row's quote, and 24-11-101 is in its citation.
+- **Spot-check:** 13-40-111(1); 13-40-112(2), (4); 24-11-101(1), (2); 24-11-110; and 13-6-410. All match.
+- **Merged:** 9 rows VERIFIED and 7 contacts appended. Rio Blanco County Court and its Small Claims Division are RESEARCHED, and the 9th JD's next_step is updated. Staging was removed after the merge read its final copy.
+- **Lead:** the Rio Blanco County Sheriff's civil pages, through Chrome.
