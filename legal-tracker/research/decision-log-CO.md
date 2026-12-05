@@ -3512,3 +3512,18 @@ C.R.S. 13-40-104, 106, 107.5(4), 108, 110(3.5), 111, 112, 115, 122 (whole); 13-5
 ### Leads (not done)
 - `edu-abandoned-property-co` (lease library, VERIFIED) states the 38-20-116(2) notice as "registered or certified mail, return receipt requested" without "signed by the addressee only"; `edu-landlord-lien-co` has it. The VERIFIED `crt-co-pueblo-sheriff-faq-liens` also leaves it out. A targeted fix could add the words.
 - Resolution No. 2010-048 and the zone map could settle whether the 2026 zone figures are the commissioners'; neither is a plain official page.
+
+### Routt: round 1 applied (2026-12-05)
+`check-routt-2026-12-05-r1.md`: 14 rows, 7 OK, 7 MINOR, 0 serious. All 18 staging edits and the 1 contact edit are applied.
+- **Eviction info row:** the "3-day" label is now sized properly. The row adds the CARES Act, the 38-12-1502 question, and 13-40-107(2)(d)'s three days for week-to-week and at-will tenancies. The 38-12-510(1) summary keeps its two conditions, and the notes record 18-1-704 to 706.
+- **Landlord lien row:** adds
+  - 107(1)'s installment sentence and its fourth venue,
+  - the 30-day wait before filing,
+  - the 50 U.S.C. 3958 court order for a servicemember tenant (3958(c) makes acting without it a misdemeanor),
+  - 116(2)'s adjoining-county newspaper,
+  - the $90 cap out of the sale proceeds.
+- **Writ row:** the $236 total is now conditional on whether the notice of writ and the report and return count under (gg). The $60 return matches (ee).
+- **Eviction service row:** picks the return date from the dates the court gives.
+- **Fee row:** the landlord asks about payment on the zone call.
+- **Two county rows:** their notes now point to the sheriff rows.
+- **Contacts:** the Routt courthouse contact no longer says there is no sheriff row.
