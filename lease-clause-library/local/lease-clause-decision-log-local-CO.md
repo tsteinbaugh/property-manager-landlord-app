@@ -3014,3 +3014,21 @@ The other rows:
 - **Household row:** the process wording is now plain ("isn't yet in the published code").
 
 Rounds 2 and 3 are next.
+
+### Longmont later rows VERIFIED; Westminster penalty round 2; Englewood round 2 and 35-2026 (2026-12-05)
+- **Longmont, `check-longmont-later-2026-12-05-r3.md`:** 0 serious, 1 minor. D.6.c says "vested right", not "any right"; that fix is applied, along with a citation note for 14.20.080(G).
+  - Rule 80 reads and a five-rule spot-check: the Type B expiry, subletting consent, ADU/PUD, Charter 4.5(h) and 6-1-737(4)(a) all match the text.
+  - The 3 rows and their 5 NEEDS_REVIEW citation lines are VERIFIED. The rows stay inactive like the other pilot rows.
+  - The note "ordinances after O-2026-39 not checked (item 24)" on the 18 other Longmont rows is now stale. It's a notes-only fix for later.
+- **Westminster, `check-westminster-penalty-2026-12-05-r2.md`:** 1 serious, 3 minor, all applied.
+  - **Serious:** the smoking cap is stated, but whether the conduct is "identical" is for the courts. 25-14-203(16)'s definition of smoking is wider than 6-13-2's (heated products, carrying, electronic devices), so round 1's "same acts" was wrong. Claude Code's own round 1 reading had compared only 6-13-7(A)-(B) with 25-14-208(1)-(2) and missed the definitions.
+  - **Settled:** the cap reaches 6-13-7(C) ("Notwithstanding any other provision herein", 1-8-1(C)).
+  - **Minor:**
+    - the 207(2)(a)(II)(C) construction exception;
+    - the 35-5.5-104.5(1) exceptions;
+    - 18-8-102 "or threatening to use".
+  - **Citations:** 18-8-102 is added on the license and inspections rows, and citation lines 792 and 794 are NEEDS_REVIEW. Round 3 is next.
+- **Englewood, `check-englewood-nuisance-2026-12-05-r2.md`:** 2 serious, 4 minor, all applied.
+  - **Serious:** the 13-40-104(1)(j) sentence was wider than the statute (quiet enjoyment of named people, the cure-or-quit notice, the 104(4) victim exception, 38-12-1303(2)(m)). Separately, Ord. No. 35-2026 hadn't been read.
+  - **35-2026:** Claude Code then read it in Chrome. It amends only 5-26-4(D): haulers may collect from alleys in trucks under 26,001 pounds GVWR on any weekday. The trash row states no hauler days, so its notes and citation say so; the body is unchanged.
+  - Round 3 is next.
