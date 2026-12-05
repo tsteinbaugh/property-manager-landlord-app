@@ -26,6 +26,7 @@ const FILE_KIND = { MAIL_RECEIPT: "Certified mail receipt", RETURN_RECEIPT: "Ret
 const DATE_FIELD = {
   ADDRESS: ["forwardingAddressReceivedOn", "Forwarding address received on", "The day the tenant's forwarding address reached you."],
   DEMAND: ["depositDemandedOn", "Tenant asked for the deposit on", "The day the tenant asked for it back."],
+  NEW_TENANT: ["newTenantMovedInOn", "New tenant moved in on", "The day the next tenant moved in or their tenancy began, if that's happened."],
 };
 
 function DateField({ label, help, value, onSave, disabled }) {

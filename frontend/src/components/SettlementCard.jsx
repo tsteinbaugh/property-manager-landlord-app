@@ -136,6 +136,55 @@ function RepairLink({ charge, options, onSave, onCancel }) {
   );
 }
 
+// What the law's interest works out to (backend lib/depositInterest.js), with
+// the few figures it needs; "Use this amount" fills the box, nothing more.
+function InterestHelp({ est, inputs, onInputs, onUse }) {
+  const [rate, setRate] = useState(inputs.rate ?? "");
+  const [paid, setPaid] = useState(inputs.alreadyPaid ?? "");
+  const [late, setLate] = useState((inputs.lateMonths || []).join(", "));
+  const save = (patch) => onInputs(patch);
+  return (
+    <div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700">
+      <p>{est.explain}</p>
+      {est.cite && <p className="text-xs text-stone-500">{est.cite}</p>}
+      {est.warnings.map((w) => (
+        <p key={w} className="text-amber-800">
+          {w}
+        </p>
+      ))}
+      {!est.account && (
+        <div className="flex flex-wrap gap-3">
+          {est.state === "IL" && (
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-stone-700">Rate (% a year)</span>
+              <input type="number" min="0" step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} onBlur={() => save({ rate: rate === "" ? null : Number(rate) })} className={`${input} w-28`} />
+            </label>
+          )}
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-stone-700">Interest already paid or credited</span>
+            <input type="number" min="0" step="0.01" value={paid} onChange={(e) => setPaid(e.target.value)} onBlur={() => save({ alreadyPaid: paid === "" ? null : Number(paid) })} className={`${input} w-28`} />
+          </label>
+          {est.state === "CT" && (
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-stone-700">Months rent was over 10 days late with no late charge</span>
+              <span className="mb-1 block text-xs text-stone-500">Written as 2025-02, separated by commas.</span>
+              <input value={late} onChange={(e) => setLate(e.target.value)} onBlur={() => save({ lateMonths: late.split(",").map((x) => x.trim()).filter(Boolean) })} className={`${input} w-64`} />
+            </label>
+          )}
+        </div>
+      )}
+      {est.amount != null && (
+        <div className="flex items-center gap-3">
+          <span className="font-medium">Works out to ${Number(est.amount).toFixed(2)}</span>
+          <button type="button" onClick={() => onUse(est.amount)} className="rounded-lg border border-stone-300 px-3 py-1 text-sm hover:bg-white">
+            Use this amount
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SettlementCard({ lease, addenda = null, onSaved }) {
   const api = useApi();
   const base = `/api/leases/${lease.id}/settlement`;
@@ -352,6 +401,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
             <span className="mb-1 block text-xs text-stone-500">Where the lease or the law has interest paid on the deposit.</span>
             <input type="number" min="0" step="0.01" value={draft.depositInterest} onChange={(e) => setDraft({ ...draft, depositInterest: e.target.value })} className={`${input} w-32`} />
           </label>
+          {s.interestEstimate && <InterestHelp est={s.interestEstimate} inputs={s.interestInputs || {}} onInputs={(v) => run(() => api.put(base, { interestInputs: v }))} onUse={(amount) => setDraft({ ...draft, depositInterest: String(amount) })} />}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1 block font-medium text-stone-700">Statement sent on</span>

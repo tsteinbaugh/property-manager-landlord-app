@@ -2711,6 +2711,25 @@ describe("leases routes", () => {
       expect((await request(app).get(`/api/leases/${lease.id}/settlement`)).status).toBe(400);
     });
 
+    it("offers the law's interest where a formula sets it, and takes the figures it needs (2026-12-05)", async () => {
+      const state = property.state;
+      try {
+        await prisma.property.update({ where: { id: property.id }, data: { state: "MN" } });
+        await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_ENDED", movedOutOn: "2020-06-30" });
+        let res = await request(app).put(`/api/leases/${lease.id}/settlement`).send({ refundPaidOn: "2020-07-20" });
+        // Minn. Stat. § 504B.178 subd. 2: 1% simple from 2020-02-01 through 2020-07-31.
+        expect(res.body.interestEstimate).toMatchObject({ state: "MN", amount: 4.96 });
+        res = await request(app).put(`/api/leases/${lease.id}/settlement`).send({ interestInputs: { alreadyPaid: 2 } });
+        expect(res.body.interestEstimate.amount).toBe(2.96);
+        expect((await request(app).put(`/api/leases/${lease.id}/settlement`).send({ interestInputs: { lateMonths: ["2020-13"] } })).status).toBe(400);
+        await prisma.property.update({ where: { id: property.id }, data: { state: "IL" } });
+        res = await request(app).get(`/api/leases/${lease.id}/settlement`);
+        expect(res.body.interestEstimate.needs).toEqual(["rate"]);
+      } finally {
+        await prisma.property.update({ where: { id: property.id }, data: { state } });
+      }
+    });
+
     it("charges less the deposit give a refund; closing freezes it for good and records the deposit, and only additions follow", async () => {
       for (const m of ["01", "02", "03", "04", "05", "06"]) await paid(`2020-${m}-01`);
       await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_ENDED", movedOutOn: "2020-06-30" });

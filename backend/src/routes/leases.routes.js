@@ -17,6 +17,7 @@ const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceG
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
 const { saleView, normalizeSale, SALE_TOPICS } = require("../lib/leaseSale");
 const { writerFor, normalizeAnswers, writtenView } = require("../lib/writtenDocuments");
+const { depositInterestEstimate, normalizeInterestInputs } = require("../lib/depositInterest");
 const { buildWrittenDocumentPdf } = require("../lib/writtenDocumentPdf");
 const { moveOutView, validateMoveOut, hasEarlyTerminationClause, rentOverlaps, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
 const { stateEducationOn } = require("../lib/clauseAbout");
@@ -1910,8 +1911,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   });
 
   // The move-out settlement (Taylor, 2026-12-01); lib/settlement.js.
-  const SETTLEMENT_FIELDS = ["depositInterest", "statementSentOn", "statementMethod", "refundPaidOn", "refundMethod", "refundNote", "notes", "forwardingAddressReceivedOn", "depositDemandedOn", "noticeSentOn", "refundPayableTo"];
-  const SETTLEMENT_DATES = ["statementSentOn", "refundPaidOn", "forwardingAddressReceivedOn", "depositDemandedOn", "noticeSentOn"];
+  const SETTLEMENT_FIELDS = ["depositInterest", "statementSentOn", "statementMethod", "refundPaidOn", "refundMethod", "refundNote", "notes", "forwardingAddressReceivedOn", "depositDemandedOn", "noticeSentOn", "refundPayableTo", "newTenantMovedInOn"];
+  const SETTLEMENT_DATES = ["statementSentOn", "refundPaidOn", "forwardingAddressReceivedOn", "depositDemandedOn", "noticeSentOn", "newTenantMovedInOn"];
   async function settlementLease(req, res, { write = false } = {}) {
     const lease = await loadSettlementLease(req.params.id);
     if (!lease || lease.userId !== req.currentUser.id || lease.deleted) {
@@ -1938,6 +1939,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       : [];
     const view = settlementView({ settlement: lease.settlement, live, laterIncomes });
     view.depositReturn = depositReturnView(lease, view.figures);
+    // What the law's interest works out to, offered beside the landlord's figure.
+    view.interestInputs = lease.settlement?.interestInputs || {};
+    view.interestEstimate = closed
+      ? null
+      : depositInterestEstimate({ state: lease.property?.state, lease, deposits: await prisma.deposit.findMany({ where: { leaseId } }), moveOut: lease.moveOut, settlement: lease.settlement, property: lease.property });
     res.status(status).json(view);
   }
 
@@ -1958,6 +1964,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       data[f] = SETTLEMENT_DATES.includes(f) && v ? new Date(v) : v;
     }
     if (data.depositInterest != null && !(Number(data.depositInterest) >= 0)) return res.status(400).json({ error: "Interest must be $0 or more." });
+    if (body.interestInputs !== undefined) {
+      const n = normalizeInterestInputs(body.interestInputs || {}, lease.settlement?.interestInputs || {});
+      if (n.error) return res.status(400).json({ error: n.error });
+      data.interestInputs = n.inputs;
+    }
     if (data.statementMethod != null && !STATEMENT_METHODS.includes(data.statementMethod)) return res.status(400).json({ error: `statementMethod must be one of: ${STATEMENT_METHODS.join(", ")}` });
     if (data.refundMethod != null && !MOVE_OUT_METHODS.includes(data.refundMethod)) return res.status(400).json({ error: `refundMethod must be one of: ${MOVE_OUT_METHODS.join(", ")}` });
     await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, ...data }, update: data });

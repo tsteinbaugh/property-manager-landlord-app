@@ -31,7 +31,7 @@ const SETTLEMENT_INCLUDE = {
 
 const SETTLEMENT_LEASE_INCLUDE = {
   ...RENT_TRACKER_INCLUDE,
-  property: { select: { id: true, name: true, address1: true, address2: true, city: true, state: true, zip: true, entityId: true, entity: { select: { legalName: true, mailingAddress: true, contactEmail: true, contactPhone: true } } } },
+  property: { select: { id: true, name: true, address1: true, address2: true, city: true, state: true, zip: true, facts: true, entityId: true, entity: { select: { legalName: true, mailingAddress: true, contactEmail: true, contactPhone: true } } } },
   leaseTenants: { include: { tenant: { select: { id: true, firstName: true, lastName: true, email: true, forwardingAddress: true, mailingAddress: true, depositReturnMethod: true, depositReturnDetails: true } } } },
   settlement: { include: SETTLEMENT_INCLUDE },
 };
