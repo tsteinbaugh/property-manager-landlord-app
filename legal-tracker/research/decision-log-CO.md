@@ -3638,3 +3638,15 @@ What changed:
 - **Contacts:** the returns wording now reads "Any day of the week", taken as any weekday the court is open.
 
 Lead for a later fix: the Eagle-unit 5th JD contacts (lines 190 and 192) still call Summit a later unit.
+
+### Summit: round 2 applied (2026-12-05)
+Report: `check-summit-2026-12-05-r2.md`. 11 rows: 8 OK, 3 MINOR, 0 serious. All 10 staging edits and the 1 contact edit are applied.
+
+Three round 1 fixes had again added rule text without its quote or citation:
+- **Guides row:** added the 2-4-108(2) and C.R.C.P. 306(a)(1) quotes and citations, 104(1)(e)'s "material", and the end of 13-6-407(2)(b).
+- **Eviction service row:** added the (h.5)(II) passage. The co-tenant sentence now covers only a co-tenant in the same zone; one in another zone owes that zone's fee.
+- **Small claims row:** added the (b.5) limit and the Civil Section page's quotes and citations.
+
+**Sheriff contact:** online and email requests are paid as the civil technician arranges.
+
+**Lesson for later rounds:** the round prompts now say outright that a fix adding rule text adds its quote and citation. Round 3 is next.
