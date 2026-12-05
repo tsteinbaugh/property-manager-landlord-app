@@ -3016,3 +3016,12 @@ C.R.S. 2-4-108; 13-6-403, 410, 411.5; 13-32-101(1)(c)(V); 13-40-104, 107.5, 108,
   - Eviction papers: Rule 304(d)(1)'s workplace service.
   - Writ: the 10- or 30-day wait, and (gg)'s $200 cap with the $185 already charged.
   - Out-of-date guides: three more statements measured, and the day count stated as 2-4-108 and Rule 306(a)(1) word it (every day counted; whether either governs a pre-filing notice is open).
+
+### Eagle: round 2 (2026-12-05), and a CARES Act fix to three VERIFIED rows
+- `check-eagle-2026-12-05-r2.md`: 14 rows, 1 serious, minor findings in 3 rows. All 17 staging edits applied; the 1 contact note edit applied by hand.
+- **Serious:** `crt-co-eagle-sheriff-guides-outdated` dismissed the sheriff's 2021 "thirty days" notice as having no basis in the statute, without the CARES Act. At a covered property (a federally backed mortgage, a covered housing program or the rural housing voucher program), 15 U.S.C. 9058(c) and 2023 CO 24 require 30 days' notice before filing. The row now says so, pointing to the VERIFIED crt-co-cares-30-day-notice and crt-co-cares-covered-property rows.
+- **Minor:**
+  - Eviction papers: the 3- and 5-day exceptions, CARES, and Rule 304(d)(1)'s authorized agent.
+  - Exhibits: a step for a landlord with a fee waiver, and "for the courts" on the e-filing bar.
+  - Service fees: 30-1-106(2)-(3)'s conditions.
+- **Targeted fix to VERIFIED rows (Claude Code, 2026-12-05):** a search of the merged court rows found three more that give the state notice periods for unpaid rent without the CARES Act's 30 days: crt-co-pueblo-sheriff-faq-notices, crt-co-montezuma-sheriff-eviction-papers and crt-co-montezuma-sheriff-faq-outdated. Each now carries the same CARES sentence, with citation and notes. 15 U.S.C. 9058(c) was read in the saved text and matches. The other sheriff rows without CARES are about fees, writs or service, not notice periods; the Adams, El Paso, Jefferson, Mesa and La Plata notice rows already have it. Guard OK.
