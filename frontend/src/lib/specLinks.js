@@ -45,6 +45,12 @@ export const SPEC_LINK_CATEGORIES = [
     label: "Exterior",
     summarize: (i) => i.name || "Exterior feature",
   },
+  {
+    field: "waterFeatureId",
+    path: "/api/water-features",
+    label: "Water feature",
+    summarize: (i) => [i.location, i.name || { POOL: "Pool", HOT_TUB: "Hot tub", POND: "Pond", FOUNTAIN: "Fountain" }[i.kind]].filter(Boolean).join(" ") || "Water feature",
+  },
 ];
 
 export const SPEC_LINK_FIELD_NAMES = SPEC_LINK_CATEGORIES.map((c) => c.field);

@@ -8,6 +8,7 @@ import TenantDocumentsCard from "../components/TenantDocumentsCard";
 import MoveOutCard from "../components/MoveOutCard";
 import SettlementCard from "../components/SettlementCard";
 import RenewalCard, { LeaseEnd, leaseEndOffered } from "../components/RenewalCard";
+import SaleCard from "../components/SaleCard";
 import { DepositReturnLine } from "../components/DepositReturnSection";
 import InspectionCard from "../components/InspectionCard";
 import AddendaCard from "../components/AddendaCard";
@@ -48,6 +49,8 @@ function petsCard(lease) {
     note: allowed === true ? "This property allows pets (its Pets card). Each tenant's page says whether they have any." : "Answer \"Are pets allowed?\" on the property's Pets card.",
   };
 }
+
+const INSPECTION_KIND = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT", renewal: "RENEWAL" };
 
 export default function LeaseDetailPage() {
   const { id } = useParams();
@@ -269,8 +272,13 @@ export default function LeaseDetailPage() {
   // Move-out, and the move-out inspection, show once a move-out is recorded
   // or "Lease end" → Move out is picked (Taylor, 2026-12-05).
   const showMoveOut = Boolean(lease.moveOut) || movingOut || inspections.some((i) => i.kind === "MOVE_OUT");
-  const sections = SECTIONS.filter((s) => (s.key !== "moveout" || showMoveOut) && (s.key !== "addenda" || lease.stage === "SIGNED")).map((s) => {
-    if (s.key === "inspections" && !showMoveOut) return { ...s, cards: s.cards.filter((c) => c.which !== "move-out") };
+  const sections = SECTIONS.filter((s) => (s.key !== "moveout" || showMoveOut) && (s.key !== "addenda" || lease.stage === "SIGNED") && (s.key !== "sale" || lease.sale)).map((s) => {
+    // The renewal walk-through (optional, 2026-12-05) is offered on a signed
+    // lease until it's renewed or the tenants move out, and stays once started.
+    if (s.key === "inspections") {
+      const walk = inspections.some((i) => i.kind === "RENEWAL") || (lease.stage === "SIGNED" && !lease.moveOut && !lease.renewal?.renewals?.length);
+      return { ...s, cards: s.cards.filter((c) => (c.which !== "move-out" || showMoveOut) && (c.which !== "renewal" || walk)) };
+    }
     if (s.key !== "rules") return s;
     const other = otherCard(catalog);
     return other.ids.length ? { ...s, cards: [...s.cards, other] } : s;
@@ -282,6 +290,7 @@ export default function LeaseDetailPage() {
     // Documents are given at and after signing, so they count on a locked lease too.
     if (s.key === "give") return (lease.tenantDocuments || []).filter((d) => !d.done).length;
     if (s.key === "moveout") return lease.moveOut?.left?.length || 0;
+    if (s.key === "sale") return lease.sale?.left?.length || 0;
     if (s.key === "addenda") return (addenda?.addenda || []).filter((a) => a.stage === "DRAFT").reduce((n, a) => n + a.left.length, 0);
     if (s.key === "inspections") return inspections.filter((i) => !i.frozen && !(i.kind === "MOVE_OUT" && lease.settlement?.closedAs)).reduce((n, i) => n + i.left, 0);
     if (frozen) return 0;
@@ -304,12 +313,14 @@ export default function LeaseDetailPage() {
         return <MoveOutCard key="move-out" lease={lease} addenda={addenda} onSaved={load} startOpen={movingOut && !lease.moveOut} onCancel={() => setMovingOut(false)} />;
       case "settlement":
         return <SettlementCard key="settlement" lease={lease} addenda={addenda} onSaved={load} />;
+      case "sale":
+        return <SaleCard key="sale" lease={lease} onSaved={load} />;
       case "renewalPlan":
         return <RenewalCard key="renewal-plan" lease={lease} />;
       case "addenda":
         return <AddendaCard key="addenda" lease={lease} data={addenda} onChange={setAddenda} onLeaseChanged={load} />;
       case "inspection": {
-        const kind = card.which === "move-in" ? "MOVE_IN" : "MOVE_OUT";
+        const kind = INSPECTION_KIND[card.which];
         const inspection = inspections.find((i) => i.kind === kind) || null;
         return (
           <InspectionCard
@@ -318,7 +329,7 @@ export default function LeaseDetailPage() {
             which={card.which}
             inspection={inspection}
             onLeaseChanged={load}
-            onChange={(which, next) => setInspections((list) => [...list.filter((i) => i.kind !== (which === "move-in" ? "MOVE_IN" : "MOVE_OUT")), ...(next ? [next] : [])])}
+            onChange={(which, next) => setInspections((list) => [...list.filter((i) => i.kind !== INSPECTION_KIND[which]), ...(next ? [next] : [])])}
           />
         );
       }
@@ -584,6 +595,7 @@ export default function LeaseDetailPage() {
               <LeaseEnd
                 lease={lease}
                 onSaved={load}
+                onSold={() => setTimeout(() => scrollTo("sale"), 100)}
                 onMoveOut={() => {
                   setMovingOut(true);
                   setTimeout(() => scrollTo("move-out"), 100);

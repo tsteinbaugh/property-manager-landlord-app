@@ -19,7 +19,7 @@ export const CONDITIONS = [
   { value: "MISSING", label: "Missing", on: "border-red-700 bg-red-700 text-white" },
   { value: "DAMAGED", label: "Damaged", on: "border-red-700 bg-red-700 text-white" },
 ];
-const TITLES = { "move-in": "Move-in inspection", "move-out": "Move-out inspection" };
+const TITLES = { "move-in": "Move-in inspection", "move-out": "Move-out inspection", renewal: "Walk-through before renewal" };
 const FIXTURE_TYPES = [
   ["DOOR", "Door"], ["WINDOW", "Window"], ["WINDOW_COVERING", "Blinds or window covering"], ["LIGHT_FIXTURE", "Light fixture"],
   ["OUTLET_SWITCH", "Outlets and switches"], ["CABINET", "Cabinets"], ["CLOSET", "Closet"], ["SCREEN", "Screen"], ["CEILING_FAN", "Ceiling fan"],
@@ -160,7 +160,63 @@ function AddCharge({ lease, item, onAdded }) {
   );
 }
 
-function ItemRow({ lease, item, editable, moveOut, run, upload, uploading, onCharged }) {
+// Damage found at the renewal walk-through (Taylor, 2026-12-05): charged to the
+// current tenants on a maintenance request for the repair; payments are
+// recorded there, and what's unpaid at move-out goes on the Settlement card.
+function ChargeTenants({ base, item, onCharged }) {
+  const api = useApi();
+  const state = item.condition === "MISSING" ? "missing" : "damaged";
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ description: `Repair: ${item.room}, ${item.name} (${state})`, amount: "" });
+  const [error, setError] = useState(null);
+  const wasAlready = ["DAMAGED", "MISSING"].includes(item.moveIn?.condition);
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className={smallButton}>
+        Charge the tenants
+      </button>
+    );
+  }
+  async function save(e) {
+    e.preventDefault();
+    setError(null);
+    try {
+      onCharged(await api.post(`${base}/renewal/items/${item.id}/charge`, { description: form.description, amount: Number(form.amount) }));
+      setOpen(false);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  return (
+    <form onSubmit={save} className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+      {wasAlready && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+          This item was already {item.moveIn.condition === "MISSING" ? "missing" : "damaged"} at move-in. Check that this is new before charging for it.
+        </p>
+      )}
+      <label className="block">
+        <span className="mb-1 block font-medium text-stone-700">Repair</span>
+        <input required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={input} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block font-medium text-stone-700">Amount to charge</span>
+        <input required type="number" min="0.01" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className={`${input} max-w-[10rem]`} />
+      </label>
+      <p className="text-xs text-stone-500">Opens a maintenance request for the repair with the charge on it. Record the tenants' payments there; whatever is unpaid when they move out goes on the Settlement card, where the deposit can cover it.</p>
+      {error && <p className="text-red-700">{error}</p>}
+      <div className="flex gap-2">
+        <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+          Charge the tenants
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className={smallButton}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ItemRow({ lease, item, editable, moveOut, renewal, base, run, upload, uploading, onCharged, onWalkCharged }) {
   const [note, setNote] = useState(item.note || "");
   const [noteOpen, setNoteOpen] = useState(Boolean(item.note));
   const saveNote = () => note.trim() !== (item.note || "") && run("PATCH", `items/${item.id}`, { note });
@@ -170,7 +226,7 @@ function ItemRow({ lease, item, editable, moveOut, run, upload, uploading, onCha
         <p className="font-medium text-stone-900">{item.name}</p>
         {!item.condition && editable && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Not rated</span>}
       </div>
-      {moveOut && (item.moveIn ? <Earlier label="At move-in" earlier={item.moveIn} /> : <p className="text-xs text-stone-500">Not on the move-in inspection.</p>)}
+      {(moveOut || renewal) && (item.moveIn ? <Earlier label="At move-in" earlier={item.moveIn} /> : <p className="text-xs text-stone-500">Not on the move-in inspection.</p>)}
       {item.turnover && <p className="text-xs text-stone-600">{item.turnover}</p>}
       {item.carriedOver && <Earlier label="At the last move-out" earlier={item.carriedFrom} />}
       {item.carriedOver && (
@@ -205,6 +261,15 @@ function ItemRow({ lease, item, editable, moveOut, run, upload, uploading, onCha
         </p>
       ))}
       {moveOut && editable && ["DAMAGED", "MISSING"].includes(item.condition) && <AddCharge lease={lease} item={item} onAdded={onCharged} />}
+      {renewal && (item.charges || []).map((c) => (
+        <p key={c.maintenanceRequestId} className="text-stone-700">
+          Charged {money(c.amount)} ({money(c.unpaid)} unpaid): {c.description}.{" "}
+          <Link to={`/maintenance?propertyId=${lease.propertyId}`} className="text-emerald-800 underline">
+            In Maintenance
+          </Link>
+        </p>
+      ))}
+      {renewal && !lease.moveOut && ["DAMAGED", "MISSING"].includes(item.condition) && <ChargeTenants base={base} item={item} onCharged={onWalkCharged} />}
       {editable && noteOpen && (
         <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} rows={2} aria-label={`Note on ${item.name}`} className={input} />
       )}
@@ -467,7 +532,9 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
         <p className="text-stone-600">
           {which === "move-in"
             ? "Walk the home before the tenant moves in: rate each item on Property Specs, room by room, with photos and video. If an earlier tenant's move-out was inspected here, it starts from that."
-            : "Walk the home after the tenant leaves, item by item, beside the move-in inspection."}
+            : which === "renewal"
+              ? "Optional: walk the home with the tenants before renewing, item by item, beside the move-in inspection. Damage you find can be charged to them on a maintenance request for the repair."
+              : "Walk the home after the tenant leaves, item by item, beside the move-in inspection."}
         </p>
         {error && <p className="text-red-700">{error}</p>}
         <button type="button" disabled={busy} onClick={start} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
@@ -540,6 +607,9 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
                     item={item}
                     editable={editable}
                     moveOut={which === "move-out"}
+                    renewal={which === "renewal"}
+                    base={base}
+                    onWalkCharged={(next) => onChange(which, next)}
                     run={run}
                     upload={upload}
                     uploading={uploading}

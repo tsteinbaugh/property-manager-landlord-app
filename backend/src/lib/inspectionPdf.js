@@ -11,7 +11,7 @@ const { documentTime } = require("./generateLeasePdf");
 
 const LOGO_SVG = fs.readFileSync(path.join(__dirname, "../assets/logo.svg"), "utf8");
 const CONDITION = { GOOD: "Good", FAIR: "Fair", POOR: "Poor", MISSING: "Missing", DAMAGED: "Damaged" };
-const TITLE = { MOVE_IN: "Move-in Inspection", MOVE_OUT: "Move-out Inspection" };
+const TITLE = { MOVE_IN: "Move-in Inspection", MOVE_OUT: "Move-out Inspection", RENEWAL: "Walk-through Before Renewal" };
 const PHOTO_W = 150;
 const PHOTO_H = 112;
 
@@ -39,6 +39,8 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       if (doc.y + h > bottom()) doc.addPage();
     };
     const moveOut = inspection.kind === "MOVE_OUT";
+    // Move-out and the renewal walk-through show each item's move-in beside it.
+    const besideMoveIn = moveOut || inspection.kind === "RENEWAL";
     const madeLabel = `Generated ${documentTime(generatedAt, timeZone)}`;
 
     const logoWidth = 50;
@@ -65,7 +67,9 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
     doc.font("Helvetica").fontSize(10).text(
       moveOut
         ? "This report records the condition of the home and the items listed, room by room, on the date inspected after the tenancy ended, beside their condition at move-in."
-        : "This report records the condition of the home and the items listed, room by room, on the date inspected before the tenancy began.",
+        : inspection.kind === "RENEWAL"
+          ? "This report records the condition of the home and the items listed, room by room, on the date inspected during the tenancy, before the lease is renewed, beside their condition at move-in."
+          : "This report records the condition of the home and the items listed, room by room, on the date inspected before the tenancy began.",
     );
     doc.moveDown(0.75);
 
@@ -114,7 +118,7 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       room(36);
       doc.font("Helvetica-Bold").fontSize(10).text(`${item.name}: `, left, doc.y, { width, continued: true });
       doc.font("Helvetica").text(CONDITION[item.condition] || "Not rated");
-      if (moveOut) {
+      if (besideMoveIn) {
         const before = item.moveIn ? `${CONDITION[item.moveIn.condition] || "Not rated"}${item.moveIn.note ? ` (${item.moveIn.note})` : ""}` : "not on the move-in inspection";
         doc.font("Helvetica").fontSize(9).fillColor("#475569").text(`At move-in: ${before}`, { width }).fillColor("black");
       }

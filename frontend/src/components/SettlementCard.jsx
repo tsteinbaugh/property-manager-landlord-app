@@ -13,7 +13,7 @@ import DepositReturnSection from "./DepositReturnSection";
 
 const STATEMENT_METHODS = { MAIL: "Mail", EMAIL: "Email", IN_PERSON: "In person", OTHER: "Other" };
 const REFUND_METHODS = { CHECK_MAIL: "Check by mail", ELECTRONIC: "Electronic payment", IN_PERSON: "In person", OTHER: "Other" };
-const FROM = { SECURITY_DEPOSIT: "recorded on the security deposit", PET_DEPOSIT: "recorded on the pet deposit" };
+const FROM = { TENANT_CHARGE: "charged to the tenants during the tenancy, unpaid", SECURITY_DEPOSIT: "recorded on the security deposit", PET_DEPOSIT: "recorded on the pet deposit" };
 const money = (n) => `${n < 0 ? "-" : ""}$${Math.abs(Number(n || 0)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const day = (v) => (v ? String(v).slice(0, 10) : "");
 const input = "rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none";

@@ -15,6 +15,7 @@ const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
+const { saleView, normalizeSale, SALE_TOPICS } = require("../lib/leaseSale");
 const { moveOutView, validateMoveOut, hasEarlyTerminationClause, rentOverlaps, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { CLAUSE_RESEARCH_METADATA } = require("../lib/clauseResearchMetadata");
@@ -37,7 +38,7 @@ const { loadSettlementLease, liveSettlementFigures, depositReturnView, settlemen
 const { buildStatementPdf, buildFloridaNoticePdf, buildDeliveryReceiptPdf, money: pdfMoney, localDay } = require("../lib/settlementPdf");
 const { MAIL: MAIL_SERVICES, depositReturnGuide } = require("../lib/depositReturn");
 // An inspection item's Specs link, as a maintenance request field (2026-12-04).
-const SPEC_LINK_BY_TYPE = { paint: "paintSpecId", flooring: "flooringSpecId", countertop: "countertopSpecId", backsplash: "backsplashSpecId", fixture: "fixtureId", appliance: "applianceId", exterior: "exteriorFeatureId" };
+const SPEC_LINK_BY_TYPE = { paint: "paintSpecId", flooring: "flooringSpecId", countertop: "countertopSpecId", backsplash: "backsplashSpecId", fixture: "fixtureId", appliance: "applianceId", exterior: "exteriorFeatureId", water: "waterFeatureId" };
 
 const REQUIRED_FIELDS = ["propertyId", "startDate", "monthlyRent"];
 
@@ -150,15 +151,16 @@ const leaseInclude = {
   leaseClauses: true,
   settlement: { select: { closedAs: true, closedAt: true } },
   property: {
-    include: { entity: { include: { user: { select: { facts: true, name: true } } } }, documents: { select: { kind: true, fileName: true, uploadedAt: true } }, appliances: { where: { active: true } }, furnitureItems: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
+    include: { entity: { include: { user: { select: { facts: true, name: true } } } }, documents: { where: { replacedAt: null }, select: { id: true, kind: true, fileName: true, uploadedAt: true } }, appliances: { where: { active: true } }, furnitureItems: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
   },
   // The pet deposit fills its amount; the security deposit's received date
   // answers a receipt clause (2026-11-27).
   deposits: { where: { type: { in: ["PET", "SECURITY"] } } },
   attachments: { orderBy: { createdAt: "asc" } },
   fees: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
-  tenantDocuments: true,
+  tenantDocuments: { include: { propertyDocument: { select: { id: true, fileName: true, uploadedAt: true, replacedAt: true } } } },
   moveOut: true,
+  sale: true,
   // A renewal's earlier lease: its end and the deposits that carry over (2026-12-04).
   renews: { select: { id: true, endDate: true, deposits: { select: { amountHeld: true, status: true } } } },
   // The furniture on the move-in inspection fills {{furnishings_inventory}}.
@@ -281,7 +283,7 @@ async function renewalView(lease) {
   const renews = await renewedLeaseOf(lease);
   const tenancyStart = await tenancyStartFor(lease);
   const out = { renewals, renews: null, guide: null, warnings: [] };
-  const ended = Boolean(lease.moveOut) || ["TERMINATED"].includes(lease.status);
+  const ended = Boolean(lease.moveOut) || Boolean(lease.sale?.soldOn) || ["TERMINATED"].includes(lease.status);
   // A renewal not yet signed shows only what it renews, not its own end.
   if (lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" && !ended && !(renews && lease.stage !== "SIGNED")) {
     out.guide = renewalGuide({ state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart, newRent: renewals[0]?.monthlyRent ?? null });
@@ -340,6 +342,9 @@ function withMoveOut(lease) {
   return {
     ...lease,
     moveOut: moveOutView(lease, lease.moveOut),
+    // Deposits still held, for the Sale card's count; Transferred ones are the buyer's now.
+    sale: saleView(lease.sale, { depositsHeld: (lease.deposits || []).filter((d) => ["HELD", "TRANSFERRED"].includes(d.status) && Number(d.amountHeld) > 0).length }),
+    saleEducation: lease.sale !== undefined && state ? stateEducationOn(state, SALE_TOPICS) : [],
     moveOutEducation: state ? stateEducationOn(state, Object.values(EDUCATION_TOPICS).flat()) : [],
     moveOutRentClauses: rentClauses,
     moveOutReasons: Object.entries(MOVE_OUT_REASONS).map(([key, r]) => ({ key, label: r.label, endsLabel: r.endsLabel || null, noticeLabel: r.noticeLabel || null, asksWho: r.asksWho || null, needsClause: Boolean(r.needsClause), asksRentAfterLeaving: r.rentFrom === "ASK", status: r.status })),
@@ -798,7 +803,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const today = new Date();
     const soon = new Date(today.getTime() + 200 * 86400000);
     const leases = await prisma.lease.findMany({
-      where: { userId: req.currentUser.id, deleted: false, property: { archived: false }, endDate: { not: null, lte: soon }, status: { in: ["ACTIVE", "EXPIRED"] }, leaseType: { not: "MONTH_TO_MONTH" }, moveOut: { is: null }, OR: [{ stage: { not: "DRAFT" } }, { renewsLeaseId: null, startDate: { lte: today } }] },
+      where: { userId: req.currentUser.id, deleted: false, property: { archived: false }, endDate: { not: null, lte: soon }, status: { in: ["ACTIVE", "EXPIRED"] }, leaseType: { not: "MONTH_TO_MONTH" }, moveOut: { is: null }, sale: { is: null }, OR: [{ stage: { not: "DRAFT" } }, { renewsLeaseId: null, startDate: { lte: today } }] },
       include: { property: { select: { id: true, name: true, address1: true, state: true } }, leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } }, renewals: { where: { deleted: false }, select: { id: true, stage: true } } },
     });
     const out = [];
@@ -1228,6 +1233,18 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       data.notApplicableReason = r && r.trim() ? r.trim() : null;
     }
     if (data.notApplicable === false) data.notApplicableReason = null;
+    // A file kept on the property: the version current when it's given is
+    // recorded on the lease, so a later replacement doesn't change what was handed over.
+    if (doc.propertyDoc && data.givenOn !== undefined) {
+      if (data.givenOn === null) data.propertyDocumentId = null;
+      else {
+        const existing = await prisma.leaseTenantDocument.findUnique({ where: recordKey(lease, doc) });
+        if (!existing?.propertyDocumentId) {
+          const kept = await prisma.propertyDocument.findFirst({ where: { propertyId: lease.propertyId, kind: doc.propertyDoc, replacedAt: null }, orderBy: { uploadedAt: "desc" } });
+          if (kept) data.propertyDocumentId = kept.id;
+        }
+      }
+    }
     const row = await prisma.leaseTenantDocument.upsert({ where: recordKey(lease, doc), create: { leaseId: lease.id, documentId: doc.id, ...data }, update: data });
     res.json(row);
   });
@@ -1239,14 +1256,19 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       res.status(404).json({ error: "This document isn't kept on the property" });
       return null;
     }
-    const row = await prisma.propertyDocument.findUnique({ where: { propertyId_kind: { propertyId: found.lease.propertyId, kind: found.doc.propertyDoc } } });
+    // ?given=1: the version recorded as handed over on this lease (2026-12-05).
+    if (found.given) {
+      const rec = await prisma.leaseTenantDocument.findUnique({ where: recordKey(found.lease, found.doc), include: { propertyDocument: true } });
+      if (rec?.propertyDocument) return rec.propertyDocument;
+    }
+    const row = await prisma.propertyDocument.findFirst({ where: { propertyId: found.lease.propertyId, kind: found.doc.propertyDoc, replacedAt: null }, orderBy: { uploadedAt: "desc" } });
     if (!row) res.status(404).json({ error: "No file uploaded on the property" });
     return row;
   }
   router.get("/:id/tenant-documents/:documentId/property-file-url", async (req, res) => {
     const found = await documentFor(req, res);
     if (!found) return;
-    const row = await keptFile(found, res);
+    const row = await keptFile({ ...found, given: req.query.given === "1" }, res);
     if (!row) return;
     res.json({ downloadUrl: await r2.getDownloadUrl(row.documentKey) });
   });
@@ -1764,6 +1786,74 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (existing?.documentKey) await r2.deleteObject(existing.documentKey);
     await prisma.leaseMoveOut.deleteMany({ where: { leaseId: lease.id } });
     res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+
+  // The Sale card (Taylor, 2026-12-05; lib/leaseSale.js): the property sold
+  // with the tenants in place. A record beside the lease, so it saves on a
+  // signed lease. "Handed over" marks the deposits Transferred (and back).
+  async function saleLease(req, res) {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { sale: true, moveOut: true } });
+    if (!lease || lease.userId !== req.currentUser.id || lease.deleted) {
+      res.status(404).json({ error: "Lease not found" });
+      return null;
+    }
+    return lease;
+  }
+  router.put("/:id/sale", async (req, res) => {
+    const lease = await saleLease(req, res);
+    if (!lease) return;
+    if (lease.moveOut) return res.status(409).json({ error: "This lease has a move-out recorded: the tenancy ended before the sale." });
+    if (lease.stage === "DRAFT") return res.status(409).json({ error: "A draft lease isn't in force: delete it or let the buyer make their own." });
+    const { id: _i, leaseId: _l, createdAt: _c, updatedAt: _u, ...current } = lease.sale || {};
+    const { data, next, error } = normalizeSale(req.body || {}, current);
+    if (error) return res.status(400).json({ error });
+    const deposits = [];
+    if (data.depositsTransferred !== undefined && next.depositsTransferred !== lease.sale?.depositsTransferred) {
+      if (next.depositsTransferred === true) deposits.push(prisma.deposit.updateMany({ where: { leaseId: lease.id, status: "HELD" }, data: { status: "TRANSFERRED" } }));
+      else deposits.push(prisma.deposit.updateMany({ where: { leaseId: lease.id, status: "TRANSFERRED" }, data: { status: "HELD" } }));
+    }
+    await prisma.$transaction([prisma.leaseSale.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, ...data }, update: data }), ...deposits]);
+    res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+  // Started by mistake: removes the record, and puts handed-over deposits back as held.
+  router.delete("/:id/sale", async (req, res) => {
+    const lease = await saleLease(req, res);
+    if (!lease) return;
+    if (lease.sale?.documentKey) await r2.deleteObject(lease.sale.documentKey);
+    await prisma.$transaction([
+      ...(lease.sale?.depositsTransferred ? [prisma.deposit.updateMany({ where: { leaseId: lease.id, status: "TRANSFERRED" }, data: { status: "HELD" } })] : []),
+      prisma.leaseSale.deleteMany({ where: { leaseId: lease.id } }),
+    ]);
+    res.json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+  // The sale's paper (the notice to the tenants, or the closing's assignment of leases).
+  router.post("/:id/sale/upload-url", async (req, res) => {
+    const lease = await saleLease(req, res);
+    if (!lease) return;
+    if (!lease.sale) return res.status(404).json({ error: "Record the sale first" });
+    const { fileName, contentType } = req.body;
+    if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+    if (!ATTACHMENT_TYPES.includes(contentType)) return res.status(400).json({ error: `contentType must be one of: ${ATTACHMENT_TYPES.join(", ")}` });
+    const key = `leases/${lease.id}/sale/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+  router.post("/:id/sale/confirm", async (req, res) => {
+    const lease = await saleLease(req, res);
+    if (!lease) return;
+    if (!lease.sale) return res.status(404).json({ error: "Record the sale first" });
+    const { key, fileName } = req.body;
+    if (!key || !fileName) return res.status(400).json({ error: "Missing required field(s): key, fileName" });
+    if (!key.startsWith(`leases/${lease.id}/sale/`)) return res.status(400).json({ error: "Key does not belong to this sale" });
+    const before = lease.sale.documentKey;
+    await prisma.leaseSale.update({ where: { leaseId: lease.id }, data: { fileName, documentKey: key, uploadedAt: new Date() } });
+    if (before && before !== key) await r2.deleteObject(before);
+    res.status(201).json(withComputedLeaseFields(await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude })));
+  });
+  router.get("/:id/sale/download-url", async (req, res) => {
+    const lease = await saleLease(req, res);
+    if (!lease) return;
+    if (!lease.sale?.documentKey) return res.status(404).json({ error: "No file uploaded" });
+    res.json({ downloadUrl: await r2.getDownloadUrl(lease.sale.documentKey) });
   });
 
   // The move-out settlement (Taylor, 2026-12-01); lib/settlement.js.

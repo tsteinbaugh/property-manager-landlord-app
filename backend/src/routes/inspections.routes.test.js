@@ -25,9 +25,13 @@ const app = createApp({
 });
 
 async function resetDatabase() {
+  await prisma.income.deleteMany();
+  await prisma.deposit.deleteMany();
+  await prisma.leaseMoveOut.deleteMany();
   await prisma.inspection.deleteMany();
   await prisma.leaseSettlement.deleteMany();
   await prisma.maintenanceRequest.deleteMany();
+  await prisma.waterFeature.deleteMany();
   await prisma.lease.deleteMany();
   await prisma.paintSpec.deleteMany();
   await prisma.flooringSpec.deleteMany();
@@ -218,6 +222,42 @@ describe("inspections routes", () => {
     expect(repair).toMatchObject({ propertyId: property.id, reportedBy: "Move-out inspection", fixtureId: door.specId });
     expect(Number(repair.estimatedCost)).toBe(90);
     expect(await prisma.settlementCharge.findFirst({ where: { description: "Door repair" } })).toMatchObject({ maintenanceRequestId: repair.id });
+  });
+
+  it("charges damage found at the renewal walk-through to the current tenants, on a maintenance request, and takes what's unpaid into the settlement (2026-12-05)", async () => {
+    expect((await request(app).post(base()).send({ kind: "renewal" })).status).toBe(409);
+    await prisma.lease.update({ where: { id: lease.id }, data: { stage: "SIGNED", endDate: new Date("2027-08-31") } });
+    await spec("waterFeature", { location: "Backyard", kind: "HOT_TUB", name: "Spa" });
+    const mi = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const miDoor = mi.items.find((i) => i.name.startsWith("Door"));
+    await request(app).patch(`${base()}/move-in/items/${miDoor.id}`).send({ condition: "GOOD" });
+    const walk = (await request(app).post(base()).send({ kind: "renewal" })).body;
+    expect(walk.kind).toBe("RENEWAL");
+    expect(walk.items.map((i) => i.name)).toContain("Hot tub (Spa)");
+    const door = walk.items.find((i) => i.name.startsWith("Door"));
+    expect(door.moveIn).toMatchObject({ condition: "GOOD" });
+    const url = `${base()}/renewal/items/${door.id}/charge`;
+    expect((await request(app).post(url).send({ amount: 120 })).status).toBe(400);
+    await request(app).patch(`${base()}/renewal/items/${door.id}`).send({ condition: "DAMAGED", note: "Hole in the door" });
+    expect((await request(app).post(url).send({ amount: 0 })).status).toBe(400);
+    const res = await request(app).post(url).send({ amount: 120, description: "Replace closet door" });
+    expect(res.status).toBe(201);
+    expect(res.body.items.find((i) => i.id === door.id).charges).toEqual([expect.objectContaining({ description: "Replace closet door", amount: 120, unpaid: 120 })]);
+    const repair = await prisma.maintenanceRequest.findFirst({ where: { title: "Replace closet door" } });
+    expect(repair).toMatchObject({ chargeLeaseId: lease.id, inspectionItemId: door.id, reportedBy: "Renewal walk-through", fixtureId: door.specId });
+
+    // A payment toward it, from the maintenance request.
+    const pay = await request(app).post(`/api/maintenance-requests/${repair.id}/tenant-charge/payments`).send({ amount: 50, date: "2027-07-01", method: "check" });
+    expect(pay.status).toBe(201);
+    expect(pay.body.tenantCharge).toMatchObject({ leaseId: lease.id, amount: 120, paid: 50, unpaid: 70, tenants: [] });
+    expect((await request(app).delete(`/api/maintenance-requests/${repair.id}/tenant-charge`)).status).toBe(409);
+
+    // The tenancy is renewed; at the renewal's move-out the unpaid $70 is on its settlement.
+    const renewal = await prisma.lease.create({ data: { propertyId: property.id, userId: user.id, startDate: new Date("2027-09-01"), endDate: new Date("2028-08-31"), monthlyRent: "1800.00", stage: "SIGNED", renewsLeaseId: lease.id } });
+    await prisma.leaseMoveOut.create({ data: { leaseId: renewal.id, reason: "TERM_ENDED", movedOutOn: new Date("2028-08-31") } });
+    const settlement = (await request(app).get(`/api/leases/${renewal.id}/settlement`)).body;
+    const charges = settlement.figures.charges;
+    expect(charges).toEqual([expect.objectContaining({ from: "TENANT_CHARGE", amount: 70, maintenanceRequestId: repair.id })]);
   });
 
   it("shows a carried-over move-in item's move-out photos", async () => {

@@ -28,6 +28,8 @@ const fixturesRoutes = require("./routes/fixtures.routes");
 const appliancesRoutes = require("./routes/appliances.routes");
 const backsplashSpecsRoutes = require("./routes/backsplash-specs.routes");
 const exteriorFeaturesRoutes = require("./routes/exterior-features.routes");
+const waterFeaturesRoutes = require("./routes/water-features.routes");
+const entryCodesRoutes = require("./routes/entry-codes.routes");
 const furnitureItemsRoutes = require("./routes/furniture-items.routes");
 const clausesRoutes = require("./routes/clauses.routes");
 const clauseTemplatesRoutes = require("./routes/clause-templates.routes");
@@ -56,6 +58,7 @@ function createApp(overrides = {}) {
   app.use("/api/me", createMeRoutes({ clerkClient }));
   app.use("/api/entities", entitiesRoutes);
   app.use("/api/properties/:propertyId/documents", createPropertyDocumentsRoutes({ r2: overrides.r2 }));
+  app.use("/api/properties/:propertyId/entry-codes", entryCodesRoutes);
   app.use("/api/properties", propertiesRoutes);
   app.use("/api/tenants", createTenantsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/inspections", createInspectionsRoutes({ r2: overrides.r2 }));
@@ -80,6 +83,7 @@ function createApp(overrides = {}) {
   app.use("/api/appliances", appliancesRoutes);
   app.use("/api/backsplash-specs", backsplashSpecsRoutes);
   app.use("/api/exterior-features", exteriorFeaturesRoutes);
+  app.use("/api/water-features", waterFeaturesRoutes);
   app.use("/api/furniture-items", furnitureItemsRoutes);
   app.use("/api/clauses", clausesRoutes);
   app.use("/api/clause-templates", clauseTemplatesRoutes);

@@ -7,7 +7,10 @@ const { kindLabel } = require("./specKinds");
 const CONDITIONS = ["GOOD", "FAIR", "POOR", "MISSING", "DAMAGED"];
 // Phone photos and videos. iPhones send HEIC unless the browser converts it.
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "video/mp4", "video/quicktime", "video/webm"];
-const KINDS = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT" };
+// The renewal walk-through (Taylor, 2026-12-05) is optional: damage it finds
+// is charged to the current tenants on a maintenance request.
+const KINDS = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT", renewal: "RENEWAL" };
+const WATER_LABELS = { POOL: "Pool", HOT_TUB: "Hot tub", POND: "Pond", FOUNTAIN: "Fountain", OTHER: "Water feature" };
 
 const FIXTURE_LABELS = {
   SINK: "Sink", FAUCET: "Faucet", SHOWER_TUB: "Shower / Tub", TOILET: "Toilet", HARDWARE: "Hardware",
@@ -29,6 +32,7 @@ const SPEC_SOURCES = [
   { type: "appliance", model: "appliance", name: (r) => withDetail(kindLabel(r.kind) || "Appliance", r.description || (!kindLabel(r.kind) && [r.make, r.model].filter(Boolean).join(" "))) },
   { type: "furniture", model: "furnitureItem", name: (r) => withDetail(kindLabel(r.kind) || r.kind || "Furniture", r.description) },
   { type: "exterior", model: "exteriorFeature", name: (r) => r.name || "Exterior feature" },
+  { type: "water", model: "waterFeature", name: (r) => withDetail(WATER_LABELS[r.kind] || "Water feature", r.name) },
 ];
 const SOURCE_ORDER = Object.fromEntries(SPEC_SOURCES.map((s, i) => [s.type, i]));
 const NO_ROOM = "No room picked";
@@ -94,4 +98,4 @@ const inspectionView = (inspection) => ({
   frozen: Boolean(inspection.frozenAt),
 });
 
-module.exports = { CONDITIONS, MEDIA_TYPES, KINDS, FIXTURE_LABELS, SPEC_SOURCES, NO_ROOM, specItemsFor, sortItems, planSync, carryOver, itemLeft, inspectionView };
+module.exports = { WATER_LABELS, CONDITIONS, MEDIA_TYPES, KINDS, FIXTURE_LABELS, SPEC_SOURCES, NO_ROOM, specItemsFor, sortItems, planSync, carryOver, itemLeft, inspectionView };

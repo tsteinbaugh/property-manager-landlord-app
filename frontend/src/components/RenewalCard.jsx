@@ -61,7 +61,7 @@ export default function RenewalCard({ lease }) {
 // out covers leaving early), or one whose reminder window has opened, with no
 // move-out recorded yet. Not on a renewal still being drafted or signed.
 export function leaseEndOffered(lease) {
-  if (lease.deleted || lease.moveOut) return false;
+  if (lease.deleted || lease.moveOut || lease.sale) return false;
   if (lease.renewal?.renews && lease.stage !== "SIGNED") return false;
   const started = lease.startDate && String(lease.startDate).slice(0, 10) <= today();
   const g = lease.renewal?.guide;
@@ -69,7 +69,7 @@ export function leaseEndOffered(lease) {
 }
 
 // The top card's line and chooser.
-export function LeaseEnd({ lease, onSaved, onMoveOut }) {
+export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
   const api = useApi();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -92,6 +92,21 @@ export function LeaseEnd({ lease, onSaved, onMoveOut }) {
     try {
       const created = await api.post(`/api/leases/${lease.id}/renew`, rent ? { monthlyRent: Number(rent) } : {});
       navigate(`/leases/${created.id}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function startSale() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.put(`/api/leases/${lease.id}/sale`, {});
+      setOpen(false);
+      await onSaved?.();
+      onSold?.();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -144,6 +159,7 @@ export function LeaseEnd({ lease, onSaved, onMoveOut }) {
             {!monthToMonth && !renewal && <Choice label="Renew" on={choice === "renew"} onClick={() => setChoice("renew")} />}
             {!monthToMonth && !renewal && <Choice label="Month to month" on={choice === "mtm"} onClick={() => setChoice("mtm")} />}
             <Choice label="Move out" on={choice === "out"} onClick={() => setChoice("out")} />
+            {lease.stage === "SIGNED" && <Choice label="Property sold" on={choice === "sold"} onClick={() => setChoice("sold")} />}
           </div>
 
           {!choice && g && !monthToMonth && (
@@ -175,7 +191,12 @@ export function LeaseEnd({ lease, onSaved, onMoveOut }) {
                 <p className="text-xs text-stone-600">
                   {g?.unpaidChargesCanHoldSigning === false
                     ? "Here, not renewing is limited, so a charge the tenants owe for damage isn't by itself a reason not to renew: bill it."
-                    : "If the tenants owe you for damage, you may make paying it a condition of signing the renewal."}
+                    : "If the tenants owe you for damage, you may make paying it a condition of signing the renewal."}{" "}
+                  An optional{" "}
+                  <a href="#inspection-renewal" className="text-emerald-700 hover:underline">
+                    walk-through before renewal
+                  </a>{" "}
+                  (under Inspections) records the home's condition beside the move-in; damage you find is charged to the tenants on a maintenance request.
                 </p>
                 {g?.deposit && <p className="text-xs text-stone-600">{g.deposit}</p>}
                 {g?.returnAtEnd && <p className="text-xs text-amber-800">Sign the renewal before {formatDay(g.endsOn)}: this place's deposit law starts its return clock when a lease ends and says nothing about renewals.</p>}
@@ -198,6 +219,29 @@ export function LeaseEnd({ lease, onSaved, onMoveOut }) {
               <button type="button" onClick={goMonthToMonth} disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
                 Continue month to month
               </button>
+            </div>
+          )}
+
+          {/* Selling a rented property (Taylor, 2026-12-05): both paths. */}
+          {choice === "sold" && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <p className="font-medium text-stone-800">The lease goes with the sale</p>
+                <p className="text-xs text-stone-600">The buyer takes over as landlord, with the tenants in place. The Sale card records the date, the buyer, the deposits handed over and the notice to the tenants, beside this place's rules. Rent Tracker stops billing at the sale.</p>
+                <button type="button" onClick={startSale} disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                  Record the sale
+                </button>
+              </div>
+              <div className="space-y-1">
+                <p className="font-medium text-stone-800">The tenants agree to end the lease before the sale</p>
+                <p className="text-xs text-stone-600">
+                  Make a termination addendum under{" "}
+                  <a href="#addenda" onClick={() => setOpen(false)} className="text-emerald-700 hover:underline">
+                    Addenda
+                  </a>
+                  : the end date and what each side owes, signed by everyone. Then record the move-out.
+                </p>
+              </div>
             </div>
           )}
 

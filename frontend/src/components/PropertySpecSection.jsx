@@ -65,7 +65,7 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
   function openForm(item) {
     if (item) {
       const f = {};
-      for (const field of fields) f[field.key] = item[field.key] ?? "";
+      for (const field of fields) f[field.key] = field.type === "yesno" ? (item[field.key] == null ? "" : String(item[field.key])) : item[field.key] ?? "";
       setForm(f);
       setEditingId(item.id);
     } else {
@@ -87,6 +87,7 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
         if (field.showIf && !field.showIf(form)) body[field.key] = editingId ? null : "";
         if (body[field.key] === "") delete body[field.key];
         else if (field.type === "number" && body[field.key] !== null) body[field.key] = Number(body[field.key]);
+        else if (field.type === "yesno" && body[field.key] !== null) body[field.key] = body[field.key] === "true";
       }
 
       if (editingId) {
@@ -162,6 +163,16 @@ export default function PropertySpecSection({ anchor, title, addLabel, emptyLabe
                   />
                 ) : field.type === "room" ? (
                   <RoomPicker required={field.required} value={form[field.key]} options={field.options} onChange={(v) => setForm({ ...form, [field.key]: v })} />
+                ) : field.type === "yesno" ? (
+                  <select
+                    value={form[field.key]}
+                    onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                  >
+                    <option value="">Not answered</option>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                  </select>
                 ) : field.type === "select" ? (
                   <select
                     required={field.required}

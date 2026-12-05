@@ -11,6 +11,7 @@ const SPEC_LINK_FIELDS = [
   { field: "applianceId", model: "appliance", label: "Appliance" },
   { field: "backsplashSpecId", model: "backsplashSpec", label: "Backsplash spec" },
   { field: "exteriorFeatureId", model: "exteriorFeature", label: "Exterior feature" },
+  { field: "waterFeatureId", model: "waterFeature", label: "Water feature" },
 ];
 
 // Validates whichever of the 7 fields are present in `body` belong to the

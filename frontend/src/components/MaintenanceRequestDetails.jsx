@@ -19,6 +19,7 @@ export default function MaintenanceRequestDetails({ api, request, onChange }) {
         <ReceiptsPanel api={api} basePath={`/api/maintenance-requests/${request.id}`} noun="file" readOnly={request.deleted} />
       </section>
       <RequestExpenses api={api} request={request} onChange={onChange} />
+      {!request.deleted && <ChargeCurrentTenants api={api} request={request} onChange={onChange} />}
       {!request.deleted && <ChargeFormerTenant api={api} request={request} onChange={onChange} />}
     </div>
   );
@@ -203,6 +204,143 @@ function ChargeFormerTenant({ api, request, onChange }) {
             Charge to the former tenant
           </button>
         ))}
+    </section>
+  );
+}
+
+// Charging the repair to a lease's tenants during the tenancy (Taylor,
+// 2026-12-05): the charge stays on this request, payments are recorded here,
+// and whatever is unpaid when the tenancy ends goes on its Settlement card.
+function ChargeCurrentTenants({ api, request, onChange }) {
+  const c = request.tenantCharge;
+  const [leases, setLeases] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [leaseId, setLeaseId] = useState("");
+  const [amount, setAmount] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [payment, setPayment] = useState({ amount: "", date: "", method: "" });
+  const [error, setError] = useState(null);
+  const cost = request.actualCost ?? request.estimatedCost;
+
+  useEffect(() => {
+    if (c) return undefined;
+    let cancelled = false;
+    api
+      .get(`/api/maintenance-requests/${request.id}/chargeable-leases`)
+      .then((l) => {
+        if (cancelled) return;
+        setLeases(l);
+        if (l.length === 1) setLeaseId(l[0].leaseId);
+      })
+      .catch(() => !cancelled && setLeases([]));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request.id, Boolean(c)]);
+
+  async function run(fn) {
+    setError(null);
+    try {
+      await fn();
+      onChange?.();
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    }
+  }
+
+  if (!c && !(leases || []).length) return null;
+  return (
+    <section>
+      <p className="mb-1 text-xs font-semibold text-stone-600">Charge the current tenants</p>
+      {c ? (
+        <div className="space-y-1 text-xs text-stone-700">
+          <p>
+            {money(c.amount)} charged {c.chargedOn ? formatDay(c.chargedOn) : ""} to{" "}
+            <Link to={`/leases/${c.leaseId}`} className="text-emerald-700 hover:underline">
+              {c.tenants.join(", ") || "the lease's tenants"}
+            </Link>
+            : {money(c.paid)} paid, <span className={c.unpaid > 0 ? "font-medium text-red-700" : ""}>{money(c.unpaid)} unpaid</span>.
+          </p>
+          {c.payments.map((p) => (
+            <p key={p.id} className="text-stone-500">
+              Paid {money(p.amount)} on {formatDay(p.date)}
+              {p.method ? ` (${p.method})` : ""}
+            </p>
+          ))}
+          {c.unpaid > 0 && <p className="text-stone-500">Whatever is unpaid when the tenancy ends goes on its Settlement card, where the deposit can cover it.</p>}
+          {paying ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                run(() => api.post(`/api/maintenance-requests/${request.id}/tenant-charge/payments`, { ...payment, amount: Number(payment.amount) })).then((ok) => ok && setPaying(false));
+              }}
+              className="mt-1 grid gap-2 rounded border border-stone-200 p-2 sm:grid-cols-3"
+            >
+              <input type="number" step="0.01" min="0.01" required placeholder="Amount" value={payment.amount} onChange={(e) => setPayment({ ...payment, amount: e.target.value })} className={input} aria-label="Amount paid" />
+              <input type="date" required value={payment.date} onChange={(e) => setPayment({ ...payment, date: e.target.value })} className={input} aria-label="Date paid" />
+              <input placeholder="How (check, cash...)" value={payment.method} onChange={(e) => setPayment({ ...payment, method: e.target.value })} className={input} aria-label="How it was paid" />
+              <div className="flex gap-3 sm:col-span-3">
+                <button type="submit" className="rounded bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800">
+                  Record payment
+                </button>
+                <button type="button" onClick={() => setPaying(false)} className="text-xs text-stone-500 hover:underline">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex gap-3">
+              {c.unpaid > 0 && (
+                <button type="button" onClick={() => setPaying(true)} className="text-emerald-700 hover:underline">
+                  Record a payment
+                </button>
+              )}
+              {c.payments.length === 0 && (
+                <button type="button" onClick={() => run(() => api.del(`/api/maintenance-requests/${request.id}/tenant-charge`))} className="text-stone-500 hover:underline">
+                  Remove the charge
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      ) : open ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(() => api.put(`/api/maintenance-requests/${request.id}/tenant-charge`, { leaseId, amount: Number(amount || cost) })).then((ok) => ok && setOpen(false));
+          }}
+          className="mt-1 grid gap-2 rounded border border-stone-200 p-2 sm:grid-cols-3"
+        >
+          {leases.length > 1 && (
+            <select required value={leaseId} onChange={(e) => setLeaseId(e.target.value)} className={`${input} sm:col-span-2`} aria-label="Which lease's tenants">
+              <option value="">Which lease's tenants?</option>
+              {leases.map((l) => (
+                <option key={l.leaseId} value={l.leaseId}>
+                  {l.tenants.join(", ") || "Tenants"}, from {formatDay(l.startDate)}
+                </option>
+              ))}
+            </select>
+          )}
+          <input type="number" step="0.01" min="0.01" required value={amount === "" && cost != null ? cost : amount} onChange={(e) => setAmount(e.target.value)} className={input} aria-label="Amount to charge" />
+          <p className="text-xs text-stone-500 sm:col-span-3">Lower it if only part of the repair is the tenants'. It's never rent: Rent Tracker doesn't bill it.</p>
+          <div className="flex gap-3 sm:col-span-3">
+            <button type="submit" className="rounded bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800">
+              Charge the tenants
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="text-xs text-stone-500 hover:underline">
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} className="text-emerald-700 hover:underline">
+          Charge the current tenants
+        </button>
+      )}
+      {error && <p className="text-xs text-red-700">{error}</p>}
     </section>
   );
 }

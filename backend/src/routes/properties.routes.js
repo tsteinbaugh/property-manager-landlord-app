@@ -220,6 +220,7 @@ async function countPropertyDependents(propertyId) {
     backsplashSpecs,
     exteriorFeatures,
     furnitureItems,
+    waterFeatures,
   ] = await Promise.all([
     prisma.lease.count({ where: { propertyId } }),
     prisma.tenant.count({ where: { propertyId } }),
@@ -236,6 +237,7 @@ async function countPropertyDependents(propertyId) {
     prisma.backsplashSpec.count({ where: { propertyId } }),
     prisma.exteriorFeature.count({ where: { propertyId } }),
     prisma.furnitureItem.count({ where: { propertyId } }),
+    prisma.waterFeature.count({ where: { propertyId } }),
   ]);
 
   return (
@@ -253,7 +255,8 @@ async function countPropertyDependents(propertyId) {
     appliances +
     backsplashSpecs +
     exteriorFeatures +
-    furnitureItems
+    furnitureItems +
+    waterFeatures
   );
 }
 

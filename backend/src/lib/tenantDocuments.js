@@ -78,6 +78,8 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
         shipped: (d.shipped || []).map(({ file, name }) => ({ file, name })),
         propertyDocKind: d.propertyDoc || null,
         propertyDocument: d.propertyDoc ? propertyDocumentCheck(kept.get(d.propertyDoc), lease, r?.propertyDocConfirmedAt) : null,
+        // The version handed over, when it's since been replaced (2026-12-05).
+        givenPropertyDocument: r?.propertyDocument ? { fileName: r.propertyDocument.fileName, uploadedAt: r.propertyDocument.uploadedAt, replaced: Boolean(r.propertyDocument.replacedAt) } : null,
         givenOn: r?.givenOn ?? null,
         notApplicable: !!r?.notApplicable,
         notApplicableReason: r?.notApplicableReason ?? null,

@@ -70,8 +70,9 @@ const shownDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "l
 // The file kept on the property for this document. One uploaded before this
 // lease was made asks "Up to date?" until it's acknowledged or replaced; once
 // the document is given, the question is moot.
-function KeptFile({ d, onView, onConfirm, onReplace, busy, propertyId }) {
+function KeptFile({ d, onView, onViewGiven, onConfirm, onReplace, busy, propertyId }) {
   const f = d.propertyDocument;
+  const g = d.givenPropertyDocument;
   if (!f)
     return (
       <p className="text-stone-600">
@@ -92,6 +93,16 @@ function KeptFile({ d, onView, onConfirm, onReplace, busy, propertyId }) {
           Download
         </button>
       </p>
+      {g?.replaced && (
+        <p className="flex flex-wrap items-center gap-3">
+          <span className="text-stone-600">
+            Given to the tenants: {g.fileName}, uploaded {shownDate(g.uploadedAt)} (since replaced on the property)
+          </span>
+          <button type="button" onClick={onViewGiven} className="text-emerald-700 hover:underline">
+            Download
+          </button>
+        </p>
+      )}
       {f.needsCheck && !d.givenOn && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
           <span className="text-amber-900">Up to date? It was uploaded before this lease was made.</span>
@@ -201,7 +212,7 @@ export default function TenantDocumentsCard({ api, lease, onChange, moveIn = nul
                     </a>
                   </p>
                 )}
-                {d.propertyDocKind && <KeptFile d={d} onView={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url`)} busy={busy === d.id} onConfirm={() => run(d.id, () => api.post(`/api/leases/${lease.id}/tenant-documents/${d.id}/confirm-property-file`))} onReplace={() => { setUploadFor({ ...d, replacing: true }); fileRef.current?.click(); }} propertyId={lease.propertyId} />}
+                {d.propertyDocKind && <KeptFile d={d} onView={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url`)} onViewGiven={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url?given=1`)} busy={busy === d.id} onConfirm={() => run(d.id, () => api.post(`/api/leases/${lease.id}/tenant-documents/${d.id}/confirm-property-file`))} onReplace={() => { setUploadFor({ ...d, replacing: true }); fileRef.current?.click(); }} propertyId={lease.propertyId} />}
                 <p className="text-xs text-stone-500">{d.citation || d.basisNote || "A clause on this lease promises it; no law requires it."}</p>
                 {d.inspectionReport && !d.givenOn && (
                   moveIn?.signed ? (

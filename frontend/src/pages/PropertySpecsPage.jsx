@@ -171,6 +171,31 @@ const EXTERIOR_FIELDS = [
   { key: "notes", label: "Notes" },
 ];
 
+// Pools, hot tubs, ponds and fountains (2026-12-05): their own records with maintenance.
+const WATER_KIND_OPTIONS = [
+  { value: "POOL", label: "Pool" },
+  { value: "HOT_TUB", label: "Hot tub" },
+  { value: "POND", label: "Pond" },
+  { value: "FOUNTAIN", label: "Fountain" },
+  { value: "OTHER", label: "Other" },
+];
+const WATER_FIELDS = [
+  { key: "kind", label: "Type", type: "select", options: WATER_KIND_OPTIONS },
+  { key: "name", label: "Name" },
+  { key: "location", label: "Location", placeholder: "Backyard, rooftop..." },
+  { key: "sizeGallons", label: "Size (gallons)", type: "number" },
+  { key: "sanitizer", label: "Sanitizer", placeholder: "Chlorine, salt, bromine..." },
+  { key: "equipment", label: "Equipment", placeholder: "Pump, filter, heater (make and model)" },
+  { key: "fenced", label: "Fenced or behind a barrier?", type: "yesno" },
+  { key: "cover", label: "Cover" },
+  { key: "lastServicedDate", label: "Last serviced", type: "date" },
+  { key: "lastWaterTestDate", label: "Last water test", type: "date" },
+  { key: "openedDate", label: "Opened for the season", type: "date" },
+  { key: "closedDate", label: "Closed for the season", type: "date" },
+  { key: "notes", label: "Notes" },
+];
+const waterKindLabel = (kind) => WATER_KIND_OPTIONS.find((o) => o.value === kind)?.label || "Water feature";
+
 // Property.bedrooms/bathrooms seed placeholder room slots in the By Room view — e.g. a
 // property with 3 bedrooms and 2.5 bathrooms always shows "Bedroom 1".."Bedroom 3",
 // "Bathroom 1"/"Bathroom 2", and "Half Bathroom", even before any spec item is tagged to
@@ -207,6 +232,8 @@ function roomSummary(item) {
       return [item.brand, item.material].filter(Boolean).join(" · ") || "Backsplash";
     case "Exterior / Grounds":
       return item.name || "Exterior feature";
+    case "Water features":
+      return [waterKindLabel(item.kind), item.name].filter(Boolean).join(" · ");
     default:
       return item.category;
   }
@@ -225,6 +252,7 @@ export default function PropertySpecsPage() {
   const [appliances, setAppliances] = useState([]);
   const [backsplashSpecs, setBacksplashSpecs] = useState([]);
   const [exteriorFeatures, setExteriorFeatures] = useState([]);
+  const [waterFeatures, setWaterFeatures] = useState([]);
   const [furniture, setFurniture] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -237,7 +265,7 @@ export default function PropertySpecsPage() {
     setLoading(true);
     try {
       const q = `propertyId=${id}${showRetired ? "&includeRetired=true" : ""}`;
-      const [propertyData, paint, flooring, countertops, fixtureData, applianceData, backsplash, exterior, expenseData, furnitureData] =
+      const [propertyData, paint, flooring, countertops, fixtureData, applianceData, backsplash, exterior, expenseData, furnitureData, water] =
         await Promise.all([
           api.get(`/api/properties/${id}`),
           api.get(`/api/paint-specs?${q}`),
@@ -249,6 +277,7 @@ export default function PropertySpecsPage() {
           api.get(`/api/exterior-features?${q}`),
           api.get(`/api/expenses?propertyId=${id}`),
           api.get(`/api/furniture-items?${q}`),
+          api.get(`/api/water-features?${q}`),
         ]);
       setProperty(propertyData);
       setPaintSpecs(paint);
@@ -258,6 +287,7 @@ export default function PropertySpecsPage() {
       setAppliances(applianceData);
       setBacksplashSpecs(backsplash);
       setExteriorFeatures(exterior);
+      setWaterFeatures(water);
       setExpenses(expenseData);
       setFurniture(furnitureData);
       setError(null);
@@ -300,6 +330,7 @@ export default function PropertySpecsPage() {
     ...furnitureItems.map((i) => ({ ...i, category: "Furniture" })),
     ...backsplashSpecs.map((i) => ({ ...i, category: "Backsplash" })),
     ...exteriorFeatures.map((i) => ({ ...i, category: "Exterior / Grounds" })),
+    ...waterFeatures.map((i) => ({ ...i, category: "Water features" })),
   ];
 
   const expenseOptions = expenses.map((e) => ({
@@ -324,6 +355,7 @@ export default function PropertySpecsPage() {
     Furniture: furnitureFields,
     Backsplash: resolvedBacksplashFields,
     "Exterior / Grounds": EXTERIOR_FIELDS,
+    "Water features": WATER_FIELDS,
   };
 
   const roomMap = new Map();
@@ -549,7 +581,22 @@ export default function PropertySpecsPage() {
             onChange={load}
             renderSummary={(e) => [e.location, e.name, e.size].filter(Boolean).join(" · ")}
           />
-    )
+    ),
+    water: (
+          <PropertySpecSection
+            key="water"
+            anchor="water"
+            title="Water features"
+            addLabel="Add pool, hot tub or pond"
+            emptyLabel="No pool, hot tub, pond or fountain recorded."
+            items={waterFeatures}
+            fields={WATER_FIELDS}
+            apiPath="/api/water-features"
+            propertyId={id}
+            onChange={load}
+            renderSummary={(w) => [waterKindLabel(w.kind), w.name, w.location, w.sizeGallons ? `${Number(w.sizeGallons).toLocaleString()} gal` : null].filter(Boolean).join(" · ")}
+          />
+    ),
   };
   const roomCard = (room) => (
     <CardFrame key={room.label} id={`room-${room.label}`} title={room.label}>
@@ -595,7 +642,7 @@ export default function PropertySpecsPage() {
           { key: "appliances-section", title: "Appliances", left: leftAt("specs.appliances"), body: group(["appliances"]) },
           { key: "systems-section", title: "Systems", left: leftAt("specs.systems"), body: group(["systems"]) },
           { key: "furnishings", title: "Furniture", left: leftAt("specs.furniture"), body: group(["furniture"]) },
-          { key: "outside", title: "Exterior and grounds", body: group(["exterior"]) },
+          { key: "outside", title: "Exterior and grounds", body: group(["exterior", "water"]) },
         ]),
   ];
   const toggle = (value, label) => (

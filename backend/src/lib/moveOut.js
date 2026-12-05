@@ -94,9 +94,13 @@ function rentThrough(lease, mo) {
 
 // The lease as Rent Tracker should bill it: a fixed term ending on the rent
 // charged through date, once a move-out sets one.
+// A sale with the tenants in place (2026-12-05) also stops billing: the rent
+// after it is the buyer's. The earlier of the two dates wins.
 function billingLease(lease) {
-  const through = rentThrough(lease, lease.moveOut);
-  if (!through) return lease;
+  const { saleRentThrough } = require("./leaseSale");
+  const dates = [rentThrough(lease, lease.moveOut), saleRentThrough(lease.sale)].filter(Boolean);
+  if (!dates.length) return lease;
+  const through = new Date(Math.min(...dates.map((d) => d.getTime())));
   return { ...lease, endDate: through, leaseType: "FIXED", status: "TERMINATED" };
 }
 

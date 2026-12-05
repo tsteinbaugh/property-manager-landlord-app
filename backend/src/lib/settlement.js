@@ -21,7 +21,9 @@ const sum = (list, f = (x) => x) => cents(list.reduce((a, x) => a + Number(f(x) 
 
 // rows: buildRentTracker's rows for the lease; deposits: Deposit rows with
 // deductions; settlement: the record with charges and payments (or null).
-function computeSettlement({ rows, deposits, settlement }) {
+// tenantCharges: the tenancy's unpaid charges on maintenance requests
+// (tenantCharges.js settlementTenantCharges), taken in as charges (2026-12-05).
+function computeSettlement({ rows, deposits, settlement, tenantCharges = [] }) {
   const rentOwed = sum(rows, (r) => r.rentBalance);
   const lateFeesOwed = sum(rows, (r) => r.feeBalance);
   const charges = [
@@ -47,6 +49,7 @@ function computeSettlement({ rows, deposits, settlement }) {
           }
         : null,
     })),
+    ...tenantCharges.map((c) => ({ ...c, amount: cents(c.amount) })),
     ...deposits.flatMap((d) => (d.deductions || []).map((x) => ({ id: x.id, description: x.description, amount: cents(x.amount), from: d.type === "PET" ? "PET_DEPOSIT" : "SECURITY_DEPOSIT" }))),
   ];
   const chargesTotal = sum(charges, (c) => c.amount);

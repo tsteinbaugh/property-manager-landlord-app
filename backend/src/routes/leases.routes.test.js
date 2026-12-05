@@ -2456,20 +2456,37 @@ describe("leases routes", () => {
       expect((await radon()).propertyDocument).toMatchObject({ kind: "RADON", fileName: "radon report.pdf", needsCheck: false });
       // Uploaded before it: "Up to date?" until confirmed on this lease.
       await prisma.lease.update({ where: { id }, data: { createdAt: new Date("2026-01-01") } });
-      await prisma.propertyDocument.update({ where: { propertyId_kind: { propertyId: property.id, kind: "RADON" } }, data: { uploadedAt: new Date("2025-06-01") } });
+      await prisma.propertyDocument.updateMany({ where: { propertyId: property.id, kind: "RADON" }, data: { uploadedAt: new Date("2025-06-01") } });
       expect((await radon()).propertyDocument.needsCheck).toBe(true);
       expect((await request(app).post(`/api/leases/${id}/tenant-documents/radon-disclosure-co/confirm-property-file`)).status).toBe(200);
       expect((await radon()).propertyDocument.needsCheck).toBe(false);
       expect((await request(app).get(`/api/leases/${id}/tenant-documents/radon-disclosure-co/property-file-url`)).body.downloadUrl).toMatch(/download/);
+      // Given: that version is recorded. A newer upload replaces it on the
+      // property, but the lease still opens the one handed over (2026-12-05).
+      await request(app).put(`/api/leases/${id}/tenant-documents/radon-disclosure-co`).send({ givenOn: "2026-01-05" });
+      const first = await prisma.propertyDocument.findFirst({ where: { kind: "RADON" } });
+      const upNew = await request(app).post(`${docs}/RADON/upload-url`).send({ fileName: "radon 2027.pdf", contentType: "application/pdf" });
+      await request(app).post(`${docs}/RADON/confirm`).send({ key: upNew.body.key, fileName: "radon 2027.pdf" });
+      const listed = (await request(app).get(docs)).body.documents;
+      expect(listed).toEqual([expect.objectContaining({ fileName: "radon 2027.pdf", earlier: [expect.objectContaining({ id: first.id, fileName: "radon report.pdf" })] })]);
+      expect(await radon()).toMatchObject({ propertyDocument: { fileName: "radon 2027.pdf" }, givenPropertyDocument: { fileName: "radon report.pdf", replaced: true } });
+      expect((await request(app).get(`/api/leases/${id}/tenant-documents/radon-disclosure-co/property-file-url?given=1`)).body.downloadUrl).toContain(first.documentKey);
+      // Deleting the newer upload puts the earlier one back; the one handed over can't be deleted.
+      expect((await request(app).delete(`${docs}/RADON`)).status).toBe(204);
+      expect((await request(app).get(docs)).body.documents[0].fileName).toBe("radon report.pdf");
+      expect((await request(app).delete(`${docs}/RADON`)).status).toBe(409);
+
       // Not kept on the property: no property file.
       expect((await request(app).get(`/api/leases/${id}/tenant-documents/lead-pamphlet/property-file-url`)).status).toBe(404);
 
-      // Replace deletes the old file; Remove deletes it too.
+      // Replace keeps the old file; Remove deletes only the new one's.
+      mockR2.deleteObject.mockClear();
       const up2 = await request(app).post(`${docs}/RADON/upload-url`).send({ fileName: "new.pdf", contentType: "application/pdf" });
       await request(app).post(`${docs}/RADON/confirm`).send({ key: up2.body.key, fileName: "new.pdf" });
-      expect(mockR2.deleteObject).toHaveBeenCalledWith(up.body.key);
+      expect(mockR2.deleteObject).not.toHaveBeenCalled();
       expect((await request(app).delete(`${docs}/RADON`)).status).toBe(204);
-      expect((await radon()).propertyDocument).toBeNull();
+      expect(mockR2.deleteObject).toHaveBeenCalledWith(up2.body.key);
+      expect((await radon()).propertyDocument.fileName).toBe("radon report.pdf");
     });
 
     it("leaves the lead pamphlet off a lease without the lead disclosure", async () => {

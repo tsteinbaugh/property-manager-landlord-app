@@ -4,6 +4,8 @@ const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
 const { pickFields } = require("../lib/pickFields");
 const { SPEC_LINK_FIELDS, validateSpecLinks } = require("../lib/validateSpecLinks");
+const { chargeView, chargeError } = require("../lib/tenantCharges");
+const { settlementClosed } = require("../lib/settlement");
 
 const REQUIRED_FIELDS = ["propertyId", "title"];
 
@@ -48,7 +50,25 @@ const includeStatusChanges = {
   documents: { orderBy: { createdAt: "asc" }, select: { id: true, fileName: true, createdAt: true } },
   expenses: { where: { deleted: false }, orderBy: { date: "asc" }, select: { id: true, date: true, amount: true, payee: true, category: true, documents: { select: { id: true, fileName: true } } } },
   settlementCharges: { select: { id: true, settlement: { select: { leaseId: true, closedAs: true } } } },
+  chargePayments: { where: { deleted: false }, orderBy: { date: "asc" } },
+  chargeLease: { select: { id: true, startDate: true, endDate: true, leaseTenants: { where: { role: { not: "GUARANTOR" } }, select: { tenant: { select: { firstName: true, lastName: true } } } } } },
 };
+
+// The request with its charge to a lease's tenants worked out (2026-12-05).
+function withCharge(request) {
+  if (!request) return request;
+  const { chargePayments, chargeLease, ...rest } = request;
+  const charge = chargeView(request);
+  return {
+    ...rest,
+    tenantCharge: charge && {
+      ...charge,
+      tenants: (chargeLease?.leaseTenants || []).map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()),
+      leaseStart: chargeLease?.startDate || null,
+      leaseEnd: chargeLease?.endDate || null,
+    },
+  };
+}
 
 const ALLOWED_DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 const sanitizeFileName = (fileName) => fileName.replace(/[^a-zA-Z0-9.\-_]/g, "_");
@@ -111,7 +131,7 @@ router.post("/", async (req, res) => {
     include: includeStatusChanges,
   });
 
-  res.status(201).json(request);
+  res.status(201).json(withCharge(request));
 });
 
 router.get("/", async (req, res) => {
@@ -133,7 +153,7 @@ router.get("/", async (req, res) => {
     orderBy: { createdAt: "desc" },
   });
 
-  res.json(requests);
+  res.json(requests.map(withCharge));
 });
 
 router.get("/:id", async (req, res) => {
@@ -146,7 +166,7 @@ router.get("/:id", async (req, res) => {
     return res.status(404).json({ error: "Maintenance request not found" });
   }
 
-  res.json(request);
+  res.json(withCharge(request));
 });
 
 router.put("/:id", async (req, res) => {
@@ -182,7 +202,7 @@ router.put("/:id", async (req, res) => {
     include: includeStatusChanges,
   });
 
-  res.json(request);
+  res.json(withCharge(request));
 });
 
 router.delete("/:id", async (req, res) => {
@@ -219,7 +239,7 @@ router.post("/:id/restore", async (req, res) => {
     include: includeStatusChanges,
   });
 
-  res.json(request);
+  res.json(withCharge(request));
 });
 
 // The request's own files (an invoice, an estimate, photos), same presigned
@@ -267,6 +287,80 @@ router.delete("/:id/documents/:documentId", async (req, res) => {
   res.status(204).send();
 });
 
+// Charging the repair to a current lease's tenants (Taylor, 2026-12-05): the
+// charge lives on this request; payments toward it are Income rows. Whatever
+// is unpaid at move-out goes on that tenancy's Settlement card.
+const sendRequest = async (res, id, status = 200) => res.status(status).json(withCharge(await prisma.maintenanceRequest.findUnique({ where: { id }, include: includeStatusChanges })));
+
+// The leases a repair can be charged to: the property's signed leases that
+// haven't settled, newest first.
+router.get("/:id/chargeable-leases", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request) return res.status(404).json({ error: "Maintenance request not found" });
+  const leases = await prisma.lease.findMany({
+    where: { propertyId: request.propertyId, userId: req.currentUser.id, deleted: false, stage: { not: "DRAFT" }, OR: [{ settlement: null }, { settlement: { closedAs: null } }] },
+    include: { leaseTenants: { where: { role: { not: "GUARANTOR" } }, include: { tenant: { select: { firstName: true, lastName: true } } } } },
+    orderBy: { startDate: "desc" },
+  });
+  res.json(leases.map((l) => ({ leaseId: l.id, startDate: l.startDate, endDate: l.endDate, tenants: l.leaseTenants.map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()) })));
+});
+
+router.put("/:id/tenant-charge", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request || request.deleted) return res.status(404).json({ error: "Maintenance request not found" });
+  const { leaseId, chargedOn } = req.body || {};
+  const amount = Number(req.body?.amount ?? request.actualCost ?? request.estimatedCost);
+  const lease = await prisma.lease.findUnique({ where: { id: leaseId || request.chargeLeaseId || "" } });
+  const error = chargeError({ request, lease, amount, chargedOn });
+  if (error) return res.status(error === "Lease not found" ? 404 : 400).json({ error });
+  if (await settlementClosed(lease.id)) return res.status(409).json({ error: "That lease's move-out settlement is closed." });
+  if (request.chargeLeaseId && request.chargeLeaseId !== lease.id && (await prisma.income.count({ where: { maintenanceRequestId: request.id, deleted: false } }))) {
+    return res.status(409).json({ error: "Payments are recorded toward this charge, so it can't move to another lease." });
+  }
+  await prisma.maintenanceRequest.update({
+    where: { id: request.id },
+    data: { chargeLeaseId: lease.id, chargeAmount: Math.round(amount * 100) / 100, chargedOn: chargedOn ? new Date(String(chargedOn).slice(0, 10)) : request.chargedOn || new Date(new Date().toISOString().slice(0, 10)) },
+  });
+  await sendRequest(res, request.id);
+});
+
+router.delete("/:id/tenant-charge", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request || request.deleted) return res.status(404).json({ error: "Maintenance request not found" });
+  if (!request.chargeLeaseId) return res.status(404).json({ error: "This repair isn't charged to anyone." });
+  if (await prisma.income.count({ where: { maintenanceRequestId: request.id, deleted: false } })) return res.status(409).json({ error: "Payments are recorded toward this charge. Delete them first (under Finances) to remove it." });
+  if (await settlementClosed(request.chargeLeaseId)) return res.status(409).json({ error: "That lease's move-out settlement is closed." });
+  await prisma.maintenanceRequest.update({ where: { id: request.id }, data: { chargeLeaseId: null, chargeAmount: null, chargedOn: null } });
+  await sendRequest(res, request.id);
+});
+
+// A payment toward the charge: an Income row (category OTHER) on the lease.
+router.post("/:id/tenant-charge/payments", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request || request.deleted) return res.status(404).json({ error: "Maintenance request not found" });
+  if (!request.chargeLeaseId) return res.status(409).json({ error: "Charge the repair to a lease first." });
+  const amount = Number(req.body?.amount);
+  const date = String(req.body?.date || "").slice(0, 10);
+  if (!(amount > 0)) return res.status(400).json({ error: "A payment needs an amount over $0." });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date).getTime())) return res.status(400).json({ error: "date must be a date" });
+  if (await settlementClosed(request.chargeLeaseId)) return res.status(409).json({ error: "That lease's move-out settlement is closed: record the payment on the Settlement card." });
+  await prisma.income.create({
+    data: {
+      userId: request.userId,
+      entityId: request.entityId,
+      propertyId: request.propertyId,
+      leaseId: request.chargeLeaseId,
+      category: "OTHER",
+      amount: Math.round(amount * 100) / 100,
+      date: new Date(date),
+      method: req.body?.method ? String(req.body.method).trim() : null,
+      notes: req.body?.notes ? String(req.body.notes).trim() : `Toward the charge for: ${request.title}`,
+      maintenanceRequestId: request.id,
+    },
+  });
+  await sendRequest(res, request.id, 201);
+});
+
 // The open move-out settlements on the request's property, so the repair can
 // be charged to the former tenant (Taylor, 2026-12-04).
 async function openSettlementLeases(propertyId, userId) {
@@ -300,7 +394,7 @@ router.post("/:id/settlement-charge", async (req, res) => {
   const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
   if (await prisma.settlementCharge.findFirst({ where: { settlementId: s.id, maintenanceRequestId: request.id } })) return res.status(409).json({ error: "This repair is already charged on that settlement." });
   await prisma.settlementCharge.create({ data: { settlementId: s.id, description: (description || request.title).trim(), amount, maintenanceRequestId: request.id } });
-  res.status(201).json(await prisma.maintenanceRequest.findUnique({ where: { id: request.id }, include: includeStatusChanges }));
+  res.status(201).json(withCharge(await prisma.maintenanceRequest.findUnique({ where: { id: request.id }, include: includeStatusChanges })));
 });
 
 return router;

@@ -1,5 +1,6 @@
 // Move-in and move-out inspections on a lease (Taylor, 2026-12-03; lib/inspections.js).
-// Mounted at /api/leases/:leaseId/inspections; `:kind` is move-in or move-out.
+// Mounted at /api/leases/:leaseId/inspections; `:kind` is move-in, move-out or
+// renewal (the optional walk-through before a renewal, 2026-12-05).
 // Reading a draft inspection syncs it with Property Specs first, so the two
 // lists stay the same: an item added in Specs (or while inspecting, through
 // the Specs routes) shows up here.
@@ -10,6 +11,10 @@ const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
 const { CONDITIONS, MEDIA_TYPES, KINDS, specItemsFor, planSync, carryOver, inspectionView } = require("../lib/inspections");
 const { buildInspectionPdf } = require("../lib/inspectionPdf");
+const { chargeView } = require("../lib/tenantCharges");
+
+// The Specs link a maintenance request for an item gets.
+const SPEC_LINK_BY_TYPE = { paint: "paintSpecId", flooring: "flooringSpecId", countertop: "countertopSpecId", backsplash: "backsplashSpecId", fixture: "fixtureId", appliance: "applianceId", exterior: "exteriorFeatureId", water: "waterFeatureId" };
 
 // Photos are shrunk for the PDF (a phone photo is 3-5 MB) and turned upright
 // from the phone's orientation tag. HEIC can't be read here (it needs a
@@ -45,6 +50,17 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     let moveIn = new Map();
     let charges = new Map();
     let turnover = new Map();
+    // A renewal walk-through also shows each item's move-in, and the charges
+    // to the tenants made from it (maintenance requests, 2026-12-05).
+    if (inspection.kind === "RENEWAL") {
+      const mi = await prisma.inspection.findUnique({ where: { leaseId_kind: { leaseId: inspection.leaseId, kind: "MOVE_IN" } }, include: { items: { include: { media } } } });
+      moveIn = new Map((mi?.items || []).map((i) => [key(i), i]));
+      const requests = await prisma.maintenanceRequest.findMany({ where: { inspectionItemId: { in: inspection.items.map((i) => i.id) }, deleted: false }, include: { chargePayments: { where: { deleted: false } } }, orderBy: { createdAt: "asc" } });
+      for (const r of requests) {
+        const c = chargeView(r);
+        charges.set(r.inspectionItemId, [...(charges.get(r.inspectionItemId) || []), { maintenanceRequestId: r.id, description: r.title, amount: c?.amount ?? null, unpaid: c?.unpaid ?? null }]);
+      }
+    }
     if (inspection.kind === "MOVE_OUT") {
       const mi = await prisma.inspection.findUnique({ where: { leaseId_kind: { leaseId: inspection.leaseId, kind: "MOVE_IN" } }, include: { items: { include: { media } } } });
       moveIn = new Map((mi?.items || []).map((i) => [key(i), i]));
@@ -75,6 +91,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
           ...item,
           media: await Promise.all((itemMedia || []).map(withUrl)),
           ...(inspection.kind === "MOVE_OUT" ? { moveIn: await earlier(moveIn.get(key(item))), charges: charges.get(item.id) || [], turnover: turnover.get(key(item)) || null } : {}),
+          ...(inspection.kind === "RENEWAL" ? { moveIn: await earlier(moveIn.get(key(item))), charges: charges.get(item.id) || [] } : {}),
           ...(item.carriedFromItemId ? { carriedFrom: await earlier(carried.get(item.carriedFromItemId)) } : {}),
         })),
       ),
@@ -97,7 +114,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return null;
     const kind = KINDS[req.params.kind];
     if (!kind) {
-      res.status(404).json({ error: "Inspections are move-in or move-out" });
+      res.status(404).json({ error: "Inspections are move-in, move-out or renewal" });
       return null;
     }
     const inspection = await prisma.inspection.findUnique({ where: { leaseId_kind: { leaseId: lease.id, kind } }, include });
@@ -106,7 +123,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       return null;
     }
     if (write && (inspection.frozenAt || (kind === "MOVE_OUT" && (await settlementClosed(lease.id))))) {
-      res.status(409).json({ error: kind === "MOVE_IN" ? "The tenant signed this inspection, so it can't be changed." : "This lease's move-out settlement is closed: the inspection can't be changed." });
+      res.status(409).json({ error: kind === "MOVE_OUT" ? "This lease's move-out settlement is closed: the inspection can't be changed." : "The tenant signed this inspection, so it can't be changed." });
       return null;
     }
     return { lease, inspection };
@@ -138,7 +155,8 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const lease = await leaseFor(req, res);
     if (!lease) return;
     const kind = KINDS[req.body?.kind];
-    if (!kind) return res.status(400).json({ error: "kind must be move-in or move-out" });
+    if (!kind) return res.status(400).json({ error: "kind must be move-in, move-out or renewal" });
+    if (kind === "RENEWAL" && lease.stage === "DRAFT") return res.status(409).json({ error: "A renewal walk-through is for a signed lease, before it's renewed." });
     if (await prisma.inspection.findUnique({ where: { leaseId_kind: { leaseId: lease.id, kind } } })) {
       return res.status(409).json({ error: "This lease already has that inspection" });
     }
@@ -206,6 +224,49 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     if (item.carriedOver && (body.confirm === true || data.condition !== undefined || data.note !== undefined)) data.carriedOver = false;
     await prisma.inspectionItem.update({ where: { id: item.id }, data });
     res.json(await present(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
+  });
+
+  // Damage found at the renewal walk-through, charged to the current tenants
+  // (Taylor, 2026-12-05): a maintenance request for the repair carries the
+  // charge, linked to the item; a new one is opened unless one is picked.
+  router.post("/:kind/items/:itemId/charge", async (req, res) => {
+    const found = await inspectionFor(req, res, { write: true });
+    if (!found) return;
+    const { lease, inspection } = found;
+    if (inspection.kind !== "RENEWAL") return res.status(400).json({ error: "Charges from a move-out inspection go on the Settlement card." });
+    const item = inspection.items.find((i) => i.id === req.params.itemId);
+    if (!item) return res.status(404).json({ error: "Item not found on this inspection" });
+    if (!["DAMAGED", "MISSING"].includes(item.condition)) return res.status(400).json({ error: "Mark the item Damaged or Missing before charging for it." });
+    const { description, maintenanceRequestId } = req.body || {};
+    const amount = Number(req.body?.amount);
+    if (!(amount > 0)) return res.status(400).json({ error: "Enter the amount to charge." });
+    const today = new Date(new Date().toISOString().slice(0, 10));
+    const charge = { chargeLeaseId: lease.id, chargeAmount: Math.round(amount * 100) / 100, chargedOn: today, inspectionItemId: item.id };
+    if (maintenanceRequestId) {
+      const r = await prisma.maintenanceRequest.findUnique({ where: { id: maintenanceRequestId } });
+      if (!r || r.deleted || r.userId !== lease.userId || r.propertyId !== lease.propertyId) return res.status(404).json({ error: "Maintenance request not found on this property" });
+      if (r.chargeLeaseId && r.chargeLeaseId !== lease.id) return res.status(409).json({ error: "That repair is already charged to another lease's tenants." });
+      await prisma.maintenanceRequest.update({ where: { id: r.id }, data: charge });
+    } else {
+      const title = String(description || "").trim() || `Repair: ${item.name}`;
+      const property = await prisma.property.findUnique({ where: { id: lease.propertyId } });
+      const specField = SPEC_LINK_BY_TYPE[item.specType];
+      await prisma.maintenanceRequest.create({
+        data: {
+          userId: lease.userId,
+          entityId: property.entityId,
+          propertyId: lease.propertyId,
+          title,
+          description: [`${item.room}: ${item.name}, ${String(item.condition).toLowerCase()} at the renewal walk-through.`, item.note].filter(Boolean).join(" "),
+          reportedBy: "Renewal walk-through",
+          estimatedCost: charge.chargeAmount,
+          ...(specField ? { [specField]: item.specId } : {}),
+          statusChanges: { create: { toStatus: "OPEN" } },
+          ...charge,
+        },
+      });
+    }
+    res.status(201).json(await present(await prisma.inspection.findUnique({ where: { id: inspection.id }, include })));
   });
 
   // Photos and videos: a presigned upload straight to R2, then a record of it.

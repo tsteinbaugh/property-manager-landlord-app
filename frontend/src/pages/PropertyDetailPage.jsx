@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PropertyDocuments from "../components/PropertyDocuments";
+import EntryCodesCard from "../components/EntryCodesCard";
 import TenantSection from "../components/TenantSection";
 import LeaseSection from "../components/LeaseSection";
 import FinancesSnapshotCard from "../components/FinancesSnapshotCard";
@@ -180,6 +181,8 @@ function propertyCards(property, catalog, entities) {
     // Mail, Trash and recycling, and Rules (Taylor, 2026-11-28; the electronic
     // entry questions moved to Property Specs' Fixtures, with the smart lock).
     { key: "access", group: "services", title: "Mail", places: [], items: [lines(["mailboxLocation"])] },
+    // Door and keypad codes, stored encrypted (2026-12-05).
+    { key: "entryCodes", group: "services", title: "Door and keypad codes", places: [], custom: true },
     { key: "trash", group: "services", title: "Trash and recycling", places: ["property.trash"], items: [lines(["trashPickupDay", "trashCanStorageLocation"]), view("property.trash")] },
     {
       key: "rules",
@@ -578,7 +581,10 @@ export default function PropertyDetailPage() {
   const cards = catalog ? propertyCards(property, catalog, entities) : [];
   const left = cards.reduce((n, c) => n + c.left, 0);
   const canEdit = !editing && !archiving && !property.archived;
-  const renderCard = (card) => (
+  const renderCard = (card) =>
+    card.key === "entryCodes" ? (
+      <EntryCodesCard key="entry-codes" api={api} propertyId={id} readOnly={Boolean(property.archived)} />
+    ) : (
     <PropertyCard
       key={card.key}
       card={card}

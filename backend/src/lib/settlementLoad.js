@@ -6,6 +6,7 @@ const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
 const { computeSettlement } = require("./settlement");
 const { depositReturnDeadline } = require("./depositReturn");
 const { refundSplit } = require("./addenda");
+const { renewalChain, chargesForLeases, settlementTenantCharges } = require("./tenantCharges");
 
 const SETTLEMENT_INCLUDE = {
   charges: {
@@ -44,7 +45,8 @@ async function liveSettlementFigures(lease) {
     prisma.deposit.findMany({ where: { leaseId: lease.id }, include: { deductions: true } }),
   ]);
   const rows = buildRentTracker({ lease, incomes, waivers, today: new Date() });
-  return computeSettlement({ rows, deposits, settlement: lease.settlement });
+  const tenantCharges = settlementTenantCharges(await chargesForLeases(await renewalChain(lease.id)), lease.settlement);
+  return computeSettlement({ rows, deposits, settlement: lease.settlement, tenantCharges });
 }
 
 // The tenants a statement goes to (not guarantors).
@@ -89,7 +91,7 @@ function depositReturnView(lease, figures) {
   const tenants = settlementTenants(lease);
   const deadline = figures ? settlementDeadline(lease, figures) : null;
   const split = refundSplit(lease, figures ? figures.refundDue : null);
-  const missingReceipts = RECEIPT_STATES.includes(state) && figures ? figures.charges.filter((c) => c.from === "SETTLEMENT" && !(c.repair?.files?.length || c.repair?.receipts?.length)).map((c) => c.description) : [];
+  const missingReceipts = RECEIPT_STATES.includes(state) && figures ? figures.charges.filter((c) => ["SETTLEMENT", "TENANT_CHARGE"].includes(c.from) && !(c.repair?.files?.length || c.repair?.receipts?.length)).map((c) => c.description) : [];
   return {
     state,
     forwardingAddressReceivedOn: day(s?.forwardingAddressReceivedOn),
