@@ -6379,6 +6379,8 @@ const CLAUSE_TEMPLATES = [
     group: "Default & Termination",
     states: ["MI"],
     tag: "OPTIONAL",
+    choiceGroup: "mi-rent-after-abandonment",
+    choiceGroupDefault: false,
     bodyText:
       "If Tenant breaches this Lease and Landlord ends Tenant's right of possession, Landlord may declare the Rent for the remainder of the Term due at once. As Michigan law requires, this Section includes a statement that the tenant may not be liable for the total accelerated amount because of the landlord's obligation to minimize damages, and that either party may have a court determine the actual amount owed, if any.",
   },
@@ -22897,6 +22899,17 @@ const CLAUSE_TEMPLATES = [
     tag: "RECOMMENDED",
     bodyText:
       "If Tenant abandons the property before the end of the Term, Landlord may retake possession as the law allows and will make reasonable efforts to re-rent the property at a fair rent. Even if this Lease ends because Tenant abandons the property, Tenant will remain liable, as damages for Tenant's breach, for the Rent for the rest of the Term as each installment comes due, less the rent Landlord receives from re-renting the property for any part of that period, plus Landlord's reasonable costs of re-renting, such as advertising and showing the property. Tenant's liability for Rent ends on the day a new tenant's lease begins. This Section does not make future Rent due all at once and does not limit any right the law gives Tenant, or anyone acting for Tenant after Tenant's death, to end this Lease early.",
+  },
+  {
+    id: "reletting-after-abandonment-mi",
+    title: "Re-Renting After Abandonment",
+    group: "Default & Termination",
+    states: ["MI"],
+    tag: "RECOMMENDED",
+    choiceGroup: "mi-rent-after-abandonment",
+    choiceGroupDefault: false,
+    bodyText:
+      "If Tenant abandons the property before the end of the Term, Landlord may retake possession as the law allows and will make reasonable efforts to re-rent the property at a fair rent. Tenant will remain liable for the Rent for the rest of the Term as each installment comes due, less the rent Landlord receives from re-renting the property for any part of that period, plus Landlord's reasonable costs of re-renting, such as advertising and showing the property. Tenant's liability for Rent ends on the day a new tenant's lease begins. Retaking possession or re-renting the property does not by itself release Tenant from this Lease. This Section does not make future Rent due all at once and does not limit any right the law gives Tenant, or anyone acting for Tenant after Tenant's death, to end this Lease early.",
   },
 ];
 

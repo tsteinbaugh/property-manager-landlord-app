@@ -2163,6 +2163,7 @@ const CLAUSE_GUIDANCE = {
   "reletting-after-abandonment-wi": {"useWhen": "The lease has a fixed Term, and you want it to say what happens if the tenant leaves early without notice.", "education": {"WI": ["edu-mitigation-wi"]}},
   "reletting-after-abandonment-wv": {"useWhen": "The lease has a fixed Term, and you want it to say what happens if the tenant leaves early without notice.", "education": {"WV": ["edu-abandonment-mitigation-wv"]}},
   "reletting-after-abandonment-wy": {"useWhen": "The lease has a fixed Term, and you want it to say what happens if the tenant leaves early without notice.", "education": {"WY": ["edu-abandonment-and-mitigation-wy"]}},
+  "reletting-after-abandonment-mi": {"useWhen": "The lease has a fixed Term, and you want it to say what happens if the tenant leaves early without notice.", "education": {"MI": ["edu-mitigation-mi"]}},
 };
 
 module.exports = { CLAUSE_GUIDANCE };

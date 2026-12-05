@@ -346,6 +346,10 @@ const PICKER_RULES = {
     condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
     note: "when the lease is month-to-month",
   },
+  "reletting-after-abandonment-mi": {
+    condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
+    note: "when the lease is month-to-month",
+  },
   "reletting-after-abandonment-new-tenancy": {
     condition: {"fact":"lease.leaseType","op":"ne","value":"MONTH_TO_MONTH"},
     note: "when the lease is month-to-month",

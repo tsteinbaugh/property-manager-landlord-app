@@ -4877,3 +4877,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 
 "Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
 
+
+## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
+
+`reletting-after-abandonment-mi`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination: the base wording the library added in 52 other places the same day (Taylor: "do Michigan ... too"). Michigan's only clause on the topic had been `rent-acceleration-mi`; the two now share choice group `mi-rent-after-abandonment`, since the new clause says future Rent is not due all at once. Read against §§ 600.2918(3)(c) and 554.633(1)(g), (i), (j), (k), (2); the row's notes give each sentence's basis. Hidden on a month-to-month lease.
