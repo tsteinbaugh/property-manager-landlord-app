@@ -98,6 +98,11 @@ describe("addenda logic", () => {
     expect(feeUpfrontProblem({ ...fee, name: "Lock and key" }, "HI").refuse).toBeTruthy();
     expect(feeUpfrontProblem({ ...fee, name: "Move-out fee", due: "OTHER" }, "CT").refuse).toMatch(/move-in or move-out/);
     expect(leaseFeeProblems({ facts: {} }, "NY", [{ ...fee, name: "Pet fee" }]).refuse).toHaveLength(1);
+    // Illinois, 765 ILCS 705/35 (2026-12-05): from 2027, required fees go on page 1; owner-occupied 6 units or fewer are out.
+    const il = (lease) => leaseFeeProblems(lease, "IL", [{ name: "Admin fee", required: true, frequency: "ONE_TIME" }]).warn;
+    expect(il({ startDate: "2027-03-01", facts: {} })[0]).toMatch(/first page.*705\/35/);
+    expect(il({ startDate: "2026-03-01", signedAt: "2026-02-01", facts: {} })).toEqual([]);
+    expect(il({ startDate: "2027-03-01", facts: {}, property: { facts: { ownerLivesInBuilding: true, unitsInBuilding: 4 } } })).toEqual([]);
   });
 
   it("writes the termination agreement onto the Move-out card, unless it has another reason", () => {

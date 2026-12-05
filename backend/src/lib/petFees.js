@@ -80,7 +80,30 @@ function leaseFeeProblems(lease, state, fees = lease?.fees || []) {
   };
   for (const f of fees) add(feeProblem(f, state), `The ${f.name} on the Fees card`);
   if (Number(lease?.facts?.nonrefundablePetFee) > 0) add(petFeeProblem({ state, atStart: true }), "The nonrefundable pet fee");
+  const il = illinoisFeeWarning(lease, state, fees);
+  if (il) out.warn.push(il);
   return out;
+}
+
+// Illinois, 765 ILCS 705/35 (P.A. 104-479), read 2026-12-05 from ilga.gov:
+// for a lease "entered into after" January 1, 2027, every non-optional fee
+// "shall be explicitly contained on the first page of a lease agreement", or
+// "a tenant shall not be liable for payment of such fee"; subsection (c) bans
+// listed fees (renewal or modification, an eviction notice, after-hours or
+// routine maintenance, a move-in or move-out walk-through, and others), and a
+// fee can't be renamed to avoid it. Not for owner-occupied premises of 6 units
+// or fewer. A warning: the lease PDF doesn't yet put the fees on page 1
+// (docs/pdf-formatting.md), and naming a banned fee is the landlord's call.
+const IL_FEE_LAW_START = "2027-01-01";
+function illinoisFeeWarning(lease, state, fees) {
+  if (state !== "IL" || !fees.length) return null;
+  const made = (lease?.signedAt ? new Date(lease.signedAt) : new Date()).toISOString().slice(0, 10);
+  const starts = lease?.startDate ? new Date(lease.startDate).toISOString().slice(0, 10) : made;
+  if (made < IL_FEE_LAW_START && starts < IL_FEE_LAW_START) return null;
+  const f = lease?.property?.facts || {};
+  if (f.ownerLivesInBuilding === true && typeof f.unitsInBuilding === "number" && f.unitsInBuilding <= 6) return null;
+  if (!fees.some((x) => x.required !== false)) return null;
+  return "Illinois, for leases made from January 1, 2027: every required fee must appear on the lease's first page, or the tenant doesn't owe it (765 ILCS 705/35). The lease PDF lists fees in its Fees section, not on page 1, so put them on the first page yourself until it does. Fees for renewing or changing the lease, an eviction notice, routine or after-hours maintenance, contacting you, travel for repairs, pest removal the tenant didn't cause, and a move-in or move-out walk-through are banned.";
 }
 
 module.exports = { PET_FEE_RULES, petFeeProblem, feePetProblem, feeProblem, leaseFeeProblems, isPetFee };
