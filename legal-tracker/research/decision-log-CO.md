@@ -2661,3 +2661,11 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - Writ: 30-1-104(1.5) worded as the statute words it.
   - Stale notes updated.
 - The checker answered all seven drafting questions and agreed with the drafter's calls.
+
+### Delta: round 2 (2026-12-05)
+- `check-delta-2026-12-05-r2.md`: 12 rows, 0 serious, minor findings in 4 rows (16 staging edits, all applied; no contact edits).
+  - Weapons: also measured against 18-12-105.3(1)(b) (county governing body's building, unless the county permits).
+  - Media order: the clerk "shall make all reasonable efforts".
+  - Eviction papers: the check of the court's file restored, with the sheriff's status line, a late or non-found return, and personal service when money is sought.
+  - Writ: 30-1-104(1.5)'s "shall contract" worded as the statute words it.
+  - Round 1 notes added to the rows it changed.
