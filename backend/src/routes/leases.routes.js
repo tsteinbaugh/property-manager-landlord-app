@@ -16,6 +16,8 @@ const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCause
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
 const { saleView, normalizeSale, SALE_TOPICS } = require("../lib/leaseSale");
+const { writerFor, normalizeAnswers, writtenView } = require("../lib/writtenDocuments");
+const { buildWrittenDocumentPdf } = require("../lib/writtenDocumentPdf");
 const { moveOutView, validateMoveOut, hasEarlyTerminationClause, rentOverlaps, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { CLAUSE_RESEARCH_METADATA } = require("../lib/clauseResearchMetadata");
@@ -1247,6 +1249,57 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
     const row = await prisma.leaseTenantDocument.upsert({ where: recordKey(lease, doc), create: { leaseId: lease.id, documentId: doc.id, ...data }, update: data });
     res.json(row);
+  });
+
+  // Help writing the landlord's own document (2026-12-05; writtenDocuments.js):
+  // the questions, the answers saved on the lease's record, and the PDF.
+  async function writtenFor(req, res) {
+    const found = await documentFor(req, res);
+    if (!found) return null;
+    const writer = writerFor(found.doc.id);
+    if (!writer) {
+      res.status(404).json({ error: "The app doesn't write this document yet" });
+      return null;
+    }
+    const property = await prisma.property.findUnique({ where: { id: found.lease.propertyId }, include: { entity: true } });
+    const record = await prisma.leaseTenantDocument.findUnique({ where: recordKey(found.lease, found.doc) });
+    return { ...found, writer, property, record };
+  }
+  const sendWritten = (res, w, answers) =>
+    res.json({ ...writtenView(w.writer, answers, { property: w.property, lease: w.lease }), writtenAt: w.record?.writtenAt || null, hasPdf: Boolean(w.record?.writtenDocumentKey) });
+  router.get("/:id/tenant-documents/:documentId/written", async (req, res) => {
+    const w = await writtenFor(req, res);
+    if (!w) return;
+    sendWritten(res, w, w.record?.writtenAnswers || {});
+  });
+  router.put("/:id/tenant-documents/:documentId/written", async (req, res) => {
+    const w = await writtenFor(req, res);
+    if (!w) return;
+    const { answers, error } = normalizeAnswers(w.writer, req.body || {}, w.record?.writtenAnswers || {});
+    if (error) return res.status(400).json({ error });
+    w.record = await prisma.leaseTenantDocument.upsert({ where: recordKey(w.lease, w.doc), create: { leaseId: w.lease.id, documentId: w.doc.id, writtenAnswers: answers }, update: { writtenAnswers: answers } });
+    sendWritten(res, w, answers);
+  });
+  router.post("/:id/tenant-documents/:documentId/written/pdf", async (req, res) => {
+    const w = await writtenFor(req, res);
+    if (!w) return;
+    const answers = w.record?.writtenAnswers || {};
+    const view = writtenView(w.writer, answers, { property: w.property, lease: w.lease });
+    if (view.left.length) return res.status(400).json({ error: "Answer every question first." });
+    const lts = await prisma.leaseTenant.findMany({ where: { leaseId: w.lease.id, role: { not: "GUARANTOR" } }, include: { tenant: { select: { firstName: true, lastName: true } } } });
+    const tenants = lts.map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim());
+    const pdf = await buildWrittenDocumentPdf({ title: view.title, paragraphs: view.paragraphs, property: w.property, entity: w.property.entity, tenants, lease: w.lease, timeZone: req.body?.timeZone });
+    const key = `leases/${w.lease.id}/given/${w.doc.id}/written.pdf`;
+    await r2.putObject(key, pdf, "application/pdf");
+    await prisma.leaseTenantDocument.update({ where: recordKey(w.lease, w.doc), data: { writtenDocumentKey: key, writtenAt: new Date() } });
+    res.json({ downloadUrl: await r2.getDownloadUrl(key, `${w.doc.id}.pdf`) });
+  });
+
+  router.get("/:id/tenant-documents/:documentId/written/pdf-url", async (req, res) => {
+    const w = await writtenFor(req, res);
+    if (!w) return;
+    if (!w.record?.writtenDocumentKey) return res.status(404).json({ error: "Make the document first" });
+    res.json({ downloadUrl: await r2.getDownloadUrl(w.record.writtenDocumentKey, `${w.doc.id}.pdf`) });
   });
 
   // A file kept on the property: download it from the lease, and confirm it's

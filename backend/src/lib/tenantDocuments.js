@@ -28,6 +28,7 @@ const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
 const { evaluate } = require("./ruleConditions");
 const { templateIdOf } = require("./yourVersions");
 const { propertyDocumentCheck } = require("./propertyDocuments");
+const { writerFor } = require("./writtenDocuments");
 
 const WHEN = ["EARLIER", "BEFORE_SIGNING", "AT_SIGNING", "AT_MOVE_IN", "LATER"];
 const WHEN_ORDER = Object.fromEntries(WHEN.map((w, i) => [w, i]));
@@ -78,6 +79,9 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
         shipped: (d.shipped || []).map(({ file, name }) => ({ file, name })),
         propertyDocKind: d.propertyDoc || null,
         propertyDocument: d.propertyDoc ? propertyDocumentCheck(kept.get(d.propertyDoc), lease, r?.propertyDocConfirmedAt) : null,
+        // The app can help write it (writtenDocuments.js, 2026-12-05).
+        writer: Boolean(writerFor(d.id)),
+        writtenAt: r?.writtenAt ?? null,
         // The version handed over, when it's since been replaced (2026-12-05).
         givenPropertyDocument: r?.propertyDocument ? { fileName: r.propertyDocument.fileName, uploadedAt: r.propertyDocument.uploadedAt, replaced: Boolean(r.propertyDocument.replacedAt) } : null,
         givenOn: r?.givenOn ?? null,

@@ -2489,6 +2489,30 @@ describe("leases routes", () => {
       expect((await radon()).propertyDocument.fileName).toBe("radon report.pdf");
     });
 
+    it("helps write Colorado's radon disclosure: asks the statute's questions, then makes the PDF (2026-12-05)", async () => {
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      const id = created.body.id;
+      const item = (await request(app).get(`/api/leases/${id}`)).body.tenantDocuments.find((d) => d.id === "radon-disclosure-co");
+      expect(item).toMatchObject({ writer: true, writtenAt: null });
+      const url = `/api/leases/${id}/tenant-documents/radon-disclosure-co/written`;
+      const first = (await request(app).get(url)).body;
+      expect(first.left).toEqual(["tested", "mitigated", "system", "brochureAttached"]);
+      expect(first.paragraphs.filter((p) => p.bold)).toHaveLength(2);
+      expect((await request(app).put(url).send({ tested: "yes" })).status).toBe(400);
+      expect((await request(app).post(`${url}/pdf`).send({})).status).toBe(400);
+      const saved = (await request(app).put(url).send({ tested: true, mitigated: false, system: false, brochureAttached: true })).body;
+      expect(saved.left).toEqual(["tests", "recordsAttached"]);
+      const done = (await request(app).put(url).send({ tests: "March 2026, basement, 2.1 pCi/L", recordsAttached: false })).body;
+      expect(done.left).toEqual([]);
+      expect(done.warnings).toEqual([expect.stringMatching(/most current records/)]);
+      expect(done.paragraphs.map((p) => p.text).join(" ")).toMatch(/March 2026, basement, 2\.1 pCi\/L/);
+      const pdf = await request(app).post(`${url}/pdf`).send({});
+      expect(pdf.body.downloadUrl).toMatch(/given\/radon-disclosure-co\/written\.pdf/);
+      expect(mockR2.putObject).toHaveBeenCalledWith(`leases/${id}/given/radon-disclosure-co/written.pdf`, expect.any(Buffer), "application/pdf");
+      expect((await request(app).get(`/api/leases/${id}`)).body.tenantDocuments.find((d) => d.id === "radon-disclosure-co").writtenAt).not.toBeNull();
+      expect((await request(app).get(`/api/leases/${id}/tenant-documents/lead-pamphlet/written`)).status).toBe(404);
+    });
+
     it("leaves the lead pamphlet off a lease without the lead disclosure", async () => {
       await prisma.property.update({ where: { id: property.id }, data: { yearBuilt: 1995 } });
       const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CardFrame } from "./PageSections";
+import WrittenDocument from "./WrittenDocument";
 
 // "Give the tenant" (Taylor, 2026-11-28; built 2026-11-30): the documents the
 // law has the landlord hand the tenant apart from the lease, worked out by the
@@ -213,6 +214,7 @@ export default function TenantDocumentsCard({ api, lease, onChange, moveIn = nul
                   </p>
                 )}
                 {d.propertyDocKind && <KeptFile d={d} onView={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url`)} onViewGiven={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url?given=1`)} busy={busy === d.id} onConfirm={() => run(d.id, () => api.post(`/api/leases/${lease.id}/tenant-documents/${d.id}/confirm-property-file`))} onReplace={() => { setUploadFor({ ...d, replacing: true }); fileRef.current?.click(); }} propertyId={lease.propertyId} />}
+                {d.writer && <WrittenDocument api={api} leaseId={lease.id} documentId={d.id} writtenAt={d.writtenAt} onMade={onChange} />}
                 <p className="text-xs text-stone-500">{d.citation || d.basisNote || "A clause on this lease promises it; no law requires it."}</p>
                 {d.inspectionReport && !d.givenOn && (
                   moveIn?.signed ? (
