@@ -3397,3 +3397,61 @@ C.R.S. 13-1-120; 13-6-403, 405, 406, 407, 410, 411.5, 412; 13-40-108, 110, 111, 
 - **Leads (not done):**
   - Save C.R.C.P. 5 from the official source and measure 2025-02's district-court side.
   - crt-co-22jd-ao-2026-02-paper-filings needs the same C.R.C.P. 305(e) sentence and district-court hedge.
+
+### Routt: drafting (2026-12-05)
+Phase 4, unit 25 (busiest first): Routt County Court (the Routt County Combined Court in Steamboat Springs, 14th JD) and its Small Claims Division. The 14th JD district rows are VERIFIED from the Moffat unit (`crt-co-14jd-*`), so this unit has no district rows. 8 rows in `staging/court-routt.csv`, all NEEDS_REVIEW, last checked 2026-12-05:
+- court layer, Routt County Court: 6 (`crt-co-routt-clerk-filing`, `-eviction-returns`, `-money-returns`, `-remote`, `-self-help`, `-eviction-mediation-not-published`);
+- court layer, its Small Claims Division: 2 (`crt-co-routt-sc-returns-mediation`, `crt-co-routt-sc-handout-2011`).
+- No sheriff rows: the Routt County Sheriff's pages weren't reached (see the fetch record). No eviction-resources row: the county page's "View Eviction Resources" opens the statewide Housing Cases page, and no Routt source states a notice period, so the CARES Act and 38-12-1502 sentences aren't restated.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding, a hyphen at a line break joined), with case annotations cut out first (Lexis rule files after their "Annotations" heading; C.R.S. ANNOTATION blocks to the next section heading): 139 pieces, 0 missing. 31 planted negative tests were all caught: near misses on every row (for example "Opt. #9" for phone payments, a document "filed when received", 8-1 and 2-5 location hours, the clerk listed for Moffat County, contacting the court "after filing", a district eviction return that is "a hearing date", five days in 13-40-111(1) and in C.R.C.P. 316.5(b), civil money returns on TUESDAY, a "trial" after mediation, fourteen days to object to mediation and "the filing fee" in 13-22-311, 90 days in C.R.C.P. 312(a), a transposed Courtroom 1A code, virtual appearance "without prior approval" allowed, the magistrate in Courtroom 1A, a transposed self-help meeting number, a "FREE" self-help line copied from Moffat's page, "is a defense" in 13-40-110, mediation 30 minutes early in county court evictions, small claims in Courtroom 2A, 15 minutes early, the plaintiff's property in 13-6-411.5(2), a county court "not of record", a part-time student, sixty days in Rule 515(d), a 2016 handbook), and four pieces present only in annotations (title 13's "An actual appearance always cures a" and 13-22-311's "A trial court lacks the authority to", the C.R.C.P. 355 "Applied in Bachman v. County Court" note, the C.R.C.P. 316 committee comment), each confirmed present in the raw file first. The builder checks that every id a row names exists, that no id is already merged, that only the two Routt courts are used, and that every notes field ends with "Drafted 2026-12-05; no independent check yet." exactly once; `check-court-research.py CO` passes. Tools: `~/court-corpus-build/CO/tools/build-routt-staging.py` (with `--negative-test`) and `routt-rows.py` (statute and rule constants copied from `moffat-rows.py`; the rest read for this unit).
+
+### Saved (`~/court-corpus-build/CO/courts/routt/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 14 requests, all to www.coloradojudicial.gov through `tools/fetch-routt.sh`, all 200, no 403, 429, CAPTCHA, bot page, timeout or redirect; no host blocked. No user agent was changed. No `needs-taylor.md` item.
+- coloradojudicial.gov: the Routt County page; the Routt County Combined Court location page; Judges and Staff; Livestream and Virtual Courtrooms (`virtual-courtrooms.html`, the same bytes as `livestream-virtual.html`); Collections & Payments D14 (byte-identical to the Moffat copy); the Chief Judge Orders and Directives listing for Routt (the same nine orders as Moffat's, so no order fetched); the "View Eviction Resources" target (`eviction-resources-list.html`, the statewide Housing Cases page); the Small Claims Handbook (2011 revision; byte-identical to the Moffat copy, its text copied from `moffat/txt/`); Routt Probation and Cases of Interest (read only for a link to the county's or sheriff's site; none); site searches for "Routt eviction", "Routt small claims" and "Routt sheriff" (all "No results found."). HTML text in `txt/`.
+- Not fetched (`FAILURES.txt`): the Routt County and Routt County Sheriff's sites (no fetched official page links them; no domain guessed, no web search); the county page's "1A Courtroom Expectations" Word document on judcous.sharepoint.com (not an allowed host). Both for Claude Code to read in Chrome.
+- Read from earlier units' copies, not re-fetched: the statewide E-Filing for Non-Attorneys page (`eagle/txt/e-filing-non-attorneys.txt`).
+
+### Findings
+- **Filing:** Routt County Combined Court, 1955 Shield Drive, Unit 200, Steamboat Springs 80487; 970-879-5020 (Clerk's Office ext. 7); email filing at routtclerk@judicial.state.co.us with the same self-represented guidelines as Moffat's; Clerk of Court Carmma Parkison. No PO box published.
+- **Hours (three statements):** county page "Courthouse Hours" Monday-Friday 8:00 a.m.-5:00 p.m.; location page "Location Hours" 9:00 a.m.-1:00 p.m. and 2:00-4:00 p.m.; Collections page Routt in-person payments 8-5, closed 12-1. The course uses 9-noon and 2-4, inside all three.
+- **Payments:** by phone (Opt. #7), in person, by mail (check or money order; no cash), online.
+- **County court evictions:** "Plaintiff is to contact the Court for Available Dates/Times for Eviction Hearings before filing. Parties are required to be present for all County Court FED Hearings." District court evictions: "an answer date only".
+- **County civil money returns:** "THURSDAY at 2:00 PM", answer date only; after an answer, an order for mediation, a notice of the mediation date, and a pretrial conference about a week after mediation; with no answer, "The attorney may file a motion for default judgment."
+- **Judges:** County Court Judge Erin Wilson (Courtroom 1A, 2593 753 1028); Magistrate Jennifer M Wright (Courtroom 2A, 2596 673 6076); District Judges Mary C. Hoak (2598 324 6432) and Billy-George Hertzke (Courtroom 2B, 2599 356 1777); Chief Judge Brittany A. Schneider.
+- **Remote:** the virtual page's prior-approval sentence (as in Moffat and Lake).
+- **Self-help:** Sherlock appointments at 970-879-5020 ext. 7 (no "FREE" on Routt's page); 14SelfHelp@; Stella Munoz; meeting 2591 679 6541.
+- **Small claims:** "All summons return dates are in person in courtroom 1A. All parties are required to appear 30 minutes early to participate in mediation prior to appearing in Court." No day or time named. The handout is the 2011 Small Claims Handbook.
+- **District (leads for the 14th JD rows, not drafted):** District Court Settings every Monday 10:00-11:00 a.m. by phone (970-870-2360, bridge 32323; "No notice to the clerk is necessary"; Tuesday after a Monday holiday); "Routt does not currently issue case management orders for district court civil cases (subject to change)"; district court eviction returns are answer dates only.
+
+### Where a practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `crt-co-routt-eviction-returns` (conditional): getting a hearing date before filing fits 13-40-111(1) only if the summons issues 7 to 14 days before it; "Eviction Hearings" vs 13-40-113(4)(a) and C.R.C.P. 316.5(b) (after an answer, trial 7-10 days later unless an exception applies); "required to be present" vs 13-40-113.5(1)(a) if read as in person only.
+2. `crt-co-routt-remote`: the virtual page's prior approval, and "required to be present" read as in person only, vs 13-40-113.5(1)(a) in residential county court evictions (as in Moffat and Lake).
+3. `crt-co-routt-sc-returns-mediation` (conditional): the page's pre-trial mediation vs 13-22-311 (abuse bar, five-day objection, no denial for failure to pay the mediator), worded as the VERIFIED Weld and Denver rows; the page's "Digital recordings ... are not available in this district" vs 13-6-410, pointing to `crt-co-14jd-cjo-19-02-audio`.
+4. `crt-co-routt-money-returns`: the mediation order measured against 13-22-311 (fits; who pays not published); "The attorney may file a motion for default judgment" read as naming the usual filer, since Rule 355(a) has no attorney-only limit.
+5. `crt-co-routt-sc-handout-2011`: the same handbook as Moffat's, measured the same way (venue, the 30-day set-aside, the stricter server sentence); adds that it doesn't mention Routt's pre-trial mediation.
+6. `crt-co-routt-clerk-filing`: the three hour statements don't agree with each other (no rule above sets counter hours); C.R.C.P. 305(e) via `crt-co-14jd-cjo-2025-02-filings`, as in Moffat.
+
+### Judgment calls
+- The eviction row's course has the landlord call the court for a date before filing, because the county page asks for it as a step in the landlord's own case (not a question to the clerk); the alternative of ignoring it risks a date the court can't hear. Flagged for the checkers.
+- Small claims venue stated as 13-6-411.5 words it, with the cautious course and lesson 6, worded from the VERIFIED `crt-co-moffat-sc-tuesday-returns` and `crt-co-lake-sc-not-published`.
+- Service is stated as by the sheriff or any adult who isn't a party (C.R.C.P. 304(c)); the Routt sheriff's timing and fees aren't stated, since its pages weren't read.
+- No row sends the landlord to the clerk with questions; contacts are given for filing, the pre-filing eviction date the page requires, self-help and disconnections.
+
+### Read for the rows (official 2026 C.R.S. text, annotations cut; C.R.C.P. from `rules/lexis/`, rule text only)
+C.R.S. 13-6-102, 403, 405, 406, 407, 410, 411.5, 412; 13-22-311; 13-40-110, 111, 112, 113, 113.5; 13-52-102(2)(b)(I); 24-11-110. C.R.C.P. 303.1, 304, 312, 316, 316.5, 343, 355, 411; 503, 504, 507, 508, 511, 512, 515, 520.
+
+### Contacts (proposed in `routt/CONTACTS-PROPOSED.csv`, not yet appended to `court-contacts-CO.csv`)
+4 rows: Routt County Court clerk, self_help, courthouse; Small Claims Division clerk. No sheriff_civil row (sheriff not reached). `check-court-contacts.py CO` passes on a scratch copy with them appended.
+
+### Questions for the checkers
+1. `crt-co-routt-eviction-returns`: is the conditional reading of "Eviction Hearings" and "required to be present" right, and is the pre-filing call to the court a fair course under the no-questions-to-the-clerk rule?
+2. `crt-co-routt-money-returns`: is reading "The attorney may file" as not limiting a self-represented landlord sound, and is 13-22-311 stated at the right width (court of record via 13-6-102)?
+3. `crt-co-routt-sc-returns-mediation`: is the Weld/Denver 13-22-311 wording right for a mediation the page requires 30 minutes before the trial?
+4. `crt-co-routt-clerk-filing`: is the course's 9-noon and 2-4 window the right answer to three disagreeing hour statements?
+
+### Leads (not done)
+- Read the Routt County Sheriff's civil process pages, fee schedule and forms in Chrome (no official link found), then draft the sheriff service-fee, eviction-service, writ and collection rows and a sheriff_civil contact, as in Moffat.
+- Read "1A Courtroom Expectations" (judcous.sharepoint.com) in Chrome.
+- 14th JD district rows: Routt's District Court Settings (Mondays 10-11 by phone, no notice to the clerk), its no-case-management-order line, and district court eviction returns as answer dates only aren't in the VERIFIED `crt-co-14jd-*` rows; a targeted addition could add them. The Moffat-side lead (save C.R.C.P. 5 and measure 2025-02's district-court side) still stands.
+- Claude Code's review before round 1: builder rerun (0 missing quote pieces; all planted negatives caught); 4 contact rows added by csv module. The sheriff rows wait on reading the Routt County and sheriff sites in Taylor's Chrome (no official page fetched links them); they will be drafted as a second batch and checked in the same rounds if ready, or as their own small unit.
