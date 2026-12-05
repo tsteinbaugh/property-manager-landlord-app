@@ -3600,3 +3600,28 @@ C.R.S. 13-6-403, 407, 410, 411.5; 13-32-101(1)(c)(V); 13-40-104(1)(c)-(e.5), 106
   - writ: (ee) is quoted and cited;
   - collection: (l)'s $12-a-day rate is quoted.
 - **Lesson:** round 1 added rule text without its quote, three times. A check-round fix needs its quote and citation in the same edit.
+
+### Routt: round 3, rule 80 reads, merge (2026-12-05)
+`check-routt-2026-12-05-r3.md`: 12 OK, 2 MINOR, 0 serious. Both fixes are applied:
+- the lien course now includes 116(2)'s one-year record and the newspaper notice for unclaimed mail;
+- the writ's item (4) now uses the statute's "any lien rights the landlord has".
+
+Rule 80 reads: Claude Code read both changes against 38-20-116(2) and 13-40-122(4). Spot-check of five rules, all matching:
+- 13-40-115(3)'s forty-nine days;
+- 13-40-112's posting and next-business-day mailing;
+- 38-20-107(1)'s thirty and sixty days;
+- 30-1-104(1)(y)'s six and seven percent;
+- (gg)'s $200 and two hours.
+
+All 14 rows are VERIFIED and merged into court-rules-CO.csv (12 Routt County Court, 2 Small Claims Division; 678 rows now). The staging file is removed. Both courts are RESEARCHED in courts-CO.csv.
+
+Lead for a targeted fix: seven VERIFIED rows discuss the landlord lien without the whole-house caution:
+- crt-co-pueblo-sheriff-faq-liens
+- crt-co-writ-property-immunity
+- crt-co-larimer-sheriff-removed-property
+- crt-co-douglas-sheriff-removed-property
+- crt-co-pueblo-sheriff-writ-execution
+- crt-co-mesa-sheriff-property-pets
+- crt-co-broomfield-bpd-property-pets
+
+Next unit: 27 Chaffee. Summit (26) is in its check rounds.
