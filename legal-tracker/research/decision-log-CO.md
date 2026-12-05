@@ -3787,3 +3787,24 @@ Report: `check-holidays-2026-12-05.md`. It checked the 22 rows from the Chaffee 
 **Claude Code's rule 80 read:** checked the changes against crcp-306.txt 306(a)(1)'s "backward when measured before an event" and 306(a)(2)'s list.
 
 **Lead:** the statewide co-rule-306-a-time-computation says "one of the listed holidays"; naming Columbus Day there is a small follow-up.
+
+### Chaffee: round 2 applied (2026-12-05)
+`check-chaffee-2026-12-05-r2.md`: 5 OK, 2 MINOR, 0 serious. All 13 staging edits and 6 contact edits are applied.
+
+`crt-co-chaffee-returns`:
+- **Monday-holiday trap:** in the weeks before a Monday holiday, the service window shrinks to 0 to 2 days, so the course now says to file after the holiday.
+- **Money cases:** Rule 312(a)'s 14 days now get the same backward count.
+- **Victim-survivor service:** now in hand.
+- **Disclosure:** the 13-40-110(3.5) disclosure is added.
+- **Wording:** 24-11-101(1)'s "appointed or recommended".
+
+`crt-co-chaffee-courthouse-security`:
+- **Firearms:** added 18-12-114.5, the locked container in a locked vehicle.
+- **Weapons:** 18-05's "agent of potential harm or any simulation" now covers pepper spray and replicas.
+
+Contacts: hours now quote the pages' "daily except for State Holidays", read as weekdays.
+
+Lead for a targeted fix: three VERIFIED weapons rows say a firearm "may be securely stored in a vehicle" without 18-12-114.5:
+- crt-co-7jd-ao-2003-02-weapons
+- crt-co-22jd-ao-2018-03-weapons
+- crt-co-5jd-ao-2026-9-exhibits
