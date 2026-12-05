@@ -5213,3 +5213,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
 
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Neb. Rev. Stat. §§ 76-1414, 76-1416, 76-1439 and 13-331 read on nebraskalegislature.gov; no notice, cap or frequency rule; reasonable rent increases aren't retaliation (§ 76-1439(2)); local rent control barred (§ 13-331(2)).
+
+## Shared holdover clause: WY untagged (Claude Code, 2026-12-04)
+
+Wyoming was taken off the shared `holdover` clause, whose rent-acceptance sentence contradicts Wyo. Stat. §§ 34-2-128 and 34-2-129 (see the WY log). The clause's text is unchanged, and it stays tagged NE.
+

@@ -3225,3 +3225,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Fla. Stat. §§ 83.43, 83.45, 83.46, 83.57, 83.64, 125.0103, 501.160 read on flsenate.gov; no notice, cap or frequency rule; emergency pricing (§ 501.160) is event-driven. A Yes hides rent-increase-midterm-ky.
 
 `edu-rent-escalation-fl` gained a closing pointer to the Rent card's table.
+
+## Shared holdover clause: WY untagged (Claude Code, 2026-12-04)
+
+Wyoming was taken off the shared `holdover` clause, whose rent-acceptance sentence contradicts Wyo. Stat. §§ 34-2-128 and 34-2-129 (see the WY log). The clause's text is unchanged, and it stays tagged FL.
+

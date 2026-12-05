@@ -766,7 +766,7 @@ const CLAUSE_TEMPLATES = [
     id: "holdover",
     title: "Holdover Tenancy",
     group: "Default & Termination",
-    states: ["CO", "WY", "KS", "NE", "FL"],
+    states: ["CO", "KS", "NE", "FL"],
     tag: "RECOMMENDED",
     bodyText:
       "If Tenant does not vacate the property by the end of the Term, Landlord may pursue any remedy allowed by applicable law to recover possession. Landlord will also be entitled to recover from Tenant holdover damages in the maximum amount permitted by applicable law for each day Tenant remains in possession after the end of the Term. Alternatively, Landlord may accept Tenant's continued payment of Rent, in which case this Lease will be deemed to continue on a month-to-month basis on the same terms and conditions, terminable by either party upon the written notice required by applicable law or, where applicable law sets no notice period, by this Lease.",

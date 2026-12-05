@@ -4381,3 +4381,8 @@ Taylor's decision 2026-11-29: the Rent card asks "Does the rent change during th
 Read in the official 2026 C.R.S.: § 38-12-702(1) (one increase in any twelve-month period of consecutive occupancy, whatever the agreement or tenancy) is restated in the clause and enforced on the table, counting an earlier consecutive lease at the property with a shared tenant; § 38-12-701(2)(a)'s sixty-day notice applies only without a written agreement; § 6-1-737(4)(b) bars a required fee, charge or amount rising more than two percent over a rental agreement of one year or less (utilities excepted). Whether base rent is an "amount" there is for the courts; the app takes the cautious course and refuses a table whose rent rises more than 2% in a lease of twelve months or less (an open-ended lease counted as one).
 
 `rent-increase-notice-co` promises no increase during the fixed Term, so the two never sit on one lease: a Yes picks the new clause and hides the notice clause; a No hides the new one. `edu-rent-escalation-co`'s last paragraph now points to the clause and the table instead of saying the library can't do a scheduled increase; nothing else in it changed.
+
+## Shared holdover clause: WY untagged (Claude Code, 2026-12-04)
+
+Wyoming was taken off the shared `holdover` clause, whose rent-acceptance sentence contradicts Wyo. Stat. §§ 34-2-128 and 34-2-129 (see the WY log). The clause's text is unchanged, and it stays tagged CO.
+

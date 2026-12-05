@@ -4248,3 +4248,8 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 ## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
 
 `edu-rent-escalation-ks`: added K.S.A. 50-6,106 (disaster profiteering; housing is a necessary property; more than 25% is evidence of gross excess; a declared emergency or 30 days after the disaster, whichever is longer), read on ksrevisor.gov. Whether a step the lease set before the disaster counts is for the courts.
+
+## Shared holdover clause: WY untagged (Claude Code, 2026-12-04)
+
+Wyoming was taken off the shared `holdover` clause, whose rent-acceptance sentence contradicts Wyo. Stat. §§ 34-2-128 and 34-2-129 (see the WY log). The clause's text is unchanged, and it stays tagged KS.
+
