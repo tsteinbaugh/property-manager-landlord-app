@@ -4084,3 +4084,19 @@ Report: `check-las-animas-2026-12-05-r3.md`. 10 rows: 7 OK, 3 MINOR, 0 serious. 
 **Merge:** all rows are VERIFIED and merged, and the staging file is removed. The 3rd JD district court, Las Animas County Court and its Small Claims Division are RESEARCHED.
 
 **Lead:** the same 105.5(2) question (whether the $35 is due on top of the zone fee for the first paper) may need stating in earlier zone-county rows that assume the $35. The VERIFIED Teller row already leaves it to the courts.
+
+### Clear Creek: round 3, rule 80 reads, merge (2026-12-05)
+Report: `check-clear-creek-2026-12-05-r3.md`. 11 rows: 6 OK, 5 MINOR, 0 serious. All 9 edits and the 1 contact edit are applied.
+- **Mail filing:** new evictions go to the counter (the clerk-filing and eviction-service rows, contact line 229 and the guides notes), matching the mail-filing fix.
+- **Holidays:** "appoints or recommends".
+- **Quotes:** the 105.5(1) quote is lengthened, and the Evictions page's link sentence is quoted.
+
+**Rule 80 reads:** Claude Code read the changes against 13-40-112, 24-11-101(1) and 30-1-105.5.
+
+**Spot-check:** five rules, all matching.
+
+**Merge:** all rows are VERIFIED and merged, and the staging file is removed. Clear Creek County Court and its Small Claims Division are RESEARCHED.
+
+**Leads:**
+- The clerk rows changed by the mail-filing fix still end "with a fee waiver ... file at the counter or by mail". That wording could say "later papers".
+- Earlier service-fees rows may quote 105.5(1)'s "Except as provided in subsection (2)" in `rule` without it in `quote`.
