@@ -25,7 +25,7 @@
 | 18 | Englewood | Municode | linked from englewoodco.gov, Englewood Municipal Code |
 | 19 | Centennial | Municode | library.municode.com/co/centennial |
 | 20 | Wheat Ridge | Municode (not confirmed from the city's page) | library.municode.com, search Wheat Ridge |
-| 21 | Douglas County | eCode360 (Zoning Resolution; county links now redirect there); also Ordinance O-23-001 (403 on douglasco.gov) | ecode360.com/DO6971 |
+| 21 | Douglas County | ~~eCode360 (Zoning Resolution); O-23-001~~ **Closed 2026-12-04, no download needed:** read in Taylor's Chrome on eCode360 (no short-term rental or home-grow zoning rule; O-23-001 is massage facility licensing) | ecode360.com/DO6971 |
 
 **Claude Code gets these itself (skip them)**
 - Jefferson County (done)
