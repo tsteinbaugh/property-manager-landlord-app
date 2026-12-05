@@ -3264,3 +3264,9 @@ C.R.S. 13-6-410, 411.5; 13-40-108, 110, 111, 112, 113, 113.5, 115, 122; 13-52-11
   - Writ: (gg)'s $200 can be read as one cap for service and execution together, or a cap for each. Both readings are now given, the choice left to the courts, and the course is unchanged.
   - Notes: the fee table's "document posting" line.
 - Lead: the VERIFIED crt-co-eagle-sheriff-writ gives only the one-cap reading of (gg). Its "more than $200 in all ... doesn't fit" sentence needs the same two readings; decide at Lake's merge.
+
+### Lake: round 2 (2026-12-05)
+- `check-lake-2026-12-05-r2.md`: 10 rows, 0 serious, minor findings in 2 rows. Both staging edits applied; no contact edits.
+  - Service fees: the $35 for serving a motion fits (a.5) only if a motion is "other writ of process", left open as for a notice.
+  - Writ: the course's "more than $200 in all" trigger now follows round 1's two readings of (gg).
+- Round 1's fixes all hold, read against 30-1-104(1)(gg), (h.5), (b.5), 30-1-105.5, C.R.C.P. 304 (whole) and 13-40-113.5(1)(a). The lead now covers the VERIFIED Eagle and Teller writ rows too (one-cap reading of (gg) only).
