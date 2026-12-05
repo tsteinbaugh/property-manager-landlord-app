@@ -411,6 +411,27 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Pet rent wording (Taylor's decision):** nine pet clauses (NJ, FL, NY, WI, WA, CT, AK, HI and the shared OR row, 18 jurisdictions) stated pet rent unconditionally; now 'if applicable', as most states' already say. Logged in each state's decision log.
 - **Built:** `clauseApplicability.js` rules read the property and the lease (`ruleApplies(id, { property, lease })`): lead (5 clauses), deposit taken unless $0 (12), a dog or cat on a tenant (MD), dated laws (WA flood, DE rights guide, DE lead certification), lease length (FL flood, a year or longer; NC rental tax, under 90 days and only with both dates), every Colorado lease (source of income). A Required clause whose rule applies is locked in; a Legal duty one is on by default and can be unticked. Each rule's test was taken from the clause's research notes.
 
+### 2026-12-04/05: LLT research, local law and court research (Claude Code; Taylor: "LLT research", "okay, go for it.", "stepping away (up to 4 agents)", "push", "wrap up: morning restart")
+- **Local law:** every Colorado local row is now VERIFIED: 334 rows, inactive until the app knows a property is inside a place's limits and local codes are watched. Closed this session, by the state process (three check rounds, rule 80 reads and a spot-check):
+  - Pueblo and Englewood;
+  - the Fort Collins Land Use Code and the Lakewood Zoning Ordinance rows;
+  - Douglas County;
+  - Longmont's later rows (read on Municode in Taylor's Chrome);
+  - Westminster's penalty rows.
+- **Court research:**
+  - Phase 4 units 12-32 are merged, from Garfield and the 9th JD through Grand. That makes 746 VERIFIED rows, with 93 of 151 Colorado courts RESEARCHED.
+  - Every unit had three independent check rounds, Claude Code's rule 80 reads and a five-rule spot-check.
+  - Unit 33, Archuleta, was stopped at wrap-up.
+- **Targeted sweeps across VERIFIED rows,** each read against the statute or rule:
+  - Rule 306(a)(2)'s holidays, Columbus Day included, and counting backward before an event (10 rows, plus 9 rows and 3 statewide rows);
+  - a new eviction filed at the counter, never by mail, because of 13-40-112(2)'s next-business-day mailing (12 rows and 12 county clerk contacts);
+  - 18-12-114.5 for a firearm left in a vehicle (4 rows);
+  - the fee-waiver sentence covering later papers (6 clerk rows);
+  - CJD 05-03 VI.D.3(a), ADA requests for copies of recordings considered case by case (16 rows);
+  - 13-6-410's record sentence quoted (2 rows).
+- **Site search:** it had been read with `?keys=`, which the site ignores, so every saved search showed "No results found". Every unit's searches were redone with `search_api_fulltext`, correcting 76 rows (9 serious, among them a Broomfield eviction notice telling tenants to send a filing fee with their answer, against 13-32-101(1)(c)(V)). An independent check of the serious changes added an Adams County money-case mediation row (2020 order; evictions excluded).
+- **Usage:** 21% to 51% of the weekly limit (`docs/local-law.md`).
+
 ### 2026-12-04, late night: Renewal (Claude Code; Taylor: "new full lease each year, 90 days, start the research", "yes" to billing damage found at renewal, "yes, fix Wyoming and start the statute reads", "start building the renewal feature")
 - Research first (`docs/renewal-research.md`, committed in 3daf294): for each of the 56 places, the notice a new rent or changed terms at renewal needs, what not renewing takes, what a tenant who stays on becomes, holdover penalties, ending a month-to-month tenancy and the deposit at renewal, each read against official text on 2026-12-04 (New Mexico's code site still refuses). 32 library rows corrected against the statute (5 serious: CO nonrenewal, CT 45 days, KS disaster pricing, OR three-violations nonrenewal, WA refusal cause), each noted in its row and decision log. Wyoming taken off the shared holdover clause (8eb4081).
 - "Renew this lease" (`POST /api/leases/:id/renew`): a new draft lease for the same tenants (`Lease.renewsLeaseId`), starting the day after the old one ends and running as long, with its answers (not the holding deposit or the table of rent changes), fees and clauses in today's library wording, at the rent the lease ends on unless a new rent is given; the draft then follows its answers. Refused with no end date, after a move-out, on an archived property, or when a renewal already exists.
@@ -787,6 +808,11 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 ## 🗳 Decisions log
 
+- [2026-12-05] — **A site search is never evidence that something isn't published (Claude Code).** The judicial site ignores `?keys=` and always answers "No results found"; only `?search_api_fulltext=` searches. Rows that said a search found nothing were redone, and drafting prompts now say a search only finds pages.
+- [2026-12-05] — **A new eviction is filed at the counter, never by mail (Claude Code).** C.R.S. 13-40-112(2) has the plaintiff mail the summons and complaint by the next business day after filing; a mailed filing leaves the filing day unknown. Contacts may still offer mail for money and small claims cases, and for later eviction papers with a fee waiver.
+- [2026-12-05] — **Every count before an event runs backward under C.R.C.P. 306(a)(1)-(2), and each row that counts days writes out the holidays itself (Claude Code).** The 24-11-101(1)-(2) list plus Rule 306(a)(2)'s second Monday in October and any other day the court is closed. A row that pointed elsewhere for the list missed a Monday holiday. Return-day dockets are recomputed for every weekday issue date through 2030; a closure continues a return under 24-11-110, never 13-40-115(1), which covers posting-only service.
+- [2026-12-05] — **A district policy refusing audio copies is measured against CJD 05-03 VI.D.3(a) (Claude Code).** ADA requests for copies are considered case by case; where the policy's own exception ("except when required by law") leaves room, the row doesn't claim a conflict.
+- [2026-12-05] — **Apply scripts refuse to write when they can't parse an edit marker (Claude Code).** A label form the script didn't know ("Replace (quote):") was skipped silently in one Prowers round; round 2 caught it. Every sweep is checked to have actually written before its commit.
 - [2026-12-05] — **One "Lease end" button decides what happens at the end (Taylor: "we just have a 'end lease' button").** Named "Lease end", not "End lease", since renewing ends nothing; its notice dates show on the top card without a click, so a deadline isn't hidden behind the button. Move out is offered from the lease's start, since tenants also leave early, on notice or by eviction; the move-out cards stay hidden until then.
 - [2026-12-04] — **A renewal is a new full lease, and the deposit carries over by its own clause (Taylor's design; Claude Code's build).** No statute read addresses carrying a deposit into a renewal, and in nine places the return clock may literally start when the old lease ends (WY, DE, LA, MA, HI, NJ, PA, VT, OH), so the renewal lease says the deposits carry over and the app warns to sign before the old lease ends. The deposits move to the renewal only when it's signed, so an unsigned renewal never takes them from a lease whose tenants may still leave.
 - [2026-12-04] — **Damage found at renewal is billed to the current tenants (Taylor: "yes").** Paying can be a condition of signing only where nonrenewal isn't limited for most rentals (`LIMITED_NONRENEWAL`: CA, CO, DC, NJ, NY, OR, WA, NH); the card says which. Taking it from the deposit with a top-up isn't offered, since few places allow using the deposit during a tenancy.

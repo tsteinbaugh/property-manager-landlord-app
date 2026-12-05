@@ -237,14 +237,39 @@ Taylor wants the clause library to cover Washington, DC, and the five inhabited 
   - **Before any local place goes live (`docs/local-law.md`, "How local rows show"):**
     - a way to know the property is inside the place's limits: a mailing city isn't the legal city, so this needs an address lookup or the landlord's confirmation;
     - a way to watch each place's code for changes. LegiScan doesn't cover local codes; until then the checked date shows age.
-  - **Local law, where it stands:** 117 local rows in Colorado (Boulder, Denver, Frederick, Weld, Boulder County and others), all NEEDS_REVIEW. They become VERIFIED by the state process (check rounds and a spot-check; no review by Taylor, 2026-12-02) and stay inactive until the app knows a property is inside a place's limits and local codes are watched. What's left for Denver needs outside records:
+  - **Local law, where it stands (updated 2026-12-05):** all 334 Colorado local rows are VERIFIED by the state process (check rounds and a spot-check; no review by Taylor, 2026-12-02) and stay inactive until the app knows a property is inside a place's limits and local codes are watched. What's left for Denver needs outside records:
     - final publication dates for CB26-0328, CB26-0561/0565 and Ord. 1567-25;
     - whether Denver County Court has a fine schedule under § 54-4(b) (ask the clerk);
     - the city's reading of the "and" in § 32-105(b);
     - pending bills 26-1841, 26-1451 and 26-1816.
 
     Details: `lease-clause-library/local/needs-taylor.md` and the local decision log.
-  - **Court research, where it stands:** Phase 4 began 2026-12-02 at 9:12 PM. The queue is in busiest-first order (`legal-tracker/research/phase4-order-CO.csv`, FY2024 eviction filings). Unit 1 (Arapahoe County Court and the 18th JD) has 28 rows staged NEEDS_REVIEW, and round 1 found 3 serious and 5 minor issues. Next research day: read the statutes, apply round 1, run rounds 2 and 3, then Adams.
+  - **Court research, where it stands (updated 2026-12-05):** Phase 4 units 1-32 are merged (`legal-tracker/research/phase4-order-CO.csv`): 746 VERIFIED rows, 93 of 151 Colorado courts RESEARCHED. Next: unit 33, Archuleta County Court (6th JD; district rows done with La Plata), then Gilpin. Follow-ups are under "LLT research 2026-12-04/05, follow-ups" below.
+- **LLT research 2026-12-04/05, follow-ups (moved at wrap-up, 2026-12-05):**
+  - **Archuleta (unit 33):** stopped at wrap-up after 6 fetches (`~/court-corpus-build/CO/courts/archuleta/`, `tools/fetch-archuleta.sh`); nothing staged. Restart its fetch-and-draft from those files.
+  - **Round notes in earlier units' rows:** about 130 VERIFIED court rows (4th JD, El Paso, Larimer, Boulder, Pueblo, Montrose and others) still end their notes "Drafted ...; no independent check yet." Their rounds and merges are in `decision-log-CO.md` and the `check-<unit>-*-r1..r3.md` reports. A notes-only fix can append each row's rounds.
+  - **Sheriff sites no official page links:** Chaffee, Las Animas, Rio Grande, Prowers and Grand (each unit has two statute-only sheriff rows). Find them in Chrome from an official page, never a guessed domain.
+  - **CJD 05-03 leads (unchecked):**
+    - La Plata's local "listening" CD form and fee, measured against VI.D.2 and Appendix A;
+    - stale CJD 05-03 section numbers in older 1st, 13th, 14th, 18th and 21st JD orders;
+    - the 7th and 12th JD's "Completed transcripts will not be uploaded", measured against VI.G.3.
+  - **Statewide time rule:** `co-rule-306-a-time-computation` could say how a court closed on the Friday before a Saturday holiday is counted (only through the closed-day clause). `crt-co-12jd-ao-2016-06-closures` could say 24-11-110 controls the reset date.
+  - **Other court leads:**
+    - a Broomfield money-case mediation row: Broomfield mails a mediation order in each case;
+    - the Eagle contact lines 190 and 192 and the 12th JD contact line 150 still name later units in their notes;
+    - check earlier units' service-fee rows for 30-1-105.5(1)'s quote;
+    - check zone-county rows that assume the $35 under 105.5(2);
+    - read CJD 23-02;
+    - the statewide 2021 FAQs for Tenants page (its moratorium and notice answers expired in 2021) could get a statewide row flagging it;
+    - compare earlier units' self-help phone numbers with the current Judges and Staff pages (Prowers' self-help list was stale).
+  - **Local-law leads:**
+    - Pueblo O11308 and O11222;
+    - Greeley wildfire code 22-700;
+    - Englewood 30-2026's exhibits and 34/60-2026;
+    - Wheat Ridge 1853;
+    - the stale Longmont "item 24" notes;
+    - the newer ordinances not in each place's corpus (`needs-taylor.md` items 26-31).
+  - **Apply tools:** the scratchpad apply scripts now read "Replace (field):" and refuse to write on any edit marker they can't parse. On 2026-12-05 they had silently skipped 5 Prowers edits, which round 2 caught. Keep the parse-count check in any rewrite, and check that a sweep script actually wrote before committing (a contact sweep committed once without writing, corrected in the next commit).
 - **Local law (cities and counties): plan approved 2026-11-24, `docs/local-law.md` (pilot starts 2026-11-24). Still open for after the pilot: how a property records its local governments, how the app shows local rules, and how local law is watched.** **Display settled 2026-11-25 (Taylor; `docs/local-law.md`, "How local rows show"):** layered, never hidden; local rows only add; "Exception due to local rule" flags; Taylor reviews each place. **To build before any place goes live:** the property's confirmed city and county (a mailing city isn't enough); `generate.py` carrying where a local row applies; picker and Clause Library filtered by place; flag notes; local Required clauses enforced like state ones. Not yet decided: a state clause unlawful in a place would get the same flag and couldn't be added there (none found yet; bring the first case to Taylor). Still open: how local law is watched. Original note: Rent control, just-cause eviction, rental registration and inspection, local source-of-income and deposit rules sit on top of state law. The library flags local law in every jurisdiction but covers no city's rules. Questions to settle with Taylor: whether Steinoak covers the largest cities' rules or warns the landlord to check; how a property would record its city or county; how local rules would be watched for changes.
 - **Legal Tracker: where a former tenant can be sued (venue), for each jurisdiction.** Taylor, 2026-11-20: outside the lease scope; do it when Legal Tracker work starts (lesson 6 in CLAUDE.md). Per jurisdiction: whether small claims can hear a case against a former tenant who moved out of state; if not, which court can (the long-arm statute); any security-deposit exception; out-of-state service; whether a lease clause consenting to suit where the property is would be allowed. Start with Colorado so Taylor can check it against his own case. Related: keep the tenant's current state and forwarding address on file.
 - **In-app feedback feature:** a "this isn't covered" or "this looks wrong" button wherever clause and education text shows, plus a log of searches that return nothing, so real users' questions surface the topics research missed. Design it when the UI work resumes.

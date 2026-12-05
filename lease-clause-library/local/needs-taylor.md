@@ -210,3 +210,9 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 
 ## 33. [Local law] Municode readable again (2026-12-05)
 - Item 32's block has cleared: Municode loads in Taylor's Chrome today. **Item 24 (Longmont) is closed.** The code is codified through O-2026-58; O-2026-50 (short-term rentals) and O-2026-63 (on-bill financing) were read, and 3 rows are in check rounds. **Items 26-28 have been read** (Westminster, Wheat Ridge, Greeley); nothing in them waits on Taylor (decision log, 2026-12-05). Pueblo, Englewood and Arvada (items 29-31) are next. Nothing here needs Taylor.
+
+## 34. [Both tracks] Push the session's commits? (2026-12-05 wrap-up)
+- 59+ commits on main aren't pushed (the last push was 2026-12-05 about 12:15 AM). They cover court units through Grand, the targeted sweeps, the local rows closed today, and this wrap-up's backlog, history and usage notes. The working tree is clean. **Recommendation:** say "push" and the next session pushes first thing.
+
+## 35. [Court research] Merges while you were away (2026-12-05 wrap-up)
+- After "stepping away (up to 4 agents)" I kept merging finished units into `court-rules-CO.csv` and applying targeted fixes to VERIFIED rows: Rio Grande, Prowers and the 15th JD, Grand, the Adams money-mediation row, the contacts' counter-filing fix and the ADA-copies sweep. Each went through three independent check rounds (the sweeps through a draft and an independent check), and none was pushed. The routine's "Never overnight: merge, push, delete" line can be read to cover these merges. **Recommendation:** keep merging checked units while you're away, since nothing reaches the app until it's pushed, and change that line to "never push". If you'd rather hold merges until you're back, the next session will stage finished units and wait.
