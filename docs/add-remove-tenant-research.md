@@ -55,3 +55,5 @@ Taylor's call: research this first and build it later. This file holds the quest
 ## How the research runs
 
 The usual batches, as in the abandonment reads (`~/abandonment-research/BRIEF.md`): four groups of about 13 places, each read from official text, then up to three independent check rounds, with UNREACHABLE points read in Chrome. Results go into the library as education rows under new topics: `cotenant-add`, `cotenant-release` and `cotenant-deposit-share`. The build follows.
+
+**Done 2026-12-05:** 171 rows (56 places and federal) VERIFIED in the library after two check rounds and Chrome reads of the Lexis, nysenate.gov, palegis.us, alaleg.gov, iga.in.gov, sdlegislature.gov, capitol.hawaii.gov and ecfr.gov points; build notes by place in `docs/add-remove-tenant-build-notes.md`. Not read: New Mexico beyond chapter 47 (nmonesource.com 403), New York's 9 NYCRR (out of scope), a few sections resting on VERIFIED library rows (listed per place).
