@@ -3032,3 +3032,23 @@ Rounds 2 and 3 are next.
   - **Serious:** the 13-40-104(1)(j) sentence was wider than the statute (quiet enjoyment of named people, the cure-or-quit notice, the 104(4) victim exception, 38-12-1303(2)(m)). Separately, Ord. No. 35-2026 hadn't been read.
   - **35-2026:** Claude Code then read it in Chrome. It amends only 5-26-4(D): haulers may collect from alleys in trucks under 26,001 pounds GVWR on any weekday. The trash row states no hauler days, so its notes and citation say so; the body is unchanged.
   - Round 3 is next.
+
+### Englewood and Westminster round 3; rule 80 reads; VERIFIED (2026-12-05)
+- **Englewood, `check-englewood-nuisance-2026-12-05-r3.md`:** 0 serious, 6 minor findings, plus 3 citation edits, all applied.
+  - **104(4) exception:** the self-attestation and third-party letter forms ((4)(a)(III), (IV)) name only (1)(d)-(e.5), not (1)(j). Whether they serve a (1)(j) case is for the courts; the cautious course is to treat them as enough. (4)(d) keeps possession available against the tenant responsible for the abuse.
+  - **The 1303(2)(m) course** keeps (j)'s condition that the landlord lives in the same or an adjacent property.
+  - **Ordinance:** whether the first protected-incident category reaches almost every listed offense is for the courts, with a cautious course. "Exempt residential agreement" is now in plain words.
+  - **Trash row:** "public right-of-way" replaces "the street", which matters because Englewood collects from alleys. A 5-26-1 citation line is added.
+  - **Rule 80 reads:** Claude Code read the changes against 13-40-104(4)(a)(III)-(IV) and (4)(d).
+  - **Spot-check:** five rules, all matching: 28-2026's $500 and 10-day plan, 15-3-12, 38-12-402(1), 104(4)(a) and (d), and 29-20-111(3).
+  - **Result:** the 3 rows and their NEEDS_REVIEW citation lines are VERIFIED; the rows stay inactive.
+- **Westminster, `check-westminster-penalty-2026-12-05-r3.md`:** 0 serious, 10 minor findings, plus 7 citation edits, all applied. Citation lines 729 and 752 now have last_checked 2026-12-05.
+  - **License and inspections rows:** obstructing an inspection and denying entry under a court order overlap with 18-8-102 (force, threat or obstacle; class 2 misdemeanor, 120 days and $750). Whether that conduct is "identical" is now left to the courts, as in the other five rows. The inspections row no longer states 364 days as settled.
+  - **Smoking row:** "the same ban" is gone from its first paragraph.
+  - **Weeds row:** the code defines a weed as any useless plant, and tall growth is only one kind, so the title and the lease sentence no longer treat 12 inches as the threshold. The notes record that the advisory board can designate noxious weeds.
+  - **Trash row:** the 18-13-106 description now includes "or lid", and the compost wording is fixed ("public right-of-way", "minimize odors").
+  - **Nuisance row:** the notes gain the definitions comparison and 18-10-107.
+  - **Rule 80 reads:** Claude Code read the changes against 1-8-1(A), 18-8-102(1)(a) and (3), and 25-14-208.
+  - **Spot-check:** five rules, all matching: the 1-8-1(A) cap, 18-8-102(1)(a) and (3), 25-14-208 and 6-13-7(C).
+  - **Result:** the 7 rows and their NEEDS_REVIEW citation lines (25 citation lines across both cities) are VERIFIED; the rows stay inactive.
+- **Lesson:** before calling a local penalty "identical" to a state one (or not), compare the definitions on both sides, not only the offense sections.
