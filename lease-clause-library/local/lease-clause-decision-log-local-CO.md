@@ -2981,3 +2981,17 @@ Notes and transcripts are in `~/local-corpus-build/CO/<place>/municode-chrome-20
 5. 15-9-2 carries the initiative note (amendable only by electoral vote); the council changed it only by adding the moved ORV definition. Not stated.
 6. The illegible digit in (H)(13), and the transcript's lack of a hash. A checker with Chrome access may re-read the Municode viewer.
 7. Ord. No. 30-2026's Exhibits A and D are unread. Whether Exhibit A adds an ADU short-term rental rule (29-35-403(3)(g) allows one) is open.
+
+### Longmont round 2; Westminster penalty round 1 applied (2026-12-05)
+- **Longmont, `check-longmont-later-2026-12-05-r2.md`:** 0 serious, 3 minor, all applied.
+  - A Type B license covers only the days inside the event window.
+  - The copy given to the city must identify the subletting section.
+  - The ADU row's 30-day sentence now matches the short-term rental row's event course and the PUD case.
+  - The 29-35-403 citation's last_checked is now 2026-12-05.
+  - Round 3 is next.
+- **Westminster, `check-westminster-penalty-2026-12-05-r1.md`:** 1 serious, 5 minor, all applied.
+  - **Serious:** `edu-smoking-common-areas-westminster` (was VERIFIED). Westminster 6-13-7(A)-(B) copy C.R.S. 25-14-208(1)-(2) nearly word for word. The state offense is a petty offense (25-14-208(3)). Claude Code read both sections against each other before applying. So under 1-8-1(A)'s new cap, the row's $500 top fine is stated with the state cap. The 2026-12-05 targeted-fix section had marked this row "not in scope"; it was in scope, since the cap reaches the whole code.
+  - **Sidewalk:** an obstruction charged under 9-1-5 may be criminal, and whether it is is for the courts.
+  - **Trash:** 18-13-106 now has its owner limb and its size condition.
+  - **License and inspections (were VERIFIED):** whether 18-8-102 makes obstructing an inspection criminal is open.
+  - Rows newly NEEDS_REVIEW: smoking, license, inspections. Round 2 covers the four earlier rows plus these three.
