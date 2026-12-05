@@ -4324,3 +4324,15 @@ Both rows: a spurious `[...]` is removed from the 24-11-101 quote.
 Leads:
 - co-rule-306-a-time-computation: a court closure on the Friday before a Saturday holiday counts only through the closed-day clause.
 - crt-co-12jd-ao-2016-06-closures could say 24-11-110 controls.
+
+### Rio Grande: round 3, rule 80 reads, merge (2026-12-05)
+`check-rio-grande-2026-12-05-r3.md`: 7 OK, 1 MINOR, 0 serious; its 1 edit is applied.
+
+The fix: round 2's "the court may still continue the case (13-40-115(1))" is replaced with what 24-11-110 says. 115(1)'s continuance is only for posting-only service.
+
+Checks before merging:
+- The round 3 checker recomputed the calendar through 2030.
+- Rule 80 read: Claude Code read 13-40-115(1) and 24-11-110 against the change.
+- Spot-check: five rules, all matching.
+
+Result: all 8 rows are VERIFIED and merged, and the staging file is removed. Rio Grande County Court and its Small Claims Division are RESEARCHED.
