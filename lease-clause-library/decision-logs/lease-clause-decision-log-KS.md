@@ -4253,3 +4253,11 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 
 Wyoming was taken off the shared `holdover` clause, whose rent-acceptance sentence contradicts Wyo. Stat. §§ 34-2-128 and 34-2-129 (see the WY log). The clause's text is unchanged, and it stays tagged KS.
 
+## `edu-rent-increase-notice-ks` corrected (Claude Code, 2026-12-04, renewal research)
+
+It said no price-gouging law reaches rent. K.S.A. 50-6,106 (read 2026-12-04) lists "housing, lodging" among necessary property and services during a time of disaster (the declaration, or 30 days after the event if longer), with more than 25% prima facie evidence of gross excess. The row now says so, with whether it reaches rent stated as for the courts (as edu-rent-escalation-ks already did).
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-holdover-ks`, `edu-automatic-renewal-ks`, `edu-tenancy-at-will-ks`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

@@ -1500,3 +1500,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
 
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. N.J.S.A. 2A:18-56, 2A:18-61.1, 2A:18-61.4, 2A:18-61.62/63, 2A:42-10.12 and 46:8-21.2 read (official statutes file through P.L.2026, c.70); no statute requires notice before a step the lease sets; whether 2A:18-61.1(f)'s notice and unconscionability test reaches an agreed step is for the courts, so keep steps reasonable; the Rent Protection Emergency (2A:18-61.63) is event-driven; municipal rent control is out of scope.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-no-automatic-renewal-rule-nj`, `edu-holdover-rate-nj`, `edu-rent-increase-notice-nj`, `edu-term-change-notice-nj`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

@@ -1617,3 +1617,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. G.S. 42-14, 42-14.1, 42-37.1, 75-38 and 166A-19.30 read on ncleg.gov; no notice, cap or frequency rule; emergency pricing and a possible emergency rent order are event-driven.
 
 `edu-rent-escalation-nc` gained a closing pointer to the Rent card's table.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-automatic-renewal-nc`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

@@ -2385,3 +2385,8 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 ## Follow-up fixes from the variable-rent research (Claude Code, 2026-11-29)
 
 Re-read live on statutes.capitol.texas.gov: Prop. Code §§ 92.331 and 92.332; ch. 92 has no other rent-increase rule. Matches the saved copy.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-no-automatic-renewal-rule-tx`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

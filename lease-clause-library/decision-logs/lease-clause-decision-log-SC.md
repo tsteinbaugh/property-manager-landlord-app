@@ -2570,3 +2570,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
 
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. S.C. Code §§ 27-40-310, 27-40-910, 27-39-60 and 39-5-145 read on scstatehouse.gov; no notice, cap or frequency rule; emergency pricing is event-driven.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-holdover-remedies-sc`, `edu-no-rent-increase-notice-sc`, `edu-no-automatic-renewal-rule-sc`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

@@ -1020,3 +1020,12 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The Rent card's table of rent changes fills `rent-increase-midterm-ct`; a Yes picks it. The clause already promises Connecticut's 45-day notice even for a listed change; fair rent commissions (C.G.S. §§ 7-148b to 7-148d) and the protected-tenant rule (§ 47a-23c(c)) are local or event-driven, not table checks.
 
 `edu-rent-escalation-ct` gained a closing pointer to the Rent card's table.
+
+## `edu-periodic-tenancy-termination-ct` corrected (Claude Code, 2026-12-04, renewal research)
+
+Its rent-increase sentence gave a month-to-month tenancy one rental period of notice. Conn. Gen. Stat. § 47a-4e (read 2026-12-04) requires 45 days except "in the case of a lease with a term of one month or less"; it doesn't name month-to-month tenancies. The row now says 45 days and that whether a month-to-month tenancy counts is for the courts.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-rent-increase-notice-ct`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

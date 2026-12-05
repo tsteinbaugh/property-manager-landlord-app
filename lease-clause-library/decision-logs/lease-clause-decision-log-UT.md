@@ -2625,3 +2625,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Utah Code §§ 57-22-4, 57-20-1, 78B-6-802, 13-41-102 and 13-41-201 read on le.utah.gov; every scheduled amount is agreed in the rental agreement (§ 57-22-4(5)(b)); show the schedule in the good-faith estimate (§ 57-22-4(3)-(4)); emergency pricing is event-driven.
 
 `edu-rent-escalation-ut` gained a closing pointer to the Rent card's table.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-holdover-damages-ut`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

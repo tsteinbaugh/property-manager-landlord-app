@@ -2154,3 +2154,12 @@ Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" 
 ## Scheduled rent changes from the Rent card (Claude Code, 2026-11-29)
 
 Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card, each place once its law is read. Not offered. RCW 59.18.140(3)(a) (read on app.leg.wa.gov 2026-11-29): 'any increase in the amount of rent may not become effective prior to the completion of the term of the rental agreement' (income-based subsidized tenancies excepted, (3)(b)); the Rent card doesn't ask in Washington (edu-rent-escalation-wa already says this).
+
+## `edu-no-seasonal-tenancy-rule-wa` corrected (Claude Code, 2026-12-04, renewal research)
+
+It listed the tenant's refusal to sign a new rental agreement as a way to end the month-to-month tenancy that follows a seasonal lease. RCW 59.18.650(2)(k) (read 2026-12-04) requires the new agreement to be offered at least 30 days before the current one expires, with reasonable terms, and "does not apply to tenants whose tenancies are or have become periodic". Corrected.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-rent-increase-limit-wa`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

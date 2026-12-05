@@ -3822,3 +3822,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Wis. Stat. chs. 704, 66 (§ 66.1015), 100 (§ 100.305) and ATCP 134 read on docs.legis.wisconsin.gov; no notice, cap or frequency rule; a lease over a year must state the amount of rent (§ 704.03(1)), which the table does. A Yes hides rent-increase-midterm-ky.
 
 `edu-rent-escalation-wi` gained a closing pointer to the Rent card's table.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-holdover-rate-wi`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

@@ -3078,3 +3078,8 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 Turned on the Rent card's table of rent changes, which fills `rent-escalation-la`. Not re-read (ALISON serves text only through its script app): Ala. Code § 35-9A-161(a) and the library's searches find no escalation, notice or cap rule; emergency pricing (§§ 8-31-3, -4) is event-driven.
 
 `edu-no-rent-escalation-rule-al` gained a closing pointer to the Rent card's table.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-holdover-remedies-al`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

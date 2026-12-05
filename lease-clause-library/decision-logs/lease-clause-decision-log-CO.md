@@ -4386,3 +4386,7 @@ Read in the official 2026 C.R.S.: § 38-12-702(1) (one increase in any twelve-mo
 
 Wyoming was taken off the shared `holdover` clause, whose rent-acceptance sentence contradicts Wyo. Stat. §§ 34-2-128 and 34-2-129 (see the WY log). The clause's text is unchanged, and it stays tagged CO.
 
+## `edu-fixed-term-nonrenewal-notice-co` corrected (Claude Code, 2026-12-04, renewal research)
+
+It offered the 13-40-107 nonrenewal notice scale (91 days for a tenancy of a year or more) to every landlord. C.R.S. 13-40-107(1) (read 2026-12-04, official 2026 copy) gives that route only to premises 38-12-1302(1) exempts; a covered tenancy needs a cause (38-12-1303(1)). The row now says so and names the no-fault causes the renewal feature relies on: the tenant refusing to sign a new rental agreement with reasonable terms (3)(e), and more than two late payments during the lease (3)(f), each with at least 90 days' written notice.
+

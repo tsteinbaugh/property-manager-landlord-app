@@ -999,3 +999,8 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The Rent card's table of rent changes fills `rent-increase-midterm-ri`; a Yes picks it. The table answers the clause's 'schedule' option (midterm_rent_change_kind); the clause already promises the 60-day notice (120 days for month-to-month tenants over 62). It isn't hidden on a No, since its on-notice option is a separate choice.
 
 `edu-rent-escalation-ri` gained a closing pointer to the Rent card's table.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-rent-increase-notice-ri`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

@@ -1830,3 +1830,8 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The Rent card's table of rent changes fills `rent-escalation-id`; a Yes picks it. The clause already promises the 30-day notice; the table fixes the schedule option (the index option isn't offered with the table).
 
 `edu-rent-escalation-id` gained a closing pointer to the Rent card's table.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-no-seasonal-tenancy-rule-id`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

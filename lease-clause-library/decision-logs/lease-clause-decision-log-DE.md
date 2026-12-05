@@ -517,3 +517,8 @@ Tagged the shared `rent-escalation-la` (Scheduled Rent Changes). 'The landlord a
 `edu-rent-escalation-de` gained a closing pointer to the Rent card's table.
 
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-rent-increase-notice-de`, `edu-term-change-notice-de`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

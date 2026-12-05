@@ -4129,3 +4129,8 @@ Taylor, 2026-11-29: the property page asks "Are pets allowed at this property?" 
 Taylor's decision 2026-11-29: variable rent, a table of rent changes on the lease's Rent card (base rent only, amounts and dates fixed at signing).
 
 The Rent card's table of rent changes fills `rent-escalation-nd`; a Yes picks it. The schedule option is fixed by the table; the clause's own notice days are still asked under it.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-no-holdover-rate-cap-nd`, `edu-seasonal-tenancy-nd`, `edu-tenancy-at-will-nd`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+

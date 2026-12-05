@@ -1875,3 +1875,8 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the last sentence's exception now reads 'except as any Section of this Lease that passes on increases in taxes, insurance or utility costs, if used, provides' (was 'any tax and insurance escalation Section'), so a utility or operating-cost pass-through clause the lease also uses (Michigan's rent-cost-adjustment-mi, Georgia's rent-escalation-ga) is not contradicted by 'will not change during the Term in any other way'. Checked against each tagged state: it only names the lawful pass-through clauses a lease may already carry, and changes nothing where none is used.
 
 The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 2026-11-29 (Claude Code): the exception now reads 'passes on changes in taxes, insurance or utility costs' (was 'increases'), because Illinois' prescribed lessee property-tax form (lessee-property-tax-liability-il, 35 ILCS 200/15-175) adjusts Monthly Rent up or down with the taxes; a pass-through that lowers the rent is covered too. Nothing else changed; checked against each tagged state.
+
+## Renewal research corrections (Claude Code, 2026-12-04)
+
+The renewal and month-to-month research read this place's statutes against official text (docs/renewal-research.md). Rows corrected where the text narrowed or added a condition: `edu-tenancy-at-will-ky`. Each correction and its quote is in the row's notes and in the research file's row-corrections list.
+
