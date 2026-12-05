@@ -4,6 +4,7 @@ import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 import { formatDay } from "../lib/dates";
 import { toJpegIfHeic } from "../lib/heic";
+import YesNo from "./YesNo";
 
 // A move-in or move-out inspection (Taylor, 2026-12-03; docs/product-spec.md).
 // It lists the property's Property Specs items by room: the same list as Specs,
@@ -104,7 +105,7 @@ function AddCharge({ lease, item, onAdded }) {
   const api = useApi();
   const state = item.condition === "MISSING" ? "missing" : "damaged";
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ description: `${item.room}: ${item.name}, ${state}`, amount: "" });
+  const [form, setForm] = useState({ description: `${item.room}: ${item.name}, ${state}`, amount: "", openRequest: true });
   const [error, setError] = useState(null);
   const wasAlready = ["DAMAGED", "MISSING"].includes(item.moveIn?.condition);
   if (!open) {
@@ -118,7 +119,7 @@ function AddCharge({ lease, item, onAdded }) {
     e.preventDefault();
     setError(null);
     try {
-      await api.post(`/api/leases/${lease.id}/settlement/charges`, { description: form.description, amount: Number(form.amount), inspectionItemId: item.id });
+      await api.post(`/api/leases/${lease.id}/settlement/charges`, { description: form.description, amount: Number(form.amount), inspectionItemId: item.id, createMaintenanceRequest: form.openRequest === true });
       setOpen(false);
       onAdded();
     } catch (err) {
@@ -140,6 +141,12 @@ function AddCharge({ lease, item, onAdded }) {
         <span className="mb-1 block font-medium text-stone-700">Amount</span>
         <input required type="number" min="0.01" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className={`${input} max-w-[10rem]`} />
       </label>
+      {/* A maintenance request for the repair (Taylor, 2026-12-04): its invoice and receipts go there, and with the statement. */}
+      <div>
+        <span className="mb-1 block font-medium text-stone-700">Open a maintenance request for the repair?</span>
+        <YesNo name={`open-request-${item.id}`} value={form.openRequest} onChange={(v) => setForm({ ...form, openRequest: v })} />
+        <span className="mt-1 block text-xs text-stone-500">The amount is its estimate. Upload the invoice and receipts on the request in Maintenance; they go with the deposit statement.</span>
+      </div>
       {error && <p className="text-red-700">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">

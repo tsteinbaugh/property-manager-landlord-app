@@ -7,6 +7,7 @@ import LeaseBuilderSection from "../components/LeaseBuilderSection";
 import TenantDocumentsCard from "../components/TenantDocumentsCard";
 import MoveOutCard from "../components/MoveOutCard";
 import SettlementCard from "../components/SettlementCard";
+import { DepositReturnLine } from "../components/DepositReturnSection";
 import InspectionCard from "../components/InspectionCard";
 import AddendaCard from "../components/AddendaCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
@@ -331,6 +332,7 @@ export default function LeaseDetailPage() {
         return (
           <div key="deposits-held" className="space-y-3">
             <h3 className="text-base font-semibold text-stone-900">Deposits held</h3>
+            {lease.moveOut && <DepositReturnLine leaseId={id} reload={lease} />}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} type="SECURITY" label="Security deposit" deposit={deposits.find((d) => d.type === "SECURITY") || null} onChange={load} />
               <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} type="PET" label="Pet deposit" deposit={deposits.find((d) => d.type === "PET") || null} onChange={load} />

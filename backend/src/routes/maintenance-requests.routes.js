@@ -1,5 +1,7 @@
 const express = require("express");
+const crypto = require("crypto");
 const prisma = require("../lib/prisma");
+const defaultR2 = require("../lib/r2");
 const { pickFields } = require("../lib/pickFields");
 const { SPEC_LINK_FIELDS, validateSpecLinks } = require("../lib/validateSpecLinks");
 
@@ -40,10 +42,23 @@ function validateRequestBody(body) {
   return null;
 }
 
+// With the request's own files and the expenses bought for it (Taylor, 2026-12-04).
 const includeStatusChanges = {
   statusChanges: { orderBy: { changedAt: "asc" } },
+  documents: { orderBy: { createdAt: "asc" }, select: { id: true, fileName: true, createdAt: true } },
+  expenses: { where: { deleted: false }, orderBy: { date: "asc" }, select: { id: true, date: true, amount: true, payee: true, category: true, documents: { select: { id: true, fileName: true } } } },
+  settlementCharges: { select: { id: true, settlement: { select: { leaseId: true, closedAs: true } } } },
 };
 
+const ALLOWED_DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+const sanitizeFileName = (fileName) => fileName.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+
+async function findOwnedRequest(id, userId) {
+  const request = await prisma.maintenanceRequest.findUnique({ where: { id } });
+  return request && request.userId === userId ? request : null;
+}
+
+function createMaintenanceRequestsRoutes({ r2 = defaultR2 } = {}) {
 const router = express.Router();
 
 router.post("/", async (req, res) => {
@@ -207,4 +222,88 @@ router.post("/:id/restore", async (req, res) => {
   res.json(request);
 });
 
-module.exports = router;
+// The request's own files (an invoice, an estimate, photos), same presigned
+// R2 pattern as expense receipts.
+router.get("/:id/documents", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request) return res.status(404).json({ error: "Maintenance request not found" });
+  res.json(await prisma.maintenanceRequestDocument.findMany({ where: { maintenanceRequestId: request.id }, orderBy: { createdAt: "desc" } }));
+});
+
+router.post("/:id/documents/upload-url", async (req, res) => {
+  const { fileName, contentType } = req.body;
+  if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+  if (!ALLOWED_DOCUMENT_TYPES.includes(contentType)) return res.status(400).json({ error: `contentType must be one of: ${ALLOWED_DOCUMENT_TYPES.join(", ")}` });
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request) return res.status(404).json({ error: "Maintenance request not found" });
+  const key = `maintenance-requests/${request.id}/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+  res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+});
+
+router.post("/:id/documents/confirm", async (req, res) => {
+  const { key, fileName } = req.body;
+  if (!key || !fileName) return res.status(400).json({ error: "Missing required field(s): key, fileName" });
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request) return res.status(404).json({ error: "Maintenance request not found" });
+  if (!key.startsWith(`maintenance-requests/${request.id}/`)) return res.status(400).json({ error: "Key does not belong to this maintenance request" });
+  res.status(201).json(await prisma.maintenanceRequestDocument.create({ data: { maintenanceRequestId: request.id, fileName, documentKey: key } }));
+});
+
+router.get("/:id/documents/:documentId/download-url", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request) return res.status(404).json({ error: "Maintenance request not found" });
+  const doc = await prisma.maintenanceRequestDocument.findUnique({ where: { id: req.params.documentId } });
+  if (!doc || doc.maintenanceRequestId !== request.id) return res.status(404).json({ error: "Document not found" });
+  res.json({ downloadUrl: await r2.getDownloadUrl(doc.documentKey, doc.fileName) });
+});
+
+router.delete("/:id/documents/:documentId", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request) return res.status(404).json({ error: "Maintenance request not found" });
+  const doc = await prisma.maintenanceRequestDocument.findUnique({ where: { id: req.params.documentId } });
+  if (!doc || doc.maintenanceRequestId !== request.id) return res.status(404).json({ error: "Document not found" });
+  await r2.deleteObject(doc.documentKey);
+  await prisma.maintenanceRequestDocument.delete({ where: { id: doc.id } });
+  res.status(204).send();
+});
+
+// The open move-out settlements on the request's property, so the repair can
+// be charged to the former tenant (Taylor, 2026-12-04).
+async function openSettlementLeases(propertyId, userId) {
+  return prisma.lease.findMany({
+    where: { propertyId, userId, deleted: false, moveOut: { isNot: null }, OR: [{ settlement: null }, { settlement: { closedAs: null } }] },
+    include: { moveOut: { select: { movedOutOn: true } }, leaseTenants: { where: { role: { not: "GUARANTOR" } }, include: { tenant: { select: { firstName: true, lastName: true } } } } },
+    orderBy: { startDate: "desc" },
+  });
+}
+const leaseOption = (l) => ({ leaseId: l.id, movedOutOn: l.moveOut?.movedOutOn || null, tenants: l.leaseTenants.map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()) });
+
+router.get("/:id/open-settlements", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request) return res.status(404).json({ error: "Maintenance request not found" });
+  res.json((await openSettlementLeases(request.propertyId, req.currentUser.id)).map(leaseOption));
+});
+
+// Charge the repair to a former tenant: a charge on the lease's open
+// settlement, linked to this request. The amount defaults to the actual cost,
+// else the estimate; the landlord can lower it (only part may be the tenant's).
+router.post("/:id/settlement-charge", async (req, res) => {
+  const request = await findOwnedRequest(req.params.id, req.currentUser.id);
+  if (!request || request.deleted) return res.status(404).json({ error: "Maintenance request not found" });
+  const leases = await openSettlementLeases(request.propertyId, req.currentUser.id);
+  const { leaseId, description } = req.body || {};
+  const lease = leaseId ? leases.find((l) => l.id === leaseId) : leases.length === 1 ? leases[0] : null;
+  if (!leases.length) return res.status(409).json({ error: "No lease on this property has an open move-out settlement." });
+  if (!lease) return res.status(400).json({ error: "Pick which former tenants' settlement to charge." });
+  const amount = Number(req.body?.amount ?? request.actualCost ?? request.estimatedCost);
+  if (!(amount > 0)) return res.status(400).json({ error: "Enter the amount to charge." });
+  const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
+  if (await prisma.settlementCharge.findFirst({ where: { settlementId: s.id, maintenanceRequestId: request.id } })) return res.status(409).json({ error: "This repair is already charged on that settlement." });
+  await prisma.settlementCharge.create({ data: { settlementId: s.id, description: (description || request.title).trim(), amount, maintenanceRequestId: request.id } });
+  res.status(201).json(await prisma.maintenanceRequest.findUnique({ where: { id: request.id }, include: includeStatusChanges }));
+});
+
+return router;
+}
+
+module.exports = createMaintenanceRequestsRoutes;

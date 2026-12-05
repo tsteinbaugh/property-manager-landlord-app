@@ -23,13 +23,16 @@ export default function MaintenancePage() {
   // mirroring PropertiesPage's showArchived pattern. Independent of the ?propertyId= mode:
   // still respects whichever property is being filtered to, if any.
   const [showDeleted, setShowDeleted] = useState(false);
+  // Closed requests stay reachable: a finished repair's invoice and receipts are uploaded on it, and it can be charged to a former tenant (2026-12-04).
+  const [showClosed, setShowClosed] = useState(false);
 
   const [vendorFormOpen, setVendorFormOpen] = useState(false);
   const [vendorForm, setVendorForm] = useState(EMPTY_VENDOR_FORM);
   const [submitting, setSubmitting] = useState(false);
 
-  async function load(deleted) {
-    setLoading(true);
+  // A quiet reload (after a save) keeps the page, and any open request, in place.
+  async function load(deleted, { quiet = false } = {}) {
+    if (!quiet) setLoading(true);
     try {
       const suffix = deleted ? "?deleted=true" : "";
       const [requestData, scheduleData, vendorData, propertyData] = await Promise.all([
@@ -85,7 +88,8 @@ export default function MaintenancePage() {
   // scope — status/nextDueDate filtering only makes sense for the normal open/upcoming view.
   const openRequests = showDeleted
     ? requests.filter((r) => !filterPropertyId || r.propertyId === filterPropertyId)
-    : requests.filter((r) => r.status !== "CLOSED" && (!filterPropertyId || r.propertyId === filterPropertyId));
+    : requests.filter((r) => (showClosed || r.status !== "CLOSED") && (!filterPropertyId || r.propertyId === filterPropertyId));
+  const closedCount = requests.filter((r) => r.status === "CLOSED" && (!filterPropertyId || r.propertyId === filterPropertyId)).length;
   const upcomingSchedules = showDeleted
     ? schedules.filter((s) => !filterPropertyId || s.propertyId === filterPropertyId)
     : schedules
@@ -123,10 +127,17 @@ export default function MaintenancePage() {
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
       )}
 
+      {!showDeleted && closedCount > 0 && (
+        <div className="-mb-4 flex justify-end">
+          <button type="button" onClick={() => setShowClosed((v) => !v)} className="text-sm font-medium text-emerald-700 hover:underline">
+            {showClosed ? "Hide closed requests" : `Show closed requests (${closedCount})`}
+          </button>
+        </div>
+      )}
       <MaintenanceRequestSection
         items={openRequests}
         vendors={vendors}
-        onChange={() => load(showDeleted)}
+        onChange={() => load(showDeleted, { quiet: true })}
         hideAddForm={showDeleted}
         {...(filterPropertyId ? { propertyId: filterPropertyId } : { properties })}
       />

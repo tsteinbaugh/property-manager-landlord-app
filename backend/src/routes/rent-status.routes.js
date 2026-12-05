@@ -2,6 +2,7 @@ const express = require("express");
 const prisma = require("../lib/prisma");
 const { buildRentTracker, summarizeRentStatus, RENT_TRACKER_INCLUDE } = require("../lib/rentTracker");
 const { loadRentTrackerIncomes } = require("../lib/rentTrackerIncomes");
+const { loadSettlementLease, liveSettlementFigures, settlementDeadline, settlementTenants, depositReturnStatus } = require("../lib/settlementLoad");
 
 // Portfolio-wide rollup: one row per property with an active/month-to-month
 // lease, status only (not the full per-period table — that's what
@@ -18,7 +19,17 @@ router.get("/settlements-open", async (req, res) => {
     where: { userId: req.currentUser.id, deleted: false, moveOut: { isNot: null }, OR: [{ settlement: null }, { settlement: { closedAs: null } }], property: { archived: false } },
     select: { id: true, propertyId: true },
   });
-  res.json(leases.map((l) => ({ leaseId: l.id, propertyId: l.propertyId })));
+  // With each one's deposit return status (2026-12-04): statements coming due and overdue.
+  const out = [];
+  for (const l of leases) {
+    const lease = await loadSettlementLease(l.id);
+    const figures = await liveSettlementFigures(lease);
+    const deadline = settlementDeadline(lease, figures);
+    const status = depositReturnStatus({ deadline, settlement: lease.settlement });
+    const p = lease.property;
+    out.push({ leaseId: l.id, propertyId: l.propertyId, property: p.name || p.address1, tenants: settlementTenants(lease).map((t) => `${t.firstName} ${t.lastName}`.trim()), depositReturn: status });
+  }
+  res.json(out);
 });
 
 router.get("/", async (req, res) => {

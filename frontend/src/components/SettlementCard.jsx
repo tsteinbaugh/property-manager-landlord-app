@@ -3,6 +3,7 @@ import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 import { editButton } from "./LeaseCard";
 import { formatDay } from "../lib/dates";
+import DepositReturnSection from "./DepositReturnSection";
 
 // The move-out settlement (Taylor, 2026-12-01): what's owed (Rent Tracker's
 // unpaid rent and late fees, and the charges typed in), less the deposits
@@ -95,19 +96,62 @@ function AddPayment({ base, leaseBase, onDone, closed }) {
   );
 }
 
+// A charge's repair: the maintenance request for it (Taylor, 2026-12-04).
+// Its files and its expenses' receipts go with the statement.
+function chargeLinkNote(c) {
+  if (!c.repair) return "";
+  const n = c.repair.files.length + c.repair.receipts.length;
+  const estimate = c.repair.actualCost == null && c.repair.estimatedCost != null;
+  return `Repair: ${c.repair.title}${estimate ? " (estimate)" : ""}, ${n ? `${n} file${n > 1 ? "s" : ""}` : "no invoice or receipt on it yet"}`;
+}
+
+const repairLabel = (m) => `${formatDay(m.reportedDate)}, ${m.title}${m.cost != null ? `, ${money(m.cost)}${m.costIsEstimate ? " estimated" : ""}` : ""}${m.files ? ` (${m.files} file${m.files > 1 ? "s" : ""})` : ""}`;
+
+function RepairLink({ charge, options, onSave, onCancel }) {
+  const [maintenanceRequestId, setMaintenanceRequestId] = useState(charge.maintenanceRequestId || "");
+  if (!options) return <p className="px-3 py-2 text-stone-500">Loading...</p>;
+  return (
+    <div className="mb-2 space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+      <label className="block">
+        <span className="mb-1 block text-xs font-medium text-stone-700">The maintenance request for the repair</span>
+        <select value={maintenanceRequestId} onChange={(e) => setMaintenanceRequestId(e.target.value)} className={`${input} w-full`}>
+          <option value="">None</option>
+          {options.maintenanceRequests.map((m) => (
+            <option key={m.id} value={m.id}>
+              {repairLabel(m)}
+            </option>
+          ))}
+        </select>
+        <span className="mt-1 block text-xs text-stone-500">Its invoice and receipts are uploaded on the request, under Maintenance.</span>
+      </label>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => onSave({ maintenanceRequestId: maintenanceRequestId || null })} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800">
+          Save
+        </button>
+        <button type="button" onClick={onCancel} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50">
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function SettlementCard({ lease, addenda = null, onSaved }) {
   const api = useApi();
   const base = `/api/leases/${lease.id}/settlement`;
   const [s, setS] = useState(null);
   const [error, setError] = useState(null);
   const [draft, setDraft] = useState(null);
-  const [charge, setCharge] = useState({ description: "", amount: "" });
+  const [charge, setCharge] = useState({ description: "", amount: "", maintenanceRequestId: "" });
   const [closeAs, setCloseAs] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [linking, setLinking] = useState(null);
+  const [linkOptions, setLinkOptions] = useState(null);
 
   useEffect(() => {
     if (!lease.moveOut) return;
     api.get(base).then(setS).catch((err) => setError(err.message));
+    api.get(`${base}/link-options`).then(setLinkOptions).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lease]);
 
@@ -124,7 +168,8 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
   const run = async (fn) => {
     setError(null);
     try {
-      setS(await fn());
+      const next = await fn();
+      if (next) setS(next);
       return true;
     } catch (err) {
       setError(err.message);
@@ -135,9 +180,24 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
     .filter((lt) => lt.role !== "GUARANTOR" && lt.tenant?.depositReturnMethod)
     .map((lt) => `${lt.tenant.firstName}: ${REFUND_METHODS[lt.tenant.depositReturnMethod]}${lt.tenant.depositReturnDetails ? ` (${lt.tenant.depositReturnDetails})` : ""}`);
 
+  async function openLinks(c) {
+    setLinking(c);
+    if (!linkOptions) {
+      try {
+        setLinkOptions(await api.get(`${base}/link-options`));
+      } catch (err) {
+        setError(err.message);
+      }
+    }
+  }
   async function addCharge(e) {
     e.preventDefault();
-    if (await run(() => api.post(`${base}/charges`, { description: charge.description, amount: Number(charge.amount) }))) setCharge({ description: "", amount: "" });
+    if (await run(() => api.post(`${base}/charges`, { description: charge.description, amount: Number(charge.amount), ...(charge.maintenanceRequestId ? { maintenanceRequestId: charge.maintenanceRequestId } : {}) }))) setCharge({ description: "", amount: "", maintenanceRequestId: "" });
+  }
+  // Picking a maintenance request fills the charge from it; the amount can be lowered.
+  function pickRepair(id) {
+    const m = linkOptions?.maintenanceRequests.find((x) => x.id === id);
+    setCharge(m ? { description: m.title, amount: m.cost ?? "", maintenanceRequestId: m.id } : { ...charge, maintenanceRequestId: "" });
   }
   async function saveRecords(e) {
     e.preventDefault();
@@ -189,13 +249,23 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
           <Line label="Unpaid rent" amount={f.rentOwed} note={`From Rent Tracker${lease.moveOut.rentThrough ? `, billed through ${formatDay(lease.moveOut.rentThrough)}` : ""}`} />
           <Line label="Unpaid late fees" amount={f.lateFeesOwed} />
           {f.charges.map((c) => (
-            <Line key={c.id} label={c.description} amount={c.amount} note={c.inspectionItemId ? "from the move-out inspection" : c.addendumId ? "from the signed termination agreement" : FROM[c.from]}>
-              {!closed && c.from === "SETTLEMENT" && (
-                <button type="button" onClick={() => run(() => api.del(`${base}/charges/${c.id}`))} className="text-xs text-red-600 hover:underline">
-                  Remove
-                </button>
+            <div key={c.id}>
+              <Line label={c.description} amount={c.amount} note={[c.inspectionItemId ? "from the move-out inspection" : c.addendumId ? "from the signed termination agreement" : FROM[c.from], chargeLinkNote(c)].filter(Boolean).join(". ") || null}>
+                {!closed && c.from === "SETTLEMENT" && (
+                  <>
+                    <button type="button" onClick={() => openLinks(c)} className="text-xs text-emerald-700 hover:underline">
+                      {c.maintenanceRequestId ? "Change repair" : "Link repair"}
+                    </button>
+                    <button type="button" onClick={() => run(() => api.del(`${base}/charges/${c.id}`))} className="text-xs text-red-600 hover:underline">
+                      Remove
+                    </button>
+                  </>
+                )}
+              </Line>
+              {linking?.id === c.id && (
+                <RepairLink charge={c} options={linkOptions} onCancel={() => setLinking(null)} onSave={async (body) => (await run(() => api.put(`${base}/charges/${c.id}`, body))) && setLinking(null)} />
               )}
-            </Line>
+            </div>
           ))}
           <Line label="Total charges" amount={f.totalOwed} strong />
         </div>
@@ -216,6 +286,18 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
             ))}
         {!closed && (
           <form onSubmit={addCharge} className="mt-2 space-y-1">
+            {linkOptions?.maintenanceRequests.some((m) => !f.charges.some((c) => c.maintenanceRequestId === m.id)) && (
+              <select value={charge.maintenanceRequestId || ""} onChange={(e) => pickRepair(e.target.value)} className={`${input} w-full`} aria-label="From a maintenance request">
+                <option value="">From a maintenance request (optional)</option>
+                {linkOptions.maintenanceRequests
+                  .filter((m) => !f.charges.some((c) => c.maintenanceRequestId === m.id))
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {repairLabel(m)}
+                    </option>
+                  ))}
+              </select>
+            )}
             <div className="flex gap-2">
               <input value={charge.description} onChange={(e) => setCharge({ ...charge, description: e.target.value })} placeholder="Charge" className={`${input} min-w-0 flex-1`} />
               <input type="number" min="0" step="0.01" value={charge.amount} onChange={(e) => setCharge({ ...charge, amount: e.target.value })} placeholder="Amount" className={`${input} w-28`} />
@@ -223,7 +305,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
                 Add
               </button>
             </div>
-            <p className="text-xs text-stone-500">Damage, cleaning, rekeying, unreturned keys. Items on the move-out inspection are added there, with Add charge.</p>
+            <p className="text-xs text-stone-500">Damage, cleaning, rekeying, unreturned keys. Log a repair in Maintenance with its invoice and receipts, then pick it here (or use "Charge to the former tenant" on the request). Items on the move-out inspection are added there, with Add charge.</p>
           </form>
         )}
       </div>
@@ -324,7 +406,13 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
         <div className="grid grid-cols-1 gap-x-6 gap-y-1 border-t border-stone-100 pt-3 text-stone-700 sm:grid-cols-2">
           <p>
             <span className="text-stone-500">Statement sent: </span>
-            {s.statementSentOn ? `${formatDay(s.statementSentOn)}${s.statementMethod ? `, by ${STATEMENT_METHODS[s.statementMethod].toLowerCase()}` : ""}` : <span className="text-amber-700">Not recorded</span>}
+            {s.statementSentOn ? (
+              `${formatDay(s.statementSentOn)}${s.statementMethod ? `, by ${STATEMENT_METHODS[s.statementMethod].toLowerCase()}` : ""}`
+            ) : s.depositReturn?.status?.sentOn ? (
+              `${formatDay(s.depositReturn.status.sentOn)} (see the deliveries below)`
+            ) : (
+              <span className="text-amber-700">Not recorded</span>
+            )}
           </p>
           <p>
             <span className="text-stone-500">Refund paid: </span>
@@ -334,6 +422,8 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
           {s.notes && <p className="whitespace-pre-line sm:col-span-2">{s.notes}</p>}
         </div>
       )}
+
+      <DepositReturnSection s={s} base={base} closed={closed} run={run} />
 
       {!closed && !draft && (
         <div className="space-y-2 border-t border-stone-100 pt-3">

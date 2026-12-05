@@ -3,6 +3,7 @@ import { useApi } from "../hooks/useApi";
 import { CardFrame, editButton } from "./PageSections";
 import { SPEC_LINK_FIELD_NAMES, fetchSpecLinkOptions, encodeSpecLink, decodeSpecLink } from "../lib/specLinks";
 import { formatDay } from "../lib/dates";
+import MaintenanceRequestDetails from "./MaintenanceRequestDetails";
 
 const MAINTENANCE_STATUSES = ["OPEN", "IN_PROGRESS", "CLOSED"];
 const MAINTENANCE_STATUS_STYLES = {
@@ -395,6 +396,11 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
                     {request.reportedBy ? ` · ${request.reportedBy}` : ""}
                     {vendorLabel(request.vendorId) ? ` · ${vendorLabel(request.vendorId)}` : ""}
                     {request.actualCost ? ` · ${money(request.actualCost)}` : ""}
+                    {(() => {
+                      const n = (request.documents?.length || 0) + (request.expenses || []).reduce((a, x) => a + x.documents.length, 0);
+                      return n ? ` · ${n} file${n === 1 ? "" : "s"}` : "";
+                    })()}
+                    {request.settlementCharges?.length ? " · Charged to former tenant" : ""}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-3 text-sm">
@@ -402,7 +408,7 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
                     onClick={() => setExpandedId(expandedId === request.id ? null : request.id)}
                     className="text-stone-500 hover:underline"
                   >
-                    History
+                    {expandedId === request.id ? "Close" : "Details"}
                   </button>
                   {request.deleted ? (
                     <button onClick={() => handleRestore(request.id)} className="text-emerald-700 hover:underline">
@@ -428,6 +434,8 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
                       {request.notes}
                     </p>
                   )}
+                  <MaintenanceRequestDetails api={api} request={request} onChange={onChange} />
+                  <p className="font-semibold text-stone-600">History</p>
                   <div className="space-y-1">
                     {request.statusChanges.map((change) => (
                       <p key={change.id}>

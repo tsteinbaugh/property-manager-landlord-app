@@ -2547,6 +2547,114 @@ describe("leases routes", () => {
     });
   });
 
+  describe("the deposit return (Taylor, 2026-12-04)", () => {
+    let lease;
+    beforeEach(async () => {
+      lease = await prisma.lease.create({
+        data: { propertyId: property.id, userId: property.userId, startDate: new Date("2020-01-01"), endDate: new Date("2020-06-30"), monthlyRent: "1500.00", stage: "SIGNED" },
+      });
+      await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: tenant.id, role: "PRIMARY" } });
+      await prisma.deposit.create({ data: { userId: property.userId, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, type: "SECURITY", amountHeld: 1000, dateReceived: new Date("2020-01-01") } });
+      for (const m of ["01", "02", "03", "04", "05", "06"])
+        await prisma.income.create({ data: { userId: property.userId, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, category: "RENT", amount: 1500, date: new Date(`2020-${m}-01`), appliesToPeriod: new Date(`2020-${m}-01`) } });
+      await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TERM_ENDED", movedOutOn: "2020-06-30" });
+    });
+
+    it("shows the place's deadline and rules, and records each delivery with its files, after closing too", async () => {
+      let res = await request(app).get(`/api/leases/${lease.id}/settlement`);
+      expect(res.body.depositReturn.deadline.dueOn).toBe("2020-07-30");
+      expect(res.body.depositReturn.status.tone).toBe("late");
+      expect(res.body.depositReturn.guide.statement[0]).toMatch(/exact reasons/);
+      expect(res.body.depositReturn.tenants[0].name).toBe("Jamie Rivera");
+
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/deliveries`).send({ tenantId: tenant.id, recipientName: "Jamie Rivera", method: "MAIL", mailService: "CERTIFIED_RETURN_RECEIPT", address: "9 Elm St, Tampa, FL", sentOn: "2020-07-20", trackingNumber: "9400" });
+      expect(res.status).toBe(201);
+      const d = res.body.depositReturn.deliveries[0];
+      expect(d).toMatchObject({ what: "STATEMENT", sentOn: "2020-07-20", trackingNumber: "9400", warnings: [] });
+      expect(res.body.depositReturn.status).toMatchObject({ tone: "ok", text: "Statement sent 2020-07-20" });
+
+      const up = await request(app).post(`/api/leases/${lease.id}/settlement/deliveries/${d.id}/files/upload-url`).send({ fileName: "green card.jpg", contentType: "image/jpeg" });
+      expect(up.status).toBe(200);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/deliveries/${d.id}/files/confirm`).send({ key: "leases/other/x.jpg", fileName: "g.jpg", kind: "RETURN_RECEIPT" })).status).toBe(400);
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/deliveries/${d.id}/files/confirm`).send({ key: up.body.key, fileName: "green card.jpg", kind: "RETURN_RECEIPT" });
+      expect(res.body.depositReturn.deliveries[0].files[0]).toMatchObject({ kind: "RETURN_RECEIPT", fileName: "green card.jpg" });
+
+      await request(app).put(`/api/leases/${lease.id}/settlement`).send({ refundPaidOn: "2020-07-20", refundMethod: "CHECK_MAIL" });
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/close`).send({ closedAs: "SETTLED" })).status).toBe(200);
+      res = await request(app).put(`/api/leases/${lease.id}/settlement/deliveries/${d.id}`).send({ cameBackOn: "2020-08-02", notes: "Returned unclaimed" });
+      expect(res.status).toBe(200);
+      expect(res.body.depositReturn.deliveries[0]).toMatchObject({ cameBackOn: "2020-08-02" });
+    });
+
+    it("warns, never refuses, when a delivery doesn't meet the place's method", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "FL" } });
+      const res = await request(app).post(`/api/leases/${lease.id}/settlement/deliveries`).send({ recipientName: "Jamie Rivera", method: "MAIL", mailService: "FIRST_CLASS", what: "NOTICE" });
+      expect(res.status).toBe(201);
+      expect(res.body.depositReturn.deliveries[0].warnings[0]).toMatch(/certified mail/);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/deliveries`).send({ recipientName: "J", method: "PIGEON" })).status).toBe(400);
+    });
+
+    it("links a charge to its repair (the maintenance request's files and its expenses' receipts), and makes the statement and the hand-delivery receipt", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CA" } });
+      const repair = await prisma.maintenanceRequest.create({ data: { userId: property.userId, entityId: property.entityId, propertyId: property.id, title: "Carpet repair, bedroom", reportedDate: new Date("2020-07-02"), status: "CLOSED", actualCost: 250 } });
+      const expense = await prisma.expense.create({ data: { userId: property.userId, entityId: property.entityId, propertyId: property.id, category: "REPAIRS", amount: 250, date: new Date("2020-07-05"), payee: "Ace Carpet", maintenanceRequestId: repair.id } });
+      await prisma.expenseDocument.create({ data: { expenseId: expense.id, fileName: "invoice.pdf", documentKey: "expenses/x/invoice.pdf" } });
+      const options = await request(app).get(`/api/leases/${lease.id}/settlement/link-options`);
+      expect(options.body.maintenanceRequests.find((m) => m.id === repair.id)).toMatchObject({ cost: 250, costIsEstimate: false, files: 1 });
+
+      let res = await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Carpet repair", amount: 250, maintenanceRequestId: repair.id });
+      expect(res.body.figures.charges[0].repair).toMatchObject({ title: "Carpet repair, bedroom", receipts: [{ fileName: "invoice.pdf", payee: "Ace Carpet" }] });
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Cleaning", amount: 100 });
+      expect(res.body.depositReturn.missingReceipts).toEqual(["Cleaning"]);
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "X", amount: 1, maintenanceRequestId: "nope" })).status).toBeGreaterThanOrEqual(400);
+
+      mockR2.putObject.mockClear();
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/statement-pdf`).send({});
+      expect(res.status).toBe(200);
+      const [, bytes, type] = mockR2.putObject.mock.calls[0];
+      expect(type).toBe("application/pdf");
+      expect(bytes.subarray(0, 4).toString()).toBe("%PDF");
+      expect((await request(app).get(`/api/leases/${lease.id}/settlement`)).body.depositReturn.statementPdfAt).toBeTruthy();
+      expect((await request(app).post(`/api/leases/${lease.id}/settlement/statement-pdf`).send({ kind: "FL_NOTICE" })).status).toBe(400);
+
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/deliveries`).send({ recipientName: "Jamie Rivera", method: "HAND", handedTo: "Jamie Rivera", sentOn: "2020-07-10" });
+      const handed = res.body.depositReturn.deliveries[0];
+      res = await request(app).post(`/api/leases/${lease.id}/settlement/deliveries/${handed.id}/receipt-pdf`).send({});
+      expect(res.status).toBe(200);
+      expect(res.body.downloadUrl).toMatch(/receipt-/);
+    });
+
+    it("charges a repair from its maintenance request (Taylor, 2026-12-04)", async () => {
+      const repair = await prisma.maintenanceRequest.create({ data: { userId: property.userId, entityId: property.entityId, propertyId: property.id, title: "Broken blinds", reportedDate: new Date("2020-07-03"), estimatedCost: 80 } });
+      const open = await request(app).get(`/api/maintenance-requests/${repair.id}/open-settlements`);
+      expect(open.body.map((o) => o.leaseId)).toContain(lease.id);
+      let res = await request(app).post(`/api/maintenance-requests/${repair.id}/settlement-charge`).send({ leaseId: lease.id });
+      expect(res.status).toBe(201);
+      expect(res.body.settlementCharges).toHaveLength(1);
+      expect((await request(app).post(`/api/maintenance-requests/${repair.id}/settlement-charge`).send({ leaseId: lease.id })).status).toBe(409);
+      const charge = await prisma.settlementCharge.findFirst({ where: { maintenanceRequestId: repair.id } });
+      expect(Number(charge.amount)).toBe(80);
+      // An expense can belong to the request, but only on its property.
+      res = await request(app).post("/api/expenses").send({ propertyId: property.id, category: "REPAIRS", amount: 40, date: "2020-07-04", maintenanceRequestId: repair.id });
+      expect(res.status).toBe(201);
+      expect((await request(app).post("/api/expenses").send({ propertyId: property.id, category: "REPAIRS", amount: 40, date: "2020-07-04", maintenanceRequestId: "nope" })).status).toBe(400);
+      expect((await request(app).get(`/api/maintenance-requests/${repair.id}`)).body.expenses).toHaveLength(1);
+      // The request's own files.
+      res = await request(app).post(`/api/maintenance-requests/${repair.id}/documents/upload-url`).send({ fileName: "quote.pdf", contentType: "application/pdf" });
+      expect(res.body.key).toMatch(new RegExp(`^maintenance-requests/${repair.id}/`));
+      expect((await request(app).post(`/api/maintenance-requests/${repair.id}/documents/confirm`).send({ key: res.body.key, fileName: "quote.pdf" })).status).toBe(201);
+      expect((await request(app).post(`/api/maintenance-requests/${repair.id}/documents/confirm`).send({ key: "other/x.pdf", fileName: "x.pdf" })).status).toBe(400);
+      expect((await request(app).get(`/api/maintenance-requests/${repair.id}`)).body.documents).toHaveLength(1);
+    });
+
+    it("lists the open settlement's status for the Dashboard", async () => {
+      const res = await request(app).get("/api/rent-status/settlements-open");
+      const row = res.body.find((x) => x.leaseId === lease.id);
+      expect(row.depositReturn).toMatchObject({ tone: "late", dueOn: "2020-07-30" });
+      expect(row.tenants).toEqual(["Jamie Rivera"]);
+    });
+  });
+
   describe("the move-out settlement (Taylor, 2026-12-01)", () => {
     let lease;
     const paid = (period, amount = 1500) =>

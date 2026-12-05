@@ -32,7 +32,12 @@ const {
 } = require("../lib/rentTracker");
 
 const { loadRentTrackerIncomes } = require("../lib/rentTrackerIncomes");
-const { computeSettlement, closeError, depositUpdates, settlementView, STATEMENT_METHODS, CLOSE_AS, settlementClosed } = require("../lib/settlement");
+const { closeError, depositUpdates, settlementView, STATEMENT_METHODS, CLOSE_AS, settlementClosed } = require("../lib/settlement");
+const { loadSettlementLease, liveSettlementFigures, depositReturnView, settlementTenants } = require("../lib/settlementLoad");
+const { buildStatementPdf, buildFloridaNoticePdf, buildDeliveryReceiptPdf, money: pdfMoney, localDay } = require("../lib/settlementPdf");
+const { MAIL: MAIL_SERVICES, depositReturnGuide } = require("../lib/depositReturn");
+// An inspection item's Specs link, as a maintenance request field (2026-12-04).
+const SPEC_LINK_BY_TYPE = { paint: "paintSpecId", flooring: "flooringSpecId", countertop: "countertopSpecId", backsplash: "backsplashSpecId", fixture: "fixtureId", appliance: "applianceId", exterior: "exteriorFeatureId" };
 
 const REQUIRED_FIELDS = ["propertyId", "startDate", "monthlyRent"];
 
@@ -1574,11 +1579,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   });
 
   // The move-out settlement (Taylor, 2026-12-01); lib/settlement.js.
-  const SETTLEMENT_FIELDS = ["depositInterest", "statementSentOn", "statementMethod", "refundPaidOn", "refundMethod", "refundNote", "notes"];
-  const SETTLEMENT_DATES = ["statementSentOn", "refundPaidOn"];
-  const settlementInclude = { charges: { orderBy: { createdAt: "asc" } }, payments: { where: { deleted: false }, orderBy: { date: "asc" } } };
+  const SETTLEMENT_FIELDS = ["depositInterest", "statementSentOn", "statementMethod", "refundPaidOn", "refundMethod", "refundNote", "notes", "forwardingAddressReceivedOn", "depositDemandedOn", "noticeSentOn", "refundPayableTo"];
+  const SETTLEMENT_DATES = ["statementSentOn", "refundPaidOn", "forwardingAddressReceivedOn", "depositDemandedOn", "noticeSentOn"];
   async function settlementLease(req, res, { write = false } = {}) {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { ...RENT_TRACKER_INCLUDE, settlement: { include: settlementInclude } } });
+    const lease = await loadSettlementLease(req.params.id);
     if (!lease || lease.userId !== req.currentUser.id || lease.deleted) {
       res.status(404).json({ error: "Lease not found" });
       return null;
@@ -1593,23 +1597,17 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
     return lease;
   }
-  async function liveFigures(lease) {
-    const [incomes, waivers, deposits] = await Promise.all([
-      loadRentTrackerIncomes(lease.id),
-      prisma.lateFeeWaiver.findMany({ where: { leaseId: lease.id } }),
-      prisma.deposit.findMany({ where: { leaseId: lease.id }, include: { deductions: true } }),
-    ]);
-    const rows = buildRentTracker({ lease, incomes, waivers, today: new Date() });
-    return computeSettlement({ rows, deposits, settlement: lease.settlement });
-  }
+  const liveFigures = liveSettlementFigures;
   async function sendSettlement(res, leaseId, status = 200) {
-    const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: { ...RENT_TRACKER_INCLUDE, settlement: { include: settlementInclude } } });
+    const lease = await loadSettlementLease(leaseId);
     const closed = lease.settlement?.closedAs;
     const live = closed ? null : await liveFigures(lease);
     const laterIncomes = closed
       ? await prisma.income.findMany({ where: { leaseId, deleted: false, createdAt: { gt: lease.settlement.closedAt } }, orderBy: { createdAt: "asc" } })
       : [];
-    res.status(status).json(settlementView({ settlement: lease.settlement, live, laterIncomes }));
+    const view = settlementView({ settlement: lease.settlement, live, laterIncomes });
+    view.depositReturn = depositReturnView(lease, view.figures);
+    res.status(status).json(view);
   }
 
   router.get("/:id/settlement", async (req, res) => {
@@ -1638,8 +1636,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   router.post("/:id/settlement/charges", async (req, res) => {
     const lease = await settlementLease(req, res, { write: true });
     if (!lease) return;
-    const { description, amount, inspectionItemId, addendumId } = req.body || {};
+    const { description, amount, inspectionItemId, addendumId, createMaintenanceRequest } = req.body || {};
+    let { maintenanceRequestId } = req.body || {};
     if (!description?.trim() || !(Number(amount) > 0)) return res.status(400).json({ error: "A charge needs a description and an amount over $0." });
+    const linkError = await chargeLinkError(lease, { maintenanceRequestId });
+    if (linkError) return res.status(404).json({ error: linkError });
     // From the move-out inspection: an item on this lease's move-out marked Damaged or Missing.
     if (inspectionItemId) {
       const item = await prisma.inspectionItem.findUnique({ where: { id: inspectionItemId }, include: { inspection: true } });
@@ -1653,7 +1654,28 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       if (lease.settlement?.charges.some((c) => c.addendumId === a.id)) return res.status(409).json({ error: "This agreement's fee is already on the settlement." });
     }
     const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
-    await prisma.settlementCharge.create({ data: { settlementId: s.id, description: description.trim(), amount: Number(amount), inspectionItemId: inspectionItemId || null, addendumId: addendumId || null } });
+    // From the move-out inspection, a maintenance request for the repair can be
+    // opened at the same time (Taylor, 2026-12-04), tied to the Specs item.
+    if (createMaintenanceRequest && inspectionItemId && !maintenanceRequestId) {
+      const item = await prisma.inspectionItem.findUnique({ where: { id: inspectionItemId } });
+      const specField = SPEC_LINK_BY_TYPE[item.specType];
+      const property = await prisma.property.findUnique({ where: { id: lease.propertyId } });
+      const request = await prisma.maintenanceRequest.create({
+        data: {
+          userId: lease.userId,
+          entityId: property.entityId,
+          propertyId: lease.propertyId,
+          title: description.trim(),
+          description: [`${item.room}: ${item.name}, ${String(item.condition).toLowerCase()} at the move-out inspection.`, item.note].filter(Boolean).join(" "),
+          reportedBy: "Move-out inspection",
+          estimatedCost: Number(amount),
+          ...(specField ? { [specField]: item.specId } : {}),
+          statusChanges: { create: { toStatus: "OPEN" } },
+        },
+      });
+      maintenanceRequestId = request.id;
+    }
+    await prisma.settlementCharge.create({ data: { settlementId: s.id, description: description.trim(), amount: Number(amount), inspectionItemId: inspectionItemId || null, addendumId: addendumId || null, maintenanceRequestId: maintenanceRequestId || null } });
     await sendSettlement(res, lease.id, 201);
   });
 
@@ -1664,6 +1686,271 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!charge) return res.status(404).json({ error: "Charge not found" });
     await prisma.settlementCharge.delete({ where: { id: charge.id } });
     await sendSettlement(res, lease.id);
+  });
+
+  // A charge's repair: the maintenance request for it, on this lease's
+  // property (Taylor, 2026-12-04).
+  async function chargeLinkError(lease, { maintenanceRequestId }) {
+    if (maintenanceRequestId) {
+      const m = await prisma.maintenanceRequest.findUnique({ where: { id: maintenanceRequestId } });
+      if (!m || m.deleted || m.propertyId !== lease.propertyId || m.userId !== lease.userId) return "Maintenance request not found on this property";
+    }
+    return null;
+  }
+
+  router.put("/:id/settlement/charges/:chargeId", async (req, res) => {
+    const lease = await settlementLease(req, res, { write: true });
+    if (!lease) return;
+    const charge = lease.settlement?.charges.find((c) => c.id === req.params.chargeId);
+    if (!charge) return res.status(404).json({ error: "Charge not found" });
+    const body = req.body || {};
+    const data = {};
+    if ("maintenanceRequestId" in body) data.maintenanceRequestId = body.maintenanceRequestId || null;
+    const linkError = await chargeLinkError(lease, data);
+    if (linkError) return res.status(404).json({ error: linkError });
+    await prisma.settlementCharge.update({ where: { id: charge.id }, data });
+    await sendSettlement(res, lease.id);
+  });
+
+  // The repairs a charge can be linked to: the property's maintenance
+  // requests since the lease began, with their cost and how many files.
+  router.get("/:id/settlement/link-options", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const since = lease.startDate ? new Date(lease.startDate) : undefined;
+    const requests = await prisma.maintenanceRequest.findMany({
+      where: { propertyId: lease.propertyId, userId: lease.userId, deleted: false, ...(since ? { reportedDate: { gte: since } } : {}) },
+      orderBy: { reportedDate: "desc" },
+      include: { documents: { select: { id: true } }, expenses: { where: { deleted: false }, select: { documents: { select: { id: true } } } } },
+    });
+    res.json({
+      maintenanceRequests: requests.map((m) => ({
+        id: m.id,
+        title: m.title,
+        reportedDate: m.reportedDate,
+        status: m.status,
+        cost: m.actualCost != null ? Number(m.actualCost) : m.estimatedCost != null ? Number(m.estimatedCost) : null,
+        costIsEstimate: m.actualCost == null && m.estimatedCost != null,
+        files: m.documents.length + m.expenses.reduce((a, e) => a + e.documents.length, 0),
+      })),
+    });
+  });
+
+  // Delivery records (Taylor, 2026-12-04): how the statement, a notice or the
+  // refund reached each tenant. Editable after closing too.
+  const DELIVERY_WHAT = ["STATEMENT", "NOTICE", "REFUND"];
+  const DELIVERY_METHODS = ["MAIL", "HAND", "EMAIL"];
+  const DELIVERY_FILE_KINDS = ["MAIL_RECEIPT", "RETURN_RECEIPT", "SIGNED_RECEIPT", "OTHER"];
+  const DELIVERY_FIELDS = ["tenantId", "recipientName", "what", "method", "address", "email", "sentOn", "mailService", "trackingNumber", "handedTo", "cameBackOn", "notes"];
+  function deliveryData(body, lease) {
+    const data = {};
+    for (const f of DELIVERY_FIELDS) {
+      if (!(f in body)) continue;
+      const v = typeof body[f] === "string" ? body[f].trim() : body[f];
+      data[f] = v === "" || v === undefined ? null : v;
+    }
+    for (const f of ["sentOn", "cameBackOn"]) if (data[f]) data[f] = new Date(data[f]);
+    if ("what" in data && !DELIVERY_WHAT.includes(data.what)) return { error: `what must be one of: ${DELIVERY_WHAT.join(", ")}` };
+    if ("method" in data && !DELIVERY_METHODS.includes(data.method)) return { error: `method must be one of: ${DELIVERY_METHODS.join(", ")}` };
+    if (data.mailService && !MAIL_SERVICES[data.mailService]) return { error: `mailService must be one of: ${Object.keys(MAIL_SERVICES).join(", ")}` };
+    if (data.tenantId && !settlementTenants(lease).some((t) => t.id === data.tenantId)) return { error: "That tenant isn't on this lease." };
+    return { data };
+  }
+  function findDelivery(lease, req, res) {
+    const d = lease.settlement?.deliveries.find((x) => x.id === req.params.deliveryId);
+    if (!d) res.status(404).json({ error: "Delivery not found" });
+    return d;
+  }
+
+  router.post("/:id/settlement/deliveries", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const { data, error } = deliveryData(req.body || {}, lease);
+    if (error) return res.status(400).json({ error });
+    if (!data.recipientName || !data.method) return res.status(400).json({ error: "Missing required field(s): recipientName, method" });
+    const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
+    await prisma.settlementDelivery.create({ data: { what: "STATEMENT", ...data, settlementId: s.id } });
+    await sendSettlement(res, lease.id, 201);
+  });
+
+  router.put("/:id/settlement/deliveries/:deliveryId", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = findDelivery(lease, req, res);
+    if (!d) return;
+    const { data, error } = deliveryData(req.body || {}, lease);
+    if (error) return res.status(400).json({ error });
+    if ("recipientName" in data && !data.recipientName) return res.status(400).json({ error: "A delivery needs who it went to." });
+    if ("method" in data && !data.method) return res.status(400).json({ error: "A delivery needs how it went." });
+    await prisma.settlementDelivery.update({ where: { id: d.id }, data });
+    await sendSettlement(res, lease.id);
+  });
+
+  router.delete("/:id/settlement/deliveries/:deliveryId", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = findDelivery(lease, req, res);
+    if (!d) return;
+    for (const f of d.files) await r2.deleteObject(f.documentKey);
+    if (d.receiptPdfKey) await r2.deleteObject(d.receiptPdfKey);
+    await prisma.settlementDelivery.delete({ where: { id: d.id } });
+    await sendSettlement(res, lease.id);
+  });
+
+  router.post("/:id/settlement/deliveries/:deliveryId/files/upload-url", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = findDelivery(lease, req, res);
+    if (!d) return;
+    const { fileName, contentType } = req.body || {};
+    if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+    if (!ATTACHMENT_TYPES.includes(contentType)) return res.status(400).json({ error: "Upload a PDF or a photo (JPEG or PNG)." });
+    const key = `leases/${lease.id}/settlement/deliveries/${d.id}/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+
+  router.post("/:id/settlement/deliveries/:deliveryId/files/confirm", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = findDelivery(lease, req, res);
+    if (!d) return;
+    const { key, fileName, kind } = req.body || {};
+    if (!key || !fileName || !kind) return res.status(400).json({ error: "Missing required field(s): key, fileName, kind" });
+    if (!DELIVERY_FILE_KINDS.includes(kind)) return res.status(400).json({ error: `kind must be one of: ${DELIVERY_FILE_KINDS.join(", ")}` });
+    if (!key.startsWith(`leases/${lease.id}/settlement/deliveries/${d.id}/`)) return res.status(400).json({ error: "Key does not belong to this delivery" });
+    await prisma.settlementDeliveryFile.create({ data: { deliveryId: d.id, kind, fileName, documentKey: key } });
+    await sendSettlement(res, lease.id, 201);
+  });
+
+  router.get("/:id/settlement/deliveries/:deliveryId/files/:fileId/download-url", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = findDelivery(lease, req, res);
+    if (!d) return;
+    const f = d.files.find((x) => x.id === req.params.fileId);
+    if (!f) return res.status(404).json({ error: "File not found" });
+    res.json({ downloadUrl: await r2.getDownloadUrl(f.documentKey, f.fileName) });
+  });
+
+  router.delete("/:id/settlement/deliveries/:deliveryId/files/:fileId", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = findDelivery(lease, req, res);
+    if (!d) return;
+    const f = d.files.find((x) => x.id === req.params.fileId);
+    if (!f) return res.status(404).json({ error: "File not found" });
+    await r2.deleteObject(f.documentKey);
+    await prisma.settlementDeliveryFile.delete({ where: { id: f.id } });
+    await sendSettlement(res, lease.id);
+  });
+
+  // The statement's figures and parties, for the PDFs.
+  async function statementData(lease) {
+    const closed = lease.settlement?.closedAs;
+    const figures = closed ? lease.settlement.closedFigures : await liveFigures(lease);
+    const view = depositReturnView(lease, figures);
+    const p = lease.property;
+    const entity = p.entity || {};
+    const REFUND_WORDS = { CHECK_MAIL: "by check in the mail", ELECTRONIC: "electronically", IN_PERSON: "in person" };
+    return {
+      figures,
+      view,
+      date: new Date(),
+      landlord: entity.legalName || "Landlord",
+      landlordAddress: entity.mailingAddress || null,
+      tenants: view.tenants.map((t) => t.name),
+      property: [p.address1, p.address2, `${p.city}, ${p.state} ${p.zip}`].filter(Boolean).join(", "),
+      tenancyEnded: lease.moveOut?.tenancyEndsOn || (lease.moveOut?.reason === "TERM_ENDED" ? lease.endDate : null),
+      movedOut: lease.moveOut?.movedOutOn || null,
+      refundMethod: REFUND_WORDS[lease.settlement?.refundMethod] || null,
+      payableTo: lease.settlement?.refundPayableTo || view.payeeAll,
+      requiredText: view.guide?.requiredText || null,
+      sworn: p.state === "MA",
+    };
+  }
+  const shrink = (bytes) => require("sharp")(bytes).rotate().resize(1200, 1200, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
+  const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif)$/i;
+
+  // The itemized statement (kind STATEMENT) or Florida's notice of intention
+  // (kind FL_NOTICE). Made again whenever asked; the statement's latest copy
+  // is kept on the settlement.
+  router.post("/:id/settlement/statement-pdf", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const kind = req.body?.kind === "FL_NOTICE" ? "FL_NOTICE" : "STATEMENT";
+    if (kind === "FL_NOTICE" && lease.property.state !== "FL") return res.status(400).json({ error: "This notice is Florida's." });
+    const d = await statementData(lease);
+    const generatedAt = new Date();
+    d.dateText = localDay(generatedAt, req.body?.timeZone);
+    const opts = { generatedAt, timeZone: req.body?.timeZone };
+    let bytes;
+    if (kind === "FL_NOTICE") bytes = await buildFloridaNoticePdf(d, opts);
+    else {
+      // The repair's files and its expenses' receipts, and the move-out photos of the
+      // inspection items charged for: images drawn in, other files listed.
+      const images = [];
+      const enclosures = [];
+      for (const c of d.figures.charges) {
+        const charge = lease.settlement?.charges.find((x) => x.id === c.id);
+        const repairDocs = [...(charge?.maintenanceRequest?.documents || []), ...(charge?.maintenanceRequest?.expenses || []).flatMap((e) => e.documents)];
+        for (const doc of repairDocs) {
+          if (IMAGE_NAME.test(doc.fileName) && images.length < 30) {
+            try {
+              images.push({ caption: `For "${c.description}": ${doc.fileName}`, buffer: await shrink(await r2.getObject(doc.documentKey)) });
+              continue;
+            } catch {
+              /* listed below instead */
+            }
+          }
+          enclosures.push(`For "${c.description}": ${doc.fileName}`);
+        }
+        if (c.inspectionItemId) {
+          const media = await prisma.inspectionMedia.findMany({ where: { itemId: c.inspectionItemId, contentType: { startsWith: "image/" } }, orderBy: { uploadedAt: "asc" }, take: 3 });
+          for (const m of media) {
+            if (images.length >= 30) break;
+            try {
+              images.push({ caption: `Move-out photo for "${c.description}"`, buffer: await shrink(await r2.getObject(m.documentKey)) });
+            } catch {
+              enclosures.push(`Move-out photo for "${c.description}": ${m.fileName}`);
+            }
+          }
+        }
+      }
+      bytes = await buildStatementPdf({ ...d, images, enclosures }, opts);
+    }
+    const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
+    const key = `leases/${lease.id}/settlement/${kind === "FL_NOTICE" ? "notice" : "statement"}-${generatedAt.getTime()}.pdf`;
+    await r2.putObject(key, bytes, "application/pdf");
+    if (kind === "STATEMENT") {
+      if (s.statementPdfKey) await r2.deleteObject(s.statementPdfKey);
+      await prisma.leaseSettlement.update({ where: { id: s.id }, data: { statementPdfKey: key, statementPdfAt: generatedAt } });
+    }
+    const name = `${kind === "FL_NOTICE" ? "Notice of intention to impose claim" : "Deposit statement"}, ${fileTime(generatedAt, req.body?.timeZone)}.pdf`;
+    res.json({ downloadUrl: await r2.getDownloadUrl(key, name) });
+  });
+
+  // The receipt a tenant signs when the statement, notice or refund is
+  // handed over: printed, signed and uploaded (a finger signature comes with
+  // "Lease signing").
+  router.post("/:id/settlement/deliveries/:deliveryId/receipt-pdf", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = findDelivery(lease, req, res);
+    if (!d) return;
+    if (d.method !== "HAND") return res.status(400).json({ error: "A receipt is for something handed over." });
+    const sd = await statementData(lease);
+    const f = sd.figures;
+    const what = [];
+    if (d.what === "NOTICE") what.push(lease.property.state === "FL" ? "The notice of intention to impose a claim on the security deposit" : "The notice about the security deposit");
+    if (d.what === "STATEMENT") what.push("The itemized statement of the security deposit");
+    if ((d.what === "STATEMENT" || d.what === "REFUND") && f.refundDue > 0) what.push(`A refund of ${pdfMoney(f.refundDue)}${sd.refundMethod ? `, ${sd.refundMethod}` : ""}${sd.payableTo ? `, payable to ${sd.payableTo}` : ""}`);
+    const generatedAt = new Date();
+    const bytes = await buildDeliveryReceiptPdf({ landlord: sd.landlord, property: sd.property, recipient: d.handedTo || d.recipientName, handedOn: d.sentOn, what }, { generatedAt, timeZone: req.body?.timeZone });
+    const key = `leases/${lease.id}/settlement/deliveries/${d.id}/receipt-${generatedAt.getTime()}.pdf`;
+    await r2.putObject(key, bytes, "application/pdf");
+    if (d.receiptPdfKey) await r2.deleteObject(d.receiptPdfKey);
+    await prisma.settlementDelivery.update({ where: { id: d.id }, data: { receiptPdfKey: key, receiptPdfAt: generatedAt } });
+    res.json({ downloadUrl: await r2.getDownloadUrl(key, `Receipt for ${d.recipientName}, ${fileTime(generatedAt, req.body?.timeZone)}.pdf`) });
   });
 
   // A payment toward the balance beyond rent and late fees, or a correcting

@@ -36,11 +36,16 @@ function money(amount) {
 // One line per real thing worth surfacing — nothing printed for a clean
 // domain, matching the existing "hide the pill when paid up" instinct
 // instead of a card full of reassuring non-news.
-export function buildFlags({ rent, maintenance, settlementOpen = false }) {
+export function buildFlags({ rent, maintenance, settlementOpen = false, depositReturns = [] }) {
   const flags = [];
 
-  // A move-out recorded and its settlement not closed yet (Taylor, 2026-12-01).
+  // A move-out recorded and its settlement not closed yet (Taylor, 2026-12-01),
+  // and its deposit statement when it's late or due within a week (2026-12-04).
   if (settlementOpen) flags.push({ text: "Move-out: settlement open", severity: 1 });
+  for (const d of depositReturns) {
+    if (d?.tone === "late") flags.push({ text: `Deposit statement overdue (was due ${d.dueOn})`, severity: 3 });
+    else if (d?.tone === "soon") flags.push({ text: `Deposit statement due ${d.dueOn}`, severity: 2 });
+  }
 
   if (rent) {
     // Rent and fees are reported separately: a fee is not rent, so it must

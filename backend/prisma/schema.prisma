@@ -298,14 +298,15 @@ model Tenant {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user                User                 @relation(fields: [userId], references: [id])
-  property            Property             @relation(fields: [propertyId], references: [id])
-  leaseTenants        LeaseTenant[]
-  maintenanceRequests MaintenanceRequest[]
-  documents           TenantDocument[]
-  occupants           Occupant[]
-  pets                Pet[]
-  vehicles            Vehicle[]
+  user                 User                 @relation(fields: [userId], references: [id])
+  property             Property             @relation(fields: [propertyId], references: [id])
+  leaseTenants         LeaseTenant[]
+  maintenanceRequests  MaintenanceRequest[]
+  documents            TenantDocument[]
+  settlementDeliveries SettlementDelivery[]
+  occupants            Occupant[]
+  pets                 Pet[]
+  vehicles             Vehicle[]
 
   @@index([userId])
   @@index([propertyId])
@@ -906,21 +907,24 @@ enum ExpenseCategory {
 // Expenses flow to the owning Entity's books — entityId is derived server-side
 // from property.entityId at creation, never trusted from the client.
 model Expense {
-  id         String          @id @default(cuid())
-  userId     String
-  entityId   String
-  propertyId String
-  category   ExpenseCategory
-  amount     Decimal         @db.Decimal(10, 2)
-  date       DateTime
-  payee      String?
-  method     String? // free text, e.g. "check", "cash", "bank transfer"
+  id                   String          @id @default(cuid())
+  userId               String
+  entityId             String
+  propertyId           String
+  category             ExpenseCategory
+  amount               Decimal         @db.Decimal(10, 2)
+  date                 DateTime
+  payee                String?
+  method               String? // free text, e.g. "check", "cash", "bank transfer"
   // Expenses are accounts-payable-ish — a bill can be logged before it's
   // paid. Defaults true since most entries are logged at the moment of
   // payment; uncheck for "billed, not paid yet". Income has no equivalent —
   // it's only ever logged once money is actually received.
-  paid       Boolean         @default(true)
-  notes      String?
+  paid                 Boolean         @default(true)
+  notes                String?
+  // A purchase for a maintenance request: parts, or a replacement (Taylor,
+  // 2026-12-04). Repairs and expenses stay separate records; this links them.
+  maintenanceRequestId String?
 
   // Soft delete (2026-08-21) — see Tenant.deleted for the full reasoning.
   deleted   Boolean   @default(false)
@@ -929,16 +933,31 @@ model Expense {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  entity          Entity            @relation(fields: [entityId], references: [id])
-  property        Property          @relation(fields: [propertyId], references: [id])
-  documents       ExpenseDocument[]
-  flooringSpecs   FlooringSpec[]
-  countertopSpecs CountertopSpec[]
-  backsplashSpecs BacksplashSpec[]
+  entity             Entity              @relation(fields: [entityId], references: [id])
+  property           Property            @relation(fields: [propertyId], references: [id])
+  documents          ExpenseDocument[]
+  maintenanceRequest MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id], onDelete: SetNull)
+  flooringSpecs      FlooringSpec[]
+  countertopSpecs    CountertopSpec[]
+  backsplashSpecs    BacksplashSpec[]
 
   @@index([userId])
   @@index([entityId])
   @@index([propertyId])
+}
+
+// A maintenance request's own files (Taylor, 2026-12-04): the invoice,
+// estimate or photos for the job. Purchases' receipts stay on their expenses.
+model MaintenanceRequestDocument {
+  id                   String   @id @default(cuid())
+  maintenanceRequestId String
+  fileName             String
+  documentKey          String
+  createdAt            DateTime @default(now())
+
+  maintenanceRequest MaintenanceRequest @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
+
+  @@index([maintenanceRequestId])
 }
 
 model ExpenseDocument {
@@ -1088,19 +1107,22 @@ model MaintenanceRequest {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  entity          Entity                    @relation(fields: [entityId], references: [id])
-  property        Property                  @relation(fields: [propertyId], references: [id])
-  tenant          Tenant?                   @relation(fields: [tenantId], references: [id])
-  vendor          Vendor?                   @relation(fields: [vendorId], references: [id])
-  paintSpec       PaintSpec?                @relation(fields: [paintSpecId], references: [id])
-  flooringSpec    FlooringSpec?             @relation(fields: [flooringSpecId], references: [id])
-  countertopSpec  CountertopSpec?           @relation(fields: [countertopSpecId], references: [id])
-  fixture         Fixture?                  @relation(fields: [fixtureId], references: [id])
-  appliance       Appliance?                @relation(fields: [applianceId], references: [id])
-  backsplashSpec  BacksplashSpec?           @relation(fields: [backsplashSpecId], references: [id])
-  exteriorFeature ExteriorFeature?          @relation(fields: [exteriorFeatureId], references: [id])
-  statusChanges   MaintenanceStatusChange[]
-  user            User                      @relation(fields: [userId], references: [id])
+  entity            Entity                       @relation(fields: [entityId], references: [id])
+  property          Property                     @relation(fields: [propertyId], references: [id])
+  tenant            Tenant?                      @relation(fields: [tenantId], references: [id])
+  vendor            Vendor?                      @relation(fields: [vendorId], references: [id])
+  paintSpec         PaintSpec?                   @relation(fields: [paintSpecId], references: [id])
+  flooringSpec      FlooringSpec?                @relation(fields: [flooringSpecId], references: [id])
+  countertopSpec    CountertopSpec?              @relation(fields: [countertopSpecId], references: [id])
+  fixture           Fixture?                     @relation(fields: [fixtureId], references: [id])
+  appliance         Appliance?                   @relation(fields: [applianceId], references: [id])
+  backsplashSpec    BacksplashSpec?              @relation(fields: [backsplashSpecId], references: [id])
+  exteriorFeature   ExteriorFeature?             @relation(fields: [exteriorFeatureId], references: [id])
+  statusChanges     MaintenanceStatusChange[]
+  settlementCharges SettlementCharge[]
+  expenses          Expense[]
+  documents         MaintenanceRequestDocument[]
+  user              User                         @relation(fields: [userId], references: [id])
 
   @@index([userId])
   @@index([entityId])
@@ -1522,42 +1544,110 @@ model FurnitureItem {
 // figures in `closedFigures` and freezes it for good: no reopening, no edits;
 // payments and correcting entries can only be added afterward.
 model LeaseSettlement {
-  id              String    @id @default(cuid())
-  leaseId         String    @unique
-  depositInterest Decimal?  @db.Decimal(10, 2)
-  statementSentOn DateTime?
-  statementMethod String?
-  refundPaidOn    DateTime?
-  refundMethod    String?
-  refundNote      String?
-  notes           String?
+  id                          String    @id @default(cuid())
+  leaseId                     String    @unique
+  depositInterest             Decimal?  @db.Decimal(10, 2)
+  statementSentOn             DateTime?
+  statementMethod             String?
+  refundPaidOn                DateTime?
+  refundMethod                String?
+  refundNote                  String?
+  notes                       String?
+  // Deposit return (Taylor, 2026-12-04; docs/deposit-return-research.md): the
+  // dates a place's deadline can start from, besides the move-out's own.
+  forwardingAddressReceivedOn DateTime?
+  depositDemandedOn           DateTime?
+  // A first step some places have before the statement (Florida's notice of
+  // intention, D.C.'s notice of intent, a contractor or interim notice).
+  noticeSentOn                DateTime?
+  // Who the refund check is made out to (California and Virginia: every tenant).
+  refundPayableTo             String?
+  // The latest itemized statement PDF the app made.
+  statementPdfKey             String?
+  statementPdfAt              DateTime?
   // SETTLED, WRITTEN_OFF, LEGAL_TRACKER or COLLECTIONS; null while open.
-  closedAs        String?
-  closedAt        DateTime?
-  closedFigures   Json?
+  closedAs                    String?
+  closedAt                    DateTime?
+  closedFigures               Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  lease    Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
-  charges  SettlementCharge[]
-  payments Income[]
+  lease      Lease                @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  charges    SettlementCharge[]
+  payments   Income[]
+  deliveries SettlementDelivery[]
+}
+
+// How the statement, a notice or the refund reached each tenant (Taylor,
+// 2026-12-04). Stays editable after the settlement closes: a green card can
+// come back weeks later.
+model SettlementDelivery {
+  id             String    @id @default(cuid())
+  settlementId   String
+  tenantId       String?
+  recipientName  String
+  // STATEMENT (the statement and any refund), NOTICE (a first-step notice), REFUND (money only)
+  what           String    @default("STATEMENT")
+  // MAIL, HAND or EMAIL
+  method         String
+  address        String?
+  email          String?
+  // The day it was mailed, e-mailed or handed over.
+  sentOn         DateTime?
+  // FIRST_CLASS, CERTIFIED, CERTIFIED_RETURN_RECEIPT or OTHER
+  mailService    String?
+  trackingNumber String?
+  handedTo       String?
+  // Mail that came back undelivered.
+  cameBackOn     DateTime?
+  notes          String?
+  // The hand-delivery receipt PDF the app made.
+  receiptPdfKey  String?
+  receiptPdfAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  settlement LeaseSettlement          @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  tenant     Tenant?                  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  files      SettlementDeliveryFile[]
+
+  @@index([settlementId])
+}
+
+model SettlementDeliveryFile {
+  id          String   @id @default(cuid())
+  deliveryId  String
+  // MAIL_RECEIPT (the certified mail receipt), RETURN_RECEIPT (the green card),
+  // SIGNED_RECEIPT (the hand-delivery receipt, signed) or OTHER
+  kind        String
+  fileName    String
+  documentKey String
+  uploadedAt  DateTime @default(now())
+
+  delivery SettlementDelivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@index([deliveryId])
 }
 
 model SettlementCharge {
-  id               String   @id @default(cuid())
-  settlementId     String
-  description      String
-  amount           Decimal  @db.Decimal(10, 2)
+  id                   String   @id @default(cuid())
+  settlementId         String
+  description          String
+  amount               Decimal  @db.Decimal(10, 2)
   // A charge added from a Damaged or Missing item on the move-out inspection (2026-12-03).
-  inspectionItemId String?
+  inspectionItemId     String?
   // A fee from a signed termination agreement addendum (2026-12-04).
-  addendumId       String?
-  createdAt        DateTime @default(now())
+  addendumId           String?
+  // The maintenance request for the repair (Taylor, 2026-12-04): its files and
+  // its expenses' receipts go with the statement.
+  maintenanceRequestId String?
+  createdAt            DateTime @default(now())
 
-  settlement     LeaseSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
-  inspectionItem InspectionItem? @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
-  addendum       LeaseAddendum?  @relation(fields: [addendumId], references: [id], onDelete: SetNull)
+  settlement         LeaseSettlement     @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  inspectionItem     InspectionItem?     @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
+  addendum           LeaseAddendum?      @relation(fields: [addendumId], references: [id], onDelete: SetNull)
+  maintenanceRequest MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id], onDelete: SetNull)
 
   @@index([settlementId])
 }
@@ -1657,19 +1747,19 @@ model InspectionMedia {
 // date (lib/addenda.js): a pet addendum's pet rent in Rent Tracker, a
 // termination agreement on the Move-out card and its fee on the Settlement card.
 model LeaseAddendum {
-  id            String     @id @default(cuid())
-  leaseId       String
+  id                   String     @id @default(cuid())
+  leaseId              String
   // Addendum 1, 2, ... on its lease, never reused.
-  number        Int
+  number               Int
   // PET, TERMINATION or CUSTOM (lib/addenda.js KINDS).
-  kind          String
+  kind                 String
   // The kind's answers (lib/addenda.js); a CUSTOM addendum's title and text too.
-  terms         Json       @default("{}")
-  stage         LeaseStage @default(DRAFT)
+  terms                Json       @default("{}")
+  stage                LeaseStage @default(DRAFT)
   // The addendum exactly as it reads, when locked for signing (lib/addenda.js renderAddendum).
-  frozen        Json?
-  lockedAt      DateTime?
-  signedAt      DateTime?
+  frozen               Json?
+  lockedAt             DateTime?
+  signedAt             DateTime?
   // The app's PDF (a draft preview, or the copy for signature) and the uploaded signed copy.
   generatedDocumentKey String?
   generatedDocumentAt  DateTime?

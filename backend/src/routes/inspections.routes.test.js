@@ -27,6 +27,7 @@ const app = createApp({
 async function resetDatabase() {
   await prisma.inspection.deleteMany();
   await prisma.leaseSettlement.deleteMany();
+  await prisma.maintenanceRequest.deleteMany();
   await prisma.lease.deleteMany();
   await prisma.paintSpec.deleteMany();
   await prisma.flooringSpec.deleteMany();
@@ -210,6 +211,13 @@ describe("inspections routes", () => {
     expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(201);
     const after = (await request(app).get(`${base()}/move-out`)).body;
     expect(after.items.find((i) => i.id === door.id).charges).toEqual([expect.objectContaining({ amount: 150, description: charge.description })]);
+ 
+    // It can open a maintenance request for the repair too (Taylor, 2026-12-04).
+    await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ ...charge, description: "Door repair", amount: 90, createMaintenanceRequest: true });
+    const repair = await prisma.maintenanceRequest.findFirst({ where: { title: "Door repair" } });
+    expect(repair).toMatchObject({ propertyId: property.id, reportedBy: "Move-out inspection", fixtureId: door.specId });
+    expect(Number(repair.estimatedCost)).toBe(90);
+    expect(await prisma.settlementCharge.findFirst({ where: { description: "Door repair" } })).toMatchObject({ maintenanceRequestId: repair.id });
   });
 
   it("shows a carried-over move-in item's move-out photos", async () => {

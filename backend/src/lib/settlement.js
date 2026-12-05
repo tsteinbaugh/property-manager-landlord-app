@@ -25,7 +25,28 @@ function computeSettlement({ rows, deposits, settlement }) {
   const rentOwed = sum(rows, (r) => r.rentBalance);
   const lateFeesOwed = sum(rows, (r) => r.feeBalance);
   const charges = [
-    ...(settlement?.charges || []).map((c) => ({ id: c.id, description: c.description, amount: cents(c.amount), from: "SETTLEMENT", inspectionItemId: c.inspectionItemId || null, addendumId: c.addendumId || null })),
+    ...(settlement?.charges || []).map((c) => ({
+      id: c.id,
+      description: c.description,
+      amount: cents(c.amount),
+      from: "SETTLEMENT",
+      inspectionItemId: c.inspectionItemId || null,
+      addendumId: c.addendumId || null,
+      // The maintenance request for the repair (Taylor, 2026-12-04): its own
+      // files and its expenses' receipts go with the statement.
+      maintenanceRequestId: c.maintenanceRequestId || null,
+      repair: c.maintenanceRequest
+        ? {
+            id: c.maintenanceRequest.id,
+            title: c.maintenanceRequest.title,
+            status: c.maintenanceRequest.status,
+            estimatedCost: c.maintenanceRequest.estimatedCost != null ? cents(c.maintenanceRequest.estimatedCost) : null,
+            actualCost: c.maintenanceRequest.actualCost != null ? cents(c.maintenanceRequest.actualCost) : null,
+            files: (c.maintenanceRequest.documents || []).map((d) => ({ id: d.id, fileName: d.fileName })),
+            receipts: (c.maintenanceRequest.expenses || []).flatMap((e) => (e.documents || []).map((d) => ({ id: d.id, fileName: d.fileName, payee: e.payee || null }))),
+          }
+        : null,
+    })),
     ...deposits.flatMap((d) => (d.deductions || []).map((x) => ({ id: x.id, description: x.description, amount: cents(x.amount), from: d.type === "PET" ? "PET_DEPOSIT" : "SECURITY_DEPOSIT" }))),
   ];
   const chargesTotal = sum(charges, (c) => c.amount);

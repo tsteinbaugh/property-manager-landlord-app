@@ -5,7 +5,7 @@ const ALLOWED_RECEIPT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 // Generic per-record document panel — works for both Income and Expense
 // receipts, just given a different basePath (`/api/income/:id` or
 // `/api/expenses/:id`).
-export default function ReceiptsPanel({ api, basePath }) {
+export default function ReceiptsPanel({ api, basePath, noun = "receipt", readOnly = false }) {
   const fileInputRef = useRef(null);
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -79,7 +79,7 @@ export default function ReceiptsPanel({ api, basePath }) {
   }
 
   async function handleDelete(documentId) {
-    if (!confirm("Remove this receipt?")) return;
+    if (!confirm(`Remove this ${noun}?`)) return;
     setBusyId(documentId);
     setError(null);
     try {
@@ -98,7 +98,7 @@ export default function ReceiptsPanel({ api, basePath }) {
       {loading ? (
         <p className="text-xs text-stone-400">Loading...</p>
       ) : documents.length === 0 ? (
-        <p className="text-xs text-stone-400">No receipts uploaded yet.</p>
+        <p className="text-xs text-stone-400">No {noun}s uploaded yet.</p>
       ) : (
         <div className="space-y-1">
           {documents.map((doc) => (
@@ -110,17 +110,21 @@ export default function ReceiptsPanel({ api, basePath }) {
               >
                 {doc.fileName}
               </button>
-              <button
-                onClick={() => handleDelete(doc.id)}
-                disabled={busyId === doc.id}
-                className="text-red-600 hover:underline disabled:opacity-50"
-              >
-                Remove
-              </button>
+              {!readOnly && (
+                <button
+                  onClick={() => handleDelete(doc.id)}
+                  disabled={busyId === doc.id}
+                  className="text-red-600 hover:underline disabled:opacity-50"
+                >
+                  Remove
+                </button>
+              )}
             </div>
           ))}
         </div>
       )}
+      {!readOnly && (
+        <>
       <input
         ref={fileInputRef}
         type="file"
@@ -133,8 +137,10 @@ export default function ReceiptsPanel({ api, basePath }) {
         disabled={uploading}
         className="mt-2 text-xs text-emerald-700 hover:underline disabled:opacity-50"
       >
-        {uploading ? "Uploading..." : "Upload receipt"}
+        {uploading ? "Uploading..." : `Upload ${noun}`}
       </button>
+        </>
+      )}
     </div>
   );
 }

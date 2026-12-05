@@ -6,7 +6,7 @@ const defaultR2 = require("../lib/r2");
 
 const REQUIRED_FIELDS = ["propertyId", "category", "amount", "date"];
 
-const ASSIGNABLE_FIELDS = ["category", "amount", "date", "payee", "method", "paid", "notes"];
+const ASSIGNABLE_FIELDS = ["category", "amount", "date", "payee", "method", "paid", "notes", "maintenanceRequestId"];
 
 const DATE_FIELDS = ["date"];
 
@@ -24,7 +24,9 @@ const EXPENSE_CATEGORIES = [
 const ALLOWED_DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
 function pickAssignableFields(body) {
-  return pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS);
+  const data = pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS);
+  if (data.maintenanceRequestId === "") data.maintenanceRequestId = null;
+  return data;
 }
 
 function validateExpenseBody(body) {
@@ -40,6 +42,15 @@ function validateExpenseBody(body) {
 
 function sanitizeFileName(fileName) {
   return fileName.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+}
+
+// An expense bought for a maintenance request (Taylor, 2026-12-04): the
+// request must be on the same property.
+async function maintenanceLinkError(body, userId, propertyId) {
+  if (!body.maintenanceRequestId) return null;
+  const m = await prisma.maintenanceRequest.findUnique({ where: { id: body.maintenanceRequestId } });
+  if (!m || m.userId !== userId || m.deleted || m.propertyId !== propertyId) return "Maintenance request not found on this property";
+  return null;
 }
 
 async function findOwnedExpense(id, userId) {
@@ -63,6 +74,9 @@ function createExpensesRoutes({ r2 = defaultR2 } = {}) {
     if (!property || property.userId !== req.currentUser.id) {
       return res.status(400).json({ error: `Property ${propertyId} not found` });
     }
+
+    const linkError = await maintenanceLinkError(req.body, req.currentUser.id, propertyId);
+    if (linkError) return res.status(400).json({ error: linkError });
 
     const expense = await prisma.expense.create({
       data: {
@@ -113,6 +127,9 @@ function createExpensesRoutes({ r2 = defaultR2 } = {}) {
     if (!existing) {
       return res.status(404).json({ error: "Expense not found" });
     }
+
+    const linkError = await maintenanceLinkError(req.body, req.currentUser.id, existing.propertyId);
+    if (linkError) return res.status(400).json({ error: linkError });
 
     const expense = await prisma.expense.update({
       where: { id: req.params.id },

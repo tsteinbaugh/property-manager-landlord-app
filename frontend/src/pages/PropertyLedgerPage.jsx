@@ -13,7 +13,7 @@ function money(amount) {
 }
 
 const EMPTY_INCOME_FORM = { category: "RENT", amount: "", date: "", method: "", notes: "", leaseId: "" };
-const EMPTY_EXPENSE_FORM = { category: "MORTGAGE", amount: "", date: "", payee: "", method: "", paid: true, notes: "" };
+const EMPTY_EXPENSE_FORM = { category: "MORTGAGE", amount: "", date: "", payee: "", method: "", paid: true, notes: "", maintenanceRequestId: "" };
 
 export default function PropertyLedgerPage() {
   const { id } = useParams();
@@ -42,16 +42,23 @@ export default function PropertyLedgerPage() {
   const [expandedKey, setExpandedKey] = useState(null); // `${kind}-${id}`
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
+  const [repairs, setRepairs] = useState([]); // maintenance requests an expense can be for (2026-12-04)
+  const repairLabel = (rid) => {
+    const r = repairs.find((x) => x.id === rid);
+    return r ? `${r.title}${r.deleted ? " (deleted)" : ""}` : "a maintenance request";
+  };
 
   async function load() {
     setLoading(true);
     try {
-      const [propertyData, incomeData, expenseData, leaseData] = await Promise.all([
+      const [propertyData, incomeData, expenseData, leaseData, repairData] = await Promise.all([
         api.get(`/api/properties/${id}`),
         api.get(`/api/income?propertyId=${id}`),
         api.get(`/api/expenses?propertyId=${id}`),
         api.get(`/api/leases?propertyId=${id}`),
+        api.get(`/api/maintenance-requests?propertyId=${id}&deleted=all`).catch(() => []),
       ]);
+      setRepairs(repairData);
       setProperty(propertyData);
       setIncomes(incomeData);
       setExpenses(expenseData);
@@ -171,6 +178,7 @@ export default function PropertyLedgerPage() {
         method: entry.method || "",
         paid: entry.paid,
         notes: entry.notes || "",
+        maintenanceRequestId: entry.maintenanceRequestId || "",
       });
     }
   }
@@ -190,6 +198,7 @@ export default function PropertyLedgerPage() {
       if (!body.notes) delete body.notes;
       if (formKind === "income" && !body.leaseId) delete body.leaseId;
       if (formKind === "expense" && !body.payee) delete body.payee;
+      if (formKind === "expense" && !body.maintenanceRequestId) body.maintenanceRequestId = editingEntry ? null : undefined;
 
       const base = formKind === "income" ? "/api/income" : "/api/expenses";
       if (editingEntry) {
@@ -449,6 +458,24 @@ export default function PropertyLedgerPage() {
                   />
                 </label>
 
+                {formKind === "expense" && repairs.some((r) => !r.deleted || r.id === form.maintenanceRequestId) && (
+                  <label className="block text-sm">
+                    <span className="mb-1 block font-medium text-stone-700">For maintenance request</span>
+                    <select
+                      value={form.maintenanceRequestId}
+                      onChange={(e) => setForm({ ...form, maintenanceRequestId: e.target.value })}
+                      className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                    >
+                      <option value="">None</option>
+                      {repairs.filter((r) => !r.deleted || r.id === form.maintenanceRequestId).map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.title} ({formatDay(r.reportedDate)}){r.deleted ? " (deleted)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
                 {formKind === "expense" && (
                   <label className="flex items-center gap-2 self-end pb-2 text-sm">
                     <input
@@ -530,7 +557,7 @@ export default function PropertyLedgerPage() {
                             <span className="block text-xs text-stone-500 sm:hidden">
                               {formatDay(entry.date)}
                               {entry.kind === "expense" && !entry.paid ? " · Unpaid" : ""}
-                              {[entry.payee, entry.method, entry.notes].filter(Boolean).map((x) => ` · ${x}`).join("")}
+                              {[entry.payee, entry.method, entry.notes, entry.maintenanceRequestId ? `For: ${repairLabel(entry.maintenanceRequestId)}` : null].filter(Boolean).map((x) => ` · ${x}`).join("")}
                             </span>
                           </td>
                           <td className="hidden px-2 py-2 sm:px-4 text-stone-500 sm:table-cell">
@@ -546,7 +573,7 @@ export default function PropertyLedgerPage() {
                                   .join(" + ")}
                               </span>
                             )}
-                            {[entry.payee, entry.method, entry.notes].filter(Boolean).join(" · ")}
+                            {[entry.payee, entry.method, entry.notes, entry.maintenanceRequestId ? `For: ${repairLabel(entry.maintenanceRequestId)}` : null].filter(Boolean).join(" · ")}
                           </td>
                           <td
                             className={`whitespace-nowrap px-2 py-2 sm:px-4 text-right font-medium ${entry.kind === "income" ? "text-emerald-700" : "text-red-700"}`}

@@ -5,6 +5,8 @@ import { useApi } from "../hooks/useApi";
 import { CardFrame, PageHeader, StatusChip } from "../components/PageSections";
 import { rentSeverity, maintenanceSeverity, severityStyle, buildFlags } from "../lib/domainStatus";
 
+const STATEMENT_TONE = { late: "text-red-700", soon: "text-amber-700", due: "text-stone-700", waiting: "text-stone-600" };
+
 export default function DashboardPage() {
   const { user } = useUser();
   const api = useApi();
@@ -46,13 +48,18 @@ export default function DashboardPage() {
         openRequestsCount: 0,
         overdueSchedulesCount: 0,
       };
-      const severity = Math.max(rentSeverity(rent.status), maintenanceSeverity(maintenance.status));
-      const flags = buildFlags({ rent, maintenance, settlementOpen: settlementsOpen.some((x) => x.propertyId === property.id) });
+      const flags = buildFlags({ rent, maintenance, settlementOpen: settlementsOpen.some((x) => x.propertyId === property.id), depositReturns: settlementsOpen.filter((x) => x.propertyId === property.id).map((x) => x.depositReturn) });
+      // A deposit statement's flag colors the card too (2026-12-04).
+      const severity = Math.max(rentSeverity(rent.status), maintenanceSeverity(maintenance.status), ...flags.filter((f) => f.text.startsWith("Deposit statement")).map((f) => f.severity));
       return { property, severity, flags };
     })
     .sort((a, b) => b.severity - a.severity);
 
   const attention = propertyCards.filter((c) => c.flags.length > 0).length;
+  // Deposit statements not sent yet (Taylor, 2026-12-04), soonest first.
+  const dueStatements = settlementsOpen
+    .filter((x) => x.depositReturn && x.depositReturn.tone !== "ok")
+    .sort((a, b) => (a.depositReturn.dueOn || "9999").localeCompare(b.depositReturn.dueOn || "9999"));
 
   return (
     <div className="space-y-6">
@@ -99,6 +106,22 @@ export default function DashboardPage() {
             </div>
           </CardFrame>
         )
+      )}
+
+      {!loading && dueStatements.length > 0 && (
+        <CardFrame id="deposit-statements" title="Deposit statements" note="Coming due and overdue, soonest first. Sent ones drop off.">
+          <ul className="divide-y divide-stone-100">
+            {dueStatements.map((x) => (
+              <li key={x.leaseId} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                <Link to={`/leases/${x.leaseId}#settlement`} className="font-medium text-emerald-700 hover:underline">
+                  {x.property}
+                  {x.tenants.length ? `: ${x.tenants.join(", ")}` : ""}
+                </Link>
+                <span className={`text-sm font-medium ${STATEMENT_TONE[x.depositReturn.tone]}`}>{x.depositReturn.text}</span>
+              </li>
+            ))}
+          </ul>
+        </CardFrame>
       )}
 
       {!loading && entities.length === 0 && (

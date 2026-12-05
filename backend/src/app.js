@@ -16,7 +16,7 @@ const occupantsRoutes = require("./routes/occupants.routes");
 const petsRoutes = require("./routes/pets.routes");
 const vehiclesRoutes = require("./routes/vehicles.routes");
 const vendorsRoutes = require("./routes/vendors.routes");
-const maintenanceRequestsRoutes = require("./routes/maintenance-requests.routes");
+const createMaintenanceRequestsRoutes = require("./routes/maintenance-requests.routes");
 const maintenanceSchedulesRoutes = require("./routes/maintenance-schedules.routes");
 const searchRoutes = require("./routes/search.routes");
 const rentStatusRoutes = require("./routes/rent-status.routes");
@@ -68,7 +68,7 @@ function createApp(overrides = {}) {
   app.use("/api/pets", petsRoutes);
   app.use("/api/vehicles", vehiclesRoutes);
   app.use("/api/vendors", vendorsRoutes);
-  app.use("/api/maintenance-requests", maintenanceRequestsRoutes);
+  app.use("/api/maintenance-requests", createMaintenanceRequestsRoutes({ r2: overrides.r2 }));
   app.use("/api/maintenance-schedules", maintenanceSchedulesRoutes);
   app.use("/api/search", searchRoutes);
   app.use("/api/rent-status", rentStatusRoutes);
