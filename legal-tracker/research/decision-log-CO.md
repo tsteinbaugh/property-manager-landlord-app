@@ -3719,3 +3719,17 @@ C.R.S. 13-6-410, 411.5, 412, 501(5); 13-40-110, 111, 112, 113, 113.5; 18-12-105.
 - media/6933 (CJD 23-02, "Virtual Proceedings Policy") is linked on the county page and wasn't read; a statewide row may be worth drafting.
 - Directive 20-03 is still on Chaffee's listing though superseded; Directives 02-02 and 18-05 (and 07-03) aren't stated in the VERIFIED `crt-co-11jd-which-orders-govern`, which reads them "by title" as security matters. A targeted fix to that district row could name 18-05 (district-wide weapons ban and screening) and 20-03/10-02 as Chaffee-only listings.
 - Custer and Park county pages remain later units; 02-02 and 07-03 bear on them too (07-03 on Park).
+
+### Summit: round 3, rule 80 reads, merge (2026-12-05)
+`check-summit-2026-12-05-r3.md`: 6 OK, 5 MINOR, 0 serious. All 18 edits are applied.
+- **Co-tenant service fee:** the service-fees course now has the same-zone/other-zone wording.
+- **Notices:** a notice is (a.5) process only if it is "other writ of process"; that is for the courts.
+- **Quotes extended:** 304(d)(1), 304(b)(2)/JDF 108, 106(4)'s nine months and (z)'s liability clause.
+- **Writ row:** now has the whole of 122(4), the whole-house caution and the 38-20-116 steps.
+- **Guides row:** gains item (8) on the sheriff's lien sheet (it omits pet animals and cooking utensils) and widens 407(2)(b) and 411.5(2) to damage claims.
+
+**Rule 80 reads:** Claude Code read the round 3 lien and small-claims text against 38-20-102(3)(a), 38-20-116(1)-(2), 13-40-122(4), 13-6-407(2)(b) and 13-6-411.5(2), all matching. These five also served as the spot-check, since the round 3 additions had no later round.
+
+**Result:** all 11 rows are VERIFIED and merged. The staging file is removed. Summit County Court and its Small Claims Division are RESEARCHED.
+
+**Lead:** contact lines 190 and 192 (Eagle unit) still call Summit a later unit; a notes-only fix.
