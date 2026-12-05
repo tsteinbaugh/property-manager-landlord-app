@@ -4479,3 +4479,6 @@ Report: `check-grand-2026-12-05-r2.md`. 8 OK, 2 MINOR, 0 serious; both edits are
 - **Clerk row:** the notes now say the ext. 7 sentence is quoted.
 
 The calendar was recomputed again, and it matches.
+
+### Lead: round notes missing in earlier units' rows (2026-12-05)
+About 130 VERIFIED rows from earlier units still end their notes with "Drafted ...; no independent check yet.", for example the 4th JD, El Paso, Montrose, Larimer, Boulder and Pueblo rows. Their check rounds and merges are recorded in this log and in their `check-<unit>-*-r1..r3.md` reports; per-row round notes started later. A notes-only fix can append each row's rounds from those reports.
