@@ -4024,3 +4024,17 @@ Minor fixes:
 - **Sheriff service:** co-tenants served together pay the zone fee once (105.5(2)).
 
 Contacts: lines 235 and 238 no longer offer mail for a new eviction. No page read publishes mail as a filing route; the one mailing address is collections'. This supersedes round 1's choice to keep the clerk contacts' "counter or by mail".
+
+### Clear Creek: round 2 applied (2026-12-05)
+`check-clear-creek-2026-12-05-r2.md`: 7 OK, 4 MINOR, 0 serious; all 11 staging edits applied.
+
+The minor fixes:
+- **Money-case appearance date:** uses the Chaffee round 3 wording.
+- **(h.5)(II):** now quoted in the eviction-service row. The row also says to mail the return early enough to arrive.
+- **Guides row:** adds Rule 306(a)(2)'s "any other day ... when the court is closed".
+- **Small claims, 15 days before trial:** now counted back under 306(a).
+- **Pages read:** named in the citations.
+
+Leads for a targeted fix:
+- Seven VERIFIED small claims rows say "at least 15 days before trial" without the backward count: Eagle, Teller, Lake, Summit, Chaffee, crt-co-moffat-sc-tuesday-returns and crt-co-routt-sc-returns-mediation.
+- The VERIFIED Eagle and Summit guides rows lack the closed-day clause.
