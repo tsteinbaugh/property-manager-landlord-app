@@ -815,6 +815,9 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
         endsOn: guide.endsOn,
         ended: guide.endsOn < today.toISOString().slice(0, 10),
         nextDeadline: next ? { label: next.label, by: next.by } : null,
+        // Notice dates already past with no renewal started (2026-12-05): the
+        // lease page says so, and now the Dashboard does too.
+        passedDeadlines: lease.renewals.length ? [] : guide.deadlines.filter((d) => d.passed).map((d) => ({ label: d.label, by: d.by })),
         renewalId: lease.renewals[0]?.id || null,
       });
     }

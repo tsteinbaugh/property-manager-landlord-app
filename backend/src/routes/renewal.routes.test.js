@@ -188,8 +188,10 @@ describe("renewal routes", () => {
     let list = (await request(app).get("/api/leases/ending")).body;
     expect(list.map((x) => x.leaseId)).toEqual([lease.id]);
     expect(list[0]).toMatchObject({ property: "123 Main St", tenants: ["Jamie Rivera"], renewalId: null, ended: false });
+    // Colorado's 91-day nonrenewal notice is already past 60 days out.
+    expect(list[0].passedDeadlines.map((d) => d.label)).toEqual(["Notice if you won't renew"]);
     const renewal = (await request(app).post(`/api/leases/${lease.id}/renew`).send({})).body;
-    expect((await request(app).get("/api/leases/ending")).body[0].renewalId).toBe(renewal.id);
+    expect((await request(app).get("/api/leases/ending")).body[0]).toMatchObject({ renewalId: renewal.id, passedDeadlines: [] });
     await prisma.lease.update({ where: { id: renewal.id }, data: { stage: "SIGNED" } });
     list = (await request(app).get("/api/leases/ending")).body;
     expect(list).toEqual([]);

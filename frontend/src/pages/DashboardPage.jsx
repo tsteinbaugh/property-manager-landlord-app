@@ -141,6 +141,11 @@ export default function DashboardPage() {
                   {x.ended ? `Ended ${formatDay(x.endsOn)}` : `Ends ${formatDay(x.endsOn)}`}
                   {x.renewalId ? " · renewal started" : x.nextDeadline ? ` · ${x.nextDeadline.label.toLowerCase()} by ${formatDay(x.nextDeadline.by)}` : ""}
                 </span>
+                {x.passedDeadlines?.length > 0 && (
+                  <p className="w-full text-sm text-red-700">
+                    {x.passedDeadlines.map((d) => `${d.label} was due by ${formatDay(d.by)}`).join("; ")}, and no renewal is started.
+                  </p>
+                )}
               </li>
             ))}
           </ul>
