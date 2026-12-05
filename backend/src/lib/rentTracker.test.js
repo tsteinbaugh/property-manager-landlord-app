@@ -13,6 +13,8 @@ function baseLease(overrides = {}) {
     petRentAmount: null,
     lateFeeAmount: "150.00",
     lateFeeGraceDays: 5,
+    moveOut: null,
+    addenda: [],
     ...overrides,
   };
 }
@@ -270,7 +272,7 @@ describe("summarizeRentStatus", () => {
 describe("rent due day (Taylor, 2026-11-28)", () => {
   const { buildRentTracker } = require("./rentTracker");
   it("dates each period's due date on the lease's due day", () => {
-    const lease = { id: "l1", startDate: new Date("2027-01-01"), endDate: new Date("2027-02-28"), monthlyRent: "1000", rentDueDay: 5, lateFeeGraceDays: 0, status: "ACTIVE" };
+    const lease = { id: "l1", startDate: new Date("2027-01-01"), endDate: new Date("2027-02-28"), monthlyRent: "1000", rentDueDay: 5, lateFeeGraceDays: 0, status: "ACTIVE", moveOut: null, addenda: [] };
     const rows = buildRentTracker({ lease, incomes: [], today: new Date("2027-03-01") });
     // January 1 to 4 is the partial first period, its own row due on the start date.
     expect(rows[0].firstPeriod.ownRow).toBe(true);

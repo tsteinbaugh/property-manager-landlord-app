@@ -10,6 +10,8 @@ const lease = (over = {}) => ({
   monthlyRent: "1500.00",
   lateFeeAmount: null,
   lateFeeGraceDays: 0,
+  moveOut: null,
+  addenda: [],
   ...over,
 });
 const iso = (d) => (d ? d.toISOString().slice(0, 10) : null);

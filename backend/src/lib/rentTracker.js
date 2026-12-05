@@ -79,7 +79,17 @@ const { firstPartialPeriod, firstPartialRent, lastPartialPeriod } = require("./f
 const { billingLease } = require("./moveOut");
 const { addedPetRentOn } = require("./addenda");
 
+// What a lease must be loaded with for Rent Tracker: its move-out and its
+// signed addenda. Every caller (the lease page, payments, the settlement and
+// the Dashboard's rent status) loads the lease with this, and the engine
+// refuses a lease loaded without them, so no screen can bill from half the
+// facts (the Dashboard missed move-outs until 2026-12-04).
+const RENT_TRACKER_INCLUDE = { moveOut: true, addenda: { where: { stage: "SIGNED" } } };
+
 function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new Date() }) {
+  if (leaseIn.moveOut === undefined || leaseIn.addenda === undefined) {
+    throw new Error("buildRentTracker: load the lease with RENT_TRACKER_INCLUDE (its move-out and signed addenda)");
+  }
   // After a move-out, rent is billed through its rent charged through date (moveOut.js).
   let lease = billingLease(leaseIn);
   const relevantIncomes = (incomes || []).filter(
@@ -300,6 +310,7 @@ function dominantCategory(allocations) {
 }
 
 module.exports = {
+  RENT_TRACKER_INCLUDE,
   buildRentTracker,
   suggestPaymentAllocation,
   summarizeRentStatus,

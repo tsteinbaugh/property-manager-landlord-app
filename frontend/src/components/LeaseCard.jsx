@@ -300,7 +300,8 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
     const shown = CORE[k].view(lease);
     if (shown === null || shown === undefined || shown === "") continue;
     // The state's deposit limit (depositCaps.js): a limit an exception may lift only warns.
-    const warning = k === "securityDepositTaken" ? lease.depositCap?.refuse || lease.depositCap?.warn || null : null;
+    // Colorado's pet rent limit (addenda.js), on the pet rent.
+    const warning = k === "securityDepositTaken" ? lease.depositCap?.refuse || lease.depositCap?.warn || null : k === "petRentAmount" ? lease.petRentLimit || null : null;
     rows.push({ key: k, label: CORE[k].viewLabel || CORE[k].label, shown, wide: CORE[k].wide, warning });
   }
   for (const q of cardQuestions(catalog, lease, card, facts)) {

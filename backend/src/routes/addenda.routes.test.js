@@ -1,6 +1,7 @@
 const request = require("supertest");
 const createApp = require("../app");
 const prisma = require("../lib/prisma");
+const { petFeeProblem, feePetProblem, leasePetFeeProblems } = require("../lib/petFees");
 const { normalizeTerms, questionsLeft, firstDueOnOrAfter, petRentProblem, renderAddendum, terminationMoveOut } = require("../lib/addenda");
 
 const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
@@ -59,6 +60,23 @@ describe("addenda logic", () => {
     expect(petRentProblem({ state: "CO", lease, totalPetRent: 36 })).toMatch(/more than \$35\.00/);
     expect(petRentProblem({ state: "CO", lease: { monthlyRent: 3000, facts: {} }, totalPetRent: 45 })).toBeNull();
     expect(petRentProblem({ state: "WY", lease, totalPetRent: 500 })).toBeNull();
+  });
+
+  it("checks a nonrefundable pet fee by place: refused where the statute bars it, at the start or any time", () => {
+    expect(petFeeProblem({ state: "OR", atStart: false }).refuse).toMatch(/ORS 90\.302/);
+    expect(petFeeProblem({ state: "CA", atStart: false }).refuse).toMatch(/1950\.5/);
+    expect(petFeeProblem({ state: "NY", atStart: true }).refuse).toMatch(/238-a/);
+    expect(petFeeProblem({ state: "NY", atStart: false })).toBeNull();
+    expect(petFeeProblem({ state: "CO", atStart: true }).warn).toMatch(/refundable/);
+    expect(petFeeProblem({ state: "TX", atStart: true })).toBeNull();
+    const fee = { name: "Pet fee", frequency: "ONE_TIME", refundable: false, due: "SIGNING" };
+    expect(feePetProblem(fee, "MA").refuse).toMatch(/15B/);
+    expect(feePetProblem({ ...fee, refundable: true }, "MA")).toBeNull();
+    expect(feePetProblem({ ...fee, name: "Cleaning fee" }, "MA")).toBeNull();
+    expect(feePetProblem(fee, "AZ").warn).toMatch(/purpose/);
+    expect(feePetProblem({ ...fee, purpose: "Extra cleaning after a pet" }, "AZ")).toBeNull();
+    expect(leasePetFeeProblems({ facts: { nonrefundablePetFee: 200 } }, "HI", []).refuse[0]).toMatch(/521-44/);
+    expect(leasePetFeeProblems({ facts: { nonrefundablePetFee: 200 } }, "NC", [])).toEqual({ refuse: [], warn: [] });
   });
 
   it("writes the termination agreement onto the Move-out card, unless it has another reason", () => {
@@ -133,6 +151,23 @@ describe("addenda routes", () => {
     const deposit = await request(app).put(`${base()}/${id}`).send(petTerms({ petDepositCharged: true, petDepositAmount: 400, paymentDueDate: "2026-10-15" }));
     expect(deposit.status).toBe(400);
     expect(deposit.body.error).toMatch(/\$300/);
+  });
+
+  it("refuses an Oregon pet addendum's nonrefundable pet fee, and the Fees card refuses New York's at signing", async () => {
+    await prisma.property.update({ where: { id: property.id }, data: { state: "OR" } });
+    const { body } = await request(app).post(base()).send({ kind: "PET" });
+    const res = await request(app).put(`${base()}/${body.addenda[0].id}`).send(petTerms({ petRentCharged: false, petFeeCharged: true, petFeeAmount: 200, paymentDueDate: "2026-10-15" }));
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/ORS 90\.302/);
+
+    await prisma.property.update({ where: { id: property.id }, data: { state: "NY" } });
+    await prisma.lease.update({ where: { id: lease.id }, data: { stage: "DRAFT", signedAt: null } });
+    const fee = { name: "Pet fee", amount: 200, frequency: "ONE_TIME", required: true, refundable: false, due: "SIGNING" };
+    const refused = await request(app).post(`/api/leases/${lease.id}/fees`).send(fee);
+    expect(refused.status).toBe(400);
+    expect(refused.body.error).toMatch(/238-a/);
+    await prisma.property.update({ where: { id: property.id }, data: { state: "TX" } });
+    expect((await request(app).post(`/api/leases/${lease.id}/fees`).send(fee)).status).toBe(201);
   });
 
   it("refuses a pet that isn't a tenant's on this lease", async () => {

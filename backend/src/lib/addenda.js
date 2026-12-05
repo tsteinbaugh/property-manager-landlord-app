@@ -12,6 +12,7 @@
 // card. Drafts and addenda out for signing change nothing.
 
 const { depositCapProblem, lowestRent } = require("./depositCaps");
+const { petFeeProblem } = require("./petFees");
 
 const KINDS = {
   PET: { label: "Pet approved after signing", heading: "Pet Addendum" },
@@ -188,11 +189,12 @@ function petAddendumProblems({ addendum, lease, property, fees = [], petDepositH
     if (withIt.refuse && withIt.refuse !== without.refuse) out.refuse.push(withIt.refuse.replace(/This lease's pet deposit of/, "With this addendum, the pet deposit of"));
     else if (withIt.warn && withIt.warn !== without.warn) out.warn.push(withIt.warn);
   }
-  // Colorado's pet deposit must be refundable (C.R.S. 38-12-106(1)); the
-  // statute doesn't name a one-time pet fee, but a charge for letting the pet
-  // live there risks being read as a deposit that isn't refunded.
-  if (state === "CO" && t.petFeeCharged === true) {
-    out.warn.push("Colorado requires a pet deposit to be refundable and caps it at $300. A nonrefundable pet fee charged for letting the pet live there risks being treated as a pet deposit that wasn't refunded.");
+  // A nonrefundable pet fee, by place (petFees.js): an addendum's comes after
+  // the start of the tenancy.
+  if (t.petFeeCharged === true) {
+    const p = petFeeProblem({ state, atStart: false });
+    if (p?.refuse) out.refuse.push(p.refuse);
+    else if (p?.warn) out.warn.push(p.warn);
   }
   return out;
 }

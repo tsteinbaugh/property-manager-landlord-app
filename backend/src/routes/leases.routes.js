@@ -28,6 +28,7 @@ const {
   dominantCategory,
   RENT_TRACKER_CATEGORIES,
   monthStart,
+  RENT_TRACKER_INCLUDE,
 } = require("../lib/rentTracker");
 
 const { loadRentTrackerIncomes } = require("../lib/rentTrackerIncomes");
@@ -128,6 +129,7 @@ function validateLeaseBody(body) {
 const { scheduleProblems } = require("../lib/rentSchedule");
 const { depositCapProblem } = require("../lib/depositCaps");
 const { addedPetRentOn, petRentProblem } = require("../lib/addenda");
+const { feePetProblem, leasePetFeeProblems } = require("../lib/petFees");
 const { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID } = require("../lib/tenantDocuments");
 // "Give the tenant": the documents this lease needs, with what was recorded.
 function givenDocuments(lease) {
@@ -306,6 +308,8 @@ function computeLeaseFields(lease) {
     tenantDocuments: givenDocuments({ ...lease, leaseClauses }),
     // The lease's own pet rent against the state's limit (addenda.js), shown on the Rent card.
     petRentLimit: petRentProblem({ state: lease.property?.state, lease, totalPetRent: Number(lease.petRentAmount || 0) }),
+    // A nonrefundable pet fee against the place's rules (petFees.js), shown on the Fees card.
+    petFeeProblems: leasePetFeeProblems(lease, lease.property?.state),
     depositCap: depositCapProblem({
       lease,
       property: lease.property,
@@ -1574,7 +1578,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   const SETTLEMENT_DATES = ["statementSentOn", "refundPaidOn"];
   const settlementInclude = { charges: { orderBy: { createdAt: "asc" } }, payments: { where: { deleted: false }, orderBy: { date: "asc" } } };
   async function settlementLease(req, res, { write = false } = {}) {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true, addenda: SIGNED_ADDENDA, settlement: { include: settlementInclude } } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { ...RENT_TRACKER_INCLUDE, settlement: { include: settlementInclude } } });
     if (!lease || lease.userId !== req.currentUser.id || lease.deleted) {
       res.status(404).json({ error: "Lease not found" });
       return null;
@@ -1599,7 +1603,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     return computeSettlement({ rows, deposits, settlement: lease.settlement });
   }
   async function sendSettlement(res, leaseId, status = 200) {
-    const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: { moveOut: true, addenda: SIGNED_ADDENDA, settlement: { include: settlementInclude } } });
+    const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: { ...RENT_TRACKER_INCLUDE, settlement: { include: settlementInclude } } });
     const closed = lease.settlement?.closedAs;
     const live = closed ? null : await liveFigures(lease);
     const laterIncomes = closed
@@ -1702,6 +1706,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return;
     const { data, error } = validateFee(req.body || {}, {}, lease.property?.state);
     if (error) return res.status(400).json({ error });
+    const petFee = feePetProblem(data, lease.property?.state);
+    if (petFee?.refuse) return res.status(400).json({ error: petFee.refuse });
     // A refundable fee is security, counted toward the deposit limit (depositCaps.js).
     if (data.refundable === true) {
       const fees = [...(await prisma.leaseFee.findMany({ where: { leaseId: lease.id } })), data];
@@ -1718,6 +1724,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!existing || existing.leaseId !== lease.id) return res.status(404).json({ error: "Fee not found" });
     const { data, error } = validateFee(req.body || {}, { ...existing, amount: existing.amount === null ? null : Number(existing.amount) }, lease.property?.state);
     if (error) return res.status(400).json({ error });
+    const petFee = feePetProblem(data, lease.property?.state);
+    if (petFee?.refuse) return res.status(400).json({ error: petFee.refuse });
     if ((data.refundable ?? existing.refundable) === true) {
       const fees = (await prisma.leaseFee.findMany({ where: { leaseId: lease.id } })).map((f) => (f.id === existing.id ? { ...f, ...data } : f));
       const cap = await depositCapFor(lease, { fees });
@@ -1767,6 +1775,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (cap.refuse) return { status: 409, body: { error: `Lower the security deposit first: ${cap.refuse}` } };
     const petRent = petRentProblem({ state: lease.property?.state, lease, totalPetRent: Number(lease.petRentAmount || 0) });
     if (petRent) return { status: 409, body: { error: `Lower the pet rent first: ${petRent}` } };
+    const petFees = leasePetFeeProblems(lease, lease.property?.state);
+    if (petFees.refuse.length) return { status: 409, body: { error: `Remove the pet fee first. ${petFees.refuse.join(" ")}` } };
     const ruleCtx = await ruleContext(lease, userId);
     const forState = CLAUSE_TEMPLATES.filter((t) => (t.states || []).includes(lease.property?.state));
     const blockingQuestions = notPending(missingFacts(forState, ruleCtx), conditionsToConfirm(lease), (q) => q.id).filter((q) => q.blocks);
@@ -1915,7 +1925,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // rows (matched by appliesToPeriod, not `date`) and any LateFeeWaiver rows
   // every time this endpoint is called.
   router.get("/:id/rent-tracker", async (req, res) => {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true, addenda: SIGNED_ADDENDA } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { ...RENT_TRACKER_INCLUDE } });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
@@ -1939,7 +1949,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(400).json({ error: "amount must be a positive number" });
     }
 
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true, addenda: SIGNED_ADDENDA } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { ...RENT_TRACKER_INCLUDE } });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }
@@ -1971,7 +1981,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       return res.status(400).json({ error: "Missing required field(s): date" });
     }
 
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true, addenda: SIGNED_ADDENDA } });
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { ...RENT_TRACKER_INCLUDE } });
     if (!lease || lease.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Lease not found" });
     }

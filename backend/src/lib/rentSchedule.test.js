@@ -53,7 +53,7 @@ describe("the Rent card's rent changes", () => {
   });
 
   it("Rent Tracker expects each period's rent", () => {
-    const l = { id: "l1", status: "ACTIVE", rentDueDay: 1, lateFeeGraceDays: 0, ...lease("2028-06-30", [{ start: "2028-01-01", amount: 1450 }]) };
+    const l = { id: "l1", status: "ACTIVE", moveOut: null, addenda: [], rentDueDay: 1, lateFeeGraceDays: 0, ...lease("2028-06-30", [{ start: "2028-01-01", amount: 1450 }]) };
     const rows = buildRentTracker({ lease: l, incomes: [], waivers: [], today: new Date("2028-02-15T00:00:00Z") });
     const byMonth = Object.fromEntries(rows.map((r) => [new Date(r.period).toISOString().slice(0, 7), r.expectedRent]));
     expect(byMonth["2027-12"]).toBe(1400);

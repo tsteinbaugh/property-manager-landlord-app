@@ -259,6 +259,12 @@ export default function FeesSection({ lease, onSaved }) {
               Add a fee
             </button>
           ))}
+      {/* A nonrefundable pet fee against the place's rules (petFees.js): a refusal holds the PDF. */}
+      {[...(lease.petFeeProblems?.refuse || []), ...(lease.petFeeProblems?.warn || [])].map((m, i) => (
+        <p key={m} className={`rounded-lg px-3 py-2 text-sm ${i < (lease.petFeeProblems?.refuse || []).length ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-800"}`}>
+          {m}
+        </p>
+      ))}
       {state === "NV" && lease.derivedFacts?.nevadaMonthlyRent && (
         <p className="border-t border-stone-200 pt-3 text-stone-600">
           <span className="font-medium text-stone-700">Monthly Rent in the lease:</span> {money(lease.derivedFacts.nevadaMonthlyRent.value)}{" "}

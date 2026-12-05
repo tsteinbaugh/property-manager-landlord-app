@@ -1,6 +1,6 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
-const { buildRentTracker, summarizeRentStatus } = require("../lib/rentTracker");
+const { buildRentTracker, summarizeRentStatus, RENT_TRACKER_INCLUDE } = require("../lib/rentTracker");
 const { loadRentTrackerIncomes } = require("../lib/rentTrackerIncomes");
 
 // Portfolio-wide rollup: one row per property with an active/month-to-month
@@ -30,7 +30,7 @@ router.get("/", async (req, res) => {
       property: { archived: false },
     },
     // Billed as on the lease page: through a move-out, with signed addenda's pet rent.
-    include: { moveOut: true, addenda: { where: { stage: "SIGNED" } } },
+    include: RENT_TRACKER_INCLUDE,
   });
 
   const results = await Promise.all(
