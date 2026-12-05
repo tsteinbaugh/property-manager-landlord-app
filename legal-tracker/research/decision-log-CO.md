@@ -2669,3 +2669,23 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - Eviction papers: the check of the court's file restored, with the sheriff's status line, a late or non-found return, and personal service when money is sought.
   - Writ: 30-1-104(1.5)'s "shall contract" worded as the statute words it.
   - Round 1 notes added to the rows it changed.
+
+## Delta rows: round 3, reads, spot-check and merge (2026-12-05)
+- **Round 3:** `check-delta-2026-12-05-r3.md`. 0 serious, 4 minor, 8 OK. All 10 staging edits applied, by a small script, because the fix tool stopped at the report's contacts section; nothing had been written before. The 2 contact edits were applied by hand. Rounds 1-2 hold, and all 165 quote pieces were found. Applied:
+  - Weapons: the attachment doesn't list firearms; the board's chambers aren't published as being in the complex.
+  - Media order: a research note moved out of `rule`.
+  - Eviction papers: re-service on an alias summons with its mailing, under 13-40-111(1) and 112(2)-(3), instead of "112(2) provides for an alias summons".
+  - Writ: the deputy-only fit stated for execution, and for serving only unless a private provider would cost the county less.
+  - Contacts: email filing caution on the 7th JD clerk row; the sheriff's attempt count.
+- **Rule 80 reads (Claude Code):** 13-40-111(1), 112(1)-(4) and 115(1)-(2) read whole against the re-service step; 30-1-104(1.5) against the writ row. Both match.
+- **Spot-check (Claude Code):** all match.
+  - Firearms: 18-12-105.3(1)(b)-(c).
+  - Remote: 13-40-113.5(1)(a).
+  - Mediation: 13-40-110(1)(a), with the row's grounds.
+  - Writ fee: 30-1-104(1)(gg).
+  - Eviction service: 13-40-112.
+- **Merged:**
+  - 12 rows VERIFIED: 2 district rows after the 7th JD block, 10 court rows at the end.
+  - Read back field by field against staging; earlier rows unchanged; staging removed.
+  - Delta County Court and its Small Claims Division are RESEARCHED; the 7th JD's queue line notes the two added rows.
+  - Guard: 151 courts, 583 rule rows OK.
