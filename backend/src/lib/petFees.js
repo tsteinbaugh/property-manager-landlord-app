@@ -12,6 +12,8 @@
 // cautious course avoids it, or where the law allows it on a condition the
 // app can't check.
 
+const { feeUpfrontProblem } = require("./upfrontFees");
+
 const PET_FEE_RULES = {
   CA: { when: "any", level: "refuse", why: "California counts every fee for a pet, at the start or later, as security that can't be nonrefundable (Civ. Code § 1950.5(b), (n)). Take a refundable pet deposit within the deposit limit, or pet rent, instead." },
   OR: { when: "any", level: "refuse", why: "Oregon allows only the fees its statute lists, and a pet fee isn't one (ORS 90.302(1)). Take a refundable pet deposit, or pet rent, instead." },
@@ -62,17 +64,23 @@ function feePetProblem(fee, state) {
   return p;
 }
 
-// Every pet fee on a lease (its Fees card and the nonrefundable pet fee asked
+// A Fees card fee against every fee rule: a pet fee's own rule first, then
+// the places that bar up-front fees (upfrontFees.js).
+function feeProblem(fee, state) {
+  return feePetProblem(fee, state) || feeUpfrontProblem(fee, state);
+}
+
+// Every fee on a lease (its Fees card and the nonrefundable pet fee asked
 // under a clause) against the rules: { refuse: [], warn: [] }, one line each.
-function leasePetFeeProblems(lease, state, fees = lease?.fees || []) {
+function leaseFeeProblems(lease, state, fees = lease?.fees || []) {
   const out = { refuse: [], warn: [] };
   const add = (p, label) => {
     if (p?.refuse) out.refuse.push(`${label}: ${p.refuse}`);
     else if (p?.warn) out.warn.push(`${label}: ${p.warn}`);
   };
-  for (const f of fees) add(feePetProblem(f, state), `The ${f.name} on the Fees card`);
+  for (const f of fees) add(feeProblem(f, state), `The ${f.name} on the Fees card`);
   if (Number(lease?.facts?.nonrefundablePetFee) > 0) add(petFeeProblem({ state, atStart: true }), "The nonrefundable pet fee");
   return out;
 }
 
-module.exports = { PET_FEE_RULES, petFeeProblem, feePetProblem, leasePetFeeProblems, isPetFee };
+module.exports = { PET_FEE_RULES, petFeeProblem, feePetProblem, feeProblem, leaseFeeProblems, isPetFee };

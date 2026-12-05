@@ -1,7 +1,8 @@
 const request = require("supertest");
 const createApp = require("../app");
 const prisma = require("../lib/prisma");
-const { petFeeProblem, feePetProblem, leasePetFeeProblems } = require("../lib/petFees");
+const { petFeeProblem, feePetProblem, leaseFeeProblems } = require("../lib/petFees");
+const { feeUpfrontProblem } = require("../lib/upfrontFees");
 const { normalizeTerms, questionsLeft, firstDueOnOrAfter, petRentProblem, renderAddendum, terminationMoveOut } = require("../lib/addenda");
 
 const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
@@ -75,8 +76,27 @@ describe("addenda logic", () => {
     expect(feePetProblem({ ...fee, name: "Cleaning fee" }, "MA")).toBeNull();
     expect(feePetProblem(fee, "AZ").warn).toMatch(/purpose/);
     expect(feePetProblem({ ...fee, purpose: "Extra cleaning after a pet" }, "AZ")).toBeNull();
-    expect(leasePetFeeProblems({ facts: { nonrefundablePetFee: 200 } }, "HI", []).refuse[0]).toMatch(/521-44/);
-    expect(leasePetFeeProblems({ facts: { nonrefundablePetFee: 200 } }, "NC", [])).toEqual({ refuse: [], warn: [] });
+    expect(leaseFeeProblems({ facts: { nonrefundablePetFee: 200 } }, "HI", []).refuse[0]).toMatch(/521-44/);
+    expect(leaseFeeProblems({ facts: { nonrefundablePetFee: 200 } }, "NC", [])).toEqual({ refuse: [], warn: [] });
+  });
+
+  it("refuses any nonrefundable fee due at the start where the statute allows none, with its listed exceptions", () => {
+    const fee = { name: "Admin fee", frequency: "ONE_TIME", refundable: false, due: "SIGNING" };
+    expect(feeUpfrontProblem(fee, "NY").refuse).toMatch(/238-a/);
+    expect(feeUpfrontProblem(fee, "ME").refuse).toMatch(/6022-A/);
+    expect(feeUpfrontProblem(fee, "GU").refuse).toMatch(/48201/);
+    expect(feeUpfrontProblem({ ...fee, due: "MOVE_IN" }, "HI").refuse).toMatch(/521-44/);
+    expect(feeUpfrontProblem({ ...fee, refundable: null }, "CT").warn).toMatch(/refundable/);
+    expect(feeUpfrontProblem({ ...fee, refundable: true }, "NY")).toBeNull();
+    expect(feeUpfrontProblem({ ...fee, due: "WITH_RENT" }, "NY")).toBeNull();
+    expect(feeUpfrontProblem({ ...fee, frequency: "MONTHLY" }, "ME")).toBeNull();
+    expect(feeUpfrontProblem(fee, "TX")).toBeNull();
+    expect(feeUpfrontProblem({ ...fee, name: "Credit check fee" }, "NY")).toBeNull();
+    expect(feeUpfrontProblem({ ...fee, name: "Tenant screening fee" }, "CT")).toBeNull();
+    expect(feeUpfrontProblem({ ...fee, name: "Lock and key" }, "MA")).toBeNull();
+    expect(feeUpfrontProblem({ ...fee, name: "Lock and key" }, "HI").refuse).toBeTruthy();
+    expect(feeUpfrontProblem({ ...fee, name: "Move-out fee", due: "OTHER" }, "CT").refuse).toMatch(/move-in or move-out/);
+    expect(leaseFeeProblems({ facts: {} }, "NY", [{ ...fee, name: "Pet fee" }]).refuse).toHaveLength(1);
   });
 
   it("writes the termination agreement onto the Move-out card, unless it has another reason", () => {
@@ -166,6 +186,9 @@ describe("addenda routes", () => {
     const refused = await request(app).post(`/api/leases/${lease.id}/fees`).send(fee);
     expect(refused.status).toBe(400);
     expect(refused.body.error).toMatch(/238-a/);
+    const admin = await request(app).post(`/api/leases/${lease.id}/fees`).send({ ...fee, name: "Admin fee" });
+    expect(admin.status).toBe(400);
+    expect(admin.body.error).toMatch(/background and credit checks/);
     await prisma.property.update({ where: { id: property.id }, data: { state: "TX" } });
     expect((await request(app).post(`/api/leases/${lease.id}/fees`).send(fee)).status).toBe(201);
   });
