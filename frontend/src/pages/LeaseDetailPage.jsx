@@ -709,7 +709,7 @@ function DetailRow({ label, value }) {
   );
 }
 
-const DEPOSIT_STATUSES = ["HELD", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED"];
+const DEPOSIT_STATUSES = ["HELD", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED", "TRANSFERRED"];
 
 function depositToForm(deposit) {
   return {

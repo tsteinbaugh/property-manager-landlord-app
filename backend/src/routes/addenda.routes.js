@@ -283,6 +283,29 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     await send(res, lease.id);
   });
 
+  // A signed pet addendum's deposit, once paid (backlog, addenda (b), 2026-12-05):
+  // recorded under Deposits held, added to the lease's pet deposit. Once only.
+  router.post("/:addendumId/record-deposit", async (req, res) => {
+    const lease = await loadLease(req, res, { write: true });
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    const t = a.terms || {};
+    if (a.kind !== "PET" || a.stage !== "SIGNED" || t.petDepositCharged !== true || !(t.petDepositAmount > 0)) return res.status(409).json({ error: "Only a signed pet addendum with a pet deposit has one to record." });
+    if (t.depositRecordedOn) return res.status(409).json({ error: "This addendum's deposit is already recorded under Deposits held." });
+    const on = String(req.body?.receivedOn || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(new Date(on).getTime())) return res.status(400).json({ error: "receivedOn must be a date" });
+    const amount = Number(t.petDepositAmount);
+    const held = lease.deposits[0];
+    await prisma.$transaction([
+      held
+        ? prisma.deposit.update({ where: { id: held.id }, data: { amountHeld: Math.round((Number(held.amountHeld) + amount) * 100) / 100 } })
+        : prisma.deposit.create({ data: { userId: lease.userId, entityId: lease.property.entityId, propertyId: lease.propertyId, leaseId: lease.id, type: "PET", amountHeld: amount, dateReceived: new Date(on) } }),
+      prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, depositRecordedOn: on } } }),
+    ]);
+    await send(res, lease.id);
+  });
+
   return router;
 }
 

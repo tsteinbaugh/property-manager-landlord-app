@@ -21,7 +21,7 @@ const ASSIGNABLE_FIELDS = [
 const DATE_FIELDS = ["dateReceived", "returnedDate"];
 
 const DEPOSIT_TYPES = ["SECURITY", "PET"];
-const DEPOSIT_STATUSES = ["HELD", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED"];
+const DEPOSIT_STATUSES = ["HELD", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED", "TRANSFERRED"];
 
 function pickAssignableFields(body) {
   return pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS);

@@ -181,8 +181,9 @@ function AddendumText({ text }) {
   );
 }
 
-function effectLine(e, number) {
+function effectLine(e, number, terms = {}) {
   const by = `Addendum ${number}`;
+  if (e.term === "petDeposit" && terms.depositRecordedOn) return `Pet deposit: ${money(e.amount)} more, received ${formatDay(terms.depositRecordedOn)} and added to Deposits held.`;
   if (e.term === "petRent") return `Pet rent: ${money(e.amount)} a month more from the rent due ${formatDay(e.from)}, in Rent Tracker (changed by ${by}).`;
   if (e.term === "petDeposit") return `Pet deposit: ${money(e.amount)} more, due ${formatDay(e.from)}. Record it under Deposits held once it's paid.`;
   if (e.term === "petFee") return `Pet fee: ${money(e.amount)}, due ${formatDay(e.from)}.`;
@@ -334,9 +335,20 @@ function Addendum({ a, data, base, onChange, onSigned }) {
           {a.effects.length > 0 && (
             <ul className="list-disc space-y-1 pl-5 text-stone-700">
               {a.effects.map((e, i) => (
-                <li key={i}>{effectLine(e, a.number)}</li>
+                <li key={i}>{effectLine(e, a.number, a.terms)}</li>
               ))}
             </ul>
+          )}
+          {a.effects.some((e) => e.term === "petDeposit") && !a.terms?.depositRecordedOn && (
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-sm text-stone-700">
+                <span className="mb-1 block font-medium">Pet deposit received on</span>
+                <input type="date" value={t.receivedOn || ""} onChange={(ev) => setT((cur) => ({ ...cur, receivedOn: ev.target.value }))} className="rounded-lg border border-stone-300 px-2 py-1" />
+              </label>
+              <button type="button" disabled={Boolean(busy) || !t.receivedOn} onClick={() => run("deposit", () => api.post(`${url}/record-deposit`, { receivedOn: t.receivedOn }))} className={smallButton}>
+                Record under Deposits held
+              </button>
+            </div>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
             {a.hasGeneratedDocument && (

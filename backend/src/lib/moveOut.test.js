@@ -48,6 +48,13 @@ describe("the rent charged through date follows the reason (Taylor, 2026-12-01)"
   it("the early termination clause option needs the clause on the lease (unknown for a lease made outside the app)", () => {
     expect(validateMoveOut(lease(), { reason: "EARLY_CLAUSE" }, { earlyClause: false })).toMatch(/no early termination clause/);
     expect(validateMoveOut(lease(), { reason: "EARLY_CLAUSE" }, { earlyClause: null })).toBeNull();
+    // A lease made outside the app: the landlord's answer decides (2026-12-05).
+    expect(validateMoveOut(lease(), { reason: "EARLY_CLAUSE", leaseHasEarlyClause: false }, { earlyClause: null })).toMatch(/no early termination clause/);
+    expect(validateMoveOut(lease(), { reason: "EARLY_CLAUSE", leaseHasEarlyClause: true }, { earlyClause: null })).toBeNull();
+    const kept = { reason: "TERM_ENDED", leaseHasEarlyClause: true };
+    validateMoveOut(lease(), kept, { earlyClause: null });
+    expect(kept.leaseHasEarlyClause).toBeNull();
+    expect(moveOutLeft({ ...lease(), leaseClauses: [] }, { reason: "EARLY_CLAUSE", noticeGivenBy: "TENANT", movedOutOn: "2026-03-01", tenancyEndsOn: "2026-03-31", keysReturned: true, belongingsLeft: false })).toEqual(["leaseHasEarlyClause"]);
     const topic = (c) => c.topic;
     expect(hasEarlyTerminationClause({ leaseClauses: [] }, topic)).toBeNull();
     expect(hasEarlyTerminationClause({ leaseClauses: [{ sourceTemplateId: "x", topic: "pets" }] }, topic)).toBe(false);

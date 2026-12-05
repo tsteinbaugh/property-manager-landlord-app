@@ -20,9 +20,9 @@ const STATES = [
   "PR", "GU", "VI", "AS", "MP",
 ];
 const METHODS = { CHECK_MAIL: "Check by mail", ELECTRONIC: "Electronic payment", IN_PERSON: "In person", OTHER: "Other" };
-const FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "notes"];
+const FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "leaseHasEarlyClause", "notes"];
 const DATES = ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"];
-const YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut"];
+const YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut", "leaseHasEarlyClause"];
 const day = (v) => (v ? String(v).slice(0, 10) : "");
 const yesNo = (v) => (v === true ? "Yes" : v === false ? "No" : null);
 
@@ -359,7 +359,12 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
             </p>
           )}
           {draft.reason === "EARLY_CLAUSE" && lease.moveOutHasEarlyClause == null && (
-            <p className="text-xs text-stone-500">Only if your lease has an early termination clause; this lease's clauses aren't on record in the app.</p>
+            <div>
+              <p className="mb-1 font-medium text-stone-700">Does your lease have an early termination clause?</p>
+              <YesNo value={draft.leaseHasEarlyClause} onChange={set("leaseHasEarlyClause")} />
+              <p className="mt-1 text-xs text-stone-500">This lease's clauses aren't on record in the app, so it can't check.</p>
+              {draft.leaseHasEarlyClause === false && <p className="mt-1 text-xs text-red-700">Then it can't have ended under one: pick another reason.</p>}
+            </div>
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>

@@ -110,6 +110,8 @@ function moveOutLeft(lease, mo) {
   if (r.asksWho && mo.reason !== "TERM_ENDED" && !mo.noticeGivenBy) left.push("noticeGivenBy");
   if (r.rentFrom === "TENANCY_ENDS" && !mo.tenancyEndsOn && !mo.rentChargedThrough) left.push("tenancyEndsOn");
   if (r.rentFrom === "ASK" && mo.rentOwedAfterMoveOut == null) left.push("rentOwedAfterMoveOut");
+  // A lease made outside the app: whether it has the clause is asked (2026-12-05).
+  if (r.needsClause && (lease.leaseClauses || []).length === 0 && lease.leaseClauses !== undefined && mo.leaseHasEarlyClause == null) left.push("leaseHasEarlyClause");
   if (r.rentFrom === "ASK" && mo.rentOwedAfterMoveOut === true && !mo.rentChargedThrough && !defaultRentThrough(lease, mo).date) left.push("rentChargedThrough");
   if (mo.keysReturned == null) left.push("keysReturned");
   if (mo.belongingsLeft == null) left.push("belongingsLeft");
@@ -126,6 +128,9 @@ function validateMoveOut(lease, next, { earlyClause = null } = {}) {
   if (next.noticeGivenBy != null && !WHO.includes(next.noticeGivenBy)) return `noticeGivenBy must be one of: ${WHO.join(", ")}`;
   const r = REASONS[next.reason];
   if (r?.needsClause && earlyClause === false) return "This lease has no early termination clause, so it can't have ended under one.";
+  // Clauses not on record (a lease made outside the app): the landlord's answer decides.
+  if (r?.needsClause && earlyClause == null && next.leaseHasEarlyClause === false) return "You said this lease has no early termination clause, so it can't have ended under one. Pick another reason, or change that answer.";
+  if (!r?.needsClause || earlyClause != null) next.leaseHasEarlyClause = null;
   const start = lease.startDate ? day(lease.startDate) : null;
   for (const f of ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"]) {
     if (next[f] && start && day(next[f]) < start) return "A move-out date can't be before the lease starts.";

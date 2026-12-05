@@ -225,6 +225,24 @@ describe("addenda routes", () => {
     expect(byPeriod["2026-11"]).toBe(30);
   });
 
+  it("records a signed pet addendum's deposit under Deposits held, once (2026-12-05)", async () => {
+    const { id } = await signed("PET", petTerms({ petDepositCharged: true, petDepositAmount: 200, paymentDueDate: "2026-10-15" }));
+    expect((await request(app).post(`${base()}/${id}/record-deposit`).send({ receivedOn: "nope" })).status).toBe(400);
+    const res = await request(app).post(`${base()}/${id}/record-deposit`).send({ receivedOn: "2026-10-14" });
+    expect(res.status).toBe(200);
+    expect(res.body.addenda.find((x) => x.id === id).terms.depositRecordedOn).toBe("2026-10-14");
+    const held = await prisma.deposit.findMany({ where: { leaseId: lease.id } });
+    expect(held.map((d) => [d.type, Number(d.amountHeld)])).toEqual([["PET", 200]]);
+    expect((await request(app).post(`${base()}/${id}/record-deposit`).send({ receivedOn: "2026-10-14" })).status).toBe(409);
+    // A second pet addendum adds to the same pet deposit.
+    const second = await signed("PET", petTerms({ effectiveDate: "2026-11-15", petRentCharged: false, petDepositCharged: true, petDepositAmount: 50, paymentDueDate: "2026-11-15" }));
+    await request(app).post(`${base()}/${second.id}/record-deposit`).send({ receivedOn: "2026-11-15" });
+    expect(Number((await prisma.deposit.findFirst({ where: { leaseId: lease.id } })).amountHeld)).toBe(250);
+    // Nothing to record without a deposit.
+    const none = await signed("PET", petTerms({ effectiveDate: "2026-12-15", petRentCharged: false }));
+    expect((await request(app).post(`${base()}/${none.id}/record-deposit`).send({ receivedOn: "2026-12-15" })).status).toBe(409);
+  });
+
   it("counts a signed pet addendum's pet rent against the lease's own pet rent limit", async () => {
     await signed("PET", petTerms());
     // Signed leases refuse term changes anyway; this checks the limit on a draft with the same addendum.

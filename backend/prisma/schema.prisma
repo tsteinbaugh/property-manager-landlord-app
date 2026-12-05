@@ -88,6 +88,7 @@ model Entity {
   furnitureItems       FurnitureItem[]
   backsplashSpecs      BacksplashSpec[]
   exteriorFeatures     ExteriorFeature[]
+  waterFeatures        WaterFeature[]
 
   @@index([userId])
 }
@@ -205,7 +206,9 @@ model Property {
   furnitureItems       FurnitureItem[]
   backsplashSpecs      BacksplashSpec[]
   exteriorFeatures     ExteriorFeature[]
+  waterFeatures        WaterFeature[]
   documents            PropertyDocument[]
+  entryCodes           PropertyEntryCode[]
 
   @@index([userId])
   @@index([entityId])
@@ -431,21 +434,25 @@ model Lease {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  property        Property              @relation(fields: [propertyId], references: [id])
-  renews          Lease?                @relation("Renewal", fields: [renewsLeaseId], references: [id])
-  renewals        Lease[]               @relation("Renewal")
-  leaseTenants    LeaseTenant[]
-  incomes         Income[]
-  deposits        Deposit[]
-  leaseClauses    LeaseClause[]
-  attachments     LeaseAttachment[]
-  fees            LeaseFee[]
-  lateFeeWaivers  LateFeeWaiver[]
-  tenantDocuments LeaseTenantDocument[]
-  moveOut         LeaseMoveOut?
-  inspections     Inspection[]
-  settlement      LeaseSettlement?
-  addenda         LeaseAddendum[]
+  property           Property              @relation(fields: [propertyId], references: [id])
+  renews             Lease?                @relation("Renewal", fields: [renewsLeaseId], references: [id])
+  renewals           Lease[]               @relation("Renewal")
+  leaseTenants       LeaseTenant[]
+  incomes            Income[]
+  deposits           Deposit[]
+  leaseClauses       LeaseClause[]
+  attachments        LeaseAttachment[]
+  fees               LeaseFee[]
+  lateFeeWaivers     LateFeeWaiver[]
+  tenantDocuments    LeaseTenantDocument[]
+  moveOut            LeaseMoveOut?
+  inspections        Inspection[]
+  settlement         LeaseSettlement?
+  addenda            LeaseAddendum[]
+  sale               LeaseSale?
+  // Charges to this lease's tenants, each on the maintenance request for the
+  // repair (Taylor, 2026-12-05).
+  maintenanceCharges MaintenanceRequest[]  @relation("MaintenanceCharge")
 
   @@index([userId])
   @@index([propertyId])
@@ -631,6 +638,9 @@ model LeaseMoveOut {
   // The landlord's own date; blank means the default for the reason.
   rentChargedThrough     DateTime?
   rentChargedThroughNote String?
+  // A lease whose clauses aren't on record (made outside the app): does it
+  // have an early termination clause? Yes/No that starts blank (2026-12-05).
+  leaseHasEarlyClause    Boolean?
   notes                  String?
   // The paper behind the reason: the signed agreement, or the notice
   // (Taylor, 2026-12-01). An agreement made in the app becomes an addendum later.
@@ -659,13 +669,20 @@ model LeaseTenantDocument {
   // records) that was uploaded before this lease: when the landlord confirmed
   // it's still the current version for this lease.
   propertyDocConfirmedAt DateTime?
+  // The property's file that was current when this was given (2026-12-05).
+  propertyDocumentId     String?
+  // A document the app helped write: the answers and the PDF it made.
+  writtenAnswers         Json?
+  writtenDocumentKey     String?
+  writtenAt              DateTime?
   fileName               String?
   documentKey            String?
   uploadedAt             DateTime?
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  lease            Lease             @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  propertyDocument PropertyDocument? @relation(fields: [propertyDocumentId], references: [id], onDelete: SetNull)
 
   @@unique([leaseId, documentId])
 }
@@ -675,16 +692,20 @@ model LeaseTenantDocument {
 // records; kinds in backend/src/lib/propertyDocuments.js), uploaded once and
 // offered on every lease there. Replace overwrites it.
 model PropertyDocument {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   propertyId  String
   kind        String
   fileName    String
   documentKey String
-  uploadedAt  DateTime @default(now())
+  uploadedAt  DateTime  @default(now())
+  // Replacing a file keeps the old one, so a lease's record still shows the
+  // version that was handed over (2026-12-05). The current one has no date.
+  replacedAt  DateTime?
 
-  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  property  Property              @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  givenWith LeaseTenantDocument[]
 
-  @@unique([propertyId, kind])
+  @@index([propertyId, kind])
 }
 
 enum LeaseTenantRole {
@@ -825,8 +846,11 @@ model Income {
 
   // A payment toward a move-out settlement's balance (or a correcting entry,
   // which may be negative) beyond rent and late fees (Taylor, 2026-12-01).
-  settlementId String?
-  settlement   LeaseSettlement? @relation(fields: [settlementId], references: [id])
+  settlementId         String?
+  settlement           LeaseSettlement?    @relation(fields: [settlementId], references: [id])
+  // A payment toward a charge on a maintenance request (2026-12-05).
+  maintenanceRequestId String?
+  maintenanceRequest   MaintenanceRequest? @relation("MaintenanceChargePayment", fields: [maintenanceRequestId], references: [id])
 
   @@index([userId])
   @@index([entityId])
@@ -987,6 +1011,8 @@ enum DepositType {
 
 enum DepositStatus {
   HELD
+  // Handed to the buyer when the property was sold with the lease (2026-12-05).
+  TRANSFERRED
   PARTIALLY_RETURNED
   FULLY_RETURNED
   FORFEITED
@@ -1096,6 +1122,7 @@ model MaintenanceRequest {
   applianceId       String?
   backsplashSpecId  String?
   exteriorFeatureId String?
+  waterFeatureId    String?
 
   title        String
   description  String?
@@ -1126,11 +1153,25 @@ model MaintenanceRequest {
   appliance         Appliance?                   @relation(fields: [applianceId], references: [id])
   backsplashSpec    BacksplashSpec?              @relation(fields: [backsplashSpecId], references: [id])
   exteriorFeature   ExteriorFeature?             @relation(fields: [exteriorFeatureId], references: [id])
+  waterFeature      WaterFeature?                @relation(fields: [waterFeatureId], references: [id])
   statusChanges     MaintenanceStatusChange[]
   settlementCharges SettlementCharge[]
   expenses          Expense[]
   documents         MaintenanceRequestDocument[]
   user              User                         @relation(fields: [userId], references: [id])
+
+  // A charge to a lease's tenants for this repair (Taylor, 2026-12-05): damage
+  // found at a renewal walk-through or during the tenancy. Payments are Income
+  // rows pointing here; whatever is unpaid at move-out goes on the Settlement
+  // card, where the deposit can cover it. Never rent.
+  chargeLeaseId    String?
+  chargeAmount     Decimal?        @db.Decimal(10, 2)
+  chargedOn        DateTime?
+  // The walk-through item the damage was found on, if any.
+  inspectionItemId String?
+  chargeLease      Lease?          @relation("MaintenanceCharge", fields: [chargeLeaseId], references: [id])
+  inspectionItem   InspectionItem? @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
+  chargePayments   Income[]        @relation("MaintenanceChargePayment")
 
   @@index([userId])
   @@index([entityId])
@@ -1144,6 +1185,8 @@ model MaintenanceRequest {
   @@index([applianceId])
   @@index([backsplashSpecId])
   @@index([exteriorFeatureId])
+  @@index([waterFeatureId])
+  @@index([chargeLeaseId])
 }
 
 // The audit trail Manora's design explicitly calls out as a differentiator —
@@ -1184,6 +1227,7 @@ model MaintenanceSchedule {
   applianceId       String?
   backsplashSpecId  String?
   exteriorFeatureId String?
+  waterFeatureId    String?
 
   title        String
   description  String?
@@ -1209,6 +1253,7 @@ model MaintenanceSchedule {
   flooringSpec    FlooringSpec?                   @relation(fields: [flooringSpecId], references: [id])
   countertopSpec  CountertopSpec?                 @relation(fields: [countertopSpecId], references: [id])
   fixture         Fixture?                        @relation(fields: [fixtureId], references: [id])
+  waterFeature    WaterFeature?                   @relation(fields: [waterFeatureId], references: [id])
   appliance       Appliance?                      @relation(fields: [applianceId], references: [id])
   backsplashSpec  BacksplashSpec?                 @relation(fields: [backsplashSpecId], references: [id])
   exteriorFeature ExteriorFeature?                @relation(fields: [exteriorFeatureId], references: [id])
@@ -1224,6 +1269,7 @@ model MaintenanceSchedule {
   @@index([applianceId])
   @@index([backsplashSpecId])
   @@index([exteriorFeatureId])
+  @@index([waterFeatureId])
 }
 
 // One row per "mark done" action — same audit-trail idea as
@@ -1570,6 +1616,12 @@ model LeaseSettlement {
   noticeSentOn                DateTime?
   // Who the refund check is made out to (California and Virginia: every tenant).
   refundPayableTo             String?
+  // The day a new tenant moved in (West Virginia, Wisconsin: the deadline can
+  // count from it, 2026-12-05).
+  newTenantMovedInOn          DateTime?
+  // What the deposit's interest is worked out from where a place sets it by
+  // the account (lib/depositInterest.js).
+  interestInputs              Json      @default("{}")
   // The latest itemized statement PDF the app made.
   statementPdfKey             String?
   statementPdfAt              DateTime?
@@ -1666,6 +1718,8 @@ model SettlementCharge {
 enum InspectionKind {
   MOVE_IN
   MOVE_OUT
+  // An optional walk-through before a renewal (Taylor, 2026-12-05).
+  RENEWAL
 }
 
 enum InspectionCondition {
@@ -1721,9 +1775,10 @@ model InspectionItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  inspection Inspection         @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
-  media      InspectionMedia[]
-  charges    SettlementCharge[]
+  inspection         Inspection           @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  media              InspectionMedia[]
+  charges            SettlementCharge[]
+  maintenanceCharges MaintenanceRequest[]
 
   @@unique([inspectionId, specType, specId])
   @@index([inspectionId])
@@ -1784,4 +1839,85 @@ model LeaseAddendum {
 
   @@unique([leaseId, number])
   @@index([leaseId])
+}
+
+// A property sold while a lease was running, with the lease carried over to
+// the buyer (Taylor, 2026-12-05). Ending the lease instead is a termination
+// agreement addendum. Rent Tracker bills through rentThrough.
+model LeaseSale {
+  id                    String    @id @default(cuid())
+  leaseId               String    @unique
+  soldOn                DateTime?
+  // The last day of rent that's yours; blank means the day before the sale.
+  rentThrough           DateTime?
+  buyerName             String?
+  buyerAddress          String?
+  buyerContact          String?
+  depositsTransferred   Boolean?
+  depositsTransferredOn DateTime?
+  tenantNotified        Boolean?
+  tenantNotifiedOn      DateTime?
+  tenantNotifiedHow     String?
+  notes                 String?
+  fileName              String?
+  documentKey           String?
+  uploadedAt            DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+}
+
+// A pool, hot tub, pond or fountain (Taylor, 2026-11-22): its own Property
+// Specs record with maintenance, beside the exterior features.
+model WaterFeature {
+  id         String @id @default(cuid())
+  userId     String
+  entityId   String
+  propertyId String
+
+  // POOL, HOT_TUB, POND, FOUNTAIN or OTHER
+  kind              String?
+  name              String?
+  location          String?
+  sizeGallons       Int?
+  sanitizer         String?
+  equipment         String?
+  fenced            Boolean?
+  cover             String?
+  lastServicedDate  DateTime?
+  lastWaterTestDate DateTime?
+  openedDate        DateTime?
+  closedDate        DateTime?
+  notes             String?
+  active            Boolean   @default(true)
+  retiredAt         DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  entity               Entity                @relation(fields: [entityId], references: [id])
+  property             Property              @relation(fields: [propertyId], references: [id])
+  maintenanceRequests  MaintenanceRequest[]
+  maintenanceSchedules MaintenanceSchedule[]
+
+  @@index([userId])
+  @@index([entityId])
+  @@index([propertyId])
+}
+
+// A keypad or smart lock code (Taylor, 2026-11-22), encrypted at rest and
+// changed for each tenancy. Each change is a new row; the newest per lock is current.
+model PropertyEntryCode {
+  id            String   @id @default(cuid())
+  propertyId    String
+  // Which lock: "Front door", "Garage keypad".
+  label         String
+  codeEncrypted String
+  changedOn     DateTime
+  createdAt     DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, label])
 }

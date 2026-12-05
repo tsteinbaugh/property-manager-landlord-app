@@ -1666,9 +1666,9 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // The Move-out card (Taylor, 2026-12-01): a record kept beside the lease, so
   // it saves on a signed lease too. `setStatus: true` also marks the lease
   // Expired or Terminated for the reason, once the landlord has confirmed it.
-  const MOVE_OUT_FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "notes"];
+  const MOVE_OUT_FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "leaseHasEarlyClause", "notes"];
   const MOVE_OUT_DATES = ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"];
-  const MOVE_OUT_YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut"];
+  const MOVE_OUT_YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut", "leaseHasEarlyClause"];
   router.put("/:id/move-out", async (req, res) => {
     const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true } });
     if (!lease || lease.userId !== req.currentUser.id || lease.deleted) return res.status(404).json({ error: "Lease not found" });
