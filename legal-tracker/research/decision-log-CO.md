@@ -3771,3 +3771,19 @@ C.R.S. 13-6-410, 411.5, 412, 501(5); 13-40-110, 111, 112, 113, 113.5; 18-12-105.
 - crt-co-teller-clerk-filing
 - crt-co-teller-fed-cmo-exhibits
 - crt-co-summit-sheriff-guides-outdated
+
+### Targeted fix: Rule 306 holidays in VERIFIED rows (2026-12-05)
+Report: `check-holidays-2026-12-05.md`. It checked the 22 rows from the Chaffee round 1 lead: 12 OK, 9 MINOR and 1 SERIOUS, with 31 fixes (rule text, quotes and citations) applied to 10 rows.
+
+**Serious, `crt-co-teller-fed-cmo-exhibits`:** "two business days before trial" filed late when Columbus Day fell in the count. The row now counts no legal holiday or closed day as a business day.
+
+**Minor, 9 rows:** these now carry the backward count and Rule 306's holidays, Columbus Day included:
+- co-cjd-11-01-efile-return-date
+- the 18th and 8th JD closures
+- the 10th JD notice to set
+- the Pueblo, Fremont and La Plata sheriff service rows
+- the Eagle and Summit guides rows
+
+**Claude Code's rule 80 read:** checked the changes against crcp-306.txt 306(a)(1)'s "backward when measured before an event" and 306(a)(2)'s list.
+
+**Lead:** the statewide co-rule-306-a-time-computation says "one of the listed holidays"; naming Columbus Day there is a small follow-up.
