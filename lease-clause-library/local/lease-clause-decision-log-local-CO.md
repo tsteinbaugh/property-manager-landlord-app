@@ -3147,3 +3147,6 @@ Report: `check-broomfield-2026-12-05-r3.md`. 15 bodies OK, 2 MINOR, 1 SERIOUS, p
 - **Proposed "Exception due to local rule" flag:** none.
 - **Leads:** ordinances after Ord. No. 2026-O-13, to read in Chrome (Municode's adopted-not-yet-codified list): the city's Legal Notices page lists 2026-O-17 to 2026-O-24 (2026-O-20 read; the rest by title only), and 2026-O-14 to 2026-O-16 are not on it; the right-of-way regulations adopted by reference in Article 11-6 (sidewalk repair); DRCOG membership for the ADU row's "appears to be".
 - **Queue:** HAS_RULES in `places-CO.csv` (home rule; code_source, searched and next_step filled); check-local OK. Next: check rounds on the 14 rows (at most 3), rule 80 reads, the place spot-check. Arapahoe County (08005) is its own unit and was not redone.
+
+### Centennial: Municode read in Chrome (2026-12-05)
+Notes in `~/local-corpus-build/CO/centennial/municode-chrome-2026-12-05/README.txt`. Codified through 2026-O-13 (Supp. No. 26), the same as the corpus. The one "not yet codified" item, 2025-O-05 (commercial lodging licensing, Article 6-11), is already in the code ("Included" in the ordinance list; 6-11 cites it), so the listing is stale and no row changes. Municode has nothing after 2026-O-13; the drafter's lead on 2026-O-14 to -24 stands (city records only).
