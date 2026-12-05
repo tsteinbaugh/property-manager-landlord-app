@@ -216,3 +216,7 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 
 ## 35. [Court research] Merges while you were away (2026-12-05 wrap-up)
 - After "stepping away (up to 4 agents)" I kept merging finished units into `court-rules-CO.csv` and applying targeted fixes to VERIFIED rows: Rio Grande, Prowers and the 15th JD, Grand, the Adams money-mediation row, the contacts' counter-filing fix and the ADA-copies sweep. Each went through three independent check rounds (the sweeps through a draft and an independent check), and none was pushed. The routine's "Never overnight: merge, push, delete" line can be read to cover these merges. **Recommendation:** keep merging checked units while you're away, since nothing reaches the app until it's pushed, and change that line to "never push". If you'd rather hold merges until you're back, the next session will stage finished units and wait.
+
+## Closed 2026-12-05 (after the 4 AM restart)
+- **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
+- **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
