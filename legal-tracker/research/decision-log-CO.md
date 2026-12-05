@@ -3998,3 +3998,19 @@ Report: `check-clear-creek-2026-12-05-r1.md`. 11 rows: 5 OK, 6 MINOR, 0 serious.
 **Guides:** Columbus Day is now counted, under 306(a)(1)-(2).
 
 **Search fix:** the returns and small claims rows (and the small claims clerk contact) no longer rest on the void searches. "Not published" now rests only on the six court pages read.
+
+### Las Animas and the 3rd JD: round 1 applied (2026-12-05)
+Report: `check-las-animas-2026-12-05-r1.md`. 10 rows: 2 OK, 8 MINOR, 0 serious. All 26 staging edits and 3 contact edits are applied.
+
+**Search claims:** removed from the rows and from the small claims clerk contact. "Not published" now rests on the pages read, and the notes say the searches used the wrong parameter.
+
+**Other fixes:**
+- **Devices order 18-06:** measured against 18-9-117, as the Moffat row is: a petty offense only after notice is posted or given. The warrantless-search sentence is now quoted.
+- **Clerk filing:** a new eviction goes to the counter, not the mail, so the landlord knows the filing day and can mail the papers by the next business day as 13-40-112(2) requires.
+- **Sheriff service fees:** a second co-tenant served together draws only $10 (30-1-105.5). "Another adult who isn't a party, or a process server" is reworded.
+- **Writ:** 30-1-104(1.5) says "shall contract"; Claude Code read it.
+- **Mediation:** (1)(a)(II)(B) is now quoted.
+
+**Contacts:** the clerk contacts keep the court's published "counter or by mail", since they state the court's practice, and the rows carry the course.
+
+**Lead for a targeted fix:** VERIFIED clerk-filing rows in earlier units that offer mail filing for a new eviction may need the same 13-40-112(2) caution.
