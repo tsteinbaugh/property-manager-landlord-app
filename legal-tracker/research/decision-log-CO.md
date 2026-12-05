@@ -3360,3 +3360,11 @@ C.R.S. 13-1-120; 13-6-403, 405, 406, 407, 410, 411.5, 412; 13-40-108, 110, 111, 
 ### Lead for VERIFIED rows
 - `crt-co-22jd-ao-2026-02-paper-filings` (the same twelve grounds as 2025-02) doesn't measure them against C.R.C.P. 305(e); a targeted fix could add the 305(e) sentence as here.
 - Claude Code's review before round 1: builder rerun (0 missing quote pieces; all planted negatives caught); 8 contact rows added to court-contacts-CO.csv by csv module. Fetching: www.moffatcounty.net failed to connect (not the county's site); moffatcounty.colorado.gov answered 403 to the shell and its sheriff page was read in Taylor's Chrome (chrome-county-sheriff-2026-12-05.txt, outerHTML SHA-256 in the file); it links www.moffatcountysheriff.com, whose canonical address is crimewatch.net/us/co/moffat/sheriff, from which the civil pages and PDFs were fetched; a 404 on www.moffatcountysheriff.com came from Claude Code joining a relative link to the wrong host. The fee sheet is a scan: transcript checked line by line against the 300 dpi image (txt/sheriff-fee-sheet-transcript.txt).
+
+### Moffat and the 14th JD: round 1 (2026-12-05)
+- `check-moffat-2026-12-05-r1.md`: 16 rows, 0 serious, minor findings in 5 rows. All 8 staging edits applied; no contact edits. The checker compared the fee-sheet transcript with the image line for line.
+  - 2025-02 filings: C.R.C.P. 5 isn't on disk, so the district-court side of the rejection grounds is left unmeasured, and the course (ask for acceptance of a paper refused only for its form) is safe whatever it says. Lead: save C.R.C.P. 5 from the official source and measure it.
+  - 19-02 audio: C.R.C.P. 411(a)'s docketing step and fee within 35 days, and Rule 519 for small claims appeals.
+  - Sheriff service fees: payment in advance is in person or by mailed check or money order, so emailing papers alone won't do.
+  - Eviction service: the "use another adult if not served 7 days before" step came too late to act on. Another adult is now the surer choice from the start, with an alias summons if the return shows no service.
+  - 2011 handbook: 13-6-411.5(2)'s "the defendant's property" may be read as a landlord defendant only, so the conflict is conditional; "Judgment or dismissal" against Rule 515(d) noted.
