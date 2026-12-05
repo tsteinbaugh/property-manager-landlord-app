@@ -2,6 +2,8 @@
 
 **What to save:** the whole code as PDF, with the "current through" or supplement line, plus any separate land use or zoning code and any list of ordinances not yet in the code. Put each in `~/Downloads/<place>/` or tell Claude Code where.
 
+**Update 2026-12-05: you don't need to download Municode or eCode360 codes.** Both load in your Chrome, so Claude Code reads the sections a place needs there, one page at a time (Longmont on Municode, Douglas County on eCode360). That covers items 1, 4, 6, 7, 9-13, 15-21 below. Still possibly yours: 2 (American Legal), 3 (Adams County's own site), 5 (municipal.codes), 8 (Pueblo County's own site) and 14 (Loveland). Claude Code tries each of those in Chrome first and asks only if one won't open.
+
 **Your download needed**
 | # | Place | Publisher | Where |
 |---|---|---|---|
