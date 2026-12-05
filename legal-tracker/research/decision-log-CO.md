@@ -3368,3 +3368,9 @@ C.R.S. 13-1-120; 13-6-403, 405, 406, 407, 410, 411.5, 412; 13-40-108, 110, 111, 
   - Sheriff service fees: payment in advance is in person or by mailed check or money order, so emailing papers alone won't do.
   - Eviction service: the "use another adult if not served 7 days before" step came too late to act on. Another adult is now the surer choice from the start, with an alias summons if the return shows no service.
   - 2011 handbook: 13-6-411.5(2)'s "the defendant's property" may be read as a landlord defendant only, so the conflict is conditional; "Judgment or dismissal" against Rule 515(d) noted.
+
+### Moffat and the 14th JD: round 2 (2026-12-05)
+- `check-moffat-2026-12-05-r2.md`: 16 rows, 0 serious, minor findings in 3 rows. All 3 staging edits applied; no contact edits. Round 1's eight fixes all hold, read against C.R.C.P. 305(e), 411(a), 519 and 515(d), and 13-6-410, 411.5, 13-40-111 and 112, and 30-1-116.
+  - 19-02 audio: 411(a)'s sentence added to `quote`.
+  - Clerk filing: "ID where required" added to the email steps.
+  - 2011 handbook: an LLC and a for-profit corporation's representatives stated separately, as 13-6-407(2)(a) and the VERIFIED co-rule-509-b1 row do.
