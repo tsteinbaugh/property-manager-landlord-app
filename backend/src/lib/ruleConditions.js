@@ -75,6 +75,14 @@ const DERIVED = {
   "property.state": ({ property }) => property?.state ?? null,
   "property.yearBuilt": ({ property }) => property?.yearBuilt ?? null,
   "property.bedrooms": ({ property }) => property?.bedrooms ?? null,
+  // Units in the building (2026-12-05): a house is one; a unit in a multi-unit
+  // building is the "How many units" answer; anything else is unknown.
+  "property.unitCount": ({ property }) => {
+    const f = property?.facts || {};
+    if (f.propertyType === "SINGLE_FAMILY") return 1;
+    if (["APARTMENT", "CONDO", "COOP", "TOWNHOUSE"].includes(f.propertyType)) return typeof f.unitsInBuilding === "number" ? f.unitsInBuilding : null;
+    return null;
+  },
   // A manager is "used" when the property names one (the manager fields are
   // optional, so blank means none).
   // No manager named reads as "no manager", except when deciding whether to
@@ -184,6 +192,11 @@ const DERIVED = {
   },
   // A lease made with "Renew this lease" (2026-12-04).
   // Unknown until the lease is saved, so an empty context hides nothing.
+  "lease.securityDepositAmount": ({ lease }) => {
+    if (lease?.securityDepositTaken === false) return 0;
+    const a = lease?.securityDepositAmount;
+    return a == null || a === "" ? null : Number(a);
+  },
   "lease.isRenewal": ({ lease }) => (lease?.id ? Boolean(lease.renewsLeaseId) : null),
   "lease.leaseType": ({ lease }) => lease?.leaseType ?? null,
   "lease.startDate": ({ lease }) => iso(lease?.startDate),
