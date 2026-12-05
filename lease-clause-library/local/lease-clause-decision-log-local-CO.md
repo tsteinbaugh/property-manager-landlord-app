@@ -3150,3 +3150,8 @@ Report: `check-broomfield-2026-12-05-r3.md`. 15 bodies OK, 2 MINOR, 1 SERIOUS, p
 
 ### Centennial: Municode read in Chrome (2026-12-05)
 Notes in `~/local-corpus-build/CO/centennial/municode-chrome-2026-12-05/README.txt`. Codified through 2026-O-13 (Supp. No. 26), the same as the corpus. The one "not yet codified" item, 2025-O-05 (commercial lodging licensing, Article 6-11), is already in the code ("Included" in the ordinance list; 6-11 cites it), so the listing is stale and no row changes. Municode has nothing after 2026-O-13; the drafter's lead on 2026-O-14 to -24 stands (city records only).
+
+### Centennial: round 1 applied (2026-12-05)
+Report: `check-centennial-2026-12-05-r1.md`. 4 rows OK, 9 MINOR, 1 SERIOUS; all 29 replacements and 7 new citation rows applied (the refusing script; a citation edit matching two lines of one row is now pinned to the line whose citation names the section in the report). `check-local.py` passes.
+- **Serious, weeds:** the row said a court must fine at least $250, then $400, under 7-1-50(c); those minimums apply "upon a finding of a nuisance", and 7-1-20 confines "nuisance" to Article 2's list, while weeds are Article 6, which has no penalty section. Now: the article sets no court penalty of its own, the minor-offense civil penalty is given, and whether the minimums reach weeds is for the courts.
+- **Minor:** street parking rules sit in Model Traffic Code 1214 added by 8-1-30(5), not 8-1-30(2); the home-grow "stale cross-reference" reads 1-4-10 ($2,650 cap); the nuisance row's $500 third-finding minimum and the pod and dumpster exceptions; the pet row's 2026-O-20 effective date, beekeeping penalty and administrative citation; and others in the report.
