@@ -2493,3 +2493,69 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - **Rule 80 reads (Claude Code):** the jury brochure row, the only row round 3 changed in `rule` or `quote`, against C.R.C.P. 338(a)-(e) and C.R.S. 13-71-144(1)(b)-(c) (both fee versions) read in full: it matches.
 - **Spot-check (Claude Code, official 2026 text):** jury brochure (338, 13-71-144); civil return dates (13-40-111(1), 112(3)); mediation (13-40-110(1)(a), (d)); sheriff (13-40-112(1)-(4), 30-1-106(1)); remote (13-40-113.5(1)(a), (2), 113(4)(c)). All match.
 - **Merged:** 16 rows VERIFIED into `court-rules-CO.csv` (9 district rows after the 16th JD block, 7 court rows at the end), read back against staging (identical apart from status and notes; the 542 earlier rows unchanged); staging removed. The 12th JD, Alamosa County Court and its Small Claims Division are RESEARCHED. Guard: 151 courts, 558 rule rows OK.
+
+## Logan rows: drafting (2026-12-04)
+Phase 4, unit 17 (busiest first), county only: Logan County Court (Sterling; no other location) and its Small Claims Division. The 13th JD's district layer was drafted and VERIFIED in the pilot (the Kit Carson rows, `crt-co-kc-ao-*`, court "13th Judicial District, District Court"); those rows govern Logan and aren't redrafted. 13 rows in `staging/court-logan.csv`, all NEEDS_REVIEW, last checked 2026-12-04:
+- district layer, "13th Judicial District, District Court": 2 (orders the pilot didn't read);
+- court layer, Logan County Court: 10 (four of them the Logan County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding), with case annotations cut out first (Lexis rule files after their "Annotations"/"ANNOTATION" heading; C.R.S. ANNOTATION blocks to the next section heading): 141 pieces, 0 missing, none matched only without spaces. `--negative-test` plants fourteen pieces and all fourteen were caught: a made-up sentence; eleven near misses (5:00 p.m. for the clerk's 4:00 close, "8:00 a.m." for the November 27 closure's noon start, $45.00 for the $35.00 FED summons, Sterling $6.00 for $5.00, $0.65/mile for $0.55, "four attempts" for three, "49" changed to 30 days on the writ, "turned off" for 15-02's silent/vibrate/airplane, "June" for 2026-1's August, Tuesday until 5:00 for the Sherlock's 4:00, "at least ten days" for 13-40-112(3)'s seven); and two pieces found only in annotations (the Rule 306 Rule of Seven comment and the title 30 annotation "This section is penal and must be"; the script confirms both are in the raw files, so the cut is what catches them). The build script is `~/court-corpus-build/CO/tools/build-logan-staging.py` (rows in `logan-rows.py`); it also checks that every id a row names exists and every source file is on disk. No independent check yet.
+
+### Saved (`~/court-corpus-build/CO/courts/logan/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 22 requests through `tools/fetch-logan.sh` (copied from fetch-alamosa.sh), plain curl, one at a time, at least 5 seconds apart, 2026-12-04T23:48:30Z to 23:53:08Z; the script stops all requests to a host at its first non-200 or bot page. No 403, 429, CAPTCHA, bot page, TLS failure or cookie/JavaScript check from either site; no `FAILURES.txt`, nothing added to `needs-taylor.md`. Text in `logan/txt/` (`pdftotext -layout`; HTML through `tools/h2t.py`).
+- coloradojudicial.gov (16, all 200): the Logan County page (topic 44); the Logan County Combined Courts location page; Judges and Staff; Virtual Courtrooms; Cases of Interest (empty); Collections & Payments D13; the Chief Judge Orders and Directives listing, all 5 pages (41 items); three orders (media/21153, 5778, 5767); the Free Call4All clinic flyer (media/21564) and the Statewide 2026 Free Legal Clinics (media/19981); site searches for "Logan eviction" and "Logan small claims" (both "No results found."). The pilot's search for 13th JD local rules ("No results found.") wasn't repeated.
+- logancountyco.gov, the county's own site (4, all 200): the Sheriff's Civil Process - Records Info page, the Civil Pricing Sheet ("Civil Process Fees UPDATED 05/2024"), the Civil Process Information Form and the Logan County Sheriff page (no civil content). The county site's HTML is reported by `file` as application/javascript; it is the ordinary page (checked: title "Civil Process - Records Info | Logan County, CO", no challenge text). The page's "please email us" addresses are hidden by the site's e-mail protection script and were decoded locally from the saved page (civils@ and records@logancosheriff.com); no request was made for them. The search result for logancountyso.org (a different Logan County's site) and the old logancosheriff.com pages weren't fetched.
+- No scans needing OCR: every PDF has a text layer. Page images were rendered (kept in `logan/ocr/`) to read 2026-1's map attachment and to check the pricing sheet's table columns against its text layer.
+- Not fetched: the Spanish page, Jury Information, Probation, Apply for a Public Defender, Records Request, the statewide FAQs, Find a Mediator, interpreter and transcript pages, the Family Resource Center site, and the 13th JD's other county pages (later units).
+
+### District orders: the full listing against the pilot
+- The Logan listing (topic 44) has 41 items; the pilot's Kit Carson listing (topic 39, saved 2026-12-02) had 40. Compared by media id, the only new item is **2026-1, Court Security Zones (media/21153, August 7, 2026)**: row `crt-co-13jd-ao-2026-1-security-zones`.
+- Read here though the pilot read them by title only: **15-02, Possession of Cell Phones, Computer Devices and Camera Equipment (media/5778, effective September 1, 2015)**, the district's device order, still listed and not rescinded: row `crt-co-13jd-ao-2015-02-devices` (it governs all seven counties, Kit Carson included). And media/5767, listed as "2021-13 ... Bond Hearing" but serving "AO 21-13 (E-Filing)": the original November 3, 2021 version of 2021-17 (district CV, DR, PR), overtaken by the second amended order the pilot read; no row.
+- The rest are criminal, juvenile, jury, public administrator, judicial-complaint, acting chief judge, bond or restitution orders by title (2017-01 is a Logan County clerk order for misdemeanor traffic cases), as in the pilot. No 13th JD order is on mediation, virtual appearance, closures or small claims.
+
+### Findings
+- **Filing:** the clerk's office is at Room 205, 110 N. Riverview Road, Sterling; the county and location pages agree on Monday-Friday 8:00-12:00 and 1:00-4:00, closed on state holidays (unlike Alamosa, no hours difference). No email or fax filing is published.
+- **No return day:** unlike Kit Carson's monthly county civil return date, the Logan page publishes none; one county judge (Ray Ann Brammer, Division 1) and the district magistrate is listed for Logan.
+- **Remote:** the same prior-approval line as Kit Carson; no meeting codes or join links at all.
+- **Closures:** three half-day closures (Nov. 25, Nov. 27, Dec. 24, noon to 4).
+- **Self-help:** an in-person Sherlock three days a week (Tuesday, Wednesday afternoon, Friday) with its own phone; a monthly Call4All phone clinic; the statewide How to Collect a Judgment clinic; free childcare while at court.
+- **Sheriff:** a full fee sheet: $35.00 for an FED summons, county summons, small claims summons and notice to quit; town mileage fees $5.00-$20.00 that include a return-of-service fee and postage; at least three attempts; $5.00 notary for out-of-state process; writ of restitution "$35.00 + Move out"; prepayment, no personal checks; Logan County addresses only; returns by mail.
+
+### Where a practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `crt-co-logan-remote`: prior approval to appear virtually vs. 13-40-113.5(1)(a) in residential county court evictions (as in the pilot and later units).
+2. `crt-co-logan-clerk-filing`: 2021-17's "shall e-file" for self-represented parties vs. 13-40-113.5(1)(b), (e) (the pilot's mesh, restated for Logan); the statewide page's fee-waiver e-filing bar vs. 113.5(1)(b), for the courts.
+3. `crt-co-logan-sheriff-service-fees`: a return-of-service fee and postage built into the mileage fee, charged on top of a $35.00 "serving and returning" fee already at (a.5)'s limit, vs. 30-1-104(1)(a.5), (h.5), (2) and 30-1-106(1); stated as fitting only if the whole is no more than actual expenses up to $35. The sheet doesn't split out the amount.
+4. `crt-co-logan-sheriff-writ-fee` (conditional): "+ Move out" fits only as actual expenses within (gg)'s limit shown in a detailed accounting, or actual transportation.
+5. `crt-co-logan-sheriff-collection-fees` (conditional): the $75.00 Notice of Levy fits (j) if it is the levy at actual expenses, but exceeds (a.5)'s $35 if it is only service of a notice.
+6. `crt-co-logan-sheriff-eviction-papers`: "Personal/Post Abode" and the notice to quit's "Personal/Post" fit only within 13-40-112(1)-(2)'s and 13-40-108's conditions (diligent effort before posting; the victim-survivor personal-service rules; the landlord's next-business-day mailing; posting a notice only after attempts on two separate days).
+7. Differences, not called conflicts: 105.5(1) on the sheet vs. (2) if the town fees are a zone structure; the $5.00 notary charge (for the courts, as Kit Carson's); personal checks refused (whether a check is a tender under 106(1) is for the courts); half-day closures under 306(a)(2) and 24-11-110 (for the courts; the course works either way); "ASAP" for the writ within 13-40-122(1)'s waits.
+- Fits, not called a conflict: the $35.00 service fees and $60.00 subpoena ((a.5), (c.5)); three attempts for one mileage fee ((h.5)); prepayment (30-1-116(1)); the writ's 49 days (crt-co-writ-expires-49-days); the FED, money and small claims timing columns; the collection lines within (m), (r), (s), (t), (ee), (ff); 2026-1 and 15-02 (no statute read conflicts).
+
+### Judgment calls
+- `crt-co-logan-returns-not-published` and `crt-co-logan-mediation-not-published` are "not published" rows (as Alamosa's): the court's papers in the case control. The mediation row states 13-40-110(1)(a) in full: it doesn't turn on the tenant asking.
+- The sheriff's practice is split in four rows (fees; eviction papers and returns; writ; collection) rather than Otero's six; payment terms sit in the fees row.
+- 15-02's permission route ("contact the Clerk of Court") is stated as the order's own words; the row's course is the order's other route, a timely motion.
+- 2026-1's zone is described only as the map shows it (no legend or street names); the course relies on the posted signs.
+- The Sherlock, clinic and childcare items are court-listed resources, not rules.
+
+### Read for the rows (official text on disk)
+- C.R.S. 2026: 13-6-410; 13-40-108; 13-40-110(1); 13-40-111(1); 13-40-112; 13-40-113(4)(c); 13-40-113.5; 13-40-122(1)(a)-(b); 24-11-101; 24-11-110; 30-1-104 (all of (1), (1.5), (2)); 30-1-105.5; 30-1-106; 30-1-109; 30-1-116.
+- C.R.C.P. 306(a); 312(a); 355(a)-(b); 507; 511(b); 515(a) (`rules/lexis/`, rule text only).
+- Not read, so no row states them: CJD 95-01, C.R.S. 13-1-114(2) and 30-10-516 (named by 2026-1); C.R.C.P. 121 § 1-25 (faxes); C.R.C.P. 304(c) for "abode" service; 30-11-107(1)(t) and any county resolution setting the town mileage fees.
+
+### Questions for the checkers
+- `crt-co-logan-sheriff-service-fees`: is the return-fee-and-postage point sized right (a conflict to the extent the total exceeds actual expenses up to $35), and is it right not to treat the town fees as a zone structure without the resolution?
+- `crt-co-logan-sheriff-collection-fees`: is the $75.00 Notice of Levy rightly left conditional between (j) and (a.5)?
+- `crt-co-logan-sheriff-eviction-papers`: does the row read the sheet's timing column ("No more than 14 days/No less than 7 days prior") fairly as the service window, and is it right to leave "Abode" undefined rather than state C.R.C.P. 304(c)?
+- `crt-co-13jd-ao-2015-02-devices`: is the row right to confine the "no activation or use" bar to the court's areas (recitals 10 and 12), and to treat 15-02 as in force (listed, not rescinded)?
+- `crt-co-13jd-ao-2026-1-security-zones`: is the zone description (east side of the building, from the map) fair, and should the order's posting and trespass sentences be stated more narrowly?
+- `crt-co-logan-closures`: the December 24, 2026 example (finish by December 23) for a period counted back.
+
+### Contacts
+- `court-contacts-CO.csv`: 8 rows from published pages: Logan County Court clerk, self_help, courthouse and sheriff_civil; the Small Claims Division clerk; the 13th JD clerk, self_help and courthouse at Logan County's location. Phone options (option 7 clerk, option 1 civil process) are in notes; the sheriff's civil email is in notes, not the email field (it is in the page only as a protected link).
+
+### Check
+- Quote check: 0 missing pieces across 13 rows (141 pieces), annotations cut; fourteen planted pieces (including two annotation-only pieces) all caught; every id a row names exists; every source file is on disk.
+- `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 159 rows). `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 571 rule rows, staging included).
+- `courts-CO.csv` statuses unchanged.
