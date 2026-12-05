@@ -108,4 +108,15 @@ describe("depositReturnGuide", () => {
     expect(depositReturnGuide("CA").payee).toBe("ALL");
     expect(depositReturnGuide("MI").requiredText).toMatch(/^You must respond to this notice by mail within 7 days/);
   });
+  it("follows Tennessee's county: the Act's rules in its 17 counties, the lease elsewhere", () => {
+    expect(due("TN", { county: "Knox County" }).noDeadline).toMatch(/^Tennessee's deposit law sets no deadline/);
+    expect(depositReturnGuide("TN", "Knox").statement[0]).toMatch(/damage list/);
+    const out = due("TN", { county: "Hardin", leaseDays: 30 });
+    expect(out.dueOn).toBe("2026-07-30");
+    expect(out.cite).toBe("Tenn. Code § 66-28-102(a)");
+    expect(due("TN", { county: "Hardin" }).noDeadline).toMatch(/return clause/);
+    expect(depositReturnGuide("TN", "Hardin").note).toMatch(/not Hardin County/);
+    expect(depositReturnGuide("TN", "Hardin").penalty).toBeNull();
+    expect(due("TN").noDeadline).toMatch(/17 Act counties/);
+  });
 });

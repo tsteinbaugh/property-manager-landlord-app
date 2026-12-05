@@ -54,7 +54,7 @@ const settlementTenants = (lease) => (lease.leaseTenants || []).filter((lt) => l
 
 // The deposit return deadline for the lease's place, from its figures.
 const settlementDeadline = (lease, figures) =>
-  depositReturnDeadline({ state: lease.property?.state, lease, moveOut: lease.moveOut, settlement: lease.settlement, figures });
+  depositReturnDeadline({ state: lease.property?.state, county: lease.property?.facts?.county, lease, moveOut: lease.moveOut, settlement: lease.settlement, figures });
 
 module.exports = { SETTLEMENT_INCLUDE, SETTLEMENT_LEASE_INCLUDE, loadSettlementLease, liveSettlementFigures, settlementTenants, settlementDeadline };
 
@@ -87,7 +87,7 @@ function depositReturnStatus({ deadline, settlement, today = new Date() }) {
 function depositReturnView(lease, figures) {
   const state = lease.property?.state;
   const s = lease.settlement;
-  const guide = depositReturnGuide(state);
+  const guide = depositReturnGuide(state, lease.property?.facts?.county);
   const tenants = settlementTenants(lease);
   const deadline = figures ? settlementDeadline(lease, figures) : null;
   const split = refundSplit(lease, figures ? figures.refundDue : null);

@@ -164,8 +164,22 @@ const describeDays = (alt, days) => (alt.months ? `${alt.months} month${alt.mont
 
 // The deadline for the lease's place: { dueOn, rule text, waitingOn, second }.
 // figures: computeSettlement's (whether anything is kept, and for damage).
-function depositReturnDeadline({ state, lease, moveOut, settlement, figures, leaseDays = leaseReturnDays(lease) }) {
+// Tennessee's deposit statute applies only in the 17 counties its
+// landlord-tenant act covers (Tenn. Code § 66-28-102(a)); elsewhere the lease's
+// return clause governs. Unknown county: the combined text.
+const TN_ACT_COUNTIES = ["Anderson", "Blount", "Bradley", "Davidson", "Hamilton", "Knox", "Madison", "Maury", "Montgomery", "Rutherford", "Sevier", "Shelby", "Sullivan", "Sumner", "Washington", "Williamson", "Wilson"];
+const countyName = (c) => (c ? String(c).trim().toLowerCase().replace(/\s+county$/, "") : "");
+function ruleFor(state, county) {
   const rule = RULES[state];
+  if (state !== "TN" || !countyName(county)) return rule;
+  if (TN_ACT_COUNTIES.map((c) => c.toLowerCase()).includes(countyName(county))) {
+    return { ...rule, noDeadline: "Tennessee's deposit law sets no deadline. A refund due: send notice of the amount to the last known address; with no reply in 60 days you may keep it.", statement: ["A damage list with estimated repair costs, signed by you and the tenant (or the tenant's signed dissent)"], penalty: "Without the separate account and the damage list, you may keep none of it." };
+  }
+  return { leaseOnly: true, due: [], statement: [], penalty: null, note: `Tennessee's deposit law covers only its 17 landlord-tenant act counties, not ${String(county).trim().replace(/\s+county$/i, "")} County: your lease's return clause sets the time and terms.`, cite: "Tenn. Code § 66-28-102(a)" };
+}
+
+function depositReturnDeadline({ state, lease, moveOut, settlement, figures, county = null, leaseDays = leaseReturnDays(lease) }) {
+  const rule = ruleFor(state, county);
   if (!rule) return null;
   const dates = startDates({ lease, moveOut, settlement });
   const kept = Number(figures?.totalOwed || 0) > 0 && Number(figures?.depositsHeld || 0) > 0;
@@ -242,8 +256,8 @@ function depositReturnDeadline({ state, lease, moveOut, settlement, figures, lea
 
 // The card's reminders for the place: method, statement, interest, payee,
 // e-mail. Pure text; the card shows them beside the deliveries.
-function depositReturnGuide(state) {
-  const r = RULES[state];
+function depositReturnGuide(state, county = null) {
+  const r = ruleFor(state, county);
   if (!r) return null;
   return {
     state,
@@ -285,4 +299,5 @@ const leaseReturnDays = (lease) => {
   return v > 0 ? v : null;
 };
 
-module.exports = { RULES, RECEIPT_STATES, MAIL, DATE_LABELS, depositReturnDeadline, depositReturnGuide, deliveryWarnings, leaseReturnDays, startDates, addBusinessDays };
+module.exports = {
+  TN_ACT_COUNTIES, RULES, RECEIPT_STATES, MAIL, DATE_LABELS, depositReturnDeadline, depositReturnGuide, deliveryWarnings, leaseReturnDays, startDates, addBusinessDays };
