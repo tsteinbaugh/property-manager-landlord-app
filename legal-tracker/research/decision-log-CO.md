@@ -4038,3 +4038,18 @@ The minor fixes:
 Leads for a targeted fix:
 - Seven VERIFIED small claims rows say "at least 15 days before trial" without the backward count: Eagle, Teller, Lake, Summit, Chaffee, crt-co-moffat-sc-tuesday-returns and crt-co-routt-sc-returns-mediation.
 - The VERIFIED Eagle and Summit guides rows lack the closed-day clause.
+
+### Targeted fix: no mail filing of a new eviction (2026-12-05)
+Report: `check-mail-filing-2026-12-05.md`. 12 VERIFIED rows were MINOR and are fixed; the rest were OK.
+
+**The rows fixed:**
+- clerk filing in Montezuma, Eagle, Teller, Lake, Summit, Chaffee, Moffat, Routt and Otero;
+- 22nd JD AO 2026-02;
+- the Jefferson pro se row (mail and drop box);
+- El Paso pro se.
+
+**The fix:** each row now has a new eviction filed at the counter and says why: a landlord who mails a complaint can't know its filing day. 13-40-112(2) has the landlord mail the summons and complaint by the next business day after filing (on posting, which the landlord can't rule out in advance). An eviction can't be started by e-filing ("An Eviction case cannot be started in CCE"). Money and small claims complaints may still be mailed.
+
+**Read:** Claude Code read 13-40-112(1)-(4) and checked the Teller fix as a sample.
+
+**Contacts:** the contacts' "by mail" how_to_file lines in earlier units are a lead to align (Las Animas is done).
