@@ -3146,3 +3146,11 @@ C.R.S. 13-6-410, 411.5; 13-40-104, 107.5, 108, 110, 111, 112, 113, 113.5, 115, 1
   - Service fees: (b.5)'s $20 not-served limit is for a summons only; a co-tenant served at another time is a separate service.
   - Contacts: the stale "not saved" notes in the 4th JD Teller clerk and El Paso self-help rows now point to the new Teller rows.
 - The drafter's open points (2025-06's reach, ZIP-code mileage under (gg), the $500 sale deposit) were judged rightly left open or measured.
+
+### Teller: round 2 (2026-12-05), and a targeted fix to six VERIFIED small claims rows
+- `check-teller-2026-12-05-r2.md`: 11 rows, 0 serious, minor findings in 4 rows. All 7 staging edits applied; no contact edits.
+  - Service fees: round 1's own new line ("$35 and mileage" for a co-tenant served at another time) assumed one reading of 30-1-104(1)(h.5)(II). The row now gives both readings (one ZIP fee per paper, or one per ZIP code in an operational period) and leaves the choice to the courts. That's the "a fix can add a new error" pattern again, caught before merge.
+  - Writ: 13-40-122(1)(a)'s opening "Except as provided in subsection (1)(a.5)" restored.
+  - Collection fees: 30-1-104(1)(z)'s commission covers attachment and replevin too, and the plaintiff or whoever settles is liable for it.
+  - Small claims: part 1 of article 12 of title 38 named by its contents.
+- **Targeted fix to VERIFIED rows (Claude Code, 2026-12-05):** part 1 of article 12 of title 38 (38-12-101 to -106) covers security deposits, late fees (38-12-105), and pet deposits and pet rent (38-12-106), as the official 2026 part index shows. Six rows called it the security deposit part or law, and now name it by its contents as the VERIFIED Rule 503(a) rows do: crt-co-small-claims-venue, crt-co-montezuma-sheriff-faq-outdated, crt-co-den-sc-filing-venue-denver, crt-co-weld-sc-unserved-moved-defendant, crt-co-arap-sc-venue-where-property and crt-co-eagle-sc-not-published. Each row's cautious venue course is unchanged. Lead not yet searched: other merged writ rows may leave out 122(1)(a)'s (a.5) opening. That's a precision point only, since (a.5) doesn't shorten the 48 hours.
