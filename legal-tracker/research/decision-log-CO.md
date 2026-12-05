@@ -4512,3 +4512,6 @@ The 18th, 21st and 10th JD rows also gained quote pieces for phrases their `rule
 - 6th JD La Plata's local "listening" CD form and fee, against VI.D.2's rate and approved forms;
 - stale CJD 05-03 section numbers in older orders;
 - the 7th and 12th JD's "Completed transcripts will not be uploaded", against VI.G.3.
+
+### Targeted fix: 13-6-410 record sentence quoted (2026-12-05)
+`crt-co-moffat-sc-tuesday-returns` and `crt-co-routt-sc-returns-mediation` state that "a record is made of every small claims proceeding". Their quotes now carry the statute's sentence, read in the 2026 text.
