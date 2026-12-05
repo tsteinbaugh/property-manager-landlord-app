@@ -4451,3 +4451,5 @@ C.R.S. 13-6-403, 405, 406, 407, 410, 411.5, 412; 13-22-311; 13-40-110, 111, 112,
 
 ### Targeted fix: counter filing in the contacts (2026-12-05)
 The mail-filing fix (`ebf2147`) corrected the rule rows. Twelve county court clerk contacts still offered mail for every new case, eviction included: Adams, Douglas, Boulder, Broomfield, Fremont, Eagle, Teller, Lake, Moffat, Routt, Summit and Chaffee. Each now adds that a new eviction is filed at the counter, not by mail, so the filing day is known for 13-40-112(2)'s next-business-day mailing. Their mail routes for other cases are unchanged.
+
+Correction: commit 481730d recorded this fix, but its script stopped at Boulder ("By mail", capitalized) before writing, so no contact had changed. The next commit applies it to all twelve.
