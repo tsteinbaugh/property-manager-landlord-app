@@ -22,7 +22,7 @@ const fileTime = (date, timeZone) => {
 };
 
 // The state's education beside each kind's questions.
-const EDUCATION = { PET: ["pet-fees", "pet-policy"], TERMINATION: ["early-termination", "security-deposit-return"], CUSTOM: [] };
+const EDUCATION = { PET: ["pet-fees", "pet-policy"], TERMINATION: ["early-termination", "security-deposit-return"], REFUND_SPLIT: ["security-deposit-return"], CUSTOM: [] };
 
 const leaseInclude = {
   property: { include: { entity: true } },
@@ -87,7 +87,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       kinds: Object.entries(KINDS).map(([key, k]) => ({ key, label: k.label })),
       // The pets on the lease's tenants, for a pet addendum to approve.
       pets: lease.leaseTenants.flatMap((lt) => (lt.tenant?.pets || []).map((p) => ({ id: p.id, name: p.name, type: p.type, breed: p.breed, tenantId: lt.tenantId, tenantName: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") }))),
-      tenants: lease.leaseTenants.map((lt) => ({ id: lt.tenantId, name: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") })),
+      tenants: lease.leaseTenants.map((lt) => ({ id: lt.tenantId, role: lt.role, name: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") })),
       education: state ? Object.fromEntries(Object.entries(EDUCATION).map(([k, topics]) => [k, topics.length ? stateEducationOn(state, topics) : []])) : {},
       addenda: lease.addenda.map((a) => view(a, lease)),
       // Fees from signed termination agreements, for the Settlement card's "Add charge".
@@ -113,7 +113,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (!KINDS[kind]) return res.status(400).json({ error: `kind must be one of: ${Object.keys(KINDS).join(", ")}` });
     if (lease.stage !== "SIGNED") return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
     const number = lease.addenda.reduce((n, a) => Math.max(n, a.number), 0) + 1;
-    await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : {} } });
+    await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : kind === "REFUND_SPLIT" ? { shares: lease.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ tenantId: lt.tenantId, percent: null })) } : {} } });
     await send(res, lease.id, 201);
   });
 

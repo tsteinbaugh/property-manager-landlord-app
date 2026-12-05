@@ -106,6 +106,49 @@ function TerminationQuestions({ t, set }) {
   );
 }
 
+// How several tenants split the deposit refund (2026-12-04): each tenant's
+// share, adding up to 100%. Every tenant signs it.
+function RefundSplitQuestions({ t, set, tenants }) {
+  const shares = t.shares || [];
+  const people = tenants.filter((x) => x.role !== "GUARANTOR");
+  const pct = (id) => shares.find((s) => s.tenantId === id)?.percent ?? "";
+  const setPct = (id, v) => {
+    const rest = shares.filter((s) => s.tenantId !== id);
+    const next = people.map((p) => (p.id === id ? { tenantId: id, percent: v === "" ? null : Number(v) } : rest.find((s) => s.tenantId === p.id) || { tenantId: p.id, percent: null }));
+    set({ shares: next });
+  };
+  const filled = shares.filter((s) => s.percent != null);
+  const total = Math.round(filled.reduce((n, s) => n + Number(s.percent), 0) * 100) / 100;
+  const even = () => {
+    const each = Math.floor((10000 / people.length)) / 100;
+    set({ shares: people.map((p, i) => ({ tenantId: p.id, percent: i === people.length - 1 ? Math.round((100 - each * (people.length - 1)) * 100) / 100 : each })) });
+  };
+  return (
+    <>
+      <Field label="Each tenant's share of the refund" help="The share of whatever is owed back after deductions. Put 0% for a tenant who gets nothing; every tenant still signs.">
+        {people.map((p) => (
+          <div key={p.id} className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 text-stone-700">{p.name}</span>
+            <input type="number" min="0" max="100" step="0.01" value={pct(p.id)} onChange={(e) => setPct(p.id, e.target.value)} className={`${input.replace("w-full ", "")} w-24`} aria-label={`${p.name}'s share`} />
+            <span className="text-stone-600">%</span>
+          </div>
+        ))}
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <span className={filled.length === people.length && total !== 100 ? "text-red-700" : "text-stone-600"}>Total: {total}%</span>
+          {people.length > 1 && (
+            <button type="button" onClick={even} className="text-sm text-emerald-700 hover:underline">
+              Split evenly
+            </button>
+          )}
+        </div>
+      </Field>
+      <Field label="Anything else you agreed (optional)" help="Printed as its own paragraph. Leave a blank line between paragraphs.">
+        <textarea rows={3} value={t.otherTerms || ""} onChange={(e) => set({ otherTerms: e.target.value })} className={input} />
+      </Field>
+    </>
+  );
+}
+
 function CustomQuestions({ t, set }) {
   return (
     <>
@@ -210,6 +253,7 @@ function Addendum({ a, data, base, onChange, onSigned }) {
         <>
           {a.kind === "PET" && <PetQuestions t={t} set={set} pets={data.pets} />}
           {a.kind === "TERMINATION" && <TerminationQuestions t={t} set={set} />}
+          {a.kind === "REFUND_SPLIT" && <RefundSplitQuestions t={t} set={set} tenants={data.tenants} />}
           {a.kind === "CUSTOM" && <CustomQuestions t={t} set={set} />}
           {(data.education?.[a.kind] || []).length > 0 && (
             <details className="rounded-lg bg-stone-50 px-3 py-2">

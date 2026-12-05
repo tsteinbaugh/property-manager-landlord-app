@@ -1863,7 +1863,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       tenancyEnded: lease.moveOut?.tenancyEndsOn || (lease.moveOut?.reason === "TERM_ENDED" ? lease.endDate : null),
       movedOut: lease.moveOut?.movedOutOn || null,
       refundMethod: REFUND_WORDS[lease.settlement?.refundMethod] || null,
-      payableTo: lease.settlement?.refundPayableTo || view.payeeAll,
+      payableTo: view.refundSplit ? null : lease.settlement?.refundPayableTo || view.payeeAll,
+      split: view.refundSplit,
       requiredText: view.guide?.requiredText || null,
       sworn: p.state === "MA",
     };
@@ -1943,7 +1944,12 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const what = [];
     if (d.what === "NOTICE") what.push(lease.property.state === "FL" ? "The notice of intention to impose a claim on the security deposit" : "The notice about the security deposit");
     if (d.what === "STATEMENT") what.push("The itemized statement of the security deposit");
-    if ((d.what === "STATEMENT" || d.what === "REFUND") && f.refundDue > 0) what.push(`A refund of ${pdfMoney(f.refundDue)}${sd.refundMethod ? `, ${sd.refundMethod}` : ""}${sd.payableTo ? `, payable to ${sd.payableTo}` : ""}`);
+    if ((d.what === "STATEMENT" || d.what === "REFUND") && f.refundDue > 0) {
+      // Under a refund split, the person handed it receives their own share.
+      const share = sd.split?.shares.find((s) => s.tenantId === d.tenantId);
+      if (sd.split && share) what.push(`A refund of ${pdfMoney(share.amount)}, ${share.name}'s ${share.percent}% share under Addendum ${sd.split.number}${sd.refundMethod ? `, ${sd.refundMethod}` : ""}`);
+      else what.push(`A refund of ${pdfMoney(f.refundDue)}${sd.refundMethod ? `, ${sd.refundMethod}` : ""}${sd.payableTo ? `, payable to ${sd.payableTo}` : ""}`);
+    }
     const generatedAt = new Date();
     const bytes = await buildDeliveryReceiptPdf({ landlord: sd.landlord, property: sd.property, recipient: d.handedTo || d.recipientName, handedOn: d.sentOn, what }, { generatedAt, timeZone: req.body?.timeZone });
     const key = `leases/${lease.id}/settlement/deliveries/${d.id}/receipt-${generatedAt.getTime()}.pdf`;

@@ -5,6 +5,7 @@ const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
 const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
 const { computeSettlement } = require("./settlement");
 const { depositReturnDeadline } = require("./depositReturn");
+const { refundSplit } = require("./addenda");
 
 const SETTLEMENT_INCLUDE = {
   charges: {
@@ -87,6 +88,7 @@ function depositReturnView(lease, figures) {
   const guide = depositReturnGuide(state);
   const tenants = settlementTenants(lease);
   const deadline = figures ? settlementDeadline(lease, figures) : null;
+  const split = refundSplit(lease, figures ? figures.refundDue : null);
   const missingReceipts = RECEIPT_STATES.includes(state) && figures ? figures.charges.filter((c) => c.from === "SETTLEMENT" && !(c.repair?.files?.length || c.repair?.receipts?.length)).map((c) => c.description) : [];
   return {
     state,
@@ -99,7 +101,10 @@ function depositReturnView(lease, figures) {
     guide,
     status: depositReturnStatus({ deadline, settlement: s }),
     tenants: tenants.map((t) => ({ id: t.id, name: fullName(t), forwardingAddress: t.forwardingAddress || null, mailingAddress: t.mailingAddress || null, email: t.email || null })),
-    payeeAll: guide?.payee === "ALL" && tenants.length > 1 ? tenants.map(fullName).join(" and ") : null,
+    // A signed "How the deposit refund is split" addendum is the tenants'
+    // written agreement: the refund goes to each by share (2026-12-04).
+    refundSplit: split,
+    payeeAll: !split && guide?.payee === "ALL" && tenants.length > 1 ? tenants.map(fullName).join(" and ") : null,
     missingReceipts,
     deliveries: (s?.deliveries || []).map((d) => ({
       id: d.id,

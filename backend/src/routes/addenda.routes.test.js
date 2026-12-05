@@ -26,6 +26,7 @@ const app = createApp({
 
 async function resetDatabase() {
   await prisma.leaseSettlement.deleteMany();
+  await prisma.deposit.deleteMany();
   await prisma.lease.deleteMany();
   await prisma.pet.deleteMany();
   await prisma.tenant.deleteMany();
@@ -262,6 +263,35 @@ describe("addenda routes", () => {
     const charge = { description: "Early termination fee (Addendum 1)", amount: 900, addendumId: id };
     expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(201);
     expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(409);
+  });
+
+  it("splits the deposit refund by every tenant's signed agreement (2026-12-04)", async () => {
+    const sam = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Sam", lastName: "Lee", applicationStatus: "APPROVED" } });
+    await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: sam.id, role: "CO_TENANT" } });
+    await prisma.property.update({ where: { id: property.id }, data: { state: "CA" } });
+    const created = await request(app).post(base()).send({ kind: "REFUND_SPLIT" });
+    const draft = created.body.addenda[0];
+    expect(draft.terms.shares.map((s) => s.percent)).toEqual([null, null]);
+    expect(draft.left).toEqual(["shares"]);
+    expect((await request(app).put(`${base()}/${draft.id}`).send({ shares: [{ tenantId: tenant.id, percent: 60 }, { tenantId: sam.id, percent: 50 }] })).status).toBe(400);
+    expect((await request(app).put(`${base()}/${draft.id}`).send({ shares: [{ tenantId: "nobody", percent: 100 }] })).status).toBe(400);
+    await request(app).delete(`${base()}/${draft.id}`);
+
+    const { id, res } = await signed("REFUND_SPLIT", { shares: [{ tenantId: tenant.id, percent: 60 }, { tenantId: sam.id, percent: 40 }] });
+    expect(res.body.addenda.find((x) => x.id === id).text.paragraphs[0]).toContain("Jamie Rivera: 60% and Sam Lee: 40%");
+
+    await prisma.leaseMoveOut.create({ data: { leaseId: lease.id, reason: "TERM_ENDED", movedOutOn: new Date("2027-08-31") } });
+    await prisma.deposit.create({ data: { userId: user.id, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, type: "SECURITY", amountHeld: 1000.01, dateReceived: new Date("2026-08-20") } });
+    const s = await request(app).get(`/api/leases/${lease.id}/settlement`);
+    expect(s.status).toBe(200);
+    const split = s.body.depositReturn.refundSplit;
+    expect(split.number).toBe(1);
+    const refund = s.body.figures.refundDue;
+    expect(split.shares.map((x) => x.name)).toEqual(["Jamie Rivera", "Sam Lee"]);
+    expect(Math.round((split.shares[0].amount + split.shares[1].amount) * 100) / 100).toBe(refund);
+    // California's one-check rule is met by the agreement.
+    expect(s.body.depositReturn.payeeAll).toBeNull();
+    expect((await request(app).post(`/api/leases/${lease.id}/settlement/statement-pdf`).send({})).status).toBe(200);
   });
 
   it("deletes a draft", async () => {

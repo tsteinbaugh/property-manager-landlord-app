@@ -115,7 +115,12 @@ function buildStatementPdf(d, opts) {
     doc.moveDown(0.6);
     if (f.refundDue > 0) {
       row(doc, "Refund due to the tenant", f.refundDue, { bold: true });
-      doc.font("Helvetica").fontSize(10).text(`The refund of ${money(f.refundDue)}${d.refundMethod ? ` is sent ${d.refundMethod}` : " is enclosed"}${d.payableTo ? `, payable to ${d.payableTo}` : ""}.`);
+      if (d.split) {
+        doc.font("Helvetica").fontSize(10).text(`As every tenant agreed in Addendum ${d.split.number}, the refund is paid to each tenant separately${d.refundMethod ? `, ${d.refundMethod}` : ""}:`);
+        for (const s of d.split.shares) doc.text(`• ${s.name}: ${money(s.amount)} (${s.percent}%)`, { indent: 12 });
+      } else {
+        doc.font("Helvetica").fontSize(10).text(`The refund of ${money(f.refundDue)}${d.refundMethod ? ` is sent ${d.refundMethod}` : " is enclosed"}${d.payableTo ? `, payable to ${d.payableTo}` : ""}.`);
+      }
     } else if (f.balanceOwed > 0) {
       row(doc, "Balance the tenant owes", f.balanceOwed, { bold: true });
       doc.font("Helvetica").fontSize(10).text(`The deductions are more than the deposit held. Please pay the balance of ${money(f.balanceOwed)} to ${d.landlord}${d.landlordAddress ? `, ${d.landlordAddress}` : ""}.`);

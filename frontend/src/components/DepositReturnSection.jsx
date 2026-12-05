@@ -8,6 +8,7 @@ import { formatDay } from "../lib/dates";
 // blocks. The rules are in the backend (depositReturn.js), from
 // docs/deposit-return-research.md.
 
+const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const input = "rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none";
 const smallButton = "rounded-lg border border-stone-300 px-3 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50";
@@ -312,11 +313,24 @@ export default function DepositReturnSection({ s, base, closed, run }) {
       )}
       {dr.payeeAll && f.refundDue > 0 && (
         <div className="space-y-1 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
-          <p>The law here wants one check made out to every tenant ({dr.payeeAll}), unless they all agreed otherwise in writing.</p>
+          <p>The law here wants one check made out to every tenant ({dr.payeeAll}), unless they all agreed otherwise in writing. To split it, add a "How the deposit refund is split" addendum in Addenda above and have every tenant sign it.</p>
           <label className="block">
             <span className="mb-1 block text-xs font-medium">Check made out to</span>
             <input disabled={closed} defaultValue={dr.refundPayableTo || dr.payeeAll} onBlur={(e) => e.target.value !== (dr.refundPayableTo || "") && save({ refundPayableTo: e.target.value || null })} className={`${input} w-full bg-white`} />
           </label>
+        </div>
+      )}
+
+      {dr.refundSplit && (
+        <div className="rounded-lg bg-stone-50 px-3 py-2 text-stone-700">
+          <p>Refund split by signed Addendum {dr.refundSplit.number}: each tenant is paid their share{f.refundDue > 0 ? "" : " of any refund"}.</p>
+          <ul className="mt-1 list-disc pl-5">
+            {dr.refundSplit.shares.map((s) => (
+              <li key={s.tenantId}>
+                {s.name}: {s.percent}%{f.refundDue > 0 && s.amount != null ? `, ${money(s.amount)}` : ""}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

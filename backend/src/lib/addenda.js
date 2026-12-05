@@ -18,6 +18,11 @@ const KINDS = {
   PET: { label: "Pet approved after signing", heading: "Pet Addendum" },
   TERMINATION: { label: "Agreement to end the lease early", heading: "Early Termination Agreement" },
   CUSTOM: { label: "Your own addendum", heading: "Addendum" },
+  // Several tenants' written agreement on how the deposit refund is split
+  // (Taylor, 2026-12-04). California (Civ. Code 1950.5) and Virginia (Code
+  // 55.1-1226(B)) pay one check to all the tenants unless they all agree
+  // otherwise in writing; it's offered everywhere.
+  REFUND_SPLIT: { label: "How the deposit refund is split", heading: "Deposit Refund Agreement" },
 };
 
 // Each kind's answers: [key, type]. Yes/No answers start blank and count as
@@ -40,6 +45,10 @@ const FIELDS = {
     ["feeCharged", "yesNo"],
     ["feeAmount", "money"],
     ["feeDueDate", "date"],
+    ["otherTerms", "text"],
+  ],
+  REFUND_SPLIT: [
+    ["shares", "shares"],
     ["otherTerms", "text"],
   ],
   CUSTOM: [
@@ -78,6 +87,17 @@ function normalizeTerms(kind, body = {}, current = {}) {
       v = cents(n);
     } else if (type === "yesNo") {
       if (typeof v !== "boolean") return { error: `${key} must be true, false or blank` };
+    } else if (type === "shares") {
+      // [{ tenantId, percent }]: a percent may be left blank until answered.
+      if (!Array.isArray(v) || v.some((s) => !s || typeof s.tenantId !== "string")) return { error: `${key} must be a list of tenants and shares` };
+      const out = [];
+      for (const s of v) {
+        if (out.some((o) => o.tenantId === s.tenantId)) continue;
+        const pct = s.percent === "" || s.percent == null ? null : Number(s.percent);
+        if (pct != null && (!Number.isFinite(pct) || pct < 0 || pct > 100)) return { error: "Each share must be from 0% to 100%" };
+        out.push({ tenantId: s.tenantId, percent: pct == null ? null : Math.round(pct * 100) / 100 });
+      }
+      v = out;
     } else if (type === "ids") {
       if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) return { error: `${key} must be a list` };
       v = [...new Set(v)];
@@ -108,6 +128,8 @@ function questionsLeft(kind, t = {}) {
       if (!t.feeAmount) left.push("feeAmount");
       if (!t.feeDueDate) left.push("feeDueDate");
     }
+  } else if (kind === "REFUND_SPLIT") {
+    if (!(t.shares || []).length || t.shares.some((s) => s.percent == null)) left.push("shares");
   } else if (kind === "CUSTOM") {
     if (!t.effectiveDate) left.push("effectiveDate");
     if (!t.body) left.push("body");
@@ -209,6 +231,42 @@ function terminationProblem(addendum, lease) {
   return null;
 }
 
+// A refund split's shares must be the lease's tenants (not guarantors) and,
+// once every share is filled in, add up to 100%.
+const splitTenants = (lease) => (lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR");
+function refundSplitProblems(addendum, lease) {
+  const shares = addendum.terms?.shares || [];
+  const out = { refuse: [], warn: [] };
+  const onLease = new Set(splitTenants(lease).map((lt) => lt.tenantId));
+  if (shares.some((s) => !onLease.has(s.tenantId))) out.refuse.push("Pick tenants on this lease.");
+  if (shares.length && shares.every((s) => s.percent != null)) {
+    const total = Math.round(shares.reduce((n, s) => n + s.percent, 0) * 100) / 100;
+    if (total !== 100) out.refuse.push(`The shares add up to ${total}%; they must add up to 100%.`);
+  }
+  if (splitTenants(lease).length > 1 && onLease.size && shares.length && [...onLease].some((id) => !shares.some((s) => s.tenantId === id)))
+    out.warn.push("Every tenant on the lease signs this agreement, including any who get no share (list them with 0%).");
+  return out;
+}
+
+// The refund split the latest signed agreement sets, with each tenant's amount
+// of `refund` (cents rounded, the last share taking the remainder), or null.
+function refundSplit(lease, refund = null) {
+  const a = [...(lease.addenda || [])].filter((x) => x.kind === "REFUND_SPLIT" && x.stage === "SIGNED").sort((x, y) => y.number - x.number)[0];
+  if (!a) return null;
+  const names = new Map((lease.leaseTenants || []).map((lt) => [lt.tenantId, fullName(lt.tenant || {})]));
+  const shares = (a.terms?.shares || []).filter((s) => s.percent > 0);
+  let left = refund == null ? null : cents(refund);
+  const out = shares.map((s, i) => {
+    let amount = null;
+    if (refund != null) {
+      amount = i === shares.length - 1 ? left : cents((refund * s.percent) / 100);
+      left = cents(left - amount);
+    }
+    return { tenantId: s.tenantId, name: names.get(s.tenantId) || "Tenant", percent: s.percent, amount };
+  });
+  return { addendumId: a.id, number: a.number, signedAt: a.signedAt, shares: out };
+}
+
 // Every problem with an addendum, for the page and before its PDF.
 function addendumProblems(ctx) {
   const { addendum, lease } = ctx;
@@ -217,6 +275,7 @@ function addendumProblems(ctx) {
     const p = terminationProblem(addendum, lease);
     return { refuse: p ? [p] : [], warn: [] };
   }
+  if (addendum.kind === "REFUND_SPLIT") return refundSplitProblems(addendum, lease);
   return { refuse: [], warn: [] };
 }
 
@@ -243,7 +302,7 @@ function renderAddendum({ addendum, lease, entity }) {
   const title = `Addendum ${addendum.number}: ${heading}`;
   const intro = [
     `This Addendum ${addendum.number} changes the Residential Lease Agreement between ${landlord} ("Landlord") and ${list(tenants) || "Tenant"} ("Tenant") for ${address || "the Property"}, which began on ${longDate(lease.startDate)} (the "Lease").`,
-    addendum.kind === "TERMINATION" ? "It takes effect when Landlord and every Tenant have signed it." : `It takes effect on ${longDate(t.effectiveDate)}.`,
+    ["TERMINATION", "REFUND_SPLIT"].includes(addendum.kind) ? "It takes effect when Landlord and every Tenant have signed it." : `It takes effect on ${longDate(t.effectiveDate)}.`,
   ].join(" ");
 
   const paragraphs = [];
@@ -280,6 +339,14 @@ function renderAddendum({ addendum, lease, entity }) {
         : t.feeCharged === false ? "No early termination fee is charged." : "Early termination fee: ________",
     );
     paragraphs.push("The security deposit will be handled as the Lease and the law provide after Tenant moves out. This Addendum doesn't release Landlord or Tenant from anything owed under the Lease through the End Date, including damage beyond normal wear and tear.");
+    if (t.otherTerms) paragraphs.push(...t.otherTerms.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
+  } else if (addendum.kind === "REFUND_SPLIT") {
+    const names = new Map((lease.leaseTenants || []).map((lt) => [lt.tenantId, fullName(lt.tenant || {})]));
+    const shares = (t.shares || []).map((s) => `${names.get(s.tenantId) || "________"}: ${s.percent == null ? "____" : s.percent}%`);
+    paragraphs.push(`Landlord and every Tenant agree that whatever part of the security deposit, any pet deposit and any interest on them is owed back to Tenant when the tenancy ends will be paid to each Tenant separately, in these shares: ${shares.length ? list(shares) : "________"}.`);
+    paragraphs.push("The shares are of the amount owed back after the deductions the Lease and the law allow; they don't change what may be deducted, or each Tenant's responsibility under the Lease.");
+    paragraphs.push("Each Tenant's share will be paid to that Tenant, at the forwarding address or by the method that Tenant gives Landlord in writing. Paying each Tenant that Tenant's share satisfies Landlord's obligation to return the deposit to all of them, and Landlord may send the itemized statement to each Tenant.");
+    paragraphs.push("This Addendum replaces any term of the Lease about paying the deposit refund in one payment to all Tenants.");
     if (t.otherTerms) paragraphs.push(...t.otherTerms.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
   } else {
     paragraphs.push(...(t.body || "________").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
@@ -337,4 +404,5 @@ module.exports = {
   terminationMoveOut,
   terminationFee,
   addendumEffects,
+  refundSplit,
 };
