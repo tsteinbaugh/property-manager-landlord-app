@@ -4491,3 +4491,24 @@ About 130 VERIFIED rows from earlier units still end their notes with "Drafted .
 Claude Code read 13-6-410's record sentence in the 2026 text. The five-rule spot-check matched. All 10 rows are VERIFIED and merged, and the staging file is removed. Grand County Court and its Small Claims Division are RESEARCHED.
 
 Lead: `crt-co-moffat-sc-tuesday-returns` and `crt-co-routt-sc-returns-mediation` state the same 13-6-410 record sentence without quoting it.
+
+### Targeted fix: ADA copies across the districts (2026-12-05)
+**What changed:** CJD 05-03 VI.D.3(a) ("Requests for copies of digital recordings made pursuant to the Americans with Disabilities Act will be considered on a case-by-case basis") is now stated in 15 VERIFIED rows whose district policy refuses audio copies or listening:
+- Arapahoe;
+- the 1st, 4th, 5th, 6th, 7th, 8th, 9th, 10th, 11th, 12th, 13th, 17th, 18th and 21st JDs.
+
+**How:** an agent drafted the fixes (`fix-ada-copies-2026-12-05.md`), and an independent checker reviewed them (`check-ada-copies-2026-12-05.md`: 8 OK, 7 MINOR, 0 serious). Claude Code applied both to a scratch copy. Exactly those 15 rows changed, in `rule`, `quote` and `citation` only, and Claude Code read the reworded 17th and 5th JD sentences before copying the result over.
+
+**The checker's fixes:**
+- **17th and 5th JD:** their own exceptions ("except when required by law"; "where otherwise provided by law or court rule") leave room, so the directive controls only "so far as" the source would keep such a request from case-by-case consideration.
+- **9th-12th JD:** the quote pieces are moved into the source's order.
+- **8th JD:** the citation is written out in full.
+
+The 18th, 21st and 10th JD rows also gained quote pieces for phrases their `rule` already quoted.
+
+**No change:** Douglas, 13th JD 2021-E, the 18th JD and 23rd JD reporter rows, and the 20th JD (which sells copies).
+
+**Leads from the draft, unchecked:**
+- 6th JD La Plata's local "listening" CD form and fee, against VI.D.2's rate and approved forms;
+- stale CJD 05-03 section numbers in older orders;
+- the 7th and 12th JD's "Completed transcripts will not be uploaded", against VI.G.3.
