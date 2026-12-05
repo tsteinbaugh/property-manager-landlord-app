@@ -329,10 +329,10 @@ const PROPERTY = [
     section: "Known conditions", recheck: true,
     type: "yesno",
     label: `${KNOW}was the property used to make or use meth or other illegal drugs, or has a health officer ordered a cleanup?`,
-    states: ["CA", "IA", "KY", "MI", "MO", "NH", "OK", "UT", "WV", "VA"],
+    states: ["CA", "IA", "KY", "MI", "MO", "NH", "OK", "UT", "WV", "VA", "MT", "SD"],
   },
   { id: "mold", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}is there mold, or has the building been tested for mold?`, states: ["MT"] },
-  { id: "codeViolations", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}are there open housing or building code violations at the property?`, states: ["RI", "WI"] },
+  { id: "codeViolations", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}are there open housing or building code violations at the property?`, states: ["RI", "WI", "DE"] },
   { id: "leadHazardOrder", section: "Known conditions", recheck: true, type: "yesno", label: "Has a lead hazard order or lead mitigation notice been issued for the property?", states: ["NH", "IL"] },
   // Every state since 2026-11-23: a unit found lead-based paint free by a
   // certified inspector is exempt from the federal lead disclosure (40 C.F.R.
@@ -364,7 +364,7 @@ const PROPERTY = [
     states: ["PR"],
   },
   { id: "floodedRecently", section: "What you know about the property", recheck: true, type: "yesno", label: `${KNOW}has the property flooded in the last 5 years?`, allStatesExcept: ["FL", "IL", "NJ", "NY", "TX", "WY"] },
-  { id: "bedBugs", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}does this unit, or a unit next to it, have bed bugs, or is one being treated now?`, states: ["ME"] },
+  { id: "bedBugs", section: "Known conditions", recheck: true, type: "yesno", label: `${KNOW}does this unit, or a unit next to it, have bed bugs, or is one being treated now?`, states: ["ME", "DE"] },
   {
     id: "pestControlContract",
     section: "What you know about the property",
@@ -672,7 +672,7 @@ const LEASE = [
       { value: "NOT_NEEDED", label: "Not needed here" },
     ],
   },
-  { id: "foreclosureUnderway", section: "This lease", type: "yesno", label: "Is a foreclosure under way on this property right now?", help: "Count a notice of default, a trustee's sale notice, a contract forfeiture or a tax-lien foreclosure.", states: ["AZ", "LA", "MN", "NV", "OR"] },
+  { id: "foreclosureUnderway", section: "This lease", type: "yesno", label: "Is a foreclosure under way on this property right now?", help: "Count a notice of default, a trustee's sale notice, a contract forfeiture or a tax-lien foreclosure.", states: ["AZ", "LA", "MN", "NV", "OR", "VT", "VA"] },
   // Asked only in the lease builder, when a 0-bedroom unit or elderly or
   // disability housing could be exempt from the federal lead disclosure; a child
   // under 6 living there, or expected to, removes the exemption (40 C.F.R. § 745.103).

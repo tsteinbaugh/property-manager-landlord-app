@@ -149,6 +149,95 @@ const WRITERS = {
       ];
     },
   },
+  // 12 V.S.A. § 4932(c)(3) (read 2026-12-05 from legislature.vermont.gov):
+  // "Upon receipt of the complaint, the owner of the mortgaged property shall
+  // notify each tenant who enters into a residential rental agreement that the
+  // premises are the subject of a pending foreclosure action and that, in the
+  // event the owner is unable to redeem the premises, the tenant may be
+  // required to vacate the premises upon 30 days' notice, or upon such other
+  // notice as is required by federal law, whichever is longer."
+  "pending-foreclosure-notice-vt": {
+    title: "Notice of Pending Foreclosure",
+    cite: "12 V.S.A. § 4932(c)(3)",
+    questions: [
+      { key: "court", type: "text", label: "The court and docket number of the foreclosure action", help: "From the complaint you were served. Optional, but it lets the tenant follow the case." },
+      { key: "servedOn", type: "text", label: "When you received the complaint" },
+    ],
+    warnings() {
+      return ["Give this to each tenant who enters into a rental agreement while the foreclosure is pending, and keep a copy."];
+    },
+    render(answers) {
+      return [
+        { text: "Landlord notifies Tenant that the Property is the subject of a pending foreclosure action.", bold: true },
+        ...(answers.court ? [{ text: `The foreclosure action: ${answers.court}.` }] : []),
+        ...(answers.servedOn ? [{ text: `Landlord received the foreclosure complaint on ${answers.servedOn}.` }] : []),
+        { text: "If Landlord is unable to redeem the Property, Tenant may be required to vacate the Property upon 30 days' notice, or upon such other notice as is required by federal law, whichever is longer." },
+        { heading: "Tenant's acknowledgment" },
+        { text: "By signing below, Tenant acknowledges receiving this notice." },
+      ];
+    },
+  },
+
+  // Va. Code § 55.1-1237(A)-(B) (read 2026-12-05 from law.lis.virginia.gov):
+  // the landlord of a dwelling unit used as a single-family residence gives
+  // the tenant or prospective tenant written notice "that the landlord has
+  // received a notice of a mortgage default, mortgage acceleration, or
+  // foreclosure sale relative to the loan on the dwelling unit within five
+  // business days after written notice from the lender is received"; not
+  // needed if the tenant gave the landlord the lender's notice. Without it the
+  // tenant may terminate on five business days' written notice.
+  "foreclosure-notice-va": {
+    title: "Notice of Mortgage Default, Acceleration or Foreclosure Sale",
+    cite: "Va. Code § 55.1-1237",
+    questions: [
+      { key: "kindDefault", type: "yesno", label: "Is it a notice of mortgage default?" },
+      { key: "kindAcceleration", type: "yesno", label: "Is it a notice of mortgage acceleration?" },
+      { key: "kindSale", type: "yesno", label: "Is it a notice of a foreclosure sale?" },
+      { key: "receivedOn", type: "text", label: "When you received the lender's written notice" },
+      { key: "saleDetails", type: "text", label: "The sale's date, time and place, if the notice gives them", showIf: { key: "kindSale", is: true } },
+    ],
+    warnings(answers) {
+      const w = ["Give this within five business days after you received the lender's written notice. Without it, the tenant may end the lease on five business days' written notice. It isn't needed if the tenant gave you the lender's notice."];
+      if (answers.kindDefault === false && answers.kindAcceleration === false && answers.kindSale === false) w.push("The law asks for this notice only after a lender's notice of default, acceleration or foreclosure sale.");
+      return w;
+    },
+    render(answers) {
+      const kinds = [answers.kindDefault === true && "mortgage default", answers.kindAcceleration === true && "mortgage acceleration", answers.kindSale === true && "foreclosure sale"].filter(Boolean);
+      const what = kinds.length ? kinds.join(", ").replace(/, ([^,]*)$/, " and $1") : "________";
+      return [
+        { text: `Landlord notifies Tenant that Landlord has received a written notice of ${what} relative to the loan on the Property${answers.receivedOn ? `, received on ${answers.receivedOn}` : ""}.`, bold: true },
+        ...(answers.kindSale === true && answers.saleDetails ? [{ text: `The foreclosure sale: ${answers.saleDetails}.` }] : []),
+        { heading: "Tenant's acknowledgment" },
+        { text: "By signing below, Tenant acknowledges receiving this notice." },
+      ];
+    },
+  },
+
+  // R.I. Gen. Laws § 34-18-20(d) (read 2026-12-05 from
+  // webserver.rilegislature.gov): "A landlord who becomes delinquent on a
+  // mortgage securing real estate upon which the dwelling unit is located for
+  // a period of one hundred twenty (120) days shall notify the tenant that the
+  // property may be subject to foreclosure; and until the foreclosure occurs
+  // the tenant must continue to pay rent to the landlord as provided under the
+  // rental agreement." The statute says "notify"; writing is the cautious course.
+  "foreclosure-notice-ri": {
+    title: "Notice That the Property May Be Subject to Foreclosure",
+    cite: "R.I. Gen. Laws § 34-18-20(d)",
+    questions: [
+      { key: "delinquent", type: "yesno", label: "Are you 120 days or more behind on a mortgage on the property?", help: "The law asks for this notice once a mortgage on the property is 120 days delinquent." },
+    ],
+    warnings(answers) {
+      return answers.delinquent === false ? ["The law asks for this notice only once a mortgage on the property is 120 days delinquent."] : [];
+    },
+    render() {
+      return [
+        { text: "Landlord notifies Tenant that the Property may be subject to foreclosure.", bold: true },
+        { text: "Until a foreclosure occurs, Tenant must continue to pay rent to Landlord as provided under the rental agreement." },
+        { heading: "Tenant's acknowledgment" },
+        { text: "By signing below, Tenant acknowledges receiving this notice." },
+      ];
+    },
+  },
 };
 
 const writerFor =(documentId) => (Object.hasOwn(WRITERS, documentId) ? WRITERS[documentId] : null);
