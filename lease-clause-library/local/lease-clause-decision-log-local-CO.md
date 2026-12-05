@@ -2865,3 +2865,67 @@ Read on Municode in Taylor's Chrome (needs-taylor items 26-28), one page at a ti
   - **22-700 to 22-705 (Ord. 7):** adopt the Colorado Wildfire Resiliency Code with amendments. Lead: a wildfire row, as for Lakewood's O-2026-31.
   - **The rest:** not rental rules by their headings.
 - **Routt (court track) aside:** the county's sheriff pages were found through the county's official site, confirmed in Chrome.
+
+### Westminster: general penalty (Ord. No. 4337) targeted fixes (2026-12-05)
+- **Source:** W.M.C. 1-8-1 as amended by Ord. No. 4337 (3-23-2026), read whole from `~/local-corpus-build/CO/westminster/municode-chrome-2026-12-05/1-8-1.txt` (read in Taylor's Chrome on Municode; SHA-256 `c550b321...c774b`, matching the page; README.txt beside it). Nothing fetched. The limits are unchanged ($2,650; 364 days). The under-18 rule is shortened (no row states it). The civil-matter rule moved from (D) to (B), applicability from (B) to (C), and each day a separate offense from (C) to (D). A new last sentence of (A): "Notwithstanding any other provision herein, any person convicted of an offense in which the conduct regulated by the ordinance is identical to conduct regulated under a comparable state statute shall be subject to a maximum sentence not exceeding that prescribed by that state statute."
+- **State statutes read** from `~/local-corpus-build/CO/_state/statutes/` (2026 C.R.S., annotations cut): 18-1.3-501(1)(a.5), 18-1.3-503(1.5), (1.6), 18-4-511, 18-7-204, 18-8-102, 18-8-104, 18-9-107, 18-13-106, 18-18-411, 35-5.5-104, -104.5, -108(2)(a), -118, -118.5, 38-45-104 to -106, 38-12-505 (heating item); title 38 searched for "smoke alarm" and "smoke detector" (no rental rule). Westminster sections re-read: 5-12-7, 6-17-3, 6-17-6, 8-1-5, 8-1-10, 8-1-11, 8-1-13, 8-1-16, 8-4-2, 11-12-11, 11-12-14.
+- **Rows changed** (bodyText; VERIFIED to NEEDS_REVIEW, last_checked 2026-12-05). Each keeps its penalty sentence and adds the cap, quoting 1-8-1(A), with "for the courts" where "identical" is open; the cautious course (comply) is unchanged:
+  - `edu-nuisance-occupant-crimes-westminster`: compared C.R.S. 18-7-204 (keeping a place of prostitution, a proscribed act under 8-4-2(A)(4)(d)(i); class 2 misdemeanor, 120 days, $750). 8-4-2(A)(4) also reaches reckless and negligent owners and a failure to act, so "identical" is open. 18-18-411 (drug premises, level 1 drug misdemeanor, 18 months, $5,000) is above the city's limits, so it caps nothing (notes only). The Public Nuisance Act (16-13) is civil.
+  - `edu-sidewalk-snow-westminster`: compared C.R.S. 18-9-107 (obstructing a sidewalk, petty offense, $300, 10 days) against 8-1-10(B) (no mental state; curbs, gutters, anything under seven feet). Open. Snow (8-1-10(A)): no counterpart.
+  - `edu-weeds-turf-westminster`: compared C.R.S. 35-5.5-104.5(1)(a) (knowingly allowing a designated noxious weed to grow) against 8-1-13(B) ("regardless of condition"). The state penalties are civil: the commissioner's up to $1,000, doubled for a repeat (118(1)(a)), and a court civil penalty of $100 to $2,650 (118.5(3)). Open, and which figure would be the cap is open too; the row names no state figure. Weeds over 12 inches and turf: no counterpart.
+  - `edu-trash-junk-westminster`: compared C.R.S. 18-13-106 (abandoned or discarded refrigerator or icebox accessible to children, petty offense, $300, 10 days) against 8-1-5(C) (any refrigerator, freezer or self-locking container outside). Open. Dumping and junk against 18-4-511 (littering): not identical (its (2)(b), (c) defenses), notes only.
+- **Rows checked, bodyText unchanged, stay VERIFIED** (notes only: the Ord. No. 4337 and Chrome-read sentence and the outcome):
+  - `edu-rental-license-westminster`: no state rental license or registration. Obstructing an inspection against 18-8-102 and 18-8-104: both need violence, force, physical interference or an obstacle; not identical. The notes' "1-8-1(D)" is now "1-8-1(B) (lettered (D) before Ord. No. 4337)".
+  - `edu-rental-code-westminster`: the warranty of habitability (38-12-503, -505) is civil, with its own standards and no sentence. Not identical.
+  - `edu-indoor-heat-westminster`: 38-12-505's heating item is a civil standard. Not identical.
+  - `edu-smoke-co-alarms-westminster`: smoke alarms have no state counterpart for rentals. CO alarms overlap 38-45-104, but article 45 prescribes no penalty or sentence (and 38-45-105 allows stricter local rules), so the row's limits stand.
+  - `edu-rental-site-standards-westminster`: no counterpart.
+  - `edu-rental-inspections-westminster`: denying entry under a court order (11-12-11(C)) and obstruction (5-12-7(C)) against 18-8-102 and 18-8-104 (force element; 104(1.5)): not identical.
+  - `edu-registered-offenders-westminster`: no state rule on renting to a sexually violent predator (state row `edu-no-sex-offender-occupancy-rule-co`). No counterpart.
+  - `edu-bees-chickens-westminster`: the Bee and Bee Products Act (35-25) covers apiary inspection and disease, not keeping limits. No counterpart.
+  - `edu-pet-limit-westminster`: no state pet cap. No counterpart.
+- **Not in scope (no 1-8-1 penalty stated):** the short-term rental (1-23 citations; the misdemeanor states no figures), smoking (6-13-7's own schedule), marijuana (6-12-2's $100), lodging tax, water and floor-area rows. Untouched.
+- **All 13 rows' notes** keep their 2026-12-04 general-penalty sentence (lettering as in Supp. No. 12) as history; the added sentence gives the new lettering. The 2026-12-04 "ordinances after December 15, 2025 ... not checked (needs-taylor item 26)" sentence is superseded for 1-8-1 by this read and is left in place.
+- **Citations:** the 13 `§ 1-8-1 (general penalty)` lines rewritten to the current text ("general penalty; Ord. No. 4337, 3-23-2026", Chrome source and hash, new lettering, last_checked 2026-12-05; NEEDS_REVIEW on the four changed rows, VERIFIED on the rest). Four C.R.S. citation lines added, each after its row's 1-8-1 line (18-7-204; 18-9-107; 35-5.5-104.5, -118, -118.5; 18-13-106; with 18-1.3-501 or -503 where they give the class's limits), NEEDS_REVIEW.
+- **Files:** `local-clauses-CO.csv` (LF) re-read just before writing (after the coordinator's Longmont round 1 edits), round-tripped byte-exact with the csv module; every row other than the 13 Westminster rows was asserted unchanged against that fresh copy. `citations-local-CO.csv` (CRLF) edited as text lines from a fresh read; only Westminster lines changed (13 rewritten, 4 inserted); every other line byte-identical. Longmont rows and lines untouched.
+- **Quotes:** 20 quoted pieces in the changed bodies and the added notes machine-checked, whitespace-normalized, against 1-8-1.txt, the Supp. No. 12 layout and reading-order text and C.R.S. titles 16, 18, 35 and 38: 0 missing. 14 planted near misses (for example "state law" for "state statute", "the state statute" for "that state statute", $2,500, 365 days, "regardless of the condition", "reasonably" for "unreasonably", class 1 for class 2, "cubic yards", 3-23-2025, "under the age of 16"), all caught; 5 true controls found.
+- **Guard:** `check-local.py` OK.
+- **Open points for the checkers:**
+  - "Identical": whether it means the ordinance's elements match a statute's, or that the charged facts fall under both. The rows read it as open wherever the elements overlap but differ.
+  - Whether "sentence" in the new sentence reaches a civil fine for a noncriminal matter (the four changed rows' penalties are fine only), and whether a state civil penalty (35-5.5-118, -118.5) is a "maximum sentence ... prescribed".
+  - Whether a state statute that sets a duty but no penalty (38-45-104 CO alarms; the habitability warranty) is a "comparable state statute" that could cap the city's penalty at nothing. The rows read it as not capping (no sentence prescribed); not stated in the landlord text.
+  - Where a counterpart state criminal statute exists (18-9-107, 18-13-106), 1-8-1(B)'s civil-matter rule ("no counterpart state criminal statute") may not apply, and (A) treats as criminal a violation punishable by imprisonment under a counterpart state statute. The sidewalk and trash rows still state the fine-only penalty of 8-1-16(A); whether those rules become criminal is not decided.
+  - The obstruction reads (18-8-102, 18-8-104 need force) for the license and inspections rows.
+
+### Longmont later-ordinance rows: round 1 applied (2026-12-05)
+`check-longmont-later-2026-12-05-r1.md`: 0 serious, 9 minor findings. All applied (14 text edits and 2 citation-note edits):
+- the short-term rental title now says "May Host", and 4.n is scoped to short-term subletting;
+- the event-tied course is narrowed, with the 30-day point left to the courts;
+- a lease section or addendum signed by both is the safe consent;
+- the D.4.m.ii list is not the whole list;
+- the ADU notes now cover D.5.a.i(a) and 29-35-403(3)(g);
+- the on-bill row now covers "requested by the customer", A's bill wording, 6-1-737(4)(a) sized with its exceptions, and the 14.20.080(G) owner lien point.
+Rounds 2 and 3 to come.
+
+### Later ordinances read in Chrome: Pueblo, Arvada, Englewood (2026-12-05)
+Notes and transcripts are in `~/local-corpus-build/CO/<place>/municode-chrome-2026-12-05/`.
+- **Pueblo:** codified through No. 11209, the same as the corpus. Of the 14 items not yet codified, none reaches a row. Leads:
+  - O11308 (fire bans, smoking, fireworks and open burning, Title III ch. 2). The smoking row rests on Title VII ch. 6.
+  - O11222 (impounded animals).
+- **Arvada:** codified through No. 4932, the same as the corpus. Not yet codified: No. 4944 (Oct. 6, 2026), which repeals and re-enacts Table 3-1-2-2.
+  - The table covers dwelling types only. Duplex units are allowed only in the RN-D subdistrict, and projects with 50 percent or more affordable units are exempt from the conditional use process.
+  - The boarding house row rests on 3-1-2-3, and no other row states the 3-1-2-2 table, so no row changes.
+  - The utility rate ordinances (4948, 4949) change no row, since no row states a rate.
+- **Englewood:** codified through No. 25-2026; the corpus is the same supplement. Not yet codified:
+  - **28-2026 (May 4, 2026), chronic nuisance properties:** transcribed from screenshots. It amends the 15-1-2 definitions, adds 15-3-8 to 15-3-12, and amends 15-3-1, 15-7-4 and 15-9-2. This is a new owner-facing rule:
+    - a property becomes a Chronic Nuisance Property at set counts of Nuisance Activities, with lower counts for small rentals;
+    - the city's notice, then a written abatement plan within 10 days (tenant screening and property management changes among the remedies);
+    - a $500 first fine and up to $1,000 for later notices;
+    - city abatement costs become a lien;
+    - a safe harbor: Protected Incidents don't count, no required eviction of a crime victim, and Fair Housing and VAWA compliance;
+    - leasing to an unrelated third party clears prior activity;
+    - the vigilant-party defense (15-3-12).
+    It also reworks Responsible Party (every Responsible Party "shall ensure compliance with this Title"), Trash, Storage and outdoor storage.
+    - Rows to check: the trash, weeds, vehicles and property maintenance rows. A new row is being drafted.
+  - **30-2026 (ADUs and residential standards; "revisions required for compliance with state law"):** not read yet. Rows to check: short-term rental (16-4-4) and household definition.
+  - **34-2026 (water use restrictions) and 60-2026 (lost and abandoned personal property, Title 7 ch. 2):** leads.
