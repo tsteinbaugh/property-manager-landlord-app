@@ -4053,3 +4053,13 @@ Report: `check-mail-filing-2026-12-05.md`. 12 VERIFIED rows were MINOR and are f
 **Read:** Claude Code read 13-40-112(1)-(4) and checked the Teller fix as a sample.
 
 **Contacts:** the contacts' "by mail" how_to_file lines in earlier units are a lead to align (Las Animas is done).
+
+### Targeted fix: small claims and service counts back (2026-12-05)
+Report: `check-sc-15-days-2026-12-05.md`. It checked 9 rows: 9 MINOR, all fixed.
+
+- **Small claims rows:** seven ("at least 15 days before trial" in Eagle, Teller, Lake, Summit, Chaffee, Moffat and Routt) now count back under 306(a)(1)-(2), with Columbus Day and closed days included.
+- **Guides rows:** the Eagle and Summit rows gain the closed-day clause.
+- **Statewide rows:** Claude Code then added the same backward count to co-rule-304-b2 (7 days), co-rule-312-a (14 days) and co-rule-504-a (15 days). Those are the rows the county returns rows point to, so the 53 county rows the report listed (14/15/7 days without a count) are covered through their pointers rather than edited one by one.
+- **Rule 306 and small claims:** Rule 306 governs small claims timing as part of county court procedure (Rule 501(a): the small claims rules are "additions to C.R.C.P."). District court's Rule 6(a) also counts back, so the course is safe under either reading.
+
+**Lead:** the Pueblo, Fremont and La Plata sheriff rows count back with Columbus Day but don't include the closed-day clause.
