@@ -4750,3 +4750,10 @@ Report: `check-park-2026-12-05-r1.md`. Park: 9 OK, 1 MINOR, 0 serious; the retur
 
 ### Park: round 2 applied (2026-12-05)
 Report: `check-park-2026-12-05-r2.md`. 9 OK, 1 MINOR, 0 serious; the one edit applied. The checker's own recount gives the same 1,016 dates and per-weekday counts. The returns row now says Monday, Tuesday and Wednesday filings leave 2, 1 and 0 days to serve in the week before a Thursday holiday or closure: a summons issued Wednesday, December 23, 2026 (return Thursday, December 31; seven days back is the December 24 closure) must be served that day. Claude Code confirmed the example.
+
+### Park: round 3, rule 80 reads, merge (2026-12-05)
+`check-park-2026-12-05-r3.md`: 8 OK, 2 MINOR, 0 serious; both edits applied. The returns row adds the Friday before a Thursday closure (5 days: a summons issued Friday, December 18, 2026 is served by Wednesday, December 23); the closures row's mailing course now covers the 2027 Friday closures (June 18, December 24 and 31, 2027 aren't legal holidays, since 24-11-101(2) moves only a Sunday holiday, so a filing the Thursday before is mailed by that Friday). Claude Code's rule 80 reads (24-11-101(1)-(2), 13-40-112(2), (4); weekdays recomputed) and five-rule spot-check matched. All 10 rows are VERIFIED and merged, the 7 contacts appended, the staging file removed. Park County Court and its Small Claims Division are RESEARCHED.
+
+Targeted fix, same day: `crt-co-archuleta-closures` gets the same 2027 mailing sentence (round 3's lead); its independent check rides with the next unit's round 1.
+
+Leads: the Park County Sheriff (Chrome); 11th JD directives 18-02 (devices) and 18-05 (weapons) have no district row; the VERIFIED 11th JD notes and contacts still call Park a later unit; three VERIFIED Chaffee rows (returns, remote, courthouse security) single-quote phrases not in their quote fields.
