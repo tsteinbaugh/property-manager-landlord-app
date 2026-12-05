@@ -3154,3 +3154,31 @@ C.R.S. 13-6-410, 411.5; 13-40-104, 107.5, 108, 110, 111, 112, 113, 113.5, 115, 1
   - Collection fees: 30-1-104(1)(z)'s commission covers attachment and replevin too, and the plaintiff or whoever settles is liable for it.
   - Small claims: part 1 of article 12 of title 38 named by its contents.
 - **Targeted fix to VERIFIED rows (Claude Code, 2026-12-05):** part 1 of article 12 of title 38 (38-12-101 to -106) covers security deposits, late fees (38-12-105), and pet deposits and pet rent (38-12-106), as the official 2026 part index shows. Six rows called it the security deposit part or law, and now name it by its contents as the VERIFIED Rule 503(a) rows do: crt-co-small-claims-venue, crt-co-montezuma-sheriff-faq-outdated, crt-co-den-sc-filing-venue-denver, crt-co-weld-sc-unserved-moved-defendant, crt-co-arap-sc-venue-where-property and crt-co-eagle-sc-not-published. Each row's cautious venue course is unchanged. Lead not yet searched: other merged writ rows may leave out 122(1)(a)'s (a.5) opening. That's a precision point only, since (a.5) doesn't shorten the 48 hours.
+
+### Teller: round 3, rule 80 reads, spot-check and merge (2026-12-05)
+- **Round 3** (`check-teller-2026-12-05-r3.md`): 11 rows, 0 serious, minor findings in 4 rows. All 6 staging edits and 1 contact edit applied (the report's "7 edits" counted the contact edit).
+  - Service fees: 30-1-105.5(1) yields to (2) in a ZIP-code county, and how far is for the courts; a later operational period means mileage again; a research note left `rule`.
+  - Writ: "neither 13-40-115 nor 13-40-122 sets a posting before execution".
+  - FED order: a research phrase rewritten.
+  - Small claims: notes record the part 1 index read.
+- **Rule 80 reads of round 3's changes (Claude Code):**
+  - 30-1-105.5(1)-(2): (1) opens "Except as provided in subsection (2)".
+  - 13-40-115 and 13-40-122 searched whole for "post": 115 speaks only of service by posting under 13-40-112, and 122(2.5)(a)(III) of the landlord's notice of where pets were taken. Neither has a writ posting before execution, so the row holds.
+  - The writ row's pet course points to crt-co-writ-pets.
+- **Spot-check (five rules, official text):**
+  1. 13-6-411.5 with the part 1 index.
+  2. 9058(c), 2023 CO 24 and 38-12-1502.
+  3. 13-40-122(1)(a)-(b), (a.5) and (2.5).
+  4. 30-1-104(1)(b.5) (a summons not served only), (h.5)(I)-(II) and (gg), and 30-1-105.5.
+  5. 13-40-113.5(1)(a)-(b) and CJO 2022-7 (captioned El Paso and Teller: a full-day closure resets cases to the next open business day unless all parties agree by 4 p.m. the day before).
+  
+  All five rows match.
+- **Merge:**
+  - 11 rows VERIFIED and appended (court layer only).
+  - Earlier rows asserted unchanged and in order. Staging removed. court-rules-CO.csv now has 638 rows.
+  - courts-CO.csv: Teller County Court and its Small Claims Division are RESEARCHED.
+  - Guards OK.
+- **Leads for targeted fixes (not done):**
+  - crt-co-mesa-sheriff-civil-service and crt-co-douglas-sheriff-service-request join 30-1-105.5(1) and (2) with "and". Morgan and Otero need a read.
+  - crt-co-4jd-cjo-2025-06-exhibits and crt-co-4jd-transcripts-no-audio rest on orders tagged for El Paso only.
+  - Other merged writ rows may leave out 122(1)(a)'s (a.5) opening.
