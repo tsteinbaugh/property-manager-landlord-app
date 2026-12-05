@@ -4226,3 +4226,12 @@ Lead: crt-co-adams-sc-no-local-info also says "linked only from".
 `check-adams-money-2026-12-05-r2.md`: 2 MINOR, 0 serious; 6 edits applied.
 - **ODR fee:** the $120 is now the order's 2020 rate, since ODR fees are set by supreme court order (13-22-305(3)) and may differ today.
 - **Abuse objection:** while it is pending, keep to the order's deadlines.
+
+### Rio Grande: round 1 applied (2026-12-05)
+Report: `check-rio-grande-2026-12-05-r1.md`. 4 OK, 4 MINOR, 0 serious; all 8 staging edits and 1 contact edit are applied.
+- **Small claims:** the row now lists every holiday itself: 24-11-101(1)-(2) plus Rule 306(a)(2)'s Columbus Day and closed days, since the trial day isn't published.
+- **Returns:**
+  - a summons issued the day before a Wednesday holiday must be served that same day;
+  - an emergency closure on the return day continues the return (24-11-110).
+- **Mediation:** the quote pieces are back in the statute's order.
+- **Payment types:** these belong to the Collections office in Alamosa, not the Rio Grande window. The row and contact line 242 are corrected.
