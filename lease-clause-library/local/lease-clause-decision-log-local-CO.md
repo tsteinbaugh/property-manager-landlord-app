@@ -2929,3 +2929,55 @@ Notes and transcripts are in `~/local-corpus-build/CO/<place>/municode-chrome-20
     - Rows to check: the trash, weeds, vehicles and property maintenance rows. A new row is being drafted.
   - **30-2026 (ADUs and residential standards; "revisions required for compliance with state law"):** not read yet. Rows to check: short-term rental (16-4-4) and household definition.
   - **34-2026 (water use restrictions) and 60-2026 (lost and abandoned personal property, Title 7 ch. 2):** leads.
+
+### Englewood: chronic nuisance properties (Ord. No. 28-2026) drafted; definition fixes (2026-12-05)
+- **Sources.** Ord. No. 28-2026 (Council Bill No. 19; second reading May 4, 2026), read in Taylor's Chrome on Municode's "Adopted Ordinances Not Yet Codified" page and transcribed from zoomed screenshots (`~/local-corpus-build/CO/englewood/municode-chrome-2026-12-05/O-28-2026-transcript.txt`). There is no file hash, because the viewer's text can't be read from the page; the transcript is treated as the text. One digit is illegible: item (H)(13) cites "C.R.S. § 18-4-40" (theft is 18-4-401); no row states the cite. The effective date is open: 30 days after first web publication, so about May 22 or June 5, 2026, and in effect either way; `effective_from` is left blank. Ord. No. 30-2026 was read from the same page without its exhibits (README.txt). The old text is the Supp. No. 66 corpus (`code-2026-12-03/`, through No. 25-2026): 15-1-1, 15-1-2, 15-2-1, 15-3-1, 15-3-3, 15-3-5, 15-4-1, 15-7-4, 15-9-1, 15-9-2, 1-3-4, 1-4-1, 1-4-3, 1-10-1, 5-26-1, 16-4-4.B and 16-13-2 were re-read. Nothing was fetched.
+- **State law read** (2026 C.R.S., annotations cut): 38-12-402 whole, 38-12-509(1), 38-12-1303(1)-(2), 13-40-104(1)(j), 13-40-107.5(3), 29-20-111 whole, 29-35-403(2)-(3), 31-15-401(1)(c), 31-15-402. Titles 13, 16, 24, 29, 30, 31 and 38 were searched for "emergency assistance", "crime-free", "crime free", "chronic nuisance" and "nuisance property", and 24-34-502 for victim, police and emergency terms.
+  - **Result:** no Colorado statute limits a city's crime-free or chronic nuisance ordinance beyond 31-15-401(1)(c), which requires notice to both the owner and the tenant before an owner is held liable for a tenant's nuisance.
+  - **38-12-402** bars lease terms penalizing calls for police or emergency help in four situations (unlawful sexual behavior, stalking, domestic violence, domestic abuse) and any waiver of the right to call (1). It bars ending a tenancy or evicting solely because the tenant is a victim-survivor (3), and asking an applicant about it (5).
+  - **The city's Protected Incident is wider:** any crime victim, and any good-faith request for help. The city rule adds; the state rule controls where it applies. No conflict found.
+- **Federal.** 34 U.S.C. 12491 and 12495 are not on disk (`~/court-corpus-build/CO/federal/` holds only FDCPA and SCRA sections). The row names VAWA and fair housing law only as the ordinance does, and cites no federal statute.
+
+**Rows:**
+- `edu-chronic-nuisance-property-englewood` (new; nuisance; parent `edu-nuisance-co`; ADDS; PROHIBITED; inactive; NEEDS_REVIEW; last_checked 2026-12-05). Same shape as the Wheat Ridge, Greeley and Westminster rows. It covers:
+  - who is a responsible party, with the duty quoted;
+  - the nuisance activities, summarized;
+  - the counts by type (any property 3/90 days or 5/12 months on separate days; 2-10 units 4/6; 11+ units 5/7; 2 drug-related in 60 days; one at an apparently abandoned property);
+  - protected incidents, with the definition of emergency assistance;
+  - the warning, the designation notice and the 10-day written abatement plan (screening and management changes among the remedies);
+  - the 15-3-5 appeal (seven calendar days) and the $500 / up to $1,000 fine, stayed on appeal;
+  - city abatement and the lien collected like property taxes, and the 15-3-10(A) misdemeanor;
+  - the vigilant-party defense, with all three conditions quoted;
+  - the conveyance rule (a lease to an unrelated third party clears prior activity) and its rebuttable presumptions;
+  - the safe harbor (no required eviction of a victim; fair housing and VAWA);
+  - the state rules (38-12-402(1), (3), (5); 31-15-401(1)(c), with its reach over a home rule city left to the courts);
+  - a course that is safe under every reading. It ends: any eviction needs a lawful ground and notice under 13-40-104, and 38-12-1303 allows cause only on listed grounds, so the city rule adds none.
+- `edu-trash-service-englewood` (bodyText changed; VERIFIED to NEEDS_REVIEW; last_checked 2026-12-05):
+  - The front-yard bullet is redrafted for amended 15-7-4: "Storage" is now a defined term, leaving property in one place 72 hours or longer (15-1-2(O)). The exceptions are now (C).
+  - The repealed 15-7-4(B) responsibility sentence is removed. A "Who is responsible" paragraph states the new Responsible Party definition and its duty sentence: the landlord, the tenant and the owner of the items are all responsible.
+  - One sentence points to the chronic nuisance row.
+- `edu-weeds-englewood`, `edu-vehicles-englewood`, `edu-property-maintenance-code-englewood`: checked, notes only, VERIFIED, last_checked 2026-12-05.
+  - Weed, Graffiti, Inoperable Motor Vehicle and Trash Container are unchanged in substance. Storage was already 72 hours for vehicles.
+  - 15-9-2(A) and (B) are unchanged; the ORV definition moved from 15-1-2 to 15-9-2(C).
+  - The weeds and vehicles rows say who is bound from sections the ordinance doesn't amend (15-6-1, 15-1-1(A), 15-2-1(B), 15-9-1). The new Responsible Party definition reaches the same people, so no body change was made. (The brief asked both to keep true rows notes-only and to state the duty plainly where a row says who's liable; the body change was made only where a row changed anyway, in the trash row and the new row.)
+  - The property maintenance row rests on Title 8 and the IPMC, which aren't amended.
+- `edu-household-definition-englewood` (Ord. No. 30-2026; bodyText and title changed; VERIFIED to NEEDS_REVIEW). The first paragraph now gives the Household definition as published through Ord. No. 25-2026 and says No. 30-2026 revised it, text not read. The four-adult sentence is in the past tense. The state rule (29-20-111(3), (4), re-read whole) is stated to control whatever the revised text says. The title no longer names a four-adult limit. The boarding house and IPMC paragraphs are unchanged.
+- `edu-short-term-rental-englewood` (Ord. No. 30-2026): notes only, VERIFIED, last_checked 2026-12-05. The row states nothing from 16-4-4.B: its ADU sentence rests on 5-31-5(A) and its zoning on 16-4-4.E.
+- **Not touched:** rows whose sections now appear in the Nuisance Activities list (`edu-home-marijuana-grow-englewood` (7-6D-12), `edu-pet-limits-englewood` (7-1A)). They stay true; whether to add cross-references to the chronic nuisance row is for the checkers. `edu-sidewalk-snow-englewood` (11-3-2's own responsible party) and the utility row are not affected.
+
+**Citations** (`citations-local-CO.csv`, CRLF, edited as text lines; only Englewood lines changed or added):
+- 10 lines for the new row: Ord. No. 28-2026 §§ 1, 2, 3; 15-3-5; 15-4-1 and 1-10-1; 1-4-1; 13-10-103/113; 31-15-401(1)(c); 38-12-402; 13-40-104 and 38-12-1303.
+- Ord. No. 28-2026 lines added for the trash row (§§ 1, 4; NEEDS_REVIEW), the vehicles row (§§ 1, 5; VERIFIED) and the weeds row (§ 1; VERIFIED). Ord. No. 30-2026 LEAD lines added for the household (§ 8, Exhibit D) and short-term rental (§ 2, Exhibit A) rows.
+- Seven existing lines updated for the amended sections: trash 15-7-1 to 15-7-4 and 15-1-2 (NEEDS_REVIEW); weeds 15-1-2; vehicles 15-9 and 15-1-2; household 16-13 (NEEDS_REVIEW); short-term rental 16-4-4.E.
+- **Places:** Englewood checked 2026-12-05; next step updated.
+
+**Checks:** `local-clauses-CO.csv` (LF) was re-read just before writing and round-tripped byte-exact with the csv module; every non-Englewood row was asserted unchanged, and so was every Englewood row outside the six changed. Quotes: 62 quoted pieces in the new and changed bodies and notes were machine-checked against the transcript, README, the Supp. No. 66 text and C.R.S. titles 29 and 38: 0 missing (one hit was a label in a note, not a quote). 15 planted near misses were all caught ("must ensure", "a Victim of Crime", "Emergency Services", "property manager changes", "72 hours or more", "calls to 911", "up to 3 adults", "persons" for "people", "business days", "for any person to use", "to any Nuisance Activity", "not practicable", "any improved", the reordered Trash list, the eviction-only safe harbor). `check-local.py` OK; `check-brackets.py` OK.
+
+**Open points for the checkers:**
+1. The counts: (B)(1) reaches any real property at 3/90 or 5/12 months on separate days. (B)(2)-(3) give rentals higher counts with no separate-day clause. The row calls how they fit "for the courts", with the cautious course of the lowest count.
+2. Whether serving a designation on one responsible party (for example only the tenant) is enough, given 31-15-401(1)(c)'s two-party notice. Its reach over home rule is for the courts, as in the other cities' rows.
+3. How 15-3-5's "sole issue" (whether the notice's conditions constitute a nuisance) applies to a designation appeal.
+4. Storage's 72 hours against 15-7-4(C)(3)'s 48 hours for yard-sale goods (stated as for the courts).
+5. 15-9-2 carries the initiative note (amendable only by electoral vote); the council changed it only by adding the moved ORV definition. Not stated.
+6. The illegible digit in (H)(13), and the transcript's lack of a hash. A checker with Chrome access may re-read the Municode viewer.
+7. Ord. No. 30-2026's Exhibits A and D are unread. Whether Exhibit A adds an ADU short-term rental rule (29-35-403(3)(g) allows one) is open.
