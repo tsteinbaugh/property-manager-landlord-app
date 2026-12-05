@@ -2910,3 +2910,14 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - 2018-04: the food exemption is "for a specific function".
   - Contacts: the self_help email completed; the civil deputy added.
 - The checker answered all ten drafting questions and agreed with the drafter's readings.
+
+### Montezuma: round 2 (2026-12-05)
+- `check-montezuma-2026-12-05-r2.md`: 17 rows, 0 serious, minor findings in 4 rows. All edits applied, with no contact edits:
+  - 8 finding edits;
+  - 17 notes edits recording round 1, plus a round 2 line added by script.
+- What the findings fixed:
+  - 2026-02: 13-40-113.5(1)(b) also covers a self-represented party's motions and other documents; the course e-files later eviction papers.
+  - 2018-04 and 2019-01: the exact exemption wording, and the court's power to let a phone stay on.
+  - Eviction papers: 13-40-107 cited.
+  - FAQ: the small claims venue the page names is one 13-6-411.5 allows.
+- The checker read the round 1 notice-period fixes against the statutes, and they hold.
