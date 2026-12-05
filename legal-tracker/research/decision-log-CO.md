@@ -4310,3 +4310,17 @@ C.R.S. 13-6-407(2)(b), 410, 411.5; 13-22-311; 13-40-110, 111, 112, 113, 113.5, 1
 - The self-help centers list's 719-336-8928 for Baca, Kiowa and Prowers may be stale; earlier units' self-help contacts drawn from that list could be compared with the current Judges and Staff pages.
 
 Claude Code checked the Prowers Chief Judge Orders page (topic=56) in Chrome on 2026-12-05. It is empty there too: the page heading shows and no orders are listed. The plain fetch was not hiding content.
+
+### Rio Grande: round 2 applied (2026-12-05)
+Report: `check-rio-grande-2026-12-05-r2.md`. 6 OK, 2 MINOR, 0 serious; all 8 edits applied.
+
+Returns row:
+- **The week two weeks before a Wednesday holiday:** a Wednesday summons must be served the same day, and Thursday-Tuesday summonses have no open Wednesday at all. First seen in June 2029. The course now says to file the following week.
+- **Monday summons:** one day to serve in a holiday week.
+- **AO 2016-06:** now quoted. Its "next available date" yields to 24-11-110, so the landlord follows both.
+
+Both rows: a spurious `[...]` is removed from the 24-11-101 quote.
+
+Leads:
+- co-rule-306-a-time-computation: a court closure on the Friday before a Saturday holiday counts only through the closed-day clause.
+- crt-co-12jd-ao-2016-06-closures could say 24-11-110 controls.
