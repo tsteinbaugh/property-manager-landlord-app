@@ -2899,3 +2899,14 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - Quote check: 0 missing pieces across 17 rows (248 pieces), annotations cut; 45 planted pieces (including three annotation-only pieces) all caught; every id a row names exists; every source file is on disk.
 - `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 182 rows). `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 613 rule rows, staging included).
 - `courts-CO.csv` statuses unchanged.
+
+### Montezuma: round 1 (2026-12-05)
+- `check-montezuma-2026-12-05-r1.md`: 17 rows, 0 serious, minor findings in 7 rows. All 11 staging edits applied; the 2 contact edits applied by hand with the csv module.
+  - Notice periods: the 3-day and 5-day exceptions and the substantial-violation notice (13-40-107.5(4)) added in the eviction-papers and FAQ rows, with 13-40-108(2)'s victim-survivor steps.
+  - Writ: the abandoned-property point limited to 13-40-122.
+  - Weapons: judges and staff are exempt from screening only.
+  - Which orders govern: 2024-09 and 2026-02 acknowledged.
+  - 2026-02: the full garnishment list and vacated or satisfied judgments.
+  - 2018-04: the food exemption is "for a specific function".
+  - Contacts: the self_help email completed; the civil deputy added.
+- The checker answered all ten drafting questions and agreed with the drafter's readings.
