@@ -5101,7 +5101,56 @@
     }
   },
   "federalSections": {},
-  "cfr": {},
+  "cfr": {
+    "24-100.204": {
+      "lastSeenAmendment": "2017-01-03"
+    },
+    "16-682.3": {
+      "lastSeenAmendment": "2016-12-22"
+    },
+    "24-982.308": {
+      "lastSeenAmendment": "2016-12-22"
+    },
+    "24-982.310": {
+      "lastSeenAmendment": "2016-12-22"
+    },
+    "24-100.600": {
+      "lastSeenAmendment": "2017-01-03"
+    },
+    "12-1022.42": {
+      "lastSeenAmendment": "2017-01-01"
+    },
+    "12-1022.43": {
+      "lastSeenAmendment": "2017-01-01"
+    },
+    "24-100.7": {
+      "lastSeenAmendment": "2017-01-03"
+    },
+    "40-61.141": {
+      "lastSeenAmendment": "2016-12-02"
+    },
+    "40-61.145": {
+      "lastSeenAmendment": "2016-12-02"
+    },
+    "47-1.4000": {
+      "lastSeenAmendment": "2023-04-10"
+    },
+    "24-982.404": {
+      "lastSeenAmendment": "2024-06-06"
+    },
+    "24-982.451": {
+      "lastSeenAmendment": "2024-06-06"
+    },
+    "24-982.453": {
+      "lastSeenAmendment": "2016-12-22"
+    },
+    "24-982.507": {
+      "lastSeenAmendment": "2025-04-20"
+    },
+    "24-982.510": {
+      "lastSeenAmendment": "2016-12-22"
+    }
+  },
   "manualRecheck": {
     "case-hook-ladder-nalewaja": {
       "lastReminded": "2026-09-18"
@@ -5112,5 +5161,7 @@
     "mn-court-rules": {
       "lastReminded": "2026-10-05"
     }
-  }
+  },
+  "subjects": {},
+  "sources": {}
 }
