@@ -23,6 +23,9 @@ const KINDS = {
   // 55.1-1226(B)) pay one check to all the tenants unless they all agree
   // otherwise in writing; it's offered everywhere.
   REFUND_SPLIT: { label: "How the deposit refund is split", heading: "Deposit Refund Agreement" },
+  // Moving in before the lease starts (Taylor, 2026-12-05): the days before the
+  // start are under the Lease's terms, for the rent this sets (or none).
+  EARLY_POSSESSION: { label: "Moving in before the lease starts", heading: "Early Possession Agreement" },
 };
 
 // Each kind's answers: [key, type]. Yes/No answers start blank and count as
@@ -45,6 +48,13 @@ const FIELDS = {
     ["feeCharged", "yesNo"],
     ["feeAmount", "money"],
     ["feeDueDate", "date"],
+    ["otherTerms", "text"],
+  ],
+  EARLY_POSSESSION: [
+    ["possessionDate", "date"],
+    ["rentCharged", "yesNo"],
+    ["rentAmount", "money"],
+    ["rentDueDate", "date"],
     ["otherTerms", "text"],
   ],
   REFUND_SPLIT: [
@@ -127,6 +137,13 @@ function questionsLeft(kind, t = {}) {
     else if (t.feeCharged) {
       if (!t.feeAmount) left.push("feeAmount");
       if (!t.feeDueDate) left.push("feeDueDate");
+    }
+  } else if (kind === "EARLY_POSSESSION") {
+    if (!t.possessionDate) left.push("possessionDate");
+    if (t.rentCharged == null) left.push("rentCharged");
+    else if (t.rentCharged) {
+      if (!t.rentAmount) left.push("rentAmount");
+      if (!t.rentDueDate) left.push("rentDueDate");
     }
   } else if (kind === "REFUND_SPLIT") {
     if (!(t.shares || []).length || t.shares.some((s) => s.percent == null)) left.push("shares");
@@ -231,6 +248,18 @@ function terminationProblem(addendum, lease) {
   return null;
 }
 
+// Early possession must start before the lease does; a second one would bill twice.
+function earlyPossessionProblems(addendum, lease, others = []) {
+  const t = addendum.terms || {};
+  const refuse = [];
+  const warn = [];
+  const start = ymd(lease.startDate);
+  if (t.possessionDate && start && t.possessionDate >= start) refuse.push(`The lease already starts on ${longDate(start)}; early possession is before that.`);
+  if (others.some((o) => o.id !== addendum.id && o.kind === "EARLY_POSSESSION" && o.stage === "SIGNED")) refuse.push("This lease already has a signed early possession agreement. Change that one with your own addendum instead.");
+  if (t.rentCharged === true && t.rentDueDate && t.possessionDate && t.rentDueDate > t.possessionDate) warn.push("The rent for the early days is due after the tenants move in. Most landlords collect it, with the deposit, before handing over the keys.");
+  return { refuse, warn };
+}
+
 // A refund split's shares must be the lease's tenants (not guarantors) and,
 // once every share is filled in, add up to 100%.
 const splitTenants = (lease) => (lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR");
@@ -276,6 +305,7 @@ function addendumProblems(ctx) {
     return { refuse: p ? [p] : [], warn: [] };
   }
   if (addendum.kind === "REFUND_SPLIT") return refundSplitProblems(addendum, lease);
+  if (addendum.kind === "EARLY_POSSESSION") return earlyPossessionProblems(addendum, lease, ctx.others || []);
   return { refuse: [], warn: [] };
 }
 
@@ -302,7 +332,7 @@ function renderAddendum({ addendum, lease, entity }) {
   const title = `Addendum ${addendum.number}: ${heading}`;
   const intro = [
     `This Addendum ${addendum.number} changes the Residential Lease Agreement between ${landlord} ("Landlord") and ${list(tenants) || "Tenant"} ("Tenant") for ${address || "the Property"}, which began on ${longDate(lease.startDate)} (the "Lease").`,
-    ["TERMINATION", "REFUND_SPLIT"].includes(addendum.kind) ? "It takes effect when Landlord and every Tenant have signed it." : `It takes effect on ${longDate(t.effectiveDate)}.`,
+    ["TERMINATION", "REFUND_SPLIT", "EARLY_POSSESSION"].includes(addendum.kind) ? "It takes effect when Landlord and every Tenant have signed it." : `It takes effect on ${longDate(t.effectiveDate)}.`,
   ].join(" ");
 
   const paragraphs = [];
@@ -339,6 +369,16 @@ function renderAddendum({ addendum, lease, entity }) {
         : t.feeCharged === false ? "No early termination fee is charged." : "Early termination fee: ________",
     );
     paragraphs.push("The security deposit will be handled as the Lease and the law provide after Tenant moves out. This Addendum doesn't release Landlord or Tenant from anything owed under the Lease through the End Date, including damage beyond normal wear and tear.");
+    if (t.otherTerms) paragraphs.push(...t.otherTerms.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
+  } else if (addendum.kind === "EARLY_POSSESSION") {
+    paragraphs.push(`Landlord will give Tenant possession of the Property on ${longDate(t.possessionDate)} (the "Possession Date"), before the Lease's start date of ${longDate(lease.startDate)}.`);
+    paragraphs.push("From the Possession Date until the Lease starts, Tenant's use of the Property is governed by all of the Lease's terms, as if the Lease had begun, except for the rent this Addendum sets for that period. The Lease's Term, its end date and the rent due under it do not change.");
+    paragraphs.push(
+      t.rentCharged === true
+        ? `For the period from the Possession Date to the day before the Lease starts, Tenant will pay rent of ${t.rentAmount ? money(t.rentAmount) : "$________"}, due by ${longDate(t.rentDueDate)}.`
+        : t.rentCharged === false ? "No rent is charged for the period from the Possession Date to the day before the Lease starts." : "Rent for the early period: ________",
+    );
+    paragraphs.push("The condition of the Property on the Possession Date is its move-in condition under the Lease.");
     if (t.otherTerms) paragraphs.push(...t.otherTerms.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
   } else if (addendum.kind === "REFUND_SPLIT") {
     const names = new Map((lease.leaseTenants || []).map((lt) => [lt.tenantId, fullName(lt.tenant || {})]));
@@ -379,6 +419,21 @@ function terminationFee(addendum) {
   return { addendumId: addendum.id, description: `Early termination fee (Addendum ${addendum.number})`, amount: Number(t.feeAmount), dueDate: t.feeDueDate || null };
 }
 
+// A signed early possession agreement's rent, for Rent Tracker: its own row
+// before the lease's first (or added to the row of the month it's due in).
+function earlyPossessionRent(lease) {
+  const a = (lease.addenda || []).find((x) => x.kind === "EARLY_POSSESSION" && x.stage === "SIGNED");
+  const t = a?.terms || {};
+  if (!a || !t.possessionDate) return null;
+  return {
+    addendumId: a.id,
+    number: a.number,
+    from: t.possessionDate,
+    amount: t.rentCharged === true && t.rentAmount > 0 ? Number(t.rentAmount) : 0,
+    dueDate: t.rentDueDate || t.possessionDate,
+  };
+}
+
 // What a signed addendum changed, for the lease page: "Changed by Addendum N, effective [date]".
 function addendumEffects(addendum, lease) {
   if (addendum.stage !== "SIGNED") return [];
@@ -388,6 +443,7 @@ function addendumEffects(addendum, lease) {
   if (addendum.kind === "PET" && t.petDepositCharged === true && t.petDepositAmount > 0) effects.push({ term: "petDeposit", amount: Number(t.petDepositAmount), from: t.paymentDueDate || t.effectiveDate });
   if (addendum.kind === "PET" && t.petFeeCharged === true && t.petFeeAmount > 0) effects.push({ term: "petFee", amount: Number(t.petFeeAmount), from: t.paymentDueDate || t.effectiveDate });
   if (addendum.kind === "TERMINATION" && t.endDate) effects.push({ term: "endDate", date: t.endDate });
+  if (addendum.kind === "EARLY_POSSESSION" && t.possessionDate) effects.push({ term: "possessionDate", date: t.possessionDate });
   return effects;
 }
 
@@ -404,5 +460,6 @@ module.exports = {
   terminationMoveOut,
   terminationFee,
   addendumEffects,
+  earlyPossessionRent,
   refundSplit,
 };

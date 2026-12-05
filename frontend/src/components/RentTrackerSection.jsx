@@ -323,6 +323,7 @@ export default function RentTrackerSection({ leases, onJumpToPayment, onChange }
                     {rowLabel(row)}
                     {row.firstPeriod && <div className="text-xs text-stone-400">{firstPeriodNote(row.firstPeriod)}</div>}
                     {row.lastPeriod && <div className="text-xs text-stone-400">{lastPeriodNote(row.lastPeriod)}</div>}
+                    {row.earlyPossession && <div className="text-xs text-stone-400">Early possession from {shortDay(row.earlyPossession.from)}, {money(row.earlyPossession.amount)} (Addendum {row.earlyPossession.addendumNumber})</div>}
                   </td>
                   <td className="px-4 py-2 text-right text-stone-700">
                     {money(row.totalExpected)}

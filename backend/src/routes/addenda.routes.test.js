@@ -283,6 +283,21 @@ describe("addenda routes", () => {
     expect((await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send(charge)).status).toBe(409);
   });
 
+  it("lets the tenants move in early: refuses a date on or after the start, and Rent Tracker bills the early rent on its own row (2026-12-05)", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "EARLY_POSSESSION" });
+    const draftId = body.addenda[0].id;
+    expect(body.addenda[0].left).toEqual(["possessionDate", "rentCharged"]);
+    expect((await request(app).put(`${base()}/${draftId}`).send({ possessionDate: "2026-09-01" })).status).toBe(400);
+    await request(app).delete(`${base()}/${draftId}`);
+    const { id } = await signed("EARLY_POSSESSION", { possessionDate: "2026-08-25", rentCharged: true, rentAmount: 420, rentDueDate: "2026-08-25" });
+    const shown = (await request(app).get(base())).body.addenda.find((a) => a.id === id);
+    expect(shown.text.paragraphs[0]).toMatch(/possession of the Property on August 25, 2026.*start date of September 1, 2026/);
+    expect(shown.text.paragraphs[2]).toMatch(/\$420\.00, due by August 25, 2026/);
+    const rows = (await request(app).get(`/api/leases/${lease.id}/rent-tracker`)).body;
+    expect(rows[0]).toMatchObject({ dueDate: "2026-08-25T00:00:00.000Z", expectedRent: 420, earlyPossession: { from: "2026-08-25", amount: 420, addendumNumber: 1 } });
+    expect(rows[1]).toMatchObject({ dueDate: "2026-09-01T00:00:00.000Z", expectedRent: 1800, earlyPossession: null });
+  });
+
   it("splits the deposit refund by every tenant's signed agreement (2026-12-04)", async () => {
     const sam = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Sam", lastName: "Lee", applicationStatus: "APPROVED" } });
     await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: sam.id, role: "CO_TENANT" } });

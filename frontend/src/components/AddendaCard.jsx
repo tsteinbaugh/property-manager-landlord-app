@@ -106,6 +106,27 @@ function TerminationQuestions({ t, set }) {
   );
 }
 
+// Moving in before the lease starts (2026-12-05): the date, and the rent for
+// the early days, or none. Rent Tracker bills it on its own row.
+function EarlyPossessionQuestions({ t, set }) {
+  return (
+    <>
+      <Field label="The tenants move in on" help="Before the lease's start date. From then, the lease's terms apply; its term and rent don't change.">
+        <DateInput value={t.possessionDate} onChange={(v) => set({ possessionDate: v })} />
+      </Field>
+      <Charge label="Do you charge rent for the early days?" yes={t.rentCharged} amount={t.rentAmount} onYes={(v) => set({ rentCharged: v })} onAmount={(v) => set({ rentAmount: v })} />
+      {t.rentCharged === true && (
+        <Field label="That rent is due by" help="Rent Tracker shows it as its own row.">
+          <DateInput value={t.rentDueDate} onChange={(v) => set({ rentDueDate: v })} />
+        </Field>
+      )}
+      <Field label="Anything else you agreed (optional)" help="Printed as its own paragraph. Leave a blank line between paragraphs.">
+        <textarea rows={3} value={t.otherTerms || ""} onChange={(e) => set({ otherTerms: e.target.value })} className={input} />
+      </Field>
+    </>
+  );
+}
+
 // How several tenants split the deposit refund (2026-12-04): each tenant's
 // share, adding up to 100%. Every tenant signs it.
 function RefundSplitQuestions({ t, set, tenants }) {
@@ -187,6 +208,7 @@ function effectLine(e, number, terms = {}) {
   if (e.term === "petRent") return `Pet rent: ${money(e.amount)} a month more from the rent due ${formatDay(e.from)}, in Rent Tracker (changed by ${by}).`;
   if (e.term === "petDeposit") return `Pet deposit: ${money(e.amount)} more, due ${formatDay(e.from)}. Record it under Deposits held once it's paid.`;
   if (e.term === "petFee") return `Pet fee: ${money(e.amount)}, due ${formatDay(e.from)}.`;
+  if (e.term === "possessionDate") return `The tenants take possession ${formatDay(e.date)}, before the lease starts; any rent for the early days is in Rent Tracker (${by}).`;
   if (e.term === "endDate") return `The tenancy ends ${formatDay(e.date)}, on the Move-out card (changed by ${by}).`;
   return null;
 }
@@ -254,6 +276,7 @@ function Addendum({ a, data, base, onChange, onSigned }) {
         <>
           {a.kind === "PET" && <PetQuestions t={t} set={set} pets={data.pets} />}
           {a.kind === "TERMINATION" && <TerminationQuestions t={t} set={set} />}
+          {a.kind === "EARLY_POSSESSION" && <EarlyPossessionQuestions t={t} set={set} />}
           {a.kind === "REFUND_SPLIT" && <RefundSplitQuestions t={t} set={set} tenants={data.tenants} />}
           {a.kind === "CUSTOM" && <CustomQuestions t={t} set={set} />}
           {(data.education?.[a.kind] || []).length > 0 && (

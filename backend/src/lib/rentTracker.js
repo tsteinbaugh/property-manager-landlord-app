@@ -77,7 +77,7 @@ function periodRange(lease, today) {
 const { rentOn } = require("./rentSchedule");
 const { firstPartialPeriod, firstPartialRent, lastPartialPeriod } = require("./firstMonth");
 const { billingLease } = require("./moveOut");
-const { addedPetRentOn } = require("./addenda");
+const { addedPetRentOn, earlyPossessionRent } = require("./addenda");
 
 // What a lease must be loaded with for Rent Tracker: its move-out and its
 // signed addenda. Every caller (the lease page, payments, the settlement and
@@ -167,7 +167,25 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
     }
   }
 
-  return specs.map(({ period, dueDate, rent: expectedRent, petRent: expectedPetRent, firstPeriod, lastPeriod }) => {
+  // A signed early possession agreement (addenda.js, 2026-12-05): the rent for
+  // the days before the lease starts, due on its date. Its own row, keyed to
+  // the month it's due; in a month that already has a row, it's added there.
+  const early = earlyPossessionRent(lease);
+  if (early && early.amount > 0) {
+    const due = new Date(`${early.dueDate}T00:00:00Z`);
+    const key = monthStart(due);
+    const earlyPossession = { from: early.from, amount: early.amount, addendumNumber: early.number };
+    const same = specs.find((x) => x.period.getTime() === key.getTime());
+    if (same) {
+      same.rent = round(same.rent + early.amount);
+      same.earlyPossession = earlyPossession;
+    } else {
+      specs.push({ period: key, dueDate: due, rent: early.amount, petRent: 0, firstPeriod: null, lastPeriod: null, earlyPossession });
+      specs.sort((a, b) => a.period - b.period);
+    }
+  }
+
+  return specs.map(({ period, dueDate, rent: expectedRent, petRent: expectedPetRent, firstPeriod, lastPeriod, earlyPossession = null }) => {
     const periodKey = period.toISOString();
     const forPeriod = (category) =>
       relevantIncomes.filter((i) => i.category === category && monthStart(i.appliesToPeriod).toISOString() === periodKey);
@@ -240,6 +258,7 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
       isLateFeeWaived: isWaived,
       firstPeriod,
       lastPeriod,
+      earlyPossession,
       status,
       daysLate,
       payments,
