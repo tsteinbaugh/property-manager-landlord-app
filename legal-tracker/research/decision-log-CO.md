@@ -4308,3 +4308,5 @@ C.R.S. 13-6-407(2)(b), 410, 411.5; 13-22-311; 13-40-110, 111, 112, 113, 113.5, 1
 - **Baca, Cheyenne and Kiowa units:** the transcript handout and the which-orders row cover them; check each county's own listing (it may not be empty) and its return days (Kiowa's collections window is Monday-Thursday).
 - **Statewide 2021 FAQs for Tenants** (sites/default/files/2023-10/FAQs for Tenants English y Español 8.9.21.pdf) is still on the site and found by an eviction search; its CDC moratorium and 30-day notice answers expired in 2021. A statewide row could note it as outdated (as the Clear Creek sheriff's 2021 eviction information row does for a county).
 - The self-help centers list's 719-336-8928 for Baca, Kiowa and Prowers may be stale; earlier units' self-help contacts drawn from that list could be compared with the current Judges and Staff pages.
+
+Claude Code checked the Prowers Chief Judge Orders page (topic=56) in Chrome on 2026-12-05. It is empty there too: the page heading shows and no orders are listed. The plain fetch was not hiding content.
