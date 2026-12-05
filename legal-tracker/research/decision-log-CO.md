@@ -5179,3 +5179,13 @@ The VERIFIED Lincoln rows' statute and rule pieces, re-checked against C.R.S. ti
 - **`crt-co-16jd-which-orders-govern` (VERIFIED):** it says the listing holds three orders and calls Bent a later unit; once these rows merge, a notes-only fix can record that Bent's listing adds 2024-04 (Bent County only) and that the Bent courthouse rows exist. The 16th JD `courts-CO.csv` next_step likewise (Crowley remains).
 - **Bent County Resolution 2024-15** isn't on any judicial page; if the county publishes it, it would only add to the first-floor point, which stays for the courts.
 - **Crowley** (the 16th JD's last county court): check whether its listing carries a like firearms order.
+
+### Bent: rounds 1-3, rule 80 reads, merge (2026-12-05)
+
+- Round 1 (`check-bent-2026-12-05-r1.md`): 8 OK, 1 minor, applied. `crt-co-bent-returns`: the next-business-day mailing course now covers any weekday closure that isn't a legal holiday (a Friday closed for a Saturday holiday, as on Saturday, November 11, 2028; a closure for training or weather, as on Friday, December 4, 2026). Both dates' weekdays were checked.
+- Round 2 (`-r2.md`): 8 OK, 1 minor, applied. `crt-co-bent-clerk-filing`: the fee step asks for the case number only once the case has one.
+- Round 3 (`-r3.md`): all 9 rows OK, so the round is clean. One minor contact fix was applied: the courthouse contact's notes now add the state bar on carrying a firearm in a courthouse and its adjacent parking areas (C.R.S. 18-12-105.3).
+- Rule 80 reads (Claude Code): 18-12-105.3 read whole for the contact fix. It covers (1)(c) "A courthouse" and its adjacent parking areas. Its exceptions are in (2), including concealed-carry permit holders in the parking area only, and in (5), secure storage in a vehicle.
+- Spot-check against the saved 2026 C.R.S.: 13-40-111(1) (appear 7 to 14 days after issuing), 13-40-112(2) and (4) (mail by the next business day; business days exclude Saturdays, Sundays and legal holidays), 24-11-101(1) (Cabrini Day, the first Monday in October), 24-11-110 (continued to the next full business day, same time and place) and 18-12-105.3. All match.
+- Merged: 9 rows VERIFIED into `court-rules-CO.csv` and 6 contacts appended. Bent County Court and its Small Claims Division are RESEARCHED, and the 16th JD's next_step is updated. Staging was removed.
+- Leads: the Bent County Sheriff's civil pages, through Chrome; a notes-only fix to `crt-co-16jd-which-orders-govern`, which says the listing holds three orders; whether Crowley's order listing has a similar firearms order.
