@@ -4195,3 +4195,19 @@ There is no sheriff_civil row, since there is no sheriff source. The clerk row o
   - `crt-co-12jd-which-orders-govern` could point to the Rio Grande rows.
 - The Alamosa contact notes AO 2011-04's "Mineral court open 2nd and 4th Fridays, otherwise business at the Rio Grande court"; the Mineral County unit should check that line against 2011-04 and point to the Rio Grande contacts.
 - The other 12th JD counties (Conejos, Costilla, Mineral, Saguache) share the same district listing; their units need no district rows unless a listing differs.
+
+### Search-redo changes: independent check applied (2026-12-05)
+Report: `check-redo-serious-2026-12-05.md`. 1 SERIOUS and 11 MINOR; all 44 fixes applied to 12 VERIFIED rows.
+
+**Serious, Broomfield FED advisement:** the advisement says "Send your Answer and filing fee". A tenant pays no fee to answer an eviction (C.R.S. 13-32-101(1)(c)(V), read by Claude Code; 13-40-113.5(1)(c)(II)). The row now says the statutes control, and the course says not to treat an answer as defective for lack of a fee. The 2021 order's paragraph 1 now reads "all" FED and money cases.
+
+**Minor:**
+- **Jefferson small claims:** the brochure is measured against C.R.C.P. 520(b) and 345(c).
+- **Teller returns:** the course adds the 38-12-1502(1) 30-day filing wait and a path for a property in a housing program without a covered mortgage.
+- **Eagle, Lake and Summit small claims and mediation rows:** the 5th JD overview is cited, and 13-22-311(1) and (4) are stated.
+- **Clear Creek small claims and mediation rows:** the 5th JD volunteer mediator sentence is added.
+- **crt-co-adams-sc-no-local-info:** now states the 17th JD's May 29, 2020 mandatory mediation order for Adams money cases, which excludes evictions.
+
+**New row, staged:** the checker drafted `crt-co-adams-money-mediation-2020`. It is in `staging/court-adams-money.csv` (NEEDS_REVIEW) and needs independent check rounds before it merges.
+
+**Lead:** no row covers a Broomfield money case. Broomfield's money-case advisement and paragraph 9 of the 2021 order belong in one.
