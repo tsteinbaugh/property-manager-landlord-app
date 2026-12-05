@@ -3006,3 +3006,13 @@ C.R.S. 2-4-108; 13-6-403, 410, 411.5; 13-32-101(1)(c)(V); 13-40-104, 107.5, 108,
 
 ### Check
 `check-court-contacts.py`: OK (191 rows, 68 courts). `check-court-research.py CO`: OK (151 courts, 627 rule rows). `courts-CO.csv` statuses untouched. Next: rounds 1 to 3 of the independent check.
+
+### Eagle: round 1 (2026-12-05)
+- `check-eagle-2026-12-05-r1.md`: 14 rows, 0 serious, minor findings in 7 rows. All 21 staging edits applied, no contact edits. The doubled "no independent check yet" ending was cleaned up and round 1 recorded in every row.
+  - Exhibits: uploading into the case file only where a non-attorney may e-file.
+  - Clerk filing: notes on window hours.
+  - Returns: 2026-10's division of cases.
+  - Service fees: 30-1-106(2)-(3), both readings of the $35 notice fee, and the $20 kept.
+  - Eviction papers: Rule 304(d)(1)'s workplace service.
+  - Writ: the 10- or 30-day wait, and (gg)'s $200 cap with the $185 already charged.
+  - Out-of-date guides: three more statements measured, and the day count stated as 2-4-108 and Rule 306(a)(1) word it (every day counted; whether either governs a pre-filing notice is open).
