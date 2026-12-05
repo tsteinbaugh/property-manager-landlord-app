@@ -3443,3 +3443,11 @@ county.pueblo.org answers the shell with a Cloudflare challenge (see `~/local-co
   - 38-12-402(1).
 - **Spot-check:** 1.12.010(A), 13-10-113(1)(a), (b) ($2,650, adjusted each January 1), 7.16.230(A), 38-12-402(1), 17.04.040(B). All match.
 - **Result:** 16 rows VERIFIED (inactive) and 52 citation lines VERIFIED. The places-CO next_step reads "Done 2026-12-05", with the leads.
+
+### Adams County: parked (2026-12-05)
+
+The ordinances page loaded normally in Taylor's Chrome. My first check matched the word "captcha" in the page's signup form; it is not a bot check. The page links two sources:
+- the County Code on enCodePlus (online.encodeplus.com/regs/adamscounty-co-cc);
+- the Development Standards and Regulations on municipalcodeonline.com.
+
+The shell gets only enCodePlus's viewer frame, because the code text loads by script, and no data endpoint was used. In Chrome the code displays, but no file of any size saves from online.encodeplus.com, even after Taylor set the site to Allow. The same happened with Loveland's Title 18. Adams County is parked with that next step in places-CO.
