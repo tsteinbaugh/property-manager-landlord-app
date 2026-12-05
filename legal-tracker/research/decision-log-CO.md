@@ -3137,3 +3137,12 @@ C.R.S. 13-6-410, 411.5; 13-40-104, 107.5, 108, 110, 111, 112, 113, 113.5, 115, 1
 ### Check
 `check-court-research.py CO`: OK (151 courts, 638 rule rows, the 11 staging rows included). `courts-CO.csv` statuses untouched (Teller County Court and its Small Claims Division stay NOT_STARTED until the merge). Next: rounds 1 to 3 of the independent check.
 - Claude Code's review before round 1: builder rerun (221 pieces, 0 missing; 33 of 33 negatives caught); the CARES, 38-12-1502 and cautious 30-day wording matches the VERIFIED Eagle rows; 5 contact rows added to court-contacts-CO.csv by csv module. Fetching: co.teller.co.us document links 313 and 314 answered 301 to the county home page (the county moved to tellercounty.gov); both PDFs saved from tellercounty.gov, the county's current official site, linked from its old sheriff page (FAILURES.txt).
+
+### Teller: round 1 (2026-12-05)
+- `check-teller-2026-12-05-r1.md`: 11 rows, 0 serious, minor findings in 4 rows. All 8 staging edits and 2 contact edits applied.
+  - Eviction overview: a summary sentence said the page's 10 days is right wherever the CARES Act doesn't cover the property. That overstated the row's own open question on 38-12-1502(1), the same pattern as Eagle's round 2 error. The sentence was rewritten, and the repeat-violation and nuisance ten-day notices ((e.5), (j)) added.
+  - Clerk filing: 2022-7's automatic reset to the next open business day added to the closure course; the "except for State Holidays" source corrected.
+  - FED order and exhibits: 2025-06's full caption, which also names the Fourth Judicial District.
+  - Service fees: (b.5)'s $20 not-served limit is for a summons only; a co-tenant served at another time is a separate service.
+  - Contacts: the stale "not saved" notes in the 4th JD Teller clerk and El Paso self-help rows now point to the new Teller rows.
+- The drafter's open points (2025-06's reach, ZIP-code mileage under (gg), the $500 sale deposit) were judged rightly left open or measured.
