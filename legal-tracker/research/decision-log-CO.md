@@ -4482,3 +4482,12 @@ The calendar was recomputed again, and it matches.
 
 ### Lead: round notes missing in earlier units' rows (2026-12-05)
 About 130 VERIFIED rows from earlier units still end their notes with "Drafted ...; no independent check yet.", for example the 4th JD, El Paso, Montrose, Larimer, Boulder and Pueblo rows. Their check rounds and merges are recorded in this log and in their `check-<unit>-*-r1..r3.md` reports; per-row round notes started later. A notes-only fix can append each row's rounds from those reports.
+
+### Grand: round 3, rule 80 reads, merge (2026-12-05)
+`check-grand-2026-12-05-r3.md`: 9 OK, 1 MINOR, 0 serious; both edits are applied.
+- 13-6-410's record sentence is now in the quote.
+- "so far as the directive would keep ..." now matches the 15th JD row.
+
+Claude Code read 13-6-410's record sentence in the 2026 text. The five-rule spot-check matched. All 10 rows are VERIFIED and merged, and the staging file is removed. Grand County Court and its Small Claims Division are RESEARCHED.
+
+Lead: `crt-co-moffat-sc-tuesday-returns` and `crt-co-routt-sc-returns-mediation` state the same 13-6-410 record sentence without quoting it.
