@@ -3270,3 +3270,28 @@ C.R.S. 13-6-410, 411.5; 13-40-108, 110, 111, 112, 113, 113.5, 115, 122; 13-52-11
   - Service fees: the $35 for serving a motion fits (a.5) only if a motion is "other writ of process", left open as for a notice.
   - Writ: the course's "more than $200 in all" trigger now follows round 1's two readings of (gg).
 - Round 1's fixes all hold, read against 30-1-104(1)(gg), (h.5), (b.5), 30-1-105.5, C.R.C.P. 304 (whole) and 13-40-113.5(1)(a). The lead now covers the VERIFIED Eagle and Teller writ rows too (one-cap reading of (gg) only).
+
+### Lake: round 3, rule 80 reads, spot-check, merge and targeted fixes (2026-12-05)
+- **Round 3** (`check-lake-2026-12-05-r3.md`): 10 rows, 0 serious, minor findings in 3 rows. All 5 staging edits applied; no contact edits.
+  - Eviction service: "at least" 14 or 15 days, as Rules 355(a) and 515(a) say.
+  - Small claims: "recovery of a security deposit", as 13-6-411.5(2) says.
+  - Writ: 30-1-116(1) for "Payment may be required in advance".
+- **Rule 80 reads of round 3's changes (Claude Code):** Rules 355(a) and 515(a) ("at least" 14 and fifteen days), 13-6-411.5(2), and 30-1-116(1) ("every officer shall collect every fee ... in advance, if the same can be ascertained", except as 30-1-106 provides). All hold.
+- **Spot-check (five rules, official text):**
+  1. 13-6-411.5 with the part 1 index.
+  2. 9058(c), 2023 CO 24 and 38-12-1502: the service row's sentences match the VERIFIED Teller wording.
+  3. 13-40-122(1), (a.5) and (2.5), and 115(3).
+  4. 30-1-104(1)(gg), (a.5), (b.5) and (h.5)(II), and 30-1-105.5 and 116(1).
+  5. 13-40-108(1)-(2) (posting after attempts on two separate days; victim-survivor posting plus certified mail), 13-40-112(1)-(3) (posting plus first-class mail by the next business day; at least seven days before the appearance), and 113.5(1)(a).
+  
+  All five rows match.
+- **Merge:**
+  - 10 rows VERIFIED and appended (court layer). Earlier rows unchanged apart from the targeted fixes below. Staging removed. court-rules-CO.csv now has 648 rows.
+  - courts-CO.csv: Lake County Court and its Small Claims Division are RESEARCHED, and the 5th JD line says Lake is done.
+  - Guards OK.
+- **Targeted fixes to VERIFIED rows (Claude Code, 2026-12-05):**
+  - crt-co-eagle-sheriff-writ: (gg)'s $200 limit given both readings in the rule and the course (one limit for service and execution together, or one for each; for the courts), as the Lake row words it.
+  - crt-co-teller-sheriff-writ: the course's $200 trigger given both readings ($60 + $60 is under either).
+  - crt-co-eagle-sc-not-published, crt-co-teller-sc-not-published and crt-co-montezuma-sheriff-faq-outdated: "recovery of a security deposit" as the statute words it.
+  
+  30-1-104(1)(gg) read whole in the official 2026 text.
