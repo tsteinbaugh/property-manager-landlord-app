@@ -4014,3 +4014,13 @@ Report: `check-las-animas-2026-12-05-r1.md`. 10 rows: 2 OK, 8 MINOR, 0 serious. 
 **Contacts:** the clerk contacts keep the court's published "counter or by mail", since they state the court's practice, and the rows carry the course.
 
 **Lead for a targeted fix:** VERIFIED clerk-filing rows in earlier units that offer mail filing for a new eviction may need the same 13-40-112(2) caution.
+
+### Las Animas and the 3rd JD: round 2 applied (2026-12-05)
+Report: `check-las-animas-2026-12-05-r2.md`. Of 10 rows, 7 are OK, 3 MINOR and 0 serious; all 4 staging edits and 2 contact edits are applied.
+
+Minor fixes:
+- **18-06:** the order's signature is back after its date in the quote.
+- **Clerk filing:** the fee-waiver sentence now covers only later papers.
+- **Sheriff service:** co-tenants served together pay the zone fee once (105.5(2)).
+
+Contacts: lines 235 and 238 no longer offer mail for a new eviction. No page read publishes mail as a filing route; the one mailing address is collections'. This supersedes round 1's choice to keep the clerk contacts' "counter or by mail".
