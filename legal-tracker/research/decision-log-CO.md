@@ -4350,3 +4350,22 @@ Report: `check-prowers-2026-12-05-r1.md`. 5 OK, 5 MINOR, 0 serious; all 18 stagi
   - (1)'s availability clause and its compelling-reasons example;
   - the five-day objection.
 - **Which orders govern:** the empty listing isn't proof that no order exists. The notes record the Chrome check.
+
+### Prowers and the 15th JD: round 2 applied (2026-12-05)
+Report: `check-prowers-2026-12-05-r2.md`. 6 OK, 4 MINOR, 0 serious; all 7 edits are applied.
+
+**Round 1 was applied short.** Claude Code's apply script read only "Replace:" and "In `field`, replace:", so it silently skipped round 1's five edits labeled "Replace (quote):", "Replace (citation):" or "Replace (notes):". As a result, three rows stated things their quotes didn't support. Round 2 caught this and re-proposed the four quote and citation edits; the notes edit isn't needed, since the Chrome check is in this log.
+
+The script now:
+- reads "Replace (field):";
+- refuses to write if it finds any replace marker it can't parse.
+
+Every other check report today used the recognized forms, so no earlier unit is affected.
+
+Round 2's own fixes:
+- **Transcripts:** the quote now carries D.3(a)'s ADA sentence.
+- **Mediation:** the quote now carries 13-22-311(1)'s compelling-reasons sentence.
+- **Small claims:** the 24-11-101(1)-(2) pieces are in the quote and the citation.
+- **Returns:**
+  - December 25, 2029 and January 1, 2030 are back-to-back Tuesday holidays: file December 26, 2029 or later.
+  - A spurious `[...]` is removed.
