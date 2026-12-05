@@ -4590,3 +4590,10 @@ Report: `check-archuleta-2026-12-05-r1.md`. 7 OK, 3 MINOR, 0 serious; all 7 stag
 - **"certain" paper filings:** the clerk scans and uploads "certain paper filed documents" (2016-9); restored in the clerk and 2016-9 rows.
 - **Mediation:** the request stays with the Office of Dispute Resolution, which schedules the mediation under 13-40-110(1)(c); the providers list is no longer read as a route around it.
 - A wrong file path in the clerk row's notes is corrected.
+
+### Archuleta: round 2, spot-check, merge (2026-12-05)
+`check-archuleta-2026-12-05-r2.md`: 10 OK, 0 MINOR, 0 serious; no edits. The checker read 2016-9's page image itself ("Gregory G. Lyman, Chief Judge"; the restored "certain"); the one quote piece not in the OCR text is that name, matched against the image. A clean round, so the checks stop at round 2 (SOP rule 80); no row was edited after round 2, so no rule 80 reads were needed.
+
+Claude Code's spot-check of five rules against the 2026 C.R.S. text matched: 13-40-110(1)(a) and (d) (affidavit grounds; dismissal without prejudice); 13-40-111(1) (7 to 14 days; no default before close of business); 13-40-112(3) (service at least seven days before); 13-40-113.5(1)(b), (e) (pro se e-filing; the court serves a paper filing free); 30-1-104(1)(gg) ($200 actual expenses, more past two hours, after a detailed accounting; transportation once per location). All 10 rows are VERIFIED and merged, the 5 contacts appended, and the staging file removed. Archuleta County Court and its Small Claims Division are RESEARCHED.
+
+Leads (from drafting): the Archuleta County Sheriff's site (Chrome, from an official page); `crt-co-6jd-which-orders-govern` can name 2016-9; whether 2016-9 governs in La Plata and San Juan too (its caption names all three counties; only Archuleta's listing carries it); the 6th JD overview names A. Nathaniel Baca where the Judges and Staff pages list David Ottman (no row relies on it).
