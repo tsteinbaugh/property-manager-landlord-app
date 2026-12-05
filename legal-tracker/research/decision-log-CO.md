@@ -3972,3 +3972,29 @@ C.R.S. 13-6-407(2)(b), 410, 411.5, 501(5); 13-40-110, 111, 112, 113, 113.5, 115,
 - **Las Animas County Sheriff's civil practice:** no official page links it. If Claude Code can find the county or sheriff site by an allowed route (Taylor's Chrome), the sheriff rows (service fees, eviction service, writ, landlord lien if published, collection fees) can replace or add to the two statute-only rows, measured against 30-1-104 to 116, 13-40-108, 111, 112, 122 and 38-20.
 - The Judicial Branch site search returned "No results found." for every query in this unit, including "Las Animas" alone; earlier units' "no results" searches may be weaker evidence than they look.
 - Huerfano County Court (a later unit) shares 18-06 and 22-09; its unit needs no new district rows unless its listing differs.
+
+### Site search evidence void (2026-12-05)
+Every saved Judicial Branch site search, 74 in all units, used `?keys=`. The site ignores that parameter, so it always shows "No results found". Claude Code checked this in Chrome and with a plain fetch: the working parameter is `?search_api_fulltext=`, which returns real results (113 for "Mesa small claims").
+
+So any "a site search returned 'No results found'" is no evidence. A targeted redo of the VERIFIED rows that rely on one is running (`check-search-redo-2026-12-05.md`), and the Clear Creek and Las Animas checkers apply the same rule to their staging rows.
+
+Lesson: test a search tool with a query that must return results before treating "none" as evidence.
+
+### Clear Creek: round 1 applied (2026-12-05)
+Report: `check-clear-creek-2026-12-05-r1.md`. 11 rows: 5 OK, 6 MINOR, 0 serious. All 19 staging edits and 2 contact edits are applied.
+
+**Returns row:**
+- Rule 312(a)'s backward count is added.
+- The 13-40-110(3.5) disclosure is added.
+
+**Service fees:**
+- The co-tenant prepayment wording is added.
+- The fee-bill step is now no wider than (h.5)(II).
+
+**Eviction service:** the return date now agrees with the returns row.
+
+**Collection fees:** the quote now reaches (y)'s $100 cap.
+
+**Guides:** Columbus Day is now counted, under 306(a)(1)-(2).
+
+**Search fix:** the returns and small claims rows (and the small claims clerk contact) no longer rest on the void searches. "Not published" now rests only on the six court pages read.
