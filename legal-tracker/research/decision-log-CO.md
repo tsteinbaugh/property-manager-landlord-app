@@ -4102,3 +4102,24 @@ Report: `check-clear-creek-2026-12-05-r3.md`. 11 rows: 6 OK, 5 MINOR, 0 serious.
 - Earlier service-fees rows may quote 105.5(1)'s "Except as provided in subsection (2)" in `rule` without it in `quote`.
 
 Wording fix (Claude Code, 2026-12-05): in the 6 clerk rows the mail-filing fix touched, the fee-waiver sentence now reads "file later papers at the counter (window) or by mail", so a new eviction stays at the counter.
+
+### Targeted fix: site searches redone (2026-12-05)
+Report: `check-search-redo-2026-12-05.md`. It covers 78 rows: 22 OK, 47 MINOR and 9 SERIOUS. The report proposed 274 field edits and 14 contact edits, and all are applied (76 rows changed).
+
+The searches were redone with `search_api_fulltext`: 84 requests, all answered 200. The files are saved in `~/court-corpus-build/CO/search-redo/`.
+
+No rule, quote or citation now cites a site search. The search results are recorded in the notes only.
+
+**Serious findings, now in the rows:**
+- **Broomfield eviction papers:** Broomfield publishes a 2021 eviction and money case management order and an FED advisement. Both require both parties at the return in person, and hearings are by WebEx. The row now states them, says the advisement is served with the summons, and holds that 13-40-113.5(1)(a) (remote appearance) controls.
+- **Jefferson small claims brochure:** the 1st JD's "Small Claims Cases" brochure (12/13/2018) is now measured in the row.
+- **Teller eviction order:** Division T's July 10, 2023 eviction order requires a C.A.R.E.S. Act Affidavit at filing. It is still on the site, and the 2026 order doesn't say it replaces it. The course now files the affidavit, with Option A only where no ground of coverage applies.
+- **5th JD mediators:** the 2024 overview's volunteer mediators for small claims now appear in the Eagle, Lake and Summit small claims and mediation rows.
+
+**Claude Code's read:** machine-checked the key new quote pieces against the saved files ("Both parties are required to appear at the Return Date", the C.A.R.E.S. affidavit sentence, the 5th JD mediator sentence, the WebEx sentence).
+
+**Lesson:** a search tool must be tested with a query that has to return results.
+
+**Leads:**
+- Clear Creek (5th JD) small claims and mediation rows: add the 5th JD volunteer mediator sentence.
+- The Broomfield page's media/7297 is the 17th JD's May 29, 2020 mandatory mediation order for Adams money cases (evictions excluded). Measure the Adams rows against it.
