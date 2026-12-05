@@ -14,13 +14,13 @@ Each row was read from the official text on 2026-12-04: the legislature's or cod
   - **AL:** the older double-rent statutes (title 35, ch. 9).
   - **AR:** § 18-17-401(c) (the consented holdover's tenancy) and the emergency 10% limit (§ 4-88-303).
   - **CA:** holdover damages (CCP 1174).
-  - **DC:** 14 DCMR 308-311 (deposit and interest) and the rent-increase filing rules.
+  - **DC:** the rent-increase filing rules. (14 DCMR 308-311, deposit and interest, read 2026-12-05 for the deposit interest work.)
   - **GA:** retaliation (§ 44-7-24) and holdover.
   - **HI:** § 666-5 and the current Maui proclamation.
   - **MI:** the exceptions in MCL 554.633(1)(l) (the rows' three permitted changes on 30 days' notice) and § 554.607.
   - **MP:** EO 2026-020 (governor.cnmi.gov refused).
   - **NY:** holdover damages.
-  - **PA:** § 501(e) (lease waiver of the notice to quit) and the 2026 parking-fee act.
+  - **PA:** the 2026 parking-fee act. (§ 501(e) read 2026-12-05 on palegis.us in Chrome: the notice "may be for a lesser time or may be waived by the tenant if the lease so provides", which `notice-to-quit-waiver-pa` and the PA education rows follow.)
   - **TN:** § 66-28-201(c) (the consented holdover's tenancy) and § 66-7-109 (outside the Act's counties).
 - **Absence searches not re-run:** "no rent-increase notice statute" in IL, KS, KY and MO rests on the library's earlier ILCS, KSA, KRS and RSMo absence searches, not a fresh search.
 
