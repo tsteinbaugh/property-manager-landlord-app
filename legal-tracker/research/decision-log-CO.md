@@ -3374,3 +3374,26 @@ C.R.S. 13-1-120; 13-6-403, 405, 406, 407, 410, 411.5, 412; 13-40-108, 110, 111, 
   - 19-02 audio: 411(a)'s sentence added to `quote`.
   - Clerk filing: "ID where required" added to the email steps.
   - 2011 handbook: an LLC and a for-profit corporation's representatives stated separately, as 13-6-407(2)(a) and the VERIFIED co-rule-509-b1 row do.
+
+### Moffat and the 14th JD: round 3, rule 80 reads, spot-check and merge (2026-12-05)
+- **Round 3** (`check-moffat-2026-12-05-r3.md`): 16 rows, 0 serious, minor findings in 3 rows. All 4 staging edits applied; no contact edits.
+  - Clerk filing: the case number goes on the paper and in the subject line.
+  - Service fees: a co-tenant served at another time is a separate service at the full total.
+  - Collection fees: a garnishment writ may be served by another adult (C.R.C.P. 403 to 304), but a writ of execution binds property only once delivered to the sheriff or other officer (13-52-111, quoted).
+- **Rule 80 reads of round 3's changes (Claude Code):** 13-52-111 read whole ("no writ of execution shall bind ... until the writ is delivered to the sheriff or other officer for execution"; returnable ninety days), and the collection row's course splits garnishment and execution accordingly. C.R.C.P. 411(a)'s 35-day docketing sentence read against the audio row. The email guideline is on the county page. All hold.
+- **Spot-check (five rules, official text):**
+  1. 13-40-112(1)-(3): summons timing and who may serve.
+  2. 13-40-113.5(1)(a): remote appearance.
+  3. C.R.C.P. 411(a) and 13-6-410: appeal steps and the audio recording.
+  4. 30-1-104 ((a.5), (b.5), (h.5), (gg)) and 30-1-105.5: sheriff fees.
+  5. 13-6-411.5: small claims venue.
+  
+  All five rows match.
+- **Merge:**
+  - 16 rows VERIFIED. The 4 14th JD district rows go before the first Denver County Court row (a new district); the 12 court rows go at the end.
+  - Earlier rows asserted unchanged and in order. Staging removed. court-rules-CO.csv now has 664 rows.
+  - courts-CO.csv: the 14th JD district court, Moffat County Court and its Small Claims Division are RESEARCHED.
+  - Guards OK.
+- **Leads (not done):**
+  - Save C.R.C.P. 5 from the official source and measure 2025-02's district-court side.
+  - crt-co-22jd-ao-2026-02-paper-filings needs the same C.R.C.P. 305(e) sentence and district-court hedge.
