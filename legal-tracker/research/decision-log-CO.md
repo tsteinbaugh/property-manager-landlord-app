@@ -2801,3 +2801,22 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - Eviction papers: the notes now say 504 was read.
   - Small claims: 504(a), not 515(a), for the sheriff's 15 days.
 - The checker confirmed round 1's contact edits (a6f453a) are in and right.
+
+## Morgan rows: round 3, reads, spot-check and merge (2026-12-05)
+- **Round 3:** `check-morgan-2026-12-05-r3.md`. 0 serious, minor findings in 3 rows (9 edits, all applied); rounds 1-2 hold; 202 quote pieces found.
+  - Service and returns: the landlord's disclosure of a consenting victim-survivor on the complaint or with the return (13-40-110(3.5)).
+  - Service fees: "actually and necessarily traveled".
+  - Collection fees: the 12.00 kept on an unserved show-cause notice is left for the courts, since (b.5) covers only a summons.
+- **Rule 80 reads (Claude Code):** all match.
+  - 13-40-110(3.5) read whole; the statewide row crt-co-complaint-remote-and-type already carries it, so the VERIFIED Delta and Logan rows are covered through it.
+  - 30-1-104(1)(b.5) and (h.5)(I).
+- **Spot-check (Claude Code):** all match the rows.
+  - 13-40-108(1)-(2), victim-survivor service.
+  - 13-40-111(1) and 112(1)-(3), summons timing and service.
+  - 13-40-122(1)(a)-(c), writ waits, with 115(3).
+  - 30-1-104(1)(b.5), (h.5), (gg), sheriff fees.
+  - 13-40-110(1)(a), (3.5), mediation and disclosure.
+- **Merged:**
+  - 13 court rows VERIFIED at the end, read back field by field; earlier rows unchanged; staging removed.
+  - Morgan County Court and its Small Claims Division are RESEARCHED. No district row was added.
+  - Guard: 151 courts, 596 rule rows OK.
