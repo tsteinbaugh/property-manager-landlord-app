@@ -2921,3 +2921,23 @@ Every quote was machine-checked against the saved text (each piece split on `[..
   - Eviction papers: 13-40-107 cited.
   - FAQ: the small claims venue the page names is one 13-6-411.5 allows.
 - The checker read the round 1 notice-period fixes against the statutes, and they hold.
+
+## Montezuma rows: round 3, reads, spot-check and merge (2026-12-05)
+- **Round 3:** `check-montezuma-2026-12-05-r3.md`. 1 serious, 2 minor, 14 OK (6 edits, all applied); rounds 1-2 hold; 248 quote pieces found.
+- **Serious:** `crt-co-montezuma-sheriff-faq-outdated` let a landlord file a property damage claim in small claims where the rental is, even against a tenant who has moved away. That is lesson 6's case. 13-6-411.5(2) speaks of "the defendant's property", and the VERIFIED venue rows leave a landlord's own claim to the courts. The row now restates venue as the statute words it, keeps the cautious course (file where a defendant lives, works, studies or has a business office), points to `co-rule-small-claims-venue-check-before-filing`, and tells the landlord not to use the FAQ page for where to file.
+- **Minor:**
+  - Writ: 30-1-104(1.5) worded as a duty, and the landlord's pet duties when the tenant is away (13-40-122(2.5)(a)(III)).
+  - Remote: the 2024-09 written request 48 hours ahead added to the course.
+- **Rule 80 reads (Claude Code):** both match.
+  - 13-6-411.5 read whole against the venue fix.
+  - 13-40-122(2.5) read whole against the pets step.
+- **Spot-check (Claude Code):** all match the rows.
+  - Small claims venue: 13-6-411.5.
+  - Notice service: 13-40-108(1)-(2).
+  - Summons service: 13-40-112(1)-(3).
+  - Writ timing, fee and pets: 13-40-122(1)(a)-(c), (2.5); 30-1-104(1)(gg), (1.5).
+  - Remote appearance: 13-40-113.5(1)(a), read earlier the same day.
+- **Merged:**
+  - 17 rows VERIFIED: 5 district rows before the first Denver County Court row, as a new district; 12 court rows at the end.
+  - Read back field by field; earlier rows unchanged; staging removed.
+  - The 22nd JD, Montezuma County Court and its Small Claims Division are RESEARCHED.
