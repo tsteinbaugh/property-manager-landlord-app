@@ -3182,3 +3182,76 @@ C.R.S. 13-6-410, 411.5; 13-40-104, 107.5, 108, 110, 111, 112, 113, 113.5, 115, 1
   - crt-co-mesa-sheriff-civil-service and crt-co-douglas-sheriff-service-request join 30-1-105.5(1) and (2) with "and". Morgan and Otero need a read.
   - crt-co-4jd-cjo-2025-06-exhibits and crt-co-4jd-transcripts-no-audio rest on orders tagged for El Paso only.
   - Other merged writ rows may leave out 122(1)(a)'s (a.5) opening.
+
+### Lake: drafting (2026-12-05)
+Phase 4, unit 23 (busiest first): Lake County Court (Division F, the Lake County Combined Court in Leadville) and its Small Claims Division. The 5th JD district rows already exist (`crt-co-5jd-*`, VERIFIED in the Eagle unit), so this unit has no district rows. 10 rows in `staging/court-lake.csv`, all NEEDS_REVIEW, last checked 2026-12-05:
+- court layer, Lake County Court: 9 (four of them the Lake County Sheriff's practice, filed under the court it serves, as in the earlier units);
+- court layer, its Small Claims Division: 1.
+
+Every quote was machine-checked against the saved text (each piece split on `[...]`, whitespace collapsed, curly quotes and dashes folded, Unicode compatibility folding, a hyphen at a line break joined), with case annotations cut out first (Lexis rule files after their "Annotations" heading; C.R.S. ANNOTATION blocks to the next section heading): 163 pieces, 0 missing. 29 planted negative tests were all caught: near misses on every row (for example a transposed fax number, the staff meeting on the first Monday, lunch to 1:30, phone payments at ext 8, "at least 48 hours in advance" in the county page's virtual line, a transposed Courtroom F code, "require WebEx" in the 2022 order, 2026-13's "Floyed" corrected to "Floyd", Division G, Thursday office hours, two weeks for an interpreter, "is a defense" in 13-40-110, $25 for unserved papers, a $15 second process, $7.00 for Zone 2, four attempts, "number of papers" in (h.5)(II), a $45 notice to quit, "older than eighteen" in 13-40-108, 5-7 days for a writ, $250 to execute, "three hundred dollars" in (gg), a $25 garnishment, "sixty days" in 13-52-111, the plaintiff's property in 13-6-411.5(2), and "shall be considered" in 2024-6), and three pieces present only in annotations (title 13's "An actual appearance always cures a", the Rule 304 comment on 304(g), title 30's "This section is penal and must be"), each confirmed present in the raw file first. The builder checks that every id a row names exists, that no id is already merged, and that every notes field ends with "Drafted 2026-12-05; no independent check yet." exactly once. Tools: `~/court-corpus-build/CO/tools/build-lake-staging.py` (with `--negative-test`) and `lake-rows.py` (statute and rule constants copied from `teller-rows.py`, the 5th JD order constants from `eagle-rows.py`).
+
+### Saved (`~/court-corpus-build/CO/courts/lake/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- Fetched earlier in the unit (13 saved files, 2026-12-05T05:01:30Z to 05:03:22Z); nothing was fetched while drafting. Every response was 200; no 403, 429, CAPTCHA, bot page, wrong redirect or timeout (`FAILURES.txt`). No `needs-taylor.md` item.
+- coloradojudicial.gov (9): the Lake County page; the Lake County Combined Court location page; Judges and Staff; Livestream and Virtual Courtrooms; Collections & Payments D05 - Lake County; the Chief Judge Orders and Directives listing for Lake (one page); the Lake County Resource List (media/6731, a Word file; text in `txt/media-6731.txt`); site searches for "Lake County eviction" and "Lake County small claims" (both "No results found.").
+- lakecountyco.gov (4): the county home page and site map (which links the Sheriff page), the Sheriff page (/232/Sheriff) and Civil Process (/544/Civil-Process).
+- Read from the Eagle unit's saved copies, not re-fetched: 5th JD orders 2026-13 (media-21444), 2026-14 (media-21445), 2024-6 (media-13828) and the 2022 COVID-19 rescission (media-5609, OCR text); the statewide E-Filing for Non-Attorneys page (`eagle/txt/e-filing-non-attorneys.txt`). 15 U.S.C. 9058 and 2023 CO 24 from `CO/federal/` and `CO/opinions/`.
+
+### District orders (the 5th JD listing for Lake)
+- Lake's listing has nine items, the same nine as Eagle's (2026-12, 2026-14, 2026-10, 2026-9, 2026-13, 26-8, 2024-6, the March 7, 2022 rescission, 2020-101), each tagged for all four counties, so `crt-co-5jd-which-orders-govern` covers them. (The unit brief said seven; the saved listing has nine, and they match Eagle's.)
+- Lake-specific content: 2026-13 sends a Lake County Court case on Judge Floyd's recusal alternately to Judges Causey and Balten, the chief judge making the final assignment (printed "Judge Chris Floyed recuses herself"); 2026-12 names Chris Floyd (Lake) among the county judges who may sit as district judges. Stated in `crt-co-lake-returns-not-published`.
+- No local rules; no 5th JD order on e-filing, filing method, fees, closures, mediation, evictions or small claims.
+
+### Findings
+- **Filing:** Lake County Combined Court, 505 Harrison Avenue, Leadville (PO Box 55); Monday-Friday 8:00-12:00 and 1:00-5:00, the clerk's office closed daily 12:00-1:00 for lunch, and the court closed 11:00-12:00 on the second Monday of each month (staff meeting); phone (719) 293-8100 ext. 9; fax (719) 293-7420; lakeclerks@ listed as the location's email (not as a filing route); Clerk of Court Chelsea Hogan, (719) 293-8105. Payments: window 8-12 and 1-5, by phone at ext 9, by mail (check or money order); Collection Investigator Office 719-293-8107.
+- **Judges:** one county court judge, M. Chris Floyd (Division F); no magistrate listed; District Court Judge Catherine J. Cheroutes (Courtroom C). No return days published.
+- **Remote:** the county page: to appear virtually "before Judge Scott in County Court, you or your attorney must file a motion in advance of your scheduled court date"; the virtual page requires prior approval; Courtroom F code 2661 419 6499, phone 720-650-7664 then pound twice; a Spanish interpretation phone line.
+- **Self-help:** the 5th JD coordinator (Claudia Gallardo), 970-328-7036, 05selfhelp@; Friday virtual office hours 11-1 by Webex; no walk-in hours in Leadville. The resource list: Colorado Legal Services, the Colorado Bar Association, UAACOG housing; interpreters at (970) 328-8563 at least a week ahead.
+- **The sheriff:** requests in person (505 Harrison Ave., the courthouse's address), by mail (PO Box 255, Attention: Civil Process), by fax (no number published) or by email (soadmin@lakecountyso.org); office phone (719) 486-1249 (Sheriff page); "a fee for all civil processes regardless of successful service"; payment may be required in advance; at most three attempts. Fees: subpoena $60; garnishment $20; summons, notice, motion and order $35; return of unserved papers $20; a second process to the same person or address at the same time $10; paperwork not court ordered $50; attachment or replevin $75; notice to quit or FED $35; writ of restitution service $60 and execution "(up to)" $200; mileage "Per Attempt" by zone ($10.50, $7.50 Leadville, $14.50). Writs: "allow for 3-5 days advance notice or scheduling". Civil standbys (court-ordered, 15 minutes, no fee; non-court-ordered $50-$60) and criminal process fees aren't landlord matters.
+
+### Where a practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `crt-co-lake-remote`: the county page's motion in advance, the virtual page's prior approval and the 2022 order's Webex discretion vs. 13-40-113.5(1)(a) in residential county court evictions. The course is safe under every reading: choice marked on the complaint, plus JDF 105 filed and served well before and at least 48 hours ahead (a written request on file in advance); outside those cases, a motion.
+2. `crt-co-lake-clerk-filing`: the statewide page's fee-waiver e-filing bar vs. 113.5(1)(b), for the courts (as in the earlier units).
+3. `crt-co-lake-sheriff-service-fees`:
+   - Zone mileage "Per Attempt" vs. (h.5)(II)'s "regardless of the number of attempts ... during a sheriff's operational period". Both readings are given (one fee per paper, or one fee for all papers in the zone in the period). Under either, attempts within one operational period draw one fee, so a per-attempt charge doesn't fit there; a further fee fits at most for an attempt in a later period, and the page doesn't say what its period is. The (h.5)(I) alternative is given too, as in the VERIFIED Otero row.
+   - The zone figures fit (II) only if a commissioners' resolution sets them (none read).
+   - Unserved papers: $20 fits (b.5) for a summons and (d.5) for a subpoena. Keeping more for either doesn't fit. A non-service fee on other papers is named by no paragraph, for the courts.
+   - $50 for paperwork not court ordered: above (a.5)'s $35 if such a paper is process; otherwise named by no paragraph, for the courts.
+   - The $35 notice: as Eagle (fits (a.5) if a notice to quit is "other writ of process", else for the courts).
+4. `crt-co-lake-sheriff-writ` (conditional):
+   - $60 service plus execution "up to" $200 vs. (gg)'s one $200 limit for "service and execution". Read as Eagle's VERIFIED row does: for work of two hours or less, more than $200 in all besides transportation doesn't fit.
+   - Mileage per attempt vs. (gg)'s once per location for each service or execution. Whether a flat zone fee is "actual transportation costs" is for the courts.
+   - The 3-5 days' scheduling notice fits the 10- or 30-day wait.
+
+### Judgment calls
+- Sheriff's practice filed under Lake County Court (as in the earlier units): service fees, eviction service (notice and summons), writ, and a collection-fee row (the schedule has garnishment and attachment/replevin lines).
+- `crt-co-lake-sheriff-eviction-service`:
+  - 13-40-108 names no server, so the notice may be served by the landlord or anyone, the sheriff included.
+  - Whether the sheriff's three attempts are 13-40-112(2)'s "diligent effort" before posting is for the court in the case.
+  - The row states only the CARES 30 days. The other notice periods are left to the statewide rows it names.
+  - The CARES and 38-12-1502 sentences and the cautious 30-day course are copied from the VERIFIED Teller overview row.
+- The county page's "Judge Scott" doesn't match any saved page (the Judges and Staff page, the virtual page and orders 2026-12 and 2026-13 name Chris Floyd). The row applies the line to the county court judge; the name is in notes only.
+- The page doesn't say who gets the sheriff's return; the course asks that it be sent to the landlord, who files it.
+- Small claims venue stated as 13-6-411.5 words it, with the cautious course and lesson 6, worded from the VERIFIED `crt-co-teller-sc-not-published` (part 1 of article 12 named by its contents).
+- No row sends the landlord to the clerk with questions; contacts are given for filing, the coordinator and the sheriff.
+
+### Read for the rows (official 2026 C.R.S. text, annotations cut; C.R.C.P. from `rules/lexis/`, rule text only)
+C.R.S. 13-6-410, 411.5; 13-40-108, 110, 111, 112, 113, 113.5, 115, 122; 13-52-111; 30-1-104 (whole), 105.5, 106, 108, 109, 116; 38-12-1502. C.R.C.P. 304, 312, 343, 355; 504, 507, 511, 515. 15 U.S.C. 9058(c); 2023 CO 24 ¶ 17.
+
+### Questions for the checkers
+1. `crt-co-lake-remote`: is filing JDF 105 at least 48 hours ahead a course safe under every reading of the county page's "motion in advance" and 13-40-113.5(1)(a)?
+2. `crt-co-lake-sheriff-service-fees`: is the per-attempt mileage conclusion stated right under both readings of (h.5)(II), with "at most" for a later operational period?
+3. `crt-co-lake-sheriff-service-fees`: is the $50 "Paperwork Not Court Ordered" line rightly conditional (a conflict if it is process, otherwise for the courts)?
+4. `crt-co-lake-sheriff-writ`: is reading (gg)'s $200 as one limit for service and execution together (as the VERIFIED Eagle row does) right for $60 plus "up to" $200?
+5. `crt-co-lake-sheriff-eviction-service`: is pointing to the statewide notice-period rows (with only the CARES 30 days stated) enough, or should the row state the ten-day and other periods as the Teller row does?
+
+### Leads for targeted fixes to VERIFIED rows (not changed in this unit)
+- `court-contacts-CO.csv`'s 5th JD clerk and courthouse rows say "Eagle County's location only; the Clear Creek, Lake and Summit courthouses are later units"; at merge they could point to the Lake rows.
+- `courts-CO.csv`'s 5th JD next_step says Lake is a later unit; update at merge.
+- Earlier VERIFIED sheriff rows with per-attempt mileage (Pueblo, Otero) were read for consistency; the Lake row follows Otero's operational-period reading.
+
+### Contacts (proposed in `lake/CONTACTS-PROPOSED.csv`, not yet appended to `court-contacts-CO.csv`)
+5 rows: Lake County Court clerk, self_help (no walk-in hours; noted), courthouse, sheriff_civil (719-486-1249 from the Sheriff page; soadmin@lakecountyso.org; no fax number published, stated in notes); Small Claims Division clerk. Checked with `check-court-contacts.py` against a scratch copy of the contacts file with the 5 rows appended: OK (201 rows, 72 courts).
+
+### Check
+`check-court-research.py CO`: OK (151 courts, 648 rule rows, the 10 staging rows included). `courts-CO.csv` statuses untouched (Lake County Court and its Small Claims Division stay NOT_STARTED until the merge). Next: rounds 1 to 3 of the independent check.
+- Claude Code's review before round 1: builder rerun (0 missing quote pieces; all planted negatives caught); 5 contact rows added to court-contacts-CO.csv by csv module.
