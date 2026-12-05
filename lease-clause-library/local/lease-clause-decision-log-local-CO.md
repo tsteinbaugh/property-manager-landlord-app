@@ -3084,3 +3084,15 @@ Rounds 2 and 3 are next.
 - **Proposed "Exception due to local rule" flag** (in row notes; the state library isn't edited): `edu-no-sex-offender-occupancy-rule-co`, "There is no distance rule measured from a school, park or day care, no limit on how many registrants may share a dwelling, and no offence of knowingly renting a home to one.", from the offenders row.
 - **Leads:** ordinances adopted after Ord. No. 2304 (May 26, 2026), to read in Chrome (Municode's newer supplement or the city's ordinance page); the Uniform Housing Code 1997 base text the city adopts (15-03-020), for the housing code row; whether Broomfield meets C.R.S. 29-35-402(21) (the ADU row says "a city like Broomfield").
 - **Queue:** HAS_RULES in `places-CO.csv` (home rule; code_source, searched and next_step filled); check-local OK. Next: check rounds on the 18 rows (at most 3), rule 80 reads, the place spot-check.
+
+### Broomfield: later ordinances read in Chrome (2026-12-05)
+Notes and the No. 2310 transcript are in `~/local-corpus-build/CO/broomfield/municode-chrome-2026-12-05/`. Municode loaded normally in Taylor's Chrome.
+- **Currency:** codified through No. 2304 (May 26, 2026, Supp. No. 54), the same as the corpus. Eight ordinances are adopted but not yet codified.
+- **No. 2310 (June 2, 2026; effective July 1, 2026), city-contracted trash collection, read whole from page images. It changes `edu-trash-removal-broomfield`:**
+  - 8-04-026(B) now excludes multi-unit residences of **three** or more units (was eight); new (D) agricultural tax designation and (E) residential properties of 5 acres or more;
+  - 8-04-028(A): the fee "shall apply to each unit in a multi-unit residence"; "The owner of every premise, building, lot, house, or dwelling unit is liable for all charges and all fees" for it, and may designate another person to receive the bills;
+  - billing "in conjunction with the charge for city water and sewer services" is struck: fees are billed by the hauler directly or by the City;
+  - 8-04-028(B) unchanged (one debt with the utility charges; no water shutoff or lien for the minimum service fees); new 8-04-029 (homeowners' associations register with the Division of Real Estate).
+  - The row is redrafted after round 1's edits are applied, so the two don't collide, and goes through rounds 2 and 3 with the change.
+- **No. 2308 (October 27, 2026; effective January 1, 2027):** rates only (13-02-020, 13-08-020, 13-12-010, 13-12-020, 13-32-060, 13-32-070, 13-38-010). It doesn't touch 13-12-035 to 046, and the water row states no rate, so no row changes.
+- **Leads (titles only, no row rests on them):** 2300 (vehicle registration; driver or registered owner accountable) and 2301 (EV charging in zone districts) against the vehicles-parking row; 2316, 2305, 2306, 2313 are personnel, site plan and PUD review, and a data center moratorium.
