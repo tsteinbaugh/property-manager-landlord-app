@@ -2599,7 +2599,7 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - Read by title, no row: the employee administrative leave orders for past Fridays after Thanksgiving (2021-15, 2022-06, 2023-03, 2024-02), the Delta pretrial services orders (2021-08, 2025-04, 2026-01), the earlier versions of 2008-06, 2002-04 (Delta judges in felony cases), 2010-01 (Delta County attorney as examiner of titles), 2022-03 (civil infractions), the jury orders (2025-01, 2025-02, 2006-06, 2000-05, 2000-06), and the records orders (96-03, 2005-05). The e-filing orders were checked for later versions: the civil ones (2008-05 with its procedures, 2010-04, 97-2 amended 2011) are current and in `crt-co-7jd-efiling-paper-fax`; 2022-01 and 2016-04 (amended 2022) are juvenile and criminal.
 
 ### Findings
-- **Filing:** the clerk's office, 501 Palmer St., #338 (3rd floor of the Delta County Courthouse, which also holds county offices), Monday to Friday 8:00 to 4:30; phone 970-874-6280, fax 970-874-4306, DeltaClerk@judicial.state.co.us. Unlike Montrose, the Delta page lets parties in cases that can't be e-filed by non-attorneys "file documents by email"; it doesn't say whether that covers a new case or a fee, or when an emailed paper is filed.
+- **Filing:** the clerk's office, 501 Palmer St., #338 (3rd floor of the Delta County Courthouse (the county page places county offices "within the building complex"; corrected in round 1)), Monday to Friday 8:00 to 4:30; phone 970-874-6280, fax 970-874-4306, DeltaClerk@judicial.state.co.us. Unlike Montrose, the Delta page lets parties in cases that can't be e-filed by non-attorneys "file documents by email"; it doesn't say whether that covers a new case or a fee, or when an emailed paper is filed.
 - **Judges:** one county judge, Bo A. Zeerip (Division A); no magistrate listed for Delta; county cases go to the county's judge (2008-06, 2005-04); a recusal in Division A goes to Division F (2026-03). No return days published.
 - **Remote:** the same prior-approval line; the virtual page is the district's list with every courtroom relabeled "Delta County Combined Court" (only Courtroom A, Zeerip, is Delta's own).
 - **Self-help:** the 7th JD coordinator; the Pro Bono sheet; an interpreter "travels to Delta on a regular basis".
@@ -2652,3 +2652,12 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 ### Delta: sheriff pages read in Chrome (2026-12-05)
 - deltacountyco.gov stopped answering the shell on the third request (no status). Claude Code read the three missed pages in Taylor's Chrome, one page at a time: Eviction Process (HTML hash in SOURCES.txt), Request for Service of Process (one-page PDF, read from the screen image) and Sheriff Sales. Transcript: `~/court-corpus-build/CO/courts/delta/chrome-sheriff-2026-12-05.txt`.
 - **Applied before round 1:** `crt-co-delta-sheriff-writ-fee` now says only a deputy executes the writ, with a civil standby during execution; this was measured against 13-40-122(1)(c) and 30-1-104(1.5) (read) and fits. `crt-co-delta-sheriff-eviction-papers` now adds the page's "can be served by a disinterested party" for the notice and the summons, which is permissive and fits 13-40-108 and C.R.C.P. 304(c). Quote pieces were machine-checked with a planted negative test. The form matches the fee pages, and Sheriff Sales is foreclosure procedure, so neither gets a row.
+
+### Delta: round 1 (2026-12-05)
+- `check-delta-2026-12-05-r1.md`: 12 rows, 0 serious and minor findings in 5 rows (16 staging edits, all applied; 2 contact notes applied by hand).
+  - Weapons order: sized to 18-12-105.3(1)(c), which covers a whole courthouse but only the court portion of any other building.
+  - Service fees: both readings of "regardless of how many attempts"; 30-1-105.5's "same time and place".
+  - Eviction papers: for a Delta case the sheriff files the return and mails only a statement, so the landlord gets a copy from the civil office.
+  - Writ: 30-1-104(1.5) worded as the statute words it.
+  - Stale notes updated.
+- The checker answered all seven drafting questions and agreed with the drafter's calls.
