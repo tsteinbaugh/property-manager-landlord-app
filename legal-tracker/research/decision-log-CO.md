@@ -4225,7 +4225,7 @@ Lead: crt-co-adams-sc-no-local-info also says "linked only from".
 ### Adams money mediation row: round 2 applied (2026-12-05)
 `check-adams-money-2026-12-05-r2.md`: 2 MINOR, 0 serious; 6 edits applied.
 - **ODR fee:** the $120 is now the order's 2020 rate, since ODR fees are set by supreme court order (13-22-305(3)) and may differ today.
-- **Abuse objection:** while it is pending, keep to the order's deadlines.
+- **Objection motion:** while it is pending, keep to the order's deadlines.
 
 ### Rio Grande: round 1 applied (2026-12-05)
 Report: `check-rio-grande-2026-12-05-r1.md`. 4 OK, 4 MINOR, 0 serious; all 8 staging edits and 1 contact edit are applied.
@@ -4235,3 +4235,6 @@ Report: `check-rio-grande-2026-12-05-r1.md`. 4 OK, 4 MINOR, 0 serious; all 8 sta
   - an emergency closure on the return day continues the return (24-11-110).
 - **Mediation:** the quote pieces are back in the statute's order.
 - **Payment types:** these belong to the Collections office in Alamosa, not the Rio Grande window. The row and contact line 242 are corrected.
+
+### Adams money mediation row: round 3, rule 80 read, merge (2026-12-05)
+`check-adams-money-2026-12-05-r3.md`: OK, no edits. Claude Code read 13-22-305(3) and 311(1) and (4). The row is VERIFIED and merged, and the staging file is removed. crt-co-adams-sc-no-local-info now says "linked from" instead of "linked only from".
