@@ -50,6 +50,7 @@ const ACCOUNT = {
   NJ: { text: "New Jersey: whatever the account earned, all of it the tenant's, less what you paid or credited each year. Enter the account's figures.", cite: "N.J.S.A. 46:8-19" },
   NY: { text: "New York: what the bank paid, less a 1%-a-year administrative fee you may keep. An interest-bearing account is required for buildings of 6 or more units.", cite: "Gen. Oblig. Law § 7-103(2-a)" },
   PA: { text: "Pennsylvania: on a deposit over $100, from the second anniversary of the deposit: the bank's interest less a 1%-a-year fee, paid yearly. Enter what's still owed.", cite: "68 P.S. § 250.511b" },
+  NM: { text: "New Mexico: owed yearly only under an annual rental agreement with a deposit of more than one month's rent, at the passbook interest the Federal Home Loan Bank Board permitted savings and loan associations in New Mexico. The app has no current figure for that rate; enter what's owed.", cite: "NMSA 1978, § 47-8-18(A)(1)" },
   DC: { text: "D.C.: at least the holding bank's statement savings rate on each January 1 and July 1, owed only when the tenancy lasted 12 months or more. Enter the figure from those rates (the statement lists them).", cite: "14 DCMR §§ 308.7, 311" },
 };
 

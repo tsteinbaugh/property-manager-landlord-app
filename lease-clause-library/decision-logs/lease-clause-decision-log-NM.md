@@ -2128,3 +2128,7 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 
 "Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
 
+
+## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
+
+`reletting-after-abandonment-new-tenancy`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination, the shared row. Taylor's decision 2026-12-05 ("All 53 places now"). If the tenant abandons the property during the term, the landlord may retake possession as the law allows and makes reasonable efforts to re-rent; the tenant stays liable as the rent comes due, with no acceleration, and the last sentence keeps any early-termination right the law gives. Drafted with the other places and checked in two independent rounds; this place was held until its official sections were read the same day (see the row's notes for the source). The row's notes give each sentence's basis. Hidden on a month-to-month lease.

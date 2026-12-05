@@ -1561,3 +1561,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## `edu-holdover-remedies-tn` corrected (Claude Code, 2026-12-05, renewal research)
 
 § 66-28-201 read in Chrome (Lexis). § 66-28-512(c) sends a consented holdover to § 66-28-201(c), which says when and where rent is payable (as agreed; otherwise at the unit, monthly at the start of each month); the reasonable value of use and occupancy is (b), which applies 'In absence of a lease agreement'. The row had given only (b)'s measure for a consented holdover; it now gives (c) and keeps (b) for a tenant with no lease agreement. § 66-28-201 sets no term for the continued tenancy. Citation now § 66-28-201(b)-(c).
+
+## Shared clause `reletting-after-abandonment-new-tenancy`: NM added (Claude Code, 2026-12-05)
+
+Tag-only: NM joined the shared row with its own notes segment after its official sections were read; the clause text did not change.

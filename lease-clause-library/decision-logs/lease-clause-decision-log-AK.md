@@ -469,3 +469,7 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Shared clause `reletting-after-abandonment-new-tenancy`: TN added (Claude Code, 2026-12-05)
 
 Tag-only: TN joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Shared clause `reletting-after-abandonment-new-tenancy`: NM added (Claude Code, 2026-12-05)
+
+Tag-only: NM joined the shared row with its own notes segment after its official sections were read; the clause text did not change.
