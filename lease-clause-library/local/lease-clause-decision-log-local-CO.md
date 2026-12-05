@@ -3408,3 +3408,38 @@ county.pueblo.org answers the shell with a Cloudflare challenge (see `~/local-co
 - **Leads (no row; an unsaved source would be the only basis):** Title 18 in Chrome (accessory dwellings, short-term rentals, household and occupancy limits, home marijuana grows, chickens and other animals by zone, RV parking and any permitted RV living, 18.19.03 outdoor storage, 18.05.02.02 sight triangles, its own enforcement); Title 3 (sales and lodging tax on short stays; 3.50 liens and collection); Title 13 service chapters (water, wastewater, electric, stormwater: owner liability, liens, interim service between tenants); Title 10 (parking, towing, 10.28 abandoned vehicles); other Title 15 chapters (fire code amendments, smoke and carbon monoxide alarms, building code); Title 9 chapters outside the saved page (9.47 encampments; any social-host or nuisance-party rule); the 2024 IPMC base text (602 heat with any season dates, 404 occupancy, Appendix A); ordinances after No. 6832; 7.28.010 against C.R.S. 38-20-116.
 - **Proposed "Exception due to local rule" flag:** none.
 - **Queue:** HAS_RULES in `places-CO.csv` (code_source, code_url, checked_date, searched, next_step filled); `check-local.py` OK. Next: check rounds on the 16 rows (at most 3), rule 80 reads, the place spot-check; the leads above in Taylor's Chrome.
+
+### Loveland: rounds 1-3, rule 80 reads, VERIFIED (2026-12-05)
+
+- **Round 1** (`check-loveland-2026-12-05-r1.md`): 0 serious, 12 minor. 22 edits and 1 new citation line applied; I quoted that line's notes field, which had an unquoted comma.
+  - Smoking: the 15-foot entryway is kept under C.R.S. 25-14-207(2)(a)(II)(B), since Loveland adopted it in 2013 (Ord. 5839).
+  - Trash: a lease can't move the trash service duty to the tenant.
+  - Utilities: how the shut-off notice is posted.
+  - Contractors: the homeowner exemption for a rented part of the owner's home is for the courts.
+  - Snow: civil liability is for the courts.
+  - Weeds, nuisance, chronic nuisance, vehicles and animals: dropped conditions restored.
+- **Round 2** (`-r2.md`): 0 serious, 6 minor. 10 edits and 12 citation lines for the C.R.S. 13-10-113 fine cap applied.
+  - Trash: stacking refuse that won't fit a container.
+  - Utilities: the 8 days run before the termination notice.
+  - Weeds: the alley and easement phrase.
+  - Chronic nuisance: 38-12-402(1) and the waiver point.
+  - Animals: the guide and service dog exemption.
+- **Round 3** (`-r3.md`): 0 serious, 7 minor, all applied.
+  - Trash: the 7.16.230(A) multifamily exemption.
+  - Utilities: the termination notice posting.
+  - Nuisances: "abutting" property.
+  - Chronic nuisance: 38-12-402(1) whole.
+  - Animals: the pig exceptions and the bar on breeding.
+  - Affordable housing: the deed restriction's no-default condition and its end on foreclosure.
+  - Noise: the officer's first (prima facie) determination.
+- **Rule 80 reads** (Claude Code, the saved code and the 2026 C.R.S.):
+  - 7.16.020 "Multifamily customer": four or more units with a communal system.
+  - 7.16.230(A), (B).
+  - 13.02's notice of termination: posted on the premises, or mailed to the billing and service addresses.
+  - 16.36.020(A): visible from a street, sidewalk, alley or abutting properties.
+  - 7.32.010(C): peace officers make a prima facie determination.
+  - 6.28.020(A)(4)(b), (c): one fix of my own. The "unsafe procedure" exception was narrowed to the pigs it covers (serious medical problem, sexually immature or advanced age), beside the veterinarian's written statement.
+  - 17.04.040(B)(3)(b): ends on foreclosure; 5 to 50 years if there is no existing default.
+  - 38-12-402(1).
+- **Spot-check:** 1.12.010(A), 13-10-113(1)(a), (b) ($2,650, adjusted each January 1), 7.16.230(A), 38-12-402(1), 17.04.040(B). All match.
+- **Result:** 16 rows VERIFIED (inactive) and 52 citation lines VERIFIED. The places-CO next_step reads "Done 2026-12-05", with the leads.
