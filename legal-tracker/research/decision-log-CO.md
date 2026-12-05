@@ -4583,3 +4583,10 @@ C.R.S. 13-6-407(2)(b), 410, 411.5; 13-22-311; 13-40-110, 111, 112, 113, 113.5, 1
 - **La Plata and San Juan:** whether 2016-9 (caption: all three counties) also governs La Plata County Court filings; `crt-co-la-plata-clerk-filing` doesn't mention it. The San Juan unit can check its own listing.
 - **6th JD overview vs. Judges and Staff:** the January 2026 overview names A. Nathaniel Baca as a district judge; the Judges and Staff pages list David Ottman. Not relied on by any row.
 - The ADA-copies lead from the 2026-12-05 fix (La Plata's local "listening" CD form and fee against CJD 05-03 VI.D.2) still stands; nothing on the Archuleta pages adds to it.
+
+### Archuleta: round 1 applied (2026-12-05)
+Report: `check-archuleta-2026-12-05-r1.md`. 7 OK, 3 MINOR, 0 serious; all 7 staging edits are applied (no contact edits), each matched exactly once by a script that refuses to write unless every "Replace" block parses.
+- **2016-9's signer:** the OCR read "Gregory G Lynton"; the page image prints "Gregory G. Lyman, Chief Judge" (the La Plata text layer has the same name). The rule, quote and notes now carry the page image's reading; that quote piece is checked against page 2's image, not the OCR text.
+- **"certain" paper filings:** the clerk scans and uploads "certain paper filed documents" (2016-9); restored in the clerk and 2016-9 rows.
+- **Mediation:** the request stays with the Office of Dispute Resolution, which schedules the mediation under 13-40-110(1)(c); the providers list is no longer read as a route around it.
+- A wrong file path in the clerk row's notes is corrected.
