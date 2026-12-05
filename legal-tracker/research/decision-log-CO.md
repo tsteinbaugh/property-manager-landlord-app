@@ -4211,3 +4211,13 @@ Report: `check-redo-serious-2026-12-05.md`. 1 SERIOUS and 11 MINOR; all 44 fixes
 **New row, staged:** the checker drafted `crt-co-adams-money-mediation-2020`. It is in `staging/court-adams-money.csv` (NEEDS_REVIEW) and needs independent check rounds before it merges.
 
 **Lead:** no row covers a Broomfield money case. Broomfield's money-case advisement and paragraph 9 of the 2021 order belong in one.
+
+### Adams money mediation row: round 1 applied (2026-12-05)
+`check-adams-money-2026-12-05-r1.md`: MINOR. All 14 edits are applied, and effective_date is set to 2020-05-29. The fixes:
+- **Default:** default applies to the defendant only.
+- **13-22-311(1):** its full compelling-reasons example and its abuse bar.
+- **Statute and order:** the statute controls only through the abuse bar and (4), not over the order's cost split.
+- **Course:** follows the 2020 order unless the case papers say otherwise.
+- **Wording:** in `rule` and the notes.
+
+Lead: crt-co-adams-sc-no-local-info also says "linked only from".
