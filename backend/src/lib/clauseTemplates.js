@@ -22677,7 +22677,7 @@ const CLAUSE_TEMPLATES = [
     id: "reletting-after-abandonment",
     title: "Re-Renting After Abandonment",
     group: "Default & Termination",
-    states: ["AS", "DC", "ID", "IN", "LA", "MO", "MP", "NC", "ND", "NH", "NJ", "OH", "PA", "PR", "SD", "TX"],
+    states: ["AR", "AS", "DC", "GA", "ID", "IN", "LA", "MO", "MP", "NC", "ND", "NH", "NJ", "OH", "PA", "PR", "SD", "TX", "VI"],
     tag: "RECOMMENDED",
     bodyText:
       "If Tenant abandons the property before the end of the Term, Landlord may retake possession as the law allows and will make reasonable efforts to re-rent the property at a fair rent. Tenant will remain liable for the Rent for the rest of the Term as each installment comes due, less the rent Landlord receives from re-renting the property for any part of that period, plus Landlord's reasonable costs of re-renting, such as advertising and showing the property. Tenant's liability for Rent ends on the day a new tenant's lease begins. Retaking possession or re-renting the property does not by itself release Tenant from this Lease. This Section does not make future Rent due all at once and does not limit any right the law gives Tenant, or anyone acting for Tenant after Tenant's death, to end this Lease early.",
@@ -22803,7 +22803,7 @@ const CLAUSE_TEMPLATES = [
     id: "reletting-after-abandonment-new-tenancy",
     title: "Re-Renting After Abandonment",
     group: "Default & Termination",
-    states: ["AK", "AZ", "IA", "KS", "KY", "MN", "OK", "SC", "VT"],
+    states: ["AK", "AZ", "IA", "KS", "KY", "MN", "OK", "SC", "TN", "VT"],
     tag: "RECOMMENDED",
     bodyText:
       "If Tenant abandons the property before the end of the Term, Landlord may retake possession as the law allows and will make reasonable efforts to re-rent the property at a fair rent. Until a new tenancy of the property begins or the Term ends, whichever comes first, Tenant will remain liable for the Rent as each installment comes due, plus Landlord's reasonable costs of re-renting, such as advertising and showing the property. If Landlord re-rents the property for a term beginning before the end of the Term, this Lease ends on the day the new tenancy begins, and Tenant owes no Rent for that day or any later day. Retaking possession does not by itself mean that Landlord accepts Tenant's abandonment as a surrender or releases Tenant from this Lease. This Section does not make future Rent due all at once and does not limit any right the law gives Tenant, or anyone acting for Tenant after Tenant's death, to end this Lease early.",
