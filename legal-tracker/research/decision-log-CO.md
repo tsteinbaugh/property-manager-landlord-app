@@ -3625,3 +3625,16 @@ Lead for a targeted fix: seven VERIFIED rows discuss the landlord lien without t
 - crt-co-broomfield-bpd-property-pets
 
 Next unit: 27 Chaffee. Summit (26) is in its check rounds.
+
+### Summit: round 1 applied (2026-12-05)
+`check-summit-2026-12-05-r1.md`: 11 rows checked, 6 OK, 5 MINOR, 0 serious. All 10 staging edits and 2 contact edits are applied.
+
+What changed:
+- **Returns:** the row now points to the sheriff's service timing.
+- **Service fees:** payment for papers sent by email is arranged with the civil technician. A co-tenant served at another time is covered under both readings of (h.5)(II).
+- **Eviction service:** the course sets the latest return date, says another adult is the surer server from the start, and uses an alias summons if service fails. This is the same fix as Moffat's round 1.
+- **Outdated guides:** "the 11th day" now carries the weekend and holiday count (2-4-108(2), C.R.C.P. 306(a)(1)), as the Eagle row does. The row also keeps 104(1)(e)'s "material" and its 3- and 5-day periods, and the "without attorneys" sentence is split.
+- **Small claims:** the $20 is stated only as the statute's limit.
+- **Contacts:** the returns wording now reads "Any day of the week", taken as any weekday the court is open.
+
+Lead for a later fix: the Eagle-unit 5th JD contacts (lines 190 and 192) still call Summit a later unit.
