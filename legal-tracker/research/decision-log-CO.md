@@ -3255,3 +3255,12 @@ C.R.S. 13-6-410, 411.5; 13-40-108, 110, 111, 112, 113, 113.5, 115, 122; 13-52-11
 ### Check
 `check-court-research.py CO`: OK (151 courts, 648 rule rows, the 10 staging rows included). `courts-CO.csv` statuses untouched (Lake County Court and its Small Claims Division stay NOT_STARTED until the merge). Next: rounds 1 to 3 of the independent check.
 - Claude Code's review before round 1: builder rerun (0 missing quote pieces; all planted negatives caught); 5 contact rows added to court-contacts-CO.csv by csv module.
+
+### Lake: round 1 (2026-12-05)
+- `check-lake-2026-12-05-r1.md`: 10 rows, 0 serious, minor findings in 5 rows. All 9 staging edits and 2 contact edits applied (the contact edits by the contact-apply tool, which now stops on a parse mismatch).
+  - Remote: the course no longer says JDF 105 is the motion the county page asks for. The statute's choice controls; be ready to appear in person if no connection information arrives.
+  - Self-help: a quote now matches the Word file (a tab, not a run-together word).
+  - Service fees: neither 30-1-104 nor C.R.C.P. 304 sets a number of attempts; no published fax number; the Teller two-reading wording for a tenant served at another time.
+  - Writ: (gg)'s $200 can be read as one cap for service and execution together, or a cap for each. Both readings are now given, the choice left to the courts, and the course is unchanged.
+  - Notes: the fee table's "document posting" line.
+- Lead: the VERIFIED crt-co-eagle-sheriff-writ gives only the one-cap reading of (gg). Its "more than $200 in all ... doesn't fit" sentence needs the same two readings; decide at Lake's merge.
