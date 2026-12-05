@@ -3733,3 +3733,17 @@ C.R.S. 13-6-410, 411.5, 412, 501(5); 13-40-110, 111, 112, 113, 113.5; 18-12-105.
 **Result:** all 11 rows are VERIFIED and merged. The staging file is removed. Summit County Court and its Small Claims Division are RESEARCHED.
 
 **Lead:** contact lines 190 and 192 (Eagle unit) still call Summit a later unit; a notes-only fix.
+
+### Chaffee: round 1 applied (2026-12-05)
+`check-chaffee-2026-12-05-r1.md`: 5 OK, 1 MINOR, 1 SERIOUS. All 17 staging edits are applied.
+
+**Serious, `crt-co-chaffee-returns`:** the backward service count took its holidays only from 24-11-101. C.R.C.P. 306(a)(2)'s own list still names Columbus Day, the second Monday in October; Claude Code read the rule and confirmed it. As written, the course would have had service on Columbus Day, which is late under Rule 306. The fix counts Rule 306's holidays too. The same row also gains:
+- the fixed-date holidays that fall on a Monday, and days the governor or President appoints;
+- C.R.C.P. 303.1(b): the summons issues only after docketing, so use the return date on the summons as issued;
+- 13-40-112(1): after victim-survivor notice, personal service only.
+
+**Minor, `crt-co-chaffee-courthouse-security`:** Directive 18-05's officer exception is now quoted with its carve-back.
+
+**Lead (contacts):** the hours fields read the pages' "daily" as "Monday-Friday".
+
+**Lesson:** a holiday count before a court deadline uses the court rule's own list (C.R.C.P. 306(a)(2)), not only the statute's.
