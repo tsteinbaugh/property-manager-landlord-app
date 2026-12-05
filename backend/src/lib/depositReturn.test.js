@@ -16,6 +16,10 @@ describe("depositReturnDeadline", () => {
     expect(due("NE").dueOn).toBe("2026-07-14");
   });
 
+  it("waits for both the end and possession where the law does (Arkansas, read 2026-12-04)", () => {
+    expect(due("AR", { moveOut: { reason: "TERM_ENDED", movedOutOn: "2026-07-10" } }).dueOn).toBe("2026-09-08");
+  });
+
   it("counts from move-out where the law does", () => {
     expect(due("CA").dueOn).toBe("2026-07-19");
   });
