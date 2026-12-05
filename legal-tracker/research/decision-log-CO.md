@@ -3590,3 +3590,13 @@ C.R.S. 13-6-403, 407, 410, 411.5; 13-32-101(1)(c)(V); 13-40-104(1)(c)-(e.5), 106
 ### Lead for VERIFIED rows
 - `crt-co-5jd-which-orders-govern`: its 2026-13 description could name Summit's reassignment (Judge Gregory's recusals to Judge Cynthia Jones), if it doesn't already.
 - The Eagle, Lake and Moffat contacts rows say the Summit courthouse is a later unit; once the proposed contacts are merged, the 5th JD district rows' notes could point to the new Summit courthouse row.
+
+### Routt: round 2 applied (2026-12-05)
+`check-routt-2026-12-05-r2.md`: 14 rows, 10 OK, 3 MINOR, 1 SERIOUS. All 11 edits are applied.
+- **Serious, `crt-co-routt-sheriff-landlord-lien`:** the course told every landlord to foreclose or use the abandoned-property route. But the row itself says that whether the lien reaches a whole house let to one household is for the courts. The course now opens: for a whole house, assume the lien may not reach it, don't hold, sell or dispose of property under it, and sue for what's owed. That matches `edu-landlord-lien-co`.
+  - The lien row also now quotes the 107(1) installment sentence and states 3958(c), and its notes no longer contradict round 1's venue fix.
+- **Minor:**
+  - eviction info: 13-40-107 is quoted and listed;
+  - writ: (ee) is quoted and cited;
+  - collection: (l)'s $12-a-day rate is quoted.
+- **Lesson:** round 1 added rule text without its quote, three times. A check-round fix needs its quote and citation in the same edit.
