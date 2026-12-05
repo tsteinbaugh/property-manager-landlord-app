@@ -3490,3 +3490,30 @@ The shell gets only enCodePlus's viewer frame, because the code text loads by sc
 - **Leads (no row; an unread source would be the only basis):** the County Code once republished (the short-term rental enforcement ordinance: fees, fines, occupancy and noise; the County Rubbish Ordinance; nuisance, animal, noise, burn and junk-vehicle ordinances; marijuana Chapter 14, Article VI, including any home-grow limit; any civil infraction fine schedule); the resolution adopting the 2024 codes; the Larimer County Department of Health and Environment's septic (OWTS) regulations; the Estes Valley and Red Feather Lakes boundary maps; the fireplace restricted area (IBC 2111.15 as amended, installations only) and the 2025 Wildfire Resiliency Code (new construction, additions, short-term rental defensible space); IRC R309.2 sprinklers in one-family dwellings in the Estes Valley and Lyons fire districts (new construction only).
 - **Proposed "Exception due to local rule" flag:** none.
 - **Queue:** HAS_RULES in `places-CO.csv` (code_source, code_url, searched, next_step filled). Next: check rounds on the 8 rows (at most 3), rule 80 reads, the place spot-check. The cities and towns (Fort Collins, Loveland done; Estes Park, Windsor, Wellington, Berthoud, Johnstown, Timnath) are their own units.
+
+### Larimer County: rounds 1-3, rule 80 reads, VERIFIED (2026-12-05)
+
+- **Round 1** (`check-larimer-county-2026-12-05-r1.md`): 0 serious, 8 minor, 11 edits, 1 citation fix, 1 new citation line.
+  - Estes Valley short-term rentals allowed under Table 13-1.
+  - Accessory living area: AC/AS and 3.3.5.B.2.d.
+  - Rooming house title.
+  - The RV construction home: 18 months or the end of construction, whichever comes first.
+  - Estes Valley vehicles.
+  - IPMC 109.2.
+  - The state CO alarm duties.
+  - The 68°F heat rule's scope.
+- **Round 2** (`-r2.md`): 0 serious, 3 minor, 6 edits.
+  - Table 13-4: EV A, EV A-1 and EV CO with site plan review.
+  - The 3.3.5.B.2.a exception.
+  - The vehicle limits apply in residential districts only.
+  - The IPMC 110.5 emergency exception.
+- **Round 3** (`-r3.md`): 0 serious, 2 minor, both applied.
+  - The short-term rental exception covers only "preexisting multi-unit dwellings".
+  - The 110.5 exception applies where the emergency or disaster caused the abatement work.
+- **Rule 80 reads** (Claude Code, saved text):
+  - 3.3.5.B.2.a, read whole.
+  - 110.5 as amended: "a locally declared emergency or disaster causing the abatement work".
+  - The PRIMARY HEAT SOURCE definition: 68 degrees, three feet above the floor and two feet from exterior walls, in all habitable rooms.
+  - C.R.S. 38-45-102(2) and 38-45-104(1)-(3). The fuel-fired or attached-garage condition and the change-in-occupancy duties match the row.
+- **Spot-check:** those sections plus the manufactured home's 18 months from the building permit. All match.
+- **Result:** 8 rows VERIFIED (inactive) and 47 READ citation lines VERIFIED. The 2 LEAD lines stay open, because their sources (the short-term rental enforcement ordinance and the 2024 adopting resolution) aren't published or saved. The places-CO next_step reads "Done 2026-12-05", with the leads.
