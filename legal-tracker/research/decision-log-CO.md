@@ -5241,3 +5241,18 @@ The VERIFIED Bent returns and Prowers rows' statute and rule pieces, re-checked 
 ### Leads for Claude Code (not done in this unit)
 - **Baca County Sheriff's civil practice:** no official page links it; if reachable by an allowed route (Taylor's Chrome), sheriff rows can replace or add to the two statute-only rows, and a sheriff_civil contact added.
 - **`crt-co-15jd-which-orders-govern` (VERIFIED):** once these rows merge, a notes-only fix can record that Baca's order page is empty too. The 15th JD `courts-CO.csv` next_step likewise (Cheyenne and Kiowa remain; Kiowa's window is Monday-Thursday on the D15 page).
+
+### Baca: round 1, merge (2026-12-05)
+
+- Round 1 (`check-baca-2026-12-05-r1.md`) was clean: all 8 rows and 6 contacts OK. Checks stopped there (SOP rule 80), and no row changed after the check, so there were no rule 80 reads.
+- The checker recomputed the returns counts independently: 1,017 filing days; days left to serve 7/6/4 if the clerk sets the latest open day; the Columbus Day case; money cases 49 to 45 days. All match.
+- Spot-check (Claude Code, the saved 2026 C.R.S.) found all five matching:
+  - 13-40-111(1);
+  - 13-40-112(2), (4);
+  - 24-11-101(1);
+  - 24-11-110;
+  - 13-6-410.
+- Merged: 8 rows VERIFIED and 6 contacts appended. Baca County Court and its Small Claims Division are RESEARCHED, and the 15th JD's next_step is updated. Staging was removed.
+- Leads:
+  - the Baca County Sheriff's civil pages, through Chrome;
+  - a notes-only fix to `crt-co-15jd-which-orders-govern`, which covers only Prowers's order page, so that it also names Baca's empty page.
