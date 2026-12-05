@@ -2995,3 +2995,22 @@ Notes and transcripts are in `~/local-corpus-build/CO/<place>/municode-chrome-20
   - **Trash:** 18-13-106 now has its owner limb and its size condition.
   - **License and inspections (were VERIFIED):** whether 18-8-102 makes obstructing an inspection criminal is open.
   - Rows newly NEEDS_REVIEW: smoking, license, inspections. Round 2 covers the four earlier rows plus these three.
+
+### Englewood chronic nuisance rows: round 1 applied (2026-12-05)
+`check-englewood-nuisance-2026-12-05-r1.md` found 0 serious and 14 minor issues. All are applied: 12 body edits, 2 notes edits and 2 citation edits. The four notes-only rows were OK.
+
+The chronic nuisance row:
+- **Count:** "under common ownership" kept on the 11+ count.
+- **Course for the count:** use whichever count the property meets first.
+- **15-3-9 evidence rules:** (B) and (C) stated in full.
+- **Appeal:** the 15-3-5 "sole issue" left to the courts; raise every point in writing.
+- **Conveyance:** wording covers both sale and lease.
+- **38-12-402(1):** limited to calls by the tenant.
+- **Notices:** pass the city's notices to the tenant, and add a lease term requiring the tenant to forward them.
+- **Eviction sentence:** limited to tenancies part 13 covers (38-12-1302(1)), and notes that 13-40-104(1)(j) still applies after written notice.
+
+The other rows:
+- **Trash row:** a tenant's discarded furniture is trash under 15-7-3. The full Responsible Party definition is now stated.
+- **Household row:** the process wording is now plain ("isn't yet in the published code").
+
+Rounds 2 and 3 are next.
