@@ -3025,3 +3025,24 @@ C.R.S. 2-4-108; 13-6-403, 410, 411.5; 13-32-101(1)(c)(V); 13-40-104, 107.5, 108,
   - Exhibits: a step for a landlord with a fee waiver, and "for the courts" on the e-filing bar.
   - Service fees: 30-1-106(2)-(3)'s conditions.
 - **Targeted fix to VERIFIED rows (Claude Code, 2026-12-05):** a search of the merged court rows found three more that give the state notice periods for unpaid rent without the CARES Act's 30 days: crt-co-pueblo-sheriff-faq-notices, crt-co-montezuma-sheriff-eviction-papers and crt-co-montezuma-sheriff-faq-outdated. Each now carries the same CARES sentence, with citation and notes. 15 U.S.C. 9058(c) was read in the saved text and matches. The other sheriff rows without CARES are about fees, writs or service, not notice periods; the Adams, El Paso, Jefferson, Mesa and La Plata notice rows already have it. Guard OK.
+
+### Eagle: round 3 (2026-12-05), and 38-12-1502 added to the CARES rows
+- `check-eagle-2026-12-05-r3.md`: 14 rows, 1 serious finding (two rows), minor findings in 3 rows. All 20 staging edits and the 1 contact edit applied, the contact edit with the new contact-apply tool, which stops on any edit it can't place.
+- **Serious:** `crt-co-eagle-sheriff-guides-outdated` and `crt-co-eagle-sheriff-eviction-papers` didn't have C.R.S. 38-12-1502(1) (2025), and round 2's fix had added "no thirty-day period in the state statute", which isn't so. 38-12-1502 read whole by Claude Code in the official 2026 text: (1) has every landlord who starts an eviction for nonpayment of rent comply with 9058(c)'s notice requirements as enacted March 27, 2020, with no covered-dwelling limit of its own; (2)(a) speaks of covered dwellings only for the division of housing's resource list. Whether (1) reaches an uncovered property is for the courts, so the cautious course is to file no sooner than 30 days after serving the demand in any nonpayment eviction. Both rows now say so.
+- **Minor:**
+  - 5th JD orders: a research note moved to `notes`, and 2026-13's two effective dates.
+  - Service fees: 30-1-105.5(2) beside (1).
+  - Small claims not published: what to do when no Colorado county qualifies.
+  - Contact line 185: a missing period.
+- **Targeted fix to VERIFIED rows (Claude Code, 2026-12-05):** every merged court row giving the CARES 30 days lacked 1502 and its cautious course. The same sentence was added to eleven rows:
+  - Adams: notice periods.
+  - El Paso: CARES affidavit, notice sheet, landlord pamphlet.
+  - Jefferson: notice service.
+  - Pueblo: FAQ notices.
+  - Mesa: notices.
+  - Broomfield: notices.
+  - La Plata: notice sheet.
+  - Montezuma: eviction papers, FAQ outdated.
+
+  The sentence names 9058(c) itself, since in some rows it sits after a later clause. The statewide rows were fixed too: `crt-co-cares-adopted-state` gets the cautious course, and `crt-co-cares-30-day-notice` the 1502 sentence plus a Legal Tracker note: recommend no filing until 30 days after the demand in any nonpayment eviction, covered or not. The lease library's `edu-cares-act-notice-co` already explains 1502 and leaves its reach open; no change. Guard OK.
+- Lesson: a check round's fix can add a new error (round 2's "state statute" sentence); read every fix's new claims against the statute, not only the finding it answers.
