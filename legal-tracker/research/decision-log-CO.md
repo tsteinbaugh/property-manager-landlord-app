@@ -4065,3 +4065,22 @@ Report: `check-sc-15-days-2026-12-05.md`. It checked 9 rows: 9 MINOR, all fixed.
 **Lead:** the Pueblo, Fremont and La Plata sheriff rows count back with Columbus Day but don't include the closed-day clause.
 
 The Pueblo, Fremont and La Plata sheriff rows now include the closed-day clause as well (Claude Code, 2026-12-05).
+
+### Las Animas and the 3rd JD: round 3, rule 80 reads, merge (2026-12-05)
+Report: `check-las-animas-2026-12-05-r3.md`. 10 rows: 7 OK, 3 MINOR, 0 serious. All 6 edits are applied:
+- **Zone fee:** for co-tenants served together, the zone fee is charged once, and whether the $35 is also due is for the courts (30-1-105.5(2)). Round 2's wording had assumed the $35 was due.
+- **Money cases:** the 14 days are now counted back under 306(a).
+- **Small claims:** the 15 days are now stated in the row, with the 306 quote.
+
+**Rule 80 read:** Claude Code read 30-1-105.5(1)-(2) in full.
+
+**Spot-check:** five rules, all matching:
+- 30-1-105.5(2);
+- 306(a)(1)-(2);
+- 13-40-112(2);
+- 30-1-104(1.5);
+- C.R.C.P. 312(a).
+
+**Merge:** all rows are VERIFIED and merged, and the staging file is removed. The 3rd JD district court, Las Animas County Court and its Small Claims Division are RESEARCHED.
+
+**Lead:** the same 105.5(2) question (whether the $35 is due on top of the zone fee for the first paper) may need stating in earlier zone-county rows that assume the $35. The VERIFIED Teller row already leaves it to the courts.
