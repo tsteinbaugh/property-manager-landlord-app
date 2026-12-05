@@ -3092,7 +3092,7 @@ Notes and the No. 2310 transcript are in `~/local-corpus-build/CO/broomfield/mun
   - 8-04-026(B) now excludes multi-unit residences of **three** or more units (was eight); new (D) agricultural tax designation and (E) residential properties of 5 acres or more;
   - 8-04-028(A): the fee "shall apply to each unit in a multi-unit residence"; "The owner of every premise, building, lot, house, or dwelling unit is liable for all charges and all fees" for it, and may designate another person to receive the bills;
   - billing "in conjunction with the charge for city water and sewer services" is struck: fees are billed by the hauler directly or by the City;
-  - 8-04-028(B) unchanged (one debt with the utility charges; no water shutoff or lien for the minimum service fees); new 8-04-029 (homeowners' associations register with the Division of Real Estate).
+  - 8-04-028(B) shows no change marked, but its set-out text differs from the code (see "Broomfield: round 2 applied"; corrected 2026-12-05); new 8-04-029 (homeowners' associations register with the Division of Real Estate).
   - The row is redrafted after round 1's edits are applied, so the two don't collide, and goes through rounds 2 and 3 with the change.
 - **No. 2308 (October 27, 2026; effective January 1, 2027):** rates only (13-02-020, 13-08-020, 13-12-010, 13-12-020, 13-32-060, 13-32-070, 13-38-010). It doesn't touch 13-12-035 to 046, and the water row states no rate, so no row changes.
 - **Leads (titles only, no row rests on them):** 2300 (vehicle registration; driver or registered owner accountable) and 2301 (EV charging in zone districts) against the vehicles-parking row; 2316, 2305, 2306, 2313 are personnel, site plan and PUD review, and a data center moratorium.
@@ -3112,3 +3112,11 @@ Report: `check-broomfield-2026-12-05-r2.md`. 14 rows OK, 4 MINOR, 0 serious, plu
 - **Pets:** "the city's animal rules" narrowed to the rules the row states (attacks and cruelty can carry jail).
 - **Nuisance and sex offender rows:** Title 9's penalty section 9-84-010 and the distance rule's 9-56-050 named.
 - **Citation file:** four notes brought up to date.
+
+### Broomfield: round 3, rule 80 reads, spot-check, VERIFIED (2026-12-05)
+Report: `check-broomfield-2026-12-05-r3.md`. 15 bodies OK, 2 MINOR, 1 SERIOUS, plus stale notes in 17 rows; all 26 replacements and 1 new citation row are applied (the refusing script; a citation line whose notes field was unquoted is now re-serialized by the csv module, that line only).
+- **Serious, ADU:** the row said flatly that the city's half-footprint size limit couldn't be relied on against units of 500 to 750 square feet, leaving out C.R.S. 29-35-403(3)(c), which lets a city limit a unit to the size of the main home. Now stated, with whether the limit is a barred standard for the courts and the cautious course, as in the VERIFIED Arvada row.
+- **Minor:** storage containers (1-13-030(Q)) and graffiti (1-13-030(I)) can also bring administrative citations (vehicles and nuisance rows); the trash notes' leftover "for the courts"; the 17 rows' "ordinances after No. 2304 not checked" lines now point to the Chrome read.
+- **Rule 80 reads:** Claude Code read the ADU change against 29-35-402(18)(b) and 29-35-403(3)(c) in the 2026 C.R.S.: it matches.
+- **Spot-check:** five rules read in the code text, all matching: 1-12-020(A) ($2,650 or 364 days, unless a different penalty is prescribed); 6-52-010(B) (other Title 6 provisions: a fine only); 8-50-010 ($500 per violation); 9-49-050(F) ($250, $500, $750); 17-50-050 (an order served on the owner, general agent, lessee or tenant, then failure to comply).
+- **Result:** the 18 rows and their 74 citation lines are VERIFIED; the rows stay inactive. Broomfield stays HAS_RULES, with the open items in `places-CO.csv`.
