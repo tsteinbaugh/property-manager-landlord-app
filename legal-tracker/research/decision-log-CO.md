@@ -3808,3 +3808,17 @@ Lead for a targeted fix: three VERIFIED weapons rows say a firearm "may be secur
 - crt-co-7jd-ao-2003-02-weapons
 - crt-co-22jd-ao-2018-03-weapons
 - crt-co-5jd-ao-2026-9-exhibits
+
+### Targeted fix: firearms in vehicles, 18-12-114.5 (2026-12-05)
+Report: `check-weapons-2026-12-05.md`. It checked 4 rows, including one found by a search of the whole file: 1 SERIOUS and 3 MINOR, all applied.
+
+**Serious, `crt-co-12jd-courthouse-conduct`:** the row said to leave firearms "at home or in the car" and gave no locking rule. Following it could be a civil infraction under 114.5(2).
+
+**Minor, three rows:** these relied on 105.3(5)'s "as required by state law" without stating that law.
+- crt-co-7jd-ao-2003-02-weapons
+- crt-co-22jd-ao-2018-03-weapons
+- crt-co-5jd-ao-2026-9-exhibits
+
+**The fix:** each row now gives 114.5's rule: a locked container in a locked vehicle or trunk, hard-sided for handguns, with the soft-sided rules and the disability exception, and a civil infraction for a violation. Each row's directive text is unchanged.
+
+**Rule 80 read:** Claude Code read 18-12-114.5(1)-(5) and checked the added text against it. The row omits the locked-recreational-vehicle option and some exceptions. That makes it narrower, which is safe.
