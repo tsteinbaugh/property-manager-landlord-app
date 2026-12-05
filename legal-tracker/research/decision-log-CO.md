@@ -3747,3 +3747,27 @@ C.R.S. 13-6-410, 411.5, 412, 501(5); 13-40-110, 111, 112, 113, 113.5; 18-12-105.
 **Lead (contacts):** the hours fields read the pages' "daily" as "Monday-Friday".
 
 **Lesson:** a holiday count before a court deadline uses the court rule's own list (C.R.C.P. 306(a)(2)), not only the statute's.
+
+**Lead from Chaffee round 1 (targeted fix, not yet done):** 22 VERIFIED rows mention holidays with 306(a) or 24-11-101 but never name Columbus Day. Most are closure rows and may be right as they stand. Each needs a read to see whether any of them counts a deadline over a Monday holiday. The rows:
+- co-cjd-11-01-efile-return-date
+- crt-co-18jd-cjo-26-02-closures
+- crt-co-8jd-ao-2016-7-closures
+- crt-co-20jd-ao-03-105-weather
+- crt-co-10jd-ao-16-07-closures
+- crt-co-10jd-ao-13-06-notice-to-set
+- crt-co-11jd-cjd-16-05-closures
+- crt-co-9jd-ao-16-01-closures
+- crt-co-7jd-ao-2016-05-closures
+- crt-co-12jd-ao-2016-06-closures
+- crt-co-pueblo-sheriff-faq-procedure
+- crt-co-fremont-sheriff-civil-service
+- crt-co-la-plata-closures
+- crt-co-la-plata-sheriff-eviction-service
+- crt-co-otero-closures
+- crt-co-logan-closures
+- crt-co-morgan-closures
+- crt-co-montezuma-closures
+- crt-co-eagle-sheriff-guides-outdated
+- crt-co-teller-clerk-filing
+- crt-co-teller-fed-cmo-exhibits
+- crt-co-summit-sheriff-guides-outdated
