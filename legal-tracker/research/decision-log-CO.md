@@ -4669,3 +4669,12 @@ Report: `check-gilpin-2026-12-05-r1.md`. 7 OK, 1 MINOR, 1 SERIOUS; all 4 staging
 
 ### Gilpin: round 2 applied (2026-12-05)
 Report: `check-gilpin-2026-12-05-r2.md`. 8 OK, 1 MINOR, 0 serious; the 3 edits (all in `crt-co-gilpin-closures`) are applied. Round 1's count-back and C.R.S. 24-11-110 course read right against 24-11-110 whole, C.R.C.P. 306(a) and 2016-13's page images. The course now covers both readings of the noon opening on December 10: an afternoon hearing not heard or reset that day, and a morning hearing, also mean being present at the original time on Monday, December 14; "is due by December 9" becomes "should be done by December 9" (under the open reading the due date is December 10).
+
+### Gilpin: round 3, rule 80 reads, merge (2026-12-05)
+`check-gilpin-2026-12-05-r3.md`: 7 OK, 1 MINOR, 1 SERIOUS; all 4 edits applied.
+- **Serious, closures:** a landlord filing an eviction on December 9 or 10, 2026 must still mail the summons and complaint by the next business day (C.R.S. 13-40-112(2)); "business days" exclude only "Saturdays, Sundays, and legal holidays" (112(4)), and neither closure day is a legal holiday under 24-11-101(1), so the mailing is due December 10 or 11, not after the court reopens. Late mailing can leave service incomplete (C.R.C.P. 355(b)). Whether a closed day counts is for the courts; the course mails the day of filing or the next weekday.
+- **Minor, returns:** its mailing step points to that fix.
+
+Claude Code's rule 80 reads of the changes matched C.R.S. 13-40-112(2), (4), 24-11-101(1), 24-11-110 (filings, appearances and returns at a public office; the landlord's mailing isn't one) and C.R.C.P. 306(a), 355(b). The five-rule spot-check matched. All 9 rows are VERIFIED and merged, the 5 contacts appended, and the staging file removed. Gilpin County Court and its Small Claims Division are RESEARCHED.
+
+Leads: the same weekend gap in VERIFIED `crt-co-archuleta-closures` (round 1), and any other VERIFIED closures row with a mailing step around a closure; the Gilpin sheriff (Chrome); CJO 2019-17 and 2020-19 read by title only; the Jefferson and 1st JD notes and contacts still calling Gilpin a later unit.
