@@ -4460,3 +4460,12 @@ Correction: commit 481730d recorded this fix, but its script stopped at Boulder 
 - **crt-co-20jd-which-orders-govern:** `rule` said "the other eviction rows in this unit"; it now says "the other Boulder County Court eviction rows".
 
 A scan of every `rule` and contact field found no other unit wording. Notes may keep it, since they stay backend.
+
+### Grand: round 1 applied (2026-12-05)
+Report: `check-grand-2026-12-05-r1.md`. 8 OK, 2 MINOR, 0 serious; all 5 edits are applied.
+- **Small claims recordings:** the row now measures them against CJD 05-03 VI.D, including D.3(a)'s ADA case-by-case exception, and gives the Transcript Request Form step.
+- **Clerk row:** the "ext. 7" sentence is now in its quote.
+
+The checker's own calendar reproduced the drafter's 7/6/4-day tally.
+
+Lead: `crt-co-14jd-cjo-19-02-audio` also lacks D.3(a).
