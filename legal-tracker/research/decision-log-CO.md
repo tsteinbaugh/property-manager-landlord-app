@@ -2648,3 +2648,7 @@ Every quote was machine-checked against the saved text (each piece split on `[..
 - Quote check: 0 missing pieces across 12 rows (153 pieces), annotations cut; eighteen planted pieces (including three annotation-only pieces) all caught; every id a row names exists; every source file is on disk.
 - `python3 scripts/legal-tracker/check-court-contacts.py`: OK (CO: 166 rows). `python3 scripts/legal-tracker/check-court-research.py CO`: OK (CO: 151 courts, 583 rule rows, staging included).
 - `courts-CO.csv` statuses unchanged.
+
+### Delta: sheriff pages read in Chrome (2026-12-05)
+- deltacountyco.gov stopped answering the shell on the third request (no status). Claude Code read the three missed pages in Taylor's Chrome, one page at a time: Eviction Process (HTML hash in SOURCES.txt), Request for Service of Process (one-page PDF, read from the screen image) and Sheriff Sales. Transcript: `~/court-corpus-build/CO/courts/delta/chrome-sheriff-2026-12-05.txt`.
+- **Applied before round 1:** `crt-co-delta-sheriff-writ-fee` now says only a deputy executes the writ, with a civil standby during execution; this was measured against 13-40-122(1)(c) and 30-1-104(1.5) (read) and fits. `crt-co-delta-sheriff-eviction-papers` now adds the page's "can be served by a disinterested party" for the notice and the summons, which is permissive and fits 13-40-108 and C.R.C.P. 304(c). Quote pieces were machine-checked with a planted negative test. The form matches the fee pages, and Sheriff Sales is foreclosure procedure, so neither gets a row.
