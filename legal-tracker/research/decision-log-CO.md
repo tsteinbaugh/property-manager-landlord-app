@@ -4336,3 +4336,17 @@ Checks before merging:
 - Spot-check: five rules, all matching.
 
 Result: all 8 rows are VERIFIED and merged, and the staging file is removed. Rio Grande County Court and its Small Claims Division are RESEARCHED.
+
+### Prowers and the 15th JD: round 1 applied (2026-12-05)
+Report: `check-prowers-2026-12-05-r1.md`. 5 OK, 5 MINOR, 0 serious; all 18 staging edits and 1 contact edit are applied.
+- **Returns:**
+  - Thanksgiving added to the holiday list.
+  - The week before July 4, 2028: a Monday summons must be served the same day, and Wednesday-Friday summonses get one day fewer.
+  - 24-11-110 continues a return when the court is closed that day.
+- **Small claims:** the row now carries the full 24-11-101(1)-(2) holiday list plus Columbus Day, and says the pages don't publish fax or email filing (rather than that it's barred). For an appeal, request a transcript unless the court accepts the recording.
+- **Transcripts:** CJD 05-03 VI.D.3(a) allows ADA requests case by case. JDF 4 is the fallback within Rule 411(b)'s 42 days.
+- **Mediation:**
+  - "if" in place of "only if";
+  - (1)'s availability clause and its compelling-reasons example;
+  - the five-day objection.
+- **Which orders govern:** the empty listing isn't proof that no order exists. The notes record the Chrome check.
