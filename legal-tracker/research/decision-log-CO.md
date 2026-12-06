@@ -5374,3 +5374,24 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - `crt-co-12jd-which-orders-govern` and the 12th JD queue line in `courts-CO.csv`, and the Alamosa clerk and Rio Grande district courthouse contacts, still call Saguache a later unit; notes-only fixes after merge.
 - `crt-co-12jd-transcripts-recordings` notes say the county page's JDF 4 wasn't fetched; it is now (`saguache/jdf4-2025-09.pdf`, R: April 24, 2024); a notes-only fix after merge.
 - Whether the 12th JD closes the Friday after Thanksgiving (the counts assume it may).
+
+### Saguache: rounds 1-3, rule 80 reads, merge (2026-12-05)
+
+- **Round 1** (`check-saguache-2026-12-05-r1.md`): 0 serious, 2 minor, 7 edits applied.
+  - Filing advice leads with Monday "in most weeks": a Monday leaves 4 days to serve, while a Friday leaves 7 or only the day of issue.
+  - Mail by the first weekday after a legal holiday, even if the court is closed then (the Wednesday before Thanksgiving).
+  - A Columbus Day example that can't happen on a Friday docket was dropped.
+  - Small claims: the transcript step applies only on the landlord's appeal (C.R.C.P. 411(a) added), and the Thanksgiving Friday is in the closures counted back.
+- **Round 2** (`-r2.md`): 0 serious, 1 minor, applied. On a tenant's appeal, C.R.C.P. 411(b) lets either party designate parts of the record, and the other side has 14 days to object.
+- **Round 3** (`-r3.md`): 0 serious, 1 minor, applied.
+  - The appellant deposits only the estimated record fee.
+  - Rule 411 doesn't say who pays for a part the landlord designates, and the JDF 4 signer certifies they will pay the full cost, so the landlord should be ready to pay.
+  - Designate at once, and object within 14 days of the clerk's notice.
+- **Rule 80 reads** (Claude Code):
+  - C.R.C.P. 411(a), (b) read whole from the saved text: the deposit of an estimated fee in advance; the record includes the parts the parties designate; the clerk prepares the transcription within 42 days; written notice to the opposing parties, who then have 14 days to object.
+  - JDF 4's "By signing below I certify that I, or my firm/agency, will pay the full cost of the transcript."
+- **Spot-check:** 13-40-111(1); 13-40-112(2), (4); 24-11-101(1), (2); 24-11-110; and 13-6-410. All match.
+- **Merged:** 8 rows VERIFIED and 5 contacts appended. Saguache County Court and its Small Claims Division are RESEARCHED, and the 12th JD's next_step is updated. Staging was removed after the merge read its final copy.
+- **Leads:**
+  - the Saguache County Sheriff's civil pages, through Chrome;
+  - whether the 12th JD closes the Friday after Thanksgiving.
