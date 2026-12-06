@@ -1730,28 +1730,52 @@ enum InspectionCondition {
   DAMAGED
 }
 
+// Who filled in an inspection, and who answers it (2026-12-05).
+enum InspectionParty {
+  LANDLORD
+  TENANT
+}
+
+enum InspectionVerdict {
+  ACCURATE
+  DISPUTED
+}
+
 model Inspection {
-  id                String         @id @default(cuid())
-  leaseId           String
-  kind              InspectionKind
-  inspectedOn       DateTime?
-  notes             String?
+  id                  String          @id @default(cuid())
+  leaseId             String
+  kind                InspectionKind
+  inspectedOn         DateTime?
+  notes               String?
+  // Responses (Taylor, 2026-12-05; lib/inspectionResponses.js): one set of
+  // ratings and photos, filled in by the landlord, or by the tenant where the
+  // law has the tenant complete the form (a move-in in MI, AZ, WI, UT). The
+  // other party marks each item true and accurate or disputes it, and may add
+  // what was missed; the party who filled it in then answers each addition.
+  // Until the tenant portal exists, the landlord enters the tenant's part.
+  filledBy            InspectionParty @default(LANDLORD)
+  givenForReviewOn    DateTime?
+  responseComments    String?
+  responseSubmittedAt DateTime?
+  replyComments       String?
+  replySubmittedAt    DateTime?
   // The move-out this move-in was carried over from (a prior lease on the property).
-  carriedFromId     String?
+  carriedFromId       String?
   // Set when the tenant's signed copy is uploaded (move-in) or the settlement
   // closes (move-out); nothing on a frozen inspection changes.
-  frozenAt          DateTime?
+  frozenAt            DateTime?
   // The signed copy (the app's PDF, signed and scanned or photographed).
-  signedFileName    String?
-  signedDocumentKey String?
-  signedUploadedAt  DateTime?
+  signedFileName      String?
+  signedDocumentKey   String?
+  signedUploadedAt    DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  lease Lease             @relation(fields: [leaseId], references: [id], onDelete: Cascade)
-  items InspectionItem[]
-  media InspectionMedia[]
+  lease   Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  items   InspectionItem[]
+  media   InspectionMedia[]
+  reviews InspectionReview[]
 
   @@unique([leaseId, kind])
 }
@@ -1771,6 +1795,8 @@ model InspectionItem {
   carriedOver       Boolean              @default(false)
   carriedFromItemId String?
   sortOrder         Int                  @default(0)
+  // Added in a response, by the party answering the inspection (not on Specs).
+  addedBy           InspectionParty?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1779,6 +1805,7 @@ model InspectionItem {
   media              InspectionMedia[]
   charges            SettlementCharge[]
   maintenanceCharges MaintenanceRequest[]
+  reviews            InspectionReview[]
 
   @@unique([inspectionId, specType, specId])
   @@index([inspectionId])
@@ -1787,21 +1814,45 @@ model InspectionItem {
 // Photos and videos (Taylor, 2026-12-03): on an item, or on the inspection
 // itself (a walk-through video of the whole unit). Private R2 files under
 // leases/{leaseId}/inspections/{kind}/, uploaded straight from the browser.
+// One party's answer to one item: true and accurate, or disputed with a note
+// (and photos, on InspectionMedia.reviewId).
+model InspectionReview {
+  id           String            @id @default(cuid())
+  inspectionId String
+  itemId       String
+  party        InspectionParty
+  verdict      InspectionVerdict
+  note         String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  inspection Inspection        @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  item       InspectionItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  media      InspectionMedia[]
+
+  @@unique([itemId, party])
+  @@index([inspectionId])
+}
+
 model InspectionMedia {
   id           String   @id @default(cuid())
   inspectionId String
   itemId       String?
+  // A photo backing a dispute (2026-12-05).
+  reviewId     String?
   documentKey  String
   fileName     String
   contentType  String
   sizeBytes    Int?
   uploadedAt   DateTime @default(now())
 
-  inspection Inspection      @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
-  item       InspectionItem? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  inspection Inspection        @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  item       InspectionItem?   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  review     InspectionReview? @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   @@index([inspectionId])
   @@index([itemId])
+  @@index([reviewId])
 }
 
 // A change to a signed lease (Taylor, 2026-11-29 and 2026-12-04): its own

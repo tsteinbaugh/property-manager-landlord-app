@@ -12,6 +12,7 @@ const { documentTime } = require("./generateLeasePdf");
 const LOGO_SVG = fs.readFileSync(path.join(__dirname, "../assets/logo.svg"), "utf8");
 const CONDITION = { GOOD: "Good", FAIR: "Fair", POOR: "Poor", MISSING: "Missing", DAMAGED: "Damaged" };
 const TITLE = { MOVE_IN: "Move-in Inspection", MOVE_OUT: "Move-out Inspection", RENEWAL: "Walk-through Before Renewal" };
+const PARTY = { LANDLORD: "Landlord", TENANT: "Tenant" };
 const PHOTO_W = 150;
 const PHOTO_H = 112;
 
@@ -58,6 +59,9 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       ["Tenants", tenants.length ? tenants.join(", ") : null],
       ["Lease", [formatDay(lease.startDate), formatDay(lease.endDate)].filter(Boolean).join(" to ") || null],
       ["Date inspected", formatDay(inspection.inspectedOn) || "________________"],
+      // Responses (2026-12-05): who filled it in, and when it went for review.
+      ["Filled in by", inspection.response?.filledBy === "TENANT" ? "Tenant" : null],
+      ["Given for review", inspection.response?.givenForReviewOn ? formatDay(inspection.response.givenForReviewOn) : null],
     ];
     for (const [label, value] of facts) {
       if (!value) continue;
@@ -105,8 +109,19 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       doc.moveDown(0.5);
     }
 
+    // Each party's answer under an item: true and accurate, or disputed with its note and photos.
+    function reviews(item) {
+      for (const r of item.reviews || []) {
+        doc.font("Helvetica-Bold").fontSize(9.5).fillColor(r.verdict === "DISPUTED" ? "#b91c1c" : "#047857").text(r.verdict === "DISPUTED" ? `${PARTY[r.party]} disputes: ` : `${PARTY[r.party]}: `, left, doc.y, { width, continued: true });
+        doc.font("Helvetica").fillColor("black").text(r.verdict === "DISPUTED" ? r.note || "" : "True and accurate");
+        if (r.media?.length) media(r.media);
+      }
+    }
+
+    const original = inspection.items.filter((i) => !i.addedBy);
+    const additions = inspection.items.filter((i) => i.addedBy);
     let currentRoom = null;
-    for (const item of inspection.items) {
+    for (const item of original) {
       if (item.room !== currentRoom) {
         currentRoom = item.room;
         room(60);
@@ -124,7 +139,25 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       }
       if (item.note) doc.font("Helvetica").fontSize(10).text(`Note: ${item.note}`, { width });
       if (item.media?.length) media(item.media);
+      reviews(item);
       doc.moveDown(0.4);
+    }
+
+    if (additions.length) {
+      room(60);
+      doc.moveDown(0.4);
+      doc.font("Helvetica-Bold").fontSize(13).text(`Added by the ${PARTY[additions[0].addedBy].toLowerCase()} in the response`, left, doc.y, { width });
+      doc.moveTo(left, doc.y + 2).lineTo(left + width, doc.y + 2).strokeColor("#cbd5e1").stroke().strokeColor("black");
+      doc.moveDown(0.4);
+      for (const item of additions) {
+        room(36);
+        doc.font("Helvetica-Bold").fontSize(10).text(`${item.room}, ${item.name}: `, left, doc.y, { width, continued: true });
+        doc.font("Helvetica").text(CONDITION[item.condition] || "No condition given");
+        if (item.note) doc.font("Helvetica").fontSize(10).text(`Note: ${item.note}`, { width });
+        if (item.media?.length) media(item.media);
+        reviews(item);
+        doc.moveDown(0.4);
+      }
     }
 
     if (inspection.notes) {
@@ -134,14 +167,29 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       doc.font("Helvetica").fontSize(10).text(inspection.notes, { width });
     }
 
-    // Room for the tenant to disagree or add, then signatures.
-    room(150);
-    doc.moveDown(0.8);
-    doc.font("Helvetica-Bold").fontSize(12).text("Tenant's comments", left, doc.y, { width });
-    doc.font("Helvetica").fontSize(9).fillColor("#475569").text("Anything the tenant disagrees with or wants to add:", { width }).fillColor("black");
-    for (let i = 0; i < 5; i++) {
-      doc.moveDown(1.2);
-      doc.moveTo(left, doc.y).lineTo(left + width, doc.y).strokeColor("#94a3b8").stroke().strokeColor("black");
+    // The response's comments and dates once there is one; until then, room for
+    // the other party to disagree or add, then signatures.
+    const r = inspection.response;
+    const answerer = PARTY[r?.responder || "TENANT"];
+    if (r?.responseSubmittedAt || inspection.responseSubmittedAt) {
+      const line = (label, at, due, late, comments) => {
+        room(50);
+        doc.moveDown(0.6);
+        doc.font("Helvetica-Bold").fontSize(12).text(label, left, doc.y, { width });
+        doc.font("Helvetica").fontSize(9).fillColor("#475569").text(`Submitted ${formatDay(at)}${due ? `; due ${formatDay(due)}` : ""}${late ? " (late)" : ""}.`, { width }).fillColor("black");
+        if (comments) doc.font("Helvetica").fontSize(10).text(comments, { width });
+      };
+      line(`${answerer}'s response`, inspection.responseSubmittedAt, r?.responseDue, r?.responseLate, inspection.responseComments);
+      if (inspection.replySubmittedAt) line(`${PARTY[r?.filledBy || "LANDLORD"]}'s reply`, inspection.replySubmittedAt, r?.replyDue, r?.replyLate, inspection.replyComments);
+    } else {
+      room(150);
+      doc.moveDown(0.8);
+      doc.font("Helvetica-Bold").fontSize(12).text(`${answerer}'s comments`, left, doc.y, { width });
+      doc.font("Helvetica").fontSize(9).fillColor("#475569").text(`Anything the ${answerer.toLowerCase()} disagrees with or wants to add:`, { width }).fillColor("black");
+      for (let i = 0; i < 5; i++) {
+        doc.moveDown(1.2);
+        doc.moveTo(left, doc.y).lineTo(left + width, doc.y).strokeColor("#94a3b8").stroke().strokeColor("black");
+      }
     }
 
     const signers = [entity?.legalName ? `Landlord: ${entity.legalName}` : "Landlord", ...tenants.map((t) => `Tenant: ${t}`)];
@@ -149,7 +197,7 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
     room(40 + signers.length * 46);
     doc.moveDown(1.2);
     doc.font("Helvetica-Bold").fontSize(12).text("Signatures", left, doc.y, { width });
-    doc.font("Helvetica").fontSize(9).fillColor("#475569").text("Signing confirms the report was reviewed; the tenant's comments above are part of it.", { width }).fillColor("black");
+    doc.font("Helvetica").fontSize(9).fillColor("#475569").text("Signing confirms the report was received and reviewed; it isn't agreement with anything disputed, and the comments and responses above are part of it.", { width }).fillColor("black");
     for (const s of signers) {
       room(46);
       doc.moveDown(2);

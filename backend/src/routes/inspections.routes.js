@@ -14,6 +14,7 @@ const { buildInspectionPdf } = require("../lib/inspectionPdf");
 const { michiganTerminationChecklist } = require("../lib/writtenDocuments");
 const { buildWrittenDocumentPdf } = require("../lib/writtenDocumentPdf");
 const { chargeView } = require("../lib/tenantCharges");
+const { RESPONDS_TO, other, tenantCanFill, responseView, mayReview } = require("../lib/inspectionResponses");
 
 // The Specs link a maintenance request for an item gets.
 const SPEC_LINK_BY_TYPE = { paint: "paintSpecId", flooring: "flooringSpecId", countertop: "countertopSpecId", backsplash: "backsplashSpecId", fixture: "fixtureId", appliance: "applianceId", exterior: "exteriorFeatureId", water: "waterFeatureId" };
@@ -31,7 +32,12 @@ const SIGNED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/heic"
 
 const media = { orderBy: { uploadedAt: "asc" } };
 // The inspection's own media are the ones on no item (a walk-through video).
-const include = { items: { orderBy: { sortOrder: "asc" }, include: { media } }, media: { ...media, where: { itemId: null } } };
+// A dispute's photos are on its review, not on the item or the inspection.
+const include = {
+  items: { orderBy: { sortOrder: "asc" }, include: { media: { ...media, where: { reviewId: null } } } },
+  media: { ...media, where: { itemId: null, reviewId: null } },
+  reviews: { orderBy: { createdAt: "asc" }, include: { media } },
+};
 const sanitizeFileName = (name) => String(name).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120);
 
 function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
@@ -41,8 +47,10 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
   // short-lived view link (the bucket is private), never its storage key.
   async function present(inspection) {
     // The signed copy's storage key stays on the server; its URL comes from /signed-url.
-    const { signedDocumentKey, ...view } = inspectionView(inspection);
+    const { signedDocumentKey, reviews = [], ...view } = inspectionView(inspection);
     view.signed = Boolean(signedDocumentKey);
+    const owner = await prisma.lease.findUnique({ where: { id: inspection.leaseId }, select: { startDate: true, property: { select: { state: true } } } });
+    view.response = responseView(inspection, owner, owner?.property?.state);
     const withUrl = async ({ documentKey, ...m }) => ({ ...m, url: await r2.getDownloadUrl(documentKey, m.fileName, 60 * 60) });
     const earlier = async (item) => (item ? { condition: item.condition, note: item.note, media: await Promise.all((item.media || []).map(withUrl)) } : null);
     const key = (i) => `${i.specType}:${i.specId}`;
@@ -92,6 +100,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
         view.items.map(async ({ media: itemMedia, ...item }) => ({
           ...item,
           media: await Promise.all((itemMedia || []).map(withUrl)),
+          reviews: await Promise.all(reviews.filter((r) => r.itemId === item.id).map(async ({ media: rm, ...r }) => ({ ...r, media: await Promise.all((rm || []).map(withUrl)) }))),
           ...(inspection.kind === "MOVE_OUT" ? { moveIn: await earlier(moveIn.get(key(item))), charges: charges.get(item.id) || [], turnover: turnover.get(key(item)) || null } : {}),
           ...(inspection.kind === "RENEWAL" ? { moveIn: await earlier(moveIn.get(key(item))), charges: charges.get(item.id) || [] } : {}),
           ...(item.carriedFromItemId ? { carriedFrom: await earlier(carried.get(item.carriedFromItemId)) } : {}),
@@ -128,13 +137,19 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       res.status(409).json({ error: kind === "MOVE_OUT" ? "This lease's move-out settlement is closed: the inspection can't be changed." : "The tenant signed this inspection, so it can't be changed." });
       return null;
     }
+    // Once it's given for review, the ratings answered stay as they were.
+    if (write && inspection.givenForReviewOn) {
+      res.status(409).json({ error: "This inspection was given for review, so its ratings can't be changed. Take it back first if no one has answered yet." });
+      return null;
+    }
     return { lease, inspection };
   }
 
   async function sync(lease, inspection) {
-    if (inspection.frozenAt) return inspection;
+    if (inspection.frozenAt || inspection.givenForReviewOn) return inspection;
     if (inspection.kind === "MOVE_OUT" && (await settlementClosed(lease.id))) return inspection;
-    const { add, update, remove } = planSync(inspection.items, await specItemsFor(prisma, lease.propertyId));
+    // Additions from a response aren't Specs items.
+    const { add, update, remove } = planSync(inspection.items.filter((i) => !i.addedBy), await specItemsFor(prisma, lease.propertyId));
     if (!add.length && !update.length && !remove.length) return inspection;
     await prisma.$transaction([
       ...(remove.length ? [prisma.inspectionItem.deleteMany({ where: { id: { in: remove } } })] : []),
@@ -200,6 +215,12 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       data.inspectedOn = v === null ? null : new Date(String(v).slice(0, 10));
     }
     if (body.notes !== undefined) data.notes = String(body.notes || "").trim() || null;
+    if (body.filledBy !== undefined) {
+      if (!["LANDLORD", "TENANT"].includes(body.filledBy)) return res.status(400).json({ error: "filledBy must be LANDLORD or TENANT" });
+      const property = await prisma.property.findUnique({ where: { id: found.lease.propertyId }, select: { state: true } });
+      if (body.filledBy === "TENANT" && !tenantCanFill(found.inspection, property.state)) return res.status(400).json({ error: "The tenant fills in the move-in form only where the law has them (Michigan, Arizona, Wisconsin, Utah)." });
+      data.filledBy = body.filledBy;
+    }
     const updated = await prisma.inspection.update({ where: { id: found.inspection.id }, data, include });
     res.json(await present(updated));
   });
@@ -314,6 +335,232 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     res.json(await present(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
   });
 
+  // ---- Responses (2026-12-05; lib/inspectionResponses.js) ----
+  // The inspection for a response: move-in or move-out, never after the
+  // move-out settlement closes. The signed copy doesn't stop a response: it's a
+  // separate layer, and nothing it adds changes what was signed.
+  async function responseFor(req, res) {
+    const found = await inspectionFor(req, res);
+    if (!found) return null;
+    const { lease, inspection } = found;
+    if (!RESPONDS_TO.includes(inspection.kind)) {
+      res.status(400).json({ error: "Responses are for move-in and move-out inspections." });
+      return null;
+    }
+    if (inspection.kind === "MOVE_OUT" && (await settlementClosed(lease.id))) {
+      res.status(409).json({ error: "This lease's move-out settlement is closed: the inspection can't be changed." });
+      return null;
+    }
+    return found;
+  }
+  const reload = async (inspection) => present(await prisma.inspection.findUnique({ where: { id: inspection.id }, include }));
+  const dateOrToday = (v) => {
+    if (!v) return new Date(new Date().toISOString().slice(0, 10));
+    if (!/^\d{4}-\d{2}-\d{2}/.test(String(v)) || Number.isNaN(new Date(v).getTime())) return null;
+    return new Date(String(v).slice(0, 10));
+  };
+
+  // Given to the other party for review: starts the response window.
+  router.post("/:kind/review/give", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { inspection } = found;
+    if (inspection.givenForReviewOn) return res.status(409).json({ error: "It was already given for review." });
+    if (inspectionView(inspection).left > 0) return res.status(400).json({ error: "Rate every item before giving it for review." });
+    const on = dateOrToday(req.body?.on);
+    if (!on) return res.status(400).json({ error: "on must be a date" });
+    await prisma.inspection.update({ where: { id: inspection.id }, data: { givenForReviewOn: on } });
+    res.json(await reload(inspection));
+  });
+  // Take it back to change it, while no one has answered.
+  router.delete("/:kind/review/give", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { inspection } = found;
+    if (inspection.reviews.length || inspection.items.some((i) => i.addedBy) || inspection.responseSubmittedAt) return res.status(409).json({ error: "The response has started, so it can't be taken back." });
+    await prisma.inspection.update({ where: { id: inspection.id }, data: { givenForReviewOn: null } });
+    res.json(await reload(inspection));
+  });
+
+  // True and accurate, or disputed (a note says why). Blank clears it.
+  router.put("/:kind/review/items/:itemId", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { inspection } = found;
+    const item = inspection.items.find((i) => i.id === req.params.itemId);
+    if (!item) return res.status(404).json({ error: "Item not found on this inspection" });
+    const party = item.addedBy ? inspection.filledBy : other(inspection.filledBy);
+    const refused = mayReview(inspection, item, party);
+    if (refused) return res.status(409).json({ error: refused });
+    const { verdict } = req.body || {};
+    const where = { itemId_party: { itemId: item.id, party } };
+    if (!verdict) {
+      const had = await prisma.inspectionReview.findUnique({ where, include: { media: true } });
+      if (had) {
+        await prisma.inspectionReview.delete({ where });
+        await Promise.all(had.media.map((m) => r2.deleteObject(m.documentKey)));
+      }
+      return res.json(await reload(inspection));
+    }
+    if (!["ACCURATE", "DISPUTED"].includes(verdict)) return res.status(400).json({ error: "verdict must be ACCURATE or DISPUTED" });
+    const note = String(req.body?.note ?? "").trim().slice(0, 4000) || null;
+    if (verdict === "DISPUTED" && !note) return res.status(400).json({ error: "Say what's wrong in the note." });
+    const data = { verdict, note: verdict === "DISPUTED" ? note : null };
+    await prisma.inspectionReview.upsert({ where, create: { inspectionId: inspection.id, itemId: item.id, party, ...data }, update: data });
+    res.json(await reload(inspection));
+  });
+  // Everything not yet answered is true and accurate.
+  router.post("/:kind/review/accept-rest", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { inspection } = found;
+    const phaseReply = Boolean(inspection.responseSubmittedAt);
+    const party = phaseReply ? inspection.filledBy : other(inspection.filledBy);
+    const targets = inspection.items.filter((i) => (phaseReply ? i.addedBy === other(inspection.filledBy) : !i.addedBy));
+    const done = new Set(inspection.reviews.filter((r) => r.party === party).map((r) => r.itemId));
+    const open = targets.filter((i) => !done.has(i.id) && !mayReview(inspection, i, party));
+    if (open.length) await prisma.inspectionReview.createMany({ data: open.map((i) => ({ inspectionId: inspection.id, itemId: i.id, party, verdict: "ACCURATE" })) });
+    res.json(await reload(inspection));
+  });
+
+  // Something the responder thinks was missed: a room, a name, a condition if
+  // they'd give one, a note, then photos. Not added to Property Specs.
+  function additionFields(body, res) {
+    const room = String(body.room ?? "").trim().slice(0, 100);
+    const name = String(body.name ?? "").trim().slice(0, 200);
+    if (!room || !name) {
+      res.status(400).json({ error: "Give the room and what it is." });
+      return null;
+    }
+    if (body.condition && !CONDITIONS.includes(body.condition)) {
+      res.status(400).json({ error: `condition must be one of: ${CONDITIONS.join(", ")}` });
+      return null;
+    }
+    return { room, name, condition: body.condition || null, note: String(body.note ?? "").trim().slice(0, 4000) || null };
+  }
+  function additionOpen(inspection, res) {
+    if (!inspection.givenForReviewOn || inspection.responseSubmittedAt) {
+      res.status(409).json({ error: inspection.responseSubmittedAt ? "The response is submitted; it can't be changed." : "Give the inspection for review first." });
+      return false;
+    }
+    return true;
+  }
+  router.post("/:kind/review/additions", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { inspection } = found;
+    if (!additionOpen(inspection, res)) return;
+    const fields = additionFields(req.body || {}, res);
+    if (!fields) return;
+    const sortOrder = Math.max(-1, ...inspection.items.map((i) => i.sortOrder)) + 1;
+    await prisma.inspectionItem.create({ data: { inspectionId: inspection.id, specType: "addition", specId: crypto.randomUUID(), addedBy: other(inspection.filledBy), sortOrder, ...fields } });
+    res.status(201).json(await reload(inspection));
+  });
+  router.patch("/:kind/review/additions/:itemId", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { inspection } = found;
+    const item = inspection.items.find((i) => i.id === req.params.itemId && i.addedBy);
+    if (!item) return res.status(404).json({ error: "Addition not found on this inspection" });
+    if (!additionOpen(inspection, res)) return;
+    const fields = additionFields({ room: item.room, name: item.name, condition: item.condition, note: item.note, ...req.body }, res);
+    if (!fields) return;
+    await prisma.inspectionItem.update({ where: { id: item.id }, data: fields });
+    res.json(await reload(inspection));
+  });
+  router.delete("/:kind/review/additions/:itemId", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { inspection } = found;
+    const item = inspection.items.find((i) => i.id === req.params.itemId && i.addedBy);
+    if (!item) return res.status(404).json({ error: "Addition not found on this inspection" });
+    if (!additionOpen(inspection, res)) return;
+    await prisma.inspectionItem.delete({ where: { id: item.id } });
+    await Promise.all(item.media.map((m) => r2.deleteObject(m.documentKey)));
+    res.json(await reload(inspection));
+  });
+
+  // Submitting locks that side: every item answered first.
+  router.post("/:kind/review/submit", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { lease, inspection } = found;
+    const view = responseView(inspection, lease, (await prisma.property.findUnique({ where: { id: lease.propertyId }, select: { state: true } })).state);
+    const comments = String(req.body?.comments ?? "").trim().slice(0, 8000) || null;
+    if (view.phase === "response") {
+      if (view.responseLeft) return res.status(400).json({ error: `Answer every item first (${view.responseLeft} left).` });
+      await prisma.inspection.update({ where: { id: inspection.id }, data: { responseSubmittedAt: new Date(), responseComments: comments } });
+    } else if (view.phase === "reply") {
+      if (view.replyLeft) return res.status(400).json({ error: `Answer every addition first (${view.replyLeft} left).` });
+      await prisma.inspection.update({ where: { id: inspection.id }, data: { replySubmittedAt: new Date(), replyComments: comments } });
+    } else {
+      return res.status(409).json({ error: view.phase === "not-given" ? "Give the inspection for review first." : "Nothing is waiting for an answer." });
+    }
+    res.json(await reload(inspection));
+  });
+
+  // Photos for an addition (while the response is open) or a dispute (while its side is open).
+  function mediaTarget(inspection, body, res) {
+    const { itemId, reviewId } = body;
+    if (Boolean(itemId) === Boolean(reviewId)) {
+      res.status(400).json({ error: "Give itemId (an addition) or reviewId (a dispute)" });
+      return null;
+    }
+    if (itemId) {
+      const item = inspection.items.find((i) => i.id === itemId && i.addedBy);
+      if (!item) {
+        res.status(404).json({ error: "Addition not found on this inspection" });
+        return null;
+      }
+      return additionOpen(inspection, res) ? { itemId } : null;
+    }
+    const review = inspection.reviews.find((r) => r.id === reviewId);
+    if (!review || review.verdict !== "DISPUTED") {
+      res.status(404).json({ error: "Dispute not found on this inspection" });
+      return null;
+    }
+    const refused = mayReview(inspection, inspection.items.find((i) => i.id === review.itemId), review.party);
+    if (refused) {
+      res.status(409).json({ error: refused });
+      return null;
+    }
+    return { reviewId };
+  }
+  router.post("/:kind/review/media/upload-url", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { fileName, contentType } = req.body || {};
+    if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+    if (!MEDIA_TYPES.includes(contentType)) return res.status(400).json({ error: `Photos and videos only: ${MEDIA_TYPES.join(", ")}` });
+    if (!mediaTarget(found.inspection, req.body, res)) return;
+    const key = `${prefix(found.lease, req.params.kind)}review/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+  router.post("/:kind/review/media", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const { key, fileName, contentType, sizeBytes } = req.body || {};
+    if (!key || !fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): key, fileName, contentType" });
+    if (!String(key).startsWith(`${prefix(found.lease, req.params.kind)}review/`)) return res.status(400).json({ error: "Key does not belong to this inspection" });
+    if (!MEDIA_TYPES.includes(contentType)) return res.status(400).json({ error: `Photos and videos only: ${MEDIA_TYPES.join(", ")}` });
+    const target = mediaTarget(found.inspection, req.body, res);
+    if (!target) return;
+    await prisma.inspectionMedia.create({
+      data: { inspectionId: found.inspection.id, itemId: target.itemId || null, reviewId: target.reviewId || null, documentKey: key, fileName: String(fileName).slice(0, 200), contentType, sizeBytes: Number.isInteger(sizeBytes) ? sizeBytes : null },
+    });
+    res.status(201).json(await reload(found.inspection));
+  });
+  router.delete("/:kind/review/media/:mediaId", async (req, res) => {
+    const found = await responseFor(req, res);
+    if (!found) return;
+    const m = await prisma.inspectionMedia.findUnique({ where: { id: req.params.mediaId } });
+    if (!m || m.inspectionId !== found.inspection.id || !(m.reviewId || found.inspection.items.some((i) => i.id === m.itemId && i.addedBy))) return res.status(404).json({ error: "Photo not found on this response" });
+    if (!mediaTarget(found.inspection, m.reviewId ? { reviewId: m.reviewId } : { itemId: m.itemId }, res)) return;
+    await prisma.inspectionMedia.delete({ where: { id: m.id } });
+    await r2.deleteObject(m.documentKey);
+    res.json(await reload(found.inspection));
+  });
+
   // The report to print and sign (lib/inspectionPdf.js), remade each time and
   // kept at one key, so old copies don't pile up.
   router.post("/:kind/pdf", async (req, res) => {
@@ -327,7 +574,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       include: { property: { include: { entity: true } }, leaseTenants: { include: { tenant: true } } },
     });
     const tenants = full.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
-    const stored = [...inspection.media, ...inspection.items.flatMap((i) => i.media || [])];
+    const stored = [...inspection.media, ...inspection.items.flatMap((i) => i.media || []), ...(inspection.reviews || []).flatMap((r) => r.media || [])];
     const images = new Map();
     for (const m of stored) {
       if (!PDF_IMAGE_TYPES.includes(m.contentType) || (m.sizeBytes && m.sizeBytes > PDF_IMAGE_MAX_BYTES)) continue;
@@ -384,7 +631,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const { lease, inspection } = found;
     const { key, fileName } = req.body || {};
     if (!key || !fileName || !key.startsWith(`leases/${lease.id}/inspections/${req.params.kind}/signed-`)) return res.status(400).json({ error: "Upload the file first." });
-    if (!inspection.frozenAt && inspection.items.some((i) => !i.condition || i.carriedOver)) {
+    if (!inspection.frozenAt && inspection.items.some((i) => !i.addedBy && (!i.condition || i.carriedOver))) {
       return res.status(400).json({ error: "Rate every item (and confirm the carried-over ones) before saving the signed copy: it freezes the inspection." });
     }
     const now = new Date();

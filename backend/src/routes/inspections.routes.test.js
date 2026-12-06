@@ -2,6 +2,7 @@ const request = require("supertest");
 const createApp = require("../app");
 const prisma = require("../lib/prisma");
 const { planSync, carryOver, itemLeft } = require("../lib/inspections");
+const { responseView } = require("../lib/inspectionResponses");
 
 const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
 const mockR2 = {
@@ -28,6 +29,7 @@ async function resetDatabase() {
   await prisma.income.deleteMany();
   await prisma.deposit.deleteMany();
   await prisma.leaseMoveOut.deleteMany();
+  await prisma.inspectionReview.deleteMany();
   await prisma.inspection.deleteMany();
   await prisma.leaseSettlement.deleteMany();
   await prisma.maintenanceRequest.deleteMany();
@@ -66,6 +68,20 @@ describe("inspection logic", () => {
     expect(itemLeft({ condition: null })).toBe(true);
     expect(itemLeft({ condition: "GOOD", carriedOver: true })).toBe(true);
     expect(itemLeft({ condition: "GOOD", carriedOver: false })).toBe(false);
+  });
+  it("sets the response window by place: Massachusetts 15 days from the later of receipt or move-in, Virginia 5, elsewhere 7 (2026-12-05)", () => {
+    const base = { kind: "MOVE_IN", filledBy: "LANDLORD", givenForReviewOn: new Date("2027-03-01"), items: [], reviews: [] };
+    const iso = (d) => d.toISOString().slice(0, 10);
+    expect(iso(responseView(base, { startDate: new Date("2027-03-10") }, "MA").responseDue)).toBe("2027-03-25");
+    expect(iso(responseView(base, { startDate: new Date("2027-02-01") }, "MA").responseDue)).toBe("2027-03-16");
+    expect(iso(responseView(base, {}, "VA").responseDue)).toBe("2027-03-06");
+    expect(iso(responseView(base, {}, "CO").responseDue)).toBe("2027-03-08");
+    expect(iso(responseView({ ...base, kind: "MOVE_OUT" }, {}, "VA").responseDue)).toBe("2027-03-08");
+    const replied = { ...base, responseSubmittedAt: new Date("2027-03-05T15:00:00Z"), items: [{ id: "a", addedBy: "TENANT" }] };
+    expect(responseView(replied, {}, "MA")).toMatchObject({ phase: "reply", replyLeft: 1 });
+    expect(iso(responseView(replied, {}, "MA").replyDue)).toBe("2027-03-20");
+    expect(responseView({ ...base, responseSubmittedAt: new Date("2027-03-12") }, {}, "CO")).toMatchObject({ phase: "done", responseLate: true });
+    expect(responseView({ ...base, kind: "RENEWAL" }, {}, "CO").phase).toBe("none");
   });
 });
 
@@ -274,6 +290,81 @@ describe("inspections routes", () => {
     expect(res.body.downloadUrl).toMatch(/termination-checklist\.pdf/);
     expect(res.body.unrated).toBe(2);
     expect(mockR2.putObject).toHaveBeenCalledWith(`leases/${lease.id}/inspections/move-out/termination-checklist.pdf`, expect.any(Buffer), "application/pdf");
+  });
+
+  it("takes the tenant's response item by item, additions answered by the landlord, nothing overwritten (2026-12-05)", async () => {
+    const mi = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    expect(mi.response).toMatchObject({ phase: "not-given", filledBy: "LANDLORD", responder: "TENANT", tenantCanFill: false });
+    expect((await request(app).post(`${base()}/move-in/review/give`).send({})).status).toBe(400);
+    for (const i of mi.items) await request(app).patch(`${base()}/move-in/items/${i.id}`).send({ condition: "GOOD" });
+    const given = (await request(app).post(`${base()}/move-in/review/give`).send({ on: "2026-09-01" })).body;
+    expect(given.response).toMatchObject({ phase: "response", responseLeft: 3 });
+    expect(given.response.responseDue.slice(0, 10)).toBe("2026-09-08");
+    const [walls, door, couch] = given.items;
+    // The ratings answered stay as they were; it can be taken back while no one has answered.
+    expect((await request(app).patch(`${base()}/move-in/items/${walls.id}`).send({ condition: "FAIR" })).status).toBe(409);
+    expect((await request(app).delete(`${base()}/move-in/review/give`)).body.response.phase).toBe("not-given");
+    await request(app).post(`${base()}/move-in/review/give`).send({ on: "2026-09-01" });
+
+    expect((await request(app).put(`${base()}/move-in/review/items/${door.id}`).send({ verdict: "DISPUTED" })).status).toBe(400);
+    await request(app).put(`${base()}/move-in/review/items/${door.id}`).send({ verdict: "DISPUTED", note: "Scratch near the latch" });
+    const disputed = (await request(app).get(`${base()}/move-in`)).body.items.find((i) => i.id === door.id);
+    expect(disputed).toMatchObject({ condition: "GOOD", reviews: [expect.objectContaining({ party: "TENANT", verdict: "DISPUTED", note: "Scratch near the latch" })] });
+    // A photo backing the dispute.
+    const reviewId = disputed.reviews[0].id;
+    const up = (await request(app).post(`${base()}/move-in/review/media/upload-url`).send({ fileName: "latch.jpg", contentType: "image/jpeg", reviewId })).body;
+    const withPhoto = (await request(app).post(`${base()}/move-in/review/media`).send({ key: up.key, fileName: "latch.jpg", contentType: "image/jpeg", reviewId })).body;
+    const door2 = withPhoto.items.find((i) => i.id === door.id);
+    expect(door2.media).toEqual([]);
+    expect(door2.reviews[0].media).toEqual([expect.objectContaining({ fileName: "latch.jpg", url: expect.any(String) })]);
+
+    // Something the tenant thinks was missed; the landlord can't answer it yet.
+    const added = (await request(app).post(`${base()}/move-in/review/additions`).send({ room: "Kitchen", name: "Dishwasher", condition: "DAMAGED", note: "Rack is broken" })).body;
+    const dish = added.items.find((i) => i.addedBy === "TENANT");
+    expect(dish).toMatchObject({ room: "Kitchen", name: "Dishwasher", condition: "DAMAGED" });
+    expect(added.left).toBe(0);
+    expect((await request(app).put(`${base()}/move-in/review/items/${dish.id}`).send({ verdict: "ACCURATE" })).status).toBe(409);
+    expect((await request(app).post(`${base()}/move-in/review/submit`).send({})).status).toBe(400);
+    const rest = (await request(app).post(`${base()}/move-in/review/accept-rest`)).body;
+    expect(rest.items.find((i) => i.id === walls.id).reviews[0].verdict).toBe("ACCURATE");
+    expect(rest.items.find((i) => i.id === door.id).reviews[0].verdict).toBe("DISPUTED");
+    const submitted = (await request(app).post(`${base()}/move-in/review/submit`).send({ comments: "Otherwise fine" })).body;
+    expect(submitted).toMatchObject({ responseComments: "Otherwise fine", response: { phase: "reply", replyLeft: 1 } });
+    expect((await request(app).put(`${base()}/move-in/review/items/${couch.id}`).send({ verdict: "DISPUTED", note: "late" })).status).toBe(409);
+    expect((await request(app).delete(`${base()}/move-in/review/give`)).status).toBe(409);
+
+    // The landlord answers the addition, then the reply locks.
+    await request(app).put(`${base()}/move-in/review/items/${dish.id}`).send({ verdict: "DISPUTED", note: "It worked at the walk-through" });
+    const done = (await request(app).post(`${base()}/move-in/review/submit`).send({})).body;
+    expect(done.response).toMatchObject({ phase: "done", disputed: 2 });
+    expect(done.items.find((i) => i.id === dish.id).reviews).toEqual([expect.objectContaining({ party: "LANDLORD", verdict: "DISPUTED" })]);
+    // The report shows it all; the signed copy still freezes it.
+    expect((await request(app).post(`${base()}/move-in/pdf`).send({})).status).toBe(200);
+  }, 30000);
+
+  it("lets the tenant fill in the move-in form only where the law has them, and the landlord answers it (2026-12-05)", async () => {
+    await request(app).post(base()).send({ kind: "move-in" });
+    expect((await request(app).patch(`${base()}/move-in`).send({ filledBy: "TENANT" })).status).toBe(400);
+    await prisma.property.update({ where: { id: property.id }, data: { state: "MI" } });
+    const mi = (await request(app).patch(`${base()}/move-in`).send({ filledBy: "TENANT" })).body;
+    expect(mi.response).toMatchObject({ filledBy: "TENANT", responder: "LANDLORD", tenantCanFill: true, tenantFillsNote: expect.stringMatching(/554\.608/) });
+    for (const i of mi.items) await request(app).patch(`${base()}/move-in/items/${i.id}`).send({ condition: "GOOD" });
+    await request(app).post(`${base()}/move-in/review/give`).send({});
+    const added = (await request(app).post(`${base()}/move-in/review/additions`).send({ room: "Bedroom 1", name: "Window screen" })).body;
+    expect(added.items.find((i) => i.addedBy)).toMatchObject({ addedBy: "LANDLORD", condition: null });
+    expect((await request(app).post(`${base()}/move-out/review/give`).send({})).status).toBe(404);
+  });
+
+  it("shows the tenant's dispute of a charged move-out item on the Settlement card (2026-12-05)", async () => {
+    await prisma.leaseMoveOut.create({ data: { leaseId: lease.id, reason: "TERM_ENDED", movedOutOn: new Date("2027-08-31") } });
+    const mo = (await request(app).post(base()).send({ kind: "move-out" })).body;
+    for (const i of mo.items) await request(app).patch(`${base()}/move-out/items/${i.id}`).send({ condition: i.name.startsWith("Door") ? "DAMAGED" : "GOOD" });
+    const door = mo.items.find((i) => i.name.startsWith("Door"));
+    await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Closet door", amount: 150, inspectionItemId: door.id });
+    await request(app).post(`${base()}/move-out/review/give`).send({});
+    await request(app).put(`${base()}/move-out/review/items/${door.id}`).send({ verdict: "DISPUTED", note: "It was cracked at move-in" });
+    const charges = (await request(app).get(`/api/leases/${lease.id}/settlement`)).body.figures.charges;
+    expect(charges).toEqual([expect.objectContaining({ description: "Closet door", tenantDispute: "It was cracked at move-in" })]);
   });
 
   it("shows a carried-over move-in item's move-out photos", async () => {

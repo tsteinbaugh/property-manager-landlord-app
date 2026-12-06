@@ -299,7 +299,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
           <Line label="Unpaid late fees" amount={f.lateFeesOwed} />
           {f.charges.map((c) => (
             <div key={c.id}>
-              <Line label={c.description} amount={c.amount} note={[c.inspectionItemId ? "from the move-out inspection" : c.addendumId ? "from the signed termination agreement" : FROM[c.from], chargeLinkNote(c)].filter(Boolean).join(". ") || null}>
+              <Line label={c.description} amount={c.amount} note={[c.inspectionItemId ? "from the move-out inspection" : c.addendumId ? "from the signed termination agreement" : FROM[c.from], chargeLinkNote(c), c.tenantDispute ? `The tenant disputes this item: ${c.tenantDispute}` : null].filter(Boolean).join(". ") || null}>
                 {!closed && c.from === "SETTLEMENT" && (
                   <>
                     <button type="button" onClick={() => openLinks(c)} className="text-xs text-emerald-700 hover:underline">

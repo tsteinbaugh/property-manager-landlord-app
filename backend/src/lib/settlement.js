@@ -33,6 +33,8 @@ function computeSettlement({ rows, deposits, settlement, tenantCharges = [] }) {
       amount: cents(c.amount),
       from: "SETTLEMENT",
       inspectionItemId: c.inspectionItemId || null,
+      // The tenant disputed that item in their response to the move-out inspection.
+      tenantDispute: c.inspectionItem?.reviews?.[0]?.note ?? null,
       addendumId: c.addendumId || null,
       // The maintenance request for the repair (Taylor, 2026-12-04): its own
       // files and its expenses' receipts go with the statement.

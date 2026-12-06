@@ -12,6 +12,8 @@ const SETTLEMENT_INCLUDE = {
   charges: {
     orderBy: { createdAt: "asc" },
     include: {
+      // A tenant's dispute of the move-out item it came from (inspection responses, 2026-12-05).
+      inspectionItem: { select: { reviews: { where: { party: "TENANT", verdict: "DISPUTED" }, select: { note: true } } } },
       maintenanceRequest: {
         select: {
           id: true,

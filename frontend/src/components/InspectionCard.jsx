@@ -5,6 +5,7 @@ import { CardFrame } from "./PageSections";
 import { formatDay } from "../lib/dates";
 import { toJpegIfHeic } from "../lib/heic";
 import YesNo from "./YesNo";
+import ResponsePanel, { ItemReviews } from "./InspectionResponse";
 
 // A move-in or move-out inspection (Taylor, 2026-12-03; docs/product-spec.md).
 // It lists the property's Property Specs items by room: the same list as Specs,
@@ -484,10 +485,34 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     setError(null);
     try {
       const url = `${base}/${which}${path ? `/${path}` : ""}`;
-      const next = method === "PATCH" ? await api.patch(url, body) : method === "DELETE" ? await api.del(url) : await api.post(url, body);
+      const next = method === "PATCH" ? await api.patch(url, body) : method === "PUT" ? await api.put(url, body) : method === "DELETE" ? await api.del(url) : await api.post(url, body);
       onChange(which, method === "DELETE" && !path ? null : next);
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
+    }
+  }
+
+  // A photo on a dispute or on an addition (inspection responses, 2026-12-05).
+  async function uploadReview(files, target) {
+    setUploading(target.reviewId || target.itemId);
+    setError(null);
+    try {
+      let latest = null;
+      for (const picked of files) {
+        const file = await toJpegIfHeic(picked);
+        setProgress(file.name);
+        const { uploadUrl, key } = await api.post(`${base}/${which}/review/media/upload-url`, { fileName: file.name, contentType: file.type, ...target });
+        await putWithProgress(uploadUrl, file, (pct) => setProgress(`${file.name}, ${pct}%`));
+        latest = await api.post(`${base}/${which}/review/media`, { key, fileName: file.name, contentType: file.type, sizeBytes: file.size, ...target });
+      }
+      if (latest) onChange(which, latest);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(null);
+      setProgress("");
     }
   }
 
@@ -551,9 +576,13 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     );
   }
 
-  const editable = !inspection.frozen && !(which === "move-out" && lease.settlement?.closedAs);
+  const closed = which === "move-out" && Boolean(lease.settlement?.closedAs);
+  const given = Boolean(inspection.response?.givenForReviewOn);
+  const editable = !inspection.frozen && !closed && !given;
+  const responds = which !== "renewal";
   const rooms = [];
-  for (const item of inspection.items) {
+  // Additions from a response show in the response section, not among the rooms.
+  for (const item of inspection.items.filter((i) => !i.addedBy)) {
     const last = rooms[rooms.length - 1];
     if (last && last.room === item.room) last.items.push(item);
     else rooms.push({ room: item.room, items: [item] });
@@ -563,7 +592,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     <CardFrame id={anchor} title={title} left={editable ? inspection.left : 0} alwaysEditable>
       {!editable && (
         <p className="rounded-lg bg-stone-100 px-3 py-2 text-stone-700">
-          {inspection.frozen ? "The tenant signed this inspection; it can't be changed." : "The move-out settlement is closed; this inspection can't be changed."}
+          {closed ? "The move-out settlement is closed; this inspection can't be changed." : inspection.frozen ? "The tenant signed this inspection; its ratings can't be changed." : "It was given for review, so its ratings stay as they are."}
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -608,6 +637,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
               </summary>
               <div className="space-y-2 px-3 pb-3">
                 {r.items.map((item) => (
+                  <div key={item.id} className="space-y-1">
                   <ItemRow
                     key={item.id}
                     lease={lease}
@@ -625,6 +655,8 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
                       onLeaseChanged?.();
                     }}
                   />
+                  {responds && <ItemReviews key={`${item.id}-reviews`} item={item} response={closed ? null : inspection.response} call={run} uploadReview={uploadReview} uploading={uploading} />}
+                  </div>
                 ))}
               </div>
             </details>
@@ -641,6 +673,8 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
           <span className="whitespace-pre-wrap wrap-anywhere text-stone-800">{inspection.notes || "None"}</span>
         )}
       </label>
+
+      {responds && <ResponsePanel inspection={inspection} call={run} rooms={rooms.map((r) => r.room)} uploadReview={uploadReview} uploading={uploading} closed={closed} />}
 
       <Report which={which} base={base} inspection={inspection} editable={editable} onChange={onChange} state={lease.property?.state} />
 

@@ -94,7 +94,8 @@ function carryOver(items, lastMoveOutItems) {
 const itemLeft = (item) => !item.condition || item.carriedOver;
 const inspectionView = (inspection) => ({
   ...inspection,
-  left: (inspection.items || []).filter(itemLeft).length,
+  // Additions from a response are the other party's, not the inspection's own.
+  left: (inspection.items || []).filter((i) => !i.addedBy && itemLeft(i)).length,
   frozen: Boolean(inspection.frozenAt),
 });
 
