@@ -5590,3 +5590,16 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - Costilla County Sheriff's civil practice (no official page links it; Chrome).
 - The 12th JD queue line in `courts-CO.csv` and the Alamosa, Rio Grande, Saguache and Conejos district-court contacts still call Costilla a later unit; notes-only fixes after merge.
 - Whether the 12th JD closes the Friday after Thanksgiving or December 24 in later years (the counts assume it may; for Costilla only Monday, December 24, 2029 changes a count).
+
+### Costilla: round 1, rule 80 reads, merge (2026-12-05)
+
+- **Round 1** (`check-costilla-2026-12-05-r1.md`): all 8 rows OK and all 5 contacts OK. A clean round, so the checks stopped there (SOP rule 80).
+  - The checker's own calendar, written before opening the drafter's, matches every count: 1,010 filing days, 4 Columbus Days, and 109 days with no open Monday in 26 ranges.
+  - Columbus Day: C.R.C.P. 306(a)(2) lists it "As used in this Rule", while 24-11-101 names Cabrini day and the courts are open. The "never file on Columbus Day" course is safe under every reading.
+  - A Monday-holiday return continues to Tuesday under both 24-11-101(2) and 24-11-110.
+- **Rule 80 reads** (Claude Code): no row changed after the check. Read C.R.C.P. 306(a)(1)-(2) and the county page's "Costilla County Civil Return Dates are set on Mondays at 11:00 a.m."
+- **Spot-check:** 13-40-111(1); 13-40-112(2), (4); 24-11-101(1), (2); 24-11-110; and 13-6-410. All match.
+- **Merged:** 8 rows VERIFIED and 5 contacts appended. Costilla County Court and its Small Claims Division are RESEARCHED, and the 12th JD's next_step is updated.
+- **Leads:**
+  - the Costilla County Sheriff's civil pages, through Chrome;
+  - earlier contacts and a queue line still call Costilla a later unit (tidy at wrap-up).
