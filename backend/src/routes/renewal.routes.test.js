@@ -197,7 +197,7 @@ describe("renewal routes", () => {
     await prisma.maintenanceRequest.create({ data: { userId: user.id, entityId, propertyId: property.id, title: "Broken blind", chargeLeaseId: lease.id, chargeAmount: "40.00", chargedOn: new Date() } });
 
     let owed = (await request(app).get(`/api/leases/${lease.id}`)).body.renewal.owed;
-    expect(owed).toMatchObject({ rent: 1800, lateFees: 50, charges: 40, total: 1890, canHoldSigning: false });
+    expect(owed).toMatchObject({ rent: 1800, lateFees: 50, charges: 40, total: 1890, canHoldSigning: false, earlier: { total: 0, leases: [] } });
     expect(owed.leases[0].periods.map((p) => p.dueDate)).toEqual([day(start)]);
     expect(owed.chargeList.map((c) => [c.title, c.unpaid])).toEqual([["Broken blind", 40]]);
 
@@ -211,6 +211,11 @@ describe("renewal routes", () => {
     // settlement counts the earlier lease's unpaid rent and late fee.
     await prisma.lease.update({ where: { id: renewal.id }, data: { stage: "OUT_FOR_SIGNING", documentKey: "k" } });
     await request(app).post(`/api/leases/${renewal.id}/mark-signed`).send({});
+    // The renewal starts clean: nothing owed on it, the earlier lease's debt only a note.
+    owed = (await request(app).get(`/api/leases/${renewal.id}`)).body.renewal.owed;
+    expect(owed).toMatchObject({ total: 0, leases: [], chargeList: [] });
+    expect(owed.earlier.total).toBe(1890);
+    expect(owed.earlier.leases).toEqual([expect.objectContaining({ leaseId: lease.id, endDate: day(end), rent: 1800, lateFees: 50, charges: 40, total: 1890 })]);
     await prisma.lease.update({ where: { id: renewal.id }, data: { startDate: start, endDate: end } });
     await prisma.leaseMoveOut.create({ data: { leaseId: renewal.id, reason: "TERM_ENDED", movedOutOn: start, rentChargedThrough: new Date(start.getTime() - 86400000) } });
     const { liveSettlementFigures, loadSettlementLease } = require("../lib/settlementLoad");
