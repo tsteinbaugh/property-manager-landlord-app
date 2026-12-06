@@ -90,7 +90,11 @@ function responseView(inspection, lease, state) {
   const response = responseWindow(inspection, lease, state);
   const reply = replyWindow(inspection, state);
   const isLate = (submittedAt, w) => Boolean(w && submittedAt && day(submittedAt) > w.due);
-  const phase = !RESPONDS_TO.includes(inspection.kind)
+  // In MI, AZ and WI the landlord's own move-in is a record for the landlord
+  // only (Taylor, 2026-12-05): the tenant's say is the tenant's form, so the
+  // tenant doesn't also answer the landlord's version.
+  const recordsOnly = inspection.kind === "MOVE_IN" && tenantFormRequired(state);
+  const phase = !RESPONDS_TO.includes(inspection.kind) || recordsOnly
     ? "none"
     : !inspection.givenForReviewOn
       ? "not-given"
@@ -102,6 +106,7 @@ function responseView(inspection, lease, state) {
   return {
     filledBy,
     responder,
+    recordsOnly,
     tenantFormNote: inspection.kind === "TENANT_FORM" ? TENANT_FORM_STATES[state]?.note || null : null,
     formDue: form?.due || null,
     formLate: Boolean(form && inspection.givenForReviewOn && day(inspection.givenForReviewOn) > form.due),

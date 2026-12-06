@@ -37,14 +37,16 @@ const BY_ID = new Map(TENANT_DOCUMENTS.map((d) => [d.id, d]));
 // (Inspections, 2026-12-03). The landlord records it as given with one click;
 // the app never decides that its report meets the state's own requirements.
 // Left out: forms that aren't the record itself (MI's blank copies, NY's
-// offer, MN's notice, NH's receipt, MT's prior charges, WI's notice).
+// offer, MN's notice, NH's receipt, MT's prior charges, WI's notice), and the
+// tenant-filled forms (AZ's move-in form, WI's check-in sheet; 2026-12-05):
+// there the tenant's move-in form is what's given, not the landlord's record.
 const INSPECTION_REPORTS = new Set([
-  "premises-condition-statement-ak", "move-in-defect-form-ar", "move-in-condition-report-as", "move-in-form-az",
+  "premises-condition-statement-ak", "move-in-defect-form-ar", "move-in-condition-report-as",
   "preoccupancy-walkthrough-ct", "move-in-damage-list-ga", "move-in-condition-report-gu", "move-in-inventory-hi",
   "move-in-condition-report-id", "move-in-condition-report-il", "move-in-inventory-ks", "move-in-damage-list-ky",
   "statement-of-condition-ma", "move-in-damage-list-md", "move-in-condition-report-mp", "condition-report-ms",
   "condition-statement-mt", "condition-statement-nd", "move-in-inventory-nv", "move-in-condition-record-ut",
-  "move-in-inspection-report-va", "move-in-checklist-wa", "check-in-sheet-wi",
+  "move-in-inspection-report-va", "move-in-checklist-wa",
 ]);
 
 // The documents a lease needs, in the order they're given, each with what the

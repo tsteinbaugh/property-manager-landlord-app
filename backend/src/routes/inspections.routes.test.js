@@ -370,6 +370,10 @@ describe("inspections routes", () => {
     // The landlord's own move-in is untouched.
     expect((await request(app).get(`${base()}/move-in`)).body.items.map((i) => i.condition)).toEqual(["FAIR", "FAIR", "FAIR"]);
     expect((await request(app).post(`${base()}/tenant-form/pdf`).send({})).status).toBe(200);
+    // The landlord's own move-in is a record only: the tenant doesn't answer it.
+    expect((await request(app).get(`${base()}/move-in`)).body.response).toMatchObject({ recordsOnly: true, phase: "none" });
+    expect((await request(app).post(`${base()}/move-in/review/give`).send({ on: "2026-09-02" })).status).toBe(400);
+    expect((await request(app).post(`${base()}/move-in/pdf`).send({})).status).toBe(200);
   }, 30000);
 
   it("keeps a photo's taken time, and ignores one that isn't a time (2026-12-05)", async () => {

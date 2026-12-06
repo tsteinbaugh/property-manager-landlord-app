@@ -167,6 +167,7 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
   const r = inspection.response;
   const [on, setOn] = useState(today());
   const [comments, setComments] = useState("");
+  if (r?.recordsOnly) return <p className="border-t border-stone-100 pt-3 text-xs text-stone-500">This inspection is your own record. The tenant gives their account on the tenant's move-in form below, so they don't answer this one.</p>;
   if (!r || r.phase === "none") return null;
   const additions = inspection.items.filter((i) => i.addedBy);
   const tenantForm = inspection.kind === "TENANT_FORM";

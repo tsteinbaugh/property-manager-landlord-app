@@ -83,7 +83,9 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
         ? "This report records the condition of the home and the items listed, room by room, on the date inspected after the tenancy ended, beside their condition at move-in."
         : inspection.kind === "RENEWAL"
           ? "This report records the condition of the home and the items listed, room by room, on the date inspected during the tenancy, before the lease is renewed, beside their condition at move-in."
-          : inspection.kind === "TENANT_FORM"
+          : inspection.response?.recordsOnly
+            ? "The landlord's own record of the condition of the home and the items listed, room by room, on the date inspected before the tenancy began. The tenant's own record is the tenant's move-in form."
+            : inspection.kind === "TENANT_FORM"
             ? "The tenant's record of the condition of the home and the items listed, room by room, at the start of the tenancy, with the landlord's answer to each."
             : "This report records the condition of the home and the items listed, room by room, on the date inspected before the tenancy began.",
     );
@@ -184,7 +186,9 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
     // the other party to disagree or add, then signatures.
     const r = inspection.response;
     const answerer = PARTY[r?.responder || "TENANT"];
-    if (r?.responseSubmittedAt || inspection.responseSubmittedAt) {
+    if (r?.recordsOnly) {
+      // The landlord's own record (MI, AZ, WI): no tenant comments or signatures.
+    } else if (r?.responseSubmittedAt || inspection.responseSubmittedAt) {
       const line = (label, at, due, late, comments) => {
         room(50);
         doc.moveDown(0.6);
@@ -205,12 +209,12 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       }
     }
 
-    const signers = [entity?.legalName ? `Landlord: ${entity.legalName}` : "Landlord", ...tenants.map((t) => `Tenant: ${t}`)];
-    if (!tenants.length) signers.push("Tenant");
+    const signers = [entity?.legalName ? `Landlord: ${entity.legalName}` : "Landlord", ...(r?.recordsOnly ? [] : tenants.map((t) => `Tenant: ${t}`))];
+    if (!tenants.length && !r?.recordsOnly) signers.push("Tenant");
     room(40 + signers.length * 46);
     doc.moveDown(1.2);
     doc.font("Helvetica-Bold").fontSize(12).text("Signatures", left, doc.y, { width });
-    doc.font("Helvetica").fontSize(9).fillColor("#475569").text("Signing confirms the report was received and reviewed; it isn't agreement with anything disputed, and the comments and responses above are part of it.", { width }).fillColor("black");
+    doc.font("Helvetica").fontSize(9).fillColor("#475569").text(r?.recordsOnly ? "The landlord's record." : "Signing confirms the report was received and reviewed; it isn't agreement with anything disputed, and the comments and responses above are part of it.", { width }).fillColor("black");
     for (const s of signers) {
       room(46);
       doc.moveDown(2);

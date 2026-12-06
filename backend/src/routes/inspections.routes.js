@@ -348,6 +348,13 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       res.status(400).json({ error: "Responses are for move-in and move-out inspections." });
       return null;
     }
+    if (inspection.kind === "MOVE_IN") {
+      const property = await prisma.property.findUnique({ where: { id: lease.propertyId }, select: { state: true } });
+      if (tenantFormRequired(property.state)) {
+        res.status(400).json({ error: "Here your move-in inspection is your own record; the tenant's say is the tenant's move-in form." });
+        return null;
+      }
+    }
     if (inspection.kind === "MOVE_OUT" && (await settlementClosed(lease.id))) {
       res.status(409).json({ error: "This lease's move-out settlement is closed: the inspection can't be changed." });
       return null;
