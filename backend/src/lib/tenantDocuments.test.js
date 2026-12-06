@@ -2,7 +2,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const path = require("path");
 const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
-const { tenantDocumentsFor, WHEN, INSPECTION_REPORTS, TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
+const { tenantDocumentsFor, WHEN, INSPECTION_REPORTS, TENANT_FORMS, TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
 const { CLAUSE_TEMPLATES } = require("./clauseTemplates");
 const { FACT_PATHS, factsIn } = require("./ruleConditions");
 const { PROPERTY_DOCUMENT_KINDS } = require("./propertyDocuments");
@@ -12,6 +12,14 @@ const { PROPERTY_DOCUMENT_KINDS } = require("./propertyDocuments");
 describe("documents to give the tenant", () => {
   it("marks only real documents as ones the signed move-in inspection may be", () => {
     for (const id of INSPECTION_REPORTS) expect(TENANT_DOCUMENT_BY_ID.has(id), id).toBe(true);
+  });
+
+  it("marks the tenant-filled forms (AZ, WI) apart from the landlord's report (2026-12-05)", () => {
+    for (const id of TENANT_FORMS) {
+      expect(TENANT_DOCUMENT_BY_ID.has(id), id).toBe(true);
+      expect(INSPECTION_REPORTS.has(id), id).toBe(false);
+    }
+    expect([...TENANT_FORMS].flatMap((id) => TENANT_DOCUMENT_BY_ID.get(id).states).sort()).toEqual(["AZ", "WI"]);
   });
 
   const templates = new Map(CLAUSE_TEMPLATES.map((t) => [t.id, t]));

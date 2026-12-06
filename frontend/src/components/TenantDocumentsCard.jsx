@@ -119,7 +119,19 @@ function KeptFile({ d, onView, onViewGiven, onConfirm, onReplace, busy, property
   );
 }
 
-export default function TenantDocumentsCard({ api, lease, onChange, moveIn = null }) {
+// The day a tenant-filled form was handed over isn't known from its return;
+// offer the lease's start (when these are given) unless it came back earlier.
+const fmtDay = (v) => {
+  const [y, m, dd] = String(v).slice(0, 10).split("-").map(Number);
+  return new Date(y, m - 1, dd).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+};
+function givenGuess(lease, returnedOn) {
+  const back = returnedOn.slice(0, 10);
+  const start = lease.startDate ? lease.startDate.slice(0, 10) : null;
+  return start && start <= back ? start : back;
+}
+
+export default function TenantDocumentsCard({ api, lease, onChange, moveIn = null, tenantForm = null }) {
   const docs = lease.tenantDocuments || [];
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -217,6 +229,25 @@ export default function TenantDocumentsCard({ api, lease, onChange, moveIn = nul
                 {d.propertyDocKind && <KeptFile d={d} onView={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url`)} onViewGiven={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url?given=1`)} busy={busy === d.id} onConfirm={() => run(d.id, () => api.post(`/api/leases/${lease.id}/tenant-documents/${d.id}/confirm-property-file`))} onReplace={() => { setUploadFor({ ...d, replacing: true }); fileRef.current?.click(); }} propertyId={lease.propertyId} />}
                 {d.writer && <WrittenDocument api={api} leaseId={lease.id} documentId={d.id} writtenAt={d.writtenAt} onMade={onChange} onSaved={onChange} />}
                 <p className="text-xs text-stone-500">{d.citation || d.basisNote || "A clause on this lease promises it; no law requires it."}</p>
+                {d.tenantForm && !d.givenOn && (
+                  tenantForm?.givenForReviewOn ? (
+                    <p className="flex flex-wrap items-center gap-2 text-stone-700">
+                      <span>The tenant returned their form on {fmtDay(tenantForm.givenForReviewOn)} (Inspections), so you gave it to them.</span>
+                      <button type="button" disabled={busy === d.id} onClick={() => save(d, { givenOn: givenGuess(lease, tenantForm.givenForReviewOn) })} className="text-emerald-700 hover:underline disabled:opacity-50">
+                        Record it as given {fmtDay(givenGuess(lease, tenantForm.givenForReviewOn))}
+                      </button>
+                      <span className="text-xs text-stone-500">Change the date below if you gave it another day.</span>
+                    </p>
+                  ) : (
+                    <p className="text-stone-600">
+                      The tenant fills it in on the{" "}
+                      <a href="#inspection-tenant-form" className="text-emerald-800 underline">
+                        tenant's move-in form
+                      </a>{" "}
+                      under Inspections.
+                    </p>
+                  )
+                )}
                 {d.inspectionReport && !d.givenOn && (
                   moveIn?.signed ? (
                     <p className="flex flex-wrap items-center gap-2 text-stone-700">

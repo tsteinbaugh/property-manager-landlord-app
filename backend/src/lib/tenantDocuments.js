@@ -40,6 +40,10 @@ const BY_ID = new Map(TENANT_DOCUMENTS.map((d) => [d.id, d]));
 // offer, MN's notice, NH's receipt, MT's prior charges, WI's notice), and the
 // tenant-filled forms (AZ's move-in form, WI's check-in sheet; 2026-12-05):
 // there the tenant's move-in form is what's given, not the landlord's record.
+// The tenant-filled move-in forms (2026-12-05): the tenant's form card on
+// Inspections shows when the tenant returned it, so the item offers to record
+// it as given, by a click, never automatically.
+const TENANT_FORMS = new Set(["move-in-form-az", "check-in-sheet-wi"]);
 const INSPECTION_REPORTS = new Set([
   "premises-condition-statement-ak", "move-in-defect-form-ar", "move-in-condition-report-as",
   "preoccupancy-walkthrough-ct", "move-in-damage-list-ga", "move-in-condition-report-gu", "move-in-inventory-hi",
@@ -75,6 +79,7 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
         whenNote: d.whenNote || null,
         tenantSigns: !!d.tenantSigns,
         inspectionReport: INSPECTION_REPORTS.has(d.id),
+        tenantForm: TENANT_FORMS.has(d.id),
         onlyIf: d.onlyIf || null,
         citation: d.citation || null,
         // No law requires it; the lease's own clause promises it.
@@ -102,4 +107,4 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
     .sort((a, b) => WHEN_ORDER[a.when] - WHEN_ORDER[b.when] || a.title.localeCompare(b.title));
 }
 
-module.exports = { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID: BY_ID, WHEN, INSPECTION_REPORTS };
+module.exports = { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID: BY_ID, WHEN, INSPECTION_REPORTS, TENANT_FORMS };
