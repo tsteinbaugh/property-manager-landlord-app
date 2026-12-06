@@ -1,4 +1,4 @@
-const { WRITERS, writerFor, writtenView, answersLeft } = require("./writtenDocuments");
+const { WRITERS, writerFor, writtenView, answersLeft, michiganTerminationChecklist } = require("./writtenDocuments");
 const { tenantDocumentsFor } = require("./tenantDocuments");
 const { buildWrittenDocumentPdf } = require("./writtenDocumentPdf");
 const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
@@ -80,5 +80,22 @@ describe("written documents", () => {
     expect(writtenView(w, { deadline: "March 5, 2027", inWriting: false }, { lease }).warnings.join(" ")).toMatch(/March 8, 2027 or later/);
     expect(writtenView(w, { deadline: "March 10, 2027", inWriting: false }, { lease }).warnings).toHaveLength(1);
     expect(writtenView(w, {}, {}).warnings.join(" ")).toMatch(/no start date/);
+  });
+  it("makes Michigan's termination checklist on the move-in checklist's form, with move-out conditions and the damages claimed", () => {
+    const moveIn = writtenView(writerFor("move-in-inventory-checklist-mi"), { extra: "Patio table" }, { specItems: [{ specType: "appliance", specId: "a1", room: "Kitchen", name: "Refrigerator" }] });
+    const doc = michiganTerminationChecklist({
+      moveInAnswers: { extra: "Patio table", _items: [{ specType: "appliance", specId: "a1", room: "Kitchen", name: "Refrigerator" }] },
+      specItems: [],
+      inspection: { inspectedOn: new Date("2027-08-31T00:00:00Z"), items: [{ specType: "appliance", specId: "a1", room: "Kitchen", name: "Refrigerator", condition: "DAMAGED", note: "Dented door" }, { specType: "fixture", specId: "f9", room: "Bath", name: "Toilet", condition: "GOOD" }] },
+      claims: ["Kitchen: refrigerator, dented door"],
+    });
+    const text = doc.paragraphs.map((p) => p.heading || p.text).join("\n");
+    expect(doc.paragraphs[0]).toEqual(moveIn.paragraphs[0]);
+    expect(text).toMatch(/Kitchen\nRefrigerator: Damaged: Dented door/);
+    expect(text).toMatch(/Bath\nToilet: Good/);
+    expect(text).toMatch(/Other items owned by Landlord\nPatio table: _+/);
+    expect(text).toMatch(/Damages Landlord claims were caused by Tenant\n- Kitchen: refrigerator, dented door/);
+    expect(text).toMatch(/move-out inspection on August 31, 2027/);
+    expect(doc.unrated).toBe(0);
   });
 });

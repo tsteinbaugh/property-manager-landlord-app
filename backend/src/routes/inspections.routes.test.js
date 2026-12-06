@@ -260,6 +260,22 @@ describe("inspections routes", () => {
     expect(charges).toEqual([expect.objectContaining({ from: "TENANT_CHARGE", amount: 70, maintenanceRequestId: repair.id })]);
   });
 
+  it("makes Michigan's termination inventory checklist from the move-out inspection, Michigan only (2026-12-05)", async () => {
+    await prisma.leaseMoveOut.create({ data: { leaseId: lease.id, reason: "TERM_ENDED", movedOutOn: new Date("2027-08-31") } });
+    await request(app).post(base()).send({ kind: "move-out" });
+    expect((await request(app).post(`${base()}/move-out/termination-checklist`).send({})).status).toBe(404);
+    await prisma.property.update({ where: { id: property.id }, data: { state: "MI" } });
+    expect((await request(app).post(`${base()}/move-in/termination-checklist`).send({})).status).toBe(404);
+    const door = (await request(app).get(`${base()}/move-out`)).body.items.find((i) => i.name.startsWith("Door"));
+    await request(app).patch(`${base()}/move-out/items/${door.id}`).send({ condition: "DAMAGED", note: "Hole near the handle" });
+    await request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Bedroom 1: closet door, hole", amount: 150, inspectionItemId: door.id });
+    const res = await request(app).post(`${base()}/move-out/termination-checklist`).send({});
+    expect(res.status).toBe(200);
+    expect(res.body.downloadUrl).toMatch(/termination-checklist\.pdf/);
+    expect(res.body.unrated).toBe(2);
+    expect(mockR2.putObject).toHaveBeenCalledWith(`leases/${lease.id}/inspections/move-out/termination-checklist.pdf`, expect.any(Buffer), "application/pdf");
+  });
+
   it("shows a carried-over move-in item's move-out photos", async () => {
     const mo = (await request(app).post(base()).send({ kind: "move-out" })).body;
     const couch = mo.items.find((i) => i.name === "Couch or sofa");

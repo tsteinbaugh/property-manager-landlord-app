@@ -27,6 +27,65 @@ function wiMinimumDeadline(lease) {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 7));
 }
 
+// Michigan's inventory checklist (Mich. Comp. Laws § 554.608): the
+// commencement and termination checklists are one identical form (2): the
+// statute's notice at the top (4), the unit-wide items it names, the
+// landlord's items by room, and other notes. At termination (5) each line
+// carries the move-out condition, and the form lists "all the damages he
+// claims were caused by the tenant".
+const MI_NOTICE = "You should complete this checklist, noting the condition of the rental property, and return it to the landlord within 7 days after obtaining possession of the rental unit. You are also entitled to request and receive a copy of the last termination inventory checklist which shows what claims were chargeable to the last prior tenants.";
+const MI_UNIT_WIDE = ["Walls", "Paint", "Ceilings", "Doors", "Windows", "Closets", "Shelves", "Carpeting and floors", "Draperies and window coverings", "Plumbing fixtures", "Electrical fixtures", "Appliances", "Furniture"];
+const CONDITION_WORDS = { GOOD: "Good", FAIR: "Fair", POOR: "Poor", MISSING: "Missing", DAMAGED: "Damaged" };
+function michiganChecklist({ answers = {}, items = [], termination = null }) {
+  const line = "______________________________";
+  const byRoom = new Map();
+  for (const it of items) byRoom.set(it.room, [...(byRoom.get(it.room) || []), it]);
+  const extra = String(answers.extra || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  const filled = (it) => {
+    const found = termination?.conditionOf?.(it);
+    if (!found) return line;
+    return [CONDITION_WORDS[found.condition], found.note].filter(Boolean).join(": ") || line;
+  };
+  const rows = (list) => ({ text: list.map((it) => (typeof it === "string" ? `${it}: ${line}` : `${it.name}: ${filled(it)}`)).join("\n") });
+  const shorter = answers.shorter === true ? [{ text: `Landlord and Tenant agreed that Tenant will return this checklist within ${answers.days || "____"} days after obtaining possession.` }] : [];
+  return [
+    { text: MI_NOTICE, bold: true, size: 12, top: true },
+    ...(termination ? [] : shorter),
+    { text: termination ? `Condition at the end of the occupancy${termination.inspectedOn ? `, from Landlord's move-out inspection on ${termination.inspectedOn}` : ""}.` : "Note the condition of each item and any damage or defect. Return one completed copy to Landlord and keep the other." },
+    { heading: "Throughout the unit" },
+    rows(MI_UNIT_WIDE),
+    ...[...byRoom.entries()].flatMap(([room, list]) => [{ heading: room }, rows(list)]),
+    ...(extra.length ? [{ heading: "Other items owned by Landlord" }, rows(extra)] : []),
+    ...(termination
+      ? [
+          { heading: "Damages Landlord claims were caused by Tenant" },
+          { text: termination.claims.length ? termination.claims.map((c) => `- ${c}`).join("\n") : "None." },
+        ]
+      : []),
+    { heading: "Other notes" },
+    { text: termination?.notes || `${line}\n${line}\n${line}` },
+  ];
+}
+
+// The termination checklist from the lease's move-out inspection (§ 554.608(5)).
+// `moveIn` is the commencement checklist's record (its answers and the item
+// list saved when its PDF was made); `inspection` the move-out inspection with
+// its items; `claims` the damages the landlord claims (the settlement's charges).
+function michiganTerminationChecklist({ moveInAnswers = {}, specItems = [], inspection, claims = [] }) {
+  const key = (it) => `${it.specType}:${it.specId}`;
+  const out = new Map((inspection?.items || []).map((i) => [key(i), i]));
+  const saved = Array.isArray(moveInAnswers._items) && moveInAnswers._items.length ? moveInAnswers._items : specItems;
+  const listed = new Set(saved.map(key));
+  // Items added since the move-in checklist are listed too, under their room.
+  const items = [...saved, ...(inspection?.items || []).filter((i) => !listed.has(key(i)))];
+  const inspectedOn = inspection?.inspectedOn ? new Date(inspection.inspectedOn).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) : null;
+  return {
+    title: "Termination Inventory Checklist",
+    paragraphs: michiganChecklist({ answers: moveInAnswers, items, termination: { conditionOf: (it) => out.get(key(it)), claims, inspectedOn, notes: inspection?.notes || null } }),
+    unrated: (inspection?.items || []).filter((i) => !i.condition).length,
+  };
+}
+
 const WRITERS = {
   // C.R.S. § 38-12-803(2): before signing, in a document the tenant signs to
   // acknowledge receipt: the warning statement in bold, the landlord's
@@ -390,29 +449,12 @@ const WRITERS = {
       { key: "extra", type: "text", label: "Anything else you own in the unit that isn't in Property Specs (one per line)", help: "The checklist must list every item in the unit you own. Items in Property Specs are listed by room already; add the rest here, or add them to Property Specs.", optional: true },
     ],
     warnings(answers, ctx = {}) {
-      const w = ["Give the tenant both copies at the start of the lease; the tenant fills one in and returns it to you. At move-out the law has you use an identical form to list the damages you claim, so keep this one and make it again from this lease then."];
+      const w = ["Give the tenant both copies at the start of the lease; the tenant fills one in and returns it to you. At move-out the law has you use an identical form to list the damages you claim: the move-out inspection makes it (\"Termination inventory checklist\"), from the item list saved when you make this PDF."];
       if (!(ctx.specItems || []).length) w.push("Property Specs lists no items for this property, so only the unit-wide list and the items you add are on the checklist.");
       return w;
     },
     render(answers, ctx = {}) {
-      const line = "______________________________";
-      const days = answers.shorter === true ? answers.days || "____" : "7";
-      const byRoom = new Map();
-      for (const it of ctx.specItems || []) byRoom.set(it.room, [...(byRoom.get(it.room) || []), it.name]);
-      const extra = String(answers.extra || "").split("\n").map((x) => x.trim()).filter(Boolean);
-      const unitWide = ["Walls", "Paint", "Ceilings", "Doors", "Windows", "Closets", "Shelves", "Carpeting and floors", "Draperies and window coverings", "Plumbing fixtures", "Electrical fixtures", "Appliances", "Furniture"];
-      const rows = (names) => ({ text: names.map((n) => `${n}: ${line}`).join("\n") });
-      return [
-        { text: "You should complete this checklist, noting the condition of the rental property, and return it to the landlord within 7 days after obtaining possession of the rental unit. You are also entitled to request and receive a copy of the last termination inventory checklist which shows what claims were chargeable to the last prior tenants.", bold: true, size: 12, top: true },
-        ...(answers.shorter === true ? [{ text: `Landlord and Tenant agreed that Tenant will return this checklist within ${days} days after obtaining possession.` }] : []),
-        { text: "Note the condition of each item and any damage or defect. Return one completed copy to Landlord and keep the other." },
-        { heading: "Throughout the unit" },
-        rows(unitWide),
-        ...[...byRoom.entries()].flatMap(([room, names]) => [{ heading: room }, rows(names)]),
-        ...(extra.length ? [{ heading: "Other items owned by Landlord" }, rows(extra)] : []),
-        { heading: "Other notes" },
-        { text: `${line}\n${line}\n${line}` },
-      ];
+      return michiganChecklist({ answers, items: ctx.specItems || [] });
     },
   },
 
@@ -527,4 +569,4 @@ function writtenView(writer, answers = {}, ctx = {}) {
   };
 }
 
-module.exports = { WRITERS, writerFor, normalizeAnswers, answersLeft, writtenView };
+module.exports = { WRITERS, writerFor, normalizeAnswers, answersLeft, writtenView, michiganTerminationChecklist };

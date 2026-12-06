@@ -364,7 +364,7 @@ const SIGNED_ACCEPT = "application/pdf,image/*";
 
 // The report to print and sign, and the signed copy, which locks the
 // inspection for good (Taylor, 2026-12-03).
-function Report({ which, base, inspection, editable, onChange }) {
+function Report({ which, base, inspection, editable, onChange, state }) {
   const api = useApi();
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -422,10 +422,17 @@ function Report({ which, base, inspection, editable, onChange }) {
   return (
     <div className="space-y-2 border-t border-stone-100 pt-3">
       <p className="font-medium text-stone-700">Report and signed copy</p>
+      {which === "move-out" && state === "MI" && <p className="text-xs text-stone-500">Michigan has you complete a termination inventory checklist on the same form as the move-in checklist, listing all the damages you claim the tenant caused. It lists the charges on the Settlement card as the damages claimed, so add those first.</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" disabled={Boolean(busy)} onClick={() => open("pdf", { timeZone: TIME_ZONE })} className={smallButton}>
           {busy === "pdf" ? "Making the PDF…" : "Print the report (PDF)"}
         </button>
+        {/* Michigan's termination inventory checklist (Mich. Comp. Laws § 554.608(5), 2026-12-05): the move-in checklist's form, with the move-out conditions and the damages claimed. */}
+        {which === "move-out" && state === "MI" && (
+          <button type="button" disabled={Boolean(busy)} onClick={() => open("termination-checklist", { timeZone: TIME_ZONE })} className={smallButton}>
+            {busy === "termination-checklist" ? "Making the PDF…" : "Termination inventory checklist (PDF)"}
+          </button>
+        )}
         {inspection.signed && (
           <button type="button" disabled={Boolean(busy)} onClick={() => open("signed-url")} className={smallButton}>
             View the signed copy
@@ -635,7 +642,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
         )}
       </label>
 
-      <Report which={which} base={base} inspection={inspection} editable={editable} onChange={onChange} />
+      <Report which={which} base={base} inspection={inspection} editable={editable} onChange={onChange} state={lease.property?.state} />
 
       {editable && (
         <div className="border-t border-stone-100 pt-3">

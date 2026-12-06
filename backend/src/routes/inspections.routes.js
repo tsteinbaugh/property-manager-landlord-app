@@ -11,6 +11,8 @@ const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
 const { CONDITIONS, MEDIA_TYPES, KINDS, specItemsFor, planSync, carryOver, inspectionView } = require("../lib/inspections");
 const { buildInspectionPdf } = require("../lib/inspectionPdf");
+const { michiganTerminationChecklist } = require("../lib/writtenDocuments");
+const { buildWrittenDocumentPdf } = require("../lib/writtenDocumentPdf");
 const { chargeView } = require("../lib/tenantCharges");
 
 // The Specs link a maintenance request for an item gets.
@@ -339,6 +341,29 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const key = `leases/${lease.id}/inspections/${req.params.kind}/report.pdf`;
     await r2.putObject(key, pdf, "application/pdf");
     res.json({ downloadUrl: await r2.getDownloadUrl(key, `${req.params.kind}-inspection.pdf`) });
+  });
+
+  // Michigan's termination inventory checklist (Mich. Comp. Laws § 554.608(5),
+  // 2026-12-05): the commencement checklist's identical form, each item with its
+  // move-out condition, listing the damages the landlord claims (the
+  // settlement's charges, other than a termination agreement's fees).
+  router.post("/:kind/termination-checklist", async (req, res) => {
+    const found = await inspectionFor(req, res);
+    if (!found) return;
+    const { lease, inspection } = found;
+    const full = await prisma.lease.findUnique({
+      where: { id: lease.id },
+      include: { property: { include: { entity: true } }, leaseTenants: { include: { tenant: true } }, settlement: { include: { charges: { orderBy: { createdAt: "asc" } } } } },
+    });
+    if (inspection.kind !== "MOVE_OUT" || full.property.state !== "MI") return res.status(404).json({ error: "The termination inventory checklist is Michigan's, from the move-out inspection" });
+    const record = await prisma.leaseTenantDocument.findUnique({ where: { leaseId_documentId: { leaseId: lease.id, documentId: "move-in-inventory-checklist-mi" } } });
+    const claims = (full.settlement?.charges || []).filter((c) => !c.addendumId).map((c) => c.description);
+    const doc = michiganTerminationChecklist({ moveInAnswers: record?.writtenAnswers || {}, specItems: await specItemsFor(prisma, lease.propertyId), inspection, claims });
+    const tenants = full.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
+    const pdf = await buildWrittenDocumentPdf({ title: doc.title, paragraphs: doc.paragraphs, property: full.property, entity: full.property.entity, tenants, lease: full, timeZone: req.body?.timeZone });
+    const key = `leases/${lease.id}/inspections/move-out/termination-checklist.pdf`;
+    await r2.putObject(key, pdf, "application/pdf");
+    res.json({ downloadUrl: await r2.getDownloadUrl(key, "termination-inventory-checklist.pdf"), unrated: doc.unrated });
   });
 
   // The signed copy freezes the inspection for good (Taylor, 2026-12-03): the

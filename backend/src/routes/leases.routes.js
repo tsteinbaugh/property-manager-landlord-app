@@ -1296,7 +1296,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const pdf = await buildWrittenDocumentPdf({ title: view.title, paragraphs: view.paragraphs, copies: view.copies, property: w.property, entity: w.property.entity, tenants, lease: w.lease, timeZone: req.body?.timeZone });
     const key = `leases/${w.lease.id}/given/${w.doc.id}/written.pdf`;
     await r2.putObject(key, pdf, "application/pdf");
-    await prisma.leaseTenantDocument.update({ where: recordKey(w.lease, w.doc), data: { writtenDocumentKey: key, writtenAt: new Date() } });
+    // Michigan's move-out checklist must be the identical form, so the items
+    // printed are kept with the answers (michiganTerminationChecklist).
+    const keptItems = w.writer.needsSpecs ? { writtenAnswers: { ...answers, _items: w.specItems.map(({ specType, specId, room, name }) => ({ specType, specId, room, name })) } } : {};
+    await prisma.leaseTenantDocument.update({ where: recordKey(w.lease, w.doc), data: { writtenDocumentKey: key, writtenAt: new Date(), ...keptItems } });
     res.json({ downloadUrl: await r2.getDownloadUrl(key, `${w.doc.id}.pdf`) });
   });
 
