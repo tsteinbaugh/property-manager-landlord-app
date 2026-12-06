@@ -5450,3 +5450,23 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - `courts-CO.csv` (the 13th JD line and the Yuma queue lines) and the Logan and Morgan district-court contacts still call Yuma a later unit; notes-only fixes after merge.
 - The 13th JD's Call4All flyer lists 2026 dates only; recheck in January 2027 for later dates.
 - Whether the 13th JD closes the Friday after Thanksgiving in later years (the counts assume it may).
+
+### Yuma: rounds 1-3, rule 80 reads, merge (2026-12-05)
+
+- **Round 1** (`check-yuma-2026-12-05-r1.md`): 0 serious, 1 minor (returns, 4 fixes).
+  - 2026's noon closings (the day before Thanksgiving, December 24) treated as likely to recur and added to the avoid-filing days; the December 3, 2027 deadline moved to Tuesday, November 23.
+  - 24-11-101(2)'s "next succeeding day".
+  - The Friday continuance step also covers non-holiday Thursday closures.
+  - Fridays (8 to 1) count as open days. Whether a Friday is a "full business day" under 24-11-110 is for the courts, and being at court both days is safe.
+- **Round 2** (`-r2.md`): 0 serious, 1 minor (4 edits). The noon closings are treated as recurring without a condition: serve by November 23, 2027; avoid filing on both days every year; 3 open days on 14 filing days before Thanksgiving; 3 days to serve after December 11 and 18, 2029.
+- **Round 3** (`-r3.md`): 0 serious, 3 minor, applied.
+  - Count those half days as closed every year when counting back for service, whether or not a closing is posted yet, in both the returns and small claims rows (example: a December 31, 2029 return is served by Friday, December 21).
+  - The 4-day cases include Friday filings before Thanksgiving and December 10 and 17, 2029.
+  - "Except for State Holidays" is on the county page only (the clerk row and 5 contact rows).
+- **Rule 80 reads** (Claude Code, against the saved pages):
+  - the county page's hours, its "Except for State Holidays" line, and its 2026 closures list (noon Wednesday, November 25; Thanksgiving; Friday, November 27 by telephone only; noon Thursday, December 24; Christmas);
+  - the location page's Friday 8:00 a.m. to 1:00 p.m. with no holidays line;
+  - the 2029 weekdays.
+- **Spot-check:** 13-40-111(1); 13-40-112(2), (4); 24-11-101(1), (2); 24-11-110; and 13-6-410. All match.
+- **Merged:** 9 rows VERIFIED and 6 contacts appended. Yuma County Court and its Small Claims Division are RESEARCHED, and the 13th JD's next_step is updated.
+- **Lead:** the Yuma County Sheriff's civil pages, through Chrome.
