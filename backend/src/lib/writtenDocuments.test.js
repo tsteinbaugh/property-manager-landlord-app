@@ -1,4 +1,5 @@
-const { WRITERS, writerFor, writtenView } = require("./writtenDocuments");
+const { WRITERS, writerFor, writtenView, answersLeft } = require("./writtenDocuments");
+const { tenantDocumentsFor } = require("./tenantDocuments");
 const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
 
 describe("written documents", () => {
@@ -19,5 +20,31 @@ describe("written documents", () => {
     const w = writerFor("foreclosure-notice-ri");
     expect(writtenView(w, { delinquent: false }).warnings[0]).toMatch(/120 days/);
     expect(writtenView(w, { delinquent: true }).paragraphs[1].text).toMatch(/continue to pay rent to Landlord/);
+  });
+  it("never counts an optional question as left", () => {
+    expect(answersLeft(writerFor("pending-foreclosure-notice-vt"), { servedOn: "May 1" })).toEqual([]);
+  });
+  it("writes Montana's notice: not remediated, or the contractor's documentation submitted", () => {
+    const w = writerFor("meth-fentanyl-notice-mt");
+    const text = (a) => writtenView(w, a).paragraphs.map((p) => p.text).join(" ");
+    expect(text({ lab: true, use: false, submitted: false })).toMatch(/knows the Property was used as a clandestine methamphetamine or fentanyl drug lab\..*has not been remediated to Montana's decontamination standards by a certified contractor/);
+    expect(text({ lab: false, use: true, submitted: true, remediated: true })).toMatch(/contaminated from consumption.*submitted documentation to the Montana Department of Environmental Quality by a certified contractor that the Property has been remediated/);
+    expect(text({ lab: true, submitted: true, remediated: false })).toMatch(/meets Montana's decontamination standards without decontamination/);
+    expect(writtenView(w, { lab: false, use: false }).warnings.join(" ")).toMatch(/only when you know/);
+    expect(answersLeft(w, { lab: true, use: false, submitted: false })).toEqual([]);
+  });
+  it("keeps Michigan's e-mail consent open until the reply, and again once withdrawn", () => {
+    const w = writerFor("electronic-service-confirmation-mi");
+    expect(writtenView(w, { replied: false }).pending).toMatch(/isn't in effect/);
+    expect(writtenView(w, { replied: true, withdrawn: false }).pending).toBeNull();
+    expect(writtenView(w, { replied: true, withdrawn: true }).pending).toMatch(/withdrawn/);
+    const p = writtenView(w, { tenantAddress: "t@example.com", landlordSends: true }, { property: { address1: "1 Main St", city: "Lansing", state: "MI", zip: "48933" } }).paragraphs;
+    expect(p.map((x) => x.text).join(" ")).toMatch(/In our lease for 1 Main St, Lansing, MI 48933, you consented in writing .* at t@example.com\. Please reply/);
+    const lease = { property: { state: "MI" }, leaseClauses: [{ sourceTemplateId: "electronic-service-consent-mi" }] };
+    const item = (rec) => tenantDocumentsFor(lease, {}, rec ? [{ documentId: "electronic-service-confirmation-mi", ...rec }] : []).find((d) => d.id === "electronic-service-confirmation-mi");
+    expect(item(null).pending).toMatch(/isn't in effect/);
+    expect(item({ givenOn: new Date(), writtenAnswers: { replied: false } }).done).toBe(false);
+    expect(item({ givenOn: new Date(), writtenAnswers: { replied: true, withdrawn: false } }).done).toBe(true);
+    expect(item({ notApplicable: true, notApplicableReason: "No consent given" })).toMatchObject({ done: true, pending: null });
   });
 });

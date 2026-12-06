@@ -199,6 +199,7 @@ export default function TenantDocumentsCard({ api, lease, onChange, moveIn = nul
                 {d.when === "BEFORE_SIGNING" && <p className="font-medium text-stone-700">Hand it over before anyone signs.</p>}
                 {d.whenNote && <p className="text-stone-600">{d.whenNote}</p>}
                 {d.onlyIf && <p className="text-stone-600">Only if {d.onlyIf}</p>}
+                {d.pending && <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">{d.pending}</p>}
                 {d.shipped?.map((f) => (
                   <p key={f.file}>
                     <a href={f.file} target="_blank" rel="noopener noreferrer" className="font-medium text-emerald-700 hover:underline">
@@ -214,7 +215,7 @@ export default function TenantDocumentsCard({ api, lease, onChange, moveIn = nul
                   </p>
                 )}
                 {d.propertyDocKind && <KeptFile d={d} onView={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url`)} onViewGiven={() => openUrl(`/api/leases/${lease.id}/tenant-documents/${d.id}/property-file-url?given=1`)} busy={busy === d.id} onConfirm={() => run(d.id, () => api.post(`/api/leases/${lease.id}/tenant-documents/${d.id}/confirm-property-file`))} onReplace={() => { setUploadFor({ ...d, replacing: true }); fileRef.current?.click(); }} propertyId={lease.propertyId} />}
-                {d.writer && <WrittenDocument api={api} leaseId={lease.id} documentId={d.id} writtenAt={d.writtenAt} onMade={onChange} />}
+                {d.writer && <WrittenDocument api={api} leaseId={lease.id} documentId={d.id} writtenAt={d.writtenAt} onMade={onChange} onSaved={onChange} />}
                 <p className="text-xs text-stone-500">{d.citation || d.basisNote || "A clause on this lease promises it; no law requires it."}</p>
                 {d.inspectionReport && !d.givenOn && (
                   moveIn?.signed ? (

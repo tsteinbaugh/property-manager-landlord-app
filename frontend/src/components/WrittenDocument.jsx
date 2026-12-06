@@ -7,7 +7,7 @@ const smallButton = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font
 // Help writing a document the law has the landlord write (2026-12-05): the
 // statute's questions, a preview, and the PDF to print and sign. The answers
 // are kept on the lease's record of this document.
-export default function WrittenDocument({ api, leaseId, documentId, writtenAt, onMade }) {
+export default function WrittenDocument({ api, leaseId, documentId, writtenAt, onMade, onSaved }) {
   const base = `/api/leases/${leaseId}/tenant-documents/${documentId}/written`;
   const [view, setView] = useState(null);
   const [open, setOpen] = useState(false);
@@ -32,6 +32,8 @@ export default function WrittenDocument({ api, leaseId, documentId, writtenAt, o
       const v = await api.put(base, patch);
       setView(v);
       setDraft(v.answers);
+      // The lease page's line for a step still to do (Michigan's e-mail reply).
+      if ((v.pending || null) !== (view?.pending || null)) onSaved?.();
     } catch (err) {
       setError(err.message);
     }

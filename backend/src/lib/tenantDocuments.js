@@ -62,6 +62,9 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
     .filter((d) => !d.showIf || evaluate(d.showIf, ctx) === true)
     .map((d) => {
       const r = byDoc.get(d.id);
+      const writer = writerFor(d.id);
+      // A step the law needs before the document does its job (writtenDocuments.js).
+      const pending = writer?.pending && !(d.onlyIf && r?.notApplicable) ? writer.pending(r?.writtenAnswers || {}) : null;
       return {
         id: d.id,
         title: d.title,
@@ -80,7 +83,8 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
         propertyDocKind: d.propertyDoc || null,
         propertyDocument: d.propertyDoc ? propertyDocumentCheck(kept.get(d.propertyDoc), lease, r?.propertyDocConfirmedAt) : null,
         // The app can help write it (writtenDocuments.js, 2026-12-05).
-        writer: Boolean(writerFor(d.id)),
+        writer: Boolean(writer),
+        pending,
         writtenAt: r?.writtenAt ?? null,
         // The version handed over, when it's since been replaced (2026-12-05).
         givenPropertyDocument: r?.propertyDocument ? { fileName: r.propertyDocument.fileName, uploadedAt: r.propertyDocument.uploadedAt, replaced: Boolean(r.propertyDocument.replacedAt) } : null,
@@ -90,7 +94,7 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
         fileName: r?.fileName ?? null,
         uploadedAt: r?.uploadedAt ?? null,
         // "Doesn't apply" counts once its reason is written (Taylor, 2026-11-30).
-        done: !!(r?.givenOn || (d.onlyIf && r?.notApplicable && r?.notApplicableReason)),
+        done: !!((r?.givenOn && !pending) || (d.onlyIf && r?.notApplicable && r?.notApplicableReason)),
       };
     })
     .sort((a, b) => WHEN_ORDER[a.when] - WHEN_ORDER[b.when] || a.title.localeCompare(b.title));

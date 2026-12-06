@@ -5,7 +5,11 @@
 // document to print and sign. Each writer is read from its statute; the text
 // follows the statute's words where it prescribes them. A Yes/No starts blank.
 //
-// A question: { key, type: "yesno" | "text", label, help?, showIf?: { key, is } }.
+// A question: { key, type: "yesno" | "text", label, help?, showIf?: { key, is },
+// optional? } (an optional one never counts as left to answer). A writer may
+// also have `pending(answers)`: a line the lease page shows, and that keeps the
+// item open even once it's recorded as given, until the law's step is done
+// (Michigan's e-mail confirmation).
 
 const RADON_WARNING = [
   "The Colorado Department of Public Health and Environment strongly recommends that ALL tenants have an indoor radon test performed before leasing residential real property and recommends having the radon levels mitigated if elevated radon concentrations are found. Elevated radon concentrations can be reduced by a radon mitigation professional.",
@@ -160,7 +164,7 @@ const WRITERS = {
     title: "Notice of Pending Foreclosure",
     cite: "12 V.S.A. § 4932(c)(3)",
     questions: [
-      { key: "court", type: "text", label: "The court and docket number of the foreclosure action", help: "From the complaint you were served. Optional, but it lets the tenant follow the case." },
+      { key: "court", type: "text", label: "The court and docket number of the foreclosure action", help: "From the complaint you were served. Optional, but it lets the tenant follow the case.", optional: true },
       { key: "servedOn", type: "text", label: "When you received the complaint" },
     ],
     warnings() {
@@ -238,6 +242,123 @@ const WRITERS = {
       ];
     },
   },
+
+  // Mont. Code Ann. § 75-10-1305 (MCA 2025, read 2026-12-05 from
+  // mca.legmt.gov): an owner of inhabitable property "known by the owner to
+  // have been used as a clandestine methamphetamine or fentanyl drug lab or
+  // that has been contaminated from consumption of methamphetamine or
+  // fentanyl shall notify in writing any subsequent occupant" if it "has not
+  // been remediated to the standards established in 75-10-1303 by a certified
+  // contractor" (1); the owner may instead give notice that it has submitted
+  // "(a) documentation to the department by a certified contractor that the
+  // inhabitable property has been remediated to the standards" or "(b)
+  // documentation by a certified contractor that the property meets the
+  // decontamination standards without decontamination" (2); notice "must occur
+  // before agreement to a lease" (3); with the department's confirmation and
+  // that notice, the owner isn't liable to a person given notice in an action
+  // "based on the presence of methamphetamine" (4). "Department" is the
+  // department of environmental quality (§ 75-10-1302(2)). Once the department
+  // removes the property from its public list, no disclosure is required
+  // (§ 75-10-1306(3), (5)).
+  "meth-fentanyl-notice-mt": {
+    title: "Methamphetamine or Fentanyl Contamination Notice",
+    cite: "Mont. Code Ann. § 75-10-1305",
+    questions: [
+      { key: "lab", type: "yesno", label: "Do you know the home was used as a clandestine methamphetamine or fentanyl drug lab?" },
+      { key: "use", type: "yesno", label: "Do you know the home was contaminated by someone using methamphetamine or fentanyl?" },
+      { key: "details", type: "text", label: "What you know: when, where in the home, and any testing or assessment", help: "Optional. It goes in the notice.", optional: true },
+      { key: "submitted", type: "yesno", label: "Has a certified contractor's documentation been submitted to the Montana Department of Environmental Quality?", help: "Either that the home has been remediated to the state's decontamination standards, or that it meets them without decontamination. With it, the notice says so instead of saying the home hasn't been remediated." },
+      { key: "remediated", type: "yesno", label: "Was the home remediated (cleaned)?", help: "Answer No if the contractor's documentation says the home meets the standards without decontamination.", showIf: { key: "submitted", is: true } },
+      { key: "contractor", type: "text", label: "The certified contractor, and when the documentation was submitted", showIf: { key: "submitted", is: true } },
+      { key: "confirmed", type: "yesno", label: "Has the department confirmed that the standards are met?", showIf: { key: "submitted", is: true } },
+    ],
+    warnings(answers) {
+      const w = ["Give this in writing to each new occupant before they agree to the lease, and keep a copy."];
+      if (answers.lab === false && answers.use === false) w.push("The law asks for this notice only when you know the home was used as a meth or fentanyl lab or was contaminated by use.");
+      if (answers.submitted === true && answers.confirmed === true) w.push("Once the department confirms the standards are met, it takes the home off its public list, and after that the law doesn't require you to disclose the past contamination. Giving this notice before the lease is agreed still matters: with the department's confirmation, it protects you from claims by a person who received it that are based on the presence of methamphetamine.");
+      return w;
+    },
+    render(answers) {
+      const what = [answers.lab === true && "was used as a clandestine methamphetamine or fentanyl drug lab", answers.use === true && "was contaminated from consumption of methamphetamine or fentanyl"].filter(Boolean).join(" and ") || "________";
+      const status =
+        answers.submitted === true
+          ? answers.remediated === false
+            ? "Landlord has submitted documentation by a certified contractor that the Property meets Montana's decontamination standards without decontamination."
+            : "Landlord has submitted documentation to the Montana Department of Environmental Quality by a certified contractor that the Property has been remediated to Montana's decontamination standards."
+          : answers.submitted === false
+            ? "The Property has not been remediated to Montana's decontamination standards by a certified contractor."
+            : "________";
+      return [
+        { text: `Before Tenant agrees to the lease, Landlord notifies Tenant in writing that Landlord knows the Property ${what}.`, bold: true },
+        ...(answers.details ? [{ text: `What Landlord knows: ${answers.details}` }] : []),
+        { text: status, bold: answers.submitted === false },
+        ...(answers.submitted === true && answers.contractor ? [{ text: `The certified contractor and the date the documentation was submitted: ${answers.contractor}` }] : []),
+        ...(answers.submitted === true && answers.confirmed === true ? [{ text: "The Montana Department of Environmental Quality has confirmed that the decontamination standards are met." }] : []),
+        { heading: "Acknowledgment" },
+        { text: "By signing below, each tenant acknowledges receiving this notice before agreeing to the lease." },
+      ];
+    },
+  },
+
+  // Mich. Comp. Laws § 600.5718 (read 2026-12-05 from legislature.mi.gov): a
+  // demand for possession or payment may be served "(d) ... by electronic
+  // service, if the person in possession has in writing specifically consented
+  // to electronic service of the demand and if the consent or confirmation of
+  // the consent has been sent by 1 party and affirmatively replied to, by
+  // electronic transmission, by the other party"; the address stays in effect
+  // "unless the process under subsection (1)(d) is repeated using a different
+  // electronic service address for that party or unless that party notifies the
+  // other in writing that that party no longer has an electronic service
+  // address" (2). The app doesn't send e-mail: it writes the confirmation for
+  // the landlord to send and records the exchange (Taylor, 2026-12-05, option a).
+  "electronic-service-confirmation-mi": {
+    title: "Record of Consent to Electronic Service",
+    cite: "Mich. Comp. Laws § 600.5718(1)(d), (2)",
+    questions: [
+      { key: "tenantAddress", type: "text", label: "The e-mail address the tenant gave for electronic service" },
+      { key: "landlordAddress", type: "text", label: "The e-mail address you use for the exchange" },
+      { key: "landlordSends", type: "yesno", label: "Are you sending the confirmation e-mail?", help: "Either of you may send the consent, or a confirmation of it; the other replies. The text to send is in the preview." },
+      { key: "sentOn", type: "text", label: "When the confirmation e-mail was sent" },
+      { key: "replied", type: "yesno", label: "Has the other side replied by e-mail confirming the consent?" },
+      { key: "repliedOn", type: "text", label: "When the reply came", showIf: { key: "replied", is: true } },
+      { key: "withdrawn", type: "yesno", label: "Has the tenant since told you in writing that they no longer have an electronic service address?", showIf: { key: "replied", is: true } },
+      { key: "withdrawnOn", type: "text", label: "When the tenant told you", showIf: { key: "withdrawn", is: true } },
+    ],
+    // Shown on the lease page until e-mail service is available.
+    pending(answers) {
+      if (answers.replied !== true) return "The tenant's consent to e-mail service isn't in effect until one of you e-mails the consent, or a confirmation of it, and the other replies by e-mail confirming it. Until then, serve a demand for possession or payment by hand or by first-class mail.";
+      if (answers.withdrawn === true) return "The tenant has withdrawn their electronic service address in writing. Serve a demand for possession or payment by hand or by first-class mail, unless you both repeat the e-mail confirmation with a new address.";
+      return null;
+    },
+    warnings(answers) {
+      const w = [];
+      const p = this.pending(answers);
+      if (p) w.push(p);
+      w.push("Keep both e-mails. You may not refuse to rent to a tenant who declines to consent.");
+      return w;
+    },
+    render(answers, ctx = {}) {
+      const p = ctx.property || {};
+      const address = [p.address1, p.address2, p.city && `${p.city}, ${p.state} ${p.zip || ""}`.trim()].filter(Boolean).join(", ") || "the Property";
+      const tenantAddress = answers.tenantAddress || "________";
+      const sender = answers.landlordSends === true ? "Landlord" : answers.landlordSends === false ? "Tenant" : "________";
+      const replier = answers.landlordSends === true ? "Tenant" : answers.landlordSends === false ? "Landlord" : "________";
+      const email =
+        answers.landlordSends === false
+          ? `Subject: Confirming consent to electronic service\n\nI consented in our lease for ${address} to receive a demand for possession or payment by electronic service at ${tenantAddress}. Please reply to this e-mail to confirm that consent. This address remains my electronic service address until I notify you in writing that I no longer have one, or we repeat this process with a different address.`
+          : `Subject: Confirming your consent to electronic service\n\nIn our lease for ${address}, you consented in writing to receive a demand for possession or payment by electronic service at ${tenantAddress}. Please reply to this e-mail to confirm that consent. This address remains your electronic service address until you notify me in writing that you no longer have one, or we repeat this process with a different address.`;
+      return [
+        { text: `Tenant consented in the lease to electronic service of a demand for possession or payment at ${tenantAddress}.` },
+        { heading: answers.landlordSends === false ? "The e-mail for Tenant to send" : "The e-mail to send" },
+        { text: email },
+        { heading: "The exchange" },
+        { text: `Sent by ${sender}${answers.sentOn ? ` on ${answers.sentOn}` : ""}, from ${answers.landlordSends === false ? tenantAddress : answers.landlordAddress || "________"} to ${answers.landlordSends === false ? answers.landlordAddress || "________" : tenantAddress}.` },
+        { text: answers.replied === true ? `${replier} replied by e-mail confirming the consent${answers.repliedOn ? ` on ${answers.repliedOn}` : ""}.` : `${replier} has not yet replied by e-mail confirming the consent.`, bold: answers.replied !== true },
+        ...(answers.withdrawn === true ? [{ text: `Tenant notified Landlord in writing${answers.withdrawnOn ? ` on ${answers.withdrawnOn}` : ""} that Tenant no longer has an electronic service address.`, bold: true }] : []),
+        { text: "The address stays Tenant's electronic service address until Tenant notifies Landlord in writing that Tenant no longer has an electronic service address, or this process is repeated with a different address." },
+      ];
+    },
+  },
 };
 
 const writerFor =(documentId) => (Object.hasOwn(WRITERS, documentId) ? WRITERS[documentId] : null);
@@ -256,7 +377,7 @@ function normalizeAnswers(writer, body = {}, current = {}) {
 }
 
 function answersLeft(writer, answers = {}) {
-  return writer.questions.filter((q) => shown(q, answers) && (answers[q.key] == null || answers[q.key] === "")).map((q) => q.key);
+  return writer.questions.filter((q) => !q.optional && shown(q, answers) && (answers[q.key] == null || answers[q.key] === "")).map((q) => q.key);
 }
 
 function writtenView(writer, answers = {}, ctx = {}) {
@@ -266,6 +387,7 @@ function writtenView(writer, answers = {}, ctx = {}) {
     answers,
     left: answersLeft(writer, answers),
     warnings: writer.warnings ? writer.warnings(answers, ctx) : [],
+    pending: writer.pending ? writer.pending(answers) : null,
     paragraphs: writer.render(answers, ctx),
   };
 }
