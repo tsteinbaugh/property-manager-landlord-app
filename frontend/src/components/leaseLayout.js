@@ -138,7 +138,7 @@ export const SECTIONS = [
   { key: "addenda", title: "Addenda", cards: [{ kind: "addenda" }] },
   // How and when the tenancy ended, and the settlement (Taylor, 2026-12-01); shows once the lease has started.
   // Move-in and move-out inspections (Taylor, 2026-12-03); the move-out one shows with the Move-out section.
-  { key: "inspections", title: "Inspections", cards: [{ kind: "inspection", which: "move-in" }, { kind: "inspection", which: "renewal" }, { kind: "inspection", which: "move-out" }] },
+  { key: "inspections", title: "Inspections", cards: [{ kind: "inspection", which: "move-in" }, { kind: "inspection", which: "tenant-form" }, { kind: "inspection", which: "renewal" }, { kind: "inspection", which: "move-out" }] },
   { key: "moveout", title: "Move-out", cards: [{ kind: "moveOut" }, { kind: "settlement" }] },
   // The property sold with the tenants in place (2026-12-05); shows once recorded.
   { key: "sale", title: "Sale", cards: [{ kind: "sale" }] },

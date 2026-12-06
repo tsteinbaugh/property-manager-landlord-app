@@ -11,7 +11,18 @@ const { documentTime } = require("./generateLeasePdf");
 
 const LOGO_SVG = fs.readFileSync(path.join(__dirname, "../assets/logo.svg"), "utf8");
 const CONDITION = { GOOD: "Good", FAIR: "Fair", POOR: "Poor", MISSING: "Missing", DAMAGED: "Damaged" };
-const TITLE = { MOVE_IN: "Move-in Inspection", MOVE_OUT: "Move-out Inspection", RENEWAL: "Walk-through Before Renewal" };
+const TITLE = { MOVE_IN: "Move-in Inspection", MOVE_OUT: "Move-out Inspection", RENEWAL: "Walk-through Before Renewal", TENANT_FORM: "Tenant's Move-in Form" };
+// A photo's date (2026-12-05): when it was taken, from its own data, or else when it was uploaded.
+function photoDate(m) {
+  if (m.takenAt) {
+    const [d, t] = m.takenAt.split("T");
+    const [y, mo, da] = d.split("-").map(Number);
+    const [h, mi] = t.split(":").map(Number);
+    const when = new Date(Date.UTC(y, mo - 1, da, h, mi));
+    return `Taken ${when.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" })}`;
+  }
+  return m.uploadedAt ? `Uploaded ${new Date(m.uploadedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}` : "";
+}
 const PARTY = { LANDLORD: "Landlord", TENANT: "Tenant" };
 const PHOTO_W = 150;
 const PHOTO_H = 112;
@@ -58,10 +69,9 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       ["Landlord", entity?.legalName || null],
       ["Tenants", tenants.length ? tenants.join(", ") : null],
       ["Lease", [formatDay(lease.startDate), formatDay(lease.endDate)].filter(Boolean).join(" to ") || null],
-      ["Date inspected", formatDay(inspection.inspectedOn) || "________________"],
+      [inspection.kind === "TENANT_FORM" ? "Date the tenant completed it" : "Date inspected", formatDay(inspection.inspectedOn) || "________________"],
       // Responses (2026-12-05): who filled it in, and when it went for review.
-      ["Filled in by", inspection.response?.filledBy === "TENANT" ? "Tenant" : null],
-      ["Given for review", inspection.response?.givenForReviewOn ? formatDay(inspection.response.givenForReviewOn) : null],
+      [inspection.kind === "TENANT_FORM" ? "Returned to the landlord" : "Given for review", inspection.response?.givenForReviewOn ? formatDay(inspection.response.givenForReviewOn) : null],
     ];
     for (const [label, value] of facts) {
       if (!value) continue;
@@ -73,7 +83,9 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
         ? "This report records the condition of the home and the items listed, room by room, on the date inspected after the tenancy ended, beside their condition at move-in."
         : inspection.kind === "RENEWAL"
           ? "This report records the condition of the home and the items listed, room by room, on the date inspected during the tenancy, before the lease is renewed, beside their condition at move-in."
-          : "This report records the condition of the home and the items listed, room by room, on the date inspected before the tenancy began.",
+          : inspection.kind === "TENANT_FORM"
+            ? "The tenant's record of the condition of the home and the items listed, room by room, at the start of the tenancy, with the landlord's answer to each."
+            : "This report records the condition of the home and the items listed, room by room, on the date inspected before the tenancy began.",
     );
     doc.moveDown(0.75);
 
@@ -81,22 +93,23 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       const pictures = list.filter((m) => images.has(m.id));
       const others = list.filter((m) => !images.has(m.id));
       for (let i = 0; i < pictures.length; i += 3) {
-        room(PHOTO_H + 8);
+        room(PHOTO_H + 20);
         const y = doc.y;
         pictures.slice(i, i + 3).forEach((m, j) => {
           try {
             doc.image(images.get(m.id), left + j * (PHOTO_W + 10), y, { fit: [PHOTO_W, PHOTO_H] });
+            doc.font("Helvetica").fontSize(7.5).fillColor("#475569").text(photoDate(m), left + j * (PHOTO_W + 10), y + PHOTO_H + 2, { width: PHOTO_W, lineBreak: false }).fillColor("black");
           } catch {
             // An unreadable image is listed by name below instead.
             others.push(m);
           }
         });
         doc.x = left;
-        doc.y = y + PHOTO_H + 6;
+        doc.y = y + PHOTO_H + 16;
       }
       if (others.length) {
         doc.font("Helvetica").fontSize(9).fillColor("#475569");
-        doc.text(`${others.length === 1 ? "On file" : `${others.length} on file`}: ${others.map((m) => `${m.contentType.startsWith("video/") ? "video" : "photo"} ${m.fileName}`).join("; ")}`, left, doc.y, { width });
+        doc.text(`${others.length === 1 ? "On file" : `${others.length} on file`}: ${others.map((m) => `${m.contentType.startsWith("video/") ? "video" : "photo"} ${m.fileName}${photoDate(m) ? ` (${photoDate(m).toLowerCase()})` : ""}`).join("; ")}`, left, doc.y, { width });
         doc.fillColor("black");
       }
     }

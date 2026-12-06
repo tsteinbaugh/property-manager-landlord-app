@@ -50,7 +50,9 @@ function petsCard(lease) {
   };
 }
 
-const INSPECTION_KIND = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT", renewal: "RENEWAL" };
+const INSPECTION_KIND = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT", renewal: "RENEWAL", "tenant-form": "TENANT_FORM" };
+// Where the law has the tenant fill in a move-in form (inspection responses, 2026-12-05).
+const TENANT_FORM_STATES = ["MI", "AZ", "WI"];
 
 export default function LeaseDetailPage() {
   const { id } = useParams();
@@ -277,7 +279,8 @@ export default function LeaseDetailPage() {
     // lease until it's renewed or the tenants move out, and stays once started.
     if (s.key === "inspections") {
       const walk = inspections.some((i) => i.kind === "RENEWAL") || (lease.stage === "SIGNED" && !lease.moveOut && !lease.renewal?.renewals?.length);
-      return { ...s, cards: s.cards.filter((c) => (c.which !== "move-out" || showMoveOut) && (c.which !== "renewal" || walk)) };
+      const tenantForm = TENANT_FORM_STATES.includes(lease.property?.state);
+      return { ...s, cards: s.cards.filter((c) => (c.which !== "move-out" || showMoveOut) && (c.which !== "renewal" || walk) && (c.which !== "tenant-form" || tenantForm)) };
     }
     if (s.key !== "rules") return s;
     const other = otherCard(catalog);

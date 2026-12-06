@@ -9,7 +9,7 @@ const CONDITIONS = ["GOOD", "FAIR", "POOR", "MISSING", "DAMAGED"];
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "video/mp4", "video/quicktime", "video/webm"];
 // The renewal walk-through (Taylor, 2026-12-05) is optional: damage it finds
 // is charged to the current tenants on a maintenance request.
-const KINDS = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT", renewal: "RENEWAL" };
+const KINDS = { "move-in": "MOVE_IN", "move-out": "MOVE_OUT", renewal: "RENEWAL", "tenant-form": "TENANT_FORM" };
 const WATER_LABELS = { POOL: "Pool", HOT_TUB: "Hot tub", POND: "Pond", FOUNTAIN: "Fountain", OTHER: "Water feature" };
 
 const FIXTURE_LABELS = {

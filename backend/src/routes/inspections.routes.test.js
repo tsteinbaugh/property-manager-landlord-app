@@ -70,7 +70,7 @@ describe("inspection logic", () => {
     expect(itemLeft({ condition: "GOOD", carriedOver: false })).toBe(false);
   });
   it("sets the response window by place: Massachusetts 15 days from the later of receipt or move-in, Virginia 5, elsewhere 7 (2026-12-05)", () => {
-    const base = { kind: "MOVE_IN", filledBy: "LANDLORD", givenForReviewOn: new Date("2027-03-01"), items: [], reviews: [] };
+    const base = { kind: "MOVE_IN", givenForReviewOn: new Date("2027-03-01"), items: [], reviews: [] };
     const iso = (d) => d.toISOString().slice(0, 10);
     expect(iso(responseView(base, { startDate: new Date("2027-03-10") }, "MA").responseDue)).toBe("2027-03-25");
     expect(iso(responseView(base, { startDate: new Date("2027-02-01") }, "MA").responseDue)).toBe("2027-03-16");
@@ -294,7 +294,7 @@ describe("inspections routes", () => {
 
   it("takes the tenant's response item by item, additions answered by the landlord, nothing overwritten (2026-12-05)", async () => {
     const mi = (await request(app).post(base()).send({ kind: "move-in" })).body;
-    expect(mi.response).toMatchObject({ phase: "not-given", filledBy: "LANDLORD", responder: "TENANT", tenantCanFill: false });
+    expect(mi.response).toMatchObject({ phase: "not-given", filledBy: "LANDLORD", responder: "TENANT", tenantFormNote: null });
     expect((await request(app).post(`${base()}/move-in/review/give`).send({})).status).toBe(400);
     for (const i of mi.items) await request(app).patch(`${base()}/move-in/items/${i.id}`).send({ condition: "GOOD" });
     const given = (await request(app).post(`${base()}/move-in/review/give`).send({ on: "2026-09-01" })).body;
@@ -342,17 +342,45 @@ describe("inspections routes", () => {
     expect((await request(app).post(`${base()}/move-in/pdf`).send({})).status).toBe(200);
   }, 30000);
 
-  it("lets the tenant fill in the move-in form only where the law has them, and the landlord answers it (2026-12-05)", async () => {
-    await request(app).post(base()).send({ kind: "move-in" });
-    expect((await request(app).patch(`${base()}/move-in`).send({ filledBy: "TENANT" })).status).toBe(400);
+  it("adds the tenant's move-in form beside the landlord's inspection only in MI, AZ and WI, blank, and the landlord answers it (2026-12-05)", async () => {
+    expect((await request(app).post(base()).send({ kind: "tenant-form" })).status).toBe(400);
+    await prisma.property.update({ where: { id: property.id }, data: { state: "UT" } });
+    expect((await request(app).post(base()).send({ kind: "tenant-form" })).status).toBe(400);
     await prisma.property.update({ where: { id: property.id }, data: { state: "MI" } });
-    const mi = (await request(app).patch(`${base()}/move-in`).send({ filledBy: "TENANT" })).body;
-    expect(mi.response).toMatchObject({ filledBy: "TENANT", responder: "LANDLORD", tenantCanFill: true, tenantFillsNote: expect.stringMatching(/554\.608/) });
-    for (const i of mi.items) await request(app).patch(`${base()}/move-in/items/${i.id}`).send({ condition: "GOOD" });
-    await request(app).post(`${base()}/move-in/review/give`).send({});
-    const added = (await request(app).post(`${base()}/move-in/review/additions`).send({ room: "Bedroom 1", name: "Window screen" })).body;
+    // The landlord's own move-in, rated, then the tenant's form starts blank.
+    const own = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    for (const i of own.items) await request(app).patch(`${base()}/move-in/items/${i.id}`).send({ condition: "FAIR" });
+    const form = (await request(app).post(base()).send({ kind: "tenant-form" })).body;
+    expect(form).toMatchObject({ kind: "TENANT_FORM", filledBy: "TENANT", response: { filledBy: "TENANT", responder: "LANDLORD", tenantFormNote: expect.stringMatching(/554\.608/), phase: "not-given" } });
+    expect(form.items.map((i) => i.condition)).toEqual([null, null, null]);
+    expect(form.response.formDue.slice(0, 10)).toBe("2026-09-08");
+    for (const i of form.items) await request(app).patch(`${base()}/tenant-form/items/${i.id}`).send({ condition: "GOOD" });
+    const returned = (await request(app).post(`${base()}/tenant-form/review/give`).send({ on: "2026-09-10" })).body;
+    expect(returned.response).toMatchObject({ phase: "response", formLate: true, responseLeft: 3 });
+    // The landlord answers: true and accurate with a photo, dated from the photo.
+    const item = returned.items[0];
+    const answered = (await request(app).put(`${base()}/tenant-form/review/items/${item.id}`).send({ verdict: "ACCURATE" })).body;
+    const reviewId = answered.items[0].reviews[0].id;
+    expect(answered.items[0].reviews[0]).toMatchObject({ party: "LANDLORD", verdict: "ACCURATE" });
+    const up = (await request(app).post(`${base()}/tenant-form/review/media/upload-url`).send({ fileName: "wall.jpg", contentType: "image/jpeg", reviewId })).body;
+    const withPhoto = (await request(app).post(`${base()}/tenant-form/review/media`).send({ key: up.key, fileName: "wall.jpg", contentType: "image/jpeg", reviewId, takenAt: "2026-08-31T10:15:00" })).body;
+    expect(withPhoto.items[0].reviews[0].media).toEqual([expect.objectContaining({ fileName: "wall.jpg", takenAt: "2026-08-31T10:15:00" })]);
+    const added = (await request(app).post(`${base()}/tenant-form/review/additions`).send({ room: "Bedroom 1", name: "Window screen" })).body;
     expect(added.items.find((i) => i.addedBy)).toMatchObject({ addedBy: "LANDLORD", condition: null });
-    expect((await request(app).post(`${base()}/move-out/review/give`).send({})).status).toBe(404);
+    // The landlord's own move-in is untouched.
+    expect((await request(app).get(`${base()}/move-in`)).body.items.map((i) => i.condition)).toEqual(["FAIR", "FAIR", "FAIR"]);
+    expect((await request(app).post(`${base()}/tenant-form/pdf`).send({})).status).toBe(200);
+  }, 30000);
+
+  it("keeps a photo's taken time, and ignores one that isn't a time (2026-12-05)", async () => {
+    const mi = (await request(app).post(base()).send({ kind: "move-in" })).body;
+    const send = async (takenAt) => {
+      const up = (await request(app).post(`${base()}/move-in/media/upload-url`).send({ fileName: "a.jpg", contentType: "image/jpeg", itemId: mi.items[0].id })).body;
+      return (await request(app).post(`${base()}/move-in/media`).send({ key: up.key, fileName: "a.jpg", contentType: "image/jpeg", itemId: mi.items[0].id, takenAt })).body;
+    };
+    await send("2026-08-30T09:00:00");
+    const after = await send("yesterday");
+    expect(after.items[0].media.map((m) => m.takenAt)).toEqual(["2026-08-30T09:00:00", null]);
   });
 
   it("shows the tenant's dispute of a charged move-out item on the Settlement card (2026-12-05)", async () => {

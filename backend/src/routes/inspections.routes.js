@@ -14,7 +14,7 @@ const { buildInspectionPdf } = require("../lib/inspectionPdf");
 const { michiganTerminationChecklist } = require("../lib/writtenDocuments");
 const { buildWrittenDocumentPdf } = require("../lib/writtenDocumentPdf");
 const { chargeView } = require("../lib/tenantCharges");
-const { RESPONDS_TO, other, tenantCanFill, responseView, mayReview } = require("../lib/inspectionResponses");
+const { RESPONDS_TO, other, filledByOf, tenantFormRequired, responseView, mayReview } = require("../lib/inspectionResponses");
 
 // The Specs link a maintenance request for an item gets.
 const SPEC_LINK_BY_TYPE = { paint: "paintSpecId", flooring: "flooringSpecId", countertop: "countertopSpecId", backsplash: "backsplashSpecId", fixture: "fixtureId", appliance: "applianceId", exterior: "exteriorFeatureId", water: "waterFeatureId" };
@@ -38,6 +38,8 @@ const include = {
   media: { ...media, where: { itemId: null, reviewId: null } },
   reviews: { orderBy: { createdAt: "asc" }, include: { media } },
 };
+// When a photo was taken, as the browser read it from the photo's own data (2026-12-05).
+const takenAtOf = (body) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(String(body?.takenAt || "")) ? String(body.takenAt) : null);
 const sanitizeFileName = (name) => String(name).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120);
 
 function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
@@ -180,6 +182,10 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     if (kind === "MOVE_OUT" && (await settlementClosed(lease.id))) {
       return res.status(409).json({ error: "This lease's move-out settlement is closed." });
     }
+    if (kind === "TENANT_FORM") {
+      const property = await prisma.property.findUnique({ where: { id: lease.propertyId }, select: { state: true } });
+      if (!tenantFormRequired(property.state)) return res.status(400).json({ error: "The tenant's move-in form is for places where the law has the tenant fill one in (Michigan, Arizona, Wisconsin)." });
+    }
     let items = await specItemsFor(prisma, lease.propertyId);
     let carriedFromId = null;
     if (kind === "MOVE_IN") {
@@ -194,7 +200,8 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
         carriedFromId = last.id;
       }
     }
-    const created = await prisma.inspection.create({ data: { leaseId: lease.id, kind, carriedFromId, items: { create: items } }, include });
+    // The tenant's form starts blank: the same items, no conditions (never carried over).
+    const created = await prisma.inspection.create({ data: { leaseId: lease.id, kind, carriedFromId, filledBy: kind === "TENANT_FORM" ? "TENANT" : "LANDLORD", items: { create: items } }, include });
     res.status(201).json(await present(created));
   });
 
@@ -215,12 +222,6 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       data.inspectedOn = v === null ? null : new Date(String(v).slice(0, 10));
     }
     if (body.notes !== undefined) data.notes = String(body.notes || "").trim() || null;
-    if (body.filledBy !== undefined) {
-      if (!["LANDLORD", "TENANT"].includes(body.filledBy)) return res.status(400).json({ error: "filledBy must be LANDLORD or TENANT" });
-      const property = await prisma.property.findUnique({ where: { id: found.lease.propertyId }, select: { state: true } });
-      if (body.filledBy === "TENANT" && !tenantCanFill(found.inspection, property.state)) return res.status(400).json({ error: "The tenant fills in the move-in form only where the law has them (Michigan, Arizona, Wisconsin, Utah)." });
-      data.filledBy = body.filledBy;
-    }
     const updated = await prisma.inspection.update({ where: { id: found.inspection.id }, data, include });
     res.json(await present(updated));
   });
@@ -321,7 +322,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     if (!MEDIA_TYPES.includes(contentType)) return res.status(400).json({ error: `Photos and videos only: ${MEDIA_TYPES.join(", ")}` });
     if (!checkItem(found.inspection, itemId, res)) return;
     await prisma.inspectionMedia.create({
-      data: { inspectionId: found.inspection.id, itemId: itemId || null, documentKey: key, fileName: String(fileName).slice(0, 200), contentType, sizeBytes: Number.isInteger(sizeBytes) ? sizeBytes : null },
+      data: { inspectionId: found.inspection.id, itemId: itemId || null, documentKey: key, fileName: String(fileName).slice(0, 200), contentType, sizeBytes: Number.isInteger(sizeBytes) ? sizeBytes : null, takenAt: takenAtOf(req.body) },
     });
     res.status(201).json(await present(await prisma.inspection.findUnique({ where: { id: found.inspection.id }, include })));
   });
@@ -389,7 +390,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const { inspection } = found;
     const item = inspection.items.find((i) => i.id === req.params.itemId);
     if (!item) return res.status(404).json({ error: "Item not found on this inspection" });
-    const party = item.addedBy ? inspection.filledBy : other(inspection.filledBy);
+    const party = item.addedBy ? filledByOf(inspection) : other(filledByOf(inspection));
     const refused = mayReview(inspection, item, party);
     if (refused) return res.status(409).json({ error: refused });
     const { verdict } = req.body || {};
@@ -415,8 +416,8 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     if (!found) return;
     const { inspection } = found;
     const phaseReply = Boolean(inspection.responseSubmittedAt);
-    const party = phaseReply ? inspection.filledBy : other(inspection.filledBy);
-    const targets = inspection.items.filter((i) => (phaseReply ? i.addedBy === other(inspection.filledBy) : !i.addedBy));
+    const party = phaseReply ? filledByOf(inspection) : other(filledByOf(inspection));
+    const targets = inspection.items.filter((i) => (phaseReply ? i.addedBy === other(filledByOf(inspection)) : !i.addedBy));
     const done = new Set(inspection.reviews.filter((r) => r.party === party).map((r) => r.itemId));
     const open = targets.filter((i) => !done.has(i.id) && !mayReview(inspection, i, party));
     if (open.length) await prisma.inspectionReview.createMany({ data: open.map((i) => ({ inspectionId: inspection.id, itemId: i.id, party, verdict: "ACCURATE" })) });
@@ -453,7 +454,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const fields = additionFields(req.body || {}, res);
     if (!fields) return;
     const sortOrder = Math.max(-1, ...inspection.items.map((i) => i.sortOrder)) + 1;
-    await prisma.inspectionItem.create({ data: { inspectionId: inspection.id, specType: "addition", specId: crypto.randomUUID(), addedBy: other(inspection.filledBy), sortOrder, ...fields } });
+    await prisma.inspectionItem.create({ data: { inspectionId: inspection.id, specType: "addition", specId: crypto.randomUUID(), addedBy: other(filledByOf(inspection)), sortOrder, ...fields } });
     res.status(201).json(await reload(inspection));
   });
   router.patch("/:kind/review/additions/:itemId", async (req, res) => {
@@ -503,7 +504,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
   function mediaTarget(inspection, body, res) {
     const { itemId, reviewId } = body;
     if (Boolean(itemId) === Boolean(reviewId)) {
-      res.status(400).json({ error: "Give itemId (an addition) or reviewId (a dispute)" });
+      res.status(400).json({ error: "Give itemId (an addition) or reviewId (an answer)" });
       return null;
     }
     if (itemId) {
@@ -515,8 +516,9 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       return additionOpen(inspection, res) ? { itemId } : null;
     }
     const review = inspection.reviews.find((r) => r.id === reviewId);
-    if (!review || review.verdict !== "DISPUTED") {
-      res.status(404).json({ error: "Dispute not found on this inspection" });
+    // A photo goes with either answer (Taylor, 2026-12-05): the record of what was agreed, or what was disputed.
+    if (!review) {
+      res.status(404).json({ error: "Answer not found on this inspection" });
       return null;
     }
     const refused = mayReview(inspection, inspection.items.find((i) => i.id === review.itemId), review.party);
@@ -546,7 +548,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const target = mediaTarget(found.inspection, req.body, res);
     if (!target) return;
     await prisma.inspectionMedia.create({
-      data: { inspectionId: found.inspection.id, itemId: target.itemId || null, reviewId: target.reviewId || null, documentKey: key, fileName: String(fileName).slice(0, 200), contentType, sizeBytes: Number.isInteger(sizeBytes) ? sizeBytes : null },
+      data: { inspectionId: found.inspection.id, itemId: target.itemId || null, reviewId: target.reviewId || null, documentKey: key, fileName: String(fileName).slice(0, 200), contentType, sizeBytes: Number.isInteger(sizeBytes) ? sizeBytes : null, takenAt: takenAtOf(req.body) },
     });
     res.status(201).json(await reload(found.inspection));
   });

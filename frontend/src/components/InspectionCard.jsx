@@ -6,6 +6,7 @@ import { formatDay } from "../lib/dates";
 import { toJpegIfHeic } from "../lib/heic";
 import YesNo from "./YesNo";
 import ResponsePanel, { ItemReviews } from "./InspectionResponse";
+import { photoTakenAt, photoDateLabel } from "../lib/photoTime";
 
 // A move-in or move-out inspection (Taylor, 2026-12-03; docs/product-spec.md).
 // It lists the property's Property Specs items by room: the same list as Specs,
@@ -20,7 +21,7 @@ export const CONDITIONS = [
   { value: "MISSING", label: "Missing", on: "border-red-700 bg-red-700 text-white" },
   { value: "DAMAGED", label: "Damaged", on: "border-red-700 bg-red-700 text-white" },
 ];
-const TITLES = { "move-in": "Move-in inspection", "move-out": "Move-out inspection", renewal: "Walk-through before renewal" };
+const TITLES = { "move-in": "Move-in inspection", "move-out": "Move-out inspection", renewal: "Walk-through before renewal", "tenant-form": "Tenant's move-in form" };
 const FIXTURE_TYPES = [
   ["DOOR", "Door"], ["WINDOW", "Window"], ["WINDOW_COVERING", "Blinds or window covering"], ["LIGHT_FIXTURE", "Light fixture"],
   ["OUTLET_SWITCH", "Outlets and switches"], ["CABINET", "Cabinets"], ["CLOSET", "Closet"], ["SCREEN", "Screen"], ["CEILING_FAN", "Ceiling fan"],
@@ -63,6 +64,7 @@ function Media({ items, editable, onDelete }) {
               {m.fileName}
             </a>
           )}
+          {photoDateLabel(m) && <p className="mt-0.5 max-w-36 text-[11px] leading-tight text-stone-500">{photoDateLabel(m)}</p>}
           {editable && (
             <button type="button" onClick={() => onDelete(m)} aria-label={`Delete ${m.fileName}`} className="absolute -right-2 -top-2 h-6 w-6 rounded-full border border-stone-300 bg-white text-xs text-stone-600 shadow hover:text-red-700">
               ✕
@@ -501,11 +503,12 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     try {
       let latest = null;
       for (const picked of files) {
+        const takenAt = await photoTakenAt(picked);
         const file = await toJpegIfHeic(picked);
         setProgress(file.name);
         const { uploadUrl, key } = await api.post(`${base}/${which}/review/media/upload-url`, { fileName: file.name, contentType: file.type, ...target });
         await putWithProgress(uploadUrl, file, (pct) => setProgress(`${file.name}, ${pct}%`));
-        latest = await api.post(`${base}/${which}/review/media`, { key, fileName: file.name, contentType: file.type, sizeBytes: file.size, ...target });
+        latest = await api.post(`${base}/${which}/review/media`, { key, fileName: file.name, contentType: file.type, sizeBytes: file.size, takenAt, ...target });
       }
       if (latest) onChange(which, latest);
     } catch (err) {
@@ -534,12 +537,13 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     try {
       let latest = null;
       for (let i = 0; i < files.length; i++) {
+        const takenAt = await photoTakenAt(files[i]);
         const file = await toJpegIfHeic(files[i]);
         const label = files.length > 1 ? `${i + 1} of ${files.length}: ` : "";
         setProgress(`${label}${file.name}`);
         const { uploadUrl, key } = await api.post(`${base}/${which}/media/upload-url`, { fileName: file.name, contentType: file.type, itemId });
         await putWithProgress(uploadUrl, file, (pct) => setProgress(`${label}${file.name}, ${pct}%`));
-        latest = await api.post(`${base}/${which}/media`, { key, fileName: file.name, contentType: file.type, itemId, sizeBytes: file.size });
+        latest = await api.post(`${base}/${which}/media`, { key, fileName: file.name, contentType: file.type, itemId, sizeBytes: file.size, takenAt });
       }
       if (latest) onChange(which, latest);
     } catch (err) {
@@ -562,7 +566,9 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     return (
       <CardFrame id={anchor} title={title} alwaysEditable>
         <p className="text-stone-600">
-          {which === "move-in"
+          {which === "tenant-form"
+            ? "The law here has the tenant fill in a move-in form. It starts with the same items, room by room, with no conditions: the tenant rates each one and returns it, then you answer it item by item. Your own move-in inspection above stays yours. Until the tenant portal exists, you enter the tenant's answers from the form they return."
+            : which === "move-in"
             ? "Walk the home before the tenant moves in: rate each item on Property Specs, room by room, with photos and video. If an earlier tenant's move-out was inspected here, it starts from that."
             : which === "renewal"
               ? "Optional: walk the home with the tenants before renewing, item by item, beside the move-in inspection. Damage you find can be charged to them on a maintenance request for the repair."
@@ -595,9 +601,10 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
           {closed ? "The move-out settlement is closed; this inspection can't be changed." : inspection.frozen ? "The tenant signed this inspection; its ratings can't be changed." : "It was given for review, so its ratings stay as they are."}
         </p>
       )}
+      {which === "tenant-form" && editable && <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">These are the tenant's ratings: enter them from the form the tenant returned. Tenants will fill it in themselves once the tenant portal exists.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block font-medium text-stone-700">Date inspected</span>
+          <span className="mb-1 block font-medium text-stone-700">{which === "tenant-form" ? "Date the tenant completed it" : "Date inspected"}</span>
           {editable ? (
             <input type="date" defaultValue={inspection.inspectedOn ? inspection.inspectedOn.slice(0, 10) : ""} onBlur={(e) => run("PATCH", "", { inspectedOn: e.target.value || null })} className={input} />
           ) : (

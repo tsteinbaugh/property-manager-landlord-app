@@ -1720,6 +1720,9 @@ enum InspectionKind {
   MOVE_OUT
   // An optional walk-through before a renewal (Taylor, 2026-12-05).
   RENEWAL
+  // The tenant's move-in form where the law has the tenant fill one in (MI,
+  // AZ, WI; 2026-12-05): beside the landlord's own move-in inspection.
+  TENANT_FORM
 }
 
 enum InspectionCondition {
@@ -1840,6 +1843,9 @@ model InspectionMedia {
   itemId       String?
   // A photo backing a dispute (2026-12-05).
   reviewId     String?
+  // When the photo was taken, from its own data (local time as the camera
+  // recorded it, "2026-12-03T14:22:10"); null when it carries none (2026-12-05).
+  takenAt      String?
   documentKey  String
   fileName     String
   contentType  String

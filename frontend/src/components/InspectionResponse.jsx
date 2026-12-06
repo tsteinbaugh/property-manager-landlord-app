@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatDay } from "../lib/dates";
+import { photoDateLabel } from "../lib/photoTime";
 
 // Inspection responses (Taylor, 2026-12-05; backend lib/inspectionResponses.js):
 // one set of ratings and photos; the other party marks each item true and
@@ -31,6 +32,7 @@ function Photos({ media, onDelete }) {
           <a href={m.url} target="_blank" rel="noreferrer">
             {m.contentType.startsWith("image/") && !m.contentType.includes("hei") ? <img src={m.url} alt={m.fileName} className="h-20 w-20 rounded-lg border border-stone-200 object-cover" /> : <span className="flex h-20 w-20 items-center justify-center rounded-lg border border-stone-200 p-1 text-center text-xs text-emerald-800 underline">{m.fileName}</span>}
           </a>
+          {photoDateLabel(m) && <p className="mt-0.5 max-w-20 text-[11px] leading-tight text-stone-500">{photoDateLabel(m)}</p>}
           {onDelete && (
             <button type="button" onClick={() => onDelete(m)} aria-label={`Delete ${m.fileName}`} className="absolute -right-2 -top-2 h-6 w-6 rounded-full border border-stone-300 bg-white text-xs text-stone-600 shadow hover:text-red-700">
               ✕
@@ -85,6 +87,12 @@ export function ItemReviews({ item, response, call, uploadReview, uploading }) {
               </button>
             )}
           </div>
+          {mine?.verdict === "ACCURATE" && !disputing && (
+            <div className="space-y-2">
+              <PhotoButton label="Add a photo" busy={uploading === mine.id} onFiles={(files) => uploadReview(files, { reviewId: mine.id })} />
+              <Photos media={mine.media} onDelete={(m) => call("DELETE", `review/media/${m.id}`)} />
+            </div>
+          )}
           {(disputing || mine?.verdict === "DISPUTED") && (
             <div className="space-y-2">
               <label className="block">
@@ -161,26 +169,14 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
   const [comments, setComments] = useState("");
   if (!r || r.phase === "none") return null;
   const additions = inspection.items.filter((i) => i.addedBy);
+  const tenantForm = inspection.kind === "TENANT_FORM";
   const tenantPart = (party) => (party === "TENANT" ? " You enter it for the tenant, from their paper response or at the walk-through, until the tenant portal exists." : "");
 
   return (
     <div className="space-y-3 border-t border-stone-100 pt-3">
       <p className="font-medium text-stone-700">Review and response</p>
 
-      {r.tenantCanFill && r.phase === "not-given" && !closed && (
-        <div className="space-y-1">
-          <p className="text-stone-700">Who fills in this move-in form?</p>
-          <div className="flex flex-wrap gap-2">
-            {["LANDLORD", "TENANT"].map((p) => (
-              <button key={p} type="button" onClick={() => call("PATCH", "", { filledBy: p })} className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${r.filledBy === p ? "border-emerald-700 bg-emerald-700 text-white" : "border-stone-300 text-stone-700 hover:bg-stone-50"}`}>
-                {p === "LANDLORD" ? "You" : "The tenant"}
-              </button>
-            ))}
-          </div>
-          <p className="text-xs text-stone-500">{r.tenantFillsNote}</p>
-        </div>
-      )}
-      {r.filledBy === "TENANT" && <p className="text-stone-700">The tenant fills in this form; the ratings above are the tenant's.{r.phase === "not-given" ? tenantPart("TENANT") : ""} You answer it once it's given to you for review.</p>}
+      {r.filledBy === "TENANT" && r.tenantFormNote && <p className="text-xs text-stone-500">{r.tenantFormNote}</p>}
 
       {r.phase === "not-given" && (
         closed ? (
@@ -188,15 +184,17 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
         ) : (
           <div className="space-y-2">
             <p className="text-stone-600">
-              When every item is rated, give it to the {PARTY[r.responder].toLowerCase()} to review: they mark each item true and accurate or dispute it, and add anything that was missed. The ratings then stay as they are.
+              {tenantForm
+                ? `When the tenant returns the form, enter their ratings above and record the day you got it back. You then answer each item: true and accurate or disputed, and add anything they missed.${r.formDue ? ` It's due back ${formatDay(r.formDue)}.` : ""}`
+                : `When every item is rated, give it to the ${PARTY[r.responder].toLowerCase()} to review: they mark each item true and accurate or dispute it, and add anything that was missed. The ratings then stay as they are.`}
             </p>
             <div className="flex flex-wrap items-end gap-2">
               <label className="block">
-                <span className="mb-1 block text-stone-700">Given on</span>
+                <span className="mb-1 block text-stone-700">{tenantForm ? "Returned to you on" : "Given on"}</span>
                 <input type="date" value={on} onChange={(e) => setOn(e.target.value)} className={input} />
               </label>
               <button type="button" disabled={inspection.left > 0} onClick={() => call("POST", "review/give", { on })} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
-                Give it to the {PARTY[r.responder].toLowerCase()} for review
+                {tenantForm ? "The tenant returned it" : `Give it to the ${PARTY[r.responder].toLowerCase()} for review`}
               </button>
               {inspection.left > 0 && <span className="text-xs text-amber-800">{inspection.left} still to rate</span>}
             </div>
@@ -206,7 +204,14 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
 
       {r.phase !== "not-given" && (
         <p className="text-stone-700">
-          Given to the {PARTY[r.responder].toLowerCase()} for review on {formatDay(r.givenForReviewOn)}.{" "}
+          {tenantForm ? (
+            <>
+              The tenant returned it on {formatDay(r.givenForReviewOn)}
+              {r.formLate ? <span className="font-medium text-amber-800"> (after the {formatDay(r.formDue)} deadline)</span> : ""}.{" "}
+            </>
+          ) : (
+            <>Given to the {PARTY[r.responder].toLowerCase()} for review on {formatDay(r.givenForReviewOn)}. </>
+          )}
           {inspection.responseSubmittedAt ? (
             <>
               Response submitted {formatDay(inspection.responseSubmittedAt)}
@@ -228,7 +233,7 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
           </p>
           {!inspection.reviews?.length && !additions.length && (
             <button type="button" onClick={() => call("DELETE", "review/give")} className="text-sm text-stone-500 hover:underline">
-              Take it back to change the ratings
+              {tenantForm ? "Undo: change the tenant's ratings" : "Take it back to change the ratings"}
             </button>
           )}
         </div>
