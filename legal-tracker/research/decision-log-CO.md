@@ -5520,3 +5520,25 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - When the Conejos County courthouse reopens, the clerk, returns, small claims rows and the contacts' street address change; recheck the county page's closure notice monthly.
 - The 12th JD queue line in `courts-CO.csv` and the Alamosa, Rio Grande and Saguache district-court contacts still call Conejos a later unit; notes-only fixes after merge.
 - Whether the 12th JD closes the Friday after Thanksgiving or December 24 in later years (the counts assume it may).
+
+### Conejos: rounds 1-3, rule 80 reads, merge (2026-12-05)
+
+- **Round 1** (`check-conejos-2026-12-05-r1.md`): 0 serious, 3 minor, 5 edits.
+  - The clerk row's fallback points to the county page's fire notice.
+  - Returns: "6 days" holds only for a Tuesday return; two closed Tuesdays in a row change the near-holiday counts; rescheduling goes to the temporary location, not the closed courthouse.
+  - Remote: the in-person fallback names the place on the summons or notice. The statute controls in residential evictions (CJD 23-03 defers to C.R.C.P. 343, and 343(i) to 13-40-113.5).
+- **Claude Code's own edit:** the clerk row's "no page gives the Concilio Superior's own street address" (a research note) now reads "the notice gives no street address for the Concilio Superior".
+- **Round 2** (`-r2.md`): 0 serious, 1 minor, plus 3 contact notes.
+  - The saved HTML shows the court's photograph beside the temporary address, with alt text "Concilio Superior - SPMDTU", on the location, county and collections pages; txt/ drops alt text.
+  - Order 2025-01 names "the S.P.M.D.T.U. in Conejos".
+- **Round 3** (`-r3.md`): 0 serious, 1 minor, plus the 3 contact notes, applied. Both narrowed to what the page shows: a photograph beside the address, not a statement that the place is the court's location.
+- **Rule 80 reads** (Claude Code):
+  - The `<img>` tags in the saved HTML (alt "Concilio Superior - SPMDTU", file 2025-07/SPMDTU Antonito.jpg).
+  - C.R.S. 13-40-112(1) to (3) read whole. Round 3 observed that the shared sentence "posting is allowed only after diligent effort at personal service, and never on a tenant who has given ... notice ..., who may be served only personally (13-40-112(1))" cites (1) for the diligent-effort condition, which is in (2).
+  - The cite now reads "(13-40-112(1), (2))" in Conejos's returns row and in 19 VERIFIED rows. The text and claims are unchanged; it is a targeted citation fix.
+  - The 19 rows: chaffee, las-animas, clear-creek, rio-grande, prowers, grand, archuleta, gilpin, park, gunnison, huerfano, pitkin, elbert, lincoln, bent, baca, rio-blanco, saguache and yuma returns rows.
+- **Spot-check:** 13-40-111(1); 13-40-112(2), (4); 24-11-101(1), (2); 24-11-110; and 13-6-410. All match.
+- **Merged:** 8 rows VERIFIED and 5 contacts appended. Conejos County Court and its Small Claims Division are RESEARCHED, and the 12th JD's next_step is updated.
+- **Leads:**
+  - the courthouse's reopening (recheck the location and returns rows then);
+  - the Conejos County Sheriff's civil pages, through Chrome.
