@@ -3577,3 +3577,33 @@ The shell gets only enCodePlus's viewer frame, because the code text loads by sc
   - `edu-no-water-heater-temperature-rule-co`, the sentence "Colorado does not tell you what temperature to set a water heater to.": "Exception due to local rule: Aurora. The city's Health and Housing Code requires water heating facilities that provide water of at least 120 degrees Fahrenheit, with a recovery capacity of at least 20 gallons an hour (Aurora City Code sections 22-639(a)(6), 22-567); see the local entry."
   - `edu-no-landlord-registration-rule-co`, its sentence on no in-state agent for an out-of-state owner: "Exception due to local rule: Aurora. An owner who doesn't live in Aurora and receives a notice of violation under the city's neglected or derelict property article must designate an agent in the city or in Colorado to accept service, and register (Aurora City Code section 62-80); see the local entry."
 - **Queue:** HAS_RULES in `places-CO.csv` (code_source, checked_date, searched, next_step filled); `check-local.py` OK. Next: check rounds on the 23 rows (at most 3), rule 80 reads, the place spot-check; the leads above in Taylor's Chrome.
+
+### Aurora: rounds 1-3, rule 80 reads, VERIFIED (2026-12-05)
+
+- **Round 1** (`check-aurora-2026-12-05-r1.md`): 0 serious, 12 minor. 25 edits, 1 citation fix and 3 new citation lines, all applied.
+  - Restored "unlawful" drug acts and the intent words in the nuisance rows, and the steps for serving notices.
+  - "May", not "must", where the code says may: 22-602 and the backflow shutoff.
+  - The neglected property stay doesn't cover the listing or the agent rule, and the late fee comes only once a bill is more than 30 days past due.
+  - Sub-billing: no late fee on a sub-bill (C.R.S. 6-1-737(4)(e), 38-12-801(3)(a)(V)), and a sub-bill deposit is a security deposit.
+  - Home grow: whether 22-573(b) reaches a landlord who permits a tenant's grow is for the courts; C.R.S. 18-18-406 added.
+- **Round 2** (`-r2.md`): 0 serious, 6 minor. 8 edits and 1 new citation line, applied.
+  - 22-604(b) posting for each person who can't be served; the 22-608 lien only when costs aren't otherwise paid or collected.
+  - The owner responsibility row keeps C.R.S. 31-15-401(1)(c)'s "on the property" and "tenant in lawful possession", with a safe course.
+  - The pets row follows 14-8(a)(7)'s list; the assistance animal cites C.R.S. 18-13-107.3(1)(b) and 18-13-107.7(1)(b); backflow service "will be discontinued within 60 days"; 1-13 citation lines added.
+- **Round 3** (`-r3.md`): 0 serious, 5 minor. 6 edits, applied.
+  - The four named snakes; 14-11(a)'s "or when the animal reaches six months of age".
+  - A nonresident company includes one whose agent for service of process is outside the city.
+  - The vehicle's 30 days apply unless a court orders otherwise or an appeal stays the matter.
+  - 138-160(c)'s actual words on including water in the rent; the assistance animal's notes updated.
+- **Rule 80 reads** (Claude Code, against the saved code): every round 3 edit matches 14-8(a)(1), 14-11(a), the article's "nonresident owner" definition, 114-28(b) and 138-160(c).
+- **Spot-check:** 22-639(a)(1) (70 degrees at three feet above the floor), "hot water" in 22-602 and 22-639(a)(6) (120 degrees), 22-637(a) (150 square feet for each occupant), C.R.S. 6-1-737(4)(e) and 38-12-801(3)(a)(V). All match.
+- **Result:** 23 rows VERIFIED (inactive) and 45 citation lines VERIFIED. Places row: done.
+- **"Exception due to local rule" flags** (for wrap-up, since they change state rows):
+  - All three rounds agree on `edu-heating-duty-co` (a 70-degree heating capability) and `edu-no-water-heater-temperature-rule-co` (120-degree hot water).
+  - Round 1 disagreed on `edu-no-landlord-registration-rule-co`: Aurora's agent registration applies only after a violation notice, so no flag there.
+- **Leads:**
+  - ch. 146 (UDO);
+  - ch. 86 (lodger's licenses; read in Chrome, but the file didn't save);
+  - ch. 130, ch. 134 and ch. 2;
+  - the multi-family inspection program regulations (22-609);
+  - Aurora Water's rules.
