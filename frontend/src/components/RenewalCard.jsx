@@ -44,6 +44,7 @@ export default function RenewalCard({ lease }) {
           {r.carriedOver === 0 && " No deposit is recorded as held on the earlier lease; record it there under Deposits held if one was paid."}
         </p>
       )}
+      {lease.renewal.owed && <OwedAtRenewal owed={lease.renewal.owed} propertyId={lease.propertyId} ending={r.endDate ? String(r.endDate).slice(0, 10) : null} />}
       {warnings.length > 0 && (
         <ul className="space-y-1">
           {warnings.map((w) => (
@@ -54,6 +55,45 @@ export default function RenewalCard({ lease }) {
         </ul>
       )}
     </CardFrame>
+  );
+}
+
+// Owed at renewal (Taylor, 2026-12-06): everything the tenants owe on this
+// lease and the ones it renews (Rent Tracker's unpaid rent and late fees, and
+// unpaid charges for repairs), so it can be collected before the renewal is
+// signed. The deposit isn't touched during the tenancy; it carries over whole.
+function OwedAtRenewal({ owed, propertyId, ending }) {
+  if (!owed) return null;
+  if (!(owed.total > 0)) return <p className="text-xs text-stone-600">Owed at renewal: nothing. The tenants are paid up on rent, late fees and charges.</p>;
+  const rentLine = (l) =>
+    `${l.endDate && ending && l.endDate !== ending ? `Under the lease that ended ${formatDay(l.endDate)}: ` : ""}${[l.rent > 0 && `rent ${money(l.rent)}`, l.lateFees > 0 && `late fees ${money(l.lateFees)}`].filter(Boolean).join(", ")} (${l.periods.map((p) => formatDay(p.dueDate)).join(", ")})`;
+  return (
+    <div className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+      <p className="font-medium">Owed at renewal: {money(owed.total)}</p>
+      <ul className="list-disc space-y-0.5 pl-5">
+        {owed.leases.map((l) => (
+          <li key={l.leaseId}>
+            {rentLine(l)}, from{" "}
+            <Link to={`/finances/${propertyId}`} className="underline">
+              Rent Tracker
+            </Link>
+          </li>
+        ))}
+        {owed.chargeList.map((c) => (
+          <li key={c.requestId}>
+            {c.title}: {money(c.unpaid)}
+            {c.paid > 0 ? ` (${money(c.paid)} of ${money(c.amount)} paid)` : ""}
+            {c.chargedOn ? `, charged ${formatDay(c.chargedOn)}` : ""}
+          </li>
+        ))}
+      </ul>
+      <p>
+        {owed.canHoldSigning
+          ? "You may make paying all of it a condition of signing the renewal. If they won't pay and you don't renew, the Settlement card at move-out takes it from the deposits."
+          : "Here, not renewing is limited to the reasons the law lists, each with its own notice. A charge for damage or a late fee isn't one by itself, so bill it; unpaid rent goes through the law's own steps for unpaid rent. Whatever is still owed when the tenancy ends goes on the Settlement card, against the deposits."}{" "}
+        The deposits carry over to the renewal whole: most places let a landlord use a deposit only when the tenancy ends.
+      </p>
+    </div>
   );
 }
 
@@ -83,6 +123,8 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
   const next = g?.deadlines.find((d) => !d.passed) || null;
   const passed = g?.deadlines.filter((d) => d.passed) || [];
   const ended = lease.endDate && String(lease.endDate).slice(0, 10) < today();
+  // Shown on the line once the renewal reminder starts, or while a renewal waits to be signed.
+  const owedNow = (g && g.remindFrom <= today()) || (renewal && renewal.stage !== "SIGNED") ? lease.renewal?.owed?.total || 0 : 0;
   const increaseRule = g?.deadlines.find((d) => d.key === "increase")?.text || g?.increase || null;
 
   async function renew(e) {
@@ -147,6 +189,7 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
           {lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" ? `${ended ? "Ended" : "Ends"} ${formatDay(lease.endDate)}` : "Month to month"}
           {decided ? <> · {decided}</> : next ? ` · ${next.label.toLowerCase()} by ${formatDay(next.by)}` : ""}
         </span>
+        {owedNow > 0 && <span className="text-xs font-medium text-amber-800">Owed: {money(owedNow)}</span>}
         {!decided && passed.length > 0 && <span className="text-xs font-medium text-red-700">{passed.map((d) => `${d.label.toLowerCase()} was due ${formatDay(d.by)}`).join("; ")}</span>}
         <button type="button" onClick={() => setOpen(!open)} className={editButton}>
           {open ? "Close" : "Lease end"}
@@ -188,10 +231,8 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
                   Makes a new lease for the same tenants, as a draft, starting {g ? formatDay(g.renewalStart) : "the day after this one ends"}, with this lease's answers, fees and clauses in today's wording. The deposits held carry over when it's signed.
                 </p>
                 {increaseRule && <p className="text-xs text-stone-600">{increaseRule}</p>}
+                <OwedAtRenewal owed={lease.renewal?.owed} propertyId={lease.propertyId} ending={g?.endsOn} />
                 <p className="text-xs text-stone-600">
-                  {g?.unpaidChargesCanHoldSigning === false
-                    ? "Here, not renewing is limited, so a charge the tenants owe for damage isn't by itself a reason not to renew: bill it."
-                    : "If the tenants owe you for damage, you may make paying it a condition of signing the renewal."}{" "}
                   An optional{" "}
                   <a href="#inspection-renewal" className="text-emerald-700 hover:underline">
                     walk-through before renewal

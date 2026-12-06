@@ -137,7 +137,8 @@ function validateLeaseBody(body) {
 }
 
 const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSchedule");
-const { renewalGuide, renewalWarnings, renewalDates } = require("../lib/renewal");
+const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL } = require("../lib/renewal");
+const { owedAtRenewal } = require("../lib/owedAtRenewal");
 const { depositCapProblem } = require("../lib/depositCaps");
 const { addedPetRentOn, petRentProblem } = require("../lib/addenda");
 const { feeProblem, leaseFeeProblems } = require("../lib/petFees");
@@ -299,6 +300,12 @@ async function renewalView(lease) {
     // The state's own rent limits, read across the two leases (rentSchedule.js).
     if (!(lease.facts?.rentChanges === true)) out.warnings.push(...renewalRentProblems({ ...lease, facts: {} }, state, renews));
   }
+  // Owed at renewal (Taylor, 2026-12-06): what the tenants owe on this lease
+  // and the ones it renews, while a renewal can still be made or signed. On a
+  // renewal not yet signed, it's what's owed under the lease it renews.
+  if (out.guide) out.owed = await owedAtRenewal(lease.id);
+  else if (renews && lease.stage !== "SIGNED") out.owed = await owedAtRenewal(renews.id);
+  if (out.owed) out.owed.canHoldSigning = !LIMITED_NONRENEWAL.includes(state);
   return out;
 }
 

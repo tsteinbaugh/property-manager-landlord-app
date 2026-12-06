@@ -295,7 +295,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
       <div>
         <p className="font-medium text-stone-800">Charges</p>
         <div className="divide-y divide-stone-100">
-          <Line label="Unpaid rent" amount={f.rentOwed} note={`From Rent Tracker${lease.moveOut.rentThrough ? `, billed through ${formatDay(lease.moveOut.rentThrough)}` : ""}`} />
+          <Line label="Unpaid rent" amount={f.rentOwed} note={`From Rent Tracker${lease.moveOut.rentThrough ? `, billed through ${formatDay(lease.moveOut.rentThrough)}` : ""}${(f.earlierLeases || []).length ? `; includes what's still owed under the earlier lease${f.earlierLeases.length > 1 ? "s" : ""} this one renews (${f.earlierLeases.map((l) => `ended ${formatDay(l.endDate)}: ${[l.rent > 0 && `rent $${l.rent.toFixed(2)}`, l.lateFees > 0 && `late fees $${l.lateFees.toFixed(2)}`].filter(Boolean).join(", ")}`).join("; ")})` : ""}`} />
           <Line label="Unpaid late fees" amount={f.lateFeesOwed} />
           {f.charges.map((c) => (
             <div key={c.id}>

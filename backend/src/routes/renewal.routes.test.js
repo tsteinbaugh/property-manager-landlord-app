@@ -23,6 +23,8 @@ const app = createApp({
 });
 
 async function resetDatabase() {
+  await prisma.income.deleteMany();
+  await prisma.maintenanceRequest.deleteMany();
   await prisma.leaseSettlement.deleteMany();
   await prisma.deposit.deleteMany();
   await prisma.leaseMoveOut.deleteMany();
@@ -178,6 +180,45 @@ describe("renewal routes", () => {
     await prisma.lease.update({ where: { id: renewal.id }, data: { stage: "OUT_FOR_SIGNING", documentKey: "k" } });
     await request(app).post(`/api/leases/${renewal.id}/mark-signed`).send({});
     expect((await prisma.deposit.findFirst()).leaseId).toBe(lease.id);
+  });
+
+  it("shows what's owed at renewal, and the Settlement card counts rent left on the earlier lease", async () => {
+    // A lease that started three months ago: four rents due so far (the 1st of
+    // each month), three paid on time, the first unpaid and late.
+    const now = new Date();
+    const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
+    const end = new Date(Date.UTC(start.getUTCFullYear() + 1, start.getUTCMonth(), 0));
+    const entityId = (await prisma.property.findUnique({ where: { id: property.id } })).entityId;
+    await prisma.lease.update({ where: { id: lease.id }, data: { startDate: start, endDate: end, rentDueDay: 1, lateFeeAmount: "50.00", lateFeeGraceDays: 5, facts: {} } });
+    for (let m = 1; m <= 3; m++) {
+      const period = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + m, 1));
+      await prisma.income.create({ data: { userId: user.id, entityId, propertyId: property.id, leaseId: lease.id, category: "RENT", amount: "1800.00", date: period, appliesToPeriod: period } });
+    }
+    await prisma.maintenanceRequest.create({ data: { userId: user.id, entityId, propertyId: property.id, title: "Broken blind", chargeLeaseId: lease.id, chargeAmount: "40.00", chargedOn: new Date() } });
+
+    let owed = (await request(app).get(`/api/leases/${lease.id}`)).body.renewal.owed;
+    expect(owed).toMatchObject({ rent: 1800, lateFees: 50, charges: 40, total: 1890, canHoldSigning: false });
+    expect(owed.leases[0].periods.map((p) => p.dueDate)).toEqual([day(start)]);
+    expect(owed.chargeList.map((c) => [c.title, c.unpaid])).toEqual([["Broken blind", 40]]);
+
+    // The renewal draft shows what's owed under the lease it renews; Texas may hold the signing.
+    await prisma.property.update({ where: { id: property.id }, data: { state: "TX" } });
+    const renewal = (await request(app).post(`/api/leases/${lease.id}/renew`).send({})).body;
+    owed = (await request(app).get(`/api/leases/${renewal.id}`)).body.renewal.owed;
+    expect(owed).toMatchObject({ total: 1890, canHoldSigning: true });
+
+    // Signed and later moved out of: the deposit moved to the renewal, and the
+    // settlement counts the earlier lease's unpaid rent and late fee.
+    await prisma.lease.update({ where: { id: renewal.id }, data: { stage: "OUT_FOR_SIGNING", documentKey: "k" } });
+    await request(app).post(`/api/leases/${renewal.id}/mark-signed`).send({});
+    await prisma.lease.update({ where: { id: renewal.id }, data: { startDate: start, endDate: end } });
+    await prisma.leaseMoveOut.create({ data: { leaseId: renewal.id, reason: "TERM_ENDED", movedOutOn: start, rentChargedThrough: new Date(start.getTime() - 86400000) } });
+    const { liveSettlementFigures, loadSettlementLease } = require("../lib/settlementLoad");
+    const f = await liveSettlementFigures(await loadSettlementLease(renewal.id));
+    expect(f.rentOwed).toBe(1800);
+    expect(f.lateFeesOwed).toBe(50);
+    expect(f.earlierLeases).toEqual([expect.objectContaining({ leaseId: lease.id, rent: 1800, lateFees: 50 })]);
+    expect(f.depositsHeld).toBe(1800);
   });
 
   it("lists leases nearing their end for the Dashboard, until a renewal is signed", async () => {

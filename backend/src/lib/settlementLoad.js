@@ -7,6 +7,7 @@ const { computeSettlement } = require("./settlement");
 const { depositReturnDeadline } = require("./depositReturn");
 const { refundSplit } = require("./addenda");
 const { renewalChain, chargesForLeases, settlementTenantCharges } = require("./tenantCharges");
+const { rentOwedFor } = require("./owedAtRenewal");
 
 const SETTLEMENT_INCLUDE = {
   charges: {
@@ -47,8 +48,15 @@ async function liveSettlementFigures(lease) {
     prisma.deposit.findMany({ where: { leaseId: lease.id }, include: { deductions: true } }),
   ]);
   const rows = buildRentTracker({ lease, incomes, waivers, today: new Date() });
-  const tenantCharges = settlementTenantCharges(await chargesForLeases(await renewalChain(lease.id)), lease.settlement);
-  return computeSettlement({ rows, deposits, settlement: lease.settlement, tenantCharges });
+  const chain = await renewalChain(lease.id);
+  const tenantCharges = settlementTenantCharges(await chargesForLeases(chain), lease.settlement);
+  // Rent and late fees still owed under the leases this one renews (2026-12-06):
+  // a renewal leaves them on the earlier lease's Rent Tracker, and the deposits
+  // that would cover them moved here.
+  const earlier = await rentOwedFor(chain.slice(1));
+  const figures = computeSettlement({ rows: [...rows, ...earlier.flatMap((l) => l.rows)], deposits, settlement: lease.settlement, tenantCharges });
+  figures.earlierLeases = earlier.map(({ rows: _rows, periods: _periods, ...l }) => l);
+  return figures;
 }
 
 // The tenants a statement goes to (not guarantors).
