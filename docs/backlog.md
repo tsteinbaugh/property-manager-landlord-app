@@ -238,16 +238,34 @@ Taylor wants the clause library to cover Washington, DC, and the five inhabited 
   - **Before any local place goes live (`docs/local-law.md`, "How local rows show"):**
     - a way to know the property is inside the place's limits: a mailing city isn't the legal city, so this needs an address lookup or the landlord's confirmation;
     - a way to watch each place's code for changes. LegiScan doesn't cover local codes; until then the checked date shows age.
-  - **Local law, where it stands (updated 2026-12-05):** all 334 Colorado local rows are VERIFIED by the state process (check rounds and a spot-check; no review by Taylor, 2026-12-02) and stay inactive until the app knows a property is inside a place's limits and local codes are watched. What's left for Denver needs outside records:
+  - **Local law, where it stands (updated 2026-12-05, evening):** all 456 Colorado local rows are VERIFIED by the state process (check rounds and a spot-check; no review by Taylor, 2026-12-02) and stay inactive until the app knows a property is inside a place's limits and local codes are watched. Places done: the 2026-12-04/05 list plus Broomfield, Centennial, El Paso County, Colorado Springs, Pueblo County, Loveland, Larimer County, Aurora and Grand Junction (2026-12-05). Parked: Adams County and Littleton (enCodePlus: the viewer shows no text to the shell and Chrome saves fail). Next: Garfield County (stopped at wrap-up), then Eagle and La Plata Counties, Northglenn, Parker, Castle Rock, Commerce City. What's left for Denver needs outside records:
     - final publication dates for CB26-0328, CB26-0561/0565 and Ord. 1567-25;
     - whether Denver County Court has a fine schedule under § 54-4(b) (ask the clerk);
     - the city's reading of the "and" in § 32-105(b);
     - pending bills 26-1841, 26-1451 and 26-1816.
 
     Details: `lease-clause-library/local/needs-taylor.md` and the local decision log.
-  - **Court research, where it stands (updated 2026-12-05):** Phase 4 units 1-32 are merged (`legal-tracker/research/phase4-order-CO.csv`): 746 VERIFIED rows, 93 of 151 Colorado courts RESEARCHED. Next: unit 33, Archuleta County Court (6th JD; district rows done with La Plata), then Gilpin. Follow-ups are under "LLT research 2026-12-04/05, follow-ups" below.
+  - **Court research, where it stands (updated 2026-12-05, evening):** Phase 4 units 1-47 are merged (`legal-tracker/research/phase4-order-CO.csv`): 876 VERIFIED rows, 123 of 151 Colorado courts RESEARCHED. Next: unit 48, Custer County Court (11th JD; stopped at wrap-up), then Dolores (22nd JD). Follow-ups are under "LLT research 2026-12-04/05, follow-ups" and "LLT research 2026-12-05, follow-ups" below.
+- **LLT research 2026-12-05, follow-ups (moved at wrap-up, 2026-12-05 evening):**
+  - **Custer (unit 48):** stopped at wrap-up after its first fetches (`~/court-corpus-build/CO/courts/custer/`; one half-saved file, `bond-hearing-schedule.html.part`); nothing staged. Restart its fetch-and-draft from those files.
+  - **Garfield County (local law):** stopped at wrap-up while OCR-ing county documents (`~/local-corpus-build/CO/garfield-county/`: `fetch-log.tsv`, `ocr/`); nothing in the repo. Restart from those files.
+  - **Sheriff civil pages no official judicial page links:** Bent, Baca, Rio Blanco, Saguache, Yuma, Conejos and Costilla (each unit has statute-only sheriff rows). Find them in Chrome from an official page, never a guessed domain.
+  - **District order questions:** `crt-co-16jd-which-orders-govern` (three orders) and `crt-co-15jd-which-orders-govern` (Prowers only); whether Crowley has a firearms order; whether the 12th JD closes the Friday after Thanksgiving (Saguache's and Conejos's rows treat it as closed, safe either way).
+  - **Conejos:** the courthouse is closed after a fire (temporary location 603 Main Street, Antonito); when it reopens, recheck the location and returns rows and the contacts.
+  - **Costilla:** earlier contacts and a queue line still call Costilla a later unit; tidy them.
+  - **Court cites:** the 13-40-112 service sentence now cites (1), (2) in 20 returns rows; a later unit's draft should keep that cite.
+  - **Local-law leads:**
+    - Loveland: Title 18 (zoning, on enCodePlus), the IPMC base text, Titles 3, 10 and 13, the fire code, 7.28.010, the missing 15.12.030;
+    - Larimer County: the short-term rental enforcement ordinance and the resolution adopting the 2024 codes (2 LEAD citation lines open);
+    - Aurora: ch. 146 (UDO), ch. 86 (lodger's licenses; read in Chrome, but the file didn't save), ch. 130, ch. 134, ch. 2, the multi-family inspection program regulations (22-609), Aurora Water's rules;
+    - Grand Junction: Ord. 5349 (2026-11-18, amends ch. 21.04, not yet in the eCode360 text), the fire code amendments, Title 3, the Charter;
+    - Littleton: the code is on enCodePlus (last updated 11/03/2026); the city's pages say buildings of three or more units register every year by April 1 with a Denver-metro agent (City Code 3-19-2), and short-term rentals are licensed only in the owner's primary residence (Title 3, ch. 23);
+    - Adams County: enCodePlus, parked;
+    - the leads in each place's decision-log section for Broomfield, Centennial, El Paso County, Colorado Springs and Pueblo County.
+  - **"Exception due to local rule" flags proposed by check rounds (state rows; Taylor's display rules apply):** `edu-heating-duty-co` and `edu-no-water-heater-temperature-rule-co` (Aurora's 70-degree heat and 120-degree hot water; all three rounds agreed); `edu-utility-landlord-account-co` (Grand Junction shuts off water for unpaid sewer charges, against C.R.S. 31-35-617's sewer rule; optional). Not `edu-no-landlord-registration-rule-co` (Aurora's agent rule applies only after a violation notice).
+  - **Chrome saves:** a site lets one Blob download through, then blocks the next (Aurora's second file, Grand Junction's section key), even with a real click; enCodePlus blocks every save. Plan one save per site, or transcribe a small file from the page script.
+  - **Wrap-up shell lesson:** a failed `mv` in a chained command let the following `printf`/`sha256sum` write a README and manifest into the repo root (deleted). Put `cd <dir> &&` before every write, never after a step that can fail.
 - **LLT research 2026-12-04/05, follow-ups (moved at wrap-up, 2026-12-05):**
-  - **Archuleta (unit 33):** stopped at wrap-up after 6 fetches (`~/court-corpus-build/CO/courts/archuleta/`, `tools/fetch-archuleta.sh`); nothing staged. Restart its fetch-and-draft from those files.
   - **Round notes in earlier units' rows:** about 130 VERIFIED court rows (4th JD, El Paso, Larimer, Boulder, Pueblo, Montrose and others) still end their notes "Drafted ...; no independent check yet." Their rounds and merges are in `decision-log-CO.md` and the `check-<unit>-*-r1..r3.md` reports. A notes-only fix can append each row's rounds.
   - **Sheriff sites no official page links:** Chaffee, Las Animas, Rio Grande, Prowers and Grand (each unit has two statute-only sheriff rows). Find them in Chrome from an official page, never a guessed domain.
   - **CJD 05-03 leads (unchecked):**

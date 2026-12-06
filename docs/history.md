@@ -437,6 +437,29 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Renewal research leftovers:** Pennsylvania § 501(e) read on palegis.us (the library's rows follow it); Tennessee § 66-28-201 read on Lexis, and `edu-holdover-remedies-tn` corrected: a consented holdover pays rent as agreed (§ 66-28-201(c)), not the reasonable value of use and occupancy, which is for a tenant with no lease agreement (§ 66-28-201(b)); Maine's form-notice duty is 14 M.R.S. § 6001(7), which both rows already cite and quote.
 - **Sources:** Texas's statutes site now serves plain requests only a script page, so Texas reads go through Chrome, like Alabama's and Indiana's.
 
+### 2026-12-05: LLT research, local law and court research (Claude Code; Taylor: "LLT research", "I'm here (2 agents at most)", "Push now", "Keep merging", per-site Chrome save approvals, "I passed the check, go ahead", "Yes, read and save", "wrap up, usage is 74%")
+- **Court research:**
+  - Phase 4 units 33-47 are merged: Archuleta, Gilpin, Park, Gunnison, Huerfano, Pitkin, Elbert, Lincoln, Bent, Baca, Rio Blanco, Saguache, Yuma, Conejos and Costilla. That makes 876 VERIFIED rows, with 123 of 151 Colorado courts RESEARCHED.
+  - Every unit had independent check rounds (up to three, stopping early on a clean round), Claude Code's rule 80 reads and a five-rule spot-check.
+  - New patterns:
+    - Yuma's Friday 8-1 hours;
+    - noon closings counted as closed every year when counting back for service;
+    - Conejos's courthouse closed after a fire, with the help location shown only by a photo's alt text in the saved HTML;
+    - Costilla's Monday returns, with Columbus Day a legal holiday under C.R.C.P. 306(a)(2);
+    - the small claims transcript course under C.R.C.P. 411(b) and JDF 4.
+  - A targeted fix: the 13-40-112 service sentence cited (1) for the diligent-effort condition in (2); it now cites (1), (2) in 19 VERIFIED rows and Conejos's.
+  - Custer (unit 48) was stopped at wrap-up.
+- **Local law:**
+  - 456 Colorado local rows are VERIFIED (122 new today). Each place went through three check rounds, rule 80 reads and a spot-check, and all rows stay inactive.
+  - Places closed: Broomfield, Centennial, El Paso County, Colorado Springs (amlegal, saved through Chrome), Pueblo County, Loveland (Municode in Chrome), Larimer County, Aurora (Code Publishing, after Taylor passed its Cloudflare check) and Grand Junction (eCode360 in Chrome, with section numbers read from each page's headings).
+  - Longmont, Westminster and Englewood later ordinances were also closed.
+  - Parked: Adams County and Littleton (enCodePlus shows no text to plain requests, and Chrome saves fail there).
+  - Garfield County was stopped at wrap-up.
+- **Lessons:**
+  - Chrome lets one download per site through and blocks the next.
+  - A chained shell command whose `mv` failed wrote two files into the repo root (deleted); every write now starts with its own `cd <dir> &&`.
+- **Leads and open items:** `docs/backlog.md`, "LLT research 2026-12-05, follow-ups".
+
 ### 2026-12-04/05: LLT research, local law and court research (Claude Code; Taylor: "LLT research", "okay, go for it.", "stepping away (up to 4 agents)", "push", "wrap up: morning restart")
 - **Local law:** every Colorado local row is now VERIFIED: 334 rows, inactive until the app knows a property is inside a place's limits and local codes are watched. Closed this session, by the state process (three check rounds, rule 80 reads and a spot-check):
   - Pueblo and Englewood;
@@ -1169,6 +1192,10 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **From the Michigan sync (MI log §10), (4) Builder, rules, done 2026-12-05:** show `tenant-repair-agreement-mi` and `casualty-termination-mi` only for a fixed Term of at least one year and `rent-acceleration-mi` only for a fixed Term; `acceptable-payment-methods-mi` needs a required fee-free-method field (§ 554.633(1)(o)); `dv-release-notice-mi` on by default (otherwise the landlord must post or deliver an identical notice, § 554.601b(1)); `security-deposit-notice-mi` whenever a deposit is taken.
 - **From the Michigan sync (MI log §10), (4) Builder, rules, done 2026-12-05:** `electronic-service-consent-mi` needs a post-signing e-mail confirmation and reply step (§ 600.5718(1)(d)).
 - **Deposit return follow-ups, (e), done 2026-12-05:** Tennessee's Act counties vs. the rest (needs the county).
+
+### Moved 2026-12-05 (LLT research wrap-up, evening)
+  - **Archuleta (unit 33):** stopped at wrap-up after 6 fetches (`~/court-corpus-build/CO/courts/archuleta/`, `tools/fetch-archuleta.sh`); nothing staged. Restart its fetch-and-draft from those files.
+  - Done 2026-12-05: Archuleta (unit 33) was restarted from those files, drafted, checked and merged.
 
 ### Moved 2026-12-05 (built: backlog D)
 
