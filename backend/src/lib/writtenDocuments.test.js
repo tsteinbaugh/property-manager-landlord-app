@@ -1,5 +1,6 @@
 const { WRITERS, writerFor, writtenView, answersLeft } = require("./writtenDocuments");
 const { tenantDocumentsFor } = require("./tenantDocuments");
+const { buildWrittenDocumentPdf } = require("./writtenDocumentPdf");
 const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
 
 describe("written documents", () => {
@@ -46,5 +47,38 @@ describe("written documents", () => {
     expect(item({ givenOn: new Date(), writtenAnswers: { replied: false } }).done).toBe(false);
     expect(item({ givenOn: new Date(), writtenAnswers: { replied: true, withdrawn: false } }).done).toBe(true);
     expect(item({ notApplicable: true, notApplicableReason: "No consent given" })).toMatchObject({ done: true, pending: null });
+  });
+  it("lists Michigan's checklist items by room under the statute's notice, in two copies", async () => {
+    const w = writerFor("move-in-inventory-checklist-mi");
+    const ctx = { specItems: [{ room: "Kitchen", name: "Refrigerator" }, { room: "Kitchen", name: "Floor (tile)" }] };
+    const v = writtenView(w, { shorter: false, extra: "Patio table\n" }, ctx);
+    expect(v.paragraphs[0]).toMatchObject({ bold: true, size: 12, top: true });
+    expect(v.paragraphs[0].text).toMatch(/^You should complete this checklist, noting the condition of the rental property, and return it to the landlord within 7 days/);
+    const text = v.paragraphs.map((p) => p.heading || p.text).join("\n");
+    expect(text).toMatch(/Kitchen\nRefrigerator: _+\nFloor \(tile\): _+/);
+    expect(text).toMatch(/Other items owned by Landlord\nPatio table: _+/);
+    expect(text).toMatch(/Draperies and window coverings: _+/);
+    expect(v.left).toEqual([]);
+    expect(v.copies).toBe(2);
+    expect(writtenView(w, { shorter: true, days: "3" }, ctx).paragraphs[1].text).toMatch(/within 3 days/);
+    const pdf = await buildWrittenDocumentPdf({ title: v.title, paragraphs: v.paragraphs, copies: v.copies, property: { address1: "1 Main St", city: "Lansing", state: "MI", zip: "48933" }, entity: { legalName: "Owner LLC" }, tenants: ["Pat Doe"], lease: {} });
+    expect((pdf.toString("latin1").match(/\/Type \/Page\b/g) || []).length).toBeGreaterThanOrEqual(2);
+  });
+  it("writes New York's inspection offer with the tenant's answer", () => {
+    const v = writtenView(writerFor("move-in-inspection-agreement-ny"), { contact: "555-0100" });
+    const text = v.paragraphs.map((p) => p.text).join(" ");
+    expect(text).toMatch(/opportunity to inspect the premises with Landlord or Landlord's agent, before Tenant begins occupancy/);
+    expect(text).toMatch(/may not keep any part of the deposit for a condition, defect or damage noted/);
+    expect(text).toMatch(/I request the inspection/);
+    expect(v.left).toEqual([]);
+  });
+  it("sets Wisconsin's check-in deadline 7 days after the start, and warns on an earlier one", () => {
+    const w = writerFor("check-in-notice-wi");
+    const lease = { startDate: new Date("2027-03-01T00:00:00Z") };
+    expect(writtenView(w, { inWriting: true }, { lease }).paragraphs[0].text).toMatch(/by March 8, 2027/);
+    expect(writtenView(w, { inWriting: true }, { lease }).paragraphs[2].text).toMatch(/must be made in writing/);
+    expect(writtenView(w, { deadline: "March 5, 2027", inWriting: false }, { lease }).warnings.join(" ")).toMatch(/March 8, 2027 or later/);
+    expect(writtenView(w, { deadline: "March 10, 2027", inWriting: false }, { lease }).warnings).toHaveLength(1);
+    expect(writtenView(w, {}, {}).warnings.join(" ")).toMatch(/no start date/);
   });
 });

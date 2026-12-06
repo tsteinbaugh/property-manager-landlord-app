@@ -17,6 +17,7 @@ const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceG
 const { ruleApplies, ruleState, applicabilityNote, APPLICABILITY_RULE_IDS } = require("../lib/clauseApplicability");
 const { saleView, normalizeSale, SALE_TOPICS } = require("../lib/leaseSale");
 const { writerFor, normalizeAnswers, writtenView } = require("../lib/writtenDocuments");
+const { specItemsFor } = require("../lib/inspections");
 const { depositInterestEstimate, normalizeInterestInputs } = require("../lib/depositInterest");
 const { buildWrittenDocumentPdf } = require("../lib/writtenDocumentPdf");
 const { moveOutView, validateMoveOut, hasEarlyTerminationClause, rentOverlaps, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
@@ -1264,10 +1265,13 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
     const property = await prisma.property.findUnique({ where: { id: found.lease.propertyId }, include: { entity: true } });
     const record = await prisma.leaseTenantDocument.findUnique({ where: recordKey(found.lease, found.doc) });
-    return { ...found, writer, property, record };
+    // A checklist of what the landlord owns in the unit lists Property Specs' items.
+    const specItems = writer.needsSpecs ? await specItemsFor(prisma, found.lease.propertyId) : [];
+    return { ...found, writer, property, record, specItems };
   }
+  const writtenCtx = (w) => ({ property: w.property, lease: w.lease, specItems: w.specItems });
   const sendWritten = (res, w, answers) =>
-    res.json({ ...writtenView(w.writer, answers, { property: w.property, lease: w.lease }), writtenAt: w.record?.writtenAt || null, hasPdf: Boolean(w.record?.writtenDocumentKey) });
+    res.json({ ...writtenView(w.writer, answers, writtenCtx(w)), writtenAt: w.record?.writtenAt || null, hasPdf: Boolean(w.record?.writtenDocumentKey) });
   router.get("/:id/tenant-documents/:documentId/written", async (req, res) => {
     const w = await writtenFor(req, res);
     if (!w) return;
@@ -1285,11 +1289,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const w = await writtenFor(req, res);
     if (!w) return;
     const answers = w.record?.writtenAnswers || {};
-    const view = writtenView(w.writer, answers, { property: w.property, lease: w.lease });
+    const view = writtenView(w.writer, answers, writtenCtx(w));
     if (view.left.length) return res.status(400).json({ error: "Answer every question first." });
     const lts = await prisma.leaseTenant.findMany({ where: { leaseId: w.lease.id, role: { not: "GUARANTOR" } }, include: { tenant: { select: { firstName: true, lastName: true } } } });
     const tenants = lts.map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim());
-    const pdf = await buildWrittenDocumentPdf({ title: view.title, paragraphs: view.paragraphs, property: w.property, entity: w.property.entity, tenants, lease: w.lease, timeZone: req.body?.timeZone });
+    const pdf = await buildWrittenDocumentPdf({ title: view.title, paragraphs: view.paragraphs, copies: view.copies, property: w.property, entity: w.property.entity, tenants, lease: w.lease, timeZone: req.body?.timeZone });
     const key = `leases/${w.lease.id}/given/${w.doc.id}/written.pdf`;
     await r2.putObject(key, pdf, "application/pdf");
     await prisma.leaseTenantDocument.update({ where: recordKey(w.lease, w.doc), data: { writtenDocumentKey: key, writtenAt: new Date() } });

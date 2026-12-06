@@ -19,6 +19,14 @@ const RADON_WARNING = [
 // Programs where a government source subsidizes the home (factCatalog's programHousing).
 const SUBSIDY_PROGRAMS = ["VOUCHER", "PROJECT_SUBSIDY", "LIHTC"];
 
+// Wisconsin's check-in deadline: no earlier than 7 days after the tenancy starts.
+const longDay = (d) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+function wiMinimumDeadline(lease) {
+  if (!lease?.startDate) return null;
+  const d = new Date(lease.startDate);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 7));
+}
+
 const WRITERS = {
   // C.R.S. § 38-12-803(2): before signing, in a document the tenant signs to
   // acknowledge receipt: the warning statement in bold, the landlord's
@@ -359,6 +367,132 @@ const WRITERS = {
       ];
     },
   },
+  // Mich. Comp. Laws § 554.608 (read 2026-12-05 from legislature.mi.gov):
+  // "At the commencement of the lease, the landlord shall furnish the tenant 2
+  // blank copies of a commencement inventory checklist, which form shall be
+  // identical to the form used for the termination inventory checklist. The
+  // checklist shall include all items in the rental unit owned by the landlord
+  // including, but not limited to, carpeting, draperies, appliances, windows,
+  // furniture, walls, closets, shelves, paint, doors, plumbing fixtures and
+  // electrical fixtures" (2); the tenant returns 1 copy within 7 days after
+  // receiving possession unless they agree on a shorter period (3); the notice
+  // below "in 12 point boldface type at the top of the first page" (4). The
+  // items come from Property Specs (the inspection list), plus the statute's
+  // own list for the whole unit and anything the landlord adds.
+  "move-in-inventory-checklist-mi": {
+    title: "Commencement Inventory Checklist",
+    cite: "Mich. Comp. Laws § 554.608",
+    copies: 2,
+    needsSpecs: true,
+    questions: [
+      { key: "shorter", type: "yesno", label: "Did you and the tenant agree on a shorter time than 7 days to return the checklist?" },
+      { key: "days", type: "text", label: "How many days", showIf: { key: "shorter", is: true } },
+      { key: "extra", type: "text", label: "Anything else you own in the unit that isn't in Property Specs (one per line)", help: "The checklist must list every item in the unit you own. Items in Property Specs are listed by room already; add the rest here, or add them to Property Specs.", optional: true },
+    ],
+    warnings(answers, ctx = {}) {
+      const w = ["Give the tenant both copies at the start of the lease; the tenant fills one in and returns it to you. At move-out the law has you use an identical form to list the damages you claim, so keep this one and make it again from this lease then."];
+      if (!(ctx.specItems || []).length) w.push("Property Specs lists no items for this property, so only the unit-wide list and the items you add are on the checklist.");
+      return w;
+    },
+    render(answers, ctx = {}) {
+      const line = "______________________________";
+      const days = answers.shorter === true ? answers.days || "____" : "7";
+      const byRoom = new Map();
+      for (const it of ctx.specItems || []) byRoom.set(it.room, [...(byRoom.get(it.room) || []), it.name]);
+      const extra = String(answers.extra || "").split("\n").map((x) => x.trim()).filter(Boolean);
+      const unitWide = ["Walls", "Paint", "Ceilings", "Doors", "Windows", "Closets", "Shelves", "Carpeting and floors", "Draperies and window coverings", "Plumbing fixtures", "Electrical fixtures", "Appliances", "Furniture"];
+      const rows = (names) => ({ text: names.map((n) => `${n}: ${line}`).join("\n") });
+      return [
+        { text: "You should complete this checklist, noting the condition of the rental property, and return it to the landlord within 7 days after obtaining possession of the rental unit. You are also entitled to request and receive a copy of the last termination inventory checklist which shows what claims were chargeable to the last prior tenants.", bold: true, size: 12, top: true },
+        ...(answers.shorter === true ? [{ text: `Landlord and Tenant agreed that Tenant will return this checklist within ${days} days after obtaining possession.` }] : []),
+        { text: "Note the condition of each item and any damage or defect. Return one completed copy to Landlord and keep the other." },
+        { heading: "Throughout the unit" },
+        rows(unitWide),
+        ...[...byRoom.entries()].flatMap(([room, names]) => [{ heading: room }, rows(names)]),
+        ...(extra.length ? [{ heading: "Other items owned by Landlord" }, rows(extra)] : []),
+        { heading: "Other notes" },
+        { text: `${line}\n${line}\n${line}` },
+      ];
+    },
+  },
+
+  // N.Y. Gen. Oblig. Law § 7-108(1-a)(c) (read 2026-12-05 from nysenate.gov):
+  // "After initial lease signing but before the tenant begins occupancy, the
+  // landlord shall offer the tenant the opportunity to inspect the premises
+  // with the landlord or the landlord's agent to determine the condition of the
+  // property. If the tenant requests such inspection, the parties shall execute
+  // a written agreement before the tenant begins occupancy of the unit attesting
+  // to the condition of the property and specifically noting any existing
+  // defects or damages." The landlord may not keep deposit money for anything
+  // noted in it. The statute doesn't say the offer is written; a signed offer
+  // with the tenant's answer is the proof.
+  "move-in-inspection-agreement-ny": {
+    title: "Offer of a Move-In Inspection",
+    cite: "N.Y. Gen. Oblig. Law § 7-108(1-a)(c)",
+    questions: [
+      { key: "times", type: "text", label: "Dates and times you can do the inspection", help: "Optional. Before the tenant moves in.", optional: true },
+      { key: "contact", type: "text", label: "How the tenant tells you they want it (phone, e-mail)" },
+    ],
+    warnings() {
+      return [
+        "Give this after the lease is signed and before the tenant moves in.",
+        "If the tenant asks for the inspection, you both sign a written agreement on the unit's condition, noting every existing defect or damage, before the tenant moves in. One way: do the move-in inspection on the lease page together, note every existing defect or damage, and both sign its report before move-in. You may not keep deposit money for anything noted in it.",
+      ];
+    },
+    render(answers) {
+      return [
+        { text: "Landlord offers Tenant the opportunity to inspect the premises with Landlord or Landlord's agent, before Tenant begins occupancy, to determine the condition of the property.", bold: true },
+        { text: "If Tenant requests the inspection, Landlord and Tenant will sign a written agreement before Tenant begins occupancy attesting to the condition of the property and specifically noting any existing defects or damages. When Tenant moves out, Landlord may not keep any part of the deposit for a condition, defect or damage noted in that agreement." },
+        ...(answers.times ? [{ text: `Landlord can do the inspection: ${answers.times}` }] : []),
+        { text: `To request the inspection, contact Landlord: ${answers.contact || "________"}` },
+        { heading: "Tenant's answer" },
+        { text: "[  ] I request the inspection.\n[  ] I do not want the inspection." },
+      ];
+    },
+  },
+
+  // Wis. Admin. Code ATCP § 134.06(1) (read 2026-12-05 from
+  // docs.legis.wisconsin.gov): "Before a landlord accepts a security deposit,
+  // or converts an earnest money deposit to a security deposit ..., the
+  // landlord shall notify the tenant in writing that the tenant may do any of
+  // the following by a specified deadline date which is not less than 7 days
+  // after the start of tenancy: 1. Inspect the dwelling unit and notify the
+  // landlord of any preexisting damages or defects. 2. Request a list of
+  // physical damages or defects, if any, charged to the previous tenant's
+  // security deposit. The landlord may require the tenant to make this request,
+  // if any, in writing." (b): the list, repaired or not, within 30 days after
+  // the request or 7 days after notifying the previous tenant of the
+  // deductions, whichever is later; the previous tenant's identity and the
+  // amounts withheld need not be disclosed.
+  "check-in-notice-wi": {
+    title: "Check-In Notice",
+    cite: "Wis. Admin. Code ATCP § 134.06(1)",
+    questions: [
+      { key: "deadline", type: "text", label: "The deadline date", help: "At least 7 days after the tenancy starts. Leave it blank to use exactly 7 days after the lease's start date.", optional: true },
+      { key: "inWriting", type: "yesno", label: "Do you require the request for the previous tenant's damage list to be in writing?", help: "The rule lets you require it." },
+    ],
+    warnings(answers, ctx = {}) {
+      const w = ["Give this before you accept a security deposit, or before you turn an earnest money deposit into one. The lease's check-in clause serves as this notice only if the tenant has the lease before you take the deposit."];
+      const min = wiMinimumDeadline(ctx.lease);
+      if (!answers.deadline && !min) w.push("The lease has no start date yet, so write the deadline in.");
+      const typed = answers.deadline ? Date.parse(answers.deadline) : NaN;
+      if (min && !Number.isNaN(typed) && typed < min.getTime()) w.push(`The deadline must be at least 7 days after the tenancy starts: ${longDay(min)} or later.`);
+      return w;
+    },
+    render(answers, ctx = {}) {
+      const min = wiMinimumDeadline(ctx.lease);
+      const deadline = answers.deadline || (min ? longDay(min) : "________");
+      return [
+        { text: `Landlord notifies Tenant that, by ${deadline}, Tenant may do either or both of the following:`, bold: true },
+        { text: "1. Inspect the dwelling unit and notify Landlord of any preexisting damages or defects." },
+        { text: `2. Request a list of physical damages or defects, if any, charged to the previous tenant's security deposit.${answers.inWriting === true ? " This request must be made in writing." : ""}` },
+        { text: "If Tenant requests the list, Landlord will provide a list of all physical damages or defects charged to the previous tenant's security deposit, whether or not they have been repaired, within 30 days after Landlord receives the request or within 7 days after Landlord notifies the previous tenant of the security deposit deductions, whichever is later." },
+        { heading: "Tenant's acknowledgment" },
+        { text: "By signing below, Tenant acknowledges receiving this notice before paying a security deposit." },
+      ];
+    },
+  },
+
 };
 
 const writerFor =(documentId) => (Object.hasOwn(WRITERS, documentId) ? WRITERS[documentId] : null);
@@ -388,6 +522,7 @@ function writtenView(writer, answers = {}, ctx = {}) {
     left: answersLeft(writer, answers),
     warnings: writer.warnings ? writer.warnings(answers, ctx) : [],
     pending: writer.pending ? writer.pending(answers) : null,
+    copies: writer.copies || 1,
     paragraphs: writer.render(answers, ctx),
   };
 }
