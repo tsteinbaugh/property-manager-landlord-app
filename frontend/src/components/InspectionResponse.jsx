@@ -192,7 +192,7 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
             <div className="flex flex-wrap items-end gap-2">
               <label className="block">
                 <span className="mb-1 block text-stone-700">{tenantForm ? "Returned to you on" : "Given on"}</span>
-                <input type="date" value={on} onChange={(e) => setOn(e.target.value)} className={input} />
+                <input type="date" value={on} max={today()} onChange={(e) => setOn(e.target.value)} className={input} />
               </label>
               <button type="button" disabled={inspection.left > 0} onClick={() => call("POST", "review/give", { on })} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
                 {tenantForm ? "The tenant returned it" : `Give it to the ${PARTY[r.responder].toLowerCase()} for review`}
@@ -297,7 +297,7 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
                 Mark the rest true and accurate
               </button>
             )}
-            <button type="button" disabled={(r.phase === "response" ? r.responseLeft : r.replyLeft) > 0} onClick={() => call("POST", "review/submit", { comments })} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+            <button type="button" disabled={(r.phase === "response" ? r.responseLeft : r.replyLeft) > 0} onClick={async () => { if (await call("POST", "review/submit", { comments })) setComments(""); }} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
               {r.phase === "response" ? `Submit the ${PARTY[r.responder].toLowerCase()}'s response` : `Submit the ${PARTY[r.filledBy].toLowerCase()}'s reply`}
             </button>
             {(r.phase === "response" ? r.responseLeft : r.replyLeft) > 0 && <span className="text-xs text-amber-800">{r.phase === "response" ? r.responseLeft : r.replyLeft} still to answer</span>}

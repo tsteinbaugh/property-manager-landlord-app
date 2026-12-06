@@ -598,7 +598,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
     <CardFrame id={anchor} title={title} left={editable ? inspection.left : 0} alwaysEditable>
       {!editable && (
         <p className="rounded-lg bg-stone-100 px-3 py-2 text-stone-700">
-          {closed ? "The move-out settlement is closed; this inspection can't be changed." : inspection.frozen ? "The tenant signed this inspection; its ratings can't be changed." : "It was given for review, so its ratings stay as they are."}
+          {closed ? "The move-out settlement is closed; this inspection can't be changed." : inspection.frozen ? (inspection.response?.recordsOnly ? "The signed copy is uploaded; its ratings can't be changed." : "The tenant signed this inspection; its ratings can't be changed.") : which === "tenant-form" ? "The tenant returned it, so their ratings stay as they are." : "It was given for review, so its ratings stay as they are."}
         </p>
       )}
       {which === "tenant-form" && editable && <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">These are the tenant's ratings: enter them from the form the tenant returned. Tenants will fill it in themselves once the tenant portal exists.</p>}

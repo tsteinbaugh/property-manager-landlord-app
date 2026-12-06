@@ -370,6 +370,11 @@ describe("inspections routes", () => {
     // The landlord's own move-in is untouched.
     expect((await request(app).get(`${base()}/move-in`)).body.items.map((i) => i.condition)).toEqual(["FAIR", "FAIR", "FAIR"]);
     expect((await request(app).post(`${base()}/tenant-form/pdf`).send({})).status).toBe(200);
+    // A return day that hasn't come yet is refused.
+    const later = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const fresh = await prisma.inspection.update({ where: { id: form.id }, data: { givenForReviewOn: null } });
+    expect((await request(app).post(`${base()}/tenant-form/review/give`).send({ on: later })).status).toBe(400);
+    await prisma.inspection.update({ where: { id: fresh.id }, data: { givenForReviewOn: new Date("2026-09-10") } });
     // The landlord's own move-in is a record only: the tenant doesn't answer it.
     expect((await request(app).get(`${base()}/move-in`)).body.response).toMatchObject({ recordsOnly: true, phase: "none" });
     expect((await request(app).post(`${base()}/move-in/review/give`).send({ on: "2026-09-02" })).status).toBe(400);

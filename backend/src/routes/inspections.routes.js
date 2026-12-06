@@ -377,6 +377,8 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     if (inspectionView(inspection).left > 0) return res.status(400).json({ error: "Rate every item before giving it for review." });
     const on = dateOrToday(req.body?.on);
     if (!on) return res.status(400).json({ error: "on must be a date" });
+    // A day that hasn't come yet can't be recorded (a day's grace for time zones).
+    if (on.getTime() > Date.now() + 24 * 60 * 60 * 1000) return res.status(400).json({ error: inspection.kind === "TENANT_FORM" ? "The day the tenant returned it can't be in the future." : "The day it was given can't be in the future." });
     await prisma.inspection.update({ where: { id: inspection.id }, data: { givenForReviewOn: on } });
     res.json(await reload(inspection));
   });
