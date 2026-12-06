@@ -44,7 +44,7 @@ export default function RenewalCard({ lease }) {
           {r.carriedOver === 0 && " No deposit is recorded as held on the earlier lease; record it there under Deposits held if one was paid."}
         </p>
       )}
-      {lease.renewal.owed && <OwedAtRenewal owed={lease.renewal.owed} propertyId={lease.propertyId} />}
+      {lease.stage !== "SIGNED" && lease.renewal.owed && <OwedAtRenewal owed={lease.renewal.owed} propertyId={lease.propertyId} />}
       {warnings.length > 0 && (
         <ul className="space-y-1">
           {warnings.map((w) => (
