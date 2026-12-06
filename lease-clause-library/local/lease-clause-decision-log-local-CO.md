@@ -3679,3 +3679,34 @@ The shell gets only enCodePlus's viewer frame, because the code text loads by sc
 - **Overlap:** Arapahoe, Douglas and Jefferson County rows cover unincorporated land only; nothing from them is repeated here.
 - **Next:** read online.encodeplus.com/regs/littleton-co-cc in Taylor's Chrome and find a way to save the text (the viewer's own print or PDF export, or one title at a time), or a Taylor download; save to `~/local-corpus-build/CO/littleton/chrome-<date>/`; then the 16-subject search with the control and an own-text positive, rows and checks. Priority: 3-19 (rental registration), 3-23 (short-term rentals) and the lodger's tax, Title 4 (adopted IPMC and local amendments: heat, hot water, occupancy), Title 1 (general penalty), Title 6 (dogs and cats, nuisances, noise), the chapters on trash, weeds, snow and vehicles, Title 10 ULUC (household definition, ADUs), the Charter (home rule), and ordinances after November 3, 2026.
 - **Questions for the checkers:** none yet (no rows).
+
+### Grand Junction: rounds 1-3, rule 80 reads, VERIFIED (2026-12-05)
+
+- **Section numbers:** the saved text of ch. 1.04, 8.08, 8.10, Title 9 and Title 6 drops section numbers, and the drafter numbered by order. Claude Code read each page's section headings in Chrome (`grand-junction-section-key-2026-12-05.txt`; the key's own download was blocked, so the lines were transcribed from the script output). Every number matched except the 8.10 range's end: the chapter has 8.10.085 and ends at 8.10.090. The range was fixed before round 1.
+- **Round 1** (`check-grand-junction-2026-12-05-r1.md`): 0 serious, 8 minor. 10 edits and 3 citation lines.
+  - The water/sewer row adds a "for the courts" sentence: the city shuts off water for unpaid sewer charges, while C.R.S. 31-35-617 bars disconnecting a sewer user inside the city.
+  - Noise and living-in-RV "for the courts" sentences.
+  - Pets: "or both", and the microchip doesn't replace the rabies tag.
+  - Short-term rentals: the Mesa County food requirement.
+  - Vehicles: the RV definition includes motorcycles.
+  - Nuisances: common-law nuisances; notes fixed.
+- **Round 2** (`-r2.md`): 0 serious, 10 minor. 17 edits and 1 citation line.
+  - Junk: the city may act after 7 days (8.04.050(a)). Nuisances: 8.08.010's two conditions.
+  - Crime nuisance: the 16-ounce exception applies only to the controlled substance item. Noise: 9.04.120.
+  - Pets: 6.04.070, 6.04.170 and the rabies tag. Water pipes: 13.08 wording.
+  - Vehicles: the lawn posting duty. Building: the escape-opening exceptions.
+  - Water/sewer: "may instead be certified".
+- **Round 3** (`-r3.md`): 0 serious, 4 minor. 5 edits.
+  - 9.04.010's size floor and "abandon or discard".
+  - 6.04.110 covers any animal but cats.
+  - 8.28.130(b)(3): containers must not obstruct a sidewalk.
+  - 31-35-617's "or refused the use of said sewer"; the 1% interest "or as amended by resolution of the City Council".
+- **Rule 80 reads** (Claude Code): every round 3 edit read against the saved code and C.R.S. 31-35-617.
+- **Spot-check:** 21.04.030(d)(5)(iii) and 21.14.020 (30 vs. 28 days; the row takes the cautious course), 13.08.080(a), 8.04.020(a)(1) and 1.04.090. All match.
+- **Result:** 16 rows VERIFIED (inactive) and 69 citation lines VERIFIED. Places row: done.
+- **Leads:**
+  - Ord. 5349 (2026-11-18, amends ch. 21.04, not yet in the text);
+  - the fire code's local amendments beyond what was read;
+  - Title 3 lodging tax;
+  - the Charter;
+  - the optional "Exception due to local rule" flag on `edu-utility-landlord-account-co` (for wrap-up).
