@@ -7354,7 +7354,7 @@ const CLAUSE_TEMPLATES = [
     tag: "REQUIRED",
     alwaysDefault: true,
     bodyText:
-      "**SPRINKLER SYSTEM NOTICE: {{sprinkler_system}}.{{#sprinkler_system:yes}} The sprinkler system was last maintained and inspected on {{sprinkler_last_inspected}}.{{/sprinkler_system}}**",
+      "SPRINKLER SYSTEM NOTICE: {{sprinkler_system}}.{{#sprinkler_system:yes}} The sprinkler system was last maintained and inspected on {{sprinkler_last_inspected}}.{{/sprinkler_system}}",
   },
   {
     id: "flood-disclosure-ny",
@@ -7373,7 +7373,7 @@ const CLAUSE_TEMPLATES = [
     states: ["NY"],
     tag: "LEGAL_DUTY",
     bodyText:
-      "**CERTIFICATE OF OCCUPANCY NOTICE: {{certificate_of_occupancy_status}}**",
+      "CERTIFICATE OF OCCUPANCY NOTICE: {{certificate_of_occupancy_status}}",
   },
   // Rent & Payment
   {
@@ -10083,7 +10083,7 @@ const CLAUSE_TEMPLATES = [
     states: ["CT"],
     tag: "REQUIRED",
     bodyText:
-      "**FIRE SPRINKLER NOTICE: The building in which the dwelling unit is located {{building_fire_sprinkler}} an operative fire sprinkler system. {{#building_fire_sprinkler:has}}The fire sprinkler system was last maintained and inspected on {{sprinkler_last_inspected}}.{{/building_fire_sprinkler}}**",
+      "FIRE SPRINKLER NOTICE: The building in which the dwelling unit is located {{building_fire_sprinkler}} an operative fire sprinkler system. {{#building_fire_sprinkler:has}}The fire sprinkler system was last maintained and inspected on {{sprinkler_last_inspected}}.{{/building_fire_sprinkler}}",
   },
   {
     id: "cic-notice-ct",
@@ -22142,7 +22142,7 @@ const CLAUSE_TEMPLATES = [
     states: ["NY"],
     tag: "REQUIRED",
     bodyText:
-      "**NOTIFICATION OF TEST RESULTS The property has been tested for contamination of indoor air: test results and additional information are available upon request.**",
+      "NOTIFICATION OF TEST RESULTS The property has been tested for contamination of indoor air: test results and additional information are available upon request.",
   },
   {
     id: "gjgny-charge-notice-ny",
