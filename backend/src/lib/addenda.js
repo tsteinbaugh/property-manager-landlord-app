@@ -46,9 +46,11 @@ const KINDS = {
 // while more than one tenant is on the lease; for the only tenant it's the
 // Move-out card's "Tenant used a legal right" (Taylor, 2026-12-06).
 const livingTenants = (lease) => othersWhoStay(lease, null);
-const kindsFor = (state, lease = null) => Object.entries(KINDS).filter(([key]) => key !== "VICTIM_NOTICE" || (victimRule(state) && (!lease || livingTenants(lease).length > 1)));
-// Whether the Move-out card offers the victim option: the only tenant, where the rule is built.
-const victimOnMoveOut = (state, lease) => Boolean(victimRule(state)) && livingTenants(lease).length === 1;
+// Where the law ends the lease for every tenant (allLeave), it's always the Move-out card.
+const kindsFor = (state, lease = null) => Object.entries(KINDS).filter(([key]) => key !== "VICTIM_NOTICE" || (victimRule(state) && !victimRule(state).allLeave && (!lease || livingTenants(lease).length > 1)));
+// Whether the Move-out card offers the victim option: the only tenant (or
+// every tenant, where the law ends the lease for all), where the rule is built.
+const victimOnMoveOut = (state, lease) => Boolean(victimRule(state)) && (victimRule(state).allLeave ? livingTenants(lease).length >= 1 : livingTenants(lease).length === 1);
 
 // Each kind's answers: [key, type]. Yes/No answers start blank and count as
 // left until answered, like every Yes/No in the app.
@@ -232,9 +234,9 @@ function questionsLeft(kind, t = {}, lease = null) {
     if (!t.noticeDate) left.push("noticeDate");
     if (!t.leaveDate) left.push("leaveDate");
     if (!t.proofKind) left.push("proofKind");
-    else if (t.proofKind === "NOT_YET" && !t.proofRequestedOn) left.push("proofRequestedOn");
-    // Co-tenant questions once the tenant is picked, and only if others stay.
-    if (lease && t.tenantId && othersStay(lease, t)) {
+    else if (t.proofKind === "NOT_YET" && !t.proofRequestedOn && victimRule(lease?.property?.state)?.proofLater?.requestDays) left.push("proofRequestedOn");
+    // Co-tenant questions once the tenant is picked, only if others stay, and only where the law turns on it.
+    if (lease && t.tenantId && othersStay(lease, t) && victimRule(lease.property?.state)?.fullDepositIfResponsibleOnLease && !victimRule(lease.property?.state)?.allLeave) {
       if (t.responsibleOnLease == null) left.push("responsibleOnLease");
       else if (t.responsibleOnLease === true && victimRule(lease.property?.state)?.fullDepositIfResponsibleOnLease) {
         if (!t.refundAmount) left.push("refundAmount");
@@ -468,19 +470,36 @@ function victimNoticeProblems({ addendum, lease, securityHeld = null }) {
   const today = new Date().toISOString().slice(0, 10);
   if (t.noticeDate && t.noticeDate > today && addendum.stage !== "SIGNED") out.refuse.push("The notice date can't be in the future.");
   if (t.leaveDate && lease.startDate && t.leaveDate < ymd(lease.startDate)) out.refuse.push("The move-out date is before the lease starts.");
-  if (t.proofKind === "NOT_YET") out.warn.push(`If the tenant hasn't given you one of the documents the law lists, ask for it in writing; they then have ${rule.proofRequestDays} days. You may not ask for anything more than one of them.`);
-  if (t.proofKind === "POLICE_REPORT") out.warn.push("A police report counts if it's from the 120 days before the notice.");
+  if (t.proofKind === "NOT_YET") {
+    if (rule.proofLater?.requestDays) out.warn.push(`If the tenant hasn't given you one of the documents the law lists, ask for it in writing; they then have ${rule.proofLater.requestDays} days. You may not ask for anything more than one of them.`);
+    else if (rule.proofLater?.afterNoticeDays) out.warn.push(`The tenant has ${rule.proofLater.afterNoticeDays} days after the notice to give you one of the documents the law lists.`);
+    else if (rule.proofLater?.notRequired) out.warn.push("The law doesn't require the tenant to give you a copy; the notice only has to name it.");
+    else if (rule.proofLater) out.warn.push("The law lets the tenant give you the document later if you ask for it; it sets no deadline.");
+    else out.warn.push("The law has the tenant give one of the documents it lists with the notice.");
+  }
+  if (rule.proofWarn?.[t.proofKind]) out.warn.push(rule.proofWarn[t.proofKind]);
   const o = victimOutcome(addendum, lease);
+  if (o.earliestEnd && t.leaveDate && t.leaveDate < o.earliestEnd) out.warn.push(`${rule.endsText} The earliest is ${longDate(o.earliestEnd)}; the tenant may still move out sooner.`);
+  if (o.latestEnd && t.leaveDate && t.leaveDate > o.latestEnd) out.warn.push(`${rule.endsText} The latest is ${longDate(o.latestEnd)}.`);
+  if (rule.scope) {
+    const term = lease.startDate && lease.endDate ? (new Date(lease.endDate) - new Date(lease.startDate)) / (1000 * 60 * 60 * 24 * 30.44) : null;
+    if ((rule.scope.leaseFrom && lease.startDate && ymd(lease.startDate) < rule.scope.leaseFrom) || (rule.scope.maxTermMonths && term != null && term > rule.scope.maxTermMonths + 0.5)) out.warn.push(rule.scope.text);
+  }
   if (o.depositToVictim && t.refundAmount) {
     const held = securityHeld == null ? 0 : Number(securityHeld);
     if (!(held > 0)) out.warn.push("No security deposit is recorded under Deposits held. Record it there first, so the refund comes out of it.");
     else if (t.refundAmount > held + 0.004) out.refuse.push(`The refund of ${money(t.refundAmount)} is more than the ${money(held)} security deposit held.`);
   }
   if (t.damagesAmount) {
-    if (!o.soleTenant && rule.noChargeIfOthersStay) out.refuse.push("Another tenant stays on the lease, so the law doesn't let you collect anything from this tenant for ending early.");
-    else if (t.damagesAmount > o.chargeLimit + 0.004) out.refuse.push(`The law allows at most one month's rent (${money(o.chargeLimit)}) for losses from the early termination.`);
-    if (!t.damagesStatementSentOn) out.refuse.push("Record when you gave the tenant the written statement of your losses; without it you can't charge anything.");
-    else if (o.statementBy && t.damagesStatementSentOn > o.statementBy) out.refuse.push(`The written statement of your losses had to go to the tenant by ${longDate(o.statementBy)}, 30 days after they moved out. Given later, you can't charge anything for the early termination.`);
+    const c = rule.charge;
+    if (!c) out.refuse.push("The law doesn't let you charge the tenant for ending the lease early.");
+    else if (!o.soleTenant && rule.noChargeIfOthersStay) out.refuse.push("Another tenant stays on the lease, so the law doesn't let you collect anything from this tenant for ending early.");
+    else if (t.damagesAmount > o.chargeLimit + 0.004) out.refuse.push(`The law allows at most ${c.months === 1 ? "one month's rent" : `${c.months} months' rent`} (${money(o.chargeLimit)}) for ending the lease early.`);
+    if (c?.needsClause) out.warn.push("The law allows this only if the lease itself provides for it.");
+    if (c?.statementDays) {
+      if (!t.damagesStatementSentOn) out.refuse.push("Record when you gave the tenant the written statement of your losses; without it you can't charge anything.");
+      else if (o.statementBy && t.damagesStatementSentOn > o.statementBy) out.refuse.push(`The written statement of your losses had to go to the tenant by ${longDate(o.statementBy)}, ${c.statementDays} days after they moved out. Given later, you can't charge anything for the early termination.`);
+    }
   }
   return out;
 }
@@ -520,15 +539,26 @@ function renderVictimNotice({ addendum, lease }) {
   const rule = victimRule(lease.property?.state) || {};
   const name = fullName((lease.leaseTenants || []).find((lt) => lt.tenantId === t.tenantId)?.tenant || {}) || "________";
   const o = victimOutcome(addendum, lease) || {};
+  const c = rule.charge;
+  const others = othersWhoStay(lease, t.tenantId).length > 0;
   const paragraphs = [
     `${name} gave notice on ${longDate(t.noticeDate)} and moves out by ${longDate(t.leaveDate)}.`,
-    t.proofKind && t.proofKind !== "NOT_YET" ? `Document received: ${String(rule.proofs?.[t.proofKind] || "").replace(/^./, (c) => c.toLowerCase())}.` : t.proofRequestedOn ? `Document asked for in writing on ${longDate(t.proofRequestedOn)}; due by ${longDate(o.proofDueBy)}.` : "Document: not yet received.",
-    o.soleTenant
-      ? `No other tenant stays, so the tenancy ends when ${name} moves out. For losses from the early termination you may charge at most one month's rent (${money(o.chargeLimit)}), and only with a written statement of those losses given by ${longDate(o.statementBy)}; it's due by ${longDate(o.dueBy)}.`
-      : `Other tenants stay, and the lease goes on for them. ${name} is released from the lease after moving out, and you may not collect anything from ${name} for ending early.`,
+    t.proofKind && t.proofKind !== "NOT_YET" ? `Document received: ${String(rule.proofs?.[t.proofKind] || "").replace(/^./, (x) => x.toLowerCase())}.` : t.proofRequestedOn ? `Document asked for in writing on ${longDate(t.proofRequestedOn)}${o.proofDueBy ? `; due by ${longDate(o.proofDueBy)}` : ""}.` : o.proofDueBy ? `Document: not yet received; due by ${longDate(o.proofDueBy)}.` : "Document: not yet received.",
+    o.allLeave && others
+      ? `The law ends the lease for every tenant, not only ${name}, so the tenancy ends (on the Move-out card). ${rule.endsText || ""}`.trim()
+      : o.soleTenant
+        ? `No other tenant stays, so the tenancy ends when ${name} moves out. ${rule.endsText || ""}`.trim()
+        : `Other tenants stay, and the lease goes on for them. ${name} is released from the lease after moving out.`,
   ];
+  if (rule.rentText) paragraphs.push(`${rule.rentText}${o.rentThrough ? ` For this notice: through ${longDate(o.rentThrough)} at most.` : ""}`);
+  if (c && (o.soleTenant || !rule.noChargeIfOthersStay)) paragraphs.push(`${c.text}${o.chargeLimit ? ` Here: at most ${money(o.chargeLimit)}${o.statementBy ? `, with the statement given by ${longDate(o.statementBy)}` : ""}${o.dueBy ? `, due by ${longDate(o.dueBy)}` : ""}.` : ""}`);
+  else paragraphs.push(rule.noChargeText || `You may not collect anything from ${name} for ending the lease early.`);
   if (o.depositToVictim) paragraphs.push(`The person responsible is also on the lease, so ${name} is presumed to get the full security deposit back, less only what the law lets you keep, settled now: ${t.refundAmount ? money(t.refundAmount) : "$________"} by ${longDate(t.refundDueDate)}.`);
-  paragraphs.push(`You may not charge ${name} for damage caused by the abuse, or tell anyone, other tenants included, why ${name} left or where ${name} went, without ${name}'s written consent or a court order.`);
+  for (const n of rule.notes || []) paragraphs.push(n);
+  if (rule.noAbuseDamage) paragraphs.push(`You may not charge ${name} for damage caused by the abuse.`);
+  if (typeof rule.confidential === "string") paragraphs.push(rule.confidential);
+  else if (rule.confidential) paragraphs.push("The law limits what you may share about this notice and its documents; keep them, and where the tenant went, confidential.");
+  else paragraphs.push(`Keep why ${name} left and where ${name} went to yourself: the app treats it as confidential.`);
   if (t.notes) paragraphs.push(t.notes);
   return { title: `${KINDS.VICTIM_NOTICE.heading} (your record only)`, intro: `Recorded under ${rule.law || "the law"}. This record isn't signed or printed, and nothing in it is shared.`, paragraphs, closing: "", landlord: null, signers: [], address: null };
 }
@@ -685,6 +715,11 @@ function victimMoveOut(addendum, lease, moveOut) {
     noticeGivenBy: "TENANT",
     noticeGivenOn: new Date(`${t.noticeDate}T00:00:00Z`),
     tenancyEndsOn: new Date(`${t.leaveDate}T00:00:00Z`),
+    // The most rent the law allows, when it isn't simply the move-out date.
+    ...(() => {
+      const through = victimOutcome(addendum, lease)?.rentThrough;
+      return through && through !== t.leaveDate ? { rentChargedThrough: new Date(`${through}T00:00:00Z`), rentChargedThroughNote: `The most the law allows (${victimRule(lease.property?.state)?.law})` } : {};
+    })(),
     addendumId: addendum.id,
   };
 }
@@ -706,7 +741,7 @@ function tenantChange(addendum, lease) {
   // The law releases the tenant after they move out while others stay. The
   // only tenant stays on the record: the Move-out card ends the tenancy, and
   // the Settlement card is theirs.
-  if (addendum.kind === "VICTIM_NOTICE" && t.tenantId && t.leaveDate && othersWhoStay(lease, t.tenantId).length) {
+  if (addendum.kind === "VICTIM_NOTICE" && t.tenantId && t.leaveDate && othersWhoStay(lease, t.tenantId).length && !victimRule(lease.property?.state)?.allLeave) {
     const lt = (lease.leaseTenants || []).find((x) => x.tenantId === t.tenantId);
     if (!lt) return null;
     return { update: { where: { id: lt.id }, data: { leftOn: at(t.leaveDate), released: true, leftByAddendumId: addendum.id } } };

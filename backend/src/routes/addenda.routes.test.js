@@ -455,7 +455,7 @@ describe("addenda routes", () => {
     expect(rec.status).toBe(200);
     a = rec.body.addenda[0];
     expect(a).toMatchObject({ stage: "SIGNED", outcome: { soleTenant: true, chargeLimit: 1800, statementBy: "2026-12-30", dueBy: "2027-02-28" } });
-    expect(a.text.paragraphs.join(" ")).toMatch(/at most one month's rent \(\$1,800\.00\).*by December 30, 2026/);
+    expect(a.text.paragraphs.join(" ")).toMatch(/at most one month.s rent.*Here: at most \$1,800\.00, with the statement given by December 30, 2026, due by February 28, 2027/);
     expect(a.effects.map((e) => e.term)).toEqual(["tenantLeft", "victimChargeLimit"]);
     const mo = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
     expect(mo).toMatchObject({ reason: "TENANT_LEGAL_RIGHT", legalRight: "VICTIM", noticeGivenBy: "TENANT", addendumId: id });
@@ -515,6 +515,36 @@ describe("addenda routes", () => {
     expect((await request(app).post(`${base()}/${id}/update-record`).send({ proofKind: "PROTECTION_ORDER" })).status).toBe(200);
     expect((await request(app).post(`${base()}/${id}/record-refund`).send({ paidOn: "2026-12-10" })).status).toBe(200);
     expect(Number((await prisma.deposit.findFirst({ where: { leaseId: lease.id, type: "SECURITY" } })).amountHeld)).toBe(0);
+  });
+
+  it("where the law ends the lease for every tenant (Arizona), it's the Move-out card even with others living there", async () => {
+    await prisma.property.update({ where: { id: property.id }, data: { state: "AZ" } });
+    const sam = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Sam", lastName: "Lee", applicationStatus: "APPROVED" } });
+    await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: sam.id, role: "CO_TENANT" } });
+    expect((await request(app).get(base())).body.kinds.map((k) => k.key)).not.toContain("VICTIM_NOTICE");
+    expect((await request(app).get(`/api/leases/${lease.id}`)).body.moveOutLegalRights.map((r) => r.key)).toContain("VICTIM");
+    const created = await request(app).post(base()).send({ kind: "VICTIM_NOTICE" });
+    expect(created.status).toBe(201);
+    const a0 = created.body.addenda.at(-1);
+    expect(a0.terms.tenantId).toBeUndefined(); // two tenants: the landlord picks who gave it
+    await request(app).put(`${base()}/${a0.id}`).send({ tenantId: tenant.id, noticeDate: "2026-11-20", leaveDate: "2026-12-30", proofKind: Object.keys(created.body.victim.proofs)[0] });
+    const a1 = (await request(app).get(base())).body.addenda.at(-1);
+    expect(a1.outcome).toMatchObject({ soleTenant: true, allLeave: true });
+    expect(a1.problems.warn.join(" ")).toMatch(/The latest is December 20, 2026/);
+    expect((await request(app).post(`${base()}/${a0.id}/record`).send({})).status).toBe(200);
+    expect(await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } })).toMatchObject({ reason: "TENANT_LEGAL_RIGHT", legalRight: "VICTIM" });
+    // Nobody is released: the lease ends for both.
+    expect(await prisma.leaseTenant.findFirst({ where: { leaseId: lease.id, tenantId: tenant.id } })).toMatchObject({ released: null });
+  });
+
+  it("California: rent at most 14 days after the notice, set on the Move-out card", async () => {
+    await prisma.property.update({ where: { id: property.id }, data: { state: "CA" } });
+    const id = await victim({ noticeDate: "2026-11-01", leaveDate: "2026-11-30", proofKind: "POLICE_REPORT" });
+    expect((await request(app).post(`${base()}/${id}/record`).send({})).status).toBe(200);
+    const mo = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
+    expect(mo.rentChargedThrough.toISOString().slice(0, 10)).toBe("2026-11-15");
+    expect(mo.rentChargedThroughNote).toMatch(/Civ\. Code § 1946\.7/);
+    expect((await request(app).post(`${base()}/${id}/update-record`).send({ damagesAmount: 100, damagesStatementSentOn: "2026-12-01" })).body.error).toMatch(/doesn't let you charge/);
   });
 
   it("offers the victim protection notice only where the place's rule is built", async () => {

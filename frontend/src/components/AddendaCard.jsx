@@ -271,7 +271,8 @@ const PROOF_NOT_YET = "Not received yet";
 function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
   const people = tenants.filter((x) => x.role !== "GUARANTOR" && !x.leftOn);
   const name = tenants.find((x) => x.id === t.tenantId)?.name || "this tenant";
-  const othersStay = t.tenantId && people.some((p) => p.id !== t.tenantId);
+  // Asked only where the place's law turns on it (2026-12-06).
+  const othersStay = t.tenantId && people.some((p) => p.id !== t.tenantId) && victim?.fullDepositIfResponsibleOnLease && !victim?.allLeave;
   const proofs = { ...(victim?.proofs || {}), NOT_YET: PROOF_NOT_YET };
   return (
     <>
@@ -295,7 +296,7 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
       <Field label="They move out on">
         <DateInput value={t.leaveDate} onChange={(v) => set({ leaveDate: v })} />
       </Field>
-      <Field label="Which document did they give you?" help="Any one of these is enough; the law doesn't let you ask for more. Upload it below; it's kept confidential.">
+      <Field label="Which document did they give you?" help={`${victim?.proofsHelp ? `${victim.proofsHelp} ` : ""}Upload it below; it's kept confidential.`}>
         <select value={t.proofKind || ""} onChange={(e) => set({ proofKind: e.target.value || null })} className={input}>
           <option value="">Pick one...</option>
           {Object.entries(proofs).map(([v, label]) => (
@@ -306,7 +307,7 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
         </select>
         {victim?.proofNotes?.[t.proofKind] && <p className="mt-1 text-xs text-stone-600">{victim.proofNotes[t.proofKind]}</p>}
       </Field>
-      {t.proofKind === "NOT_YET" && (
+      {t.proofKind === "NOT_YET" && victim?.proofLater?.requestDays && (
         <Field label="You asked for it in writing on">
           <DateInput value={t.proofRequestedOn} onChange={(v) => set({ proofRequestedOn: v })} />
         </Field>
@@ -412,13 +413,22 @@ function VictimNoticeLater({ a, url, busy, run, api, victim }) {
           </div>
         </Field>
       )}
-      {o.soleTenant && (
-        <Field label="Losses from ending early" help={`To charge anything, give the tenant a written statement of your actual losses by ${formatDay(o.statementBy)}. At most ${money(o.chargeLimit)}; it's due by ${formatDay(o.dueBy)}. Then add it on the Settlement card.`}>
+      {o.soleTenant && o.chargeLimit > 0 && (
+        <Field
+          label="Charge for ending early"
+          help={
+            victim?.charge?.statementDays
+              ? `To charge anything, give the tenant a written statement of your actual losses by ${formatDay(o.statementBy)}. At most ${money(o.chargeLimit)}${o.dueBy ? `; it's due by ${formatDay(o.dueBy)}` : ""}. Then add it on the Settlement card.`
+              : `At most ${money(o.chargeLimit)}${victim?.charge?.needsClause ? ", and only if the lease provides for it" : ""}. Then add it on the Settlement card.`
+          }
+        >
           <div className="flex flex-wrap items-end gap-3">
-            <label className="text-sm text-stone-700">
-              <span className="mb-1 block">Statement given on</span>
-              <DateInput value={t.damagesStatementSentOn} onChange={(v) => setT({ ...t, damagesStatementSentOn: v })} />
-            </label>
+            {victim?.charge?.statementDays && (
+              <label className="text-sm text-stone-700">
+                <span className="mb-1 block">Statement given on</span>
+                <DateInput value={t.damagesStatementSentOn} onChange={(v) => setT({ ...t, damagesStatementSentOn: v })} />
+              </label>
+            )}
             <label className="text-sm text-stone-700">
               <span className="mb-1 block">Amount</span>
               <MoneyInput value={t.damagesAmount} onChange={(v) => setT({ ...t, damagesAmount: v })} />

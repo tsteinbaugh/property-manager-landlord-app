@@ -37,7 +37,8 @@ const fullName = (t) => [t?.firstName, t?.lastName].filter(Boolean).join(" ");
 
 const leaseInclude = {
   property: { include: { entity: true } },
-  leaseTenants: { include: { tenant: { include: { pets: true } } } },
+  // A fixed order (primary first, then as added), so names list the same way every time.
+  leaseTenants: { orderBy: [{ role: "asc" }, { id: "asc" }], include: { tenant: { include: { pets: true } } } },
   fees: true,
   deposits: true,
   addenda: { orderBy: { number: "asc" } },
@@ -122,7 +123,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       canAdd: lease.stage === "SIGNED",
       kinds: kindsFor(state, lease).map(([key, k]) => ({ key, label: k.label })),
       // The place's victim protection rule, for the notice's questions.
-      victim: victimRule(state) ? { proofs: victimRule(state).proofs, proofNotes: victimRule(state).proofNotes || {}, law: victimRule(state).law } : null,
+      victim: victimRule(state) ? (({ law, proofs, proofsHelp = null, proofNotes = {}, proofLater = null, allLeave = false, charge = null, fullDepositIfResponsibleOnLease = false }) => ({ law, proofs, proofsHelp, proofNotes, proofLater, allLeave, charge, fullDepositIfResponsibleOnLease }))(victimRule(state)) : null,
       // The pets on the lease's tenants, for a pet addendum to approve.
       pets: parties(lease.leaseTenants).flatMap((lt) => (lt.tenant?.pets || []).map((p) => ({ id: p.id, name: p.name, type: p.type, breed: p.breed, tenantId: lt.tenantId, tenantName: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") }))),
       // Everyone still bound by the lease, with when they joined or left.
@@ -166,7 +167,8 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     // A record (never signed or shown to anyone) takes no addendum number, so
     // the addenda the tenants see aren't numbered around it.
     const number = KINDS[kind].recordOnly ? 0 : lease.addenda.filter((a) => !KINDS[a.kind]?.recordOnly).reduce((n, a) => Math.max(n, a.number), 0) + 1;
-    const sole = soleVictim ? othersWhoStay(lease, null)[0] : null;
+    // Filled in only when there's one tenant to pick (where the law ends the lease for all, there may be more).
+    const sole = soleVictim && othersWhoStay(lease, null).length === 1 ? othersWhoStay(lease, null)[0] : null;
     await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : kind === "REFUND_SPLIT" ? { shares: parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ tenantId: lt.tenantId, percent: null })) } : sole ? { tenantId: sole.tenantId } : {} } });
     await send(res, lease.id, 201);
   });

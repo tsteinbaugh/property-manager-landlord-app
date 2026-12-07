@@ -113,7 +113,7 @@ function WhereTheyWent({ lt, onSaved, confidential = false }) {
           <Link to={`/tenants/${t.id}`} className="font-medium text-emerald-700 hover:underline">
             {name}
           </Link>
-          {confidential && <p className="text-xs font-medium text-red-700">Confidential: don't share where this tenant went with anyone, the other tenants included, without their written consent or a court order.</p>}
+          {confidential && <p className="text-xs font-medium text-red-700">Confidential: this tenant left under a victim protection law. Don't share where they went with anyone, the other tenants included.</p>}
           {t.forwardingAddress ? (
             <p className="whitespace-pre-line text-stone-700">
               {t.forwardingAddress}

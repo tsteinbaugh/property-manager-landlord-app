@@ -327,7 +327,7 @@ export default function TenantDetailPage() {
         <DetailRow key="m" label="Mailing address" value={tenant.mailingAddress} />,
         // After move-out (2026-12-01), from the lease's Move-out card.
         <DetailRow key="f" label="Forwarding address" value={tenant.forwardingAddress} />,
-        ...(tenant.addressConfidential ? [<ConfidentialNote key="fc" value={"Confidential: don't share where this tenant went with anyone, the other tenants included, without their written consent or a court order."} />] : []),
+        ...(tenant.addressConfidential ? [<ConfidentialNote key="fc" value={"Confidential: this tenant left under a victim protection law. Don't share where they went with anyone, the other tenants included."} />] : []),
         <DetailRow key="s" label="State they live in now" value={tenant.currentState} />,
         <DetailRow key="d" label="Deposit back by" value={tenant.depositReturnMethod && [{ CHECK_MAIL: "Check by mail", ELECTRONIC: "Electronic payment", IN_PERSON: "In person", OTHER: "Other" }[tenant.depositReturnMethod], tenant.depositReturnDetails].filter(Boolean).join(", ")} />,
       ],
