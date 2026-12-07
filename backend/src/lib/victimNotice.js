@@ -1388,6 +1388,84 @@ const RULES = {
     ],
     scope: { text: "The law covers all residential leases, including renewals and extensions." },
   },
+  // Read on Lexis in Chrome 2026-12-06 (research in ~/dv-rules-research/GA.md, TN.md, VI.md).
+  // GA: O.C.G.A. § 44-7-23. Proofs (a), (c); 30 days fixed (b); rent prorated (d); no fee (d);
+  // co-tenants: silent, so only the victim (cautious); scope: 2018 Act (family violence), 2021 Act.
+  GA: {
+    law: "O.C.G.A. § 44-7-23",
+    proofs: {
+      PROTECTION_ORDER: "A family violence or stalking protective order",
+      TEMP_ORDER_AND_POLICE: "A temporary protective order and police report",
+      CRIMINAL_ORDER: "A criminal court's release or probation order",
+    },
+    proofNotes: {
+      PROTECTION_ORDER: "A protective order issued after a hearing the respondent attended or had notice of, protecting the tenant or the tenant's minor child.",
+      TEMP_ORDER_AND_POLICE: "An ex parte temporary protective order counts only with a copy of a police report showing a basis for it.",
+      CRIMINAL_ORDER: "A pretrial release order after an arrest, or a probation order after a conviction or plea, for family violence or stalking.",
+    },
+    minNoticeDays: 30,
+    maxNoticeDays: 30,
+    endsText: "The lease ends 30 days after the tenant's written notice; the tenant may stay until then.",
+    rentThrough: { notice: 30 },
+    rentText: "Rent is owed prorated to the day the termination takes effect, paid when the lease would have it due, plus anything already owed.",
+    noChargeText: "The tenant isn't liable for any other fees, rent or damages because of the early ending.",
+    notes: [
+      "If the notice comes 14 or more days before the tenant moves in, nothing at all may be charged.",
+      "The law can't be waived or changed by the lease.",
+    ],
+    scope: { leaseFrom: "2021-07-01", text: "This lease began before July 1, 2021: the right covers it only for a family violence protective order (leases from July 1, 2018), unless it was renewed or changed on or after July 1, 2021." },
+  },
+  // TN: Tenn. Code Ann. §§ 66-28-205 and 66-7-112 (same text; every county). Proofs (b)(1)(C),
+  // 60 days (b)(2); agreed date within 30 days (b)(1)(B), (b)(4); full month's rent (c);
+  // co-tenants stay bound (d)(1); confidentiality (b)(3); leases from July 1, 2021 (b)(1).
+  TN: {
+    law: "Tenn. Code Ann. §§ 66-28-205, 66-7-112",
+    proofs: {
+      PROTECTION_ORDER: "An order of protection",
+      CRIMINAL_CHARGE: "Documents showing a criminal charge",
+    },
+    proofNotes: {
+      PROTECTION_ORDER: "A valid order of protection issued or extended after a hearing where the court found the tenant or a family member in the household is a victim.",
+      CRIMINAL_CHARGE: "Documents showing a criminal charge of domestic abuse, sexual assault or stalking, based on a police report.",
+    },
+    proofWarn: {
+      PROTECTION_ORDER: "The document must be dated no more than 60 days before the notice.",
+      CRIMINAL_CHARGE: "The document must be dated no more than 60 days before the notice.",
+    },
+    maxNoticeDays: 30,
+    endsText: "The tenancy ends on a release date you and the tenant agree on, within 30 days after the notice; the tenant moves out within 30 days unless you agree otherwise.",
+    rentThrough: { endOfMonth: "LEAVE" },
+    rentText: "Rent is owed for the full month in which the tenancy ends, plus anything already owed then.",
+    noChargeText: "The tenant isn't liable for future rent or early termination penalties or fees.",
+    confidential: "Unless the law or a court requires it, you may not reveal anything that could be used to find the former tenant or their household (a home or work address, phone number or Social Security number) without the tenant's written consent.",
+    notes: [
+      "Other tenants on the lease stay bound by it.",
+      "Only the move-out timing can be changed by agreement; the rest can't be waived.",
+    ],
+    scope: { leaseFrom: "2021-07-01", text: "This lease began before July 1, 2021: the right covers it only if it was renewed on or after that date." },
+  },
+  // VI: 28 V.I.C. § 753. Police report within 90 days, 14 days' notice giving the date (a)(2);
+  // no fee, no damage after release (a)(3); co-tenants stay bound, deposit to the victim (a)(4).
+  VI: {
+    law: "28 V.I.C. § 753",
+    proofs: {
+      POLICE_REPORT: "A police report",
+    },
+    proofWarn: {
+      POLICE_REPORT: "The police report must have been written in the 90 days before the notice.",
+    },
+    proofsHelp: "The law covers a tenant leaving for fear of imminent danger to themselves or their children.",
+    minNoticeDays: 14,
+    endsText: "The tenancy ends on the termination date the tenant's notice gives, at least 14 days after it.",
+    rentThrough: "LEAVE",
+    rentText: "Rent is owed through the termination date, with no further obligation after it.",
+    noChargeText: "The tenant can't be charged any fee just for ending the lease. Your losses from the early ending (unpaid rent, fees, repairs, rent breaks) can be claimed from the person named in a court order as the abuser.",
+    notes: [
+      "Other tenants on the lease stay bound by it.",
+      "Return the security deposit to the tenant when the lease ends; you may keep it only for damage not caused by the domestic violence.",
+      "The tenant isn't liable for damage to the home after the release date.",
+    ],
+  },
 };
 
 const victimRule = (state) => RULES[state] || null;
