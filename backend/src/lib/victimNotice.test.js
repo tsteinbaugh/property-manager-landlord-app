@@ -1,4 +1,4 @@
-const { RULES, throughDate, victimOutcome } = require("./victimNotice");
+const { RULES, throughDate, victimOutcome, victimRule, periodEnd } = require("./victimNotice");
 
 // Each place's victim protection rule (2026-12-06): read from its statute; this
 // checks the table is well formed, not the law.
@@ -43,5 +43,36 @@ describe("victim protection rules", () => {
     expect(victimOutcome(a, { ...lease("CO"), leaseTenants: [{ tenantId: "a" }] }).chargeLimit).toBe(1000);
     expect(victimOutcome(a, lease("UT")).chargeLimit).toBe(1000);
     expect(victimOutcome(a, lease("WA")).chargeLimit).toBe(0);
+  });
+
+  it("follows the lease's rent due day where the law counts rent periods", () => {
+    expect(periodEnd("2026-12-10", 1)).toBe("2026-12-31");
+    expect(periodEnd("2026-12-10", 15)).toBe("2026-12-14");
+    expect(periodEnd("2026-12-20", 15)).toBe("2027-01-14");
+    expect(periodEnd("2026-12-20", 15, 1)).toBe("2027-02-14");
+    expect(periodEnd("2027-01-31", 31)).toBe("2027-02-27");
+    const lease = (rentDueDay) => ({ property: { state: "NV" }, rentDueDay, leaseTenants: [{ tenantId: "a" }] });
+    const a = { terms: { tenantId: "a", noticeDate: "2026-12-10", leaveDate: "2026-12-20" } };
+    expect(victimOutcome(a, lease(1)).rentThrough).toBe("2026-12-31");
+    expect(victimOutcome(a, lease(15)).rentThrough).toBe("2026-12-14");
+  });
+
+  it("counts Delaware's 30 days from the first of the next month, and Hawaii's 104 days from the act", () => {
+    const one = (state, terms) => victimOutcome({ terms: { tenantId: "a", ...terms } }, { property: { state }, leaseTenants: [{ tenantId: "a" }] });
+    expect(one("DE", { noticeDate: "2027-01-10", leaveDate: "2027-03-02" })).toMatchObject({ earliestEnd: "2027-03-02", rentThrough: "2027-03-02" });
+    const hi = one("HI", { noticeDate: "2026-12-01", leaveDate: "2027-01-31", actDate: "2026-10-01" });
+    expect(hi.latestEnd).toBe("2027-01-13");
+    expect(hi.actBy).toBe("2026-09-02");
+  });
+
+  it("applies a second route where the law has one", () => {
+    expect(victimRule("TX", { variant: "HOUSEHOLD" }).minNoticeDays).toBeNull();
+    expect(victimRule("TX").minNoticeDays).toBe(30);
+    expect(Object.keys(victimRule("AZ", { variant: "OFFICER" }).proofs)).toEqual(["HARASSMENT_INJUNCTION"]);
+    expect(victimRule("AZ", { variant: "OFFICER" }).notes[0]).toMatch(/repaid/);
+    expect(victimRule("AZ", { variant: "OFFICER" }).allLeave).toBe(true);
+    const wa = victimOutcome({ terms: { tenantId: "a", variant: "LANDLORD", noticeDate: "2026-12-01", leaveDate: "2026-12-05", proofKind: "NOT_YET" } }, { property: { state: "WA" }, leaseTenants: [{ tenantId: "a" }] });
+    expect(wa).toMatchObject({ proofDueBy: "2026-12-12", rentThrough: "2026-12-05" });
+    expect(victimRule("WA", { variant: "NOPE" })).toBe(RULES.WA);
   });
 });

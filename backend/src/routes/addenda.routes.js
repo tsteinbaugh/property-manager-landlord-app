@@ -123,7 +123,8 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       canAdd: lease.stage === "SIGNED",
       kinds: kindsFor(state, lease).map(([key, k]) => ({ key, label: k.label })),
       // The place's victim protection rule, for the notice's questions.
-      victim: victimRule(state) ? (({ law, proofs, proofsHelp = null, proofNotes = {}, proofLater = null, allLeave = false, charge = null, fullDepositIfResponsibleOnLease = false }) => ({ law, proofs, proofsHelp, proofNotes, proofLater, allLeave, charge, fullDepositIfResponsibleOnLease }))(victimRule(state)) : null,
+      // Each route's version too (variants: the law's second routes), picked by the notice's answer.
+      victim: victimRule(state) ? (({ law, proofs, proofsHelp = null, proofNotes = {}, proofLater = null, allLeave = false, charge = null, fullDepositIfResponsibleOnLease = false, actDate = null, variants = null }) => ({ law, proofs, proofsHelp, proofNotes, proofLater, allLeave, charge, fullDepositIfResponsibleOnLease, actDate, variants: variants && Object.fromEntries(Object.entries(variants).map(([k, v]) => [k, { label: v.label, rule: (({ law: l, proofs: p, proofsHelp: h, proofNotes: n, proofLater: pl, charge: c }) => ({ law: l, proofs: p, proofsHelp: h, proofNotes: n, proofLater: pl, charge: c }))(v.rule) }])) }))(victimRule(state)) : null,
       // The pets on the lease's tenants, for a pet addendum to approve.
       pets: parties(lease.leaseTenants).flatMap((lt) => (lt.tenant?.pets || []).map((p) => ({ id: p.id, name: p.name, type: p.type, breed: p.breed, tenantId: lt.tenantId, tenantName: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") }))),
       // Everyone still bound by the lease, with when they joined or left.
@@ -428,7 +429,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
 
   // After recording, only what arrives later changes: the document, the
   // written statement of losses and the amount, and notes.
-  const LATER = ["proofKind", "proofRequestedOn", "damagesAmount", "damagesStatementSentOn", "notes"];
+  const LATER = ["proofKind", "proofRequestedOn", "proofReceivedOn", "damagesAmount", "damagesStatementSentOn", "notes"];
   router.post("/:addendumId/update-record", async (req, res) => {
     const lease = await loadLease(req, res, { write: true });
     if (!lease) return;

@@ -537,6 +537,22 @@ describe("addenda routes", () => {
     expect(await prisma.leaseTenant.findFirst({ where: { leaseId: lease.id, tenantId: tenant.id } })).toMatchObject({ released: null });
   });
 
+  it("takes each place's own documents, and refuses one the law doesn't list (Texas)", async () => {
+    await prisma.property.update({ where: { id: property.id }, data: { state: "TX" } });
+    const id = await victim({ noticeDate: "2026-11-01", leaveDate: "2026-12-15", proofKind: "PROVIDER_DOCUMENT" });
+    const a = (await request(app).get(base())).body.addenda.find((x) => x.id === id);
+    expect(a.terms.proofKind).toBe("PROVIDER_DOCUMENT");
+    expect(JSON.stringify(a.text)).toMatch(/health or mental health provider/);
+    const bad = await request(app).put(`${base()}/${id}`).send({ proofKind: "AFFIDAVIT" });
+    expect((bad.body.addenda || []).find((x) => x.id === id)?.problems.refuse.join(" ") || bad.body.error).toMatch(/documents the law lists/);
+    // The household route: no 30-day notice, so no warning about it.
+    await request(app).put(`${base()}/${id}`).send({ proofKind: "PROVIDER_DOCUMENT", variant: "HOUSEHOLD", leaveDate: "2026-11-10" });
+    const b = (await request(app).get(base())).body.addenda.find((x) => x.id === id);
+    expect(b.problems.warn.join(" ")).not.toMatch(/earliest/);
+    expect(JSON.stringify(b.text)).toMatch(/route for: family violence by a co-tenant/);
+    expect((await request(app).get(base())).body.victim.variants.HOUSEHOLD.label).toMatch(/co-tenant/);
+  });
+
   it("California: rent at most 14 days after the notice, set on the Move-out card", async () => {
     await prisma.property.update({ where: { id: property.id }, data: { state: "CA" } });
     const id = await victim({ noticeDate: "2026-11-01", leaveDate: "2026-11-30", proofKind: "POLICE_REPORT" });

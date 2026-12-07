@@ -17,7 +17,7 @@
 const { depositCapProblem, lowestRent } = require("./depositCaps");
 const { petFeeProblem } = require("./petFees");
 const { parties } = require("./leaseParties");
-const { victimRule, victimOutcome, othersWhoStay } = require("./victimNotice");
+const { victimRule, victimOutcome, othersWhoStay, addDays } = require("./victimNotice");
 
 const KINDS = {
   PET: { label: "Pet approved after signing", heading: "Pet Addendum" },
@@ -109,8 +109,12 @@ const FIELDS = {
     ["tenantId", "id"],
     ["noticeDate", "date"],
     ["leaveDate", "date"],
-    ["proofKind", "choice:AFFIDAVIT,THIRD_PARTY_LETTER,POLICE_REPORT,PROTECTION_ORDER,NOT_YET"],
+    // Which documents count is the place's rule (victimNotice.js); checked against it in problems.
+    ["variant", "code"],
+    ["proofKind", "code"],
     ["proofRequestedOn", "date"],
+    ["proofReceivedOn", "date"],
+    ["actDate", "date"],
     ["responsibleOnLease", "yesNo"],
     ["refundAmount", "money"],
     ["refundDueDate", "date"],
@@ -170,6 +174,8 @@ function normalizeTerms(kind, body = {}, current = {}) {
     } else if (type.startsWith("choice:")) {
       const options = type.slice(7).split(",");
       if (!options.includes(v)) return { error: `${key} must be one of: ${options.join(", ")}` };
+    } else if (type === "code") {
+      if (typeof v !== "string" || !/^[A-Z][A-Z0-9_]{0,40}$/.test(v)) return { error: `${key} must be one of the listed choices` };
     } else if (type === "ids") {
       if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) return { error: `${key} must be a list` };
       v = [...new Set(v)];
@@ -234,11 +240,11 @@ function questionsLeft(kind, t = {}, lease = null) {
     if (!t.noticeDate) left.push("noticeDate");
     if (!t.leaveDate) left.push("leaveDate");
     if (!t.proofKind) left.push("proofKind");
-    else if (t.proofKind === "NOT_YET" && !t.proofRequestedOn && victimRule(lease?.property?.state)?.proofLater?.requestDays) left.push("proofRequestedOn");
+    else if (t.proofKind === "NOT_YET" && !t.proofRequestedOn && victimRule(lease?.property?.state, t)?.proofLater?.requestDays) left.push("proofRequestedOn");
     // Co-tenant questions once the tenant is picked, only if others stay, and only where the law turns on it.
-    if (lease && t.tenantId && othersStay(lease, t) && victimRule(lease.property?.state)?.fullDepositIfResponsibleOnLease && !victimRule(lease.property?.state)?.allLeave) {
+    if (lease && t.tenantId && othersStay(lease, t) && victimRule(lease.property?.state, t)?.fullDepositIfResponsibleOnLease && !victimRule(lease.property?.state, t)?.allLeave) {
       if (t.responsibleOnLease == null) left.push("responsibleOnLease");
-      else if (t.responsibleOnLease === true && victimRule(lease.property?.state)?.fullDepositIfResponsibleOnLease) {
+      else if (t.responsibleOnLease === true && victimRule(lease.property?.state, t)?.fullDepositIfResponsibleOnLease) {
         if (!t.refundAmount) left.push("refundAmount");
         if (!t.refundDueDate) left.push("refundDueDate");
       }
@@ -455,7 +461,7 @@ function releaseTenantProblems({ addendum, lease, securityHeld = null }) {
 function victimNoticeProblems({ addendum, lease, securityHeld = null }) {
   const out = { refuse: [], warn: [], hold: [] };
   const t = addendum.terms || {};
-  const rule = victimRule(lease.property?.state);
+  const rule = victimRule(lease.property?.state, t);
   if (!rule) {
     out.refuse.push("This place's victim protection rules aren't in the app yet; use the Move-out card's \"Tenant used a legal right\".");
     return out;
@@ -470,8 +476,11 @@ function victimNoticeProblems({ addendum, lease, securityHeld = null }) {
   const today = new Date().toISOString().slice(0, 10);
   if (t.noticeDate && t.noticeDate > today && addendum.stage !== "SIGNED") out.refuse.push("The notice date can't be in the future.");
   if (t.leaveDate && lease.startDate && t.leaveDate < ymd(lease.startDate)) out.refuse.push("The move-out date is before the lease starts.");
+  if (t.variant && !rule.variants?.[t.variant]) out.refuse.push("Pick one of the listed routes.");
+  if (t.proofKind && t.proofKind !== "NOT_YET" && !rule.proofs?.[t.proofKind]) out.refuse.push("Pick one of the documents the law lists.");
   if (t.proofKind === "NOT_YET") {
-    if (rule.proofLater?.requestDays) out.warn.push(`If the tenant hasn't given you one of the documents the law lists, ask for it in writing; they then have ${rule.proofLater.requestDays} days. You may not ask for anything more than one of them.`);
+    if (rule.proofLater?.afterLeaveDays) out.warn.push(`The tenant has ${rule.proofLater.afterLeaveDays} days after moving out to get you the document.`);
+    else if (rule.proofLater?.requestDays) out.warn.push(`If the tenant hasn't given you one of the documents the law lists, ask for it in writing; they then have ${rule.proofLater.requestDays} days. You may not ask for anything more than one of them.`);
     else if (rule.proofLater?.afterNoticeDays) out.warn.push(`The tenant has ${rule.proofLater.afterNoticeDays} days after the notice to give you one of the documents the law lists.`);
     else if (rule.proofLater?.notRequired) out.warn.push("The law doesn't require the tenant to give you a copy; the notice only has to name it.");
     else if (rule.proofLater) out.warn.push("The law lets the tenant give you the document later if you ask for it; it sets no deadline.");
@@ -479,6 +488,8 @@ function victimNoticeProblems({ addendum, lease, securityHeld = null }) {
   }
   if (rule.proofWarn?.[t.proofKind]) out.warn.push(rule.proofWarn[t.proofKind]);
   const o = victimOutcome(addendum, lease);
+  if (rule.proofLater?.afterLeaveDays && t.proofReceivedOn && o.proofDueBy == null && t.leaveDate && t.proofReceivedOn > addDays(t.leaveDate, rule.proofLater.afterLeaveDays)) out.warn.push(`The document arrived more than ${rule.proofLater.afterLeaveDays} days after the tenant moved out.`);
+  if (rule.actDate && t.actDate && o.actBy && t.actDate < o.actBy) out.warn.push(`The law covers abuse in the ${rule.actDate.beforeNotice} days before the notice; this was earlier.`);
   if (o.earliestEnd && t.leaveDate && t.leaveDate < o.earliestEnd) out.warn.push(`${rule.endsText} The earliest is ${longDate(o.earliestEnd)}; the tenant may still move out sooner.`);
   if (o.latestEnd && t.leaveDate && t.leaveDate > o.latestEnd) out.warn.push(`${rule.endsText} The latest is ${longDate(o.latestEnd)}.`);
   if (rule.scope) {
@@ -536,14 +547,14 @@ function petLine(pet, owner) {
 // shared): what was received and what the law means for it.
 function renderVictimNotice({ addendum, lease }) {
   const t = addendum.terms || {};
-  const rule = victimRule(lease.property?.state) || {};
+  const rule = victimRule(lease.property?.state, t) || {};
   const name = fullName((lease.leaseTenants || []).find((lt) => lt.tenantId === t.tenantId)?.tenant || {}) || "________";
   const o = victimOutcome(addendum, lease) || {};
   const c = rule.charge;
   const others = othersWhoStay(lease, t.tenantId).length > 0;
   const paragraphs = [
-    `${name} gave notice on ${longDate(t.noticeDate)} and moves out by ${longDate(t.leaveDate)}.`,
-    t.proofKind && t.proofKind !== "NOT_YET" ? `Document received: ${String(rule.proofs?.[t.proofKind] || "").replace(/^./, (x) => x.toLowerCase())}.` : t.proofRequestedOn ? `Document asked for in writing on ${longDate(t.proofRequestedOn)}${o.proofDueBy ? `; due by ${longDate(o.proofDueBy)}` : ""}.` : o.proofDueBy ? `Document: not yet received; due by ${longDate(o.proofDueBy)}.` : "Document: not yet received.",
+    `${name} gave notice on ${longDate(t.noticeDate)} and moves out by ${longDate(t.leaveDate)}.${t.variant && rule.variants?.[t.variant] ? ` Under the law's route for: ${rule.variants[t.variant].label.replace(/^./, (x) => x.toLowerCase())}.` : ""}${t.actDate ? ` Most recent abuse: ${longDate(t.actDate)}.` : ""}`,
+    t.proofKind && t.proofKind !== "NOT_YET" ? `Document received${t.proofReceivedOn ? ` on ${longDate(t.proofReceivedOn)}` : ""}: ${String(rule.proofs?.[t.proofKind] || "").replace(/^./, (x) => x.toLowerCase())}.` : t.proofRequestedOn ? `Document asked for in writing on ${longDate(t.proofRequestedOn)}${o.proofDueBy ? `; due by ${longDate(o.proofDueBy)}` : ""}.` : o.proofDueBy ? `Document: not yet received; due by ${longDate(o.proofDueBy)}.` : "Document: not yet received.",
     o.allLeave && others
       ? `The law ends the lease for every tenant, not only ${name}, so the tenancy ends (on the Move-out card). ${rule.endsText || ""}`.trim()
       : o.soleTenant
@@ -718,7 +729,7 @@ function victimMoveOut(addendum, lease, moveOut) {
     // The most rent the law allows, when it isn't simply the move-out date.
     ...(() => {
       const through = victimOutcome(addendum, lease)?.rentThrough;
-      return through && through !== t.leaveDate ? { rentChargedThrough: new Date(`${through}T00:00:00Z`), rentChargedThroughNote: `The most the law allows (${victimRule(lease.property?.state)?.law})` } : {};
+      return through && through !== t.leaveDate ? { rentChargedThrough: new Date(`${through}T00:00:00Z`), rentChargedThroughNote: `The most the law allows (${victimRule(lease.property?.state, t)?.law})` } : {};
     })(),
     addendumId: addendum.id,
   };

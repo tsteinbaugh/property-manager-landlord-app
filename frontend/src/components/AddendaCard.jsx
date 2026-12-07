@@ -268,7 +268,14 @@ function ReleaseTenantQuestions({ t, set, tenants, securityHeld }) {
 // lib/victimNotice.js): the tenant's notice, recorded here, never signed or
 // printed. Whether anyone else stays decides the rest, and the app reads that.
 const PROOF_NOT_YET = "Not received yet";
-function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
+// The place's rule with the route the notice picked (the law's second routes, 2026-12-06).
+export function victimRoute(victim, t) {
+  const v = victim?.variants?.[t?.variant];
+  return v ? { ...victim, ...Object.fromEntries(Object.entries(v.rule).filter(([, x]) => x != null)) } : victim;
+}
+
+function VictimNoticeQuestions({ t, set, tenants, victim: place, securityHeld }) {
+  const victim = victimRoute(place, t);
   const people = tenants.filter((x) => x.role !== "GUARANTOR" && !x.leftOn);
   const name = tenants.find((x) => x.id === t.tenantId)?.name || "this tenant";
   // Asked only where the place's law turns on it (2026-12-06).
@@ -290,6 +297,18 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
         </select>
       </Field>
       )}
+      {place?.variants && (
+        <Field label={Object.keys(place.variants).length === 1 ? "Does this apply?" : "Does one of these apply?"} help={Object.keys(place.variants).length === 1 ? "The law has a separate route for it; most notices aren't." : "The law has a separate route for these; most notices are neither."}>
+          <select value={t.variant || ""} onChange={(e) => set({ variant: e.target.value || null, proofKind: null })} className={input}>
+            <option value="">{Object.keys(place.variants).length === 1 ? "No" : "No, neither of these"}</option>
+            {Object.entries(place.variants).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Field label="Notice given on" help="The day the written notice reached you, from the tenant or someone helping them.">
         <DateInput value={t.noticeDate} onChange={(v) => set({ noticeDate: v })} />
       </Field>
@@ -307,6 +326,16 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
         </select>
         {victim?.proofNotes?.[t.proofKind] && <p className="mt-1 text-xs text-stone-600">{victim.proofNotes[t.proofKind]}</p>}
       </Field>
+      {victim?.proofLater?.afterLeaveDays && t.proofKind && t.proofKind !== "NOT_YET" && (
+        <Field label="The document reached you on">
+          <DateInput value={t.proofReceivedOn} onChange={(v) => set({ proofReceivedOn: v })} />
+        </Field>
+      )}
+      {victim?.actDate && (
+        <Field label="Date of the most recent abuse (optional)" help={`If the notice or documents show it: the law counts ${victim.actDate.beforeNotice} days before the notice and ${victim.actDate.endWithin} days to the end date from it.`}>
+          <DateInput value={t.actDate} onChange={(v) => set({ actDate: v })} />
+        </Field>
+      )}
       {t.proofKind === "NOT_YET" && victim?.proofLater?.requestDays && (
         <Field label="You asked for it in writing on">
           <DateInput value={t.proofRequestedOn} onChange={(v) => set({ proofRequestedOn: v })} />
@@ -389,9 +418,10 @@ function ProofFile({ a, url, busy, run, api }) {
 
 // After recording: the document arriving later, and the written statement of
 // losses (only when no other tenant stays).
-function VictimNoticeLater({ a, url, busy, run, api, victim }) {
+function VictimNoticeLater({ a, url, busy, run, api, victim: place }) {
   const t0 = a.terms || {};
-  const [t, setT] = useState({ proofKind: t0.proofKind, damagesStatementSentOn: t0.damagesStatementSentOn || null, damagesAmount: t0.damagesAmount || null });
+  const victim = victimRoute(place, t0);
+  const [t, setT] = useState({ proofKind: t0.proofKind, proofReceivedOn: t0.proofReceivedOn || null, damagesStatementSentOn: t0.damagesStatementSentOn || null, damagesAmount: t0.damagesAmount || null });
   const o = a.outcome || {};
   const save = (body) => run("later", () => api.post(`${url}/update-record`, body));
   return (
@@ -407,7 +437,13 @@ function VictimNoticeLater({ a, url, busy, run, api, victim }) {
                 </option>
               ))}
             </select>
-            <button type="button" disabled={Boolean(busy) || t.proofKind === "NOT_YET"} onClick={() => save({ proofKind: t.proofKind })} className={smallButton}>
+            {victim?.proofLater?.afterLeaveDays && (
+              <label className="text-sm text-stone-700">
+                <span className="mb-1 block">Reached you on</span>
+                <DateInput value={t.proofReceivedOn} onChange={(v) => setT({ ...t, proofReceivedOn: v })} />
+              </label>
+            )}
+            <button type="button" disabled={Boolean(busy) || t.proofKind === "NOT_YET"} onClick={() => save(victim?.proofLater?.afterLeaveDays ? { proofKind: t.proofKind, proofReceivedOn: t.proofReceivedOn } : { proofKind: t.proofKind })} className={smallButton}>
               Save
             </button>
           </div>

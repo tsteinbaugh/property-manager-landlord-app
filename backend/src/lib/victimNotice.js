@@ -39,7 +39,8 @@
 //                        under the picker }. proofWarn: { KEY: warning on the record }.
 //   proofLater           when the document may come after the notice: { requestDays } (the
 //                        landlord asks in writing, then N days), { afterNoticeDays }, {} (later,
-//                        no deadline) or { notRequired } (no copy at all); absent: the law
+//                        no deadline), { notRequired } (no copy at all) or { afterLeaveDays } (N
+//                        days after moving out; its arrival date is asked); absent: the law
 //                        wants it with the notice, and "Not received yet" warns.
 //   allLeave             the notice ends the lease for every tenant (the Move-out card,
 //                        whoever else lives there); otherwise only the victim is released.
@@ -48,8 +49,17 @@
 //   maxNoticeDays        the latest it can end, counted from the notice (warns).
 //   endsText             when the tenancy ends, one plain sentence.
 //   rentThrough          the last day rent may be charged for, as an expression:
-//                        "LEAVE" | { notice: N } | { leave: N } | { endOfMonth: "LEAVE"|"NOTICE", plus: N }
-//                        | { later: [..] } | { earlier: [..] }; rentText says it plainly.
+//                        "LEAVE" | "PROOF" (the day the document arrived, else the move-out) | { notice: N }
+//                        | { leave: N } | { endOfMonth: "LEAVE"|"NOTICE", plus: N } (calendar months)
+//                        | { periodEnd: "LEAVE"|"NOTICE", plus: N } (the lease's rent periods, from its
+//                        rent due day) | { fromNextMonth: "NOTICE", day: N } (day N counting the first of
+//                        the next month as day 1) | { later: [..] } | { earlier: [..] }; rentText says it.
+//   earliest             the earliest end as such an expression, where minNoticeDays can't say it.
+//   actDate              { beforeNotice: N, endWithin: N }: the law counts from the most recent act,
+//                        so its date is asked (optional): within N days before the notice, and the
+//                        tenancy ending within N days of it.
+//   variants             { KEY: { label, help, rule: { ...fields that replace the place's } } }: a
+//                        second route under the same law, picked on the notice ("Which applies?").
 //   charge               { months, needsClause, statementDays, dueDays, text }: what may be
 //                        charged for ending early (`months` of the lease's rent at most);
 //                        absent: nothing may be (noChargeText says so).
@@ -121,8 +131,8 @@ const RULES = {
       THIRD_PARTY_AFFIDAVIT: "The abuse must have happened in the 90 days before the notice.",
     },
     endsText: "The lease ends at the end of the current rental period or 30 days after you receive the notice, whichever comes first.",
-    rentThrough: { earlier: [{ endOfMonth: "NOTICE", plus: 0 }, { notice: 30 }] },
-    rentText: "Rent is owed through the end of the current rental period or 30 days after the notice, whichever comes first. This assumes rent is due on the 1st; if it's due on another day, the rental period ends the day before it. You may keep prepaid rent for that rental period, but refund any amount over what's owed for it.",
+    rentThrough: { earlier: [{ periodEnd: "NOTICE" }, { notice: 30 }] },
+    rentText: "Rent is owed through the end of the current rental period or 30 days after the notice, whichever comes first. You may keep prepaid rent for that rental period, but refund any amount over what's owed for it.",
     noChargeText: "The law doesn't let you charge the tenant for ending early. Your losses from the early ending (unpaid rent, fees, repairs, rent breaks) can be claimed from the abuser.",
     confidential: true,
     notes: [
@@ -166,6 +176,20 @@ const RULES = {
     rentThrough: "LEAVE",
     rentText: "Rent is owed through the release date, plus anything already owed then, paid by the day the tenant moves out. You may keep prepaid rent for the month the lease ends.",
     noChargeText: "The law bars early termination fees or penalties. Your losses from the early ending (unpaid rent, fees, repairs, rent breaks) can be claimed from the person named in the order or report.",
+    // Reviewed 2026-12-06: A.R.S. § 33-1318.01, read on the official site: a law enforcement
+    // officer protected by an injunction against harassment ends the lease the same way.
+    variants: {
+      OFFICER: {
+        label: "A law enforcement officer protected by an injunction against harassment",
+        rule: {
+          law: "A.R.S. §§ 33-1318.01, 33-1318",
+          proofs: { HARASSMENT_INJUNCTION: "An injunction against harassment" },
+          proofNotes: { HARASSMENT_INJUNCTION: "The officer's written notice says they're protected by an injunction against harassment (A.R.S. § 12-1809)." },
+          proofWarn: { HARASSMENT_INJUNCTION: "The injunction must have been issued in the 30 days before the notice, unless you waive that." },
+          notesFirst: ["Any lease concession or benefit the officer actually received or used must be repaid to you before they move out."],
+        },
+      },
+    },
     notes: [
       "You can't keep the security deposit because the lease ended early, but you may keep it for damage caused by the tenant breaking their duties as a tenant.",
       "The lease ends for every tenant on it; you may release the other tenants (not the person named in the order or report) from the old lease and offer them a new one if they meet your current application rules.",
@@ -283,7 +307,25 @@ const RULES = {
     },
     endsText: "The tenant may end the lease and move out with no notice period.",
     rentThrough: { endOfMonth: "LEAVE", plus: 0 },
-    rentText: "Rent is owed through the last day of the month the tenant moves out, and no later.",
+    rentText: "Rent is owed through the last day of the month the tenant moves out, and no later. The law makes an exception for a tenant who also gave the usual 20 days' notice before the end of a month; what that changes is for the courts.",
+    // Reviewed 2026-12-06: RCW 59.18.575(3), read on the official site.
+    variants: {
+      LANDLORD: {
+        label: "The landlord or the landlord's employee did it (sexual assault, stalking or harassment)",
+        rule: {
+          proofLater: { afterLeaveDays: 7 },
+          proofsHelp: "The tenant may move out first and get the document to you by mail, fax or a third party within 7 days after.",
+          endsText: "The tenant may end the lease and move out at once, before giving you the document.",
+          rentThrough: { later: ["LEAVE", "PROOF"] },
+          rentText: "Rent is owed through the later of the day the tenant moved out and the day the document and a written notice that they've moved out reached you; nothing after.",
+          notes: [
+            "Refund any prepaid rent for the time after, and give a full and specific statement for any deposit you keep, with any refund due.",
+            "The third party's record won't name the person; on your written request they must name them within 7 days, but only if it was the landlord or the landlord's employee.",
+            "The tenant may change or add locks at their own cost.",
+          ],
+        },
+      },
+    },
     noChargeText: "The tenant leaves without further obligation; the law doesn't let you charge for ending early.",
     notes: [
       "Other tenants stay bound by the lease, except household members on it who are victims themselves.",
@@ -567,13 +609,26 @@ const RULES = {
       PROVIDER_AND_POLICE: "The stalking must be within the six months before and on the property.",
     },
     minNoticeDays: 30,
+    // Reviewed 2026-12-06: § 92.016(c-1), read on the official site: family violence by a
+    // cotenant or occupant needs no 30-day notice, and a temporary ex parte order doesn't count.
+    variants: {
+      HOUSEHOLD: {
+        label: "Family violence by a co-tenant or someone living there",
+        rule: {
+          minNoticeDays: null,
+          proofsHelp: "A temporary ex parte order doesn't count on this route.",
+          endsText: "No 30-day notice is needed: the tenant is released the day after they've given you the documents and moved out.",
+          rentThrough: { later: ["LEAVE", { notice: 0 }] },
+          rentText: "Rent is owed through the later of the day the documents reached you and the move-out date, plus anything owed before; nothing after.",
+        },
+      },
+    },
     endsText: "The tenant is released the day after the latest of: the documents are given, 30 days pass after the written notice, and the tenant moves out.",
     rentThrough: { later: ["LEAVE", { notice: 30 }] },
     rentText: "Rent is owed through the later of the 30th day after the notice and the move-out date, plus anything owed before; nothing after.",
     noChargeText: "The tenant isn't liable for future rent or any other sum for ending the lease early.",
     confidential: true,
     notes: [
-      "For family violence by a co-tenant or occupant, no 30-day notice is needed: rent stops after the tenant gives the documents and moves out.",
       "If the lease lacks the law's sentence about special rights to end the lease early, the tenant is also released from rent already past due.",
       "Information given for sexual offenses or stalking can't be shared except for a legitimate business purpose or where the law requires.",
       "A parent or guardian who lives with a victim of a sexual offense or stalking may use the right too.",
@@ -607,8 +662,8 @@ const RULES = {
       THIRD_PARTY_LETTER: "In the law's form, verified by a domestic violence or sexual assault counselor, licensed health or mental health professional, or clergy. It comes with the tenant's written statement of reasonable fear of present danger.",
     },
     endsText: "The law releases the tenant from rent rather than ending the lease on a set date.",
-    rentThrough: { later: ["LEAVE", { endOfMonth: "NOTICE", plus: 1 }] },
-    rentText: "Rent is owed until the second rent due date after the notice, and until the tenant moves out if that's later. This assumes rent is due on the 1st. You keep prepaid amounts, such as first and last month's rent.",
+    rentThrough: { later: ["LEAVE", { periodEnd: "NOTICE", plus: 1 }] },
+    rentText: "Rent is owed until the second rent due date after the notice, and until the tenant moves out if that's later. You keep prepaid amounts, such as first and last month's rent.",
     noChargeText: "The law doesn't provide for a fee for ending early.",
     confidential: true,
     scope: { leaseFrom: "2010-10-06", text: "The law covers leases made, renewed or renegotiated after October 5, 2010." },
@@ -845,8 +900,8 @@ const RULES = {
   //   scope: § 23(a) (oral or written leases)
   MA: {
     // Reviewed 2026-12-06 (call 14): the later of 30 days or one full rental period after the
-    // quitting date (rent due on the 1st: the end of the month after the move-out month).
-    rentThrough: { later: [{ leave: 30 }, { endOfMonth: "LEAVE", plus: 1 }] },
+    // quitting date (the end of the rent period after the one the tenant moves out in).
+    rentThrough: { later: [{ leave: 30 }, { periodEnd: "LEAVE", plus: 1 }] },
     law: "Mass. Gen. Laws ch. 186, § 24",
     proofs: {
       PROTECTION_ORDER: "A valid protection order",
@@ -1085,7 +1140,10 @@ const RULES = {
       THIRD_PARTY_LETTER: "From a law enforcement agency or officer, a domestic violence, domestic abuse or sexual assault service provider, or a health care provider. It's the victim's job to provide it.",
     },
     proofLater: {},
-    endsText: "The tenancy ends 30 days after the first day of the month following the day you get the notice (notice on January 10 ends it about March 2).",
+    // Reviewed 2026-12-06: § 5314(b)'s 30 days run from the first day of the next month (day 1).
+    earliest: { fromNextMonth: "NOTICE", day: 30 },
+    endsText: "The tenancy ends 30 days after the first day of the month following the day you get the notice (notice on January 10 ends it March 2 in most years).",
+    rentThrough: { fromNextMonth: "NOTICE", day: 30 },
     rentText: "Rent is owed through the end of that 30-day period, and nothing after it.",
     charge: {
       months: 1,
@@ -1192,6 +1250,8 @@ const RULES = {
       THIRD_PARTY_LETTER: "From a medical professional, mental health provider, attorney, advocate, social worker or member of the clergy the victim went to for help. The tenant must also give a written statement that the abuser knows where the victim lives, unless the abuser lives in the same unit.",
     },
     minNoticeDays: 14,
+    // Reviewed 2026-12-06: § 521-80(a) counts from the most recent act.
+    actDate: { beforeNotice: 90, endWithin: 104 },
     endsText: "The tenancy ends on the date in the notice, at least 14 days after the notice and no more than 104 days after the most recent act of domestic violence.",
     rentThrough: "LEAVE",
     rentText: "Rent is owed through the early termination date, plus anything owed before it, paid on or before that date.",
@@ -1468,7 +1528,15 @@ const RULES = {
   },
 };
 
-const victimRule = (state) => RULES[state] || null;
+// The place's rule, with the route the notice picked (terms.variant) applied.
+const victimRule = (state, terms = null) => {
+  const r = RULES[state];
+  if (!r) return null;
+  const v = terms?.variant && r.variants?.[terms.variant];
+  if (!v) return r;
+  const { notesFirst, ...rule } = v.rule;
+  return { ...r, ...rule, notes: [...(notesFirst || []), ...(rule.notes || r.notes || [])] };
+};
 
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : String(d)).slice(0, 10));
 const addDays = (date, n) => {
@@ -1477,6 +1545,15 @@ const addDays = (date, n) => {
   return d.toISOString().slice(0, 10);
 };
 // The last day of the month `plus` months after the date's month.
+// The last day of the rent period holding `date` (rent due on `dueDay`), N periods on.
+const periodEnd = (date, dueDay, plus = 0) => {
+  const d = new Date(`${ymd(date)}T00:00:00Z`);
+  const due = (y, m) => new Date(Date.UTC(y, m, Math.min(dueDay || 1, new Date(Date.UTC(y, m + 1, 0)).getUTCDate())));
+  let y = d.getUTCFullYear(), m = d.getUTCMonth();
+  if (due(y, m) <= d) m += 1;
+  const next = due(y, m + plus);
+  return addDays(next, -1);
+};
 const endOfMonth = (date, plus = 0) => {
   const d = new Date(`${ymd(date)}T00:00:00Z`);
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1 + plus, 0)).toISOString().slice(0, 10);
@@ -1492,6 +1569,12 @@ function othersWhoStay(lease, tenantId) {
 function throughDate(expr, t) {
   if (!expr) return null;
   if (expr === "LEAVE") return t.leaveDate || null;
+  if (expr === "PROOF") return t.proofReceivedOn || t.leaveDate || null;
+  if (expr.periodEnd) {
+    const from = expr.periodEnd === "NOTICE" ? t.noticeDate : t.leaveDate;
+    return from ? periodEnd(from, t.dueDay, expr.plus || 0) : null;
+  }
+  if (expr.fromNextMonth) return t.noticeDate ? addDays(endOfMonth(t.noticeDate), expr.day) : null;
   if (expr.notice != null) return t.noticeDate ? addDays(t.noticeDate, expr.notice) : null;
   if (expr.leave != null) return t.leaveDate ? addDays(t.leaveDate, expr.leave) : null;
   if (expr.endOfMonth) {
@@ -1507,8 +1590,8 @@ function throughDate(expr, t) {
 // else stays, or the law ends it for all), chargeLimit, statementBy, dueBy,
 // proofDueBy, depositToVictim, rentThrough, earliestEnd }.
 function victimOutcome(addendum, lease) {
-  const t = addendum.terms || {};
-  const rule = victimRule(lease.property?.state);
+  const t = { ...(addendum.terms || {}), dueDay: lease.rentDueDay || 1 };
+  const rule = victimRule(lease.property?.state, t);
   if (!rule) return null;
   const soleTenant = Boolean(rule.allLeave) || othersWhoStay(lease, t.tenantId).length === 0;
   const rent = Number(lease.monthlyRent) || 0;
@@ -1526,16 +1609,20 @@ function victimOutcome(addendum, lease) {
           ? addDays(t.proofRequestedOn, rule.proofLater.requestDays)
           : rule.proofLater?.afterNoticeDays && t.noticeDate
             ? addDays(t.noticeDate, rule.proofLater.afterNoticeDays)
-            : null
+            : rule.proofLater?.afterLeaveDays && t.leaveDate
+              ? addDays(t.leaveDate, rule.proofLater.afterLeaveDays)
+              : null
         : null,
     depositToVictim: !soleTenant && Boolean(rule.fullDepositIfResponsibleOnLease) && t.responsibleOnLease === true,
     rentThrough: throughDate(rule.rentThrough, t),
     earliestEnd: (() => {
+      if (rule.earliest) return throughDate(rule.earliest, t);
       const yearLease = lease.startDate && lease.endDate && new Date(lease.endDate) - new Date(lease.startDate) >= 364 * 86400000;
       const days = (yearLease && rule.minNoticeDaysYearLease) || rule.minNoticeDays;
       return days && t.noticeDate ? addDays(t.noticeDate, days) : null;
     })(),
-    latestEnd: rule.maxNoticeDays && t.noticeDate ? addDays(t.noticeDate, rule.maxNoticeDays) : null,
+    latestEnd: [rule.maxNoticeDays && t.noticeDate ? addDays(t.noticeDate, rule.maxNoticeDays) : null, rule.actDate && t.actDate ? addDays(t.actDate, rule.actDate.endWithin) : null].filter(Boolean).sort()[0] || null,
+    actBy: rule.actDate && t.noticeDate ? addDays(t.noticeDate, -rule.actDate.beforeNotice) : null,
   };
 }
 
@@ -1543,4 +1630,4 @@ function victimOutcome(addendum, lease) {
 // law bars telling anyone, other tenants included): ids from a lease's signed addenda.
 const confidentialTenants = (addenda = []) => [...new Set(addenda.filter((a) => a.kind === "VICTIM_NOTICE" && a.stage === "SIGNED" && a.terms?.tenantId).map((a) => a.terms.tenantId))];
 
-module.exports = { RULES, victimRule, victimOutcome, othersWhoStay, addDays, throughDate, confidentialTenants };
+module.exports = { RULES, victimRule, victimOutcome, othersWhoStay, addDays, throughDate, periodEnd, confidentialTenants };
