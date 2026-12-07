@@ -276,6 +276,8 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
   return (
     <>
       <p className="rounded-lg bg-stone-50 px-3 py-2 text-stone-700">This is your record of the tenant's notice. Nobody signs it, it's never printed, and nothing in it is shared with anyone, the other tenants included.</p>
+      {/* Asked only when there's a choice: the only tenant is filled in (Taylor, 2026-12-06). */}
+      {!(people.length === 1 && t.tenantId === people[0].id) && (
       <Field label="Which tenant gave the notice?">
         <select value={t.tenantId || ""} onChange={(e) => set({ tenantId: e.target.value || null })} className={`${input} max-w-80`}>
           <option value="">Pick a tenant...</option>
@@ -286,6 +288,7 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
           ))}
         </select>
       </Field>
+      )}
       <Field label="Notice given on" help="The day the written notice reached you, from the tenant or someone helping them.">
         <DateInput value={t.noticeDate} onChange={(v) => set({ noticeDate: v })} />
       </Field>

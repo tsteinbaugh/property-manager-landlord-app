@@ -362,7 +362,8 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, onAddendaC
     const victimRecorded = mo?.legalRight === "VICTIM";
     const victimPick = draft.reason === "TENANT_LEGAL_RIGHT" && draft.legalRight === "VICTIM" && !victimRecorded;
     // Nothing else is asked until "Which one?" is answered (Taylor, 2026-12-06).
-    const needsWhich = draft.reason === "TENANT_LEGAL_RIGHT" && !draft.legalRight;
+    // Nor until how it ended is picked.
+    const needsWhich = !draft.reason || (draft.reason === "TENANT_LEGAL_RIGHT" && !draft.legalRight);
     return (
       <CardFrame id="move-out" title="Move-out" alwaysEditable>
         <form onSubmit={save} className="space-y-4">
