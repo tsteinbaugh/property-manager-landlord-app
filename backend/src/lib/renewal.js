@@ -67,7 +67,7 @@ const RULES = {
     returnAtEnd: true,
   },
   DC: {
-    increase: { days: 61, text: "No increase until the first rent day more than 60 days after written notice (D.C. Code § 42-3509.04(b)). No increase above the base rent unless the unit substantially complies with the housing code, the building is registered, you're licensed where required, and the tenant has the notice of the elderly and disability limit (§ 42-3502.08(a)). A rent-stabilized unit: at most one increase in 12 months, within the program's limit." },
+    increase: { days: 61, text: "No increase until the first rent day more than 60 days after written notice (D.C. Code § 42-3509.04(b)). No increase above the base rent unless the unit substantially complies with the housing code, the building is registered, you're licensed where required, and the tenant has the notice of the elderly and disability limit (§ 42-3502.08(a)). A rent-stabilized unit: at most one increase in 12 months, within the program's limit, given on the Rent Administrator's Notice to Tenant of Rent Adjustment form with your certificate that the unit substantially complies with the housing code, and a copy filed with the Rental Accommodations Division after it takes effect (14 DCMR 4205.4, 4205.7)." },
     nonrenewal: { justCause: true, text: "You can't decline to renew: the tenancy continues past the lease while rent is paid, and ends only on a listed ground (D.C. Code § 42-3505.01)." },
     staying: "The tenancy continues month to month, and only the tenant can end it by notice (D.C. Code §§ 42-3202(b), 42-3505.54).",
   },
