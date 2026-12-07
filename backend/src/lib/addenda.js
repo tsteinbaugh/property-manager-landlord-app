@@ -120,6 +120,7 @@ const FIELDS = {
     ["refundDueDate", "date"],
     ["damagesAmount", "money"],
     ["damagesStatementSentOn", "date"],
+    ["collectionsNoticeSentOn", "date"],
     ["notes", "text"],
   ],
   CUSTOM: [
@@ -767,14 +768,32 @@ function victimCharge(addendum, lease) {
   const t = addendum.terms || {};
   if (addendum.kind !== "VICTIM_NOTICE" || addendum.stage !== "SIGNED" || !(t.damagesAmount > 0)) return null;
   if (victimNoticeProblems({ addendum, lease }).refuse.length) return null;
-  return { addendumId: addendum.id, description: "Losses from ending the lease early", amount: Number(t.damagesAmount), dueDate: victimOutcome(addendum, lease)?.dueBy || null };
+  return { addendumId: addendum.id, description: "Losses from ending the lease early", amount: Number(t.damagesAmount), dueDate: victimOutcome(addendum, lease)?.dueBy || null, from: "from the tenant's victim protection notice" };
+}
+
+// Before a victim notice's charge goes to collections (Colorado: written notice
+// N days before, C.R.S. 38-12-402(2)(d)): a warning for the Settlement card,
+// or null. Everything warns, nothing blocks.
+function victimCollectionsWarning(lease, settlement) {
+  const ids = new Set((settlement?.charges || []).map((c) => c.addendumId).filter(Boolean));
+  for (const a of lease.addenda || []) {
+    if (a.kind !== "VICTIM_NOTICE" || !ids.has(a.id)) continue;
+    const rule = victimRule(lease.property?.state, a.terms);
+    if (!rule?.collectionsNoticeDays) continue;
+    const sent = a.terms?.collectionsNoticeSentOn;
+    if (!sent) return `The law (${rule.law}) bars sending the charge for ending early to a collection agency without ${rule.collectionsNoticeDays} days' written notice to the tenant. Record when you gave it on the tenant's notice record (Move-out or Addenda card).`;
+    const from = addDays(sent, rule.collectionsNoticeDays);
+    const today = new Date().toISOString().slice(0, 10);
+    if (today < from) return `The written notice was given ${longDate(sent)}; the law (${rule.law}) lets the charge for ending early go to a collection agency from ${longDate(from)}.`;
+  }
+  return null;
 }
 
 // A signed termination agreement's fee, for the Settlement card's "Add charge".
 function terminationFee(addendum) {
   const t = addendum.terms || {};
   if (addendum.kind !== "TERMINATION" || addendum.stage !== "SIGNED" || t.feeCharged !== true || !(t.feeAmount > 0)) return null;
-  return { addendumId: addendum.id, description: `Early termination fee (Addendum ${addendum.number})`, amount: Number(t.feeAmount), dueDate: t.feeDueDate || null };
+  return { addendumId: addendum.id, description: `Early termination fee (Addendum ${addendum.number})`, amount: Number(t.feeAmount), dueDate: t.feeDueDate || null, from: "from the signed termination agreement" };
 }
 
 // A signed early possession agreement's rent, for Rent Tracker: its own row
@@ -834,6 +853,7 @@ module.exports = {
   terminationFee,
   victimMoveOut,
   victimCharge,
+  victimCollectionsWarning,
   victimNoticeProblems,
   addendumEffects,
   earlyPossessionRent,

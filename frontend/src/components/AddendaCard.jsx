@@ -421,7 +421,7 @@ function ProofFile({ a, url, busy, run, api }) {
 function VictimNoticeLater({ a, url, busy, run, api, victim: place }) {
   const t0 = a.terms || {};
   const victim = victimRoute(place, t0);
-  const [t, setT] = useState({ proofKind: t0.proofKind, proofReceivedOn: t0.proofReceivedOn || null, damagesStatementSentOn: t0.damagesStatementSentOn || null, damagesAmount: t0.damagesAmount || null });
+  const [t, setT] = useState({ proofKind: t0.proofKind, proofReceivedOn: t0.proofReceivedOn || null, collectionsNoticeSentOn: t0.collectionsNoticeSentOn || null, damagesStatementSentOn: t0.damagesStatementSentOn || null, damagesAmount: t0.damagesAmount || null });
   const o = a.outcome || {};
   const save = (body) => run("later", () => api.post(`${url}/update-record`, body));
   return (
@@ -470,6 +470,19 @@ function VictimNoticeLater({ a, url, busy, run, api, victim: place }) {
               <MoneyInput value={t.damagesAmount} onChange={(v) => setT({ ...t, damagesAmount: v })} />
             </label>
             <button type="button" disabled={Boolean(busy)} onClick={() => save({ damagesStatementSentOn: t.damagesStatementSentOn, damagesAmount: t.damagesAmount })} className={smallButton}>
+              Save
+            </button>
+          </div>
+        </Field>
+      )}
+      {o.soleTenant && o.chargeLimit > 0 && t0.damagesAmount > 0 && victim?.collectionsNoticeDays && (
+        <Field label="Written notice before collections (only if it goes to a collection agency)" help={`The law bars sending this charge to a collection agency without ${victim.collectionsNoticeDays} days' written notice to the tenant.`}>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-sm text-stone-700">
+              <span className="mb-1 block">Notice given on</span>
+              <DateInput value={t.collectionsNoticeSentOn} onChange={(v) => setT({ ...t, collectionsNoticeSentOn: v })} />
+            </label>
+            <button type="button" disabled={Boolean(busy)} onClick={() => save({ collectionsNoticeSentOn: t.collectionsNoticeSentOn })} className={smallButton}>
               Save
             </button>
           </div>

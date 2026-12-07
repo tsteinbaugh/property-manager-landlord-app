@@ -141,7 +141,7 @@ const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSc
 const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL } = require("../lib/renewal");
 const { owedAtRenewal } = require("../lib/owedAtRenewal");
 const { depositCapProblem } = require("../lib/depositCaps");
-const { addedPetRentOn, petRentProblem, victimCharge, victimOnMoveOut } = require("../lib/addenda");
+const { addedPetRentOn, petRentProblem, victimCharge, victimOnMoveOut, victimCollectionsWarning } = require("../lib/addenda");
 const { confidentialTenants } = require("../lib/victimNotice");
 const { feeProblem, leaseFeeProblems } = require("../lib/petFees");
 const { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID } = require("../lib/tenantDocuments");
@@ -1970,6 +1970,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     view.depositReturn = depositReturnView(lease, view.figures);
     // What the law's interest works out to, offered beside the landlord's figure.
     view.interestInputs = lease.settlement?.interestInputs || {};
+    // Shown when "Sent to collections" is picked (a victim notice's charge, 2026-12-06).
+    view.collectionsWarning = closed ? null : victimCollectionsWarning({ ...lease, addenda: await prisma.leaseAddendum.findMany({ where: { leaseId } }) }, lease.settlement);
     view.interestEstimate = closed
       ? null
       : depositInterestEstimate({ state: lease.property?.state, lease, deposits: await prisma.deposit.findMany({ where: { leaseId } }), moveOut: lease.moveOut, settlement: lease.settlement, property: lease.property });

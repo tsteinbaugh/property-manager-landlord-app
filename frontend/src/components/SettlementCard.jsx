@@ -185,6 +185,13 @@ function InterestHelp({ est, inputs, onInputs, onUse }) {
   );
 }
 
+// Where an addendum's charge came from, and its due date (2026-12-06).
+function addendumChargeNote(addenda, addendumId) {
+  const fee = (addenda?.terminationFees || []).find((x) => x.addendumId === addendumId);
+  if (!fee) return "from a signed addendum";
+  return `${fee.from}${fee.dueDate ? `, due ${formatDay(fee.dueDate)}` : ""}`;
+}
+
 export default function SettlementCard({ lease, addenda = null, onSaved }) {
   const api = useApi();
   const base = `/api/leases/${lease.id}/settlement`;
@@ -299,7 +306,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
           <Line label="Unpaid late fees" amount={f.lateFeesOwed} />
           {f.charges.map((c) => (
             <div key={c.id}>
-              <Line label={c.description} amount={c.amount} note={[c.inspectionItemId ? "from the move-out inspection" : c.addendumId ? "from the signed termination agreement" : FROM[c.from], chargeLinkNote(c), c.tenantDispute ? `The tenant disputes this item: ${c.tenantDispute}` : null].filter(Boolean).join(". ") || null}>
+              <Line label={c.description} amount={c.amount} note={[c.inspectionItemId ? "from the move-out inspection" : c.addendumId ? addendumChargeNote(addenda, c.addendumId) : FROM[c.from], chargeLinkNote(c), c.tenantDispute ? `The tenant disputes this item: ${c.tenantDispute}` : null].filter(Boolean).join(". ") || null}>
                 {!closed && c.from === "SETTLEMENT" && (
                   <>
                     <button type="button" onClick={() => openLinks(c)} className="text-xs text-emerald-700 hover:underline">
@@ -507,6 +514,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
               </button>
             </div>
           )}
+          {closeAs === "COLLECTIONS" && s.collectionsWarning && <p className="text-xs font-medium text-amber-700">{s.collectionsWarning}</p>}
           <p className="text-xs text-stone-500">Settled when nothing is owed and any refund is paid. With a balance still owed: written off, sent to Legal Tracker, or sent to collections.</p>
         </div>
       )}

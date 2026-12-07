@@ -279,7 +279,7 @@ describe("addenda routes", () => {
 
   it("a signed termination agreement fills the Move-out card, and its fee goes on the settlement once", async () => {
     const { id, res } = await signed("TERMINATION", { endDate: "2027-01-31", feeCharged: true, feeAmount: 900, feeDueDate: "2027-01-15" });
-    expect(res.body.terminationFees).toEqual([{ addendumId: id, description: "Early termination fee (Addendum 1)", amount: 900, dueDate: "2027-01-15" }]);
+    expect(res.body.terminationFees).toEqual([{ addendumId: id, description: "Early termination fee (Addendum 1)", amount: 900, dueDate: "2027-01-15", from: "from the signed termination agreement" }]);
     const mo = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
     expect(mo).toMatchObject({ reason: "EARLY_AGREEMENT", addendumId: id });
     expect(mo.tenancyEndsOn.toISOString().slice(0, 10)).toBe("2027-01-31");
@@ -476,12 +476,19 @@ describe("addenda routes", () => {
     const ok = await later({ damagesAmount: 1200, damagesStatementSentOn: "2026-12-20", tenantId: "someone-else" });
     expect(ok.status).toBe(200);
     expect(ok.body.addenda[0].terms.tenantId).toBe(tenant.id);
-    expect(ok.body.terminationFees).toEqual([{ addendumId: id, description: "Losses from ending the lease early", amount: 1200, dueDate: "2027-02-28" }]);
+    expect(ok.body.terminationFees).toEqual([{ addendumId: id, description: "Losses from ending the lease early", amount: 1200, dueDate: "2027-02-28", from: "from the tenant's victim protection notice" }]);
     const charge = (amount) => request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Losses from ending the lease early", amount, addendumId: id });
     expect((await charge(1500)).status).toBe(400);
     expect((await charge(1200)).status).toBe(201);
     const settlement = await request(app).get(`/api/leases/${lease.id}/settlement`);
     expect(settlement.body.depositReturn.tenants).toMatchObject([{ name: "Jamie Rivera", addressConfidential: true }]);
+    // Colorado: 90 days' written notice before the charge goes to collections (a warning when it's picked).
+    expect(settlement.body.collectionsWarning).toMatch(/without 90 days' written notice/);
+    expect((await later({ collectionsNoticeSentOn: "2026-12-01" })).status).toBe(200);
+    const today = new Date().toISOString().slice(0, 10);
+    const warning = (await request(app).get(`/api/leases/${lease.id}/settlement`)).body.collectionsWarning;
+    if (today < "2027-03-01") expect(warning).toMatch(/from March 1, 2027/);
+    else expect(warning).toBeNull();
     // Where they went is confidential everywhere it shows.
     expect((await request(app).get(`/api/leases/${lease.id}`)).body.addressConfidential).toEqual([tenant.id]);
     expect((await request(app).get(`/api/tenants/${tenant.id}`)).body.addressConfidential).toBe(true);
