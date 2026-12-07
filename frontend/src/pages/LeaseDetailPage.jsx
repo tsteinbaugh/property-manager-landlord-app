@@ -313,7 +313,7 @@ export default function LeaseDetailPage() {
       case "fields":
         return <LeaseCard key={card.anchor} lease={lease} catalog={catalog} card={card} onSaved={load} />;
       case "moveOut":
-        return <MoveOutCard key="move-out" lease={lease} addenda={addenda} onSaved={load} startOpen={movingOut && !lease.moveOut} onCancel={() => setMovingOut(false)} />;
+        return <MoveOutCard key="move-out" lease={lease} addenda={addenda} onAddendaChange={setAddenda} onSaved={load} startOpen={movingOut && !lease.moveOut} onCancel={() => setMovingOut(false)} />;
       case "settlement":
         return <SettlementCard key="settlement" lease={lease} addenda={addenda} onSaved={load} />;
       case "sale":

@@ -7,6 +7,7 @@ import { EducationText } from "./AboutClause";
 import { STATUS_LABELS, editButton } from "./LeaseCard";
 import { formatDay } from "../lib/dates";
 import { JURISDICTION_NAMES } from "../lib/jurisdictions";
+import { Addendum } from "./AddendaCard";
 
 // The lease page's Move-out card (Taylor, 2026-12-01): how and when the
 // tenancy ended, the date Rent Tracker bills rent through, and where each
@@ -20,7 +21,7 @@ const STATES = [
   "PR", "GU", "VI", "AS", "MP",
 ];
 const METHODS = { CHECK_MAIL: "Check by mail", ELECTRONIC: "Electronic payment", IN_PERSON: "In person", OTHER: "Other" };
-const FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "leaseHasEarlyClause", "notes"];
+const FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "leaseHasEarlyClause", "legalRight", "notes"];
 const DATES = ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"];
 const YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut", "leaseHasEarlyClause"];
 const day = (v) => (v ? String(v).slice(0, 10) : "");
@@ -185,10 +186,43 @@ function WhereTheyWent({ lt, onSaved, confidential = false }) {
   );
 }
 
+// The only tenant leaving under a victim protection law (Taylor, 2026-12-06):
+// the tenant's notice is recorded here (the same record the Addenda card
+// keeps when other tenants stay), and recording it fills this card in.
+function VictimRecord({ lease, addenda, onAddendaChange, onRecorded }) {
+  const api = useApi();
+  const [error, setError] = useState(null);
+  const base = `/api/leases/${lease.id}/addenda`;
+  if (!addenda) return null;
+  const a = (addenda.addenda || []).find((x) => x.kind === "VICTIM_NOTICE" && x.outcome?.soleTenant && (x.stage === "DRAFT" || x.id === lease.moveOut?.addendumId));
+  if (!a)
+    return (
+      <div className="space-y-2 rounded-lg border border-stone-200 p-4">
+        {error && <p className="text-red-700">{error}</p>}
+        <p className="text-stone-700">Record the tenant's notice: which document they gave you and when they move out. Recording it fills in this card. It's your record only: nobody signs it, it's never printed, and nothing in it is shared.</p>
+        <button
+          type="button"
+          onClick={async () => {
+            setError(null);
+            try {
+              onAddendaChange(await api.post(base, { kind: "VICTIM_NOTICE" }));
+            } catch (err) {
+              setError(err.message);
+            }
+          }}
+          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
+        >
+          Start the record
+        </button>
+      </div>
+    );
+  return <Addendum key={`${a.id}:${a.stage}`} a={a} data={addenda} base={base} onChange={onAddendaChange} onSigned={onRecorded} />;
+}
+
 // Hidden until "Lease end" → Move out (Taylor, 2026-12-05): then it opens
 // with its form (`startOpen`), and canceling before anything is saved closes
 // it again (`onCancel`).
-export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen = false, onCancel = null }) {
+export default function MoveOutCard({ lease, onSaved, addenda = null, onAddendaChange = () => {}, startOpen = false, onCancel = null }) {
   const api = useApi();
   const mo = lease.moveOut;
   const reasons = lease.moveOutReasons || [];
@@ -206,7 +240,10 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
     if (reason === "TENANT_LEFT") topics.add("abandonment-and-mitigation");
     if (reason === "EARLY_CLAUSE") topics.add("early-termination");
     if (reason === "TERM_ENDED") topics.add("automatic-renewal");
-    if (reason === "TENANT_LEGAL_RIGHT") ["statutory-early-termination", "dv-lease-termination"].forEach((t) => topics.add(t));
+    if (reason === "TENANT_LEGAL_RIGHT") {
+      const which = (lease.moveOutLegalRights || []).find((x) => x.key === (draft ? draft.legalRight : mo?.legalRight));
+      (which?.topics || ["statutory-early-termination", "dv-lease-termination", "servicemember-rights"]).forEach((t) => topics.add(t));
+    }
     if (reason === "TENANT_DIED") topics.add("tenant-death");
     if (mo?.daysPastEnd > 0) ["holdover", "holdover-rate"].forEach((t) => topics.add(t));
     return topics.has(r.topicKey);
@@ -321,6 +358,9 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
     const set = (k) => (v) => setDraft({ ...draft, [k]: v });
     // The saved default, shown while the reason is the saved one.
     const unchanged = mo && draft.reason === mo.reason;
+    // The victim option is recorded from the tenant's notice, not saved here.
+    const victimRecorded = mo?.legalRight === "VICTIM";
+    const victimPick = draft.reason === "TENANT_LEGAL_RIGHT" && draft.legalRight === "VICTIM" && !victimRecorded;
     return (
       <CardFrame id="move-out" title="Move-out" alwaysEditable>
         <form onSubmit={save} className="space-y-4">
@@ -328,11 +368,39 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
           <p className="text-xs text-stone-500">Renewed, or went month-to-month? That isn't a move-out: start the new lease, or set this lease's status to Month-to-month.</p>
           <label className="block">
             <span className="mb-1 block font-medium text-stone-700">How did the tenancy end?</span>
-            <select value={draft.reason || ""} onChange={(e) => setDraft({ ...draft, reason: e.target.value || null })} className={inputClass("w-full")}>
+            <select value={draft.reason || ""} disabled={victimRecorded} onChange={(e) => setDraft({ ...draft, reason: e.target.value || null })} className={inputClass("w-full")}>
               <option value="">Pick one</option>
               {options(offered)}
             </select>
           </label>
+          {draft.reason === "TENANT_LEGAL_RIGHT" && (
+            <div>
+              <p className="mb-1 font-medium text-stone-700">Which one?</p>
+              {(lease.moveOutLegalRights || []).map((x) => (
+                <label key={x.key} className="flex items-start gap-2">
+                  <input type="radio" disabled={victimRecorded} checked={draft.legalRight === x.key} onChange={() => setDraft({ ...draft, legalRight: x.key })} className="mt-1 h-4 w-4 border-stone-300" />
+                  <span className="text-stone-700">{x.label}</span>
+                </label>
+              ))}
+              {victimRecorded && <p className="mt-1 text-xs text-stone-500">From the tenant's recorded notice, so it can't be changed.</p>}
+            </div>
+          )}
+          {victimPick ? (
+            <>
+              <VictimRecord lease={lease} addenda={addenda} onAddendaChange={onAddendaChange} onRecorded={() => { setDraft(null); onSaved(); }} />
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(null);
+                  if (!mo) onCancel?.();
+                }}
+                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              >
+                Close
+              </button>
+            </>
+          ) : (
+          <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {r?.noticeLabel && <DateField label={r.noticeLabel} value={draft.noticeGivenOn || ""} onChange={set("noticeGivenOn")} help={draft.reason === "TERM_ENDED" ? "If the lease or the law needs one." : null} />}
             {r?.asksWho && (
@@ -461,6 +529,8 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
             </div>
           )}
           <Education rows={education} state={state} />
+          </>
+          )}
         </form>
       </CardFrame>
     );
@@ -520,7 +590,10 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
     >
       {error && <p className="text-red-700">{error}</p>}
       <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-        <Row label="How it ended">{mo.reasonLabel}</Row>
+        <Row label="How it ended">
+          {mo.reasonLabel}
+          {mo.legalRightLabel ? `: ${mo.legalRightLabel.toLowerCase()}` : ""}
+        </Row>
         <Row label={mo.noticeLabel || "Notice given on"}>{mo.noticeLabel && mo.noticeGivenOn && `${formatDay(mo.noticeGivenOn)}${mo.noticeGivenBy ? `, by the ${mo.noticeGivenBy === "TENANT" ? "tenant" : "landlord"}` : ""}`}</Row>
         <Row label={mo.asksWho || "Who"}>{mo.asksWho && !mo.noticeGivenOn && mo.noticeGivenBy && (mo.noticeGivenBy === "TENANT" ? "Tenant" : "Landlord")}</Row>
         <Row label={mo.endsLabel || "Tenancy ends"}>{mo.endsLabel && mo.tenancyEndsOn && formatDay(mo.tenancyEndsOn)}</Row>
@@ -547,26 +620,22 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
           The keys came back while belongings were still there, which can count as accepting the home back. See what {JURISDICTION_NAMES[state] || state}'s law says below.
         </p>
       )}
+      {/* The only tenant's victim protection notice: the record itself is here (2026-12-06). */}
+      {mo.addendumId && mo.legalRight === "VICTIM" && (
+        <div className="space-y-2 border-t border-stone-100 pt-2">
+          <p className="font-medium text-stone-800">The tenant's notice</p>
+          <p className="text-xs text-stone-500">Its notice and move-out dates filled in this card.</p>
+          <VictimRecord lease={lease} addenda={addenda} onAddendaChange={onAddendaChange} onRecorded={onSaved} />
+        </div>
+      )}
       {/* A termination agreement made in the app: the signed addendum is the paper (2026-12-04). */}
-      {mo.addendumId && (
+      {mo.addendumId && mo.legalRight !== "VICTIM" && (
         <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-2">
-          {(addenda?.addenda || []).find((a) => a.id === mo.addendumId)?.recordOnly ? (
-            <>
-              <p className="font-medium text-stone-800">The tenant's notice</p>
-              <a href="#addenda" className="text-emerald-700 hover:underline">
-                Your record of it, under Addenda
-              </a>
-              <span className="text-xs text-stone-500">Its notice and move-out dates filled in this card.</span>
-            </>
-          ) : (
-            <>
-              <p className="font-medium text-stone-800">The signed agreement</p>
-              <a href="#addenda" className="text-emerald-700 hover:underline">
-                Addendum {(addenda?.addenda || []).find((a) => a.id === mo.addendumId)?.number ?? ""}, under Addenda
-              </a>
-              <span className="text-xs text-stone-500">Its end date and signing date filled in this card.</span>
-            </>
-          )}
+          <p className="font-medium text-stone-800">The signed agreement</p>
+          <a href="#addenda" className="text-emerald-700 hover:underline">
+            Addendum {(addenda?.addenda || []).find((a) => a.id === mo.addendumId)?.number ?? ""}, under Addenda
+          </a>
+          <span className="text-xs text-stone-500">Its end date and signing date filled in this card.</span>
         </div>
       )}
       {paperLabel && !mo.addendumId && (

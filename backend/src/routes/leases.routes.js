@@ -21,7 +21,7 @@ const { writerFor, normalizeAnswers, writtenView } = require("../lib/writtenDocu
 const { specItemsFor } = require("../lib/inspections");
 const { depositInterestEstimate, normalizeInterestInputs } = require("../lib/depositInterest");
 const { buildWrittenDocumentPdf } = require("../lib/writtenDocumentPdf");
-const { moveOutView, validateMoveOut, hasEarlyTerminationClause, rentOverlaps, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS } = require("../lib/moveOut");
+const { moveOutView, validateMoveOut, hasEarlyTerminationClause, rentOverlaps, METHODS: MOVE_OUT_METHODS, EDUCATION_TOPICS, RENT_AFTER_LEAVING_TOPICS, REASONS: MOVE_OUT_REASONS, LEGAL_RIGHTS, LEGAL_RIGHT_TOPICS } = require("../lib/moveOut");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { CLAUSE_RESEARCH_METADATA } = require("../lib/clauseResearchMetadata");
 const { picked, pickedState, PICKED_RULES, LATE_FEE_IDS } = require("../lib/pickedClauses");
@@ -141,7 +141,7 @@ const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSc
 const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL } = require("../lib/renewal");
 const { owedAtRenewal } = require("../lib/owedAtRenewal");
 const { depositCapProblem } = require("../lib/depositCaps");
-const { addedPetRentOn, petRentProblem, victimCharge } = require("../lib/addenda");
+const { addedPetRentOn, petRentProblem, victimCharge, victimOnMoveOut } = require("../lib/addenda");
 const { confidentialTenants } = require("../lib/victimNotice");
 const { feeProblem, leaseFeeProblems } = require("../lib/petFees");
 const { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID } = require("../lib/tenantDocuments");
@@ -369,6 +369,11 @@ function withMoveOut(lease) {
     moveOutRentClauses: rentClauses,
     moveOutReasons: Object.entries(MOVE_OUT_REASONS).map(([key, r]) => ({ key, label: r.label, endsLabel: r.endsLabel || null, noticeLabel: r.noticeLabel || null, asksWho: r.asksWho || null, needsClause: Boolean(r.needsClause), asksRentAfterLeaving: r.rentFrom === "ASK", status: r.status })),
     moveOutHasEarlyClause: hasEarlyTerminationClause(lease, clauseTopic),
+    // "Tenant used a legal right": which one. The victim option only for the
+    // only tenant where the place's rule is built (or once recorded).
+    moveOutLegalRights: Object.entries(LEGAL_RIGHTS)
+      .filter(([key]) => key !== "VICTIM" || lease.moveOut?.legalRight === "VICTIM" || (lease.leaseTenants && victimOnMoveOut(state, lease)))
+      .map(([key, label]) => ({ key, label, topics: LEGAL_RIGHT_TOPICS[key] })),
     // The lease's own notice periods for ending at the end of the term.
     moveOutNoticeTerms: { renewalNoticeDays: lease.facts?.renewalNoticeDays ?? null, tenantNonrenewalNoticeDays: lease.facts?.tenantNonrenewalNoticeDays ?? null },
   };
@@ -1766,7 +1771,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // The Move-out card (Taylor, 2026-12-01): a record kept beside the lease, so
   // it saves on a signed lease too. `setStatus: true` also marks the lease
   // Expired or Terminated for the reason, once the landlord has confirmed it.
-  const MOVE_OUT_FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "leaseHasEarlyClause", "notes"];
+  const MOVE_OUT_FIELDS = ["reason", "noticeGivenOn", "noticeGivenBy", "tenancyEndsOn", "movedOutOn", "keysReturned", "keysReturnedOn", "belongingsLeft", "rentOwedAfterMoveOut", "rentChargedThrough", "rentChargedThroughNote", "leaseHasEarlyClause", "legalRight", "notes"];
   const MOVE_OUT_DATES = ["noticeGivenOn", "tenancyEndsOn", "movedOutOn", "keysReturnedOn", "rentChargedThrough"];
   const MOVE_OUT_YES_NO = ["keysReturned", "belongingsLeft", "rentOwedAfterMoveOut", "leaseHasEarlyClause"];
   router.put("/:id/move-out", async (req, res) => {
@@ -1790,7 +1795,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const { id: _i, leaseId: _l, createdAt: _c, updatedAt: _u, ...current } = lease.moveOut || {};
     const next = { ...current, ...data };
     const clauses = await prisma.leaseClause.findMany({ where: { leaseId: lease.id }, select: { sourceTemplateId: true, standsInFor: true, title: true } });
-    const error = validateMoveOut(lease, next, { earlyClause: hasEarlyTerminationClause({ leaseClauses: clauses }, clauseTopic) });
+    const error = validateMoveOut(lease, next, { earlyClause: hasEarlyTerminationClause({ leaseClauses: clauses }, clauseTopic), current: lease.moveOut });
     if (error) return res.status(400).json({ error });
     const fields = Object.fromEntries(MOVE_OUT_FIELDS.map((f) => [f, next[f] ?? null]));
     const status = body.setStatus === true ? MOVE_OUT_REASONS[next.reason]?.status : null;

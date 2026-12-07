@@ -12,8 +12,8 @@ const { settlementClosed } = require("../lib/settlement");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { documentTimeParts } = require("../lib/generateLeasePdf");
 const { buildAddendumPdf } = require("../lib/addendumPdf");
-const { KINDS, kindsFor, normalizeTerms, questionsLeft, addendumProblems, renderAddendum, terminationMoveOut, terminationFee, victimMoveOut, victimCharge, addendumEffects, tenantChange } = require("../lib/addenda");
-const { victimRule, victimOutcome } = require("../lib/victimNotice");
+const { KINDS, kindsFor, victimOnMoveOut, normalizeTerms, questionsLeft, addendumProblems, renderAddendum, terminationMoveOut, terminationFee, victimMoveOut, victimCharge, addendumEffects, tenantChange } = require("../lib/addenda");
+const { victimRule, victimOutcome, othersWhoStay } = require("../lib/victimNotice");
 const { parties, changeLine } = require("../lib/leaseParties");
 
 const SIGNED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
@@ -120,7 +120,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const state = lease.property?.state;
     return {
       canAdd: lease.stage === "SIGNED",
-      kinds: kindsFor(state).map(([key, k]) => ({ key, label: k.label })),
+      kinds: kindsFor(state, lease).map(([key, k]) => ({ key, label: k.label })),
       // The place's victim protection rule, for the notice's questions.
       victim: victimRule(state) ? { proofs: victimRule(state).proofs, law: victimRule(state).law } : null,
       // The pets on the lease's tenants, for a pet addendum to approve.
@@ -154,10 +154,19 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return;
     const kind = req.body?.kind;
     if (!KINDS[kind]) return res.status(400).json({ error: `kind must be one of: ${Object.keys(KINDS).join(", ")}` });
-    if (!kindsFor(lease.property?.state).some(([k]) => k === kind)) return res.status(400).json({ error: "This place's victim protection rules aren't in the app yet; use the Move-out card's \"Tenant used a legal right\"." });
+    // A victim protection notice: on the Addenda card while others stay, from
+    // the Move-out card for the only tenant (who is then filled in).
+    const soleVictim = kind === "VICTIM_NOTICE" && victimOnMoveOut(lease.property?.state, lease);
+    if (!soleVictim && !kindsFor(lease.property?.state, lease).some(([k]) => k === kind)) {
+      return res.status(400).json({ error: kind === "VICTIM_NOTICE" && victimRule(lease.property?.state) ? "No tenant is left on this lease to give the notice." : "This place's victim protection rules aren't in the app yet; use the Move-out card's \"Tenant used a legal right\"." });
+    }
     if (lease.stage !== "SIGNED") return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
-    const number = lease.addenda.reduce((n, a) => Math.max(n, a.number), 0) + 1;
-    await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : kind === "REFUND_SPLIT" ? { shares: parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ tenantId: lt.tenantId, percent: null })) } : {} } });
+    if (soleVictim && lease.addenda.some((a) => a.kind === "VICTIM_NOTICE" && a.stage === "DRAFT")) return res.status(409).json({ error: "The tenant's notice is already started on the Move-out card." });
+    // A record (never signed or shown to anyone) takes no addendum number, so
+    // the addenda the tenants see aren't numbered around it.
+    const number = KINDS[kind].recordOnly ? 0 : lease.addenda.filter((a) => !KINDS[a.kind]?.recordOnly).reduce((n, a) => Math.max(n, a.number), 0) + 1;
+    const sole = soleVictim ? othersWhoStay(lease, null)[0] : null;
+    await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : kind === "REFUND_SPLIT" ? { shares: parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ tenantId: lt.tenantId, percent: null })) } : sole ? { tenantId: sole.tenantId } : {} } });
     await send(res, lease.id, 201);
   });
 

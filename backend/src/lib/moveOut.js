@@ -16,12 +16,29 @@ const REASONS = {
   EARLY_AGREEMENT: { label: "Landlord and tenant signed an agreement to end it", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Agreement signed on", endsLabel: "Agreed end date" },
   EARLY_CLAUSE: { label: "Ended under the lease's early termination clause", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Notice given on", asksWho: "Who used it", endsLabel: "Termination date", needsClause: true },
   LANDLORD_VIOLATION_NOTICE: { label: "Landlord gave notice for a lease violation", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "Notice served on" },
-  TENANT_LEGAL_RIGHT: { label: "Tenant used a legal right (domestic violence, military orders, a care facility)", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Tenant's notice given on", endsLabel: "The date the law ends the tenancy" },
+  TENANT_LEGAL_RIGHT: { label: "Tenant used a legal right to end the lease early", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Tenant's notice given on", endsLabel: "The date the law ends the tenancy" },
   EVICTION: { label: "Eviction", status: "TERMINATED", rentFrom: "MOVED_OUT", noticeLabel: "First notice served on" },
   TENANT_LEFT: { label: "Tenant left without notice or agreement", status: "TERMINATED", rentFrom: "ASK" },
   TENANT_DIED: { label: "Tenant died", status: "TERMINATED", rentFrom: "TENANCY_ENDS", endsLabel: "The date the law ends the tenancy" },
 };
 const WHO = ["TENANT", "LANDLORD"];
+
+// "Tenant used a legal right": which one (Taylor, 2026-12-06). VICTIM is
+// offered only for the lease's only tenant, where the place's rule is built
+// (victimNotice.js); it's recorded from the tenant's notice, which fills this
+// card in. With other tenants staying it's on the Addenda card instead.
+const LEGAL_RIGHTS = {
+  VICTIM: "Domestic violence, sexual assault or stalking",
+  MILITARY: "Military orders",
+  CARE_FACILITY: "Moving into a care facility",
+  OTHER: "Something else",
+};
+const LEGAL_RIGHT_TOPICS = {
+  VICTIM: ["dv-lease-termination"],
+  MILITARY: ["servicemember-rights", "statutory-early-termination"],
+  CARE_FACILITY: ["statutory-early-termination"],
+  OTHER: ["statutory-early-termination"],
+};
 
 // Education the card shows for the lease's state, by topic.
 const EDUCATION_TOPICS = {
@@ -29,7 +46,7 @@ const EDUCATION_TOPICS = {
   TENANT_LEFT: ["abandonment-and-mitigation"],
   EARLY_CLAUSE: ["early-termination"],
   TERM_ENDED: ["automatic-renewal"],
-  TENANT_LEGAL_RIGHT: ["statutory-early-termination", "dv-lease-termination"],
+  TENANT_LEGAL_RIGHT: ["statutory-early-termination", "dv-lease-termination", "servicemember-rights"],
   TENANT_DIED: ["tenant-death"],
   stayedPastEnd: ["holdover", "holdover-rate"],
   deposit: ["security-deposit-return", "deposit-surrender-notice"],
@@ -111,6 +128,7 @@ function moveOutLeft(lease, mo) {
   const left = [];
   const r = REASONS[mo.reason];
   if (!r) return ["reason"];
+  if (mo.reason === "TENANT_LEGAL_RIGHT" && !mo.legalRight) left.push("legalRight");
   if (!mo.movedOutOn) left.push("movedOutOn");
   if (r.asksWho && mo.reason !== "TERM_ENDED" && !mo.noticeGivenBy) left.push("noticeGivenBy");
   if (r.rentFrom === "TENANCY_ENDS" && !mo.tenancyEndsOn && !mo.rentChargedThrough) left.push("tenancyEndsOn");
@@ -128,8 +146,13 @@ function moveOutLeft(lease, mo) {
 }
 
 // Refusals for a save (null when fine). `next` is the merged record.
-function validateMoveOut(lease, next, { earlyClause = null } = {}) {
+function validateMoveOut(lease, next, { earlyClause = null, current = null } = {}) {
   if (next.reason != null && !REASONS[next.reason]) return `reason must be one of: ${Object.keys(REASONS).join(", ")}`;
+  if (next.legalRight != null && !LEGAL_RIGHTS[next.legalRight]) return `legalRight must be one of: ${Object.keys(LEGAL_RIGHTS).join(", ")}`;
+  // A victim protection notice fills the card in from its record, and only from it.
+  if (current?.legalRight === "VICTIM" && (next.reason !== "TENANT_LEGAL_RIGHT" || next.legalRight !== "VICTIM")) return "This move-out comes from the tenant's recorded notice, so how it ended can't be changed.";
+  if (current?.legalRight !== "VICTIM" && next.legalRight === "VICTIM") return "Record the tenant's notice on this card first: it fills in how the tenancy ended.";
+  if (next.reason !== "TENANT_LEGAL_RIGHT") next.legalRight = null;
   if (next.noticeGivenBy != null && !WHO.includes(next.noticeGivenBy)) return `noticeGivenBy must be one of: ${WHO.join(", ")}`;
   const r = REASONS[next.reason];
   if (r?.needsClause && earlyClause === false) return "This lease has no early termination clause, so it can't have ended under one.";
@@ -163,6 +186,7 @@ function moveOutView(lease, mo) {
   return {
     ...mo,
     reasonLabel: r?.label || null,
+    legalRightLabel: mo.reason === "TENANT_LEGAL_RIGHT" ? LEGAL_RIGHTS[mo.legalRight] || null : null,
     endsLabel: r?.endsLabel || null,
     noticeLabel: r?.noticeLabel || null,
     asksWho: r?.asksWho || null,
@@ -209,6 +233,8 @@ function rentOverlaps(lease, others) {
 module.exports = {
   rentOverlaps,
   REASONS,
+  LEGAL_RIGHTS,
+  LEGAL_RIGHT_TOPICS,
   EDUCATION_TOPICS,
   RENT_AFTER_LEAVING_TOPICS,
   METHODS,

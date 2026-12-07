@@ -42,7 +42,13 @@ const KINDS = {
 };
 
 // The kinds offered on a lease in `state`.
-const kindsFor = (state) => Object.entries(KINDS).filter(([key]) => key !== "VICTIM_NOTICE" || victimRule(state));
+// The kinds the Addenda card offers. A victim protection notice is there only
+// while more than one tenant is on the lease; for the only tenant it's the
+// Move-out card's "Tenant used a legal right" (Taylor, 2026-12-06).
+const livingTenants = (lease) => othersWhoStay(lease, null);
+const kindsFor = (state, lease = null) => Object.entries(KINDS).filter(([key]) => key !== "VICTIM_NOTICE" || (victimRule(state) && (!lease || livingTenants(lease).length > 1)));
+// Whether the Move-out card offers the victim option: the only tenant, where the rule is built.
+const victimOnMoveOut = (state, lease) => Boolean(victimRule(state)) && livingTenants(lease).length === 1;
 
 // Each kind's answers: [key, type]. Yes/No answers start blank and count as
 // left until answered, like every Yes/No in the app.
@@ -675,6 +681,7 @@ function victimMoveOut(addendum, lease, moveOut) {
   if (moveOut?.reason && moveOut.reason !== "TENANT_LEGAL_RIGHT") return null;
   return {
     reason: "TENANT_LEGAL_RIGHT",
+    legalRight: "VICTIM",
     noticeGivenBy: "TENANT",
     noticeGivenOn: new Date(`${t.noticeDate}T00:00:00Z`),
     tenancyEndsOn: new Date(`${t.leaveDate}T00:00:00Z`),
@@ -714,7 +721,7 @@ function victimCharge(addendum, lease) {
   const t = addendum.terms || {};
   if (addendum.kind !== "VICTIM_NOTICE" || addendum.stage !== "SIGNED" || !(t.damagesAmount > 0)) return null;
   if (victimNoticeProblems({ addendum, lease }).refuse.length) return null;
-  return { addendumId: addendum.id, description: `Losses from ending the lease early (Addendum ${addendum.number})`, amount: Number(t.damagesAmount), dueDate: victimOutcome(addendum, lease)?.dueBy || null };
+  return { addendumId: addendum.id, description: "Losses from ending the lease early", amount: Number(t.damagesAmount), dueDate: victimOutcome(addendum, lease)?.dueBy || null };
 }
 
 // A signed termination agreement's fee, for the Settlement card's "Add charge".
@@ -768,6 +775,7 @@ function addendumEffects(addendum, lease) {
 module.exports = {
   KINDS,
   kindsFor,
+  victimOnMoveOut,
   FIELDS,
   normalizeTerms,
   questionsLeft,

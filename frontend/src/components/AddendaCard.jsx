@@ -482,7 +482,7 @@ function effectLine(e, number, terms = {}, names = {}) {
   return null;
 }
 
-function Addendum({ a, data, base, onChange, onSigned }) {
+export function Addendum({ a, data, base, onChange, onSigned }) {
   const api = useApi();
   const [t, setT] = useState(a.terms || {});
   const [dirty, setDirty] = useState(false);
@@ -768,7 +768,9 @@ export default function AddendaCard({ lease, data, onChange, onLeaseChanged }) {
   const [error, setError] = useState(null);
   const base = `/api/leases/${lease.id}/addenda`;
   if (!data) return null;
-  const left = data.addenda.filter((a) => a.stage === "DRAFT").reduce((n, a) => n + a.left.length, 0);
+  // The only tenant's victim protection notice is on the Move-out card (Taylor, 2026-12-06).
+  const shown = data.addenda.filter((a) => !(a.kind === "VICTIM_NOTICE" && a.outcome?.soleTenant));
+  const left = shown.filter((a) => a.stage === "DRAFT").reduce((n, a) => n + a.left.length, 0);
   const closed = Boolean(lease.settlement?.closedAs);
 
   async function start() {
@@ -790,8 +792,8 @@ export default function AddendaCard({ lease, data, onChange, onLeaseChanged }) {
       note="The signed lease doesn't change. A change after signing is an addendum: drafted here, locked for signing, then signed. Once signed, its terms reach Rent Tracker and the Move-out card from its date."
     >
       {error && <p className="text-red-700">{error}</p>}
-      {data.addenda.length === 0 && <p className="text-stone-500">None yet.</p>}
-      {data.addenda.map((a) => (
+      {shown.length === 0 && <p className="text-stone-500">None yet.</p>}
+      {shown.map((a) => (
         // Keyed by stage too, so the questions reset from the saved answers after a lock or cancel.
         <Addendum key={`${a.id}:${a.stage}`} a={a} data={data} base={base} onChange={onChange} onSigned={onLeaseChanged} />
       ))}

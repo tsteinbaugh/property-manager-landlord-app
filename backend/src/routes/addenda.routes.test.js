@@ -437,9 +437,15 @@ describe("addenda routes", () => {
   it("records the only tenant's victim protection notice: the tenancy ends, at most one month's rent with a statement in 30 days, the document kept", async () => {
     const id = await victim();
     let a = (await request(app).get(base())).body;
-    expect(a.kinds.map((k) => k.key)).toContain("VICTIM_NOTICE");
-    expect(a.addenda[0]).toMatchObject({ recordOnly: true, left: ["tenantId", "noticeDate", "leaveDate", "proofKind"] });
-    expect((await request(app).post(`${base()}/${id}/record`).send({})).body.error).toMatch(/4 left/);
+    // The only tenant: started from the Move-out card, not offered on the Addenda card (Taylor, 2026-12-06).
+    expect(a.kinds.map((k) => k.key)).not.toContain("VICTIM_NOTICE");
+    expect((await request(app).get(`/api/leases/${lease.id}`)).body.moveOutLegalRights.map((r) => r.key)).toEqual(["VICTIM", "MILITARY", "CARE_FACILITY", "OTHER"]);
+    expect((await request(app).post(base()).send({ kind: "VICTIM_NOTICE" })).status).toBe(409);
+    // Filled in with the only tenant, and no addendum number (it's a record).
+    expect(a.addenda[0]).toMatchObject({ recordOnly: true, number: 0, terms: { tenantId: tenant.id }, left: ["noticeDate", "leaveDate", "proofKind"] });
+    expect((await request(app).post(`${base()}/${id}/record`).send({})).body.error).toMatch(/3 left/);
+    // The Move-out card can't say "victim" by itself: only the record fills that in.
+    expect((await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TENANT_LEGAL_RIGHT", legalRight: "VICTIM" })).body.error).toMatch(/Record the tenant's notice/);
     await request(app).put(`${base()}/${id}`).send({ tenantId: tenant.id, noticeDate: "2026-11-20", leaveDate: "2026-11-30", proofKind: "AFFIDAVIT" });
     expect((await request(app).post(`${base()}/${id}/proof/confirm`).send({ key: `leases/${lease.id}/addenda/${id}/confidential/x.pdf`, fileName: "affidavit.pdf" })).status).toBe(201);
     // Never printed or signed.
@@ -452,7 +458,9 @@ describe("addenda routes", () => {
     expect(a.text.paragraphs.join(" ")).toMatch(/at most one month's rent \(\$1,800\.00\).*by December 30, 2026/);
     expect(a.effects.map((e) => e.term)).toEqual(["tenantLeft", "victimChargeLimit"]);
     const mo = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
-    expect(mo).toMatchObject({ reason: "TENANT_LEGAL_RIGHT", noticeGivenBy: "TENANT", addendumId: id });
+    expect(mo).toMatchObject({ reason: "TENANT_LEGAL_RIGHT", legalRight: "VICTIM", noticeGivenBy: "TENANT", addendumId: id });
+    expect((await request(app).put(`/api/leases/${lease.id}/move-out`).send({ legalRight: "OTHER" })).body.error).toMatch(/comes from the tenant's recorded notice/);
+    expect((await request(app).put(`/api/leases/${lease.id}/move-out`).send({ movedOutOn: "2026-11-30" })).status).toBe(200);
     expect(mo.tenancyEndsOn.toISOString().slice(0, 10)).toBe("2026-11-30");
     // The only tenant stays on the record; the Move-out card ends the tenancy and the settlement is theirs.
     expect(await prisma.leaseTenant.findFirst({ where: { leaseId: lease.id, tenantId: tenant.id } })).toMatchObject({ leftOn: null, released: null });
@@ -468,8 +476,8 @@ describe("addenda routes", () => {
     const ok = await later({ damagesAmount: 1200, damagesStatementSentOn: "2026-12-20", tenantId: "someone-else" });
     expect(ok.status).toBe(200);
     expect(ok.body.addenda[0].terms.tenantId).toBe(tenant.id);
-    expect(ok.body.terminationFees).toEqual([{ addendumId: id, description: "Losses from ending the lease early (Addendum 1)", amount: 1200, dueDate: "2027-02-28" }]);
-    const charge = (amount) => request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Losses from ending the lease early (Addendum 1)", amount, addendumId: id });
+    expect(ok.body.terminationFees).toEqual([{ addendumId: id, description: "Losses from ending the lease early", amount: 1200, dueDate: "2027-02-28" }]);
+    const charge = (amount) => request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Losses from ending the lease early", amount, addendumId: id });
     expect((await charge(1500)).status).toBe(400);
     expect((await charge(1200)).status).toBe(201);
     const settlement = await request(app).get(`/api/leases/${lease.id}/settlement`);
@@ -483,6 +491,9 @@ describe("addenda routes", () => {
     const sam = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Sam", lastName: "Lee", applicationStatus: "APPROVED" } });
     await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: sam.id, role: "CO_TENANT" } });
     await prisma.deposit.create({ data: { userId: user.id, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, type: "SECURITY", amountHeld: "1800.00", dateReceived: new Date("2026-08-20") } });
+    // More than one tenant: on the Addenda card, and not offered on the Move-out card.
+    expect((await request(app).get(base())).body.kinds.map((k) => k.key)).toContain("VICTIM_NOTICE");
+    expect((await request(app).get(`/api/leases/${lease.id}`)).body.moveOutLegalRights.map((r) => r.key)).toEqual(["MILITARY", "CARE_FACILITY", "OTHER"]);
     const id = await victim({ tenantId: tenant.id, noticeDate: "2026-11-20", leaveDate: "2026-11-30", proofKind: "NOT_YET" });
     let a = (await request(app).get(base())).body.addenda[0];
     expect(a.left).toEqual(["proofRequestedOn", "responsibleOnLease"]);

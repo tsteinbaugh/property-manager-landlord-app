@@ -647,8 +647,11 @@ model LeaseMoveOut {
   fileName               String?
   documentKey            String?
   uploadedAt             DateTime?
-  // The signed termination agreement addendum that filled this record in (2026-12-04).
+  // The signed termination agreement addendum that filled this record in (2026-12-04),
+  // or the only tenant's recorded victim protection notice (2026-12-06).
   addendumId             String?
+  // For "Tenant used a legal right": which one (moveOut.js LEGAL_RIGHTS; Taylor, 2026-12-06).
+  legalRight             String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

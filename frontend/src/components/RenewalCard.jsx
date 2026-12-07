@@ -207,8 +207,9 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
         </span>
         {owedNow > 0 && <span className="text-xs font-medium text-amber-800">Owed: {money(owedNow)}</span>}
         {!decided && passed.length > 0 && <span className="text-xs font-medium text-red-700">{passed.map((d) => `${d.label.toLowerCase()} was due ${formatDay(d.by)}`).join("; ")}</span>}
-        <button type="button" onClick={() => setOpen(!open)} className={editButton}>
-          {open ? "Close" : "Lease end"}
+        {/* Easy to find: the way to renew, go month to month or move out (Taylor, 2026-12-06). */}
+        <button type="button" onClick={() => setOpen(!open)} className={open ? editButton : "rounded-lg border border-emerald-700 px-3 py-1 text-sm font-medium text-emerald-800 hover:bg-emerald-50"}>
+          {open ? "Close" : "Lease end: renew or move out"}
         </button>
       </div>
 
