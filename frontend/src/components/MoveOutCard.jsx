@@ -361,6 +361,8 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, onAddendaC
     // The victim option is recorded from the tenant's notice, not saved here.
     const victimRecorded = mo?.legalRight === "VICTIM";
     const victimPick = draft.reason === "TENANT_LEGAL_RIGHT" && draft.legalRight === "VICTIM" && !victimRecorded;
+    // Nothing else is asked until "Which one?" is answered (Taylor, 2026-12-06).
+    const needsWhich = draft.reason === "TENANT_LEGAL_RIGHT" && !draft.legalRight;
     return (
       <CardFrame id="move-out" title="Move-out" alwaysEditable>
         <form onSubmit={save} className="space-y-4">
@@ -375,19 +377,23 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, onAddendaC
           </label>
           {draft.reason === "TENANT_LEGAL_RIGHT" && (
             <div>
-              <p className="mb-1 font-medium text-stone-700">Which one?</p>
-              {(lease.moveOutLegalRights || []).map((x) => (
-                <label key={x.key} className="flex items-start gap-2">
-                  <input type="radio" disabled={victimRecorded} checked={draft.legalRight === x.key} onChange={() => setDraft({ ...draft, legalRight: x.key })} className="mt-1 h-4 w-4 border-stone-300" />
-                  <span className="text-stone-700">{x.label}</span>
-                </label>
-              ))}
+              <label className="block">
+                <span className="mb-1 block font-medium text-stone-700">Which one?</span>
+                <select value={draft.legalRight || ""} disabled={victimRecorded} onChange={(e) => setDraft({ ...draft, legalRight: e.target.value || null })} className={inputClass("w-full")}>
+                  <option value="">Pick one</option>
+                  {(lease.moveOutLegalRights || []).map((x) => (
+                    <option key={x.key} value={x.key}>
+                      {x.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {victimRecorded && <p className="mt-1 text-xs text-stone-500">From the tenant's recorded notice, so it can't be changed.</p>}
             </div>
           )}
-          {victimPick ? (
+          {victimPick || needsWhich ? (
             <>
-              <VictimRecord lease={lease} addenda={addenda} onAddendaChange={onAddendaChange} onRecorded={() => { setDraft(null); onSaved(); }} />
+              {victimPick && <VictimRecord lease={lease} addenda={addenda} onAddendaChange={onAddendaChange} onRecorded={() => { setDraft(null); onSaved(); }} />}
               <button
                 type="button"
                 onClick={() => {
@@ -396,7 +402,7 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, onAddendaC
                 }}
                 className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
               >
-                Close
+                {victimPick ? "Close" : "Cancel"}
               </button>
             </>
           ) : (

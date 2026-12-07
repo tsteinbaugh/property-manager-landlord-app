@@ -160,7 +160,8 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (!soleVictim && !kindsFor(lease.property?.state, lease).some(([k]) => k === kind)) {
       return res.status(400).json({ error: kind === "VICTIM_NOTICE" && victimRule(lease.property?.state) ? "No tenant is left on this lease to give the notice." : "This place's victim protection rules aren't in the app yet; use the Move-out card's \"Tenant used a legal right\"." });
     }
-    if (lease.stage !== "SIGNED") return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
+    // The only tenant's notice goes with the Move-out card, which records any lease's move-out.
+    if (lease.stage !== "SIGNED" && !soleVictim) return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
     if (soleVictim && lease.addenda.some((a) => a.kind === "VICTIM_NOTICE" && a.stage === "DRAFT")) return res.status(409).json({ error: "The tenant's notice is already started on the Move-out card." });
     // A record (never signed or shown to anyone) takes no addendum number, so
     // the addenda the tenants see aren't numbered around it.
