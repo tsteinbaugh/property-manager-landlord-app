@@ -83,7 +83,7 @@ function Education({ rows, state }) {
 
 // Where one tenant went, saved on the tenant (it's needed for the deposit and
 // for where a former tenant can be sued).
-function WhereTheyWent({ lt, onSaved }) {
+function WhereTheyWent({ lt, onSaved, confidential = false }) {
   const api = useApi();
   const t = lt.tenant;
   const [form, setForm] = useState(null);
@@ -112,6 +112,7 @@ function WhereTheyWent({ lt, onSaved }) {
           <Link to={`/tenants/${t.id}`} className="font-medium text-emerald-700 hover:underline">
             {name}
           </Link>
+          {confidential && <p className="text-xs font-medium text-red-700">Confidential: don't share where this tenant went with anyone, the other tenants included, without their written consent or a court order.</p>}
           {t.forwardingAddress ? (
             <p className="whitespace-pre-line text-stone-700">
               {t.forwardingAddress}
@@ -549,11 +550,23 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
       {/* A termination agreement made in the app: the signed addendum is the paper (2026-12-04). */}
       {mo.addendumId && (
         <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-2">
-          <p className="font-medium text-stone-800">The signed agreement</p>
-          <a href="#addenda" className="text-emerald-700 hover:underline">
-            Addendum {(addenda?.addenda || []).find((a) => a.id === mo.addendumId)?.number ?? ""}, under Addenda
-          </a>
-          <span className="text-xs text-stone-500">Its end date and signing date filled in this card.</span>
+          {(addenda?.addenda || []).find((a) => a.id === mo.addendumId)?.recordOnly ? (
+            <>
+              <p className="font-medium text-stone-800">The tenant's notice</p>
+              <a href="#addenda" className="text-emerald-700 hover:underline">
+                Your record of it, under Addenda
+              </a>
+              <span className="text-xs text-stone-500">Its notice and move-out dates filled in this card.</span>
+            </>
+          ) : (
+            <>
+              <p className="font-medium text-stone-800">The signed agreement</p>
+              <a href="#addenda" className="text-emerald-700 hover:underline">
+                Addendum {(addenda?.addenda || []).find((a) => a.id === mo.addendumId)?.number ?? ""}, under Addenda
+              </a>
+              <span className="text-xs text-stone-500">Its end date and signing date filled in this card.</span>
+            </>
+          )}
         </div>
       )}
       {paperLabel && !mo.addendumId && (
@@ -585,7 +598,7 @@ export default function MoveOutCard({ lease, onSaved, addenda = null, startOpen 
       <div className="border-t border-stone-100 pt-2">
         <p className="font-medium text-stone-800">Where they went</p>
         <div className="divide-y divide-stone-100">
-          {tenants.length ? tenants.map((lt) => <WhereTheyWent key={lt.id} lt={lt} onSaved={onSaved} />) : <p className="py-2 text-stone-500">No tenants on this lease.</p>}
+          {tenants.length ? tenants.map((lt) => <WhereTheyWent key={lt.id} lt={lt} onSaved={onSaved} confidential={(lease.addressConfidential || []).includes(lt.tenantId)} />) : <p className="py-2 text-stone-500">No tenants on this lease.</p>}
         </div>
       </div>
       <Education rows={education} state={state} />

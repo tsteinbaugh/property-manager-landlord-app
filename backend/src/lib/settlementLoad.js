@@ -7,6 +7,7 @@ const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
 const { computeSettlement } = require("./settlement");
 const { depositReturnDeadline } = require("./depositReturn");
 const { refundSplit } = require("./addenda");
+const { confidentialTenants } = require("./victimNotice");
 const { renewalChain, chargesForLeases, settlementTenantCharges } = require("./tenantCharges");
 const { rentOwedFor } = require("./owedAtRenewal");
 
@@ -114,7 +115,7 @@ function depositReturnView(lease, figures) {
     deadline,
     guide,
     status: depositReturnStatus({ deadline, settlement: s }),
-    tenants: tenants.map((t) => ({ id: t.id, name: fullName(t), forwardingAddress: t.forwardingAddress || null, mailingAddress: t.mailingAddress || null, email: t.email || null })),
+    tenants: tenants.map((t) => ({ id: t.id, name: fullName(t), forwardingAddress: t.forwardingAddress || null, mailingAddress: t.mailingAddress || null, email: t.email || null, addressConfidential: confidentialTenants(lease.addenda || []).includes(t.id) })),
     // A signed "How the deposit refund is split" addendum is the tenants'
     // written agreement: the refund goes to each by share (2026-12-04).
     refundSplit: split,

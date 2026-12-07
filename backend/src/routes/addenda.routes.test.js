@@ -424,4 +424,91 @@ describe("addenda routes", () => {
     const renewalTenants = await prisma.leaseTenant.findMany({ where: { leaseId: renewal.body.id ?? renewal.body.lease?.id } });
     expect(renewalTenants.map((r) => r.tenantId)).toEqual([tenant.id]);
   });
+
+  // A tenant leaving under Colorado's victim protection law (C.R.S. 38-12-402; 2026-12-06).
+  const victim = async (terms) => {
+    const created = await request(app).post(base()).send({ kind: "VICTIM_NOTICE" });
+    expect(created.status).toBe(201);
+    const id = created.body.addenda.at(-1).id;
+    if (terms) expect((await request(app).put(`${base()}/${id}`).send(terms)).status).toBe(200);
+    return id;
+  };
+
+  it("records the only tenant's victim protection notice: the tenancy ends, at most one month's rent with a statement in 30 days, the document kept", async () => {
+    const id = await victim();
+    let a = (await request(app).get(base())).body;
+    expect(a.kinds.map((k) => k.key)).toContain("VICTIM_NOTICE");
+    expect(a.addenda[0]).toMatchObject({ recordOnly: true, left: ["tenantId", "noticeDate", "leaveDate", "proofKind"] });
+    expect((await request(app).post(`${base()}/${id}/record`).send({})).body.error).toMatch(/4 left/);
+    await request(app).put(`${base()}/${id}`).send({ tenantId: tenant.id, noticeDate: "2026-11-20", leaveDate: "2026-11-30", proofKind: "AFFIDAVIT" });
+    expect((await request(app).post(`${base()}/${id}/proof/confirm`).send({ key: `leases/${lease.id}/addenda/${id}/confidential/x.pdf`, fileName: "affidavit.pdf" })).status).toBe(201);
+    // Never printed or signed.
+    expect((await request(app).post(`${base()}/${id}/lock`).send({})).status).toBe(409);
+    expect((await request(app).post(`${base()}/${id}/generate-document`).send({})).status).toBe(409);
+    const rec = await request(app).post(`${base()}/${id}/record`).send({});
+    expect(rec.status).toBe(200);
+    a = rec.body.addenda[0];
+    expect(a).toMatchObject({ stage: "SIGNED", outcome: { soleTenant: true, chargeLimit: 1800, statementBy: "2026-12-30", dueBy: "2027-02-28" } });
+    expect(a.text.paragraphs.join(" ")).toMatch(/at most one month's rent \(\$1,800\.00\).*by December 30, 2026/);
+    expect(a.effects.map((e) => e.term)).toEqual(["tenantLeft", "victimChargeLimit"]);
+    const mo = await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } });
+    expect(mo).toMatchObject({ reason: "TENANT_LEGAL_RIGHT", noticeGivenBy: "TENANT", addendumId: id });
+    expect(mo.tenancyEndsOn.toISOString().slice(0, 10)).toBe("2026-11-30");
+    // The only tenant stays on the record; the Move-out card ends the tenancy and the settlement is theirs.
+    expect(await prisma.leaseTenant.findFirst({ where: { leaseId: lease.id, tenantId: tenant.id } })).toMatchObject({ leftOn: null, released: null });
+    // The document is kept for good once recorded.
+    expect((await request(app).delete(`${base()}/${id}/proof`)).status).toBe(409);
+    expect((await request(app).post(`${base()}/${id}/proof/upload-url`).send({ fileName: "b.pdf", contentType: "application/pdf" })).status).toBe(409);
+    expect((await request(app).delete(`${base()}/${id}`)).status).toBe(409);
+    // The losses: at most one month's rent, only with the statement within 30 days of moving out.
+    const later = (b) => request(app).post(`${base()}/${id}/update-record`).send(b);
+    expect((await later({ damagesAmount: 2000, damagesStatementSentOn: "2026-12-20" })).body.error).toMatch(/at most one month's rent \(\$1,800\.00\)/);
+    expect((await later({ damagesAmount: 1200 })).body.error).toMatch(/written statement/);
+    expect((await later({ damagesAmount: 1200, damagesStatementSentOn: "2027-01-05" })).body.error).toMatch(/by December 30, 2026/);
+    const ok = await later({ damagesAmount: 1200, damagesStatementSentOn: "2026-12-20", tenantId: "someone-else" });
+    expect(ok.status).toBe(200);
+    expect(ok.body.addenda[0].terms.tenantId).toBe(tenant.id);
+    expect(ok.body.terminationFees).toEqual([{ addendumId: id, description: "Losses from ending the lease early (Addendum 1)", amount: 1200, dueDate: "2027-02-28" }]);
+    const charge = (amount) => request(app).post(`/api/leases/${lease.id}/settlement/charges`).send({ description: "Losses from ending the lease early (Addendum 1)", amount, addendumId: id });
+    expect((await charge(1500)).status).toBe(400);
+    expect((await charge(1200)).status).toBe(201);
+    const settlement = await request(app).get(`/api/leases/${lease.id}/settlement`);
+    expect(settlement.body.depositReturn.tenants).toMatchObject([{ name: "Jamie Rivera", addressConfidential: true }]);
+    // Where they went is confidential everywhere it shows.
+    expect((await request(app).get(`/api/leases/${lease.id}`)).body.addressConfidential).toEqual([tenant.id]);
+    expect((await request(app).get(`/api/tenants/${tenant.id}`)).body.addressConfidential).toBe(true);
+  });
+
+  it("with another tenant staying: the victim-survivor is released, nothing is charged, and the full deposit goes back to them when the person responsible is on the lease", async () => {
+    const sam = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Sam", lastName: "Lee", applicationStatus: "APPROVED" } });
+    await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: sam.id, role: "CO_TENANT" } });
+    await prisma.deposit.create({ data: { userId: user.id, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, type: "SECURITY", amountHeld: "1800.00", dateReceived: new Date("2026-08-20") } });
+    const id = await victim({ tenantId: tenant.id, noticeDate: "2026-11-20", leaveDate: "2026-11-30", proofKind: "NOT_YET" });
+    let a = (await request(app).get(base())).body.addenda[0];
+    expect(a.left).toEqual(["proofRequestedOn", "responsibleOnLease"]);
+    expect(a.problems.warn.join(" ")).toMatch(/ask for it in writing; they then have 7 days/);
+    await request(app).put(`${base()}/${id}`).send({ proofRequestedOn: "2026-11-21", responsibleOnLease: true });
+    expect((await request(app).get(base())).body.addenda[0].left).toEqual(["refundAmount", "refundDueDate"]);
+    expect((await request(app).put(`${base()}/${id}`).send({ refundAmount: 2000, refundDueDate: "2026-12-30" })).body.error).toMatch(/more than the \$1,800\.00/);
+    await request(app).put(`${base()}/${id}`).send({ refundAmount: 1800, refundDueDate: "2026-12-30" });
+    const rec = await request(app).post(`${base()}/${id}/record`).send({});
+    expect(rec.status).toBe(200);
+    a = rec.body.addenda[0];
+    expect(a.outcome).toMatchObject({ soleTenant: false, chargeLimit: 0, depositToVictim: true, proofDueBy: "2026-11-28" });
+    expect(a.effects.map((e) => e.term)).toEqual(["tenantLeft", "victimNoCharge", "victimProofDue", "depositRefund"]);
+    expect(a.text.paragraphs.join(" ")).toMatch(/Other tenants stay.*may not collect anything from Jamie Rivera/);
+    expect(await prisma.leaseMoveOut.findUnique({ where: { leaseId: lease.id } })).toBeNull();
+    expect(rec.body.tenants.map((t) => t.name)).toEqual(["Sam Lee"]);
+    expect(await prisma.leaseTenant.findFirst({ where: { leaseId: lease.id, tenantId: tenant.id } })).toMatchObject({ released: true, leftByAddendumId: id });
+    expect((await request(app).post(`${base()}/${id}/update-record`).send({ damagesAmount: 500, damagesStatementSentOn: "2026-12-10" })).body.error).toMatch(/Another tenant stays/);
+    expect((await request(app).post(`${base()}/${id}/update-record`).send({ proofKind: "PROTECTION_ORDER" })).status).toBe(200);
+    expect((await request(app).post(`${base()}/${id}/record-refund`).send({ paidOn: "2026-12-10" })).status).toBe(200);
+    expect(Number((await prisma.deposit.findFirst({ where: { leaseId: lease.id, type: "SECURITY" } })).amountHeld)).toBe(0);
+  });
+
+  it("offers the victim protection notice only where the place's rule is built", async () => {
+    await prisma.property.update({ where: { id: property.id }, data: { state: "WY" } });
+    expect((await request(app).get(base())).body.kinds.map((k) => k.key)).not.toContain("VICTIM_NOTICE");
+    expect((await request(app).post(base()).send({ kind: "VICTIM_NOTICE" })).body.error).toMatch(/Move-out card/);
+  });
 });

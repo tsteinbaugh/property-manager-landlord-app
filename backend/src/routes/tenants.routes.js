@@ -180,8 +180,9 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
     if (!tenant || tenant.userId !== req.currentUser.id) {
       return res.status(404).json({ error: "Tenant not found" });
     }
-
-    res.json(tenant);
+    // A recorded victim protection notice makes where they went confidential.
+    const notice = await prisma.leaseAddendum.findFirst({ where: { kind: "VICTIM_NOTICE", stage: "SIGNED", terms: { path: ["tenantId"], equals: tenant.id } }, select: { id: true } });
+    res.json({ ...tenant, addressConfidential: Boolean(notice) });
   });
 
   router.put("/:id", async (req, res) => {

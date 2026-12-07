@@ -12,7 +12,8 @@ const { settlementClosed } = require("../lib/settlement");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { documentTimeParts } = require("../lib/generateLeasePdf");
 const { buildAddendumPdf } = require("../lib/addendumPdf");
-const { KINDS, normalizeTerms, questionsLeft, addendumProblems, renderAddendum, terminationMoveOut, terminationFee, addendumEffects, tenantChange } = require("../lib/addenda");
+const { KINDS, kindsFor, normalizeTerms, questionsLeft, addendumProblems, renderAddendum, terminationMoveOut, terminationFee, victimMoveOut, victimCharge, addendumEffects, tenantChange } = require("../lib/addenda");
+const { victimRule, victimOutcome } = require("../lib/victimNotice");
 const { parties, changeLine } = require("../lib/leaseParties");
 
 const SIGNED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
@@ -29,6 +30,7 @@ const EDUCATION = {
   REFUND_SPLIT: ["security-deposit-return"],
   ADD_TENANT: ["cotenant-add", "cotenant-deposit-share"],
   RELEASE_TENANT: ["cotenant-release", "cotenant-deposit-share"],
+  VICTIM_NOTICE: ["dv-lease-termination", "dv-qualifying-documents", "dv-confidentiality", "dv-deposit-timing"],
   CUSTOM: [],
 };
 const fullName = (t) => [t?.firstName, t?.lastName].filter(Boolean).join(" ");
@@ -103,9 +105,13 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       generatedDocumentAt: a.generatedDocumentAt,
       hasGeneratedDocument: Boolean(a.generatedDocumentKey),
       signedCopy: a.documentKey ? { fileName: a.documentFileName, uploadedAt: a.documentUploadedAt } : null,
-      left: draft ? questionsLeft(a.kind, a.terms) : [],
-      problems: draft ? (({ refuse, warn, hold }) => ({ refuse: [...refuse, ...hold], warn }))(problemsFor(a, lease)) : { refuse: [], warn: [] },
-      text: draft ? render(a, lease) : a.frozen,
+      recordOnly: Boolean(KINDS[a.kind]?.recordOnly),
+      left: draft ? questionsLeft(a.kind, a.terms, lease) : [],
+      problems: draft || a.kind === "VICTIM_NOTICE" ? (({ refuse, warn, hold }) => ({ refuse: [...refuse, ...hold], warn }))(problemsFor(a, lease)) : { refuse: [], warn: [] },
+      // A recorded victim notice keeps reading live: its later answers (the
+      // document, the losses statement) change what it says.
+      text: draft || a.kind === "VICTIM_NOTICE" ? render(a, lease) : a.frozen,
+      outcome: a.kind === "VICTIM_NOTICE" ? victimOutcome(a, lease) : null,
       effects: addendumEffects(a, lease),
     };
   }
@@ -114,7 +120,9 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const state = lease.property?.state;
     return {
       canAdd: lease.stage === "SIGNED",
-      kinds: Object.entries(KINDS).map(([key, k]) => ({ key, label: k.label })),
+      kinds: kindsFor(state).map(([key, k]) => ({ key, label: k.label })),
+      // The place's victim protection rule, for the notice's questions.
+      victim: victimRule(state) ? { proofs: victimRule(state).proofs, law: victimRule(state).law } : null,
       // The pets on the lease's tenants, for a pet addendum to approve.
       pets: parties(lease.leaseTenants).flatMap((lt) => (lt.tenant?.pets || []).map((p) => ({ id: p.id, name: p.name, type: p.type, breed: p.breed, tenantId: lt.tenantId, tenantName: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") }))),
       // Everyone still bound by the lease, with when they joined or left.
@@ -127,7 +135,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       education: state ? Object.fromEntries(Object.entries(EDUCATION).map(([k, topics]) => [k, topics.length ? stateEducationOn(state, topics) : []])) : {},
       addenda: lease.addenda.map((a) => view(a, lease)),
       // Fees from signed termination agreements, for the Settlement card's "Add charge".
-      terminationFees: lease.addenda.map(terminationFee).filter(Boolean),
+      terminationFees: [...lease.addenda.map(terminationFee), ...lease.addenda.map((a) => victimCharge(a, lease))].filter(Boolean),
     };
   }
 
@@ -146,6 +154,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return;
     const kind = req.body?.kind;
     if (!KINDS[kind]) return res.status(400).json({ error: `kind must be one of: ${Object.keys(KINDS).join(", ")}` });
+    if (!kindsFor(lease.property?.state).some(([k]) => k === kind)) return res.status(400).json({ error: "This place's victim protection rules aren't in the app yet; use the Move-out card's \"Tenant used a legal right\"." });
     if (lease.stage !== "SIGNED") return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
     const number = lease.addenda.reduce((n, a) => Math.max(n, a.number), 0) + 1;
     await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : kind === "REFUND_SPLIT" ? { shares: parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ tenantId: lt.tenantId, percent: null })) } : {} } });
@@ -181,15 +190,17 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return;
     const a = findAddendum(lease, req, res);
     if (!a) return;
-    if (a.stage !== "DRAFT") return res.status(409).json({ error: a.stage === "SIGNED" ? "A signed addendum is kept for good." : "Cancel signing before deleting this addendum." });
+    if (a.stage !== "DRAFT") return res.status(409).json({ error: a.stage === "SIGNED" ? (KINDS[a.kind]?.recordOnly ? "A recorded notice is kept for good." : "A signed addendum is kept for good.") : "Cancel signing before deleting this addendum." });
     if (a.generatedDocumentKey) await r2.deleteObject(a.generatedDocumentKey);
+    if (a.documentKey) await r2.deleteObject(a.documentKey);
     await prisma.leaseAddendum.delete({ where: { id: a.id } });
     await send(res, lease.id);
   });
 
   // What holds the PDF: questions left, or a limit the amounts break.
   function pdfHold(a, lease) {
-    const left = questionsLeft(a.kind, a.terms);
+    if (KINDS[a.kind]?.recordOnly) return "This is your record of the tenant's notice: it's recorded, never printed or signed.";
+    const left = questionsLeft(a.kind, a.terms, lease);
     if (left.length) return `Answer every question first (${left.length} left).`;
     const { refuse, hold } = problemsFor(a, lease);
     return refuse.length || hold.length ? [...refuse, ...hold].join(" ") : null;
@@ -364,7 +375,8 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const a = findAddendum(lease, req, res);
     if (!a) return;
     const t = a.terms || {};
-    if (a.kind !== "RELEASE_TENANT" || a.stage !== "SIGNED" || t.depositShare !== "REFUNDED" || !(t.refundAmount > 0)) return res.status(409).json({ error: "Only a signed addendum refunding part of the deposit has a refund to record." });
+    const refunds = a.kind === "RELEASE_TENANT" ? t.depositShare === "REFUNDED" : a.kind === "VICTIM_NOTICE" ? Boolean(victimOutcome(a, lease)?.depositToVictim) : false;
+    if (!refunds || a.stage !== "SIGNED" || !(t.refundAmount > 0)) return res.status(409).json({ error: "Only a signed addendum refunding part of the deposit has a refund to record." });
     if (t.refundRecordedOn) return res.status(409).json({ error: "This refund is already recorded." });
     const on = String(req.body?.paidOn || "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(new Date(on).getTime())) return res.status(400).json({ error: "paidOn must be a date" });
@@ -374,6 +386,104 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       prisma.deposit.update({ where: { id: heldRow.id }, data: { amountHeld: Math.round((Number(heldRow.amountHeld) - Number(t.refundAmount)) * 100) / 100 } }),
       prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, refundRecordedOn: on } } }),
     ]);
+    await send(res, lease.id);
+  });
+
+  // A tenant's notice under a victim protection law (lib/victimNotice.js):
+  // recorded, not signed. Recording applies it: the tenant leaves and is
+  // released, and if no other tenant stays the Move-out card fills in.
+  router.post("/:addendumId/record", async (req, res) => {
+    const lease = await loadLease(req, res, { write: true });
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    if (a.kind !== "VICTIM_NOTICE") return res.status(409).json({ error: "Only a tenant's notice is recorded; an addendum is locked and signed." });
+    if (a.stage !== "DRAFT") return res.status(409).json({ error: "This notice is already recorded." });
+    const left = questionsLeft(a.kind, a.terms, lease);
+    if (left.length) return res.status(409).json({ error: `Answer every question first (${left.length} left).` });
+    const { refuse, hold } = problemsFor(a, lease);
+    if (refuse.length || hold.length) return res.status(409).json({ error: [...refuse, ...hold].join(" ") });
+    const recordedAt = new Date();
+    const moveOut = victimMoveOut(a, lease, lease.moveOut);
+    const change = tenantChange(a, lease);
+    await prisma.$transaction([
+      prisma.leaseAddendum.update({ where: { id: a.id }, data: { stage: "SIGNED", signedAt: recordedAt, frozen: render(a, lease) } }),
+      ...(moveOut ? [prisma.leaseMoveOut.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, ...moveOut }, update: moveOut })] : []),
+      ...(change?.update ? [prisma.leaseTenant.update(change.update)] : []),
+    ]);
+    await send(res, lease.id);
+  });
+
+  // After recording, only what arrives later changes: the document, the
+  // written statement of losses and the amount, and notes.
+  const LATER = ["proofKind", "proofRequestedOn", "damagesAmount", "damagesStatementSentOn", "notes"];
+  router.post("/:addendumId/update-record", async (req, res) => {
+    const lease = await loadLease(req, res, { write: true });
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    if (a.kind !== "VICTIM_NOTICE" || a.stage !== "SIGNED") return res.status(409).json({ error: "Only a recorded notice is updated this way." });
+    const body = Object.fromEntries(Object.entries(req.body || {}).filter(([k]) => LATER.includes(k)));
+    const { terms, error } = normalizeTerms(a.kind, body, a.terms || {});
+    if (error) return res.status(400).json({ error });
+    const { refuse } = problemsFor({ ...a, terms }, lease);
+    if (refuse.length) return res.status(400).json({ error: refuse.join(" ") });
+    await prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms } });
+    await send(res, lease.id);
+  });
+
+  // The tenant's document, kept confidential: private storage, shown only on
+  // this record, never in a PDF, report or attachment list. It can arrive
+  // after recording (the law gives the tenant days after a written request).
+  const PROOF_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/heic", "image/heif"];
+  router.post("/:addendumId/proof/upload-url", async (req, res) => {
+    const lease = await loadLease(req, res, { write: true });
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    if (a.kind !== "VICTIM_NOTICE") return res.status(409).json({ error: "Only a tenant's notice has a document of proof." });
+    if (a.stage === "SIGNED" && a.documentKey) return res.status(409).json({ error: "The document is kept for good once the notice is recorded." });
+    const { fileName, contentType } = req.body || {};
+    if (!fileName || !contentType) return res.status(400).json({ error: "Missing required field(s): fileName, contentType" });
+    if (!PROOF_TYPES.includes(contentType)) return res.status(400).json({ error: "Upload a PDF or a photo of the document." });
+    const key = `leases/${lease.id}/addenda/${a.id}/confidential/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+
+  router.post("/:addendumId/proof/confirm", async (req, res) => {
+    const lease = await loadLease(req, res, { write: true });
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    if (a.kind !== "VICTIM_NOTICE") return res.status(409).json({ error: "Only a tenant's notice has a document of proof." });
+    if (a.stage === "SIGNED" && a.documentKey) return res.status(409).json({ error: "The document is kept for good once the notice is recorded." });
+    const { key, fileName } = req.body || {};
+    if (!key || !fileName) return res.status(400).json({ error: "Missing required field(s): key, fileName" });
+    if (!key.startsWith(`leases/${lease.id}/addenda/${a.id}/confidential/`)) return res.status(400).json({ error: "Key does not belong to this notice" });
+    const before = a.documentKey;
+    await prisma.leaseAddendum.update({ where: { id: a.id }, data: { documentKey: key, documentFileName: fileName, documentUploadedAt: new Date() } });
+    if (before && before !== key) await r2.deleteObject(before);
+    await send(res, lease.id, 201);
+  });
+
+  router.get("/:addendumId/proof/download-url", async (req, res) => {
+    const lease = await loadLease(req, res);
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    if (a.kind !== "VICTIM_NOTICE" || !a.documentKey) return res.status(404).json({ error: "No document uploaded" });
+    res.json({ downloadUrl: await r2.getDownloadUrl(a.documentKey, a.documentFileName || "Document") });
+  });
+
+  router.delete("/:addendumId/proof", async (req, res) => {
+    const lease = await loadLease(req, res, { write: true });
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    if (a.kind !== "VICTIM_NOTICE" || !a.documentKey) return res.status(404).json({ error: "No document uploaded" });
+    if (a.stage === "SIGNED") return res.status(409).json({ error: "The document is kept for good once the notice is recorded." });
+    await r2.deleteObject(a.documentKey);
+    await prisma.leaseAddendum.update({ where: { id: a.id }, data: { documentKey: null, documentFileName: null, documentUploadedAt: null } });
     await send(res, lease.id);
   });
 

@@ -381,7 +381,7 @@ export default function LeaseDetailPage() {
                             const verb = ahead ? "Leaves" : "Left";
                             return c.kind === "released" ? `${verb} ${formatDay(c.on)}, released from the lease after it` : `${verb} ${formatDay(c.on)}, still bound by the lease`;
                           })()}
-                          {c.addendum ? ` (Addendum ${c.addendum})` : ""}
+                          {c.addendum ? ` (Addendum ${c.addendum})` : c.notice ? " (the tenant's notice, under Addenda)" : ""}
                         </p>
                       ))}
                     </div>

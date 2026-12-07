@@ -17,6 +17,7 @@
 const { depositCapProblem, lowestRent } = require("./depositCaps");
 const { petFeeProblem } = require("./petFees");
 const { parties } = require("./leaseParties");
+const { victimRule, victimOutcome, othersWhoStay } = require("./victimNotice");
 
 const KINDS = {
   PET: { label: "Pet approved after signing", heading: "Pet Addendum" },
@@ -34,7 +35,14 @@ const KINDS = {
   // staying. A swap is one of each. Every party signs, the joining tenant too.
   ADD_TENANT: { label: "Add a tenant", heading: "Adding a Tenant" },
   RELEASE_TENANT: { label: "A tenant leaves", heading: "A Departing Tenant" },
+  // A tenant ending their tenancy under a victim protection law (Taylor,
+  // 2026-12-06; lib/victimNotice.js): the tenant's notice, recorded, never
+  // signed or printed. Offered only where the place's rule is built.
+  VICTIM_NOTICE: { label: "A tenant leaves under a victim protection law", heading: "Victim-Survivor Notice", recordOnly: true },
 };
+
+// The kinds offered on a lease in `state`.
+const kindsFor = (state) => Object.entries(KINDS).filter(([key]) => key !== "VICTIM_NOTICE" || victimRule(state));
 
 // Each kind's answers: [key, type]. Yes/No answers start blank and count as
 // left until answered, like every Yes/No in the app.
@@ -88,6 +96,19 @@ const FIELDS = {
     ["refundAmount", "money"],
     ["refundDueDate", "date"],
     ["otherTerms", "text"],
+  ],
+  VICTIM_NOTICE: [
+    ["tenantId", "id"],
+    ["noticeDate", "date"],
+    ["leaveDate", "date"],
+    ["proofKind", "choice:AFFIDAVIT,THIRD_PARTY_LETTER,POLICE_REPORT,PROTECTION_ORDER,NOT_YET"],
+    ["proofRequestedOn", "date"],
+    ["responsibleOnLease", "yesNo"],
+    ["refundAmount", "money"],
+    ["refundDueDate", "date"],
+    ["damagesAmount", "money"],
+    ["damagesStatementSentOn", "date"],
+    ["notes", "text"],
   ],
   CUSTOM: [
     ["title", "line"],
@@ -154,7 +175,9 @@ function normalizeTerms(kind, body = {}, current = {}) {
 }
 
 // What the addendum still needs before its PDF, for its "N left" count.
-function questionsLeft(kind, t = {}) {
+const othersStay = (lease, t) => othersWhoStay(lease, t.tenantId).length > 0;
+
+function questionsLeft(kind, t = {}, lease = null) {
   const left = [];
   if (kind === "PET") {
     if (!(t.petIds || []).length) left.push("petIds");
@@ -197,6 +220,20 @@ function questionsLeft(kind, t = {}) {
     else if (t.depositShare === "REFUNDED") {
       if (!t.refundAmount) left.push("refundAmount");
       if (!t.refundDueDate) left.push("refundDueDate");
+    }
+  } else if (kind === "VICTIM_NOTICE") {
+    if (!t.tenantId) left.push("tenantId");
+    if (!t.noticeDate) left.push("noticeDate");
+    if (!t.leaveDate) left.push("leaveDate");
+    if (!t.proofKind) left.push("proofKind");
+    else if (t.proofKind === "NOT_YET" && !t.proofRequestedOn) left.push("proofRequestedOn");
+    // Co-tenant questions once the tenant is picked, and only if others stay.
+    if (lease && t.tenantId && othersStay(lease, t)) {
+      if (t.responsibleOnLease == null) left.push("responsibleOnLease");
+      else if (t.responsibleOnLease === true && victimRule(lease.property?.state)?.fullDepositIfResponsibleOnLease) {
+        if (!t.refundAmount) left.push("refundAmount");
+        if (!t.refundDueDate) left.push("refundDueDate");
+      }
     }
   } else if (kind === "CUSTOM") {
     if (!t.effectiveDate) left.push("effectiveDate");
@@ -404,9 +441,48 @@ function releaseTenantProblems({ addendum, lease, securityHeld = null }) {
   return out;
 }
 
+// A victim protection notice (lib/victimNotice.js): who, when, and the money
+// the law allows. Nothing here blocks the tenant's right; it keeps the record
+// to what the law permits.
+function victimNoticeProblems({ addendum, lease, securityHeld = null }) {
+  const out = { refuse: [], warn: [], hold: [] };
+  const t = addendum.terms || {};
+  const rule = victimRule(lease.property?.state);
+  if (!rule) {
+    out.refuse.push("This place's victim protection rules aren't in the app yet; use the Move-out card's \"Tenant used a legal right\".");
+    return out;
+  }
+  const on = parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR");
+  // Who may give it is checked before recording; once recorded, the tenant has left.
+  if (t.tenantId && addendum.stage !== "SIGNED") {
+    const lt = on.find((x) => x.tenantId === t.tenantId);
+    if (!lt) out.refuse.push("Pick a tenant on this lease.");
+    else if (lt.leftOn) out.refuse.push(`${fullName(lt.tenant || {})} already left under an earlier addendum.`);
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  if (t.noticeDate && t.noticeDate > today && addendum.stage !== "SIGNED") out.refuse.push("The notice date can't be in the future.");
+  if (t.leaveDate && lease.startDate && t.leaveDate < ymd(lease.startDate)) out.refuse.push("The move-out date is before the lease starts.");
+  if (t.proofKind === "NOT_YET") out.warn.push(`If the tenant hasn't given you one of the documents the law lists, ask for it in writing; they then have ${rule.proofRequestDays} days. You may not ask for anything more than one of them.`);
+  if (t.proofKind === "POLICE_REPORT") out.warn.push("A police report counts if it's from the 120 days before the notice.");
+  const o = victimOutcome(addendum, lease);
+  if (o.depositToVictim && t.refundAmount) {
+    const held = securityHeld == null ? 0 : Number(securityHeld);
+    if (!(held > 0)) out.warn.push("No security deposit is recorded under Deposits held. Record it there first, so the refund comes out of it.");
+    else if (t.refundAmount > held + 0.004) out.refuse.push(`The refund of ${money(t.refundAmount)} is more than the ${money(held)} security deposit held.`);
+  }
+  if (t.damagesAmount) {
+    if (!o.soleTenant && rule.noChargeIfOthersStay) out.refuse.push("Another tenant stays on the lease, so the law doesn't let you collect anything from this tenant for ending early.");
+    else if (t.damagesAmount > o.chargeLimit + 0.004) out.refuse.push(`The law allows at most one month's rent (${money(o.chargeLimit)}) for losses from the early termination.`);
+    if (!t.damagesStatementSentOn) out.refuse.push("Record when you gave the tenant the written statement of your losses; without it you can't charge anything.");
+    else if (o.statementBy && t.damagesStatementSentOn > o.statementBy) out.refuse.push(`The written statement of your losses had to go to the tenant by ${longDate(o.statementBy)}, 30 days after they moved out. Given later, you can't charge anything for the early termination.`);
+  }
+  return out;
+}
+
 // Every problem with an addendum, for the page and before its PDF.
 function addendumProblems(ctx) {
   const { addendum, lease } = ctx;
+  if (addendum.kind === "VICTIM_NOTICE") return victimNoticeProblems(ctx);
   if (addendum.kind === "ADD_TENANT") return addTenantProblems(ctx);
   if (addendum.kind === "RELEASE_TENANT") return releaseTenantProblems(ctx);
   if (addendum.kind === "PET") return petAddendumProblems(ctx);
@@ -431,7 +507,28 @@ function petLine(pet, owner) {
 
 // The addendum's text, as it prints and shows on screen. `ctx`: { addendum,
 // lease (with property, leaseTenants and their tenants' pets), entity }.
+// A victim protection notice's record, for the landlord only (never printed or
+// shared): what was received and what the law means for it.
+function renderVictimNotice({ addendum, lease }) {
+  const t = addendum.terms || {};
+  const rule = victimRule(lease.property?.state) || {};
+  const name = fullName((lease.leaseTenants || []).find((lt) => lt.tenantId === t.tenantId)?.tenant || {}) || "________";
+  const o = victimOutcome(addendum, lease) || {};
+  const paragraphs = [
+    `${name} gave notice on ${longDate(t.noticeDate)} and moves out by ${longDate(t.leaveDate)}.`,
+    t.proofKind && t.proofKind !== "NOT_YET" ? `Document received: ${String(rule.proofs?.[t.proofKind] || "").replace(/^./, (c) => c.toLowerCase())}.` : t.proofRequestedOn ? `Document asked for in writing on ${longDate(t.proofRequestedOn)}; due by ${longDate(o.proofDueBy)}.` : "Document: not yet received.",
+    o.soleTenant
+      ? `No other tenant stays, so the tenancy ends when ${name} moves out. For losses from the early termination you may charge at most one month's rent (${money(o.chargeLimit)}), and only with a written statement of those losses given by ${longDate(o.statementBy)}; it's due by ${longDate(o.dueBy)}.`
+      : `Other tenants stay, and the lease goes on for them. ${name} is released from the lease after moving out, and you may not collect anything from ${name} for ending early.`,
+  ];
+  if (o.depositToVictim) paragraphs.push(`The person responsible is also on the lease, so ${name} is presumed to get the full security deposit back, less only what the law lets you keep, settled now: ${t.refundAmount ? money(t.refundAmount) : "$________"} by ${longDate(t.refundDueDate)}.`);
+  paragraphs.push(`You may not charge ${name} for damage caused by the abuse, or tell anyone, other tenants included, why ${name} left or where ${name} went, without ${name}'s written consent or a court order.`);
+  if (t.notes) paragraphs.push(t.notes);
+  return { title: `${KINDS.VICTIM_NOTICE.heading} (your record only)`, intro: `Recorded under ${rule.law || "the law"}. This record isn't signed or printed, and nothing in it is shared.`, paragraphs, closing: "", landlord: null, signers: [], address: null };
+}
+
 function renderAddendum({ addendum, lease, entity, newTenant = null }) {
+  if (addendum.kind === "VICTIM_NOTICE") return renderVictimNotice({ addendum, lease });
   const t = addendum.terms || {};
   const property = lease.property || {};
   // Everyone still bound by the lease signs; a joining tenant signs too.
@@ -568,6 +665,23 @@ function terminationMoveOut(addendum, moveOut, signedOn) {
   };
 }
 
+// A recorded victim protection notice from the only tenant on the Move-out
+// card: "Tenant used a legal right", the notice date and the move-out date.
+// An existing move-out with another reason is left alone. Returns the fields, or null.
+function victimMoveOut(addendum, lease, moveOut) {
+  const t = addendum.terms || {};
+  if (addendum.kind !== "VICTIM_NOTICE" || !t.leaveDate || !t.noticeDate) return null;
+  if (!victimOutcome(addendum, lease)?.soleTenant) return null;
+  if (moveOut?.reason && moveOut.reason !== "TENANT_LEGAL_RIGHT") return null;
+  return {
+    reason: "TENANT_LEGAL_RIGHT",
+    noticeGivenBy: "TENANT",
+    noticeGivenOn: new Date(`${t.noticeDate}T00:00:00Z`),
+    tenancyEndsOn: new Date(`${t.leaveDate}T00:00:00Z`),
+    addendumId: addendum.id,
+  };
+}
+
 // What signing an add or leave addendum does to the lease's tenant rows:
 // { create } or { update: { where, data } }, or null.
 function tenantChange(addendum, lease) {
@@ -582,7 +696,25 @@ function tenantChange(addendum, lease) {
     if (!lt) return null;
     return { update: { where: { id: lt.id }, data: { leftOn: at(t.leaveDate), released: t.released === true, leftByAddendumId: addendum.id } } };
   }
+  // The law releases the tenant after they move out while others stay. The
+  // only tenant stays on the record: the Move-out card ends the tenancy, and
+  // the Settlement card is theirs.
+  if (addendum.kind === "VICTIM_NOTICE" && t.tenantId && t.leaveDate && othersWhoStay(lease, t.tenantId).length) {
+    const lt = (lease.leaseTenants || []).find((x) => x.tenantId === t.tenantId);
+    if (!lt) return null;
+    return { update: { where: { id: lt.id }, data: { leftOn: at(t.leaveDate), released: true, leftByAddendumId: addendum.id } } };
+  }
   return null;
+}
+
+// A recorded victim protection notice's charge for losses from ending early,
+// for the Settlement card's "Add charge": only the only tenant's, within the
+// limit, with the written statement given in time.
+function victimCharge(addendum, lease) {
+  const t = addendum.terms || {};
+  if (addendum.kind !== "VICTIM_NOTICE" || addendum.stage !== "SIGNED" || !(t.damagesAmount > 0)) return null;
+  if (victimNoticeProblems({ addendum, lease }).refuse.length) return null;
+  return { addendumId: addendum.id, description: `Losses from ending the lease early (Addendum ${addendum.number})`, amount: Number(t.damagesAmount), dueDate: victimOutcome(addendum, lease)?.dueBy || null };
 }
 
 // A signed termination agreement's fee, for the Settlement card's "Add charge".
@@ -622,11 +754,20 @@ function addendumEffects(addendum, lease) {
   if (addendum.kind === "ADD_TENANT" && t.feeCharged === true && t.feeAmount > 0) effects.push({ term: "changeFee", amount: Number(t.feeAmount), from: t.paymentDueDate || t.effectiveDate });
   if (addendum.kind === "RELEASE_TENANT" && t.tenantId) effects.push({ term: "tenantLeft", tenantId: t.tenantId, date: t.leaveDate, released: t.released === true });
   if (addendum.kind === "RELEASE_TENANT" && t.depositShare === "REFUNDED" && t.refundAmount > 0) effects.push({ term: "depositRefund", amount: Number(t.refundAmount), from: t.refundDueDate });
+  if (addendum.kind === "VICTIM_NOTICE" && t.tenantId) {
+    const o = victimOutcome(addendum, lease) || {};
+    effects.push({ term: "tenantLeft", tenantId: t.tenantId, date: t.leaveDate, released: true, byLaw: true, soleTenant: o.soleTenant });
+    if (o.soleTenant) effects.push({ term: "victimChargeLimit", amount: o.chargeLimit, statementBy: o.statementBy, dueBy: o.dueBy });
+    else effects.push({ term: "victimNoCharge", tenantId: t.tenantId });
+    if (o.proofDueBy && t.proofKind === "NOT_YET") effects.push({ term: "victimProofDue", date: o.proofDueBy });
+    if (o.depositToVictim && t.refundAmount > 0) effects.push({ term: "depositRefund", amount: Number(t.refundAmount), from: t.refundDueDate });
+  }
   return effects;
 }
 
 module.exports = {
   KINDS,
+  kindsFor,
   FIELDS,
   normalizeTerms,
   questionsLeft,
@@ -637,6 +778,9 @@ module.exports = {
   renderAddendum,
   terminationMoveOut,
   terminationFee,
+  victimMoveOut,
+  victimCharge,
+  victimNoticeProblems,
   addendumEffects,
   earlyPossessionRent,
   refundSplit,

@@ -141,7 +141,8 @@ const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSc
 const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL } = require("../lib/renewal");
 const { owedAtRenewal } = require("../lib/owedAtRenewal");
 const { depositCapProblem } = require("../lib/depositCaps");
-const { addedPetRentOn, petRentProblem } = require("../lib/addenda");
+const { addedPetRentOn, petRentProblem, victimCharge } = require("../lib/addenda");
+const { confidentialTenants } = require("../lib/victimNotice");
 const { feeProblem, leaseFeeProblems } = require("../lib/petFees");
 const { tenantDocumentsFor, TENANT_DOCUMENT_BY_ID } = require("../lib/tenantDocuments");
 // "Give the tenant": the documents this lease needs, with what was recorded.
@@ -343,6 +344,8 @@ function clauseVariablesOf(clauses) {
 function withComputedLeaseFields(lease) {
   const out = withMoveOut(computeLeaseFields(lease));
   // Who joined or left after signing, by addendum (lib/leaseParties.js).
+  // Tenants whose forwarding address is confidential (a recorded victim protection notice).
+  out.addressConfidential = confidentialTenants(lease.addenda || []);
   out.tenantChanges = Object.fromEntries((lease.leaseTenants || []).map((lt) => [lt.tenantId, changeLine(lt, lease.addenda || [])]).filter(([, c]) => c));
   return out;
 }
@@ -2013,8 +2016,15 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     // A signed termination agreement's fee (addenda.js), added once.
     if (addendumId) {
       const a = await prisma.leaseAddendum.findUnique({ where: { id: addendumId } });
-      if (!a || a.leaseId !== lease.id || a.kind !== "TERMINATION" || a.stage !== "SIGNED") return res.status(404).json({ error: "Signed termination agreement not found on this lease" });
+      if (!a || a.leaseId !== lease.id || !["TERMINATION", "VICTIM_NOTICE"].includes(a.kind) || a.stage !== "SIGNED") return res.status(404).json({ error: "Signed termination agreement not found on this lease" });
       if (lease.settlement?.charges.some((c) => c.addendumId === a.id)) return res.status(409).json({ error: "This agreement's fee is already on the settlement." });
+      // A victim protection notice: only the amount it allows (lib/addenda.js victimCharge).
+      if (a.kind === "VICTIM_NOTICE") {
+        const full = await prisma.lease.findUnique({ where: { id: lease.id }, include: { property: true, leaseTenants: true } });
+        const allowed = victimCharge(a, full);
+        if (!allowed) return res.status(409).json({ error: "The law doesn't allow this charge: record the written statement of your losses, in time, on the notice first." });
+        if (Number(amount) > allowed.amount + 0.004) return res.status(400).json({ error: `The law allows at most ${allowed.amount.toFixed(2)} for this.` });
+      }
     }
     const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
     // From the move-out inspection, a maintenance request for the repair can be

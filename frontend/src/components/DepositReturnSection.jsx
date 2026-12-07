@@ -65,6 +65,7 @@ function DeliveryForm({ dr, initial, onSubmit, onCancel }) {
               </option>
             ))}
           </select>
+          {dr.tenants.find((t) => t.id === f.tenantId)?.addressConfidential && <span className="mt-1 block text-xs font-medium text-red-700">This tenant's address is confidential: send this to them only.</span>}
         </label>
         {!f.tenantId && (
           <label className="block">

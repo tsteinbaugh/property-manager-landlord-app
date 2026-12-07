@@ -28,7 +28,9 @@ function changeLine(lt, addenda = []) {
   const num = (id) => addenda.find((a) => a.id === id)?.number;
   const parts = [];
   if (lt.addedOn) parts.push({ kind: "added", on: ymd(lt.addedOn), addendum: num(lt.addedByAddendumId) || null });
-  if (lt.leftOn) parts.push({ kind: lt.released ? "released" : "left", on: ymd(lt.leftOn), addendum: num(lt.leftByAddendumId) || null });
+  // A tenant's own notice (a victim protection notice) is a record, not an addendum.
+  const notice = addenda.find((a) => a.id === lt.leftByAddendumId)?.kind === "VICTIM_NOTICE";
+  if (lt.leftOn) parts.push({ kind: lt.released ? "released" : "left", on: ymd(lt.leftOn), addendum: notice ? null : num(lt.leftByAddendumId) || null, notice });
   return parts.length ? parts : null;
 }
 
