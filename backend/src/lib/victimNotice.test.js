@@ -3,9 +3,13 @@ const { RULES, throughDate, victimOutcome, victimRule, periodEnd } = require("./
 // Each place's victim protection rule (2026-12-06): read from its statute; this
 // checks the table is well formed, not the law.
 describe("victim protection rules", () => {
-  it("covers the places with a notice-based right, and none where only a court decides", () => {
-    expect(Object.keys(RULES)).toHaveLength(37);
-    for (const st of ["IL", "MO", "WY", "FL", "OH", "PA", "AL", "ID"]) expect(RULES[st]).toBeUndefined();
+  it("accounts for every place: a rule, or a decision that there's none", () => {
+    // Only a court decides (no notice to record), or no right at all (2026-12-06).
+    const COURT = ["IL", "MO", "WY"];
+    const NONE = ["AK", "AL", "AR", "FL", "IA", "ID", "MS", "MT", "NM", "OH", "PA", "WV", "PR", "AS", "MP"];
+    const ALL = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR GU VI AS MP".split(" ");
+    for (const st of ALL) expect(Boolean(RULES[st]), st).toBe(!COURT.includes(st) && !NONE.includes(st));
+    expect(Object.keys(RULES)).toHaveLength(ALL.length - COURT.length - NONE.length);
   });
 
   it("gives every place what the screens and the record need", () => {

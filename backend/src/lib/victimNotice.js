@@ -1526,6 +1526,23 @@ const RULES = {
       "The tenant isn't liable for damage to the home after the release date.",
     ],
   },
+  // OK: 41 O.S. § 111(F), read 2026-12-06 in the Legislature's Title 41 file (research in
+  // ~/dv-rules-research/OK.md). Notice and a protective order within 30 days of the incident
+  // unless waived; "without penalty" (no fee); silent on the end date, rent and co-tenants
+  // (cautious: ends on the move-out the notice gives, rent to then, only the victim released).
+  OK: {
+    law: "41 O.S. § 111(F)",
+    proofs: { PROTECTION_ORDER: "A protective order" },
+    proofNotes: { PROTECTION_ORDER: "A protective order for an incident of domestic violence, sexual violence or stalking." },
+    proofWarn: { PROTECTION_ORDER: "The notice and the order must come within 30 days of the incident, unless you waive that." },
+    endsText: "The law sets no notice period: the lease ends when the tenant moves out under the notice.",
+    rentThrough: "LEAVE",
+    rentText: "Rent is owed through the move-out date, plus anything already owed.",
+    noChargeText: "The tenant ends the lease without penalty: no early-termination fee, reletting charge or rent for the rest of the term.",
+    notes: [
+      "You can't refuse to rent to someone, or retaliate against them, because they ended a lease this way.",
+    ],
+  },
 };
 
 // The place's rule, with the route the notice picked (terms.variant) applied.
