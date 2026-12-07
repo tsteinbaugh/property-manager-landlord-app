@@ -5,3 +5,10 @@ export function formatDay(value) {
   if (!value) return "";
   return new Date(value).toLocaleDateString(undefined, { timeZone: "UTC" });
 }
+
+// A real timestamp (when something was signed or uploaded) as the day it was
+// where the landlord is.
+export function formatLocalDay(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleDateString();
+}

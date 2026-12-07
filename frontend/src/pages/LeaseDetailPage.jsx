@@ -373,15 +373,29 @@ export default function LeaseDetailPage() {
                         {lt.tenant.firstName} {lt.tenant.lastName}
                       </Link>
                       <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">{ROLE_LABELS[lt.role] || lt.role}</span>
+                      {(lease.tenantChanges?.[lt.tenantId] || []).map((c) => (
+                        <p key={c.kind} className="text-xs text-stone-500">
+                          {(() => {
+                            const ahead = c.on > new Date().toISOString().slice(0, 10);
+                            if (c.kind === "added") return `${ahead ? "Joins" : "Joined"} ${formatDay(c.on)}`;
+                            const verb = ahead ? "Leaves" : "Left";
+                            return c.kind === "released" ? `${verb} ${formatDay(c.on)}, released from the lease after it` : `${verb} ${formatDay(c.on)}, still bound by the lease`;
+                          })()}
+                          {c.addendum ? ` (Addendum ${c.addendum})` : ""}
+                        </p>
+                      ))}
                     </div>
-                    <button onClick={() => handleDetachTenant(lt.tenant.id)} className="text-sm text-red-600 hover:underline">
-                      Remove
-                    </button>
+                    {lease.stage === "DRAFT" && (
+                      <button onClick={() => handleDetachTenant(lt.tenant.id)} className="text-sm text-red-600 hover:underline">
+                        Remove
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
             )}
-            {attachableTenants.length > 0 && (
+            {lease.stage === "SIGNED" && <p className="text-xs text-stone-500">To add a tenant or let one leave, use an addendum on the Addenda card.</p>}
+            {lease.stage === "DRAFT" && attachableTenants.length > 0 && (
               <form onSubmit={handleAttachTenant} className="flex flex-wrap items-end gap-3 border-t border-stone-200 pt-3">
                 <label className="block">
                   <span className="mb-1 block font-medium text-stone-700">Tenant</span>
@@ -409,7 +423,7 @@ export default function LeaseDetailPage() {
                 </button>
               </form>
             )}
-            {hasUnapprovedTenants && <p className="text-xs text-stone-500">Some applicants on this property aren't shown here: only approved tenants can be attached to a lease.</p>}
+            {lease.stage === "DRAFT" && hasUnapprovedTenants && <p className="text-xs text-stone-500">Some applicants on this property aren't shown here: only approved tenants can be attached to a lease.</p>}
           </CardFrame>
         );
       case "household":

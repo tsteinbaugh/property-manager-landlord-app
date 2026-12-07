@@ -1,6 +1,7 @@
 // Loading a lease for its move-out settlement and deposit return (2026-12-04),
 // shared by the lease routes and the Dashboard.
 const prisma = require("./prisma");
+const { parties } = require("./leaseParties");
 const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
 const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
 const { computeSettlement } = require("./settlement");
@@ -60,7 +61,8 @@ async function liveSettlementFigures(lease) {
 }
 
 // The tenants a statement goes to (not guarantors).
-const settlementTenants = (lease) => (lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR" && lt.tenant).map((lt) => lt.tenant);
+// Those still bound by the lease (a released tenant isn't, lib/leaseParties.js).
+const settlementTenants = (lease) => parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR" && lt.tenant).map((lt) => lt.tenant);
 
 // The deposit return deadline for the lease's place, from its figures.
 const settlementDeadline = (lease, figures) =>

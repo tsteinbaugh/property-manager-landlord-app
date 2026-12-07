@@ -338,4 +338,90 @@ describe("addenda routes", () => {
     expect(res.status).toBe(200);
     expect(res.body.addenda).toEqual([]);
   });
+
+  // Adding a tenant and a tenant leaving (Taylor, 2026-12-06).
+  it("adds an approved tenant from the date, holding the PDF until they're approved, and checks the added deposit against the limit", async () => {
+    await prisma.lease.update({ where: { id: lease.id }, data: { securityDepositTaken: true, securityDepositAmount: "3000.00" } });
+    const sam = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Sam", lastName: "Lee" } });
+    const created = await request(app).post(base()).send({ kind: "ADD_TENANT" });
+    expect(created.body.candidates).toEqual([{ id: sam.id, name: "Sam Lee", approved: false, status: "PENDING" }]);
+    expect(created.body.education.ADD_TENANT.length).toBeGreaterThan(0);
+    const id = created.body.addenda[0].id;
+    const terms = { tenantId: sam.id, effectiveDate: "2026-11-01", takesOnOwed: false, depositCharged: true, depositAmount: 2000, feeCharged: false, paymentDueDate: "2026-11-01" };
+    // Two months' rent is $3,600 in Colorado: $3,000 plus $2,000 is refused.
+    const over = await request(app).put(`${base()}/${id}`).send(terms);
+    expect(over.status).toBe(400);
+    expect(over.body.error).toMatch(/two months/);
+    const ok = await request(app).put(`${base()}/${id}`).send({ ...terms, depositAmount: 500 });
+    expect(ok.status).toBe(200);
+    const a = ok.body.addenda[0];
+    expect(a.left).toEqual([]);
+    expect(a.problems.refuse[0]).toMatch(/approve Sam Lee/);
+    expect(a.text.paragraphs[0]).toMatch(/From November 1, 2026 .*Sam Lee becomes a Tenant/);
+    expect(a.text.paragraphs[1]).toMatch(/not responsible for rent, charges or damage owed under the Lease from before/);
+    expect(a.text.signers.map((x) => x.name)).toEqual(["Jamie Rivera", "Sam Lee"]);
+    expect((await request(app).post(`${base()}/${id}/lock`).send({})).status).toBe(409);
+
+    await prisma.tenant.update({ where: { id: sam.id }, data: { applicationStatus: "APPROVED" } });
+    expect((await request(app).post(`${base()}/${id}/lock`).send({})).status).toBe(200);
+    await request(app).post(`${base()}/${id}/signed/confirm`).send({ key: `leases/${lease.id}/addenda/${id}/signed/x.pdf`, fileName: "signed.pdf" });
+    const signedRes = await request(app).post(`${base()}/${id}/mark-signed`).send({});
+    expect(signedRes.status).toBe(200);
+    const rows = await prisma.leaseTenant.findMany({ where: { leaseId: lease.id }, orderBy: { role: "asc" } });
+    expect(rows.find((r) => r.tenantId === sam.id)).toMatchObject({ role: "CO_TENANT", addedByAddendumId: id });
+    expect(rows.find((r) => r.tenantId === sam.id).addedOn.toISOString().slice(0, 10)).toBe("2026-11-01");
+    expect(signedRes.body.tenants.map((t) => t.name)).toEqual(["Jamie Rivera", "Sam Lee"]);
+    expect(signedRes.body.candidates).toEqual([]);
+    const page = await request(app).get(`/api/leases/${lease.id}`);
+    expect(page.body.tenantChanges[sam.id]).toEqual([{ kind: "added", on: "2026-11-01", addendum: 1 }]);
+
+    // The added deposit, once paid, joins the security deposit held.
+    expect((await request(app).post(`${base()}/${id}/record-deposit`).send({ receivedOn: "2026-11-01" })).status).toBe(200);
+    expect(Number((await prisma.deposit.findFirst({ where: { leaseId: lease.id, type: "SECURITY" } })).amountHeld)).toBe(500);
+  });
+
+  it("refuses a tenant from another property, one already on the lease, and a date outside the lease", async () => {
+    const other = await prisma.property.create({ data: { entityId: property.entityId, userId: user.id, address1: "9 Elm St", city: "Frederick", state: "CO", zip: "80530" } });
+    const elsewhere = await prisma.tenant.create({ data: { userId: user.id, propertyId: other.id, firstName: "Kim", lastName: "Ng", applicationStatus: "APPROVED" } });
+    const { body } = await request(app).post(base()).send({ kind: "ADD_TENANT" });
+    const id = body.addenda[0].id;
+    expect((await request(app).put(`${base()}/${id}`).send({ tenantId: elsewhere.id })).body.error).toMatch(/applied for this property/);
+    expect((await request(app).put(`${base()}/${id}`).send({ tenantId: tenant.id })).body.error).toMatch(/already on this lease/);
+    expect((await request(app).put(`${base()}/${id}`).send({ effectiveDate: "2027-09-15" })).body.error).toMatch(/ends on August 31, 2027/);
+  });
+
+  it("lets a tenant leave, released or not: not the only tenant, and a released tenant drops off the settlement and the renewal", async () => {
+    const { body } = await request(app).post(base()).send({ kind: "RELEASE_TENANT" });
+    const id = body.addenda[0].id;
+    expect((await request(app).put(`${base()}/${id}`).send({ tenantId: tenant.id })).body.error).toMatch(/only tenant/);
+    await request(app).delete(`${base()}/${id}`);
+
+    const sam = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Sam", lastName: "Lee", applicationStatus: "APPROVED" } });
+    await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: sam.id, role: "CO_TENANT" } });
+    await prisma.deposit.create({ data: { userId: user.id, entityId: property.entityId, propertyId: property.id, leaseId: lease.id, type: "SECURITY", amountHeld: "1800.00", dateReceived: new Date("2026-08-20") } });
+    const terms = { tenantId: sam.id, leaveDate: "2026-11-30", released: true, depositShare: "REFUNDED", refundAmount: 2000, refundDueDate: "2026-12-05" };
+    const created = await request(app).post(base()).send({ kind: "RELEASE_TENANT" });
+    const rid = created.body.addenda[0].id;
+    expect((await request(app).put(`${base()}/${rid}`).send(terms)).body.error).toMatch(/more than the \$1,800\.00 security deposit held/);
+    expect((await request(app).put(`${base()}/${rid}`).send({ ...terms, refundAmount: 900 })).status).toBe(200);
+    const draft = (await request(app).get(base())).body.addenda.find((a) => a.id === rid);
+    expect(draft.text.paragraphs[0]).toMatch(/Sam Lee will move out of the Property by November 30, 2026.*Jamie Rivera will stay/);
+    expect(draft.text.paragraphs[1]).toMatch(/releases Sam Lee from the Lease/);
+    expect(draft.text.paragraphs[2]).toMatch(/refund \$900\.00 of the security deposit to Sam Lee by December 5, 2026/);
+    expect((await request(app).post(`${base()}/${rid}/lock`).send({})).status).toBe(200);
+    await request(app).post(`${base()}/${rid}/signed/confirm`).send({ key: `leases/${lease.id}/addenda/${rid}/signed/x.pdf`, fileName: "signed.pdf" });
+    const after = await request(app).post(`${base()}/${rid}/mark-signed`).send({});
+    expect(after.status).toBe(200);
+    const row = await prisma.leaseTenant.findFirst({ where: { leaseId: lease.id, tenantId: sam.id } });
+    expect(row).toMatchObject({ released: true, leftByAddendumId: rid });
+    // Released on November 30, 2026 (past): no longer a party.
+    expect(after.body.tenants.map((t) => t.name)).toEqual(["Jamie Rivera"]);
+    expect((await request(app).post(`${base()}/${rid}/record-refund`).send({ paidOn: "2026-12-04" })).status).toBe(200);
+    expect(Number((await prisma.deposit.findFirst({ where: { leaseId: lease.id, type: "SECURITY" } })).amountHeld)).toBe(900);
+    expect((await request(app).post(`${base()}/${rid}/record-refund`).send({ paidOn: "2026-12-04" })).status).toBe(409);
+    const renewal = await request(app).post(`/api/leases/${lease.id}/renew`).send({});
+    expect(renewal.status).toBe(201);
+    const renewalTenants = await prisma.leaseTenant.findMany({ where: { leaseId: renewal.body.id ?? renewal.body.lease?.id } });
+    expect(renewalTenants.map((r) => r.tenantId)).toEqual([tenant.id]);
+  });
 });

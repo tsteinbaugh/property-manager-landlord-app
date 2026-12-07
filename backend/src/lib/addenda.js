@@ -3,8 +3,11 @@
 // draft, lock for signing and signed copy. The first kinds: a pet approved
 // after signing (the Pets clause says a later pet needs written approval,
 // with any pet rent, fee or deposit stated in that writing), an agreement to
-// end the lease early, and the landlord's own text. Adding or removing a
-// tenant waits on research (backlog).
+// end the lease early, and the landlord's own text. Adding a tenant and a
+// tenant leaving (Taylor, 2026-12-06; research in docs/add-remove-tenant-research.md
+// and the library's cotenant-add, cotenant-release and cotenant-deposit-share
+// rows, shown beside the questions) change who is on the lease once signed
+// (lib/leaseParties.js).
 //
 // Once signed, an addendum's terms reach the app's records from its date
 // (Taylor, 2026-12-04): a pet addendum's pet rent in Rent Tracker, a
@@ -13,6 +16,7 @@
 
 const { depositCapProblem, lowestRent } = require("./depositCaps");
 const { petFeeProblem } = require("./petFees");
+const { parties } = require("./leaseParties");
 
 const KINDS = {
   PET: { label: "Pet approved after signing", heading: "Pet Addendum" },
@@ -26,6 +30,10 @@ const KINDS = {
   // Moving in before the lease starts (Taylor, 2026-12-05): the days before the
   // start are under the Lease's terms, for the rent this sets (or none).
   EARLY_POSSESSION: { label: "Moving in before the lease starts", heading: "Early Possession Agreement" },
+  // A new tenant joins, or one leaves (released or still bound), the others
+  // staying. A swap is one of each. Every party signs, the joining tenant too.
+  ADD_TENANT: { label: "Add a tenant", heading: "Adding a Tenant" },
+  RELEASE_TENANT: { label: "A tenant leaves", heading: "A Departing Tenant" },
 };
 
 // Each kind's answers: [key, type]. Yes/No answers start blank and count as
@@ -59,6 +67,26 @@ const FIELDS = {
   ],
   REFUND_SPLIT: [
     ["shares", "shares"],
+    ["otherTerms", "text"],
+  ],
+  ADD_TENANT: [
+    ["tenantId", "id"],
+    ["effectiveDate", "date"],
+    ["takesOnOwed", "yesNo"],
+    ["depositCharged", "yesNo"],
+    ["depositAmount", "money"],
+    ["feeCharged", "yesNo"],
+    ["feeAmount", "money"],
+    ["paymentDueDate", "date"],
+    ["otherTerms", "text"],
+  ],
+  RELEASE_TENANT: [
+    ["tenantId", "id"],
+    ["leaveDate", "date"],
+    ["released", "yesNo"],
+    ["depositShare", "choice:STAYS,REFUNDED"],
+    ["refundAmount", "money"],
+    ["refundDueDate", "date"],
     ["otherTerms", "text"],
   ],
   CUSTOM: [
@@ -108,6 +136,11 @@ function normalizeTerms(kind, body = {}, current = {}) {
         out.push({ tenantId: s.tenantId, percent: pct == null ? null : Math.round(pct * 100) / 100 });
       }
       v = out;
+    } else if (type === "id") {
+      if (typeof v !== "string") return { error: `${key} must be an id` };
+    } else if (type.startsWith("choice:")) {
+      const options = type.slice(7).split(",");
+      if (!options.includes(v)) return { error: `${key} must be one of: ${options.join(", ")}` };
     } else if (type === "ids") {
       if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) return { error: `${key} must be a list` };
       v = [...new Set(v)];
@@ -147,6 +180,24 @@ function questionsLeft(kind, t = {}) {
     }
   } else if (kind === "REFUND_SPLIT") {
     if (!(t.shares || []).length || t.shares.some((s) => s.percent == null)) left.push("shares");
+  } else if (kind === "ADD_TENANT") {
+    if (!t.tenantId) left.push("tenantId");
+    if (!t.effectiveDate) left.push("effectiveDate");
+    if (t.takesOnOwed == null) left.push("takesOnOwed");
+    for (const k of ["deposit", "fee"]) {
+      if (t[`${k}Charged`] == null) left.push(`${k}Charged`);
+      else if (t[`${k}Charged`] && !t[`${k}Amount`]) left.push(`${k}Amount`);
+    }
+    if ((t.depositCharged || t.feeCharged) && !t.paymentDueDate) left.push("paymentDueDate");
+  } else if (kind === "RELEASE_TENANT") {
+    if (!t.tenantId) left.push("tenantId");
+    if (!t.leaveDate) left.push("leaveDate");
+    if (t.released == null) left.push("released");
+    if (!t.depositShare) left.push("depositShare");
+    else if (t.depositShare === "REFUNDED") {
+      if (!t.refundAmount) left.push("refundAmount");
+      if (!t.refundDueDate) left.push("refundDueDate");
+    }
   } else if (kind === "CUSTOM") {
     if (!t.effectiveDate) left.push("effectiveDate");
     if (!t.body) left.push("body");
@@ -262,7 +313,7 @@ function earlyPossessionProblems(addendum, lease, others = []) {
 
 // A refund split's shares must be the lease's tenants (not guarantors) and,
 // once every share is filled in, add up to 100%.
-const splitTenants = (lease) => (lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR");
+const splitTenants = (lease) => parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR");
 function refundSplitProblems(addendum, lease) {
   const shares = addendum.terms?.shares || [];
   const out = { refuse: [], warn: [] };
@@ -296,9 +347,68 @@ function refundSplit(lease, refund = null) {
   return { addendumId: a.id, number: a.number, signedAt: a.signedAt, shares: out };
 }
 
+const fixedEndOf = (lease) => (lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" && lease.status !== "MONTH_TO_MONTH" ? ymd(lease.endDate) : null);
+
+// Adding a tenant. `newTenant` is the picked tenant record (or null), `today` a
+// date. `hold` lists what holds the PDF but doesn't stop the draft being saved.
+function addTenantProblems({ addendum, lease, property, fees = [], newTenant, others = [], petCount = 0 }) {
+  const out = { refuse: [], warn: [], hold: [] };
+  const t = addendum.terms || {};
+  if (t.tenantId) {
+    if (!newTenant || newTenant.deleted || newTenant.propertyId !== lease.propertyId) out.refuse.push("Pick a tenant who applied for this property.");
+    else {
+      if (parties(lease.leaseTenants).some((lt) => lt.tenantId === t.tenantId)) out.refuse.push(`${fullName(newTenant)} is already on this lease.`);
+      else if ((lease.leaseTenants || []).some((lt) => lt.tenantId === t.tenantId)) out.refuse.push(`${fullName(newTenant)} was on this lease before. To bring them back, start a new lease.`);
+      if (newTenant.applicationStatus !== "APPROVED") out.hold.push(`A tenant must be approved before joining a lease: approve ${fullName(newTenant)} on the Tenants page first.`);
+    }
+  }
+  const start = ymd(lease.startDate);
+  const fixedEnd = fixedEndOf(lease);
+  if (t.effectiveDate && start && t.effectiveDate < start) out.refuse.push(`The lease starts on ${longDate(start)}; a tenant joins on or after that.`);
+  if (t.effectiveDate && fixedEnd && t.effectiveDate > fixedEnd) out.refuse.push(`The lease ends on ${longDate(fixedEnd)}; a tenant joins before then.`);
+  // The added deposit with the lease's own and earlier signed additions,
+  // against the place's limit (depositCaps.js).
+  const thisDeposit = t.depositCharged === true && t.depositAmount > 0 ? Number(t.depositAmount) : 0;
+  if (thisDeposit > 0) {
+    const base = lease.securityDepositTaken === false || lease.securityDepositAmount == null ? 0 : Number(lease.securityDepositAmount);
+    const added = others.filter((a) => a.id !== addendum.id && a.stage === "SIGNED" && a.kind === "ADD_TENANT" && a.terms?.depositCharged === true).reduce((n, a) => n + Number(a.terms.depositAmount || 0), 0);
+    const tenants = [...parties(lease.leaseTenants).map((lt) => lt.tenant), ...(newTenant ? [newTenant] : [])].filter(Boolean);
+    const at = (amount) => depositCapProblem({ lease: { ...lease, securityDepositTaken: true, securityDepositAmount: amount }, property, tenants, fees, petCount });
+    const without = at(cents(base + added));
+    const withIt = at(cents(base + added + thisDeposit));
+    const say = (m) => m.replace(/This lease's security deposit of/, "With this addendum, the security deposit of").replace(/This lease's /, "With this addendum, the lease's ");
+    if (withIt.refuse && withIt.refuse !== without.refuse) out.refuse.push(say(withIt.refuse));
+    else if (withIt.warn && withIt.warn !== without.warn) out.warn.push(say(withIt.warn));
+  }
+  if (t.feeCharged === true) out.warn.push("Some places limit or bar a fee for adding a tenant or changing a lease; read this place's rule below before charging one.");
+  return out;
+}
+
+// A tenant leaving. `securityHeld` is the security deposit held (Deposits).
+function releaseTenantProblems({ addendum, lease, securityHeld = null }) {
+  const out = { refuse: [], warn: [], hold: [] };
+  const t = addendum.terms || {};
+  const on = parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR");
+  if (t.tenantId) {
+    const lt = on.find((x) => x.tenantId === t.tenantId);
+    if (!lt) out.refuse.push("Pick a tenant on this lease.");
+    else if (lt.leftOn) out.refuse.push(`${fullName(lt.tenant || {})} already left under an earlier addendum.`);
+    else if (on.filter((x) => !x.leftOn).length <= 1) out.refuse.push("This is the only tenant on the lease. To end the tenancy, use an agreement to end the lease early or the Move-out card.");
+  }
+  if (t.leaveDate && lease.startDate && t.leaveDate < ymd(lease.startDate)) out.refuse.push("The leaving date is before the lease starts.");
+  if (t.depositShare === "REFUNDED") {
+    const held = securityHeld == null ? 0 : Number(securityHeld);
+    if (!(held > 0)) out.warn.push("No security deposit is recorded under Deposits held. Record it there first, so the refund comes out of it.");
+    else if (t.refundAmount > held + 0.004) out.refuse.push(`The refund of ${money(t.refundAmount)} is more than the ${money(held)} security deposit held.`);
+  }
+  return out;
+}
+
 // Every problem with an addendum, for the page and before its PDF.
 function addendumProblems(ctx) {
   const { addendum, lease } = ctx;
+  if (addendum.kind === "ADD_TENANT") return addTenantProblems(ctx);
+  if (addendum.kind === "RELEASE_TENANT") return releaseTenantProblems(ctx);
   if (addendum.kind === "PET") return petAddendumProblems(ctx);
   if (addendum.kind === "TERMINATION") {
     const p = terminationProblem(addendum, lease);
@@ -321,18 +431,26 @@ function petLine(pet, owner) {
 
 // The addendum's text, as it prints and shows on screen. `ctx`: { addendum,
 // lease (with property, leaseTenants and their tenants' pets), entity }.
-function renderAddendum({ addendum, lease, entity }) {
+function renderAddendum({ addendum, lease, entity, newTenant = null }) {
   const t = addendum.terms || {};
   const property = lease.property || {};
-  const signers = (lease.leaseTenants || []).map((lt) => ({ name: fullName(lt.tenant || {}), role: lt.role }));
+  // Everyone still bound by the lease signs; a joining tenant signs too.
+  const signers = parties(lease.leaseTenants).map((lt) => ({ name: fullName(lt.tenant || {}), role: lt.role }));
   const tenants = signers.filter((s) => s.role !== "GUARANTOR").map((s) => s.name);
+  const joining = addendum.kind === "ADD_TENANT" ? (newTenant ? fullName(newTenant) : "________") : null;
+  if (joining && newTenant) signers.push({ name: joining, role: "NEW_TENANT" });
+  const leaving = addendum.kind === "RELEASE_TENANT" ? fullName((lease.leaseTenants || []).find((lt) => lt.tenantId === t.tenantId)?.tenant || {}) || "________" : null;
   const landlord = entity?.legalName || "Landlord";
   const address = [[property.address1, property.address2].filter(Boolean).join(", "), [property.city, [property.state, property.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
   const heading = addendum.kind === "CUSTOM" && t.title ? t.title : KINDS[addendum.kind].heading;
   const title = `Addendum ${addendum.number}: ${heading}`;
   const intro = [
     `This Addendum ${addendum.number} changes the Residential Lease Agreement between ${landlord} ("Landlord") and ${list(tenants) || "Tenant"} ("Tenant") for ${address || "the Property"}, which began on ${longDate(lease.startDate)} (the "Lease").`,
-    ["TERMINATION", "REFUND_SPLIT", "EARLY_POSSESSION"].includes(addendum.kind) ? "It takes effect when Landlord and every Tenant have signed it." : `It takes effect on ${longDate(t.effectiveDate)}.`,
+    ["TERMINATION", "REFUND_SPLIT", "EARLY_POSSESSION", "RELEASE_TENANT"].includes(addendum.kind)
+      ? "It takes effect when Landlord and every Tenant have signed it."
+      : addendum.kind === "ADD_TENANT"
+        ? `It takes effect on ${longDate(t.effectiveDate)}, once Landlord, every Tenant and ${joining} have signed it.`
+        : `It takes effect on ${longDate(t.effectiveDate)}.`,
   ].join(" ");
 
   const paragraphs = [];
@@ -380,6 +498,44 @@ function renderAddendum({ addendum, lease, entity }) {
     );
     paragraphs.push("The condition of the Property on the Possession Date is its move-in condition under the Lease.");
     if (t.otherTerms) paragraphs.push(...t.otherTerms.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
+  } else if (addendum.kind === "ADD_TENANT") {
+    paragraphs.push(`From ${longDate(t.effectiveDate)} (the "Joining Date"), ${joining} becomes a Tenant under the Lease, with the same rights and duties as every other Tenant, and agrees to every term of the Lease and its earlier addenda. Each existing Tenant stays bound by the Lease as before.`);
+    paragraphs.push(
+      t.takesOnOwed === true
+        ? `${joining} is also responsible, with the other Tenants, for rent, charges and damage owed under the Lease from before the Joining Date.`
+        : t.takesOnOwed === false
+          ? `${joining} is not responsible for rent, charges or damage owed under the Lease from before the Joining Date; the other Tenants remain responsible for them.`
+          : "Amounts owed from before the Joining Date: ________",
+    );
+    paragraphs.push(
+      t.depositCharged === true
+        ? `${joining} will pay Landlord an additional security deposit of ${t.depositAmount ? money(t.depositAmount) : "$________"} by ${longDate(t.paymentDueDate)}. Landlord will hold, apply and return it with the security deposit under the Lease and the law.`
+        : t.depositCharged === false ? "No additional security deposit is charged. The security deposit held under the Lease stays as it is and covers every Tenant." : "Additional security deposit: ________",
+    );
+    paragraphs.push(
+      t.feeCharged === true
+        ? `${joining} will pay Landlord a one-time fee of ${t.feeAmount ? money(t.feeAmount) : "$________"} for this change by ${longDate(t.paymentDueDate)}.`
+        : t.feeCharged === false ? "No fee is charged for this change." : "Fee for this change: ________",
+    );
+    if (t.otherTerms) paragraphs.push(...t.otherTerms.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
+  } else if (addendum.kind === "RELEASE_TENANT") {
+    const staying = signers.filter((s) => s.role !== "GUARANTOR" && s.name !== leaving).map((s) => s.name);
+    paragraphs.push(`${leaving} will move out of the Property by ${longDate(t.leaveDate)} (the "Leaving Date"). ${list(staying) || "The other Tenants"} will stay, and the Lease stays in effect for ${staying.length === 1 ? "that Tenant" : "them"}, including the full rent.`);
+    paragraphs.push(
+      t.released === true
+        ? `From the Leaving Date, Landlord releases ${leaving} from the Lease: ${leaving} is no longer a Tenant and owes nothing under the Lease for any period after the Leaving Date. ${leaving} remains responsible, with the other Tenants, for everything owed under the Lease through the Leaving Date, including damage caused by then.`
+        : t.released === false
+          ? `${leaving} is not released: ${leaving} remains a Tenant under the Lease, responsible with the other Tenants for all of it, through the end of its Term, after moving out.`
+          : "Release: ________",
+    );
+    paragraphs.push(
+      t.depositShare === "REFUNDED"
+        ? `Landlord will refund ${t.refundAmount ? money(t.refundAmount) : "$________"} of the security deposit to ${leaving} by ${longDate(t.refundDueDate)}. The rest of the security deposit stays with Landlord under the Lease until the tenancy ends, for the Tenants then on the Lease, and ${leaving} has no further claim to it.`
+        : t.depositShare === "STAYS"
+          ? `The security deposit stays with Landlord under the Lease until the tenancy ends, and is returned as the Lease and the law provide to the Tenants then on the Lease. Any repayment of ${leaving}'s share of it is between ${leaving} and the remaining Tenants.`
+          : "Security deposit: ________",
+    );
+    if (t.otherTerms) paragraphs.push(...t.otherTerms.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
   } else if (addendum.kind === "REFUND_SPLIT") {
     const names = new Map((lease.leaseTenants || []).map((lt) => [lt.tenantId, fullName(lt.tenant || {})]));
     const shares = (t.shares || []).map((s) => `${names.get(s.tenantId) || "________"}: ${s.percent == null ? "____" : s.percent}%`);
@@ -410,6 +566,23 @@ function terminationMoveOut(addendum, moveOut, signedOn) {
     tenancyEndsOn: new Date(`${addendum.terms.endDate}T00:00:00Z`),
     addendumId: addendum.id,
   };
+}
+
+// What signing an add or leave addendum does to the lease's tenant rows:
+// { create } or { update: { where, data } }, or null.
+function tenantChange(addendum, lease) {
+  const t = addendum.terms || {};
+  const at = (d) => new Date(`${d}T00:00:00Z`);
+  if (addendum.kind === "ADD_TENANT" && t.tenantId && t.effectiveDate) {
+    if ((lease.leaseTenants || []).some((lt) => lt.tenantId === t.tenantId)) return null;
+    return { create: { leaseId: lease.id, tenantId: t.tenantId, role: "CO_TENANT", addedOn: at(t.effectiveDate), addedByAddendumId: addendum.id } };
+  }
+  if (addendum.kind === "RELEASE_TENANT" && t.tenantId && t.leaveDate) {
+    const lt = (lease.leaseTenants || []).find((x) => x.tenantId === t.tenantId);
+    if (!lt) return null;
+    return { update: { where: { id: lt.id }, data: { leftOn: at(t.leaveDate), released: t.released === true, leftByAddendumId: addendum.id } } };
+  }
+  return null;
 }
 
 // A signed termination agreement's fee, for the Settlement card's "Add charge".
@@ -444,6 +617,11 @@ function addendumEffects(addendum, lease) {
   if (addendum.kind === "PET" && t.petFeeCharged === true && t.petFeeAmount > 0) effects.push({ term: "petFee", amount: Number(t.petFeeAmount), from: t.paymentDueDate || t.effectiveDate });
   if (addendum.kind === "TERMINATION" && t.endDate) effects.push({ term: "endDate", date: t.endDate });
   if (addendum.kind === "EARLY_POSSESSION" && t.possessionDate) effects.push({ term: "possessionDate", date: t.possessionDate });
+  if (addendum.kind === "ADD_TENANT" && t.tenantId) effects.push({ term: "tenantAdded", tenantId: t.tenantId, date: t.effectiveDate });
+  if (addendum.kind === "ADD_TENANT" && t.depositCharged === true && t.depositAmount > 0) effects.push({ term: "securityDeposit", amount: Number(t.depositAmount), from: t.paymentDueDate || t.effectiveDate });
+  if (addendum.kind === "ADD_TENANT" && t.feeCharged === true && t.feeAmount > 0) effects.push({ term: "changeFee", amount: Number(t.feeAmount), from: t.paymentDueDate || t.effectiveDate });
+  if (addendum.kind === "RELEASE_TENANT" && t.tenantId) effects.push({ term: "tenantLeft", tenantId: t.tenantId, date: t.leaveDate, released: t.released === true });
+  if (addendum.kind === "RELEASE_TENANT" && t.depositShare === "REFUNDED" && t.refundAmount > 0) effects.push({ term: "depositRefund", amount: Number(t.refundAmount), from: t.refundDueDate });
   return effects;
 }
 
@@ -462,4 +640,5 @@ module.exports = {
   addendumEffects,
   earlyPossessionRent,
   refundSplit,
+  tenantChange,
 };

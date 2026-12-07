@@ -71,6 +71,10 @@ async function chargesForLeases(leaseIds) {
   }));
 }
 
+// "Dec 20, 2025" and "$1,500.00", as the rest of the app shows them.
+const shortDate = (d) => new Date(`${String(d).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+const money = (n) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 // The unpaid charges a settlement takes in: the tenancy's (this lease and the
 // ones it renews), less any already on the settlement as its own charge.
 function settlementTenantCharges(charges, settlement) {
@@ -79,7 +83,7 @@ function settlementTenantCharges(charges, settlement) {
     .filter((c) => c.unpaid > 0 && !onSettlement.has(c.requestId))
     .map((c) => ({
       id: `charge:${c.requestId}`,
-      description: `${c.title} (charged ${c.chargedOn || "during the tenancy"}${c.paid > 0 ? `; $${c.paid.toFixed(2)} of $${c.amount.toFixed(2)} paid` : ""})`,
+      description: `${c.title} (charged ${c.chargedOn ? shortDate(c.chargedOn) : "during the tenancy"}${c.paid > 0 ? `; ${money(c.paid)} of ${money(c.amount)} paid` : ""})`,
       amount: c.unpaid,
       from: "TENANT_CHARGE",
       maintenanceRequestId: c.requestId,

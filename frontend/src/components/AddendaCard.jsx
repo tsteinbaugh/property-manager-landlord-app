@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 import YesNo from "./YesNo";
-import { formatDay } from "../lib/dates";
+import { formatDay, formatLocalDay } from "../lib/dates";
 
 // Addenda to a signed lease (Taylor, 2026-11-29 and 2026-12-04; backend
 // lib/addenda.js). A signed lease never changes: a change after signing is an
@@ -170,6 +170,100 @@ function RefundSplitQuestions({ t, set, tenants }) {
   );
 }
 
+// Adding a tenant (Taylor, 2026-12-06): an approved tenant who applied for
+// this property joins from a date. Every tenant and the new one sign.
+function AddTenantQuestions({ t, set, candidates }) {
+  const picked = candidates.find((c) => c.id === t.tenantId);
+  return (
+    <>
+      <Field label="Who joins the lease?" help="A tenant who applied for this property. They must be approved before the addendum is locked for signing.">
+        {candidates.length === 0 && !t.tenantId ? (
+          <p className="text-stone-600">No one else has applied for this property. Add the new tenant on the Tenants page first.</p>
+        ) : (
+          <select value={t.tenantId || ""} onChange={(e) => set({ tenantId: e.target.value || null })} className={`${input} max-w-80`}>
+            <option value="">Pick a tenant...</option>
+            {candidates.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.approved ? "" : ` (${c.status === "REJECTED" ? "rejected" : "not approved yet"})`}
+              </option>
+            ))}
+            {t.tenantId && !picked && <option value={t.tenantId}>The tenant picked</option>}
+          </select>
+        )}
+      </Field>
+      <Field label="They join on" help="From this date they're a tenant with every right and duty under the lease.">
+        <DateInput value={t.effectiveDate} onChange={(v) => set({ effectiveDate: v })} />
+      </Field>
+      <Field label="Do they also take on what's owed from before they join?" help="Rent, charges and damage from before that date. If not, the other tenants stay responsible for those.">
+        <YesNo value={t.takesOnOwed} onChange={(v) => set({ takesOnOwed: v })} />
+      </Field>
+      <Charge label="Do you take an additional security deposit?" help="Added to the security deposit held and checked against this place's limit." yes={t.depositCharged} amount={t.depositAmount} onYes={(v) => set({ depositCharged: v })} onAmount={(v) => set({ depositAmount: v })} />
+      <Charge label="Do you charge a fee for this change?" help="Some places limit or bar one: see Things to know below." yes={t.feeCharged} amount={t.feeAmount} onYes={(v) => set({ feeCharged: v })} onAmount={(v) => set({ feeAmount: v })} />
+      {(t.depositCharged === true || t.feeCharged === true) && (
+        <Field label={t.depositCharged === true && t.feeCharged === true ? "The deposit and fee are due by" : t.depositCharged === true ? "The deposit is due by" : "The fee is due by"}>
+          <DateInput value={t.paymentDueDate} onChange={(v) => set({ paymentDueDate: v })} />
+        </Field>
+      )}
+      <Field label="Anything else you agreed (optional)" help="Printed as its own paragraph. Leave a blank line between paragraphs.">
+        <textarea rows={3} value={t.otherTerms || ""} onChange={(e) => set({ otherTerms: e.target.value })} className={input} />
+      </Field>
+    </>
+  );
+}
+
+// A tenant leaving while the others stay (Taylor, 2026-12-06): released after
+// the day they leave, or still bound; their share of the deposit stays or is
+// refunded now.
+function ReleaseTenantQuestions({ t, set, tenants, securityHeld }) {
+  const people = tenants.filter((x) => x.role !== "GUARANTOR" && !x.leftOn);
+  const name = tenants.find((x) => x.id === t.tenantId)?.name || "this tenant";
+  return (
+    <>
+      <Field label="Who is leaving?">
+        <select value={t.tenantId || ""} onChange={(e) => set({ tenantId: e.target.value || null })} className={`${input} max-w-80`}>
+          <option value="">Pick a tenant...</option>
+          {people.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="They move out by">
+        <DateInput value={t.leaveDate} onChange={(v) => set({ leaveDate: v })} />
+      </Field>
+      <Field label={`Is ${name} released from the lease after that date?`} help="Released: they owe nothing for the time after it, and stay responsible for everything through it. Not released: they stay a tenant, responsible for the whole lease, after moving out.">
+        <YesNo value={t.released} onChange={(v) => set({ released: v })} />
+      </Field>
+      <Field label="Their share of the security deposit" help={securityHeld != null ? `Security deposit held: ${money(securityHeld)}.` : "No security deposit is recorded under Deposits held."}>
+        {[
+          ["STAYS", "Stays with the deposit until the tenancy ends (the tenants settle it between themselves)"],
+          ["REFUNDED", "Refunded to them now"],
+        ].map(([v, label]) => (
+          <label key={v} className="flex items-start gap-2">
+            <input type="radio" name={`share-${t.tenantId || "x"}`} checked={t.depositShare === v} onChange={() => set({ depositShare: v })} className="mt-1 h-4 w-4" />
+            <span className="text-stone-700">{label}</span>
+          </label>
+        ))}
+      </Field>
+      {t.depositShare === "REFUNDED" && (
+        <>
+          <Field label="Refund amount">
+            <MoneyInput value={t.refundAmount} onChange={(v) => set({ refundAmount: v })} />
+          </Field>
+          <Field label="Refunded by">
+            <DateInput value={t.refundDueDate} onChange={(v) => set({ refundDueDate: v })} />
+          </Field>
+        </>
+      )}
+      <Field label="Anything else you agreed (optional)" help="Printed as its own paragraph. Leave a blank line between paragraphs.">
+        <textarea rows={3} value={t.otherTerms || ""} onChange={(e) => set({ otherTerms: e.target.value })} className={input} />
+      </Field>
+    </>
+  );
+}
+
 function CustomQuestions({ t, set }) {
   return (
     <>
@@ -202,8 +296,16 @@ function AddendumText({ text }) {
   );
 }
 
-function effectLine(e, number, terms = {}) {
+function effectLine(e, number, terms = {}, names = {}) {
   const by = `Addendum ${number}`;
+  const who = names[e.tenantId] || "The tenant";
+  if (e.term === "tenantAdded") return `${who} joins the lease ${formatDay(e.date)} (${by}). Give them this lease's "Give the tenant" documents too.`;
+  if (e.term === "tenantLeft") return e.released ? `${who} leaves ${formatDay(e.date)} and is released from the lease after it (${by}).` : `${who} leaves ${formatDay(e.date)} and stays bound by the lease (${by}).`;
+  if (e.term === "securityDeposit" && terms.depositRecordedOn) return `Security deposit: ${money(e.amount)} more, received ${formatDay(terms.depositRecordedOn)} and added to Deposits held.`;
+  if (e.term === "securityDeposit") return `Security deposit: ${money(e.amount)} more, due ${formatDay(e.from)}. Record it under Deposits held once it's paid.`;
+  if (e.term === "changeFee") return `Fee for adding the tenant: ${money(e.amount)}, due ${formatDay(e.from)}.`;
+  if (e.term === "depositRefund" && terms.refundRecordedOn) return `Deposit refund: ${money(e.amount)}, paid ${formatDay(terms.refundRecordedOn)} and taken out of Deposits held.`;
+  if (e.term === "depositRefund") return `Deposit refund: ${money(e.amount)}, due ${formatDay(e.from)}. Record it once it's paid; it comes out of the security deposit held.`;
   if (e.term === "petDeposit" && terms.depositRecordedOn) return `Pet deposit: ${money(e.amount)} more, received ${formatDay(terms.depositRecordedOn)} and added to Deposits held.`;
   if (e.term === "petRent") return `Pet rent: ${money(e.amount)} a month more from the rent due ${formatDay(e.from)}, in Rent Tracker (changed by ${by}).`;
   if (e.term === "petDeposit") return `Pet deposit: ${money(e.amount)} more, due ${formatDay(e.from)}. Record it under Deposits held once it's paid.`;
@@ -266,7 +368,7 @@ function Addendum({ a, data, base, onChange, onSigned }) {
         <p className="font-semibold text-stone-900">{a.text?.title || `Addendum ${a.number}`}</p>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${a.stage === "SIGNED" ? "bg-emerald-50 text-emerald-800" : a.stage === "DRAFT" ? "bg-stone-100 text-stone-700" : "bg-sky-50 text-sky-800"}`}>
           {STAGE[a.stage]}
-          {a.stage === "SIGNED" && a.signedAt ? ` ${formatDay(a.signedAt)}` : ""}
+          {a.stage === "SIGNED" && a.signedAt ? ` ${formatLocalDay(a.signedAt)}` : ""}
           {draft && left > 0 ? ` · ${left} left` : ""}
         </span>
       </div>
@@ -278,6 +380,8 @@ function Addendum({ a, data, base, onChange, onSigned }) {
           {a.kind === "TERMINATION" && <TerminationQuestions t={t} set={set} />}
           {a.kind === "EARLY_POSSESSION" && <EarlyPossessionQuestions t={t} set={set} />}
           {a.kind === "REFUND_SPLIT" && <RefundSplitQuestions t={t} set={set} tenants={data.tenants} />}
+          {a.kind === "ADD_TENANT" && <AddTenantQuestions t={t} set={set} candidates={data.candidates || []} />}
+          {a.kind === "RELEASE_TENANT" && <ReleaseTenantQuestions t={t} set={set} tenants={data.tenants} securityHeld={data.securityHeld} />}
           {a.kind === "CUSTOM" && <CustomQuestions t={t} set={set} />}
           {(data.education?.[a.kind] || []).length > 0 && (
             <details className="rounded-lg bg-stone-50 px-3 py-2">
@@ -358,17 +462,28 @@ function Addendum({ a, data, base, onChange, onSigned }) {
           {a.effects.length > 0 && (
             <ul className="list-disc space-y-1 pl-5 text-stone-700">
               {a.effects.map((e, i) => (
-                <li key={i}>{effectLine(e, a.number, a.terms)}</li>
+                <li key={i}>{effectLine(e, a.number, a.terms, data.names || {})}</li>
               ))}
             </ul>
           )}
-          {a.effects.some((e) => e.term === "petDeposit") && !a.terms?.depositRecordedOn && (
+          {a.effects.some((e) => e.term === "depositRefund") && !a.terms?.refundRecordedOn && (
             <div className="flex flex-wrap items-end gap-2">
               <label className="text-sm text-stone-700">
-                <span className="mb-1 block font-medium">Pet deposit received on</span>
+                <span className="mb-1 block font-medium">Refund paid on</span>
+                <input type="date" value={t.paidOn || ""} onChange={(ev) => setT((cur) => ({ ...cur, paidOn: ev.target.value }))} className="rounded-lg border border-stone-300 px-2 py-1" />
+              </label>
+              <button type="button" disabled={Boolean(busy) || !t.paidOn} onClick={() => run("refund", () => api.post(`${url}/record-refund`, { paidOn: t.paidOn })).then((ok) => ok && onSigned())} className={smallButton}>
+                Take it out of Deposits held
+              </button>
+            </div>
+          )}
+          {a.effects.some((e) => e.term === "petDeposit" || e.term === "securityDeposit") && !a.terms?.depositRecordedOn && (
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-sm text-stone-700">
+                <span className="mb-1 block font-medium">{a.kind === "PET" ? "Pet deposit" : "Security deposit"} received on</span>
                 <input type="date" value={t.receivedOn || ""} onChange={(ev) => setT((cur) => ({ ...cur, receivedOn: ev.target.value }))} className="rounded-lg border border-stone-300 px-2 py-1" />
               </label>
-              <button type="button" disabled={Boolean(busy) || !t.receivedOn} onClick={() => run("deposit", () => api.post(`${url}/record-deposit`, { receivedOn: t.receivedOn }))} className={smallButton}>
+              <button type="button" disabled={Boolean(busy) || !t.receivedOn} onClick={() => run("deposit", () => api.post(`${url}/record-deposit`, { receivedOn: t.receivedOn })).then((ok) => ok && onSigned())} className={smallButton}>
                 Record under Deposits held
               </button>
             </div>
@@ -403,7 +518,7 @@ function Addendum({ a, data, base, onChange, onSigned }) {
             {a.stage === "OUT_FOR_SIGNING" && a.signedCopy && (
               <>
                 <span className="text-xs text-stone-500">
-                  {a.signedCopy.fileName}, uploaded {formatDay(a.signedCopy.uploadedAt)}
+                  {a.signedCopy.fileName}, uploaded {formatLocalDay(a.signedCopy.uploadedAt)}
                 </span>
                 <button type="button" disabled={Boolean(busy)} onClick={() => run("remove", () => api.del(`${url}/signed`))} className="px-2 py-1.5 text-sm text-red-600 hover:underline">
                   Remove

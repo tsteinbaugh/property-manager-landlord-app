@@ -1,4 +1,5 @@
 const express = require("express");
+const { parties, living, changeLine } = require("../lib/leaseParties");
 const { RECHECK_IDS, conditionsToConfirm, gateConditions } = require("../lib/conditionChecks");
 const { isFrozen, currentClauses, clausesNeedingReview, frozenError, TEMPLATE_BY_ID } = require("../lib/leaseStage");
 const { templateIdOf, versionsInUse, snapshotFor } = require("../lib/yourVersions");
@@ -166,6 +167,8 @@ const leaseInclude = {
   tenantDocuments: { include: { propertyDocument: { select: { id: true, fileName: true, uploadedAt: true, replacedAt: true } } } },
   moveOut: true,
   sale: true,
+  // Signed addenda: which one added or released a tenant (tenantChanges).
+  addenda: { where: { stage: "SIGNED" }, select: { id: true, number: true, kind: true, stage: true, terms: true } },
   // A renewal's earlier lease: its end and the deposits that carry over (2026-12-04).
   renews: { select: { id: true, endDate: true, deposits: { select: { amountHeld: true, status: true } } } },
   // The furniture on the move-in inspection fills {{furnishings_inventory}}.
@@ -338,7 +341,10 @@ function clauseVariablesOf(clauses) {
 // substitution the generated PDF uses, so on-screen display can never drift
 // from what generate-document actually produces.
 function withComputedLeaseFields(lease) {
-  return withMoveOut(computeLeaseFields(lease));
+  const out = withMoveOut(computeLeaseFields(lease));
+  // Who joined or left after signing, by addendum (lib/leaseParties.js).
+  out.tenantChanges = Object.fromEntries((lease.leaseTenants || []).map((lt) => [lt.tenantId, changeLine(lt, lease.addenda || [])]).filter(([, c]) => c));
+  return out;
 }
 
 // The Move-out card (Taylor, 2026-12-01): the record with what the reason
@@ -402,11 +408,11 @@ function computeLeaseFields(lease) {
     depositCap: depositCapProblem({
       lease,
       property: lease.property,
-      tenants: (lease.leaseTenants || []).map((lt) => lt.tenant),
+      tenants: parties(lease.leaseTenants).map((lt) => lt.tenant),
       prior: lease.priorLease || null,
       petDeposit: (lease.deposits || []).find((d) => d.type === "PET")?.amountHeld ?? null,
       fees: lease.fees || [],
-      petCount: (lease.leaseTenants || []).reduce((n, lt) => n + (lt.tenant?.pets?.length || 0), 0),
+      petCount: parties(lease.leaseTenants).reduce((n, lt) => n + (lt.tenant?.pets?.length || 0), 0),
     }),
     priorLease: undefined,
     clauseBlanks: notPending(clauseBlanks(leaseClauses, context), pending, (b) => b.question?.id),
@@ -827,7 +833,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
         leaseId: lease.id,
         propertyId: lease.property.id,
         property: lease.property.name || lease.property.address1,
-        tenants: lease.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`),
+        tenants: living(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`),
         endsOn: guide.endsOn,
         ended: guide.endsOn < today.toISOString().slice(0, 10),
         nextDeadline: next ? { label: next.label, by: next.by } : null,
@@ -857,7 +863,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (lease.property.archived) return res.status(409).json({ error: "Property is archived — unarchive it before adding new records" });
     const existing = await prisma.lease.findFirst({ where: { renewsLeaseId: lease.id, deleted: false }, select: { id: true } });
     if (existing) return res.status(409).json({ error: "This lease already has a renewal.", renewalId: existing.id });
-    const tenants = lease.leaseTenants.filter((lt) => !lt.tenant.deleted);
+    // Those still living there when the lease ends (a tenant who left under an addendum isn't renewed).
+    const tenants = living(lease.leaseTenants, lease.endDate).filter((lt) => !lt.tenant.deleted);
     if (!tenants.some((lt) => lt.role !== "GUARANTOR")) return res.status(409).json({ error: "This lease has no tenants left to renew with." });
 
     let monthlyRent = rentOn(lease, lease.endDate) ?? Number(lease.monthlyRent);

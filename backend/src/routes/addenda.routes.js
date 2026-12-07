@@ -12,7 +12,8 @@ const { settlementClosed } = require("../lib/settlement");
 const { stateEducationOn } = require("../lib/clauseAbout");
 const { documentTimeParts } = require("../lib/generateLeasePdf");
 const { buildAddendumPdf } = require("../lib/addendumPdf");
-const { KINDS, normalizeTerms, questionsLeft, addendumProblems, renderAddendum, terminationMoveOut, terminationFee, addendumEffects } = require("../lib/addenda");
+const { KINDS, normalizeTerms, questionsLeft, addendumProblems, renderAddendum, terminationMoveOut, terminationFee, addendumEffects, tenantChange } = require("../lib/addenda");
+const { parties, changeLine } = require("../lib/leaseParties");
 
 const SIGNED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 const sanitizeFileName = (name) => String(name).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120);
@@ -22,13 +23,21 @@ const fileTime = (date, timeZone) => {
 };
 
 // The state's education beside each kind's questions.
-const EDUCATION = { PET: ["pet-fees", "pet-policy"], TERMINATION: ["early-termination", "security-deposit-return"], REFUND_SPLIT: ["security-deposit-return"], CUSTOM: [] };
+const EDUCATION = {
+  PET: ["pet-fees", "pet-policy"],
+  TERMINATION: ["early-termination", "security-deposit-return"],
+  REFUND_SPLIT: ["security-deposit-return"],
+  ADD_TENANT: ["cotenant-add", "cotenant-deposit-share"],
+  RELEASE_TENANT: ["cotenant-release", "cotenant-deposit-share"],
+  CUSTOM: [],
+};
+const fullName = (t) => [t?.firstName, t?.lastName].filter(Boolean).join(" ");
 
 const leaseInclude = {
   property: { include: { entity: true } },
   leaseTenants: { include: { tenant: { include: { pets: true } } } },
   fees: true,
-  deposits: { where: { type: "PET" } },
+  deposits: true,
   addenda: { orderBy: { number: "asc" } },
   moveOut: true,
 };
@@ -36,8 +45,23 @@ const leaseInclude = {
 function createAddendaRoutes({ r2 = defaultR2 } = {}) {
   const router = express.Router({ mergeParams: true });
 
+  // The lease, with the tenants its add-a-tenant addenda name (not yet on it)
+  // and the property's other tenants who could join.
+  async function loadFull(leaseId) {
+    const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: leaseInclude });
+    if (!lease) return null;
+    const ids = [...new Set(lease.addenda.filter((a) => a.kind === "ADD_TENANT" && a.terms?.tenantId).map((a) => a.terms.tenantId))];
+    const named = ids.length ? await prisma.tenant.findMany({ where: { id: { in: ids } }, include: { pets: true } }) : [];
+    lease.people = new Map(named.map((t) => [t.id, t]));
+    const onLease = new Set(lease.leaseTenants.map((lt) => lt.tenantId));
+    lease.candidates = (await prisma.tenant.findMany({ where: { propertyId: lease.propertyId, deleted: false }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }))
+      .filter((t) => !onLease.has(t.id))
+      .map((t) => ({ id: t.id, name: fullName(t), approved: t.applicationStatus === "APPROVED", status: t.applicationStatus }));
+    return lease;
+  }
+
   async function loadLease(req, res, { write = false } = {}) {
-    const lease = await prisma.lease.findUnique({ where: { id: req.params.leaseId }, include: leaseInclude });
+    const lease = await loadFull(req.params.leaseId);
     if (!lease || lease.userId !== req.currentUser.id || lease.deleted) {
       res.status(404).json({ error: "Lease not found" });
       return null;
@@ -55,9 +79,15 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     return a || null;
   }
 
-  const petCount = (lease) => lease.leaseTenants.reduce((n, lt) => n + (lt.tenant?.pets?.length || 0), 0);
-  const problemsFor = (addendum, lease) =>
-    addendumProblems({ addendum, lease, property: lease.property, fees: lease.fees, petDepositHeld: lease.deposits[0]?.amountHeld ?? null, others: lease.addenda, petCount: petCount(lease) });
+  const petCount = (lease) => parties(lease.leaseTenants).reduce((n, lt) => n + (lt.tenant?.pets?.length || 0), 0);
+  const held = (lease, type) => lease.deposits.find((d) => d.type === type)?.amountHeld ?? null;
+  const newTenantOf = (a, lease) => (a.kind === "ADD_TENANT" && a.terms?.tenantId ? lease.people?.get(a.terms.tenantId) || null : null);
+  // { refuse, warn, hold }: refuse stops saving; hold only stops the PDF.
+  const problemsFor = (addendum, lease) => {
+    const p = addendumProblems({ addendum, lease, property: lease.property, fees: lease.fees, petDepositHeld: held(lease, "PET"), securityHeld: held(lease, "SECURITY"), others: lease.addenda, petCount: petCount(lease), newTenant: newTenantOf(addendum, lease) });
+    return { refuse: p.refuse || [], warn: p.warn || [], hold: p.hold || [] };
+  };
+  const render = (a, lease) => renderAddendum({ addendum: a, lease, entity: lease.property.entity, newTenant: newTenantOf(a, lease) });
 
   function view(a, lease) {
     const draft = a.stage === "DRAFT";
@@ -74,8 +104,8 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       hasGeneratedDocument: Boolean(a.generatedDocumentKey),
       signedCopy: a.documentKey ? { fileName: a.documentFileName, uploadedAt: a.documentUploadedAt } : null,
       left: draft ? questionsLeft(a.kind, a.terms) : [],
-      problems: draft ? problemsFor(a, lease) : { refuse: [], warn: [] },
-      text: draft ? renderAddendum({ addendum: a, lease, entity: lease.property.entity }) : a.frozen,
+      problems: draft ? (({ refuse, warn, hold }) => ({ refuse: [...refuse, ...hold], warn }))(problemsFor(a, lease)) : { refuse: [], warn: [] },
+      text: draft ? render(a, lease) : a.frozen,
       effects: addendumEffects(a, lease),
     };
   }
@@ -86,8 +116,14 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       canAdd: lease.stage === "SIGNED",
       kinds: Object.entries(KINDS).map(([key, k]) => ({ key, label: k.label })),
       // The pets on the lease's tenants, for a pet addendum to approve.
-      pets: lease.leaseTenants.flatMap((lt) => (lt.tenant?.pets || []).map((p) => ({ id: p.id, name: p.name, type: p.type, breed: p.breed, tenantId: lt.tenantId, tenantName: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") }))),
-      tenants: lease.leaseTenants.map((lt) => ({ id: lt.tenantId, role: lt.role, name: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") })),
+      pets: parties(lease.leaseTenants).flatMap((lt) => (lt.tenant?.pets || []).map((p) => ({ id: p.id, name: p.name, type: p.type, breed: p.breed, tenantId: lt.tenantId, tenantName: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") }))),
+      // Everyone still bound by the lease, with when they joined or left.
+      tenants: parties(lease.leaseTenants).map((lt) => ({ id: lt.tenantId, role: lt.role, name: fullName(lt.tenant), leftOn: lt.leftOn, changes: changeLine(lt, lease.addenda) })),
+      // The property's tenants not on the lease, for "Add a tenant".
+      candidates: lease.candidates || [],
+      securityHeld: held(lease, "SECURITY"),
+      // Every name an addendum may mention, those who left included.
+      names: Object.fromEntries([...lease.leaseTenants.map((lt) => [lt.tenantId, fullName(lt.tenant)]), ...[...(lease.people || new Map()).values()].map((t) => [t.id, fullName(t)])]),
       education: state ? Object.fromEntries(Object.entries(EDUCATION).map(([k, topics]) => [k, topics.length ? stateEducationOn(state, topics) : []])) : {},
       addenda: lease.addenda.map((a) => view(a, lease)),
       // Fees from signed termination agreements, for the Settlement card's "Add charge".
@@ -96,8 +132,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
   }
 
   async function send(res, leaseId, status = 200) {
-    const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: leaseInclude });
-    res.status(status).json(payload(lease));
+    res.status(status).json(payload(await loadFull(leaseId)));
   }
 
   router.get("/", async (req, res) => {
@@ -113,7 +148,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (!KINDS[kind]) return res.status(400).json({ error: `kind must be one of: ${Object.keys(KINDS).join(", ")}` });
     if (lease.stage !== "SIGNED") return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
     const number = lease.addenda.reduce((n, a) => Math.max(n, a.number), 0) + 1;
-    await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : kind === "REFUND_SPLIT" ? { shares: lease.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ tenantId: lt.tenantId, percent: null })) } : {} } });
+    await prisma.leaseAddendum.create({ data: { leaseId: lease.id, number, kind, terms: kind === "PET" ? { petIds: [] } : kind === "REFUND_SPLIT" ? { shares: parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ tenantId: lt.tenantId, percent: null })) } : {} } });
     await send(res, lease.id, 201);
   });
 
@@ -125,8 +160,13 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (a.stage !== "DRAFT") return res.status(409).json({ error: a.stage === "SIGNED" ? "This addendum is signed, so it can't be changed. A further change is another addendum." : "This addendum is out for signing, so it's locked. Cancel signing to edit it." });
     const { terms, error } = normalizeTerms(a.kind, req.body || {}, a.terms || {});
     if (error) return res.status(400).json({ error });
+    if (a.kind === "ADD_TENANT" && terms.tenantId && terms.tenantId !== a.terms?.tenantId) {
+      const t = await prisma.tenant.findUnique({ where: { id: terms.tenantId }, include: { pets: true } });
+      if (!t || t.userId !== req.currentUser.id) return res.status(400).json({ error: "Pick a tenant who applied for this property." });
+      lease.people.set(t.id, t);
+    }
     if (a.kind === "PET") {
-      const onLease = new Set(lease.leaseTenants.flatMap((lt) => (lt.tenant?.pets || []).map((p) => p.id)));
+      const onLease = new Set(parties(lease.leaseTenants).flatMap((lt) => (lt.tenant?.pets || []).map((p) => p.id)));
       if ((terms.petIds || []).some((id) => !onLease.has(id))) return res.status(400).json({ error: "Pick pets belonging to this lease's tenants" });
     }
     const { refuse } = problemsFor({ ...a, terms }, lease);
@@ -151,8 +191,8 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
   function pdfHold(a, lease) {
     const left = questionsLeft(a.kind, a.terms);
     if (left.length) return `Answer every question first (${left.length} left).`;
-    const { refuse } = problemsFor(a, lease);
-    return refuse.length ? refuse.join(" ") : null;
+    const { refuse, hold } = problemsFor(a, lease);
+    return refuse.length || hold.length ? [...refuse, ...hold].join(" ") : null;
   }
 
   router.post("/:addendumId/generate-document", async (req, res) => {
@@ -164,7 +204,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const hold = pdfHold(a, lease);
     if (hold) return res.status(409).json({ error: hold });
     const generatedAt = new Date();
-    const pdf = await buildAddendumPdf({ rendered: renderAddendum({ addendum: a, lease, entity: lease.property.entity }), copy: "DRAFT", generatedAt, timeZone: req.body?.timeZone });
+    const pdf = await buildAddendumPdf({ rendered: render(a, lease), copy: "DRAFT", generatedAt, timeZone: req.body?.timeZone });
     const key = `leases/${lease.id}/addenda/${a.id}/draft-${generatedAt.getTime()}.pdf`;
     await r2.putObject(key, pdf, "application/pdf");
     if (a.generatedDocumentKey) await r2.deleteObject(a.generatedDocumentKey);
@@ -192,7 +232,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const hold = pdfHold(a, lease);
     if (hold) return res.status(409).json({ error: hold });
     const lockedAt = new Date();
-    const rendered = renderAddendum({ addendum: a, lease, entity: lease.property.entity });
+    const rendered = render(a, lease);
     const pdf = await buildAddendumPdf({ rendered, copy: "FOR_SIGNATURE", generatedAt: lockedAt, timeZone: req.body?.timeZone });
     const key = `leases/${lease.id}/addenda/${a.id}/for-signature-${lockedAt.getTime()}.pdf`;
     await r2.putObject(key, pdf, "application/pdf");
@@ -274,11 +314,19 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (a.stage === "SIGNED") return res.status(409).json({ error: "This addendum is already signed." });
     if (a.stage !== "OUT_FOR_SIGNING") return res.status(409).json({ error: "Lock the addendum for signing first, so the signed copy matches what's locked." });
     if (!a.documentKey) return res.status(409).json({ error: "Upload the signed copy first." });
+    // Who's on the lease may have changed since it was locked.
+    if (a.kind === "ADD_TENANT" || a.kind === "RELEASE_TENANT") {
+      const { refuse, hold } = problemsFor(a, lease);
+      if (refuse.length || hold.length) return res.status(409).json({ error: [...refuse, ...hold].join(" ") });
+    }
     const signedAt = new Date();
     const moveOut = terminationMoveOut(a, lease.moveOut, signedAt);
+    const change = tenantChange(a, lease);
     await prisma.$transaction([
       prisma.leaseAddendum.update({ where: { id: a.id }, data: { stage: "SIGNED", signedAt } }),
       ...(moveOut ? [prisma.leaseMoveOut.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, ...moveOut }, update: moveOut })] : []),
+      ...(change?.create ? [prisma.leaseTenant.create({ data: change.create })] : []),
+      ...(change?.update ? [prisma.leaseTenant.update(change.update)] : []),
     ]);
     await send(res, lease.id);
   });
@@ -291,17 +339,40 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const a = findAddendum(lease, req, res);
     if (!a) return;
     const t = a.terms || {};
-    if (a.kind !== "PET" || a.stage !== "SIGNED" || t.petDepositCharged !== true || !(t.petDepositAmount > 0)) return res.status(409).json({ error: "Only a signed pet addendum with a pet deposit has one to record." });
+    // A pet addendum's pet deposit, or an added tenant's security deposit.
+    const kind = a.kind === "PET" ? { type: "PET", amount: t.petDepositCharged === true ? t.petDepositAmount : null } : a.kind === "ADD_TENANT" ? { type: "SECURITY", amount: t.depositCharged === true ? t.depositAmount : null } : null;
+    if (!kind || a.stage !== "SIGNED" || !(kind.amount > 0)) return res.status(409).json({ error: "Only a signed addendum with a deposit has one to record." });
     if (t.depositRecordedOn) return res.status(409).json({ error: "This addendum's deposit is already recorded under Deposits held." });
     const on = String(req.body?.receivedOn || "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(new Date(on).getTime())) return res.status(400).json({ error: "receivedOn must be a date" });
-    const amount = Number(t.petDepositAmount);
-    const held = lease.deposits[0];
+    const amount = Number(kind.amount);
+    const heldRow = lease.deposits.find((d) => d.type === kind.type);
     await prisma.$transaction([
-      held
-        ? prisma.deposit.update({ where: { id: held.id }, data: { amountHeld: Math.round((Number(held.amountHeld) + amount) * 100) / 100 } })
-        : prisma.deposit.create({ data: { userId: lease.userId, entityId: lease.property.entityId, propertyId: lease.propertyId, leaseId: lease.id, type: "PET", amountHeld: amount, dateReceived: new Date(on) } }),
+      heldRow
+        ? prisma.deposit.update({ where: { id: heldRow.id }, data: { amountHeld: Math.round((Number(heldRow.amountHeld) + amount) * 100) / 100 } })
+        : prisma.deposit.create({ data: { userId: lease.userId, entityId: lease.property.entityId, propertyId: lease.propertyId, leaseId: lease.id, type: kind.type, amountHeld: amount, dateReceived: new Date(on) } }),
       prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, depositRecordedOn: on } } }),
+    ]);
+    await send(res, lease.id);
+  });
+
+  // A departing tenant's refund, once paid: taken out of the security
+  // deposit held (Deposits held), the addendum keeping the record. Once only.
+  router.post("/:addendumId/record-refund", async (req, res) => {
+    const lease = await loadLease(req, res, { write: true });
+    if (!lease) return;
+    const a = findAddendum(lease, req, res);
+    if (!a) return;
+    const t = a.terms || {};
+    if (a.kind !== "RELEASE_TENANT" || a.stage !== "SIGNED" || t.depositShare !== "REFUNDED" || !(t.refundAmount > 0)) return res.status(409).json({ error: "Only a signed addendum refunding part of the deposit has a refund to record." });
+    if (t.refundRecordedOn) return res.status(409).json({ error: "This refund is already recorded." });
+    const on = String(req.body?.paidOn || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(new Date(on).getTime())) return res.status(400).json({ error: "paidOn must be a date" });
+    const heldRow = lease.deposits.find((d) => d.type === "SECURITY");
+    if (!heldRow || Number(heldRow.amountHeld) + 0.004 < Number(t.refundAmount)) return res.status(409).json({ error: "The security deposit held is less than this refund. Record the deposit under Deposits held first." });
+    await prisma.$transaction([
+      prisma.deposit.update({ where: { id: heldRow.id }, data: { amountHeld: Math.round((Number(heldRow.amountHeld) - Number(t.refundAmount)) * 100) / 100 } }),
+      prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, refundRecordedOn: on } } }),
     ]);
     await send(res, lease.id);
   });

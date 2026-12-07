@@ -1,4 +1,5 @@
 const express = require("express");
+const { parties } = require("../lib/leaseParties");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
@@ -51,7 +52,7 @@ const includeStatusChanges = {
   expenses: { where: { deleted: false }, orderBy: { date: "asc" }, select: { id: true, date: true, amount: true, payee: true, category: true, documents: { select: { id: true, fileName: true } } } },
   settlementCharges: { select: { id: true, settlement: { select: { leaseId: true, closedAs: true } } } },
   chargePayments: { where: { deleted: false }, orderBy: { date: "asc" } },
-  chargeLease: { select: { id: true, startDate: true, endDate: true, leaseTenants: { where: { role: { not: "GUARANTOR" } }, select: { tenant: { select: { firstName: true, lastName: true } } } } } },
+  chargeLease: { select: { id: true, startDate: true, endDate: true, leaseTenants: { where: { role: { not: "GUARANTOR" } }, select: { leftOn: true, released: true, tenant: { select: { firstName: true, lastName: true } } } } } },
 };
 
 // The request with its charge to a lease's tenants worked out (2026-12-05).
@@ -63,7 +64,7 @@ function withCharge(request) {
     ...rest,
     tenantCharge: charge && {
       ...charge,
-      tenants: (chargeLease?.leaseTenants || []).map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()),
+      tenants: parties(chargeLease?.leaseTenants || []).map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()),
       leaseStart: chargeLease?.startDate || null,
       leaseEnd: chargeLease?.endDate || null,
     },
@@ -302,7 +303,7 @@ router.get("/:id/chargeable-leases", async (req, res) => {
     include: { leaseTenants: { where: { role: { not: "GUARANTOR" } }, include: { tenant: { select: { firstName: true, lastName: true } } } } },
     orderBy: { startDate: "desc" },
   });
-  res.json(leases.map((l) => ({ leaseId: l.id, startDate: l.startDate, endDate: l.endDate, tenants: l.leaseTenants.map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()) })));
+  res.json(leases.map((l) => ({ leaseId: l.id, startDate: l.startDate, endDate: l.endDate, tenants: parties(l.leaseTenants).map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()) })));
 });
 
 router.put("/:id/tenant-charge", async (req, res) => {
@@ -370,7 +371,7 @@ async function openSettlementLeases(propertyId, userId) {
     orderBy: { startDate: "desc" },
   });
 }
-const leaseOption = (l) => ({ leaseId: l.id, movedOutOn: l.moveOut?.movedOutOn || null, tenants: l.leaseTenants.map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()) });
+const leaseOption = (l) => ({ leaseId: l.id, movedOutOn: l.moveOut?.movedOutOn || null, tenants: parties(l.leaseTenants).map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()) });
 
 router.get("/:id/open-settlements", async (req, res) => {
   const request = await findOwnedRequest(req.params.id, req.currentUser.id);

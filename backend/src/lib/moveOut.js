@@ -9,6 +9,7 @@
 // In the order the picker shows them, one plain list (Taylor, 2026-12-01). A renewal or a
 // tenancy that went month-to-month isn't a move-out. Staying past the end of
 // the lease isn't a reason either: it's worked out from the dates.
+const { parties } = require("./leaseParties");
 const REASONS = {
   TERM_ENDED: { label: "Lease term ended", status: "EXPIRED", rentFrom: "LEASE_END", noticeLabel: "Notice not to renew given on", asksWho: "Who gave it" },
   MONTH_TO_MONTH_NOTICE: { label: "Month-to-month ended by notice", status: "TERMINATED", rentFrom: "TENANCY_ENDS", noticeLabel: "Notice given on", asksWho: "Who gave it", endsLabel: "Notice ends the tenancy on" },
@@ -119,7 +120,7 @@ function moveOutLeft(lease, mo) {
   if (r.rentFrom === "ASK" && mo.rentOwedAfterMoveOut === true && !mo.rentChargedThrough && !defaultRentThrough(lease, mo).date) left.push("rentChargedThrough");
   if (mo.keysReturned == null) left.push("keysReturned");
   if (mo.belongingsLeft == null) left.push("belongingsLeft");
-  for (const lt of lease.leaseTenants || []) {
+  for (const lt of parties(lease.leaseTenants)) {
     if (lt.role === "GUARANTOR") continue;
     if (!lt.tenant?.forwardingAddress) left.push(`forwardingAddress:${lt.tenantId}`);
   }

@@ -5,6 +5,7 @@
 // lists stay the same: an item added in Specs (or while inspecting, through
 // the Specs routes) shows up here.
 const express = require("express");
+const { parties } = require("../lib/leaseParties");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
@@ -584,7 +585,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
       where: { id: lease.id },
       include: { property: { include: { entity: true } }, leaseTenants: { include: { tenant: true } } },
     });
-    const tenants = full.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
+    const tenants = parties(full.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
     const stored = [...inspection.media, ...inspection.items.flatMap((i) => i.media || []), ...(inspection.reviews || []).flatMap((r) => r.media || [])];
     const images = new Map();
     for (const m of stored) {
@@ -617,7 +618,7 @@ function createInspectionsRoutes({ r2 = defaultR2 } = {}) {
     const record = await prisma.leaseTenantDocument.findUnique({ where: { leaseId_documentId: { leaseId: lease.id, documentId: "move-in-inventory-checklist-mi" } } });
     const claims = (full.settlement?.charges || []).filter((c) => !c.addendumId).map((c) => c.description);
     const doc = michiganTerminationChecklist({ moveInAnswers: record?.writtenAnswers || {}, specItems: await specItemsFor(prisma, lease.propertyId), inspection, claims });
-    const tenants = full.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
+    const tenants = parties(full.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
     const pdf = await buildWrittenDocumentPdf({ title: doc.title, paragraphs: doc.paragraphs, property: full.property, entity: full.property.entity, tenants, lease: full, timeZone: req.body?.timeZone });
     const key = `leases/${lease.id}/inspections/move-out/termination-checklist.pdf`;
     await r2.putObject(key, pdf, "application/pdf");

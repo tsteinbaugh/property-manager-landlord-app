@@ -720,6 +720,16 @@ model LeaseTenant {
   tenantId String
   role     LeaseTenantRole
 
+  // Changes after signing, each by a signed addendum (Taylor, 2026-12-06;
+  // lib/leaseParties.js): a tenant added from a date, or one who leaves on a
+  // date, released from the lease after it or still bound by it. The row is
+  // never deleted, so the lease keeps who was on it when.
+  addedOn            DateTime?
+  addedByAddendumId  String?
+  leftOn             DateTime?
+  released           Boolean?
+  leftByAddendumId   String?
+
   lease  Lease  @relation(fields: [leaseId], references: [id], onDelete: Cascade)
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
