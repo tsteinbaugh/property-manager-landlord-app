@@ -301,6 +301,7 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
             </option>
           ))}
         </select>
+        {victim?.proofNotes?.[t.proofKind] && <p className="mt-1 text-xs text-stone-600">{victim.proofNotes[t.proofKind]}</p>}
       </Field>
       {t.proofKind === "NOT_YET" && (
         <Field label="You asked for it in writing on">

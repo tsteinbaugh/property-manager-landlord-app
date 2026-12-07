@@ -36,9 +36,13 @@ const RULES = {
     law: "C.R.S. § 38-12-402",
     proofs: {
       AFFIDAVIT: "The tenant's signed self-attestation affidavit",
-      THIRD_PARTY_LETTER: "A letter from a qualified third party (an advocate, attorney, social worker, medical professional, faith leader or mental health provider)",
+      THIRD_PARTY_LETTER: "A letter from a qualified third party",
       POLICE_REPORT: "A police report from the prior 120 days",
       PROTECTION_ORDER: "A protection or restraining order",
+    },
+    // Shown under the picker once picked (a picker's choices can't wrap; Taylor, 2026-12-06).
+    proofNotes: {
+      THIRD_PARTY_LETTER: "A qualified third party is an advocate, attorney, social worker, medical professional, faith leader or mental health provider.",
     },
     proofRequestDays: 7,
     chargeMonths: 1,

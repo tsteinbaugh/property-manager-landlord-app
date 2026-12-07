@@ -122,7 +122,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
       canAdd: lease.stage === "SIGNED",
       kinds: kindsFor(state, lease).map(([key, k]) => ({ key, label: k.label })),
       // The place's victim protection rule, for the notice's questions.
-      victim: victimRule(state) ? { proofs: victimRule(state).proofs, law: victimRule(state).law } : null,
+      victim: victimRule(state) ? { proofs: victimRule(state).proofs, proofNotes: victimRule(state).proofNotes || {}, law: victimRule(state).law } : null,
       // The pets on the lease's tenants, for a pet addendum to approve.
       pets: parties(lease.leaseTenants).flatMap((lt) => (lt.tenant?.pets || []).map((p) => ({ id: p.id, name: p.name, type: p.type, breed: p.breed, tenantId: lt.tenantId, tenantName: [lt.tenant.firstName, lt.tenant.lastName].filter(Boolean).join(" ") }))),
       // Everyone still bound by the lease, with when they joined or left.
