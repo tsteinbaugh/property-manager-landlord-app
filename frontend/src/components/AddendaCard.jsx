@@ -293,12 +293,14 @@ function VictimNoticeQuestions({ t, set, tenants, victim, securityHeld }) {
         <DateInput value={t.leaveDate} onChange={(v) => set({ leaveDate: v })} />
       </Field>
       <Field label="Which document did they give you?" help="Any one of these is enough; the law doesn't let you ask for more. Upload it below; it's kept confidential.">
-        {Object.entries(proofs).map(([v, label]) => (
-          <label key={v} className="flex items-start gap-2">
-            <input type="radio" name={`proof-${t.tenantId || "x"}`} checked={t.proofKind === v} onChange={() => set({ proofKind: v })} className="mt-1 h-4 w-4" />
-            <span className="text-stone-700">{label}</span>
-          </label>
-        ))}
+        <select value={t.proofKind || ""} onChange={(e) => set({ proofKind: e.target.value || null })} className={input}>
+          <option value="">Pick one...</option>
+          {Object.entries(proofs).map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
       </Field>
       {t.proofKind === "NOT_YET" && (
         <Field label="You asked for it in writing on">
