@@ -118,3 +118,13 @@ describe("the Renewal card's automatic renewal question", () => {
     }
   });
 });
+
+describe("renewal questions under the clause and on the card (2026-12-07)", () => {
+  const { clauseTerms } = require("./clauseVariables");
+  const body = (id) => CLAUSE_TEMPLATES.find((t) => t.id === id).bodyText;
+  it("asks the card's questions under the clause, only those the clause uses", () => {
+    expect(clauseTerms(body("automatic-renewal-ks"), "KS", ["automaticRenewal"]).map((q) => q.id)).toEqual(["automaticRenewal", "renewalPeriodType", "renewalNoticeDays", "renewalTerm"]);
+    expect(clauseTerms(body("automatic-renewal-ks"), "KS").map((q) => q.id)).not.toContain("renewalChangeNoticeDays");
+    expect(clauseTerms(body("lease-renewal-and-holdover-wy"), "WY").map((q) => q.id)).toContain("renewalChangeNoticeDays");
+  });
+});

@@ -32,7 +32,7 @@ const { CLAUSE_RESEARCH_METADATA } = require("../lib/clauseResearchMetadata");
 const { picked, pickedState, PICKED_RULES, LATE_FEE_IDS } = require("../lib/pickedClauses");
 const { validateFacts, mergeFacts } = require("../lib/factCatalog");
 const { missingFacts } = require("../lib/missingFacts");
-const { hiddenTemplates } = require("../lib/pickerRules");
+const { hiddenTemplates, AUTO_RENEWAL, ENDS_ON_LAST_DAY } = require("../lib/pickerRules");
 const {
   buildRentTracker,
   suggestPaymentAllocation,
@@ -143,7 +143,7 @@ function validateLeaseBody(body) {
 }
 
 const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSchedule");
-const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL } = require("../lib/renewal");
+const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL, withRenewals, renewsMonthly } = require("../lib/renewal");
 const { owedAtRenewal } = require("../lib/owedAtRenewal");
 const { depositCapProblem } = require("../lib/depositCaps");
 const { addedPetRentOn, petRentProblem, victimCharge, victimOnMoveOut, victimCollectionsWarning } = require("../lib/addenda");
@@ -288,20 +288,40 @@ async function carryDepositsOver(renewal) {
   }
 }
 
+// The automatic renewal clause on this lease, when it renews itself (the Renewal
+// card's answer, or Wyoming's one clause answered Yes), else null.
+function autoRenewalClauseOf(lease) {
+  const f = lease.facts || {};
+  if (f.automaticRenewal === "no") return null;
+  for (const c of lease.leaseClauses || []) {
+    const key = ruleKeyFor(c);
+    if (AUTO_RENEWAL.includes(key)) return key;
+    if (key === "lease-renewal-and-holdover-wy" && f.automaticRenewal === "yes") return key;
+  }
+  return null;
+}
+
 // The lease page's Renewal card: what the place requires around this lease's
 // end, a renewal already started, and on a renewal, the checks against the
 // lease it renews.
-async function renewalView(lease) {
+async function renewalView(leaseIn) {
+  // The current term: the signed one, or the last renewal period recorded.
+  const lease = withRenewals(leaseIn);
   const state = lease.property?.state;
   if (!state || lease.deleted) return null;
   const renewals = await prisma.lease.findMany({ where: { renewsLeaseId: lease.id, deleted: false }, select: { id: true, stage: true, startDate: true, endDate: true, monthlyRent: true } });
   const renews = await renewedLeaseOf(lease);
   const tenancyStart = await tenancyStartFor(lease);
-  const out = { renewals, renews: null, guide: null, warnings: [] };
+  const out = { renewals, renews: null, guide: null, warnings: [], periods: Array.isArray(leaseIn.renewalPeriods) ? leaseIn.renewalPeriods : [] };
   const ended = Boolean(lease.moveOut) || Boolean(lease.sale?.soldOn) || ["TERMINATED"].includes(lease.status);
   // A renewal not yet signed shows only what it renews, not its own end.
   if (lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" && !ended && !(renews && lease.stage !== "SIGNED")) {
-    out.guide = renewalGuide({ state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart, newRent: renewals[0]?.monthlyRent ?? null });
+    out.guide = renewalGuide({ state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart, newRent: renewals[0]?.monthlyRent ?? null, autoRenewalClause: lease.stage === "DRAFT" ? null : autoRenewalClauseOf(lease) });
+  }
+  // "Did it renew?": a further term as long as the current one, at the current rent.
+  if (out.guide?.autoRenewal && !out.guide.autoRenewal.monthly && lease.startDate) {
+    out.guide.autoRenewal.suggestedEnd = renewalDates(lease).endDate.toISOString().slice(0, 10);
+    out.guide.autoRenewal.currentRent = rentOn(lease, lease.endDate) ?? Number(lease.monthlyRent);
   }
   if (renews) {
     const carriedOver = lease.stage === "SIGNED" ? 0 : heldTotal(renews.deposits);
@@ -408,7 +428,8 @@ function computeLeaseFields(lease) {
   const leaseClauses = orderAndLabelClauses(currentClauses(lease)).map((clause) => ({
     ...clause,
     resolvedBodyText: substituteVariables(clause.bodyText, context, { named: true }),
-    terms: clauseTerms(clause.bodyText, lease.property?.state),
+    // The Renewal card's question shows under the renewal clauses too (Taylor, 2026-12-07).
+    terms: clauseTerms(clause.bodyText, lease.property?.state, [...AUTO_RENEWAL, ...ENDS_ON_LAST_DAY].includes(ruleKeyFor(clause)) ? ["automaticRenewal"] : []),
     required: isRequiredClause(clause),
     // Printed as its own document, or on its own page (phase 3).
     printsAs: printsAs(clause),
@@ -874,12 +895,14 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const soon = new Date(today.getTime() + 200 * 86400000);
     const leases = await prisma.lease.findMany({
       where: { userId: req.currentUser.id, deleted: false, property: { archived: false }, endDate: { not: null, lte: soon }, status: { in: ["ACTIVE", "EXPIRED"] }, leaseType: { not: "MONTH_TO_MONTH" }, moveOut: { is: null }, sale: { is: null }, OR: [{ stage: { not: "DRAFT" } }, { renewsLeaseId: null, startDate: { lte: today } }] },
-      include: { property: { select: { id: true, name: true, address1: true, state: true } }, leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } }, renewals: { where: { deleted: false }, select: { id: true, stage: true } } },
+      include: { property: { select: { id: true, name: true, address1: true, state: true } }, leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } }, renewals: { where: { deleted: false }, select: { id: true, stage: true } }, leaseClauses: { select: { sourceTemplateId: true, standsInFor: true } } },
     });
     const out = [];
-    for (const lease of leases) {
-      if (lease.renewals.some((r) => r.stage === "SIGNED")) continue;
-      const guide = renewalGuide({ state: lease.property.state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart: await tenancyStartFor(lease), today });
+    for (const leaseIn of leases) {
+      if (leaseIn.renewals.some((r) => r.stage === "SIGNED")) continue;
+      // A lease that renewed itself is reminded about its current term.
+      const lease = withRenewals(leaseIn);
+      const guide = renewalGuide({ state: lease.property.state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart: await tenancyStartFor(lease), today, autoRenewalClause: lease.stage === "DRAFT" ? null : autoRenewalClauseOf(lease) });
       if (!guide || guide.remindFrom > today.toISOString().slice(0, 10)) continue;
       const next = guide.deadlines.find((d) => !d.passed) || null;
       out.push({
@@ -905,12 +928,53 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // today's library wording (the draft then follows its answers), and the rent
   // the lease ends on unless a new rent is given. The deposits held move to it
   // when it's signed; the lease says they carry over.
+  // "Did it renew?" (Taylor, 2026-12-07): a lease with an automatic renewal
+  // clause that renewed itself for a further term records the period here, on
+  // the same lease. The signed terms don't change; Rent Tracker bills the period
+  // at its rent and the next term's dates follow (renewal.js withRenewals). A
+  // month-to-month renewal is "Month to month" instead.
+  router.post("/:id/renewal-periods", async (req, res) => {
+    const loaded = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { leaseClauses: { select: { sourceTemplateId: true, standsInFor: true } }, moveOut: true, sale: true } });
+    if (!loaded || loaded.userId !== req.currentUser.id || loaded.deleted) return res.status(404).json({ error: "Lease not found" });
+    if (loaded.moveOut || loaded.sale) return res.status(409).json({ error: "The tenancy has ended (see the Move-out or Sale card), so it can't renew." });
+    const clauseId = autoRenewalClauseOf(loaded);
+    if (loaded.stage === "DRAFT" || !clauseId) return res.status(409).json({ error: "This lease has no automatic renewal clause in force, so it doesn't renew itself. Use Renew for a new lease." });
+    const lease = withRenewals(loaded);
+    if (!lease.endDate || lease.leaseType === "MONTH_TO_MONTH" || lease.status === "MONTH_TO_MONTH") return res.status(409).json({ error: "This lease is month to month, so there's no term to renew." });
+    if (renewsMonthly(clauseId, lease.facts || {})) return res.status(409).json({ error: "This lease renews month to month: choose Month to month instead." });
+    const startDate = new Date(new Date(lease.endDate).getTime() + 86400000).toISOString().slice(0, 10);
+    if (new Date().toISOString().slice(0, 10) < startDate) return res.status(409).json({ error: `It renews on ${startDate}: record the renewal from then.` });
+    const endDate = String(req.body?.endDate || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate) || endDate <= startDate) return res.status(400).json({ error: `Enter the renewal's last day, after ${startDate}.` });
+    let monthlyRent = rentOn(lease, lease.endDate) ?? Number(lease.monthlyRent);
+    if (req.body?.monthlyRent !== undefined && req.body.monthlyRent !== "" && req.body.monthlyRent !== null) {
+      const n = Number(req.body.monthlyRent);
+      if (!Number.isFinite(n) || n <= 0) return res.status(400).json({ error: "The rent must be more than $0." });
+      monthlyRent = n;
+    }
+    const periods = [...(Array.isArray(loaded.renewalPeriods) ? loaded.renewalPeriods : []), { startDate, endDate, monthlyRent, recordedAt: new Date().toISOString() }];
+    await prisma.lease.update({ where: { id: loaded.id }, data: { renewalPeriods: periods, ...(loaded.status === "EXPIRED" ? { status: "ACTIVE" } : {}) } });
+    res.status(201).json({ periods });
+  });
+
+  // Undo the last renewal period recorded (a mistake), while the tenancy goes on.
+  router.delete("/:id/renewal-periods/last", async (req, res) => {
+    const lease = await prisma.lease.findUnique({ where: { id: req.params.id }, include: { moveOut: true, sale: true } });
+    if (!lease || lease.userId !== req.currentUser.id || lease.deleted) return res.status(404).json({ error: "Lease not found" });
+    if (lease.moveOut || lease.sale) return res.status(409).json({ error: "The tenancy has ended, so its renewals stay as recorded." });
+    const periods = Array.isArray(lease.renewalPeriods) ? lease.renewalPeriods.slice(0, -1) : [];
+    await prisma.lease.update({ where: { id: lease.id }, data: { renewalPeriods: periods.length ? periods : Prisma.DbNull } });
+    res.json({ periods });
+  });
+
   router.post("/:id/renew", async (req, res) => {
-    const lease = await prisma.lease.findUnique({
+    const loaded = await prisma.lease.findUnique({
       where: { id: req.params.id },
       include: { leaseTenants: { include: { tenant: { select: { deleted: true } } } }, leaseClauses: { orderBy: { order: "asc" } }, fees: true, moveOut: true, property: { select: { state: true, archived: true } } },
     });
-    if (!lease || lease.userId !== req.currentUser.id || lease.deleted) return res.status(404).json({ error: "Lease not found" });
+    if (!loaded || loaded.userId !== req.currentUser.id || loaded.deleted) return res.status(404).json({ error: "Lease not found" });
+    // A lease that renewed itself is renewed from the end of its current term.
+    const lease = withRenewals(loaded);
     if (!lease.endDate) return res.status(409).json({ error: "This lease has no end date. A month-to-month tenancy goes on without renewing." });
     if (lease.moveOut) return res.status(409).json({ error: "The tenants have moved out (see the Move-out card), so there's nothing to renew. Start a new lease instead." });
     if (lease.property.archived) return res.status(409).json({ error: "Property is archived — unarchive it before adding new records" });

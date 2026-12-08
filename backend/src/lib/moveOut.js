@@ -114,8 +114,10 @@ function rentThrough(lease, mo) {
 // charged through date, once a move-out sets one.
 // A sale with the tenants in place (2026-12-05) also stops billing: the rent
 // after it is the buyer's. The earlier of the two dates wins.
-function billingLease(lease) {
+function billingLease(leaseIn) {
   const { saleRentThrough } = require("./leaseSale");
+  // A lease that renewed itself bills through its last renewal period (2026-12-07).
+  const lease = require("./renewal").withRenewals(leaseIn);
   const dates = [rentThrough(lease, lease.moveOut), saleRentThrough(lease.sale)].filter(Boolean);
   if (!dates.length) return lease;
   const through = new Date(Math.min(...dates.map((d) => d.getTime())));

@@ -1,7 +1,7 @@
 const request = require("supertest");
 const createApp = require("../app");
 const prisma = require("../lib/prisma");
-const { renewalGuide, renewalWarnings, renewalDates, RULES } = require("../lib/renewal");
+const { renewalGuide, renewalWarnings, renewalDates, RULES, autoRenewalDeadlines, withRenewals } = require("../lib/renewal");
 
 const mockGetAuth = vi.fn(() => ({ userId: "clerk_test_user_1" }));
 const mockR2 = {
@@ -82,6 +82,35 @@ describe("renewal rules", () => {
     expect(renewalWarnings({ state: "WY", renewal, prior }).join(" ")).toMatch(/Sign this renewal before August 31, 2027/);
     expect(renewalWarnings({ state: "WY", renewal: { ...renewal, stage: "SIGNED" }, prior }).join(" ")).not.toMatch(/Sign this renewal/);
     expect(renewalWarnings({ state: "CO", renewal: { ...renewal, startDate: "2027-09-15" }, prior }).join(" ")).toMatch(/a gap with no lease/);
+  });
+});
+
+// A lease that renews itself (Taylor, 2026-12-07): its dates come from the
+// Renewal card's answers and the clause's own reminder promise.
+describe("automatic renewal dates", () => {
+  const lease = { startDate: "2027-01-01", endDate: "2027-12-31", monthlyRent: 1400, facts: { renewalNoticeDays: 60, tenantNonrenewalNoticeDays: 30 } };
+  const at = (clauseId, l = lease) => Object.fromEntries(autoRenewalDeadlines({ clauseId, lease: l, today: new Date("2027-06-01") }).map((d) => [d.key, [d.from, d.by]]));
+
+  it("counts both notices back from the term's end, and the reminder from what the clause says", () => {
+    expect(at("automatic-renewal-ct")).toEqual({ leaseLandlordNotice: [null, "2027-11-01"], leaseTenantNotice: [null, "2027-12-01"], leaseReminder0: ["2027-10-02", "2027-11-16"] });
+    // North Carolina counts from the renewal date, Massachusetts from the tenant's deadline.
+    expect(at("automatic-renewal-nc").leaseReminder0).toEqual(["2027-11-17", "2027-12-17"]);
+    expect(at("automatic-renewal-ma").leaseReminder0).toEqual(["2027-11-01", "2027-11-26"]);
+    // Wisconsin's two notices; D.C.'s tenant notice is the clause's own 30 days, and the landlord has none.
+    expect(Object.keys(at("auto-renewal-wi"))).toEqual(expect.arrayContaining(["leaseReminder0", "leaseReminder1"]));
+    expect(at("automatic-renewal-dc")).toMatchObject({ leaseTenantNotice: [null, "2027-12-01"] });
+    expect(at("automatic-renewal-dc").leaseLandlordNotice).toBeUndefined();
+    // Idaho's reminder only for a renewal of a year or more.
+    expect(at("automatic-renewal-id").leaseReminder0).toBeUndefined();
+    expect(at("automatic-renewal-id", { ...lease, facts: { ...lease.facts, renewalYearOrLonger: "yes" } }).leaseReminder0).toEqual(["2027-11-02", "2027-12-02"]);
+  });
+
+  it("applies recorded renewal periods: the term's end, its rent, and the next renewal's length", () => {
+    const l = withRenewals({ ...lease, renewalPeriods: [{ startDate: "2028-01-01", endDate: "2028-12-31", monthlyRent: 1500 }] });
+    expect(day(l.endDate)).toBe("2028-12-31");
+    expect(l.facts.rentSchedule).toEqual([{ start: "2028-01-01", amount: 1500 }]);
+    expect(day(renewalDates(l).endDate)).toBe("2029-12-31");
+    expect(at("automatic-renewal-ct", l).leaseTenantNotice).toEqual([null, "2028-12-01"]);
   });
 });
 
@@ -242,5 +271,25 @@ describe("renewal routes", () => {
     list = (await request(app).get("/api/leases/ending")).body;
     expect(list).toEqual([]);
     expect(far.id).toBeTruthy();
+  });
+  it("records a lease renewing itself: Rent Tracker bills the new term at its rent, and Undo takes it back", async () => {
+    const own = await prisma.lease.create({
+      data: { propertyId: property.id, userId: user.id, startDate: new Date("2025-01-01"), endDate: new Date("2025-12-31"), leaseType: "FIXED", monthlyRent: "1500.00", stage: "SIGNED", signedAt: new Date("2024-12-20"), facts: { automaticRenewal: "yes", renewalPeriodType: "term", renewalNoticeDays: 60 } },
+    });
+    // Without the clause on the lease, it doesn't renew itself.
+    expect((await request(app).post(`/api/leases/${own.id}/renewal-periods`).send({ endDate: "2026-12-31" })).status).toBe(409);
+    await prisma.leaseClause.create({ data: { leaseId: own.id, sourceTemplateId: "automatic-renewal-co", title: "Automatic Renewal", bodyText: "x", group: "Default & Termination", order: 1 } });
+    expect((await request(app).post(`/api/leases/${own.id}/renewal-periods`).send({ endDate: "2025-12-31" })).status).toBe(400);
+    const res = await request(app).post(`/api/leases/${own.id}/renewal-periods`).send({ endDate: "2026-12-31", monthlyRent: 1600 });
+    expect(res.status).toBe(201);
+    const page = await request(app).get(`/api/leases/${own.id}`);
+    expect(page.body.renewal.guide).toMatchObject({ endsOn: "2026-12-31", autoRenewal: { clauseId: "automatic-renewal-co", renewsOn: "2027-01-01" } });
+    expect(page.body.renewal.guide.deadlines.find((d) => d.key === "leaseLandlordNotice")).toMatchObject({ by: "2026-11-01" });
+    const rows = (await request(app).get(`/api/leases/${own.id}/rent-tracker`)).body;
+    const rentFor = (m) => rows.find((r) => day(r.dueDate).startsWith(m))?.expectedRent;
+    expect([rentFor("2025-12"), rentFor("2026-06")]).toEqual([1500, 1600]);
+    expect(rows.some((r) => day(r.dueDate) >= "2027-01-01")).toBe(false);
+    await request(app).delete(`/api/leases/${own.id}/renewal-periods/last`);
+    expect((await request(app).get(`/api/leases/${own.id}`)).body.renewal.periods).toEqual([]);
   });
 });

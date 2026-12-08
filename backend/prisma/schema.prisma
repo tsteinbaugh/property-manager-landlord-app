@@ -426,6 +426,10 @@ model Lease {
   // new full lease for the same tenants starting the day after this one ends.
   // When the renewal is signed, the deposits held move to it.
   renewsLeaseId String?
+  // Terms this lease renewed itself for, recorded on the lease page ("Did it renew?",
+  // Taylor 2026-12-07): [{ startDate, endDate, monthlyRent, recordedAt }]. Beside
+  // the signed terms, which never change; renewal.js withRenewals applies them.
+  renewalPeriods Json?
 
   // Soft delete (2026-08-21) — see Tenant.deleted for the full reasoning.
   deleted   Boolean   @default(false)

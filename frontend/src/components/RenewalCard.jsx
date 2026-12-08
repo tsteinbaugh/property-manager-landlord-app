@@ -131,14 +131,21 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState(null);
   const [rent, setRent] = useState("");
+  const [renewedEnd, setRenewedEnd] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const g = lease.renewal?.guide || null;
+  // A lease that renews itself (Taylor, 2026-12-07): on its renewal date, "Did it renew?".
+  const auto = g?.autoRenewal || null;
+  const periods = lease.renewal?.periods || [];
+  const lastPeriod = periods[periods.length - 1] || null;
+  const askRenewed = Boolean(auto && !lease.renewal?.renewals?.length && auto.renewsOn <= today() && lease.status !== "MONTH_TO_MONTH");
   const renewal = lease.renewal?.renewals?.[0] || null;
   const monthToMonth = lease.status === "MONTH_TO_MONTH" || lease.leaseType === "MONTH_TO_MONTH" || !lease.endDate;
   const next = g?.deadlines.find((d) => !d.passed) || null;
   const passed = g?.deadlines.filter((d) => d.passed) || [];
-  const ended = lease.endDate && String(lease.endDate).slice(0, 10) < today();
+  const endsOn = g?.endsOn || (lease.endDate && String(lease.endDate).slice(0, 10));
+  const ended = endsOn && endsOn < today();
   // Shown on the line once the renewal reminder starts, or while a renewal waits to be signed.
   const owedNow = (g && g.remindFrom <= today()) || (renewal && renewal.stage !== "SIGNED") ? lease.renewal?.owed?.total || 0 : 0;
   const increaseRule = g?.deadlines.find((d) => d.key === "increase")?.text || g?.increase || null;
@@ -165,6 +172,37 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
       setOpen(false);
       await onSaved?.();
       onSold?.();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function recordRenewal(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post(`/api/leases/${lease.id}/renewal-periods`, { endDate: renewedEnd || auto.suggestedEnd, monthlyRent: rent === "" ? undefined : Number(rent) });
+      setOpen(false);
+      setChoice(null);
+      setRent("");
+      setRenewedEnd("");
+      onSaved?.();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function undoRenewal() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.del(`/api/leases/${lease.id}/renewal-periods/last`);
+      onSaved?.();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -202,11 +240,23 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
     <div id="lease-end" className="scroll-mt-4 space-y-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="text-stone-700">
-          {lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" ? `${ended ? "Ended" : "Ends"} ${formatDay(lease.endDate)}` : "Month to month"}
+          {endsOn && lease.leaseType !== "MONTH_TO_MONTH" ? `${ended ? "Ended" : "Ends"} ${formatDay(endsOn)}` : "Month to month"}
+          {lastPeriod && ` (renewed itself from ${formatDay(lastPeriod.startDate)})`}
           {decided ? <> · {decided}</> : next ? ` · ${next.label.toLowerCase()} by ${formatDay(next.by)}` : ""}
         </span>
         {owedNow > 0 && <span className="text-xs font-medium text-amber-800">Owed: {money(owedNow)}</span>}
         {!decided && passed.length > 0 && <span className="text-xs font-medium text-red-700">{passed.map((d) => `${d.label.toLowerCase()} was due ${formatDay(d.by)}`).join("; ")}</span>}
+        {askRenewed && (
+          <span className="flex items-center gap-2 text-sm">
+            <span className="font-medium text-stone-800">Did it renew?</span>
+            <button type="button" onClick={() => { setOpen(true); setChoice("renewed"); }} className="rounded-lg border border-emerald-700 px-2 py-0.5 text-emerald-800 hover:bg-emerald-50">
+              Yes
+            </button>
+            <button type="button" onClick={() => { setOpen(true); setChoice(null); }} className="rounded-lg border border-stone-300 px-2 py-0.5 text-stone-700 hover:bg-stone-100">
+              No
+            </button>
+          </span>
+        )}
         {/* Easy to find: the way to renew, go month to month or move out (Taylor, 2026-12-06). */}
         <button type="button" onClick={() => setOpen(!open)} className={open ? editButton : "rounded-lg border border-emerald-700 px-3 py-1 text-sm font-medium text-emerald-800 hover:bg-emerald-50"}>
           {open ? "Close" : "Lease end: renew or move out"}
@@ -216,7 +266,8 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
       {open && (
         <div className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm">
           <div className="flex flex-wrap gap-2">
-            {!monthToMonth && !renewal && <Choice label="Renew" on={choice === "renew"} onClick={() => setChoice("renew")} />}
+            {auto && !monthToMonth && !renewal && <Choice label="It renewed itself" on={choice === "renewed"} onClick={() => setChoice("renewed")} />}
+            {!monthToMonth && !renewal && <Choice label={auto ? "Renew with a new lease" : "Renew"} on={choice === "renew"} onClick={() => setChoice("renew")} />}
             {!monthToMonth && !renewal && <Choice label="Month to month" on={choice === "mtm"} onClick={() => setChoice("mtm")} />}
             <Choice label="Move out" on={choice === "out"} onClick={() => setChoice("out")} />
             {lease.stage === "SIGNED" && <Choice label="Property sold" on={choice === "sold"} onClick={() => setChoice("sold")} />}
@@ -237,6 +288,46 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
                 <p key={t}>{t}</p>
               ))}
             </div>
+          )}
+
+          {choice === "renewed" &&
+            (auto.monthly ? (
+              <div className="space-y-2">
+                <p className="text-xs text-stone-600">This lease's renewal clause continues it month to month. Rent Tracker keeps billing each month on its terms until a move-out is recorded.</p>
+                <button type="button" onClick={goMonthToMonth} disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                  It continues month to month
+                </button>
+              </div>
+            ) : auto.renewsOn > today() ? (
+              <p className="text-xs text-stone-600">It renews on {formatDay(auto.renewsOn)}: record the renewal from then.</p>
+            ) : (
+              <form onSubmit={recordRenewal} className="space-y-2">
+                <p className="text-xs text-stone-600">
+                  Records the further term on this lease, from {formatDay(auto.renewsOn)}. The signed lease doesn't change; Rent Tracker bills the new term, and the next renewal's dates show on the Renewal card.
+                </p>
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="text-xs text-stone-600">
+                    Last day of the renewal
+                    <input type="date" value={renewedEnd || auto.suggestedEnd || ""} min={auto.renewsOn} onChange={(e) => setRenewedEnd(e.target.value)} className="mt-1 block rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                  </label>
+                  <label className="text-xs text-stone-600">
+                    Monthly rent (blank keeps {money(auto.currentRent)})
+                    <input type="number" step="0.01" min="0.01" value={rent} onChange={(e) => setRent(e.target.value)} className="mt-1 block w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                  </label>
+                  <button type="submit" disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+                    Record the renewal
+                  </button>
+                </div>
+              </form>
+            ))}
+
+          {lastPeriod && choice === null && (
+            <p className="text-xs text-stone-600">
+              Renewed itself from {formatDay(lastPeriod.startDate)} to {formatDay(lastPeriod.endDate)} at {money(lastPeriod.monthlyRent)}.{" "}
+              <button type="button" onClick={undoRenewal} disabled={busy} className="text-emerald-700 hover:underline">
+                Undo
+              </button>
+            </p>
           )}
 
           {choice === "renew" &&

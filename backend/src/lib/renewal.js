@@ -173,12 +173,13 @@ function resolveDays(days, ctx) {
 
 // The Renewal card: { endsOn, remindFrom, deadlines, notes }. `lease` is the
 // ending lease; ctx: { tenancyStart, newRent, renewalTermMonths, today }.
-function renewalGuide({ state, lease, tenancyStart = null, newRent = null, today = new Date() }) {
+function renewalGuide({ state, lease, tenancyStart = null, newRent = null, today = new Date(), autoRenewalClause = null }) {
   const rule = RULES[state];
   if (!rule || !lease?.endDate) return null;
   const endsOn = ymd(lease.endDate);
   const renewalStart = ymd(addDays(endsOn, 1));
-  const termMonths = lease.startDate ? Math.round(monthsBetween(lease.startDate, addDays(endsOn, 1))) : null;
+  const termStart = lease.currentTermStart || lease.startDate;
+  const termMonths = termStart ? Math.round(monthsBetween(termStart, addDays(endsOn, 1))) : null;
   const occupancyMonths = tenancyStart ? Math.round(monthsBetween(tenancyStart, addDays(endsOn, 1))) : termMonths;
   const oldRent = Number(lease.monthlyRent) || null;
   const increasePercent = newRent != null && oldRent ? ((Number(newRent) - oldRent) / oldRent) * 100 : null;
@@ -191,6 +192,7 @@ function renewalGuide({ state, lease, tenancyStart = null, newRent = null, today
   };
   add("increase", "Notice of a new rent or changed terms", resolveDays(rule.increase?.days, ctx), rule.increase?.text);
   add("nonrenewal", "Notice if you won't renew", resolveDays(rule.nonrenewal?.days, ctx), rule.nonrenewal?.text);
+  if (autoRenewalClause) deadlines.push(...autoRenewalDeadlines({ clauseId: autoRenewalClause, lease, today }));
   deadlines.sort((a, b) => a.by.localeCompare(b.by));
   const earliest = deadlines.length ? Math.max(...deadlines.map((d) => d.days)) + 14 : 0;
   const remindDays = Math.max(REMIND_DAYS, earliest);
@@ -207,7 +209,109 @@ function renewalGuide({ state, lease, tenancyStart = null, newRent = null, today
     deposit: rule.deposit || null,
     returnAtEnd: Boolean(rule.returnAtEnd),
     unpaidChargesCanHoldSigning: !LIMITED_NONRENEWAL.includes(state),
+    // The lease renews itself: on its renewal date the card asks "Did it renew?".
+    autoRenewal: autoRenewalClause ? { clauseId: autoRenewalClause, renewsOn: renewalStart, monthly: renewsMonthly(autoRenewalClause, lease.facts || {}) } : null,
   };
+}
+
+// A lease that renews itself (Taylor, 2026-12-07). The dates come from the
+// Renewal card's answers (the same ones the clause prints): your notice and the
+// tenant's, counted back from the end of the current term, and the reminder the
+// lease's own clause promises. Each reminder: days before `from` ("end" = the
+// term's last day, "deadline" = the tenant's last day for notice, "renewal" =
+// the day the renewal begins), at least `min` and at most `max` days.
+const REMINDERS = {
+  "automatic-renewal-nd": [{ min: 30, from: "end" }],
+  "auto-renewal-ny": [{ min: 15, max: 30, from: "deadline" }],
+  "auto-renewal-vt": [{ min: 30, max: 60, from: "end" }],
+  "automatic-renewal-hi": [{ min: 30, max: 60, from: "deadline", yearOrLonger: true }],
+  "automatic-renewal-la": [{ fact: "renewalReminderDays", from: "end" }],
+  "automatic-renewal-co": [{ min: 25, max: 40, from: "renewal" }],
+  "automatic-renewal-il": [{ min: 30, max: 60, from: "deadline" }],
+  "automatic-renewal-id": [{ min: 30, max: 60, from: "renewal", onlyIf: ["renewalYearOrLonger", "yes"] }],
+  "automatic-renewal-ca": [{ min: 15, from: "deadline" }],
+  "automatic-renewal-ct": [{ min: 15, max: 60, from: "deadline" }],
+  "automatic-renewal-dc": [{ min: 30, max: 60, from: "deadline", yearOrLonger: true }],
+  "automatic-renewal-fl": [{ min: 30, max: 60, from: "deadline" }],
+  "automatic-renewal-ga": [{ min: 30, max: 60, from: "deadline" }],
+  "automatic-renewal-ma": [{ min: 5, max: 30, from: "deadline" }],
+  "automatic-renewal-nc": [{ min: 15, max: 45, from: "renewal" }],
+  "automatic-renewal-as": [{ min: 15, from: "deadline" }],
+  "automatic-renewal-mp": [{ min: 15, from: "deadline" }],
+  "automatic-renewal-tn": [{ min: 15, from: "deadline" }],
+  "automatic-renewal-ar": [{ min: 15, max: 45, from: "renewal" }],
+  "automatic-renewal-ri": [{ min: 30, from: "deadline" }],
+  "automatic-renewal-mn": [{ min: 15, max: 30, from: "deadline" }],
+  "automatic-renewal-va": [{ min: 30, from: "deadline" }],
+  "auto-renewal-wi": [
+    { min: 15, max: 30, from: "deadline", label: "First notice of the renewal" },
+    { min: 15, max: 30, from: "renewal", label: "Second notice of the renewal" },
+  ],
+};
+// Notice periods a clause sets itself, in place of the card's answers.
+const FIXED_NOTICE = {
+  "automatic-renewal-dc": { tenant: 30 },
+  "automatic-renewal-de": { landlord: 60, tenant: 45 },
+  "automatic-renewal-or": { tenant: 30 },
+  "lease-end-continuation-mt": { landlord: 30, tenant: 30 },
+  "lease-end-continuation-wa": { landlord: 60 },
+};
+// Clauses whose renewal is month to month, whatever the card says.
+const MONTHLY = ["automatic-renewal-or", "automatic-renewal-de", "lease-end-continuation-wa"];
+
+// How the lease renews, from the card: a further term, or month to month.
+function renewsMonthly(clauseId, facts = {}) {
+  if (MONTHLY.includes(clauseId)) return true;
+  if (clauseId === "lease-end-continuation-mt") return facts.defaultExtension !== "term";
+  return facts.renewalPeriodType === "monthly" || facts.renewalKind === "monthly";
+}
+
+// The dates for the current term's end: [{ key, label, days, by, from, passed, text }].
+function autoRenewalDeadlines({ clauseId, lease, today = new Date() }) {
+  if (!clauseId || !lease?.endDate) return [];
+  const f = lease.facts || {};
+  const end = ymd(lease.endDate);
+  const renewalStart = ymd(addDays(end, 1));
+  const fixed = FIXED_NOTICE[clauseId] || {};
+  const num = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+  const landlordDays = fixed.landlord ?? num(f.renewalNoticeDays);
+  const tenantDays = fixed.tenant ?? num(f.tenantNonrenewalNoticeDays) ?? num(f.renewalNoticeDays);
+  const out = [];
+  const daysTo = (date) => Math.round((asDate(renewalStart) - asDate(date)) / DAY);
+  const push = (key, label, by, from, text) => out.push({ key, label, by, from: from || null, days: daysTo(from || by), passed: ymd(today) > by, text, autoRenewal: true });
+  if (landlordDays != null && clauseId !== "automatic-renewal-dc") {
+    push("leaseLandlordNotice", "Your notice if it won't renew", ymd(addDays(end, -landlordDays)), null, `This lease asks for ${landlordDays} days' written notice before the term ends (your answer on the Renewal card). Any notice and reason the law requires still apply.`);
+  }
+  const deadline = tenantDays != null ? ymd(addDays(end, -tenantDays)) : null;
+  if (deadline) push("leaseTenantNotice", "Tenant's last day to give notice", deadline, null, `After this the lease renews itself unless one of you has given notice (${tenantDays} days before the term ends).`);
+  const termStart = lease.currentTermStart || lease.startDate;
+  const termMonths = termStart ? Math.round(monthsBetween(termStart, renewalStart)) : null;
+  for (const [i, r] of (REMINDERS[clauseId] || []).entries()) {
+    if (r.onlyIf && f[r.onlyIf[0]] !== r.onlyIf[1]) continue;
+    if (r.yearOrLonger && termMonths != null && termMonths < 12) continue;
+    const base = r.from === "end" ? end : r.from === "renewal" ? renewalStart : deadline;
+    const min = r.fact ? num(f[r.fact]) : r.min;
+    if (!base || min == null) continue;
+    const by = ymd(addDays(base, -min));
+    const from = r.max != null ? ymd(addDays(base, -r.max)) : null;
+    const what = r.from === "end" ? "the term ends" : r.from === "renewal" ? "the renewal begins" : "the tenant's last day for notice";
+    push(`leaseReminder${i}`, r.label || "Send the tenant the renewal reminder", by, from, `${from ? `Between ${longDay(from)} and ${longDay(by)}` : `By ${longDay(by)}`}: ${r.max != null ? `${min} to ${r.max}` : `at least ${min}`} days before ${what}, as this lease's renewal clause promises.`);
+  }
+  return out;
+}
+
+// The lease with its recorded renewal periods applied (Lease.renewalPeriods,
+// Taylor 2026-12-07): the current term ends with the last one, and a period's
+// rent applies from its start. The signed terms themselves never change.
+function withRenewals(lease) {
+  const periods = Array.isArray(lease?.renewalPeriods) ? lease.renewalPeriods.filter((p) => p?.startDate && p?.endDate) : [];
+  if (!periods.length) return lease;
+  const sorted = [...periods].sort((a, b) => ymd(a.startDate).localeCompare(ymd(b.startDate)));
+  const f = lease.facts || {};
+  const base = f.rentChanges === true && Array.isArray(f.rentSchedule) ? f.rentSchedule : [];
+  const changes = sorted.filter((p) => p.monthlyRent != null && p.monthlyRent !== "").map((p) => ({ start: ymd(p.startDate), amount: Number(p.monthlyRent) }));
+  const last = sorted[sorted.length - 1];
+  return { ...lease, endDate: asDate(last.endDate), currentTermStart: asDate(last.startDate), facts: changes.length ? { ...f, rentChanges: true, rentSchedule: [...base, ...changes] } : f };
 }
 
 // Checks on a renewal draft against the lease it renews: the notice the new
@@ -260,7 +364,7 @@ function longDay(d) {
 // length (a year for a year), ending the day before the anniversary.
 function renewalDates(lease) {
   const start = addDays(lease.endDate, 1);
-  const oldStart = asDate(lease.startDate);
+  const oldStart = asDate(lease.currentTermStart || lease.startDate);
   const oldNext = addDays(lease.endDate, 1);
   const months = (oldNext.getUTCFullYear() - oldStart.getUTCFullYear()) * 12 + (oldNext.getUTCMonth() - oldStart.getUTCMonth());
   const m = months > 0 ? months : 12;
@@ -268,4 +372,4 @@ function renewalDates(lease) {
   return { startDate: start, endDate: addDays(next, -1) };
 }
 
-module.exports = { RULES, LIMITED_NONRENEWAL, REMIND_DAYS, renewalGuide, renewalWarnings, renewalDates };
+module.exports = { RULES, LIMITED_NONRENEWAL, REMIND_DAYS, REMINDERS, renewalGuide, renewalWarnings, renewalDates, autoRenewalDeadlines, withRenewals, renewsMonthly };

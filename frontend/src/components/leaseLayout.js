@@ -1,3 +1,4 @@
+import { formatDay } from "../lib/dates";
 // The lease page's layout (redo, Taylor, 2026-11-28): sections in order, each
 // a list of cards. A "fields" card is a LeaseCard (its lease fields `core` and
 // Lease questions `ids`); any other `kind` is drawn by LeaseDetailPage itself.
@@ -11,6 +12,18 @@ const DEPOSIT_TERMS = [
   "depositInterest", "depositInterestAgreement", "depositInterestPayout", "depositInterestAccount", "depositInterestTiming", "depositInterestHandling",
 ];
 const GUARANTOR = ["guarantyMax", "guarantyEnd", "guarantorNoticeAddress"];
+// What the Renewal card's answers mean in dates (Taylor, 2026-12-07): worked out
+// from the answers above, nothing to answer here.
+function renewalNotes(lease) {
+  if (lease.property?.state === "PR")
+    return ["In Puerto Rico, the lease continues on the same terms after its end date until either of you gives notice (Civil Code art. 1335). For a new fixed term, renew with a new lease."];
+  const g = lease.renewal?.guide;
+  if (!g?.autoRenewal) return [];
+  const lines = [{ text: `This lease renews itself ${g.autoRenewal.monthly ? "month to month" : "for a further term"} on ${formatDay(g.autoRenewal.renewsOn)} unless notice is given.` }];
+  for (const d of g.deadlines.filter((x) => x.autoRenewal))
+    lines.push({ text: `${d.label}: ${d.from ? `${formatDay(d.from)} to ${formatDay(d.by)}` : `by ${formatDay(d.by)}`}${d.passed ? " (passed)" : ""}.`, passed: d.passed });
+  return lines;
+}
 const RENEWAL_TERMS = [
   "renewalPeriodType", "renewalKind", "defaultExtension", "extensionTermMonths", "renewalTerm", "renewalTermMonths", "renewalYearOrLonger", "renewalNoticeDays",
   "tenantNonrenewalNoticeDays", "renewalChangeNoticeDays", "renewalRent", "renewalRentIncrease", "renewalRentNoticeDays", "renewalReminderDays", "renewalCancelMethod", "renewalCancelAddress",
@@ -35,6 +48,7 @@ export const SECTIONS = [
         blanks: ["Renewal rent increase cap"],
         ids: ["automaticRenewal", ...RENEWAL_TERMS],
         exclude: (lease) => (lease.leaseType === "MONTH_TO_MONTH" ? ["automaticRenewal", ...RENEWAL_TERMS.filter((id) => id !== "renewalNoticeDays")] : []),
+        notes: renewalNotes,
       },
       { kind: "fields", anchor: "situations", title: "Special situations", ids: ["foreclosureUnderway", "foreclosureContact", "foreclosureSale", "contractForDeedCancellation", "brokerInvolved"] },
     ],

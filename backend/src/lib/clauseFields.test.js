@@ -64,7 +64,8 @@ describe("clauseFields", () => {
     expect(blanks[2]).toMatchObject({ target: "property", question: { id: "county" } });
     expect(blanks[3].question).toBeUndefined();
     expect(clauseBlanks(clauses, context({ county: "Weld" }, { returnedPaymentFee: 20 })).map((b) => b.label)).toEqual(["Days to release a lien", "typo here"]);
-    expect(clauseTerms(clauses[0].bodyText).map((q) => q.id)).toEqual(["lienReleaseDays"]);
+    // The clause's own question and the lease page's one it uses, one answer in both places (2026-12-07).
+    expect(clauseTerms(clauses[0].bodyText).map((q) => q.id)).toEqual(["returnedPaymentFee", "lienReleaseDays"]);
   });
 
   it("answers late fee blanks into the lease's own fields", () => {

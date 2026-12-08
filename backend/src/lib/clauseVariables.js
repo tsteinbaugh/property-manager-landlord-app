@@ -1431,18 +1431,34 @@ function clauseBlanks(clauses, context) {
   return [...byKey.values()];
 }
 
-// The terms asked under this clause (place "lease.clause"), filled or not, each
-// follow-up after its choice; the page shows a follow-up once it applies.
-function clauseTerms(bodyText, state = null) {
-  const named = new Set([...bodyText.matchAll(/\{\{\s*#?([a-z_]+)/g)].map((m) => m[1]));
-  const direct = LEASE_FIELDS.filter((q) => q.place === "lease.clause" && q.vars.some((v) => named.has(v)));
+// The terms asked under this clause, filled or not, each follow-up after its
+// choice; the page shows a follow-up once it applies. Its own questions (place
+// "lease.clause") and the lease page's questions it uses: one answer, shown and
+// changed in either place (Taylor, 2026-12-07: "they are linked, it's the same
+// info"). `extra`: question ids asked under it though no variable names them
+// (the Renewal card's "Does the lease renew automatically?").
+function clauseTerms(bodyText, state = null, extra = []) {
+  const VAR = /\{\{\s*#?([a-z_]+)/g;
+  const named = new Set([...bodyText.matchAll(VAR)].map((m) => m[1]));
+  // A variable a choice's wording prints ("for a further term of {{renewal_term}}") counts too.
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const q of LEASE_FIELDS.filter((x) => x.choice && x.vars.some((v) => named.has(v))))
+      for (const o of q.options || []) for (const [, v] of String(o.print || "").matchAll(VAR)) if (!named.has(v)) named.add(v), (grew = true);
+  }
+  const onLease = (q) => q.place.startsWith("lease.");
+  const direct = [
+    ...LEASE_FIELDS.filter((q) => extra.includes(q.id)),
+    ...LEASE_FIELDS.filter((q) => onLease(q) && !extra.includes(q.id) && q.vars.some((v) => named.has(v))),
+  ];
   const ids = new Set(direct.map((q) => q.id));
-  const order = [...named].flatMap((v) => direct.filter((q) => q.vars.includes(v)));
+  const order = [...direct.filter((q) => extra.includes(q.id)), ...[...named].flatMap((v) => direct.filter((q) => q.vars.includes(v)))];
   const terms = [];
   const add = (q) => {
     if (terms.includes(q)) return;
     terms.push(q);
-    for (const f of LEASE_FIELDS) if (f.showIf && [].concat(f.showIf.id).includes(q.id) && f.place === "lease.clause" && !ids.has(f.id)) add(f);
+    // A follow-up of an asked question, when this clause uses it.
+    for (const f of LEASE_FIELDS) if (f.showIf && [].concat(f.showIf.id).includes(q.id) && onLease(f) && !ids.has(f.id) && f.vars.some((v) => named.has(v))) add(f);
   };
   order.forEach(add);
   return terms.map((q) => forState(q, state));
