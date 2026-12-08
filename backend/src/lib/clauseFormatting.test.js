@@ -248,3 +248,80 @@ describe("separate documents (phase 3, 2026-12-07)", () => {
     expect(w.blocked({ clause: { title: "Heat", text } })).toBeNull();
   });
 });
+
+describe("your own clauses (phase 4, 2026-12-07)", () => {
+  const f = require("./clauseFormatting");
+
+  it("your formatting adds to a provided clause's rule and never takes from it", () => {
+    const copy = { standsInFor: "auto-renewal-vt", title: "Auto", bodyText: "x", ownFormat: { size: 14, underline: true } };
+    expect(f.formatFor(copy).whole).toEqual({ bold: true, size: 14, underline: true });
+    // Nothing a landlord can set turns the law's bold off.
+    expect(f.formatFor({ ...copy, ownFormat: { bold: false } }).whole.bold).toBe(true);
+    // Your own clause: only what you set.
+    expect(f.formatFor({ title: "Mine", bodyText: "x", ownFormat: { caps: true, box: true } }).whole).toEqual({ caps: true, box: true });
+    // What was locked wins over the live setting.
+    expect(f.formatFor({ title: "Mine", bodyText: "x", frozenFormat: { bold: true }, sourceClause: { format: { caps: true } } }).whole).toEqual({ bold: true });
+  });
+
+  it("checks what a landlord sends", () => {
+    expect(f.cleanOwnFormat({ bold: true, size: 14, recital: true, junk: 1 })).toEqual({ value: { bold: true, size: 14, recital: true } });
+    expect(f.cleanOwnFormat({ size: 12, bold: false })).toEqual({ value: null });
+    expect(f.cleanOwnFormat({ size: 9 }).error).toMatch(/size/);
+    expect(f.cleanOwnFormat("bold").error).toBeTruthy();
+  });
+
+  it("California's provided automatic renewal clause prints bold, with a recital naming its section", () => {
+    const [c] = orderAndLabelClauses([{ id: "a", sourceTemplateId: "automatic-renewal-ca", title: "Automatic Renewal", group: "Default & Termination", order: 1 }]);
+    expect(f.formatFor(c).whole.bold).toBe(true);
+    expect(f.recitalFor(c)).toBe("This Lease contains an automatic renewal provision in the body of this Lease, in Section 1.1 (Automatic Renewal).");
+    expect(f.recitalFor({ ...c, sourceTemplateId: "holdover-ca" })).toBeNull();
+  });
+
+  it("warns about a landlord's own automatic renewal clause in California or Vermont until it's formatted, and Apply's format meets it", () => {
+    const own = { title: "Renewal", bodyText: "This Lease renews automatically for one year unless either party gives notice." };
+    expect(f.subjectRulesFor(own, "CA").map((r) => r.id)).toEqual(["auto-renewal-ca"]);
+    expect(f.subjectRulesFor(own, "VT").map((r) => r.id)).toEqual(["auto-renewal-vt"]);
+    expect(f.subjectRulesFor(own, "CO")).toEqual([]);
+    const rule = f.subjectRulesFor(own, "CA")[0];
+    expect(f.subjectRulesFor({ ...own, ownFormat: rule.format }, "CA")).toEqual([]);
+    expect(f.recitalFor({ ...own, ownFormat: rule.format, sectionLabel: "6.2" })).toMatch(/automatic renewal provision .* Section 6\.2 \(Renewal\)/);
+    // Bold alone doesn't meet California's rule.
+    expect(f.subjectRulesFor({ ...own, ownFormat: { bold: true } }, "CA")).toHaveLength(1);
+    // A copy of a provided clause carries that clause's rule instead.
+    expect(f.subjectRulesFor({ ...own, standsInFor: "automatic-renewal-ca" }, "CA")).toEqual([]);
+    expect(f.subjectRulesFor({ title: "Rent", bodyText: "Rent is due on the first." }, "CA")).toEqual([]);
+  });
+
+  it("reports a passage a copy's edit dropped", () => {
+    const [id, rule] = Object.entries(f.CLAUSE_FORMATTING).find(([, r]) => r.parts?.length);
+    const text = byId.get(id).bodyText;
+    expect(f.formatMissing({ standsInFor: id, bodyText: text })).toEqual([]);
+    expect(f.formatMissing({ standsInFor: id, bodyText: text.replace(rule.parts[0].from, "") }).length).toBeGreaterThan(0);
+    expect(f.formatMissing({ title: "Mine", bodyText: "anything" })).toEqual([]);
+  });
+
+  it("the PDF builds with California's recital and a landlord's own boxed, larger clause", async () => {
+    const args = pdfArgs("CA", ["automatic-renewal-ca", "holdover-ca"]);
+    args.clauses.push({ id: "own", title: "Quiet Hours", group: "Rules & Regulations", sectionLabel: "3.1", resolvedBodyText: "Quiet hours are 10 p.m. to 7 a.m.", ownFormat: { box: true, size: 14, caps: true } });
+    const buf = await buildLeasePdf(args);
+    expect(buf.length).toBeGreaterThan(1000);
+    expect(buf.warnings).toEqual([]);
+  });
+});
+
+describe("the formatting warning's Knowledge base entry (2026-12-07)", () => {
+  const { formatEducation } = require("./clauseAbout");
+  it("every clause whose wording can be dropped points to an entry in each of its states", () => {
+    const missing = [];
+    for (const [id, rule] of Object.entries(CLAUSE_FORMATTING)) {
+      if (!rule.parts?.length) continue;
+      for (const st of byId.get(id).states) if (!formatEducation(id, [st])) missing.push(`${id} ${st}`);
+    }
+    expect(missing).toEqual([]);
+  });
+  it("links every entry linked to the clause, in the first state that has any", () => {
+    const found = formatEducation("automatic-renewal-ca", ["CO", "CA"]);
+    expect(found.state).toBe("CA");
+    expect(found.entries.length).toBeGreaterThan(0);
+  });
+});

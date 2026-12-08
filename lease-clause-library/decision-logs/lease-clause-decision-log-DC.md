@@ -648,3 +648,13 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-dc` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-dc` (CONDITIONAL/CONSTRAINED, basis CONSTRAINED_TERM, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** The District requires just cause: 'no tenant shall be evicted from a rental unit, notwithstanding the expiration of the tenant's lease or rental agreement, so long as the tenant continues to pay the rent' (D.C. Code § 42-3505.01(a)(1)) and a residential tenancy 'may be terminated by a 30-day notice in writing only from the tenant' (D.C. Code § 42-3202(b)) (edu-for-cause-eviction-dc, edu-termination-notice-dc), so the shared clause's landlord non-renewal misleads. The tenant's notice is capped: a longer end-of-initial-term notice is 'void and unenforceable, unless the lease explicitly states that the provision expires upon the expiration of the initial lease term' (D.C. Code § 42-3505.53), and a rent increase takes effect only on 'the first day on which rent is normally paid occurring more than 60 calendar days after the notice' (D.C. Code § 42-3509.04(b)). The Automatic Renewal Protections Act may reach a lease (unsettled), requiring clear disclosure and, for terms of 12 months or more, a reminder 'no fewer than 30 days and no more than 60 days before the cancellation deadline' (D.C. Code § 28A-203(b)(2)(A)), with a violation voiding the renewal provision (§ 28A-203(d)) (edu-automatic-renewal-dc). A renewal that only the tenant can stop, at 30 days, with an opt-in and the reminder, is lawful; DECLINE is not warranted because the research row itself describes that lawful shape.
+- **Read 2026-12-07:** § 28A-203 on code.dccouncil.gov: (a) clear and conspicuous disclosure, (b)(2)(A) the reminder 30 to 60 days before the cancellation deadline, (d) a violation voids the provision. Matches the clause.
+- **Education:** `edu-automatic-renewal-dc` updated to say the clause is offered.
+- **Cited:** D.C. Code § 42-3505.01(a)(1); D.C. Code § 42-3202(b); D.C. Code § 42-3505.53; D.C. Code § 42-3509.04(b); D.C. Code § 28A-203(b)(2)(A); D.C. Code § 42-3502.05(g)(1)(A); D.C. Code § 42-3502.08(e); D.C. Code § 28A-203(a), (d)
+
+---

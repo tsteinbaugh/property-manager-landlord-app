@@ -2246,3 +2246,12 @@ Tag-only: TN joined the shared row with its own notes segment after its official
 ## Shared clause `reletting-after-abandonment-new-tenancy`: NM added (Claude Code, 2026-12-05)
 
 Tag-only: NM joined the shared row with its own notes segment after its official sections were read; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-az` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-az` (CONDITIONAL/RECOMMENDED, basis SERVES_LANDLORD, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** An automatic-renewal term is lawful in Arizona: 'The landlord and tenant may include in a rental agreement terms and conditions not prohibited by this chapter or any other law, including rent, term of the agreement' (A.R.S. § 33-1314(A)), and 'Term of lease' includes 'any renewal or extension of the written rental agreement' (A.R.S. § 33-1310(18)); no statute regulates it and no consumer auto-renewal law reaches leases (edu-no-automatic-renewal-rule-az; A.R.S. § 32-2173 reaches only owner-manager agreements). The shared text was not tagged because, with the month-to-month option, its non-renewal figure becomes the notice to end a monthly tenancy, while 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty days prior to the periodic rental date specified in the notice.' (A.R.S. § 33-1375(B)) and the tenant may not waive rights under the chapter (A.R.S. § 33-1315(A)(1)); the research notes already said a month-to-month renewal must leave termination to § 33-1375(B). The Arizona clause is the shared clause with the non-renewal figure limited to the Term and further fixed terms, plus a sentence handing month-to-month termination and rent changes to the 30-day statutory notice (the shape of automatic-renewal-nm).
+- **Education:** `edu-no-automatic-renewal-rule-az` updated to say the clause is offered.
+- **Cited:** A.R.S. § 33-1314(A); A.R.S. § 33-1310(18); A.R.S. § 32-2173; A.R.S. § 33-1375(B); A.R.S. § 33-1315(A)(1); A.R.S. § 33-1314(D); A.R.S. § 33-1381; A.R.S. § 33-1311; A.R.S. § 33-1312(A)
+
+---

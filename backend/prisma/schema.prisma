@@ -489,6 +489,10 @@ model Clause {
   // that off and keeps it, recoverable. One per provided clause.
   replacesTemplateId String?
   inUse              Boolean  @default(true)
+  // How it prints (lease PDF formatting, phase 4, 2026-12-07): { bold,
+  // underline, caps, size, box, recital } set by hand. On a copy it only adds
+  // to the provided clause's rule (clauseFormatting.js), never takes from it.
+  format             Json?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -544,6 +548,8 @@ model LeaseClause {
   // The clause exactly as it reads, filled in, when the lease was locked for
   // signing; null on a draft.
   frozenText  String?
+  // The landlord's own formatting (Clause.format) as it was when locked.
+  frozenFormat Json?
   // The provided clause a "Your version" copy stands in for on this lease, so
   // it counts for that clause's requirement checks, defaults and pick-one group.
   standsInFor String?

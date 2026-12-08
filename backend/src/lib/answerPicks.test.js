@@ -82,3 +82,39 @@ describe("answers that pick a clause", () => {
     expect(picked("utility-transfer-tn", ctx("TN", { ...tenantPays, county: "Hardin" }))).toBe(false);
   });
 });
+
+// The Renewal card (Taylor, 2026-12-07): "Does the lease renew automatically?"
+// picks the place's automatic renewal clause, and the clause's terms are asked
+// on the card while it's on the lease, never under the clause.
+describe("the Renewal card's automatic renewal question", () => {
+  const { LEASE_FIELDS, ALL_JURISDICTIONS } = require("./clauseFields");
+  const year = { leaseType: "FIXED", startDate: "2027-01-01T00:00:00.000Z", endDate: "2027-12-31T00:00:00.000Z" };
+  const ctx = (state, answer) => ({ property: { state, facts: {} }, lease: { facts: { automaticRenewal: answer }, ...year }, account: {} });
+  const pickedIn = (state, answer) => CLAUSE_TEMPLATES.filter((t) => t.states.includes(state) && picked(t.id, ctx(state, answer))).map((t) => t.id);
+
+  it("picks one renewal clause in every place but Puerto Rico and Wyoming (whose one clause covers both answers)", () => {
+    for (const st of ALL_JURISDICTIONS.filter((s) => !["PR", "WY"].includes(s))) {
+      const renewing = pickedIn(st, "yes").filter((id) => /renew|continuation/.test(id));
+      expect(renewing.length, `${st}: ${renewing.join(", ")}`).toBe(1);
+    }
+  });
+
+  it("hides them on a No, where Washington's lease simply ends", () => {
+    expect(pickedState("automatic-renewal-ks", ctx("KS", "no"))).toBe(false);
+    expect(hiddenTemplates([{ id: "automatic-renewal-ca" }], ctx("CA", "no")).map((h) => h.templateId)).toEqual(["automatic-renewal-ca"]);
+    expect(picked("fixed-term-end-without-cause-wa", ctx("WA", "no"))).toBe(true);
+    expect(pickedState("lease-end-continuation-wa", ctx("WA", "no"))).toBe(false);
+    expect(pickedState("automatic-renewal-ks", ctx("KS", undefined))).not.toBe(true);
+  });
+
+  it("asks it everywhere but Puerto Rico, with the clause's terms on the card", () => {
+    const q = (id) => LEASE_FIELDS.find((f) => f.id === id);
+    expect(q("automaticRenewal").place).toBe("lease.renewal");
+    expect(q("automaticRenewal").states).not.toContain("PR");
+    expect(q("automaticRenewal").states).toContain("CO");
+    for (const id of ["renewalPeriodType", "renewalTerm", "tenantNonrenewalNoticeDays", "renewalCancelMethod"]) {
+      expect(q(id).place, id).toBe("lease.renewal");
+      expect(q(id).withClause, id).toBe(true);
+    }
+  });
+});

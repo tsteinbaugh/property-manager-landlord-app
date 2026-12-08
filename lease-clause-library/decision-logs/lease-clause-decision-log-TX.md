@@ -2402,3 +2402,12 @@ The renewal and month-to-month research read this place's statutes against offic
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Shared clause `automatic-renewal-ks`: TX added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: TX joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** No Texas statute regulates automatic renewal of a residential lease: 'nothing requires special type, a reminder notice before the renewal date, or the tenant's separate consent' (`edu-no-automatic-renewal-rule-tx`); the library declined only by choice, not for a legal reason. There is no general just-cause rule, and 'A fixed-term lease ends on its end date' (`edu-no-for-cause-eviction-tx`), so free mutual non-renewal is accurate; retaliation limits (Tex. Prop. Code § 92.331) stay untouched. Month-to-month continuation is governed by § 91.001 ('a landlord and a tenant have agreed in an instrument signed by both parties on a different period of notice', § 91.001(e)(1)), which the clause doesn't alter. No rent-increase notice statute exists (`edu-no-rent-increase-notice-tx`).
+- **Education:** `edu-no-automatic-renewal-rule-tx` updated to say the clause is offered.
+- **Cited:** Tex. Prop. Code § 91.001; Tex. Prop. Code § 92.331
+
+---

@@ -8,6 +8,7 @@
 // and reviewed by Claude Code.
 
 const { evaluate } = require("./ruleConditions");
+const { CLAUSE_RESEARCH_METADATA } = require("./clauseResearchMetadata");
 
 const PICKER_RULES = {
   // A renewal's deposit carry-over (2026-12-04): only on a lease made with "Renew this lease".
@@ -2127,6 +2128,24 @@ PICKER_RULES["no-pets"] = {
   note: "when the property allows pets, or is assisted housing for older people or people with disabilities, which can't ban pets",
 };
 
+// The Renewal card's "Does the lease renew automatically?" (Taylor, 2026-12-07):
+// a No hides every automatic renewal clause, and a Yes hides Washington's
+// clause for a lease that simply ends. Wyoming's one clause carries both answers.
+const RENEWS = { fact: "lease.automaticRenewal", op: "eq", value: "yes" };
+const ENDS = { fact: "lease.automaticRenewal", op: "eq", value: "no" };
+const ENDS_ON_LAST_DAY = ["fixed-term-end-without-cause-wa"];
+const AUTO_RENEWAL = Object.keys(CLAUSE_RESEARCH_METADATA).filter(
+  (id) => CLAUSE_RESEARCH_METADATA[id].topicKey === "automatic-renewal" && id !== "lease-renewal-and-holdover-wy" && !ENDS_ON_LAST_DAY.includes(id),
+);
+const withAnswer = (id, answer, why) => {
+  const rule = PICKER_RULES[id];
+  PICKER_RULES[id] = rule
+    ? { condition: { all: [answer, rule.condition] }, note: `${why}, or ${rule.note.replace(/^when /, "")}` }
+    : { condition: answer, note: why };
+};
+for (const id of AUTO_RENEWAL) withAnswer(id, RENEWS, "when the lease doesn't renew automatically");
+for (const id of ENDS_ON_LAST_DAY) withAnswer(id, ENDS, "when the lease renews automatically");
+
 // The provided clauses in `templates` that this lease's answers rule out.
 function hiddenTemplates(templates, ctx) {
   const strict = { ...ctx, strictCheckboxes: true };
@@ -2135,4 +2154,4 @@ function hiddenTemplates(templates, ctx) {
     .map((t) => ({ templateId: t.id, note: PICKER_RULES[t.id].note }));
 }
 
-module.exports = { PICKER_RULES, hiddenTemplates, KEEPING_A_PET, NO_PET_BAN };
+module.exports = { PICKER_RULES, hiddenTemplates, KEEPING_A_PET, NO_PET_BAN, AUTO_RENEWAL, ENDS_ON_LAST_DAY };

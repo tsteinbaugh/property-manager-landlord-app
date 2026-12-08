@@ -1526,6 +1526,40 @@ describe("leases routes", () => {
     describe("draft, out for signing, signed (Taylor, 2026-11-29)", () => {
       const text = (body, templateId) => body.leaseClauses.find((c) => c.sourceTemplateId === templateId)?.resolvedBodyText;
 
+      it("warns about your own automatic renewal clause in California, and Apply's format clears it (phase 4, 2026-12-07)", async () => {
+        const home = (await prisma.property.findUnique({ where: { id: property.id } })).state;
+        await prisma.property.update({ where: { id: property.id }, data: { state: "CA" } });
+        const ca = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), monthlyRent: "1800.00" } });
+        const mine = (await request(app).post("/api/clauses").send({ title: "Renewal", bodyText: "This Lease renews automatically for one year unless either party gives notice.", group: "Default & Termination" })).body;
+        // A clause for every state shows each state's rule on the Clause Library.
+        expect(mine.formatWarnings.map((w) => w.ruleId)).toEqual(["auto-renewal-ca", "auto-renewal-vt"]);
+        expect((await request(app).post(`/api/leases/${ca.id}/clauses`).send({ clauseId: mine.id })).status).toBe(201);
+        const onLease = async () => (await request(app).get(`/api/leases/${ca.id}`)).body.leaseClauses.find((c) => c.sourceClauseId === mine.id);
+        const warned = await onLease();
+        expect(warned.formatWarnings).toEqual([expect.objectContaining({ kind: "SUBJECT", format: { bold: true, recital: "an automatic renewal provision" } })]);
+        const applied = await request(app).put(`/api/clauses/${mine.id}`).send({ format: warned.formatWarnings[0].format });
+        expect(applied.body).toMatchObject({ format: { bold: true, recital: "an automatic renewal provision" } });
+        expect(applied.body.formatWarnings.map((w) => w.ruleId)).toEqual([]);
+        expect(await onLease()).toMatchObject({ ownFormat: { bold: true }, formatWarnings: [] });
+        expect((await request(app).put(`/api/clauses/${mine.id}`).send({ format: { size: 9 } })).status).toBe(400);
+        await prisma.property.update({ where: { id: property.id }, data: { state: home } });
+      });
+
+      it("your own clause's formatting follows your edits on a draft and is kept as locked (phase 4, 2026-12-07)", async () => {
+        const mine = (await request(app).post("/api/clauses").send({ title: "Quiet Hours", bodyText: "Quiet hours are 10 p.m. to 7 a.m.", group: "Rules & Regulations", format: { caps: true } })).body;
+        expect((await request(app).post(`/api/leases/${lease.id}/clauses`).send({ clauseId: mine.id })).status).toBe(201);
+        await request(app).put(`/api/clauses/${mine.id}`).send({ format: { caps: true, box: true } });
+        const onLease = (await request(app).get(`/api/leases/${lease.id}`)).body.leaseClauses.find((c) => c.sourceClauseId === mine.id);
+        expect(onLease.ownFormat).toEqual({ caps: true, box: true });
+        const locked = await request(app).post(`/api/leases/${lease.id}/lock`);
+        expect(locked.body.error).toBeUndefined();
+        await request(app).put(`/api/clauses/${mine.id}`).send({ format: null });
+        const frozen = async () => (await prisma.leaseClause.findFirst({ where: { leaseId: lease.id, sourceClauseId: mine.id } })).frozenFormat;
+        expect(await frozen()).toEqual({ caps: true, box: true });
+        await request(app).post(`/api/leases/${lease.id}/cancel-signing`);
+        expect(await frozen()).toBeNull();
+      });
+
       it("locks for signing: the clauses keep their filled-in text and the copy for signature is made", async () => {
         const before = await request(app).get(`/api/leases/${lease.id}`);
         const res = await request(app).post(`/api/leases/${lease.id}/lock`);
@@ -2119,6 +2153,23 @@ describe("leases routes", () => {
       const full = await request(app).get(`/api/leases/${lease.id}`);
       expect(templateIds(full)).toContain("lead-based-paint");
       expect(full.body.clauseChangeNotes).toEqual([]);
+    });
+  });
+
+  describe("automatic renewal on the Renewal card (2026-12-07)", () => {
+    const templateIds = (res) => res.body.leaseClauses.map((c) => c.sourceTemplateId);
+    beforeEach(async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CO", facts: {}, yearBuilt: 2000 } });
+    });
+
+    it("a Yes adds the automatic renewal clause and a No takes it off", async () => {
+      const lease = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2027-01-01"), endDate: new Date("2027-12-31"), monthlyRent: "1400.00" } });
+      const yes = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { automaticRenewal: "yes" } });
+      expect(yes.status).toBe(200);
+      expect(templateIds(yes)).toContain("automatic-renewal-co");
+      expect(yes.body.leaseClauses.find((c) => c.sourceTemplateId === "automatic-renewal-co").changeNote).toBe("Added because the lease renews automatically.");
+      const no = await request(app).put(`/api/leases/${lease.id}/facts`).send({ facts: { automaticRenewal: "no" } });
+      expect(templateIds(no)).not.toContain("automatic-renewal-co");
     });
   });
 

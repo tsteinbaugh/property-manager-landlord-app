@@ -3,7 +3,7 @@ const path = require("path");
 const PDFDocument = require("pdfkit");
 const SVGtoPDF = require("svg-to-pdfkit");
 const { PDFDocument: PdfLibDocument } = require("pdf-lib");
-const { runsFor, placementFor, separateFor, separateLine, ruleKeyFor, PLACEMENT_ORDER } = require("./clauseFormatting");
+const { runsFor, placementFor, separateFor, separateLine, ruleKeyFor, recitalFor, PLACEMENT_ORDER } = require("./clauseFormatting");
 const { moneyBlock, moneyLines } = require("./leaseSummary");
 
 // The lease's type size, in points, for every word of it (Taylor, 2026-12-07:
@@ -346,6 +346,14 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
     const pageRoom = doc.page.height - doc.page.margins.top - doc.page.margins.bottom;
     if (aboveSignatureClauses.length && aboveHeight + signatureHeight <= pageRoom && doc.y + aboveHeight + signatureHeight > doc.page.height - doc.page.margins.bottom) doc.addPage();
     for (const clause of aboveSignatureClauses) drawClause(clause);
+    // A recital the law has just above the tenant's signature (California's
+    // automatic renewal, Civ. Code § 1945.5), in bold (phase 4).
+    const recitals = clauses.map(recitalFor).filter(Boolean);
+    if (recitals.length) {
+      doc.moveDown(1);
+      for (const line of recitals) doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text(line, { align: "left" });
+      doc.font("Helvetica").fontSize(BODY_SIZE);
+    }
 
     doc.moveDown(1);
     doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text("Signatures");

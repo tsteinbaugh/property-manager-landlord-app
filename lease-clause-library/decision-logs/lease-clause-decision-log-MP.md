@@ -643,3 +643,12 @@ The Rent card's table of rent changes fills `rent-escalation-mp`; a Yes picks it
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-mp` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-mp` (CONDITIONAL/RECOMMENDED, basis SERVES_LANDLORD, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** No Commonwealth auto-renewal statute reaches a lease and there is no just-cause rule (`edu-automatic-renewal-mp`, `edu-for-cause-eviction-mp`), but the shared clause renews 'for further terms of the same length' without end, and the Constitution treats 'leasehold interests of more than fifty-five years including renewal rights' as permanent and long-term interests (N.M.I. Const. art. XII, § 3), restricted for a tenant not of Northern Marianas descent; the app has no land-status or descent attribute (M.16), so the clause caps the total at 55 years for everyone. A price freeze makes it 'illegal to raise the price of ... housing rentals' (4 CMC § 5142(c)), a felony (4 CMC § 5143(a)), so the rent sentence must yield to it. The edu row's cautious course under the Consumer Protection Act (4 CMC § 5105(m)) is plain renewal terms and a written reminder before the renewal, which the clause adds. The month-to-month notice is 15 days (2 CMC § 40203(c)), so renewal_notice_days gets a 15-day floor.
+- **Limit:** `renewal_notice_days` at least 15 (clauseFields.js), with its reason.
+- **Cited:** 4 CMC § 5142(c); 4 CMC § 5143(a); 4 CMC § 5105(m); 2 CMC § 40203(c); 4 CMC § 5143(a)-(b); 4 CMC § 5142(a); 2 CMC § 40203; 2 CMC § 40202(c); 2 CMC § 4912
+
+---

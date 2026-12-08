@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { CardFrame, PageHeader } from "../components/PageSections";
@@ -13,6 +14,10 @@ const SHOW_ALL_STATES = import.meta.env.DEV;
 
 export default function EducationGuidePage() {
   const api = useApi();
+  // A link can open one entry: /knowledge?state=CO&open=<id> (phase 4, 2026-12-07).
+  const [params] = useSearchParams();
+  const linkedState = params.get("state");
+  const linkedId = params.get("open");
   const [propertyStates, setPropertyStates] = useState([]);
   const [state, setState] = useState(null);
   const [rows, setRows] = useState(null);
@@ -26,7 +31,8 @@ export default function EducationGuidePage() {
       .then((props) => {
         const states = sortJurisdictions(new Set(props.map((p) => p.state).filter(Boolean)));
         setPropertyStates(states);
-        setState((s) => s ?? states[0] ?? (SHOW_ALL_STATES ? "CO" : null));
+        const fromLink = linkedState && (states.includes(linkedState) || SHOW_ALL_STATES) ? linkedState : null;
+        setState((s) => s ?? fromLink ?? states[0] ?? (SHOW_ALL_STATES ? "CO" : null));
       })
       .catch((err) => setError(err.message));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -40,6 +46,10 @@ export default function EducationGuidePage() {
       .then((r) => {
         setRows(r);
         setError(null);
+        if (linkedId && r.some((x) => x.id === linkedId)) {
+          setOpen(new Set([linkedId]));
+          setTimeout(() => document.getElementById(`kb-${linkedId}`)?.scrollIntoView({ block: "start" }), 50);
+        }
       })
       .catch((err) => setError(err.message));
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -109,7 +119,7 @@ export default function EducationGuidePage() {
         <CardFrame key={group} title={group} alwaysEditable>
           <ul className="divide-y divide-stone-100">
             {items.map((r) => (
-              <li key={r.id} className="py-2">
+              <li key={r.id} id={`kb-${r.id}`} className="scroll-mt-24 py-2">
                 <button type="button" onClick={() => toggle(r.id)} aria-expanded={open.has(r.id)} className="text-left font-medium text-stone-800 hover:text-emerald-700">
                   {open.has(r.id) ? "▾" : "▸"} {r.title}
                 </button>

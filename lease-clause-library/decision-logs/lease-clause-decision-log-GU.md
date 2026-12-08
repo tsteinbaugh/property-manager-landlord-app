@@ -653,3 +653,12 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 ## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
 
 `reletting-after-abandonment-gu`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination. Taylor's decision 2026-12-05 ("All 53 places now"): Colorado's education advises a re-letting clause and the library had one only in CA, MS and MI. If the tenant abandons the property during the term, the landlord may retake possession as the law allows and makes reasonable efforts to re-rent; the tenant stays liable as the rent comes due, as this place's law allows, with no acceleration, and the last sentence keeps any early-termination right the law gives. Read from official text 2026-12-05 (`~/abandonment-research/`), two independent check rounds (round 2: no serious issue; its minor fixes applied and read at merge, rule 80). The row's notes give each sentence's basis. Hidden on a month-to-month lease (pickerRules.js).
+
+## Shared clause `automatic-renewal-ks`: GU added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: GU joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** No Guam law regulates automatic-renewal terms in residential leases, 'So a lease may renew itself if it says so clearly' (`edu-automatic-renewal-gu`); the DTPA excludes 'leases of real property of ten (10) years or less' from 'Sale and purchase' (5 GCA § 32103(n)). There is no general just-cause rule for written leases (`for-cause-eviction-gu`; the oral-lease rule 'shall not apply to written leases or rental agreements signed by both parties', 18 GCA § 51111). A month-to-month change of terms needs 'notice in writing at least thirty (30) days before the expiration of the month' (21 GCA § 9110), so the shared rent sentence should never use fewer than 30 days: a limit of 30 for renewal_notice_days. The victim and source-of-income protections stay untouched.
+- **Limit:** `renewal_notice_days` at least 30 (clauseFields.js), with its reason.
+- **Cited:** 5 GCA § 32103(n); 18 GCA § 51111; 21 GCA § 9110
+
+---

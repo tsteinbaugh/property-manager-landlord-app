@@ -1383,3 +1383,10 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 
 "Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
 
+## Shared clause `automatic-renewal-ks`: MS added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: MS joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** Mississippi has no statute on automatic renewal of a residential lease (`edu-no-lease-auto-renewal-rule-ms`; Lexis search MS-L-C4-025 found only charters, insurance, securities and similar contracts), so the clause is an ordinary lease term. A fixed term 'expires on the date stated in the rental agreement' (Miss. Code Ann. § 89-8-17(1)), the 30-day notice ends only 'a month-to-month tenancy' (§ 89-8-19(3)), and there is no just-cause rule or rent-increase notice statute (`edu-no-for-cause-eviction-ms`, `edu-no-rent-increase-notice-ms`). The only limits are good faith in 'the nonrenewal of a rental agreement' (§ 89-8-9) and the bar on a post-expiration increase with 'the dominant purpose of retaliation' (§ 89-8-17(2)), which apply by law and need nothing in the clause.
+- **Cited:** Miss. Code Ann. § 89-8-17(1)
+
+---

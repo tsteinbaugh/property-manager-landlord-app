@@ -473,3 +473,13 @@ Tag-only: TN joined the shared row with its own notes segment after its official
 ## Shared clause `reletting-after-abandonment-new-tenancy`: NM added (Claude Code, 2026-12-05)
 
 Tag-only: NM joined the shared row with its own notes segment after its official sections were read; the clause text did not change.
+
+## Shared clause `automatic-renewal-ks`: AK added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: AK joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** Alaska has no statute on automatic renewal of a dwelling lease; the only automatic-renewal provisions cover rental-purchase of personal property ('is automatically renewable with each payment after the initial period' (AS 45.35.099)) and royalties contracts (AS 45.45.510) (edu-no-automatic-renewal-rule-ak). There is no just-cause rule, so either side may decline to renew (edu-no-for-cause-eviction-ak), and no rent-increase notice statute (edu-no-rent-increase-notice-ak). The only constraint is the month-to-month notice: 'The landlord or the tenant may terminate a month to month tenancy by a written notice given to the other at least 30 days before the rental due date specified in the notice.' (AS 34.03.290(b)), which a lease may lengthen but not shorten (edu-termination-notice-ak; AS 34.03.040(a)(1)); a minimum of 30 for renewal_notice_days keeps the month-to-month option from shortening it.
+- **Limit:** `renewal_notice_days` at least 30 (clauseFields.js), with its reason.
+- **Education:** `edu-no-automatic-renewal-rule-ak` updated to say the clause is offered.
+- **Cited:** AS 45.35.099; AS 45.45.510; AS 34.03.290(b); AS 34.03.040(a)(1)
+
+---

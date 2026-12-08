@@ -12,7 +12,27 @@ import { sortJurisdictions, sortClausesForDisplay } from "../lib/jurisdictions";
 // Passages that print only for one answer, {{#name:value}}...{{/name}}, read as "[If yes: ...]".
 const readable = (text) => text.replace(/\{\{#[a-z_]+:([^}]*)\}\}\s*/g, " [If $1: ").replace(/\{\{\/[a-z_]+\}\}/g, "]");
 
-const EMPTY_FORM = { title: "", bodyText: "", group: "", states: "" };
+const EMPTY_FORM = { title: "", bodyText: "", group: "", states: "", format: {} };
+
+// How your own clause prints (lease PDF formatting, phase 4, 2026-12-07).
+// On your version of a provided clause these only add to what the law asks.
+const FORMAT_CHECKS = [
+  ["bold", "Bold"],
+  ["underline", "Underlined"],
+  ["caps", "All capitals"],
+  ["box", "In a box"],
+];
+function formatSummary(format) {
+  if (!format) return null;
+  const parts = FORMAT_CHECKS.filter(([k]) => format[k]).map(([, label]) => label.toLowerCase());
+  if (format.size) parts.push(`${format.size}-point`);
+  if (format.recital) parts.push("named just above the signatures");
+  return parts.length ? `Prints ${parts.join(", ")}.` : null;
+}
+const cleanFormat = (format) => {
+  const out = Object.fromEntries(Object.entries(format || {}).filter(([, v]) => v));
+  return Object.keys(out).length ? out : null;
+};
 const ALL_STATES = "ALL";
 
 function parseStatesInput(value) {
@@ -161,7 +181,7 @@ export default function ClauseLibraryPage() {
   function openForm(clause) {
     setCopyOf(null);
     if (clause) {
-      setForm({ title: clause.title, bodyText: clause.bodyText, group: clause.group, states: (clause.states || []).join(", ") });
+      setForm({ title: clause.title, bodyText: clause.bodyText, group: clause.group, states: (clause.states || []).join(", "), format: clause.format || {}, replacesTemplateId: clause.replacesTemplateId || null });
       setEditingId(clause.id);
     } else {
       setForm({ ...EMPTY_FORM, group: groups[0] || "" });
@@ -174,12 +194,10 @@ export default function ClauseLibraryPage() {
   // Copying a provided clause prefills the add form with its content; saving
   // makes your version, which takes the provided clause's place. A Required
   // clause asks first (wording approved by Taylor, 2026-11-24).
+  // Every copy shows the notice first (Taylor, 2026-12-07); a Required clause
+  // also says the law requires the subject.
   function copyTemplate(template) {
-    if ((dutyHere(template) ? template.tag : template.tagElsewhere) === "REQUIRED") {
-      setRequiredWarning(template);
-      return;
-    }
-    startCopy(template);
+    setRequiredWarning(template);
   }
 
   function startCopy(template) {
@@ -190,6 +208,7 @@ export default function ClauseLibraryPage() {
       bodyText: template.bodyText,
       group: template.group,
       states: (template.states || []).join(", "),
+      format: {},
     });
     setEditingId(null);
     setFormOpen(true);
@@ -228,12 +247,23 @@ export default function ClauseLibraryPage() {
     return filtered.filter((t) => !supersededIds.has(t.id));
   }
 
+  // Apply a formatting rule the app knows to your clause (phase 4).
+  async function applyFormat(clause, format) {
+    setError(null);
+    try {
+      await api.put(`/api/clauses/${clause.id}`, { format: { ...(clause.format || {}), ...format } });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
-      const payload = { ...form, states: parseStatesInput(form.states), ...(copyOf && !editingId ? { replacesTemplateId: copyOf.id } : {}) };
+      const payload = { ...form, format: cleanFormat(form.format), states: parseStatesInput(form.states), ...(copyOf && !editingId ? { replacesTemplateId: copyOf.id } : {}) };
       if (editingId) {
         await api.put(`/api/clauses/${editingId}`, payload);
       } else {
@@ -457,6 +487,39 @@ export default function ClauseLibraryPage() {
             <div className="sm:col-span-2">
               <VariableHint />
             </div>
+            <fieldset className="sm:col-span-2 rounded-lg border border-stone-200 p-3 text-sm">
+              <legend className="px-1 font-medium text-stone-700">How it prints</legend>
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                {FORMAT_CHECKS.map(([key, label]) => (
+                  <label key={key} className="flex items-center gap-1.5 text-stone-700">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(form.format?.[key])}
+                      onChange={(e) => setForm({ ...form, format: { ...form.format, [key]: e.target.checked } })}
+                      className="h-4 w-4 rounded border-stone-300"
+                    />
+                    {label}
+                  </label>
+                ))}
+                <label className="flex items-center gap-1.5 text-stone-700">
+                  Type size
+                  <select
+                    value={form.format?.size || 12}
+                    onChange={(e) => setForm({ ...form, format: { ...form.format, size: Number(e.target.value) > 12 ? Number(e.target.value) : undefined } })}
+                    className="rounded border border-stone-300 px-2 py-1 text-sm"
+                  >
+                    <option value={12}>12 (the lease's size)</option>
+                    <option value={14}>14</option>
+                    <option value={16}>16</option>
+                  </select>
+                </label>
+              </div>
+              <span className="mt-2 block text-xs text-stone-500">
+                {copyOf || form.replacesTemplateId
+                  ? "Any formatting the law asks for this clause still applies; these can only add to it."
+                  : "Some laws say how a clause must look. If yours is about one of them, the app says so and offers to apply it."}
+              </span>
+            </fieldset>
           </div>
           <div className="flex gap-2">
             <button
@@ -491,6 +554,33 @@ export default function ClauseLibraryPage() {
                     <p className="text-sm font-medium text-stone-900">{clause.title}</p>
                     {stateFilter === ALL_STATES && <StateTags states={clause.states} />}
                     <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{readable(clause.bodyText)}</p>
+                    {formatSummary(clause.format) && <p className="mt-1 text-xs text-stone-500">{formatSummary(clause.format)}</p>}
+                    {(clause.formatWarnings || [])
+                      .filter((w) => w.kind !== "SUBJECT" || stateFilter === ALL_STATES || w.ruleId.slice(-2).toUpperCase() === stateFilter)
+                      .map((w, i) => (
+                        <div key={i} className="mt-2 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                          <p>
+                            {w.text} {w.learnMore && (
+        <>
+          Read more:{" "}
+          {w.learnMore.entries.map((e, k) => (
+            <span key={e.id}>
+              {k > 0 && ", "}
+              <Link to={`/knowledge?state=${w.learnMore.state}&open=${encodeURIComponent(e.id)}`} className="font-medium text-amber-900 underline">
+                {e.title}
+              </Link>
+            </span>
+          ))}
+        </>
+      )}
+                          </p>
+                          {w.kind === "SUBJECT" && (
+                            <button onClick={() => applyFormat(clause, w.format)} className="shrink-0 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-medium hover:bg-amber-100">
+                              Apply
+                            </button>
+                          )}
+                        </div>
+                      ))}
                     <div className="mt-2 flex items-center justify-end gap-3 text-sm">
                       <label className="flex items-center gap-1.5 text-xs text-stone-600">
                         <input
@@ -559,6 +649,24 @@ export default function ClauseLibraryPage() {
                               <ClauseTag tag={dutyHere(template) ? template.tag : template.tagElsewhere} />
                             </p>
                             <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{readable(mine.bodyText)}</p>
+                            {formatSummary(mine.format) && <p className="mt-1 text-xs text-stone-500">{formatSummary(mine.format)}</p>}
+                            {(mine.formatWarnings || []).filter((w) => w.kind === "DROPPED").map((w, i) => (
+                              <p key={i} className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                {w.text} {w.learnMore && (
+        <>
+          Read more:{" "}
+          {w.learnMore.entries.map((e, k) => (
+            <span key={e.id}>
+              {k > 0 && ", "}
+              <Link to={`/knowledge?state=${w.learnMore.state}&open=${encodeURIComponent(e.id)}`} className="font-medium text-amber-900 underline">
+                {e.title}
+              </Link>
+            </span>
+          ))}
+        </>
+      )}
+                              </p>
+                            ))}
                             <div className="mt-2 flex items-center justify-end gap-3 text-sm">
                               {defaultBox}
                               <button onClick={() => openForm(mine)} className="text-emerald-700 hover:underline">
@@ -633,6 +741,24 @@ export default function ClauseLibraryPage() {
                                     <div className="w-full rounded-lg border border-stone-200 bg-white p-3">
                                       <p className="text-sm font-medium text-stone-900">{mine.title}</p>
                                       <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{readable(mine.bodyText)}</p>
+                                      {formatSummary(mine.format) && <p className="mt-1 text-xs text-stone-500">{formatSummary(mine.format)}</p>}
+                                      {(mine.formatWarnings || []).filter((w) => w.kind === "DROPPED").map((w, i) => (
+                                        <p key={i} className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                {w.text} {w.learnMore && (
+        <>
+          Read more:{" "}
+          {w.learnMore.entries.map((e, k) => (
+            <span key={e.id}>
+              {k > 0 && ", "}
+              <Link to={`/knowledge?state=${w.learnMore.state}&open=${encodeURIComponent(e.id)}`} className="font-medium text-amber-900 underline">
+                {e.title}
+              </Link>
+            </span>
+          ))}
+        </>
+      )}
+                              </p>
+                                      ))}
                                     </div>
                                   )}
                                 </div>
@@ -653,17 +779,22 @@ export default function ClauseLibraryPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="required-warning-title">
           <div className="w-full max-w-md space-y-3 rounded-xl bg-white p-5 shadow-lg">
             <h2 id="required-warning-title" className="text-lg font-semibold text-stone-900">
-              Required by law
+              {(dutyHere(requiredWarning) ? requiredWarning.tag : requiredWarning.tagElsewhere) === "REQUIRED" ? "Required by law" : "Your own version"}
             </h2>
+            {(dutyHere(requiredWarning) ? requiredWarning.tag : requiredWarning.tagElsewhere) === "REQUIRED" && (
+              <p className="text-sm text-stone-700">
+                The law requires your lease to cover this subject. Whether you edit this clause or not, you are responsible for making sure your lease follows the law.
+              </p>
+            )}
             <p className="text-sm text-stone-700">
-              The law requires your lease to cover this subject. Whether you edit this clause or not, you are responsible for making sure your lease follows the law.
+              Your version is your own wording. The app won't update it when the law or our wording changes, won't check your changes against the law, and won't keep formatting the law asks for if you change that wording.
             </p>
             <div className="flex justify-end gap-2">
               <button onClick={() => setRequiredWarning(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
                 Cancel
               </button>
               <button onClick={() => startCopy(requiredWarning)} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
-                Edit anyway
+                Make my version
               </button>
             </div>
           </div>

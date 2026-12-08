@@ -8,7 +8,7 @@
 // an unanswered card picks nothing. Oregon's and Maine's versions are Required
 // and Legal duty clauses, so their rules are in factRules.js.
 const { evaluate } = require("./ruleConditions");
-const { PICKER_RULES, KEEPING_A_PET, NO_PET_BAN } = require("./pickerRules");
+const { PICKER_RULES, KEEPING_A_PET, NO_PET_BAN, AUTO_RENEWAL, ENDS_ON_LAST_DAY } = require("./pickerRules");
 const { CLAUSE_RESEARCH_METADATA } = require("./clauseResearchMetadata");
 
 // Each late fee clause, picked by its own picker rule (a Yes to "Do you charge
@@ -89,6 +89,14 @@ const PICKED_RULES = {
     warning: "This property doesn't allow pets, but the lease has no clause saying so.",
     added: "Added because the property doesn't allow pets.",
   },
+  // The Renewal card (Taylor, 2026-12-07): a Yes picks the automatic renewal
+  // clause; in Washington a No picks the clause for a lease that simply ends.
+  ...Object.fromEntries(
+    AUTO_RENEWAL.map((id) => [id, { condition: PICKER_RULES[id].condition, warning: "This lease renews automatically, but has no automatic renewal clause.", added: "Added because the lease renews automatically." }]),
+  ),
+  ...Object.fromEntries(
+    ENDS_ON_LAST_DAY.map((id) => [id, { condition: PICKER_RULES[id].condition, warning: "This lease ends on its last day, but has no clause saying so.", added: "Added because the lease doesn't renew automatically." }]),
+  ),
   ...Object.fromEntries(LATE_FEE.map((id) => [id, { condition: PICKER_RULES[id].condition, warning: "This lease charges a late fee, but has no late fee clause.", added: "Added because the lease charges a late fee." }])),
   ...Object.fromEntries(
     ANSWER_PICKS.flatMap((p) =>

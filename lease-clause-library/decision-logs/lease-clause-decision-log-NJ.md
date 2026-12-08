@@ -1517,3 +1517,13 @@ The renewal and month-to-month research read this place's statutes against offic
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-nj` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-nj` (CONDITIONAL/CONSTRAINED, basis CONSTRAINED_TERM, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** No New Jersey statute regulates automatic-renewal clauses in leases, and its consumer auto-renewal laws reach subscription services and service contracts ('"Automatic renewal" means a plan or arrangement in which a paid subscription service is automatically renewed', N.J.S.A. 56:8-42.1; `edu-no-automatic-renewal-rule-nj`). But for premises the Anti-Eviction Act covers, 'No landlord may evict or fail to renew any lease of any premises covered by section 2 of this act except for good cause' (N.J.S.A. 2A:18-61.3(a)), and a tenant who 'agrees that his tenancy may be terminated or not renewed for other than good cause' has made an unenforceable term (2A:18-61.4). The shared sentence letting 'either Landlord or Tenant' stop a renewal by notice would be unenforceable and misleading there, so New Jersey gets its own clause: the tenant may stop a renewal on notice; the landlord may decline only as the law allows, and may propose changes at the end of a term, including rent and term, on the one month's written notice the Act sets (2A:18-61.1(i), 2A:18-61.2(e)), with increases not unconscionable and within local rent control (2A:18-61.1(f)).
+- **Limit:** `renewal_notice_days` at least 30 (clauseFields.js), with its reason.
+- **Education:** `edu-no-automatic-renewal-rule-nj` updated to say the clause is offered.
+- **Cited:** N.J.S.A. 2A:18-61.1; N.J.S.A. 2A:18-61.3(a); N.J.S.A. 56:8-42.1
+
+---

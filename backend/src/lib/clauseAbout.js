@@ -72,4 +72,15 @@ function stateEducationOn(state, topics) {
     .map(({ id, title, topicKey, bodyText }) => ({ id, title, topicKey, bodyText: readableIds(bodyText, state) }));
 }
 
-module.exports = { aboutSummary, clauseEducation, stateEducation, stateEducationOn };
+// The Knowledge base entries a formatting warning links to (phase 4,
+// 2026-12-07): all of the provided clause's linked education in the first of
+// `states` that has any (Taylor: link every one).
+function formatEducation(templateId, states) {
+  for (const state of states) {
+    const rows = clauseEducation(templateId, state);
+    if (rows.length) return { state, entries: rows.map((r) => ({ id: r.id, title: r.title })) };
+  }
+  return null;
+}
+
+module.exports = { aboutSummary, clauseEducation, stateEducation, stateEducationOn, formatEducation };

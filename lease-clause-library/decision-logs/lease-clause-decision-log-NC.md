@@ -1634,3 +1634,13 @@ The renewal and month-to-month research read this place's statutes against offic
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-nc` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-nc` (CONDITIONAL/CONSTRAINED, basis CONSTRAINED_TERM, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** North Carolina's general automatic-renewal statute reaches 'Any person engaged in commerce that sells, leases, or offers to sell or lease, any products or services to a consumer pursuant to a contract, where the contract automatically renews unless the consumer cancels the contract' (N.C. Gen. Stat. § 75-41(a)); whether a dwelling lease is 'products or services' is for the courts, and the row's cautious course treats a lease as covered (`edu-automatic-renewal-nc`). Covered clauses must be disclosed 'clearly and conspicuously', with how to cancel (§ 75-41(a)(1)-(2)), and a renewal 'exceeding 60 days' needs written notice 'by personal delivery, email, or first-class mail, at least 15 days but no earlier than 45 days before the date the contract is to be automatically renewed' (§ 75-41(a)(3)), with changed terms 'in at least 12 point type and in bold print' (§ 75-41(a)(4)); 'A violation of this section renders the automatic renewal clause void and unenforceable.' (§ 75-41(e)). The shared text has none of this, so North Carolina gets its own clause built to meet § 75-41, like `automatic-renewal-co`. There is no just-cause rule or rent-increase notice statute (`edu-no-for-cause-eviction-nc`, `edu-no-rent-increase-notice-nc`).
+- **Read 2026-12-07:** § 75-41 on ncleg.gov: the notice 15 to 45 days before renewal, cancellation 'prior to that date', changed terms in 12-point bold. Matches the clause.
+- **Education:** `edu-automatic-renewal-nc` updated to say the clause is offered.
+- **Cited:** N.C. Gen. Stat. § 75-41
+
+---

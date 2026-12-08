@@ -3578,3 +3578,20 @@ Taylor, 2026-11-30: "write the California 396 row". California had no row on the
 ## Lease PDF formatting, phase 3 leftovers (Claude Code, 2026-12-07)
 
 Unbundled parking (Civ. Code § 1947.1, read on leginfo.legislature.ca.gov in Chrome): parking at a qualifying residential property "shall not be included in any residential rental agreement and shall be subject to a rental agreement addendum or provided in a separate rental agreement" ((b)(1)). With `unbundled-parking-ca` on a lease, the app now (1) offers a "Give the tenant" item, `parking-agreement-ca`, whose writer makes the separate parking agreement: the spaces and fee from the lease's Parking section, that an unpaid fee "shall not form the basis of any unlawful detainer action" ((d)(1)), and that after the 45th day unpaid the landlord may revoke the space ((d)(2)); it warns if the lease also carries parking clauses; and (2) leaves the parking fee out of the lease's first-page money table. No CSV row changed. The shared-meter item (§ 1940.9) now says "written agreement" (the statute's "mutual written agreement") and that the lease's clause can be it.
+
+## Automatic renewal clause (Claude Code, lease PDF formatting phase 4, 2026-12-07)
+
+Taylor (2026-12-07): offer a real California automatic renewal clause like the other places. `automatic-renewal-ca` (CONDITIONAL/CONSTRAINED, basis CONSTRAINED_TERM, topic `automatic-renewal`) replaces the retired `auto-renewal-formatting-ca`, which had no lease text.
+
+- **Read:** Civ. Code §§ 1945.5 and 1945 and Bus. & Prof. Code §§ 17601-17602 on leginfo.legislature.ca.gov in Chrome. The site refuses the shell.
+- **§ 1945.5 (formatting):** the provision must be in at least 8-point bold in the body of the lease, with a bold recital that the lease contains it "immediately prior to the place where the lessee executes the agreement"; otherwise the party who didn't prepare the lease can void it, and the waiver of this is void. `clauseFormatting.js` prints the clause in bold at the 12-point body size and prints the recital in bold just above the signatures, naming its section.
+- **§ 1945 (holdover):** holding over with rent accepted renews for no more than a month when rent is monthly. The clause renews for a stated further term only; month-to-month continuation stays with `holdover-ca`.
+- **Drafting:**
+  - The tenant's and the landlord's notice periods are separate (existing variables).
+  - The landlord may stop a renewal only where California law allows (just cause after 12 months, § 1946.2), with any longer notice and statement the law requires (§ 1946.1).
+  - A written reminder goes out at least 15 days before the tenant's deadline.
+  - A changed rent appears in that reminder, subject to § 827(b)'s notice periods and § 1947.12's cap.
+  - There is no fee for stopping a renewal.
+- **Consumer automatic renewal law not built in:** § 17601 defines "consumer" by "goods, services, money, or credit". A lease of a dwelling is a hiring of real property, so the article's 15-to-45-day notice isn't built in. Whether a court would read the article to reach a lease is for the courts.
+
+`edu-auto-renewal-formatting-ca`'s last sentence now points to the clause and to the builder's offer to format a landlord's own automatic renewal clause the same way.

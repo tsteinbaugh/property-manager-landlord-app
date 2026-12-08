@@ -41,6 +41,17 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   const [generating, setGenerating] = useState(false);
   const [pdfWarnings, setPdfWarnings] = useState([]);
   const [error, setError] = useState(null);
+  // Apply a formatting rule to your own clause (phase 4): it's saved on the
+  // clause, so every draft using it follows.
+  async function handleApplyFormat(clause, format) {
+    setError(null);
+    try {
+      await api.put(`/api/clauses/${clause.sourceClauseId}`, { format: { ...(clause.ownFormat || {}), ...format } });
+      onChange?.();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
   // The picker offers only clauses for this lease's own property state (Taylor, 2026-11-21: a
   // lease never needs another state's clauses; browsing every state is the Clause Library's job).
   const stateFilter = lease.property?.state || null;
@@ -481,7 +492,8 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                     )}
                     {clause.library && <LibraryChange clause={clause} onReview={(action) => handleReview(clause.id, action)} onRemove={() => handleRemove(clause.id)} />}
                     <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{clause.resolvedBodyText}</p>
-                  <PrintsAs clause={clause} />
+                    <PrintsAs clause={clause} />
+                    <FormatWarnings clause={clause} onApply={(format) => handleApplyFormat(clause, format)} />
                     <ClauseTerms clause={clause} lease={lease} onSaved={onChange} />
                     <AboutClause
                       template={templatesById.get(clause.sourceTemplateId || clause.standsInFor)}
@@ -861,6 +873,38 @@ export function wordDiff(before, after) {
   while (i < n) push("removed", a[i++]);
   while (j < m) push("added", b[j++]);
   return runs;
+}
+
+// Formatting the law asks for that a clause doesn't have (phase 4,
+// 2026-12-07): a copy's edit that dropped formatted text, or your own clause
+// on a subject with a known rule, with Apply for the latter.
+function FormatWarnings({ clause, onApply }) {
+  const list = clause.formatWarnings || [];
+  if (!list.length) return null;
+  return list.map((w, i) => (
+    <div key={i} className="mt-2 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      <p>
+        {w.text} {w.learnMore && (
+        <>
+          Read more:{" "}
+          {w.learnMore.entries.map((e, k) => (
+            <span key={e.id}>
+              {k > 0 && ", "}
+              <Link to={`/knowledge?state=${w.learnMore.state}&open=${encodeURIComponent(e.id)}`} className="font-medium text-amber-900 underline">
+                {e.title}
+              </Link>
+            </span>
+          ))}
+        </>
+      )}
+      </p>
+      {w.kind === "SUBJECT" && clause.sourceClauseId && (
+        <button onClick={() => onApply(w.format)} className="shrink-0 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-medium hover:bg-amber-100">
+          Apply
+        </button>
+      )}
+    </div>
+  ));
 }
 
 // Where a clause prints when the law keeps it apart (phase 3, 2026-12-07),

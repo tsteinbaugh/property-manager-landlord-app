@@ -917,3 +917,13 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-nh` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-nh` (CONDITIONAL/CONSTRAINED, basis CONSTRAINED_TERM, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** New Hampshire has no automatic-renewal statute (`edu-no-automatic-renewal-rule-nh`), but for restricted property (any rental that isn't nonrestricted) a landlord may end a tenancy only on a listed ground, and the end of a lease is one only 'For a lease the original term of which is 12 months or longer, or for a lease the term of which is less than 12 months but which has been renewed for a total period of 12 months or longer', with at least 60 days' written notice and a filing within 6 months (N.H. Rev. Stat. Ann. § 540:2, II(i)(1); `edu-for-cause-eviction-nh`). The shared sentence letting 'either Landlord or Tenant' stop a renewal on any notice period would mislead a restricted-property tenant. A rent increase at renewal is enforceable against a refusing tenant only if the landlord gave 'written notice of the amount and effective date of the rent increase at least 30 days prior to the effective date' (§ 540:2, IV). So New Hampshire gets its own clause: the landlord's non-renewal notice is at least 60 days and only where the law allows, the tenant's notice is separate, and the rent notice names amount and date.
+- **Read 2026-12-07:** RSA 540:2 on gc.nh.gov: II(i) 60 days' written notice that the lease won't be renewed; IV 30 days' notice of a rent increase. Matches the clause; `renewal_notice_days` is at least 60.
+- **Limit:** `renewal_notice_days` at least 60 (clauseFields.js), with its reason.
+- **Cited:** RSA 540:2, II(i); RSA 540:2, IV; RSA 540:3
+
+---

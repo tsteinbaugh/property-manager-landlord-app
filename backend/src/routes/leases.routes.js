@@ -1,4 +1,5 @@
 const express = require("express");
+const { Prisma } = require("@prisma/client");
 const { parties, living, changeLine } = require("../lib/leaseParties");
 const { RECHECK_IDS, conditionsToConfirm, gateConditions } = require("../lib/conditionChecks");
 const { isFrozen, currentClauses, clausesNeedingReview, frozenError, TEMPLATE_BY_ID } = require("../lib/leaseStage");
@@ -13,7 +14,8 @@ const { moneyBlock } = require("../lib/leaseSummary");
 const { isValidGroup } = require("../lib/clauseGroups");
 const { CLAUSE_TEMPLATES } = require("../lib/clauseTemplates");
 const { buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, derivedFacts } = require("../lib/clauseVariables");
-const { formatFor, ruleKeyFor, separateFor } = require("../lib/clauseFormatting");
+const { formatFor, ruleKeyFor, separateFor, formatMissing, subjectRulesFor, ownFormatOf } = require("../lib/clauseFormatting");
+const { formatEducation } = require("../lib/clauseAbout");
 const { TENANT_DOCUMENTS } = require("../lib/tenantDocumentsData");
 const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
@@ -158,7 +160,8 @@ const SIGNED_ADDENDA = { where: { stage: "SIGNED" } };
 
 const leaseInclude = {
   leaseTenants: { include: { tenant: { include: { occupants: true, pets: true } } } },
-  leaseClauses: true,
+  // The landlord's own formatting for their clauses (phase 4).
+  leaseClauses: { include: { sourceClause: { select: { format: true } } } },
   settlement: { select: { closedAs: true, closedAt: true } },
   property: {
     include: { entity: { include: { user: { select: { facts: true, name: true } } } }, documents: { where: { replacedAt: null }, select: { id: true, kind: true, fileName: true, uploadedAt: true } }, appliances: { where: { active: true } }, furnitureItems: { where: { active: true } }, flooringSpecs: { where: { active: true }, select: { type: true } } },
@@ -394,6 +397,8 @@ function computeLeaseFields(lease) {
       // Printed as its own document, or on its own page (phase 3).
       printsAs: printsAs(clause),
       printsFrom: printsFrom(clause, lease.property?.state),
+      formatWarnings: [],
+      ownFormat: ownFormatOf(clause),
       library: null,
     }));
     return { ...lease, leaseClauses, clauseVariables: clauseVariablesOf(leaseClauses), clauseBlanks: [], derivedFacts: {}, conditionsToConfirm: [], clausesToReview: [], tenantDocuments: givenDocuments(lease) };
@@ -407,7 +412,11 @@ function computeLeaseFields(lease) {
     required: isRequiredClause(clause),
     // Printed as its own document, or on its own page (phase 3).
     printsAs: printsAs(clause),
-      printsFrom: printsFrom(clause, lease.property?.state),
+    printsFrom: printsFrom(clause, lease.property?.state),
+    // Phase 4: a copy's edit that dropped formatted text, and a landlord's
+    // own clause on a subject with a formatting rule it doesn't meet.
+    formatWarnings: formatWarningsFor(clause, lease.property?.state),
+    ownFormat: ownFormatOf(clause),
   }));
   const pending = conditionsToConfirm(lease);
   return {
@@ -449,6 +458,15 @@ function fileTime(date, timeZone) {
 
 // What a draft's clauses are filled in from: its own linked records, with the
 // property's changeable answers counted only once confirmed for this lease.
+// Phase 4 (2026-12-07): what the builder warns about a clause's formatting.
+function formatWarningsFor(clause, state) {
+  const out = [];
+  const dropped = formatMissing(clause);
+  if (dropped.length) out.push({ kind: "DROPPED", text: `Your edit changed text the law wants printed a certain way, so it prints plain: "${dropped.join('", "')}". Put that wording back, or check the law (${formatFor(clause)?.cite}).`, learnMore: formatEducation(ruleKeyFor(clause), [state]) });
+  for (const r of subjectRulesFor(clause, state)) out.push({ kind: "SUBJECT", ruleId: r.id, format: r.format, text: `${r.says} (${r.cite})` });
+  return out;
+}
+
 // The "Give the tenant" item a separate clause prints from, for the
 // builder's link to it.
 function printsFrom(clause, state) {
@@ -2594,7 +2612,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     await r2.putObject(key, pdfBuffer, "application/pdf");
     if (lease.generatedDocumentKey) await r2.deleteObject(lease.generatedDocumentKey);
     await prisma.$transaction([
-      ...prepared.clauses.map((c) => prisma.leaseClause.update({ where: { id: c.id }, data: { frozenText: c.resolvedBodyText } })),
+      ...prepared.clauses.map((c) => prisma.leaseClause.update({ where: { id: c.id }, data: { frozenText: c.resolvedBodyText, frozenFormat: ownFormatOf(c) ?? Prisma.DbNull } })),
       prisma.lease.update({ where: { id: lease.id }, data: { stage: "OUT_FOR_SIGNING", lockedAt, generatedDocumentKey: key, generatedDocumentAt: lockedAt } }),
     ]);
     const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
@@ -2615,7 +2633,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (lease.documentKey) return res.status(409).json({ error: "Remove the uploaded signed copy first." });
     if (lease.generatedDocumentKey) await r2.deleteObject(lease.generatedDocumentKey);
     await prisma.$transaction([
-      prisma.leaseClause.updateMany({ where: { leaseId: lease.id }, data: { frozenText: null } }),
+      prisma.leaseClause.updateMany({ where: { leaseId: lease.id }, data: { frozenText: null, frozenFormat: Prisma.DbNull } }),
       prisma.lease.update({ where: { id: lease.id }, data: { stage: "DRAFT", lockedAt: null, generatedDocumentKey: null, generatedDocumentAt: null } }),
     ]);
     const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });

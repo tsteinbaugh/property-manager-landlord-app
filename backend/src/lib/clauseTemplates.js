@@ -3227,6 +3227,8 @@ const CLAUSE_TEMPLATES = [
     group: "Default & Termination",
     states: ["FL"],
     tag: "RECOMMENDED",
+    choiceGroup: "end-of-term-notice-fl",
+    choiceGroupDefault: true,
     bodyText:
       "Tenant will notify Landlord in writing at least {{end_of_term_notice_days}} days before the end of the Term if Tenant intends to vacate at the end of the Term. Landlord will notify Tenant, in a manner permitted by Fla. Stat. §83.56(4), at least the same number of days before the end of the Term if this Lease will not be renewed. If Tenant fails to give the required notice before vacating at the end of the Term, Tenant will be liable for liquidated damages of {{end_of_term_liquidated_damages}}, but only if Landlord, 15 days before the notice period begins, has given Tenant written notice, delivered as Fla. Stat. §83.56(4) requires, stating Tenant's obligations under this Section, the date this Lease terminates, and all fees, penalties and other charges that apply. This Section does not apply once this Lease continues month to month or as another periodic tenancy.",
   },
@@ -16576,7 +16578,7 @@ const CLAUSE_TEMPLATES = [
     id: "automatic-renewal-ks",
     title: "Automatic Renewal",
     group: "Notices & General",
-    states: ["KS", "SC", "PA", "AL", "OK"],
+    states: ["KS", "SC", "PA", "AL", "OK", "AK", "SD", "TX", "WV", "GU", "MS", "NE", "OH", "NV"],
     tag: "RECOMMENDED",
     bodyText:
       "At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the then-current term. Rent during any renewal term will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
@@ -22910,6 +22912,179 @@ const CLAUSE_TEMPLATES = [
     choiceGroupDefault: true,
     bodyText:
       "If Tenant abandons the property before the end of the Term, Landlord may retake possession as the law allows and will make reasonable efforts to re-rent the property at a fair rent. Tenant will remain liable for the Rent for the rest of the Term as each installment comes due, less the rent Landlord receives from re-renting the property for any part of that period, plus Landlord's reasonable costs of re-renting, such as advertising and showing the property. Tenant's liability for Rent ends on the day a new tenant's lease begins. Retaking possession or re-renting the property does not by itself release Tenant from this Lease. This Section does not make future Rent due all at once and does not limit any right the law gives Tenant, or anyone acting for Tenant after Tenant's death, to end this Lease early.",
+  },
+  {
+    id: "automatic-renewal-ca",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["CA"],
+    tag: "OPTIONAL",
+    bodyText:
+      "AUTOMATIC RENEWAL. At the end of the Term, this Lease renews automatically for a further term of {{renewal_term}} on the same terms, and renews again in the same way at the end of each renewal term, unless Tenant or Landlord prevents the renewal as this Section provides. Tenant may prevent a renewal by written notice to Landlord at least {{tenant_nonrenewal_notice_days}} days before the end of the then-current term. Landlord may prevent a renewal by written notice to Tenant at least {{renewal_notice_days}} days before the end of the then-current term, but only where California law allows Landlord to end or decline to renew the tenancy, and with any longer notice and any statement California law requires. At least 15 days before Tenant's deadline to prevent a renewal, Landlord will send Tenant a written reminder stating that this Lease will renew, the length of the renewal term, the Rent for it, and how to prevent the renewal. The Rent for a renewal term is the Rent then in effect, unless that reminder states a different Rent; any different Rent is subject to every notice requirement and limit on rent increases that California law sets. Landlord will charge Tenant no fee or penalty for preventing a renewal.",
+  },
+  {
+    id: "automatic-renewal-az",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["AZ"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the Term or of any further fixed term. Rent during any renewal will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. If it renews on a month-to-month basis, either party may end it by written notice given at least 30 days before the periodic rental date specified in the notice, and a change in Rent takes effect only on a periodic rental date at least 30 days after Landlord gives Tenant written notice of it. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-ct",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["CT"],
+    tag: "OPTIONAL",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS AUTOMATICALLY UNLESS TENANT OR LANDLORD GIVES NOTICE. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless Tenant gives Landlord written notice of non-renewal at least {{tenant_nonrenewal_notice_days}} days before the end of the Term or of any further fixed term, or Landlord gives Tenant written notice of non-renewal at least {{renewal_notice_days}} days before that date. Tenant may give that notice in writing delivered to Landlord or by {{renewal_cancel_method}}. Before each renewal, no fewer than 15 and no more than 60 days before the last day for Tenant's notice, Landlord will send Tenant a written reminder stating that this Lease will renew automatically unless Tenant gives notice, the deadline, the length of the renewal, the Rent for it, how to give notice, and how to reach Landlord. While this Lease continues month to month, Landlord will also remind Tenant in writing at least once a year that it continues to renew and how Tenant may end it. Rent during any renewal will be the Rent then in effect. Landlord may propose a different Rent only by written notice given at least 45 days before the day it would take effect, and never during a fixed term; the new Rent applies only if Tenant agrees to it in writing, and Tenant's not answering the notice is not agreement. If this Lease renews for a further fixed term, neither party may end it during that term by a month-to-month notice. If it continues on a month-to-month basis, either party may end it only as this Lease's month-to-month terms and Connecticut law provide. If Tenant is a protected tenant under Connecticut law (for example, because of age or disability in a building of five or more units), Landlord will not give notice of non-renewal or otherwise end the tenancy except for a reason that law allows, and any rent increase must be fair and equitable. A notice of non-renewal does not by itself remove Tenant; if Tenant stays after this Lease ends, Landlord may recover possession only as Connecticut law allows. Landlord will not use any renewal reminder or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-de",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["DE"],
+    tag: "OPTIONAL",
+    bodyText:
+      "AUTOMATIC RENEWAL. At the end of the Term, this Lease continues from month to month on the same terms unless it is ended or renewed as this Section provides. Landlord may end this Lease at the end of the Term by written notice given to Tenant at least 60 days before the end of the Term, stating that this Lease will terminate on its expiration date. Tenant may end this Lease at the end of the Term by written notice given to Landlord at least 45 days before the end of the Term. Landlord may instead offer to renew this Lease for a further term, or on changed terms, by written notice given to Tenant at least 60 days before the end of the Term that states each changed term, the amount of any Rent or security deposit, and the date each change takes effect. The changes are accepted unless Tenant gives Landlord written notice of termination at least 45 days before the last day of the Term; if Tenant rejects them, the rejection is Tenant's notice of termination and this Lease ends at the end of the Term. While this Lease continues month to month, either party may end it by written notice of at least 60 days, which begin on the first day of the month after the notice is received, and Landlord will give any notice of renewal on changed terms at least 60 days before the end of a monthly period. Tenant may give any notice under this Section by e-mail to {{landlord_email}}, as well as in any way Delaware law allows. Where federal rules set the Rent and security deposit by Tenant's income, those rules govern any change instead.",
+  },
+  {
+    id: "automatic-renewal-dc",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["DC"],
+    tag: "OPTIONAL",
+    bodyText:
+      "AUTOMATIC RENEWAL - IF TENANT INITIALS BELOW, THIS LEASE RENEWS AUTOMATICALLY FOR A FURTHER TERM UNLESS TENANT GIVES NOTICE. At the end of the Term, and at the end of each renewal term, this Lease will renew automatically for a further term of {{renewal_term}} on the same terms, unless Tenant gives Landlord written notice at least 30 days before the end of the then-current term that Tenant will not renew. Tenant may give that notice in writing delivered to Landlord, by e-mail to {{landlord_email}}, or by {{renewal_cancel_method}}. If Tenant gives that notice, this Lease does not renew for a further term; Tenant may move out at the end of the then-current term, and if Tenant stays, the tenancy continues from month to month as this Lease provides. Landlord may, by written notice to Tenant at least {{renewal_notice_days}} days before the end of the then-current term, choose that this Lease continue from month to month instead of renewing for a further term; that notice does not end Tenant's tenancy. Before the end of any term of 12 months or longer, no fewer than 30 and no more than 60 days before Tenant's deadline, Landlord will send Tenant a written reminder stating that this Lease will renew unless Tenant gives notice, the deadline, the length of the renewal term, the Rent for it, and how to give notice. Rent during a renewal term is the Rent then in effect, unless Landlord has given Tenant written notice of an increase in the form and manner District law requires early enough that the first day Rent is due in the renewal term falls more than 60 days after the notice; Rent will not otherwise increase during a renewal term. Nothing in this Section lets Landlord end Tenant's tenancy: the end of a term does not end it, and Landlord may recover possession only on a ground District law allows. TENANT AGREES TO AUTOMATIC RENEWAL: ______ (Tenant's initials). If Tenant does not initial this line, this Lease does not renew for a further term, and after the Term the tenancy continues from month to month as this Lease provides.",
+  },
+  {
+    id: "automatic-renewal-fl",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["FL"],
+    tag: "OPTIONAL",
+    choiceGroup: "end-of-term-notice-fl",
+    choiceGroupDefault: false,
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS AUTOMATICALLY UNLESS TENANT OR LANDLORD GIVES NOTICE. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless Tenant gives Landlord written notice of non-renewal at least {{renewal_notice_days}} days before the end of the Term or of any further fixed term, or Landlord gives Tenant notice of non-renewal, delivered as Florida law requires, at least the same number of days before that date. Tenant may give that notice in the same manner and by the same means Tenant used to sign this Lease, in writing delivered to Landlord, or by {{renewal_cancel_method}}. No fewer than 30 and no more than 60 days before the last day for Tenant's notice, Landlord will send Tenant a written reminder stating that this Lease will renew automatically unless Tenant gives notice, the deadline, the length of the renewal, the Rent for it, and how to give notice. Rent during any renewal will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. If it renews on a month-to-month basis, either party may end it by written notice given at least 30 days before the end of a monthly period, delivered as Florida law requires, and a change in Rent takes effect only at the end of a monthly period at least 30 days after Landlord gives Tenant written notice of it. Landlord will not use any renewal reminder or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-ga",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["GA"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS AUTOMATICALLY UNLESS TENANT OR LANDLORD GIVES NOTICE. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless Landlord gives Tenant written notice of non-renewal at least {{renewal_notice_days}} days before the end of the Term or of any further fixed term, or Tenant gives Landlord written notice of non-renewal at least {{tenant_nonrenewal_notice_days}} days before that date. Tenant may give that notice in writing delivered to Landlord or by {{renewal_cancel_method}}. No fewer than 30 and no more than 60 days before the last day for Tenant's notice, Landlord will send Tenant a written reminder stating that this Lease will renew automatically unless Tenant gives notice, the deadline, the length of the renewal, the Rent for it, and how to give notice. Rent during any renewal will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before a further fixed term begins or, while this Lease continues month to month, at least 60 days before the change takes effect. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day or 60-day notice. If it continues on a month-to-month basis, Landlord may end it by at least 60 days' notice and Tenant by at least 30 days' notice, as Georgia law provides. Landlord will not use any renewal reminder or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-ky",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["KY"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS AUTOMATICALLY UNLESS TENANT OR LANDLORD GIVES NOTICE. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the Term or of any further fixed term. Tenant may give that notice at no cost in writing delivered to Landlord or by {{renewal_cancel_method}}. Tenant's signature on this Lease is Tenant's agreement to these renewal terms, and Landlord will give Tenant a copy of this Lease, including this Section, which Tenant may keep. Rent during any renewal will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins. If this Lease continues on a month-to-month basis, Landlord may end it by written notice given at least one month, and at least 30 days, before the periodic rental date specified in the notice, and Tenant may end it by written notice given at least 30 days before the periodic rental date specified in the notice, or on any shorter notice applicable law allows; a change in Rent then takes effect only on a periodic rental date at least one month, and at least 30 days, after Landlord gives Tenant written notice of it. If Landlord makes a material change to these renewal terms, Landlord will tell Tenant in writing before the change takes effect, and how Tenant may cancel. If this Lease renews for a further fixed term, neither party may end it during that term by a month-to-month notice. Landlord will not use any renewal or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-ma",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["MA"],
+    tag: "OPTIONAL",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS ITSELF UNLESS YOU OR WE CANCEL IT. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the then-current term. Tenant may also cancel a renewal by {{renewal_cancel_method}} up to that deadline. Landlord will charge Tenant no fee or penalty for cancelling a renewal. Before each renewal for a further term, Landlord will send Tenant a written reminder, by the method Tenant chooses for it (mail or e-mail), no more than 30 and no fewer than 5 days before Tenant's deadline to cancel; the reminder will state the Rent and any other charges Tenant will owe if this Lease renews, the date by which Tenant must cancel, the date the renewal begins, the length of the renewal term, and how to cancel. Rent for a renewal for a further term will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the end of the then-current term. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. While this Lease continues on a month-to-month basis, Landlord will give Tenant a written notice each month stating the Rent charged and how to cancel; either party may end the tenancy, and Landlord may change the Rent, only by the written notice the law requires to end a tenancy at will, which is at least 30 days and ends on a rent day. Nothing in this section shortens any notice the law requires or removes any reason the law requires Landlord to have before ending or declining to renew the tenancy. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-me",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["ME"],
+    tag: "OPTIONAL",
+    bodyText:
+      "At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the then-current term. Rent and any mandatory recurring fee during a renewal will be those then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the change takes effect. If an increase, alone or added to other increases in the previous 12 months, comes to 10% or more, Landlord will give that written notice at least 75 days before the increase takes effect. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. If it renews on a month-to-month basis, either party may end it by written notice given at least 30 days in advance, as the law requires for a tenancy at will. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-nh",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["NH"],
+    tag: "OPTIONAL",
+    bodyText:
+      "At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless it is ended as this Section provides. Tenant may prevent a renewal by written notice to Landlord at least {{tenant_nonrenewal_notice_days}} days before the end of the then-current term. Landlord may prevent a renewal by written notice to Tenant at least {{renewal_notice_days}} days before the end of the then-current term stating that this Lease will not be renewed and that Tenant must vacate at the end of the term, but only where the law allows Landlord to end the tenancy at that time, and with any reason, statement and manner of service the law requires. Rent during a renewal will be the Rent then in effect unless Landlord has given Tenant written notice of the amount of a change and the date it takes effect at least {{renewal_notice_days}} days before that date. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. If it renews on a month-to-month basis, Tenant may end it by written notice given at least 30 days before the termination date, and Landlord may end it only on the grounds and with the notice the law requires. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-nj",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["NJ"],
+    tag: "OPTIONAL",
+    bodyText:
+      "At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless it is ended or changed as this Section provides. Tenant may prevent a renewal by written notice to Landlord at least {{tenant_nonrenewal_notice_days}} days before the end of the then-current term. Landlord may decline to renew this Lease only where the law allows, which for most rentals means only for a good cause the law recognizes, and only by a written notice that states any required cause, is given for the time, and is served in the manner the law requires. Landlord may propose reasonable changes to the terms of this Lease for a renewal, including the Rent and the length of the renewal term, by written notice given to Tenant at least {{renewal_notice_days}} days, and never less than one month, before the end of the then-current term, together with any longer notice the law requires. Any increase in Rent must not be unconscionable and must comply with every law and local ordinance governing rent increases. Unless Landlord has given that notice, Rent during a renewal will be the Rent then in effect. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-nc",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["NC"],
+    tag: "OPTIONAL",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS ITSELF UNLESS YOU CANCEL IT. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, and will renew again in the same way at the end of each renewal term, unless Tenant cancels the renewal or Landlord gives notice of non-renewal as this Section provides. HOW TO CANCEL: Tenant may cancel a renewal at any time before the renewal date by written notice to Landlord or by {{renewal_cancel_method}}. Landlord may prevent a renewal by written notice to Tenant at least {{renewal_notice_days}} days before the end of the then-current term. Before each renewal for a term longer than 60 days, Landlord will send Tenant a written notice by personal delivery, email or first-class mail, at least 15 and no more than 45 days before the renewal date, stating the renewal date, that this Lease will renew unless Tenant cancels before that date, and how to cancel; any term that will change on renewal, including the Rent, will be stated on that notice in at least 12-point bold type. Rent during a renewal will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins and, for a renewal term longer than 60 days, the change also appears on that notice. If this Lease renews for a further fixed term, neither party may end it during that term by a month-to-month notice. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-or",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["OR"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL. At the end of the Term, this Lease continues automatically on a month-to-month basis on the same terms, unless the tenancy ends at the end of the Term as this Section provides. Tenant may end the tenancy at the end of the Term by written notice to Landlord given at least 30 days before the last day of the Term. Landlord may end the tenancy at the end of the Term only where Oregon law allows Landlord to do so, and only with the notice, statement of reasons and any payment Oregon law requires. Once this Lease continues month to month, either party may end it only as Oregon law allows. Rent during the month-to-month tenancy is the Rent then in effect unless Landlord gives Tenant a written rent-increase notice in the manner and within the time Oregon law requires, and any increase is subject to every limit on rent increases that Oregon law sets. Landlord will charge Tenant no fee or penalty for ending the tenancy at the end of the Term. Landlord will not use any renewal or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-vi",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["VI"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless the renewal is stopped as this Section provides. Tenant may stop a renewal by written notice to Landlord given at least {{renewal_notice_days}} days before the end of the then-current term. Landlord may stop a renewal only where Virgin Islands law allows Landlord to recover possession, by a written notice delivered to Tenant, or left at the property if Tenant is absent, at least {{renewal_notice_days}} days before the end of the then-current term; the notice will state the reason where Virgin Islands law requires one. Rent during any renewal term will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins, and any change is subject to every limit on rent that Virgin Islands law sets. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. If it renews on a month-to-month basis, either party may end it only as Virgin Islands law allows. Landlord will not use any renewal or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-as",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["AS"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the then-current term. At least 15 days before that deadline, Landlord will send Tenant a written reminder stating that this Lease will renew, the length of the renewal, the Rent for it, and how to give notice of non-renewal. Rent during any renewal term will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins, and any change is subject to every limit on rent increases that American Samoa law sets. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. If the property is on communal land, a renewal takes effect only after the Governor has approved it in writing, and no renewal will carry the total term of this Lease, counting the Term and every renewal, past 55 years. Landlord will not use any renewal or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-mp",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["MP"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS ITSELF UNLESS EITHER OF US STOPS IT. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the then-current term. At least 15 days before that deadline, Landlord will send Tenant a written reminder stating that this Lease will renew, the length of the renewal, the Rent for it, and how to give notice of non-renewal. Rent during any renewal term will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins; no increase will take effect while a price freeze is in effect, or beyond any other limit Northern Mariana Islands law sets. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. No renewal will carry the total term of this Lease, counting the Term and every renewal, past 55 years. Landlord will not use any renewal or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-ar",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["AR"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS AUTOMATICALLY UNLESS TENANT OR LANDLORD GIVES NOTICE. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the Term or of any further fixed term. Tenant may give that notice in writing delivered to Landlord or by {{renewal_cancel_method}}. No fewer than 15 and no more than 45 days before each renewal begins, and before the last day for Tenant's notice, Landlord will send Tenant a written reminder stating that this Lease will renew automatically unless notice is given, the deadline, the length of the renewal, the Rent for it and how often it is due, how Tenant may give notice, and how to reach Landlord. Rent during any renewal will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. If it renews on a month-to-month basis, either party may end it by written notice given at least 30 days before the termination date specified in the notice, and a change in Rent takes effect only on a date at least 30 days after Landlord gives Tenant written notice of it. Landlord will not use any renewal, renewal reminder or move-out form to add terms that are not in this Lease.",
+  },
+  {
+    id: "automatic-renewal-tn",
+    title: "Automatic Renewal",
+    group: "Default & Termination",
+    states: ["TN"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "AUTOMATIC RENEWAL - THIS LEASE RENEWS ITSELF UNLESS EITHER OF US STOPS IT. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the then-current term. Tenant may also give that notice by {{renewal_cancel_method}}. At least 15 days before that deadline, Landlord will send Tenant a written reminder stating that this Lease will renew, the length of the renewal, the Rent for it, and how to give notice of non-renewal. Rent during any renewal term will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. Landlord will charge Tenant no fee or penalty for giving notice of non-renewal. If Landlord makes a material change to these renewal terms, Landlord will tell Tenant in writing before the change takes effect, and how Tenant may give notice of non-renewal. By signing this Lease, Tenant agrees to these renewal terms, and Landlord will give Tenant a copy of the signed Lease to keep. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
   },
 ];
 

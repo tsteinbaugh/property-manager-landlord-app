@@ -1896,3 +1896,13 @@ Tag-only: TN joined the shared row with its own notes segment after its official
 ## Shared clause `reletting-after-abandonment-new-tenancy`: NM added (Claude Code, 2026-12-05)
 
 Tag-only: NM joined the shared row with its own notes segment after its official sections were read; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-ky` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-ky` (CONDITIONAL/RECOMMENDED, basis SERVES_LANDLORD, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** No Kentucky statute regulates automatic renewal of a lease, and no just-cause rule limits non-renewal (edu-no-for-cause-eviction-ky). Kentucky's general automatic-renewal law covers 'a paid subscription, membership, or purchase agreement' (KRS 365.400(1)) and its reach to a lease is untested (edu-automatic-renewal-ky), so the clause is built to it: conspicuous terms before signing, affirmative consent, a copy the tenant keeps, a no-cost way to cancel, and notice of material changes (KRS 365.402, 365.404). Month-to-month termination differs by tier: where the URLTA applies, 30 days before the periodic rental date (KRS 383.695(2)), but 'a tenancy begun upon the termination of a written lease' may be ended on 10 days' notice (KRS 383.695(3)); elsewhere one month's written notice (KRS 383.195). The shared clause's single figure can conflict with these, so the Kentucky clause uses the both-tier month-to-month wording already verified in holdover-ky.
+- **Read 2026-12-07:** KRS 365.400-365.404 in the saved official corpus (`~/kentucky-corpus-build`, 2026-11-19). The clause is built to 365.402(1)-(2) and (4) in case the law reaches a lease.
+- **Education:** `edu-automatic-renewal-ky` updated to say the clause is offered.
+- **Cited:** KRS 365.400(1); KRS 365.402; KRS 383.695(2); KRS 383.695(3); KRS 383.195; KRS 383.505; KRS 383.160(1); KRS 383.570(1)(a); KRS 365.404; KRS 383.300; KRS 344.360
+
+---

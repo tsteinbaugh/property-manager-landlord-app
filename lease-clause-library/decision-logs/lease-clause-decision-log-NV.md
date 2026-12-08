@@ -2270,3 +2270,13 @@ The BUILDER note on `rent-single-figure-nv` ("every mandatory monthly fee ... mu
 ## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
 
 `reletting-after-abandonment-nv`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination. Taylor's decision 2026-12-05 ("All 53 places now"): Colorado's education advises a re-letting clause and the library had one only in CA, MS and MI. If the tenant abandons the property during the term, the landlord may retake possession as the law allows and makes reasonable efforts to re-rent; the tenant stays liable as the rent comes due, as this place's law allows, with no acceleration, and the last sentence keeps any early-termination right the law gives. Read from official text 2026-12-05 (`~/abandonment-research/`), two independent check rounds (round 2: no serious issue; its minor fixes applied and read at merge, rule 80). The row's notes give each sentence's basis. Hidden on a month-to-month lease (pickerRules.js).
+
+## Shared clause `automatic-renewal-ks`: NV added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: NV joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** Nevada does not regulate automatic renewal of a residential lease and no consumer auto-renewal law reaches one (`edu-no-automatic-renewal-rule-nv`), and it has no just-cause rule (`edu-no-for-cause-eviction-nv`), so the clause is an ordinary contract term. The shared text already gives both sides the same non-renewal notice, which meets the bar on a lease that 'Agrees to give the landlord a different notice of termination than that required to be given by the landlord to the tenant' (NRS 118A.220(1)(e)). The one constraint is rent: no increase without written notice 'at least 60 days before the first increased payment' (30 for a periodic tenancy of less than a month) (NRS 118A.300; `edu-rent-increase-notice-nv`), so the `renewal_notice_days` minimum for Nevada should be 60; with that, the shared rent sentence's notice always comes at least 60 days before the renewal begins and so before the first increased payment.
+- **Limit:** `renewal_notice_days` at least 60 (clauseFields.js), with its reason.
+- **Education:** `edu-no-automatic-renewal-rule-nv` updated to say the clause is offered.
+- **Cited:** NRS 118A.220(1)(e); NRS 118A.300; NRS 118A.200(6); NRS 118A.470; NRS 40.251(5); NRS 40.251(1)(b); NRS 118A.510
+
+---

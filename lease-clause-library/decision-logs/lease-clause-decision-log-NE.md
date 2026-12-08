@@ -5226,3 +5226,11 @@ Wyoming was taken off the shared `holdover` clause, whose rent-acceptance senten
 ## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
 
 `reletting-after-abandonment-ne`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination. Taylor's decision 2026-12-05 ("All 53 places now"): Colorado's education advises a re-letting clause and the library had one only in CA, MS and MI. If the tenant abandons the property during the term, the landlord may retake possession as the law allows and makes reasonable efforts to re-rent; the tenant stays liable as the rent comes due, as this place's law allows, with no acceleration, and the last sentence keeps any early-termination right the law gives. Read from official text 2026-12-05 (`~/abandonment-research/`), two independent check rounds (round 2: no serious issue; its minor fixes applied and read at merge, rule 80). The row's notes give each sentence's basis. Hidden on a month-to-month lease (pickerRules.js).
+
+## Shared clause `automatic-renewal-ks`: NE added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: NE joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** Nebraska has no lease auto-renewal statute and no consumer auto-renewal act that reaches a lease (`edu-no-automatic-renewal-rule-ne`), and the Act lets the parties set 'rent, term of the agreement, and other provisions governing the rights and obligations of the parties' (Neb. Rev. Stat. § 76-1414(1)); nothing in § 76-1415 prohibits a renewal clause. There is no just-cause rule (`edu-no-for-cause-eviction-ne`, § 76-1437(2)) and no rent-increase notice statute for a house or apartment (`edu-no-rent-increase-notice-statute-ne`; the 60-day rule of § 76-1490 is the Mobile Home Act's). The choose-one is needed because without a definite term 'the tenancy shall be week to week in case of a roomer who pays weekly rent, and in all other cases month to month' (§ 76-1414(4)).
+- **Cited:** Neb. Rev. Stat. § 76-1414(1)
+
+---

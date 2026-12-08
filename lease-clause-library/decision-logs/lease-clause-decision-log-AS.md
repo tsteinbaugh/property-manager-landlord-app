@@ -1375,3 +1375,13 @@ Turned on the Rent card's table of rent changes, which fills `rent-escalation-la
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-as` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-as` (CONDITIONAL/RECOMMENDED, basis SERVES_LANDLORD, topic `automatic-renewal`), drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** American Samoa has no automatic-renewal statute and no just-cause rule (`edu-no-automatic-renewal-rule-as`, `edu-for-cause-eviction-as`), but two things make the shared text unsafe as written. Communal (native) land may be leased only 'for any term not exceeding 55 years' with the Governor's approval, and a provisional agreement 'shall have no validity until such approval has been signified in writing' (A.S.C.A. § 37.0221(a)-(b)); the row treats a renewal as needing the same approval and as unable to push the total past 55 years, while the shared clause renews forever by itself. And the Consumer Protection Act may reach a lease (deceptive to indicate 'other rights, remedies, or obligations if the indication is false', A.S.C.A. § 27.0404(b)(13)), so the row advises a plain renewal term and 'a written reminder before the deadline'. The clause adds both, plus the emergency rent cap on month-to-month housing (A.S.C.A. § 27.0903(a), (d)).
+- **Notice period:** Help text suggests at least 30 (no statutory figure, so no refusal).
+- **Education:** `edu-no-automatic-renewal-rule-as` updated to say the clause is offered.
+- **Cited:** A.S.C.A. § 37.0221(a)-(b); A.S.C.A. § 27.0404(b)(13); A.S.C.A. § 27.0903(a); A.S.C.A. § 37.0221(a); A.S.C.A. § 37.0221(b); A.S.C.A. § 27.0902(h); A.S.C.A. § 43.1408(2)
+
+---

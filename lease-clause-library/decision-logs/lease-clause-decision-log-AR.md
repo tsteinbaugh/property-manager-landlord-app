@@ -1059,3 +1059,14 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
 
 `reletting-after-abandonment`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination, the shared row. Taylor's decision 2026-12-05 ("All 53 places now"). If the tenant abandons the property during the term, the landlord may retake possession as the law allows and makes reasonable efforts to re-rent; the tenant stays liable as the rent comes due, with no acceleration, and the last sentence keeps any early-termination right the law gives. Drafted with the other places and checked in two independent rounds; this place's official code is on Lexis, so it was held until Taylor cleared the CAPTCHA and the sections were read in Chrome the same day. The row's notes give each sentence's basis. Hidden on a month-to-month lease.
+
+## Automatic renewal clause `automatic-renewal-ar` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-ar` (CONDITIONAL/RECOMMENDED, basis SERVES_LANDLORD, topic `automatic-renewal`), drafted from this place's verified rows and checked against the statute.
+
+- **Why:** No Arkansas statute governs automatic renewal of a dwelling lease, but Arkansas's automatic-renewal law ('"Automatic renewal" means a plan, an arrangement, or a provision of a contract that contains a free-to-pay conversion or in which a paid subscription or purchasing agreement is automatically renewed at the end of a definite term for a subsequent term' (Ark. Code Ann. § 4-86-112(a)(1))) has not been tested against a home lease, and the education row reads it as probably not reaching one 'but courts have not been asked' and gives a cautious course: state the renewal term, rent and how to cancel clearly and conspicuously and remind the tenant before it renews (edu-no-lease-auto-renewal-rule-ar). The clause is built to that cautious course. It also hands month-to-month termination to the statutory notice, 'at least thirty (30) days before the termination date specified in the notice' (Ark. Code Ann. § 18-17-704(b)), which a lease may not waive (Ark. Code Ann. § 18-17-502(g)), rather than to the shared clause's non-renewal figure.
+- **Read 2026-12-07:** § 4-86-112 on Lexis in Chrome. The reminder window is 15 to 45 days before the renewal ((c)(1)(B)(ii)), not the helper's 30 to 60 before the deadline; redrafted, with the charge frequency and contact information (b)(8) asks for. `renewal_notice_days` at most 30 so the reminder can come before the tenant's deadline.
+- **Prints in bold:** the law asks for clear and conspicuous terms (clauseFormatting.js).
+- **Cited:** Ark. Code Ann. § 4-86-112(a)-(d); Ark. Code Ann. § 18-17-704(b)
+
+---

@@ -74,9 +74,26 @@ const CLAUSE_FORMATTING = {
 
   // Automatic renewal: bold, or set apart.
   "auto-renewal-vt": { cite: "9 V.S.A. § 2454a(a)(1)", whole: BOLD },
+  // Civ. Code § 1945.5 (read 2026-12-07 on leginfo): the provision "in at least
+  // eight-point boldface type ... in the body of the lease agreement and a
+  // recital of the fact that such provision is contained in the body of the
+  // agreement" in eight-point bold "immediately prior to the place where the
+  // lessee executes the agreement". `recital` prints just above the signatures.
+  "automatic-renewal-ca": { cite: "Civ. Code § 1945.5", whole: BOLD, recital: "an automatic renewal provision" },
   "automatic-renewal-hi": { cite: "HRS § 481-9.5 (larger or bold type, or boxed)", whole: BOLD },
   "automatic-renewal-la": { cite: "La. R.S. 9:2716(A) (bold or larger type)", whole: BOLD },
   "automatic-renewal-il": { cite: "815 ILCS 601/10(a)", whole: BOLD },
+  // Consumer automatic-renewal laws that may reach a lease ask for the renewal
+  // terms "clearly and conspicuously" in the contract (2026-12-07); bold, as in IL.
+  "automatic-renewal-ct": { cite: "Conn. Gen. Stat. § 42-158ff(b)", whole: BOLD },
+  "automatic-renewal-dc": { cite: "D.C. Code § 28A-203(a)", whole: BOLD },
+  "automatic-renewal-fl": { cite: "Fla. Stat. § 501.165(2)(a)", whole: BOLD },
+  "automatic-renewal-ga": { cite: "O.C.G.A. § 13-12-3 (cautious course)", whole: BOLD },
+  "automatic-renewal-ky": { cite: "KRS 365.400(3), 365.402(1)(a)", whole: BOLD },
+  "automatic-renewal-ma": { cite: "940 CMR 38.05(2)", whole: BOLD },
+  "automatic-renewal-nc": { cite: "N.C. Gen. Stat. § 75-41(a)(1)", whole: BOLD },
+  "automatic-renewal-ar": { cite: "Ark. Code Ann. § 4-86-112(a)(2), (b)(1)", whole: BOLD },
+  "automatic-renewal-tn": { cite: "Tenn. Code Ann. § 47-18-133(a)(1)", whole: BOLD },
   "automatic-renewal-id": { cite: "Idaho Code § 48-603G(2) (clear and conspicuous; the cautious course is bold)", whole: BOLD },
 
   "special-district-representation-pr": { cite: "Ley 351-2000, art. 6.06; Ley 214-2004, art. 20", whole: BOLD },
@@ -256,9 +273,77 @@ function ruleKeyFor(clause) {
   return clause?.standsInFor || clause?.sourceTemplateId || null;
 }
 
+// The landlord's own formatting (phase 4, 2026-12-07): Clause.format, as it
+// was when the lease was locked (`frozenFormat`) or live on a draft
+// (`sourceClause.format`; `ownFormat` where the caller already has it).
+const OWN_KEYS = ["bold", "underline", "caps", "box"];
+const OWN_SIZES = [12, 14, 16];
+function ownFormatOf(clause) {
+  return clause?.frozenFormat || clause?.sourceClause?.format || clause?.ownFormat || null;
+}
+// Checks a format the landlord sends; returns the cleaned value or an error.
+function cleanOwnFormat(format) {
+  if (format == null) return { value: null };
+  if (typeof format !== "object" || Array.isArray(format)) return { error: "format must be an object" };
+  const out = {};
+  for (const k of OWN_KEYS) if (format[k] === true) out[k] = true;
+  if (format.size != null) {
+    if (!OWN_SIZES.includes(Number(format.size))) return { error: `size must be one of ${OWN_SIZES.join(", ")}` };
+    if (Number(format.size) > 12) out.size = Number(format.size);
+  }
+  if (format.recital === true) out.recital = true;
+  else if (typeof format.recital === "string" && format.recital.trim()) out.recital = format.recital.trim().slice(0, 80);
+  return { value: Object.keys(out).length ? out : null };
+}
+
+// The provided clause's rule, strengthened by the landlord's own formatting:
+// stronger is allowed, weaker never (a copy can't drop the law's bold).
 function formatFor(clause) {
   const key = ruleKeyFor(clause);
-  return (key && CLAUSE_FORMATTING[key]) || null;
+  const rule = (key && CLAUSE_FORMATTING[key]) || null;
+  const own = ownFormatOf(clause);
+  if (!own) return rule;
+  const whole = { ...(rule?.whole || {}) };
+  for (const k of OWN_KEYS) if (own[k]) whole[k] = true;
+  if (own.size) whole.size = Math.max(whole.size || 0, own.size);
+  return { ...(rule || {}), whole, recital: rule?.recital || own.recital || undefined };
+}
+
+// The line the law has printed just above the tenant's signature, saying the
+// lease contains this clause (California's automatic renewal).
+function recitalFor(clause) {
+  const r = formatFor(clause)?.recital;
+  if (!r) return null;
+  const what = r === true ? `the provision "${clause.title}"` : r;
+  const where = clause.sectionLabel ? `, in Section ${clause.sectionLabel} (${clause.title})` : "";
+  return `This Lease contains ${what} in the body of this Lease${where}.`;
+}
+
+// Formatting rules by subject, for the landlord's own clause (no provided
+// clause to carry a rule): the builder warns when such a clause doesn't meet
+// one, and Apply sets it. `match` reads the clause's title and text.
+const AUTO_RENEWAL = /\bautomatic(ally)?\s+(renew|extend|extension)|\b(renew|renews|renewed|extend|extends|extended)\s+(itself\s+)?automatically\b/i;
+const SUBJECT_RULES = [
+  { id: "auto-renewal-ca", states: ["CA"], subject: "automatic renewal", match: AUTO_RENEWAL, format: { bold: true, recital: "an automatic renewal provision" }, cite: "Civ. Code § 1945.5", says: "California: an automatic renewal or extension provision must be in bold, with a bold line just above the tenant's signature saying the lease contains it; otherwise the tenant can void it." },
+  { id: "auto-renewal-vt", states: ["VT"], subject: "automatic renewal", match: AUTO_RENEWAL, format: { bold: true }, cite: "9 V.S.A. § 2454a(a)(1)", says: "Vermont: the terms of an automatic renewal provision must be stated clearly and conspicuously in bold-face type (for a term of a year or longer renewing for more than a month)." },
+];
+const meets = (clause, want) => {
+  const f = formatFor(clause) || {};
+  return (!want.bold || f.whole?.bold) && (!want.recital || f.recital);
+};
+// The subject rules a landlord's own clause doesn't meet yet, for a state.
+function subjectRulesFor(clause, state) {
+  if (ruleKeyFor(clause)) return []; // a copy carries its provided clause's rule
+  const text = `${clause.title || ""}\n${clause.bodyText || ""}`;
+  return SUBJECT_RULES.filter((r) => (!state || r.states.includes(state)) && r.match.test(text) && !meets(clause, r.format));
+}
+
+// Passages a copy's edit dropped that the law wants formatted (the PDF prints
+// them plain): the builder warns. Read against the clause's own text, since a
+// passage holds no {{variable}}.
+function formatMissing(clause) {
+  if (!formatFor(clause)?.parts) return [];
+  return runsFor(clause, clause.bodyText || "").missing.map((p) => (p.to ? `${p.from} ... ${p.to}` : p.from));
 }
 
 // Splits filled-in clause text into runs: [{ text, size, bold, underline, caps }].
@@ -301,4 +386,4 @@ function runsFor(clause, text, base = { size: 12 }) {
   return { runs, box: Boolean(whole.box), titleSize: Math.max(base.size, whole.size || 0), missing };
 }
 
-module.exports = { CLAUSE_FORMATTING, CLAUSE_PLACEMENT, CLAUSE_SEPARATE, SEPARATE_LINES, separateLine, PLACEMENT_ORDER, formatFor, placementFor, separateFor, runsFor, ruleKeyFor };
+module.exports = { SUBJECT_RULES, subjectRulesFor, formatMissing, recitalFor, cleanOwnFormat, ownFormatOf, CLAUSE_FORMATTING, CLAUSE_PLACEMENT, CLAUSE_SEPARATE, SEPARATE_LINES, separateLine, PLACEMENT_ORDER, formatFor, placementFor, separateFor, runsFor, ruleKeyFor };

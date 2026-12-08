@@ -1565,3 +1565,14 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Shared clause `reletting-after-abandonment-new-tenancy`: NM added (Claude Code, 2026-12-05)
 
 Tag-only: NM joined the shared row with its own notes segment after its official sections were read; the clause text did not change.
+
+## Automatic renewal clause `automatic-renewal-tn` (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. New row `automatic-renewal-tn` (CONDITIONAL/RECOMMENDED, basis SERVES_LANDLORD, topic `automatic-renewal`), drafted from this place's verified rows and checked against the statute.
+
+- **Why:** No Tennessee landlord-tenant statute limits automatic renewal, and there is no just-cause rule ('a landlord may decline to renew a fixed-term lease ... without giving a reason', `edu-no-for-cause-eviction-tn`). But Tennessee's consumer automatic-renewal statute applies to 'A business that makes an automatic renewal offer or continuous service offer to a consumer in this state' (Tenn. Code Ann. § 47-18-133(a)), with '"Consumer" means an individual who acquires goods or services for personal, family, or household purposes' (§ 47-18-133(f)(2)); the row says it 'does not mention leases of real property, and whether it reaches a lease that renews automatically is untested' (`edu-automatic-renewal-tn`). Following the brief's rule 5 (and the Colorado model), the clause is built to meet the statute's requirements as the row summarizes them: clear and conspicuous terms, the tenant's affirmative consent, an acknowledgment the tenant keeps, and an easy cancellation method, plus a reminder before the deadline as a cautious extra. The rest of the shared text holds.
+- **Read 2026-12-07:** § 47-18-133 on Lexis in Chrome: clear and conspicuous terms, consent, a copy to keep, an easy way to cancel, notice of a material change ((d)); no reminder window. Added the material-change sentence.
+- **Prints in bold:** the law asks for clear and conspicuous terms (clauseFormatting.js).
+- **Cited:** Tenn. Code Ann. § 47-18-133(a)-(d), (f)
+
+---

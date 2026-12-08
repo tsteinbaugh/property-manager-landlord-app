@@ -3424,3 +3424,11 @@ Re-read in Chrome on the official site: 43-32-13, which matches the earlier read
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Shared clause `automatic-renewal-ks`: SD added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: SD joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** South Dakota has no automatic-renewal statute and no consumer auto-renewal law reaching a lease (`edu-no-automatic-renewal-rule-sd`), and no just-cause rule: 'a landlord may decline to renew without giving a reason', and SDCL 43-32-27 says failing to renew a written lease is not retaliation (`edu-no-for-cause-eviction-sd`). The renewal presumptions run alongside a clause: 'the parties are presumed to have renewed the hiring on the same terms and for the same time, not exceeding one year' (SDCL 43-32-14), and an unspecified-term hiring renews unless notice is given 'at least as long before the expiration thereof as the term of the hiring itself, not exceeding one month' (SDCL 43-32-15). Month-to-month rent changes go by SDCL 43-32-13 (30 days before the end of the month), which governs a month-to-month renewal after it starts; a fixed-term renewal's rent is contract. Each shared sentence is true as written.
+- **Cited:** SDCL 43-32-27; SDCL 43-32-14; SDCL 43-32-15; SDCL 43-32-13
+
+---

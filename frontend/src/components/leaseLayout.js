@@ -11,6 +11,10 @@ const DEPOSIT_TERMS = [
   "depositInterest", "depositInterestAgreement", "depositInterestPayout", "depositInterestAccount", "depositInterestTiming", "depositInterestHandling",
 ];
 const GUARANTOR = ["guarantyMax", "guarantyEnd", "guarantorNoticeAddress"];
+const RENEWAL_TERMS = [
+  "renewalPeriodType", "renewalKind", "defaultExtension", "extensionTermMonths", "renewalTerm", "renewalTermMonths", "renewalYearOrLonger", "renewalNoticeDays",
+  "tenantNonrenewalNoticeDays", "renewalChangeNoticeDays", "renewalRent", "renewalRentIncrease", "renewalRentNoticeDays", "renewalReminderDays", "renewalCancelMethod", "renewalCancelAddress",
+];
 
 export const SECTIONS = [
   {
@@ -20,7 +24,18 @@ export const SECTIONS = [
       { kind: "fields", anchor: "term", title: "Term", core: ["startDate", "endDate", "leaseType", "status"], blanks: ["Start date", "End date"], ids: ["seasonal", "seasonalDescription", "tenantOtherResidence", "holdoverDailyRate"] },
       // Lease end and renewal (Taylor, 2026-12-04): RenewalCard.jsx.
       { kind: "renewalPlan" },
-      { kind: "fields", anchor: "renewal", title: "Renewal", core: ["renewalRentIncreaseCap"], blanks: ["Renewal rent increase cap"], ids: ["renewalNoticeDays"] },
+      // "Does the lease renew automatically?" picks the automatic renewal clause, and
+      // its terms follow while the clause is on the lease (Taylor, 2026-12-07). Not
+      // asked on a month-to-month lease, which has no term to renew.
+      {
+        kind: "fields",
+        anchor: "renewal",
+        title: "Renewal",
+        core: ["renewalRentIncreaseCap"],
+        blanks: ["Renewal rent increase cap"],
+        ids: ["automaticRenewal", ...RENEWAL_TERMS],
+        exclude: (lease) => (lease.leaseType === "MONTH_TO_MONTH" ? ["automaticRenewal", ...RENEWAL_TERMS.filter((id) => id !== "renewalNoticeDays")] : []),
+      },
       { kind: "fields", anchor: "situations", title: "Special situations", ids: ["foreclosureUnderway", "foreclosureContact", "foreclosureSale", "contractForDeedCancellation", "brokerInvolved"] },
     ],
   },

@@ -3799,3 +3799,11 @@ The Rent card's table of rent changes fills `rent-escalation-oh`; a Yes picks it
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Shared clause `automatic-renewal-ks`: OH added (Claude Code, 2026-12-07)
+
+Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, instead of declining it. Tag-only: OH joined the shared row with its own notes segment; the clause text did not change. Drafted from this place's verified rows and checked against their quoted statutes.
+- **Why:** Ohio has no automatic-renewal statute for leases and no consumer auto-renewal rule that reaches one: the Consumer Sales Practices Act's 'consumer transaction' is 'a sale, lease, assignment, award by chance, or other transfer of an item of goods, a service, a franchise, or an intangible' (R.C. 1345.01(A)), which does not list real property, and the battery found no 'automatic renewal' text in the held chapters (`edu-no-automatic-renewal-rule-oh`). There is no general just-cause rule (`edu-for-cause-eviction-oh`) and no rent-increase notice statute (`edu-rent-increase-notice-gap-oh`). The 30-day notice ends only a month-to-month tenancy, 'thirty days before the periodic rental date' (R.C. 5321.17(B)), so the fixed-term sentence is true; the clause is a lease term limited only by unconscionability (R.C. 5321.14).
+- **Cited:** R.C. 1345.01(A); R.C. 5321.17(B); R.C. 5321.14; R.C. 5321.17(A)-(B); R.C. 5321.02(A); R.C. 5321.06; R.C. 5321.01(D)
+
+---
