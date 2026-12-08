@@ -710,8 +710,15 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
 
   it("works out Minnesota's prorated months", () => {
     const r = d({ facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN");
-    expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");
-    expect(d({ rentDueDay: 5, facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN").proratedRentList).toBeUndefined();
+    expect(r.proratedRentList.value).toBe("June 10, 2027 through June 30, 2027: $1,050.00; June 1, 2028 through June 20, 2028: $1,000.00");
+    // Rent due the 5th (2026-12-07): the partial periods run from and to the
+    // due day; the last at the daily rate over June's 30 calendar days
+    // (Minn. Stat. § 504B.116(b)): June 5 to 20, 2028 is 16 days, $800.00.
+    expect(d({ rentDueDay: 5, facts: { firstMonthRent: "PRORATED", firstMonthAmount: 1050 } }, "MN").proratedRentList.value).toBe(
+      "June 10, 2027 through July 4, 2027: $1,050.00; June 5, 2028 through June 20, 2028: $800.00",
+    );
+    // A full first payment isn't prorated, so only the last period is listed.
+    expect(d({ facts: { firstMonthRent: "FULL" } }, "MN").proratedRentList.value).toBe("June 1, 2028 through June 20, 2028: $1,000.00");
   });
 
   it("waits for the First month answer on a lease starting off its due day (2026-11-30)", () => {
@@ -733,7 +740,7 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
 
   it("uses the worked-out prorated amount when the first month's box is left blank", () => {
     const r = d({ facts: { firstRentDue: "SIGNING", depositsDue: "MOVE_IN", firstMonthRent: "PRORATED" }, fees }, "MN");
-    expect(r.proratedRentList.value).toBe("June 2027 (June 10 to 30), $1,050.00; June 2028 (June 1 to 20), $1,000.00");
+    expect(r.proratedRentList.value).toBe("June 10, 2027 through June 30, 2027: $1,050.00; June 1, 2028 through June 20, 2028: $1,000.00");
     expect(r.amountsDueAtSigning.value).toContain("the first month's Rent of $1,050.00, due at signing");
   });
 });

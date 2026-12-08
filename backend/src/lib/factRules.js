@@ -1874,7 +1874,7 @@ const FACT_RULES = {
         },
       ],
     },
-    note: "when the lease starts after the 1st or ends before a month's last day",
+    note: "when the lease starts or ends partway through a rent period",
   },
   "radon-disclosure-il": {
     condition: {

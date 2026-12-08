@@ -366,3 +366,19 @@ describe("buildRentTracker: the partial first period (2026-11-30)", () => {
   });
 });
 
+
+describe("Minnesota's last partial period (Minn. Stat. § 504B.116(b), 2026-12-07)", () => {
+  const { lastPartialPeriod } = require("./firstMonth");
+  it("uses the calendar days of the month the lease expires in, whatever the rent due day", () => {
+    // Rent due the 15th, ending March 10, 2028: the last period is February 15 to March 10, 25 days.
+    const lease = { startDate: "2027-01-15", endDate: "2028-03-10", rentDueDay: 15, leaseType: "FIXED" };
+    // Elsewhere, over that rent period's days (February 15 to March 15, 2028: 29).
+    expect(lastPartialPeriod(lease)).toMatchObject({ partial: true, days: 25, periodDays: 29 });
+    // Minnesota: over March's 31 days, the month the lease expires in.
+    expect(lastPartialPeriod({ ...lease, property: { state: "MN" } })).toMatchObject({ partial: true, days: 25, periodDays: 31 });
+    // Rent due the 1st: the two are the same.
+    const first = { startDate: "2027-01-01", endDate: "2028-02-20", leaseType: "FIXED" };
+    expect(lastPartialPeriod(first).periodDays).toBe(29);
+    expect(lastPartialPeriod({ ...first, property: { state: "MN" } }).periodDays).toBe(29);
+  });
+});

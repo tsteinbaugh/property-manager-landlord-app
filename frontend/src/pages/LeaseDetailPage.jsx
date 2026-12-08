@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import PdfWarnings from "../components/PdfWarnings";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import BackLink from "../components/BackLink";
@@ -70,6 +71,7 @@ export default function LeaseDetailPage() {
   const [attachRole, setAttachRole] = useState("PRIMARY");
   const [uploading, setUploading] = useState(false);
   const [documentBusy, setDocumentBusy] = useState(false);
+  const [pdfWarnings, setPdfWarnings] = useState([]);
 
   const [deposits, setDeposits] = useState([]);
   const [occupants, setOccupants] = useState([]);
@@ -199,7 +201,8 @@ export default function LeaseDetailPage() {
     setDocumentBusy(true);
     setError(null);
     try {
-      await api.post(`/api/leases/${id}/${action}`, { timeZone: TIME_ZONE });
+      const done = await api.post(`/api/leases/${id}/${action}`, { timeZone: TIME_ZONE });
+      setPdfWarnings(done?.pdfWarnings || []);
       await load();
     } catch (err) {
       setError(err.message);
@@ -579,6 +582,7 @@ export default function LeaseDetailPage() {
       <BackLink fallback={`/properties/${lease.propertyId}`} />
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      <PdfWarnings warnings={pdfWarnings} />
 
       {(lease.rentOverlaps || []).map((o) => (
         <RentOverlap key={o.leaseId} lease={lease} overlap={o} onDone={load} />

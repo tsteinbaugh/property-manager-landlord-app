@@ -4996,12 +4996,12 @@ const CLAUSE_TEMPLATES = [
   // Rent & Payment
   {
     id: "fee-disclosure-first-page-il",
-    title: "Fees and Utilities (First Page of Lease)",
+    title: "Fees and Utilities",
     group: "Rent & Payment",
     states: ["IL"],
     tag: "REQUIRED",
     bodyText:
-      "FEES AND UTILITIES. Monthly Rent: {{monthly_rent}}. Every non-optional fee Tenant must pay under this Lease, one-time or recurring, is listed here with its amount and when it is due: {{nonoptional_fees_list}}. Charges that apply only if a stated event occurs: late fee of {{late_fee_amount}} if Monthly Rent is not paid in full within {{late_fee_grace_days}} days after it is due; returned-payment fee of {{returned_payment_fee}}; {{conditional_charges_list}}. Utilities included in Monthly Rent: {{included_utilities}}. Tenant is not required to pay any non-optional fee that is not listed on this page.",
+      "Monthly Rent: {{monthly_rent}}.\nEvery non-optional fee Tenant must pay under this Lease, one-time or recurring, with its amount and when it is due:\n• {{nonoptional_fees_list}}\nCharges that apply only if a stated event occurs:\n• Late fee: {{late_fee_amount}} if Monthly Rent is not paid in full within {{late_fee_grace_days}} days after it is due.\n• Returned-payment fee: {{returned_payment_fee}}.\n• {{conditional_charges_list}}\nUtilities included in Monthly Rent: {{included_utilities}}.\nTenant is not required to pay any non-optional fee that is not listed on this page.",
   },
   // Disclosures
   {
@@ -17009,7 +17009,7 @@ const CLAUSE_TEMPLATES = [
     tag: "REQUIRED",
     alwaysDefault: true,
     bodyText:
-      "Term: This Lease starts on {{start_date}}, the lease start date, and ends on {{end_date}}, the lease end date. Both dates are stated on the first page of this Lease, because Minnesota law requires a written residential lease to identify them there.",
+      "Term: This Lease starts on {{start_date}}, the lease start date, and ends on {{end_date}}, the lease end date.",
   },
   // Tenant Responsibilities
   {
@@ -17108,7 +17108,7 @@ const CLAUSE_TEMPLATES = [
     states: ["MN"],
     tag: "REQUIRED",
     bodyText:
-      "If Tenant moves in or moves out on a day other than the first or last day of a month, the Rent for that month is prorated, and the prorated amount is: {{prorated_rent_list}}. If the Term ends before the last day of the final month, the Rent owed for that month is prorated at the average daily rate. That rate uses the actual number of calendar days in the month in which the Lease expires. Tenant pays only for the number of days occupancy is allowed. This applies even if this Lease requires the last month's Rent to be paid in advance, and Landlord will refund or credit any difference.",
+      "If the Term starts or ends partway through a rent period and the Rent for that period is prorated, the prorated Rent is:\n• {{prorated_rent_list}}\nIf the Term ends partway through a rent period, the Rent for that last period is prorated at the average daily rate, using the actual number of calendar days in the calendar month in which this Lease expires, so Tenant pays only for the days occupancy is allowed. This applies even if this Lease requires the last month's Rent to be paid in advance, and Landlord will refund or credit any difference.",
   },
   {
     id: "rent-installments-mn",
@@ -17138,7 +17138,7 @@ const CLAUSE_TEMPLATES = [
     tag: "REQUIRED",
     alwaysDefault: true,
     bodyText:
-      "Monthly Rent is {{monthly_rent}}. These are all of the nonoptional fees Tenant must pay under this Lease. For each one, this Section states the amount or how it is calculated and when it is due: {{nonoptional_fees_list}}. Total Monthly Payment: {{total_monthly_payment}}{{total_monthly_payment_changes}}. The Total Monthly Payment is Monthly Rent plus all of the nonoptional fees listed above. Utilities: {{included_utilities}} are included in the Total Monthly Payment, and Tenant pays {{tenant_utilities}} separately. Any fee or charge Tenant may choose whether to pay is optional and is listed separately in this Lease as optional. Landlord will not charge Tenant a nonoptional fee that this Lease does not disclose, and will not add a nonoptional fee during the Term unless Tenant agrees to it in writing.",
+      "Monthly Rent is {{monthly_rent}}. These are all of the nonoptional fees Tenant must pay under this Lease, each with its amount or how it is calculated and when it is due:\n• {{nonoptional_fees_list}}\nTotal Monthly Payment: {{total_monthly_payment}}{{total_monthly_payment_changes}}. The Total Monthly Payment is Monthly Rent plus all of the nonoptional fees listed above. Utilities: {{included_utilities}} are included in the Total Monthly Payment, and Tenant pays {{tenant_utilities}} separately. Any fee or charge Tenant may choose whether to pay is optional and is listed separately in this Lease as optional. Landlord will not charge Tenant a nonoptional fee that this Lease does not disclose, and will not add a nonoptional fee during the Term unless Tenant agrees to it in writing.",
   },
   // Access & Entry
   {

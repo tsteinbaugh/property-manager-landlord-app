@@ -101,3 +101,17 @@ describe("clauseVariables", () => {
     expect(buildVariableContext(own).owner_agent_address).toBe("2 B St, Reno, NV");
   });
 });
+
+describe("bullet list lines (2026-12-07)", () => {
+  const { substituteVariables } = require("./clauseVariables");
+  it("a line that is only a list prints a bullet for each item; unfilled, one bullet and the blank", () => {
+    const text = "Fees:\n• {{nonoptional_fees_list}}\nThat's all, {{x}}.";
+    expect(substituteVariables(text, { nonoptional_fees_list: "trash fee, $20.00, due with the rent; application fee, $40.00, due at signing", x: "y" })).toBe(
+      "Fees:\n• Trash fee, $20.00, due with the rent\n• Application fee, $40.00, due at signing\nThat's all, y.",
+    );
+    expect(substituteVariables(text, { x: "y" })).toBe("Fees:\n• ____________\nThat's all, y.");
+  });
+  it("a list used inside a sentence stays as it is", () => {
+    expect(substituteVariables("Fees: {{nonoptional_fees_list}}.", { nonoptional_fees_list: "a; b" })).toBe("Fees: a; b.");
+  });
+});

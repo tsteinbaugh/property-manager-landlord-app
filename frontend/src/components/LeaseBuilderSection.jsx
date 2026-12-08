@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PdfWarnings from "./PdfWarnings";
 import MissingFactsPanel from "./MissingFactsPanel";
 import ConditionsCheck from "./ConditionsCheck";
 import AboutClause from "./AboutClause";
@@ -38,6 +39,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
   const [editForm, setEditForm] = useState(EMPTY_CLAUSE_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [pdfWarnings, setPdfWarnings] = useState([]);
   const [error, setError] = useState(null);
   // The picker offers only clauses for this lease's own property state (Taylor, 2026-11-21: a
   // lease never needs another state's clauses; browsing every state is the Clause Library's job).
@@ -182,7 +184,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
 
   function startEdit(clause) {
     setEditingId(clause.id);
-    setEditForm({ title: clause.title, bodyText: clause.bodyText, group: clause.group });
+    setEditForm({ title: clause.title, bodyText: clause.bodyText, group: clause.ownGroup || clause.group });
   }
 
   async function handleSaveEdit(e) {
@@ -264,7 +266,8 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
     setGenerating(true);
     setError(null);
     try {
-      await api.post(`/api/leases/${lease.id}/generate-document`, { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      const made = await api.post(`/api/leases/${lease.id}/generate-document`, { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      setPdfWarnings(made?.pdfWarnings || []);
       await onChange();
     } catch (err) {
       setError(err.message);
@@ -295,12 +298,12 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
               <div key={clause.id}>
                 {heading && (
                   <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-stone-400 first:mt-0">
-                    {clause.sectionLabel.split(".")[0]}. {clause.group}
+                    {clause.sectionLabel ? `${clause.sectionLabel.split(".")[0]}. ${clause.group}` : clause.group}
                   </h3>
                 )}
                 <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
                   <p className="text-sm font-medium text-stone-900">
-                    {clause.sectionLabel} {clause.title}
+                    {clause.sectionLabel ? `${clause.sectionLabel} ` : ""}{clause.title}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{clause.resolvedBodyText}</p>
                 </div>
@@ -339,6 +342,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
       </div>
 
       {error && <p className="text-sm text-red-700">{error}</p>}
+      <PdfWarnings warnings={pdfWarnings} />
 
       <ConditionsCheck lease={lease} onSaved={onChange} />
       {applicability?.questions.length > 0 && (
@@ -386,7 +390,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
               <div key={clause.id}>
                 {showGroupHeading && (
                   <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-stone-400 first:mt-0">
-                    {clause.sectionLabel.split(".")[0]}. {clause.group}
+                    {clause.sectionLabel ? `${clause.sectionLabel.split(".")[0]}. ${clause.group}` : clause.group}
                   </h3>
                 )}
                 {editingId === clause.id ? (
@@ -450,7 +454,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                 ) : (
                   <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
                     <p className="text-sm font-medium text-stone-900">
-                      {clause.sectionLabel} {clause.title}
+                      {clause.sectionLabel ? `${clause.sectionLabel} ` : ""}{clause.title}
                       {clause.sourceTemplateId && (
                         <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
                           Provided

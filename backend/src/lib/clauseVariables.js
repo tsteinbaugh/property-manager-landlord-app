@@ -1,4 +1,4 @@
-const { firstPartialPeriod } = require("./firstMonth");
+const { firstPartialPeriod, lastPartialPeriod } = require("./firstMonth");
 const { PROPERTY_FIELDS, LEASE_FIELDS } = require("./clauseFields");
 const { CLAUSE_TEMPLATES } = require("./clauseTemplates");
 const { isVisible } = require("./factCatalog");
@@ -108,7 +108,7 @@ const ANSWERS = Symbol("answers");
 // 2026-11-27). Each returns the question's answer, or null when the stored
 // data is missing, in which case the question is asked as before. A stored
 // value wins over an answer typed under the clause earlier.
-const { scheduleText, RENT_TABLE_STATES } = require("./rentSchedule");
+const { scheduleText, RENT_TABLE_STATES, rentOn } = require("./rentSchedule");
 const DERIVED = Symbol("derived");
 const PAYER = { TENANT_DIRECT: "tenant", INCLUDED: "landlord", NOT_PROVIDED: "none" };
 function unitsIn(property) {
@@ -439,9 +439,7 @@ function firstRentAmount(lease) {
   if (f.firstMonthRent === "PRORATED") return proratedFirstMonth(lease);
   return lease.monthlyRent;
 }
-const lastDay = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
-const dayRange = (d, from, to) => `${d.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })} ${from} to ${to}`;
-const monthName = (d) => d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const longDate = (d) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const MAINE_GIVE = { value: "yes", note: "Maine requires it for this lease: give it to the tenant before signing" };
 function renters(tenants = []) {
   return tenants.filter((t) => t.role !== "GUARANTOR");
@@ -879,28 +877,30 @@ Object.assign(DERIVE, {
       return list.length ? list.join("; ") : "None";
     },
   },
-  // Minnesota (Minn. Stat. § 504B.146): each partial month's prorated rent;
-  // the last month at the average daily rate for that month's actual days, as
-  // the clause says. Worked out only for rent due on the 1st.
+  // Minnesota (Minn. Stat. § 504B.146): each partial rent period's prorated
+  // rent, for any rent due day (2026-12-07): the first by the lease page's
+  // First month answer (a full first payment isn't prorated, so it isn't
+  // listed), the last at the average daily rate over the calendar days of the
+  // month the lease expires in (§ 504B.116(b)), as Rent Tracker bills it.
   proratedRentList: {
     from: "the lease's dates and rent",
-    get: ({ lease }) => {
-      if ((lease.rentDueDay || 1) !== 1 || lease.monthlyRent == null || !lease.startDate) return null;
+    get: ({ lease, property }) => {
+      if (lease.monthlyRent == null || !lease.startDate) return null;
       const f = lease.facts || {};
-      const start = new Date(lease.startDate);
       const items = [];
-      if (start.getUTCDate() !== 1) {
-        if (f.firstMonthRent === "PRORATED") {
-          items.push(`${monthName(start)} (${dayRange(start, start.getUTCDate(), lastDay(start))}), ${money(proratedFirstMonth(lease))}`);
-        } else if (f.firstMonthRent === "WAIVED") items.push(`${monthName(start)} (${dayRange(start, start.getUTCDate(), lastDay(start))}), no rent`);
+      const first = firstPartialPeriod(lease);
+      if (first?.partial) {
+        const span = `${longDate(first.start)} through ${longDate(first.lastDay)}`;
+        if (f.firstMonthRent === "PRORATED") items.push(`${span}: ${money(proratedFirstMonth(lease))}`);
+        else if (f.firstMonthRent === "WAIVED") items.push(`${span}: no rent`);
         else if (f.firstMonthRent !== "FULL") return null;
       }
-      if (lease.endDate) {
-        const end = new Date(lease.endDate);
-        const days = lastDay(end);
-        if (end.getUTCDate() !== days) items.push(`${monthName(end)} (${dayRange(end, 1, end.getUTCDate())}), ${money((Number(lease.monthlyRent) * end.getUTCDate()) / days)}`);
+      const last = lastPartialPeriod({ ...lease, property: { state: property?.state } });
+      if (last?.partial) {
+        const rent = rentOn(lease, last.lastDue);
+        items.push(`${longDate(last.lastDue)} through ${longDate(last.end)}: ${money(Math.round(((rent * last.days) / last.periodDays) * 100) / 100)}`);
       }
-      return items.length ? items.join("; ") : null;
+      return items.length ? items.join("; ") : "None";
     },
   },
   // Quick wins (Taylor, 2026-11-28): answers already stored elsewhere.
@@ -1266,10 +1266,25 @@ function expandChoices(bodyText, context) {
   );
 }
 
+// A line that is only "• {{list}}" prints a bullet for each item of the list
+// (items are separated by "; " or new lines; 2026-12-07, Taylor: fee lists as
+// bullets). Unfilled, it prints one bullet and the blank.
+const LIST_LINE = /^• \{\{\s*([a-z_]+)\s*\}\}$/gm;
+function expandLists(text, context) {
+  return text.replace(LIST_LINE, (line, key) => {
+    if (isBlank(context[key])) return line;
+    const items = String(context[key])
+      .split(/\s*(?:\n|; )\s*/)
+      .map((x) => x.replace(/^[•*-]\s*/, "").trim())
+      .filter(Boolean);
+    return items.map((x) => `• ${x.charAt(0).toUpperCase()}${x.slice(1)}`).join("\n");
+  });
+}
+
 // A blank variable prints as a line. On screen (`named`) the line also says what
 // it's for, so a landlord notices an unset value or a typo'd variable.
 function substituteVariables(bodyText, context, { named = false } = {}) {
-  return expandChoices(bodyText, context).replace(VARIABLE_PATTERN, (match, key) => {
+  return expandLists(expandChoices(bodyText, context), context).replace(VARIABLE_PATTERN, (match, key) => {
     if (!isBlank(context[key])) return String(context[key]);
     if (isHiddenBlank(key, context)) return "";
     return named ? `${BLANK_LINE} [${blankLabel(key)}]` : BLANK_LINE;
@@ -1438,4 +1453,4 @@ function derivedFacts(context) {
   return context[DERIVED] || {};
 }
 
-module.exports = { derivedFacts, DERIVE, buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, SOURCE, FIELD_BY_VARIABLE, BLANK_LINE };
+module.exports = { derivedFacts, DERIVE, buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, SOURCE, FIELD_BY_VARIABLE, BLANK_LINE, feeList, storedMonthlyFees, nevadaMonthlyItems, UTILITY_LABELS };

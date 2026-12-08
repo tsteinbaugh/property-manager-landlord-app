@@ -204,12 +204,15 @@ const DERIVED = {
   // Whole days from start to end; null without both dates.
   "lease.termDays": ({ lease }) =>
     lease?.startDate && lease?.endDate ? Math.round((new Date(lease.endDate) - new Date(lease.startDate)) / DAY_MS) : null,
-  // A start date after the 1st, or an end date before the month's last day.
-  "lease.startsMidMonth": ({ lease }) => (lease?.startDate ? new Date(lease.startDate).getUTCDate() !== 1 : null),
+  // A start or end partway through a rent period (2026-12-07; the calendar
+  // month before): a start date other than the rent due day, or an end date
+  // other than the day before one. For rent due on the 1st, that's a start
+  // after the 1st or an end before the month's last day.
+  "lease.startsMidMonth": ({ lease }) => (lease?.startDate ? new Date(lease.startDate).getUTCDate() !== (lease.rentDueDay || 1) : null),
   "lease.endsMidMonth": ({ lease }) => {
     if (!lease?.endDate) return null;
     const d = new Date(lease.endDate);
-    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)).getUTCDate() !== 1;
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)).getUTCDate() !== (lease.rentDueDay || 1);
   },
   "lease.petPolicy": ({ lease }) => (typeof lease?.petPolicy === "boolean" ? lease.petPolicy : null),
   // Whether the lease's tenants have pets (Taylor, 2026-11-29): true if any

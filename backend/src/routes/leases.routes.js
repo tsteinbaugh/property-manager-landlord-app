@@ -9,6 +9,7 @@ const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
 const { buildLeasePdf, documentTimeParts } = require("../lib/generateLeasePdf");
+const { moneyBlock } = require("../lib/leaseSummary");
 const { isValidGroup } = require("../lib/clauseGroups");
 const { CLAUSE_TEMPLATES } = require("../lib/clauseTemplates");
 const { buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, derivedFacts } = require("../lib/clauseVariables");
@@ -2493,7 +2494,9 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       };
     }
     const clauses = orderAndLabelClauses(current).map((clause) => ({ ...clause, resolvedBodyText: substituteVariables(clause.bodyText, context) }));
-    return { property, entity, tenants, clauses };
+    // The first page's money block, from the same data as the fee clauses.
+    const summary = moneyBlock({ lease, property, context });
+    return { property, entity, tenants, clauses, summary };
   }
 
   // A draft's preview PDF, marked DRAFT on every page and in its file name.
@@ -2512,7 +2515,8 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (lease.generatedDocumentKey) await r2.deleteObject(lease.generatedDocumentKey);
     await r2.putObject(key, pdfBuffer, "application/pdf");
     const updatedLease = await prisma.lease.update({ where: { id: lease.id }, data: { generatedDocumentKey: key, generatedDocumentAt: generatedAt }, include: leaseInclude });
-    res.json(withComputedLeaseFields(updatedLease));
+    // What the PDF's pages couldn't hold where the law puts it (2026-12-07).
+    res.json({ ...withComputedLeaseFields(updatedLease), pdfWarnings: pdfBuffer.warnings || [] });
   });
 
   router.get("/:id/generated-document-url", async (req, res) => {
@@ -2549,7 +2553,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       prisma.lease.update({ where: { id: lease.id }, data: { stage: "OUT_FOR_SIGNING", lockedAt, generatedDocumentKey: key, generatedDocumentAt: lockedAt } }),
     ]);
     const updated = await prisma.lease.findUnique({ where: { id: lease.id }, include: leaseInclude });
-    res.json(withComputedLeaseFields(updated));
+    res.json({ ...withComputedLeaseFields(updated), pdfWarnings: pdfBuffer.warnings || [] });
   });
 
   // Signing canceled (the deal fell through, or the lease needs a change): back

@@ -132,6 +132,46 @@ const CLAUSE_FORMATTING = {
   "truth-in-renting-notice-mi": { cite: "Mich. Comp. Laws § 554.634(2)", whole: { size: 12, bold: true } },
 };
 
+// Where the law puts a clause (phase 2, 2026-12-07). The clause keeps its
+// section number on screen and in the PDF; its usual spot in the PDF lists it
+// with where it is printed.
+//   place: "top"             the very top of the lease's first page (in this order)
+//          "firstPage"       on the first page, after the money terms (in this order)
+//          "aboveSignatures" immediately above the signature lines, on their page
+//          "withMoney"       right after the rent and fees block, on its page
+//   after: [ids]             right after the first of these clauses on the
+//                            lease, under its heading (orderAndLabelClauses)
+//   covers: what a first-page clause already states, so the PDF's own rent
+//          block leaves it out rather than repeat it (Taylor, 2026-12-07):
+//          "money" (rent, fees, deposits, late fee) or "dates" (start and end).
+//   doubleSize: the clause prints at twice the lease's body size and nothing
+//          else in the lease is printed larger than the body (Nevada).
+const CLAUSE_PLACEMENT = {
+  "sfr-occupancy-disclosure-nv": { cite: "NRS 118A.200(4)", place: "top", doubleSize: true },
+  "fee-disclosure-first-page-il": { cite: "765 ILCS 705/35(b) (after the Summary of Rights pages, 765 ILCS 752/20)", place: "top", covers: ["money"] },
+  "conversion-statement-nj": { cite: "N.J.S.A. 2A:18-61.9 (the first clause of the lease)", place: "firstPage" },
+  "lease-term-limitation-mn": { cite: "Minn. Stat. § 504B.146", place: "firstPage", covers: ["dates"] },
+  "required-fees-mn": { cite: "Minn. Stat. § 504B.120, subd. 1", place: "firstPage", covers: ["money"] },
+  "prorated-rent-mn": { cite: "Minn. Stat. § 504B.146", place: "firstPage" },
+  "fee-disclosure-statement-va": { cite: "Va. Code Ann. § 55.1-1204.1 (beginning on the first page)", place: "firstPage", covers: ["money"] },
+  "rent-single-figure-nv": { cite: "NRS 118A.200(8) (the utility statement on the same page as the Monthly Rent figure)", place: "withMoney" },
+  "indoor-air-test-notice-ny": { cite: "N.Y. Envtl. Conserv. Law § 27-2405(3)", place: "firstPage" },
+  "licensee-status-disclosure-sc": { cite: "S.C. Code Ann. § 40-57-135(F)(1)", place: "firstPage" },
+  "automatic-renewal-il": { cite: "815 ILCS 601/10(a)", place: "aboveSignatures" },
+  "special-district-disclosure-ms": { cite: "Miss. Code Ann. § 19-31-45", place: "aboveSignatures" },
+  "water-power-availability-gu": { cite: "21 GCA § 60314(a) (drafting judgment: the statement the transferee signs, set just before the signatures)", place: "aboveSignatures" },
+  "lease-notice-initial-requirement-nd": { cite: "N.D.C.C. § 47-16-15(4) (initials next to the notice requirement)", after: ["termination-notice-nd"], joined: true },
+  "fee-disclosure-ri": { cite: "R.I. Gen. Laws § 34-18-15(a)(1) (the same section as the Monthly Rent)", after: ["rent-payment"] },
+};
+
+function placementFor(clause) {
+  const key = ruleKeyFor(clause);
+  return (key && CLAUSE_PLACEMENT[key]) || null;
+}
+
+// The order "top" and "firstPage" clauses print in.
+const PLACEMENT_ORDER = Object.keys(CLAUSE_PLACEMENT);
+
 // The provided clause whose rule a lease clause follows: a copy stands in for
 // it, a provided one is it.
 function ruleKeyFor(clause) {
@@ -183,4 +223,4 @@ function runsFor(clause, text, base = { size: 12 }) {
   return { runs, box: Boolean(whole.box), titleSize: Math.max(base.size, whole.size || 0), missing };
 }
 
-module.exports = { CLAUSE_FORMATTING, formatFor, runsFor, ruleKeyFor };
+module.exports = { CLAUSE_FORMATTING, CLAUSE_PLACEMENT, PLACEMENT_ORDER, formatFor, placementFor, runsFor, ruleKeyFor };

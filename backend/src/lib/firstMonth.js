@@ -47,7 +47,10 @@ function firstPartialRent(lease, fullRent) {
 // The last partial period of a fixed-term lease (Taylor, 2026-11-30): from the
 // last rent due day on or before the end date through the end date, prorated
 // over the days in that rent period. A lease ending the day before a due day
-// ends on a full period. Month-to-month leases have none.
+// ends on a full period. Month-to-month leases have none. In Minnesota the
+// daily rate is over the calendar days of the calendar month the lease
+// expires in (Minn. Stat. § 504B.116(b), 2026-12-07; the same for rent due on
+// the 1st), read from `lease.property.state` (RENT_TRACKER_INCLUDE loads it).
 function lastPartialPeriod(lease) {
   if (!lease?.startDate || !lease.endDate || lease.leaseType === "MONTH_TO_MONTH" || lease.status === "MONTH_TO_MONTH") return null;
   const end = utcDay(lease.endDate);
@@ -60,7 +63,7 @@ function lastPartialPeriod(lease) {
   if (lastDue < start) return null; // shorter than one period: the first period covers it
   if (end.getTime() + DAY === nextDue.getTime()) return { partial: false, lastDue, end, dueDay };
   const days = Math.round((end - lastDue) / DAY) + 1;
-  const periodDays = Math.round((nextDue - lastDue) / DAY);
+  const periodDays = lease.property?.state === "MN" ? new Date(Date.UTC(y, m + 1, 0)).getUTCDate() : Math.round((nextDue - lastDue) / DAY);
   return { partial: true, lastDue, end, days, periodDays, dueDay };
 }
 

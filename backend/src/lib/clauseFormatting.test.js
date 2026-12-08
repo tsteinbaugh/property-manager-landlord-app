@@ -1,6 +1,6 @@
 const { CLAUSE_TEMPLATES } = require("./clauseTemplates");
 const { CLAUSE_FORMATTING, runsFor } = require("./clauseFormatting");
-const { buildLeasePdf } = require("./generateLeasePdf");
+const { buildLeasePdf, renderLeasePdf } = require("./generateLeasePdf");
 
 const byId = new Map(CLAUSE_TEMPLATES.map((t) => [t.id, t]));
 const count = (text, part) => text.split(part).length - 1;
@@ -104,5 +104,97 @@ describe("lease PDF with formatted clauses", () => {
       clauses,
     });
     expect(buf.subarray(0, 4).toString()).toBe("%PDF");
+  });
+});
+
+const { CLAUSE_PLACEMENT } = require("./clauseFormatting");
+const { orderAndLabelClauses } = require("./leaseClauseOrdering");
+const { PDFDocument } = require("pdf-lib");
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
+
+describe("clause placement rules", () => {
+  it("every placement names a provided clause, cites its statute, and has one known kind", () => {
+    for (const [id, rule] of Object.entries(CLAUSE_PLACEMENT)) {
+      expect(byId.has(id), `${id} is not a provided clause`).toBe(true);
+      expect(typeof rule.cite === "string" && rule.cite.length > 5, `${id} has no citation`).toBe(true);
+      expect(Boolean(rule.place) !== Boolean(rule.after), `${id} needs a place or an after, not both`).toBe(true);
+      if (rule.place) expect(["top", "firstPage", "withMoney", "aboveSignatures"]).toContain(rule.place);
+      for (const target of rule.after || []) expect(byId.has(target), `${id}: ${target} is not a provided clause`).toBe(true);
+      for (const c of rule.covers || []) expect(["money", "dates"]).toContain(c);
+      if (rule.joined) expect(rule.after, `${id}: only an "after" clause can be joined`).toBeTruthy();
+      if (rule.covers) expect(["top", "firstPage"], `${id}: only a first-page clause covers the rent block`).toContain(rule.place);
+    }
+  });
+
+  it("a clause placed after another moves there, under its heading, and keeps the numbering shared with the screen", () => {
+    const rows = [
+      { id: "a", sourceTemplateId: "termination-notice-nd", group: "Default & Termination", order: 1 },
+      { id: "b", sourceTemplateId: "lease-notice-initial-requirement-nd", group: "Notices & General", order: 2 },
+      { id: "c", sourceTemplateId: "something-else", group: "Default & Termination", order: 3 },
+    ];
+    const out = orderAndLabelClauses(rows);
+    expect(out.map((c) => c.id)).toEqual(["a", "b", "c"]);
+    // North Dakota's initials are joined to the notice clause: no number of their own.
+    expect(out[1]).toMatchObject({ group: "Default & Termination", ownGroup: "Notices & General", sectionLabel: null, joinedTo: "a" });
+    expect(out[2].sectionLabel).toBe("1.2");
+    // Without its target it stays where it was, numbered.
+    expect(orderAndLabelClauses([rows[1]])[0]).toMatchObject({ group: "Notices & General", sectionLabel: "1.1" });
+  });
+
+  it("first-page and above-signature clauses take no section number and are listed first and last (Taylor, 2026-12-07)", () => {
+    const out = orderAndLabelClauses([
+      { id: "r", sourceTemplateId: "rent-payment", group: "Rent & Payment", order: 1 },
+      { id: "fees", sourceTemplateId: "required-fees-mn", group: "Rent & Payment", order: 2 },
+      { id: "term", sourceTemplateId: "lease-term-limitation-mn", group: "Term & Renewal", order: 3 },
+      { id: "auto", sourceTemplateId: "automatic-renewal-il", group: "Term & Renewal", order: 4 },
+      { id: "copy", standsInFor: "prorated-rent-mn", group: "Rent & Payment", order: 5 },
+    ]);
+    expect(out.map((c) => [c.id, c.sectionLabel, c.group])).toEqual([
+      ["term", null, "First page of the lease"],
+      ["fees", null, "First page of the lease"],
+      ["copy", null, "First page of the lease"],
+      ["r", "1.1", "Rent & Payment"],
+      ["auto", null, "Immediately above the signatures"],
+    ]);
+    expect(out[1].ownGroup).toBe("Rent & Payment");
+  });
+});
+
+const pdfArgs = (state, ids) => ({
+  lease: { startDate: "2027-01-01", monthlyRent: 1500, rentDueDay: 1 },
+  property: { address1: "1 Main St", city: "Town", state, zip: "00000" },
+  entity: { legalName: "Owner LLC" },
+  tenants: [{ firstName: "A", lastName: "B", role: "PRIMARY" }],
+  clauses: orderAndLabelClauses(ids.map((id, i) => ({ id: `lc${i}`, sourceTemplateId: id, title: byId.get(id).title, group: byId.get(id).group, order: i }))).map((c) => ({
+    ...c,
+    resolvedBodyText: byId.get(c.sourceTemplateId).bodyText.replace(/\{\{[#/][^}]*\}\}/g, "").replace(/\{\{[^}]*\}\}/g, "____"),
+  })),
+});
+const pageCount = async (buf) => (await PDFDocument.load(buf)).getPageCount();
+
+describe("lease PDF placement", () => {
+  it("Illinois: the Summary of Rights the app ships is the one on record, and its pages come first", async () => {
+    const doc = TENANT_DOCUMENTS.find((d) => d.id === "summary-of-rights-il");
+    const file = path.join(__dirname, "../../../frontend/public", doc.shipped[0].file);
+    expect(crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")).toBe(doc.shipped[0].sha256);
+    const args = pdfArgs("IL", ["summary-of-rights-il", "fee-disclosure-first-page-il", "automatic-renewal-il"]);
+    const leaseOnly = (await renderLeasePdf(args)).buffer;
+    const withSummary = await buildLeasePdf(args);
+    const summaryPages = await pageCount(fs.readFileSync(file));
+    expect(await pageCount(withSummary)).toBe(summaryPages + (await pageCount(leaseOnly)));
+    expect(withSummary.warnings).toEqual([]);
+  });
+
+  it("Nevada and Minnesota: a page 1 too full for the law's clauses spills over without a warning", async () => {
+    for (const [st, ids] of [
+      ["NV", ["sfr-occupancy-disclosure-nv", "rent-single-figure-nv"]],
+      ["MN", ["lease-term-limitation-mn", "required-fees-mn", "prorated-rent-mn"]],
+    ]) {
+      const buf = await buildLeasePdf(pdfArgs(st, ids));
+      expect(buf.warnings, st).toEqual([]);
+    }
   });
 });

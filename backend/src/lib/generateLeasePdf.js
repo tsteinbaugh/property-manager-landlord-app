@@ -2,7 +2,9 @@ const fs = require("fs");
 const path = require("path");
 const PDFDocument = require("pdfkit");
 const SVGtoPDF = require("svg-to-pdfkit");
-const { runsFor } = require("./clauseFormatting");
+const { PDFDocument: PdfLibDocument } = require("pdf-lib");
+const { runsFor, placementFor, ruleKeyFor, PLACEMENT_ORDER } = require("./clauseFormatting");
+const { moneyBlock, moneyLines } = require("./leaseSummary");
 
 // The lease's type size, in points, for every word of it (Taylor, 2026-12-07:
 // one base at the largest minimum any place sets for lease text, 12 point;
@@ -50,13 +52,19 @@ function formatDate(date) {
 // the lease is locked, labeled so on the first page and on every page's footer).
 // The property's Pets card decides (2026-11-29); an older lease without that
 // answer keeps its own Yes/No.
-function petPolicyLine(lease, property) {
+// One line for page 1 (Taylor, 2026-12-07): allowed or not, how many pets
+// and what kind the tenants have at signing, and the pet rent; the Pets
+// clause has the details.
+function petPolicyLine(lease, property, tenants = []) {
   const allowed = typeof property?.facts?.petsAllowed === "boolean" ? property.facts.petsAllowed : lease.petPolicy;
   if (!allowed) return "Not allowed";
-  return `Allowed${Number(lease.petRentAmount) > 0 ? `, pet rent ${money(lease.petRentAmount)}` : ""}`;
+  const pets = tenants.filter((t) => t.role !== "GUARANTOR").flatMap((t) => t.pets || []);
+  const kinds = [...new Set(pets.map((p) => String(p.type || "").trim().toLowerCase()).filter(Boolean))];
+  const approved = pets.length ? `${pets.length} approved${kinds.length ? ` (${kinds.join(", ")})` : ""}` : "none approved at signing";
+  return `Allowed: ${approved}${Number(lease.petRentAmount) > 0 ? `; pet rent ${money(lease.petRentAmount)}` : ""}`;
 }
 
-function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAFT", generatedAt = new Date(), timeZone = null }) {
+function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAFT", generatedAt = new Date(), timeZone = null, summary = null }, { moneyFirst = true } = {}) {
   return new Promise((resolve, reject) => {
     // bufferPages keeps every page in memory instead of flushing it to the
     // output stream as soon as the next page starts, so a page already
@@ -67,7 +75,7 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAF
     const doc = new PDFDocument({ margin: 54, bufferPages: true });
     const chunks = [];
     doc.on("data", (chunk) => chunks.push(chunk));
-    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("end", () => resolve({ buffer: Buffer.concat(chunks), warnings }));
     doc.on("error", reject);
 
     // Section headings record themselves here (label + the page they landed
@@ -132,110 +140,196 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAF
     // and signed (Taylor, 2026-11-29).
     const madeLabel = `Generated ${when}`;
 
+    // Where the law places clauses (clauseFormatting.js, phase 2, 2026-12-07).
+    const order = (c) => PLACEMENT_ORDER.indexOf(ruleKeyFor(c));
+    const placed = (kind) => clauses.filter((c) => placementFor(c)?.place === kind).sort((a, b) => order(a) - order(b));
+    const topClauses = placed("top");
+    const firstPageClauses = placed("firstPage");
+    const aboveSignatureClauses = placed("aboveSignatures");
+    const withMoneyClauses = placed("withMoney");
+    // Nevada's single-family notice is twice any other type in the lease
+    // (NRS 118A.200(4)): on such a lease nothing else is larger than the body.
+    const doubled = topClauses.some((c) => placementFor(c).doubleSize);
+    const H = (size) => (doubled ? BODY_SIZE : size);
+    const warnings = [];
+    // A Nevada utility exception marks the Monthly Rent figure (NRS 118A.200(8)).
+    // What the law's own first-page clauses already state, which the rent
+    // block then leaves out (Taylor, 2026-12-07: no repeats).
+    const covered = new Set([...topClauses, ...firstPageClauses].flatMap((c) => placementFor(c).covers || []));
+    const nvRent = withMoneyClauses.find((c) => ruleKeyFor(c) === "rent-single-figure-nv");
+    const rentMark = nvRent && (nvRent.resolvedBodyText || "").includes("*") ? "*" : "";
+
+    function drawClause(clause, { double = false } = {}) {
+      const { runs, box, titleSize } = runsFor(clause, clause.resolvedBodyText || "", { size: BODY_SIZE });
+      const sized = runs.map((r) => ({ ...r, size: double ? 2 * BODY_SIZE : doubled ? Math.min(r.size, BODY_SIZE) : r.size }));
+      // A joined clause prints as the last lines of the one before it, with
+      // no title (North Dakota's initials, 2026-12-07).
+      if (clause.joinedTo) {
+        drawRuns(doc, sized, { box });
+        doc.font("Helvetica").fontSize(BODY_SIZE);
+        doc.moveDown(0.75);
+        return;
+      }
+      doc.font("Helvetica-Bold").fontSize(double ? 2 * BODY_SIZE : doubled ? BODY_SIZE : titleSize).text(clause.sectionLabel ? `${clause.sectionLabel} ${clause.title}` : clause.title);
+      drawRuns(doc, sized, { box });
+      doc.font("Helvetica").fontSize(BODY_SIZE);
+      doc.moveDown(0.75);
+    }
+    const onFirstPage = () => doc.bufferedPageRange().count === 1;
+
     const logoWidth = 50;
     const logoHeight = logoWidth * (340 / 320); // matches logo.svg's viewBox aspect ratio
     SVGtoPDF(doc, LOGO_SVG, doc.page.margins.left, doc.page.margins.top, { width: logoWidth, height: logoHeight });
-    doc.y = doc.page.margins.top + logoHeight + 10;
+    doc.y = doc.page.margins.top + logoHeight + 6;
 
-    doc.font("Helvetica-Bold").fontSize(18).text("Residential Lease Agreement", { align: "center" });
+    // Page 1 is the lease's first page (Taylor, 2026-12-07, "money first"):
+    // the title, any clause the law puts at the very top, the parties, the
+    // money and the dates, then the clauses the law wants on the first page.
+    doc.font("Helvetica-Bold").fontSize(H(18)).text("Residential Lease Agreement", { align: "center" });
     if (copyLabel) doc.font("Helvetica-Bold").fontSize(BODY_SIZE).fillColor("#b45309").text(copyLabel.toUpperCase(), { align: "center" });
     doc.font("Helvetica").fontSize(9).fillColor("#64748b").text(madeLabel, { align: "center" });
     doc.fillColor("black");
     doc.moveDown(0.75);
 
+    for (const clause of topClauses) drawClause(clause, { double: Boolean(placementFor(clause).doubleSize) });
+
+    const addressLine = [property?.address1, property?.address2].filter(Boolean).join(", ");
+    const cityLine = [property?.city, property?.state, property?.zip].filter(Boolean).join(", ");
+    // Each tenant on a row of their own (Taylor, 2026-12-07).
+    const tenantRows = tenants.length
+      ? tenants.map((t) => ({ label: "Tenant", value: `${t.firstName} ${t.lastName} (${t.role.replace("_", " ").toLowerCase()})` }))
+      : [{ label: "Tenant", value: "—" }];
+    const tableHeading = (text) => {
+      doc.font("Helvetica-Bold").fontSize(H(BODY_SIZE + 2)).text(text, doc.page.margins.left);
+      recordTocEntry(text);
+      doc.moveDown(0.25);
+    };
+    tableHeading("Parties and Property");
+    drawTable(doc, [
+      { label: "Landlord", value: entity?.legalName || "—" },
+      { label: "Property", value: [addressLine, cityLine].filter(Boolean).join(", ") || "—" },
+      ...tenantRows,
+      { label: "Pets", value: petPolicyLine(lease, property, tenants) },
+    ]);
+    doc.moveDown(0.75);
+
+    // The rent and fees, then the clauses that go with them (Nevada's rent
+    // statement on the Monthly Rent's page). First on page 1; when the law's
+    // own first-page clauses can't share the page with it, buildLeasePdf
+    // draws it again with `moneyFirst` off, at the top of the content pages.
+    function drawMoney() {
+      const block = summary || moneyBlock({ lease, property });
+      if (!covered.has("money")) {
+        tableHeading("Rent and Fees");
+        drawTable(doc, moneyLines(block, { rentMark }));
+        doc.moveDown(0.75);
+      }
+      tableHeading("Key Dates");
+      drawTable(doc, [
+        ...(covered.has("dates")
+          ? []
+          : [
+              { label: "Start date", value: formatDate(lease.startDate) },
+              { label: "End date", value: formatDate(lease.endDate) || "Month-to-month / not specified" },
+            ]),
+        { label: "Rent due", value: `the ${ordinal(lease.rentDueDay || 1)} of each month` },
+        ...(lease.renewalRentIncreaseCap ? [{ label: "Renewal rent increase cap", value: lease.renewalRentIncreaseCap }] : []),
+      ]);
+      doc.moveDown(0.75);
+      for (const clause of withMoneyClauses) drawClause(clause);
+    }
+    if (moneyFirst) drawMoney();
+
+    for (const clause of firstPageClauses) drawClause(clause);
+    // Not a warning: when the law's first-page items can't all fit on one
+    // page, spilling onto page 2 keeps their intent (Taylor, 2026-12-07); it
+    // only tells buildLeasePdf to move the rent block off page 1.
+    if (topClauses.length + firstPageClauses.length > 0 && !onFirstPage()) warnings.push({ code: "FIRST_PAGE" });
+
     // Nothing else in this document distinguishes app-generated clause language
     // from a document a licensed attorney reviewed for this specific property's
     // state/city/county — this disclaimer exists to make that distinction explicit,
     // the same reason Zillow includes an equivalent one on its own templates.
-    doc
-      .font("Helvetica")
-      .fontSize(BODY_SIZE)
-      .fillColor("#64748b")
-      .text(
-        "This Lease was generated by Steinoak from clause language selected and edited by the Landlord. It may not reflect every legal requirement specific to this property's state, city, or county. Review this document carefully before use, and consult a licensed attorney where appropriate. Steinoak disclaims all liability for the accuracy, completeness, or legal sufficiency of this document.",
-        { align: "center" },
-      );
-    doc.fillColor("black");
-    doc.moveDown(1.5);
-
-    doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text("Landlord");
-    doc.font("Helvetica").fontSize(BODY_SIZE).text(entity?.legalName || "—");
-    doc.moveDown();
-
-    doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text("Property");
-    const addressLine = [property?.address1, property?.address2].filter(Boolean).join(", ");
-    const cityLine = [property?.city, property?.state, property?.zip].filter(Boolean).join(", ");
-    doc.font("Helvetica").fontSize(BODY_SIZE).text(addressLine || "—");
-    if (cityLine) doc.text(cityLine);
-    doc.moveDown();
-
-    doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text("Tenant(s)");
-    if (tenants.length === 0) {
-      doc.font("Helvetica").fontSize(BODY_SIZE).text("—");
-    } else {
-      for (const t of tenants) {
-        doc.font("Helvetica").fontSize(BODY_SIZE).text(`${t.firstName} ${t.lastName} (${t.role.replace("_", " ")})`);
-      }
-    }
-    doc.moveDown(1.5);
+    // Left-aligned at the foot of the first page (Taylor, 2026-12-07), or
+    // right after the content when the first page's items ran past it.
+    const disclaimer =
+      "This Lease was generated by Steinoak from clause language selected and edited by the Landlord. It may not reflect every legal requirement specific to this property's state, city, or county. Review this document carefully before use, and consult a licensed attorney where appropriate. Steinoak disclaims all liability for the accuracy, completeness, or legal sufficiency of this document.";
+    const fullWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+    doc.font("Helvetica").fontSize(BODY_SIZE);
+    const disclaimerTop = doc.page.height - doc.page.margins.bottom - doc.heightOfString(disclaimer, { width: fullWidth });
+    // When the first page is full, it goes at the foot of the contents page
+    // that follows (drawn there below), never split across a page break.
+    const disclaimerOnFirstPage = onFirstPage() && doc.y <= disclaimerTop;
+    const drawDisclaimer = () => {
+      doc.font("Helvetica").fontSize(BODY_SIZE).fillColor("#64748b").text(disclaimer, doc.page.margins.left, disclaimerTop, { width: fullWidth, align: "left" });
+      doc.fillColor("black");
+    };
+    if (disclaimerOnFirstPage) drawDisclaimer();
 
     // Reserve a blank page for the table of contents here, right after the
-    // cover info and before the content it indexes. Its entries are written
+    // first page and before the content it indexes. Its entries are written
     // back in at the very end (see below) once real page numbers exist.
     doc.addPage();
     const tocPageIndex = doc.bufferedPageRange().count - 1;
     doc.addPage();
-
-    doc.font("Helvetica-Bold").fontSize(BODY_SIZE + 2).text("Key Terms");
-    recordTocEntry("Key Terms");
-    doc.moveDown(0.5);
-    const terms = [
-      ["Start date", formatDate(lease.startDate)],
-      ["End date", formatDate(lease.endDate) || "Month-to-month / not specified"],
-      ["Monthly rent", money(lease.monthlyRent)],
-      ["Rent due", `the ${ordinal(lease.rentDueDay || 1)} of each month`],
-      ["Security deposit", money(lease.securityDepositAmount)],
-      ["Late fee", lease.lateFeeAmount ? `${money(lease.lateFeeAmount)} after ${lease.lateFeeGraceDays ?? 0} day(s)` : null],
-      ["Pet policy", petPolicyLine(lease, property)],
-      ["Renewal rent increase cap", lease.renewalRentIncreaseCap],
-    ].filter(([, value]) => value);
-    doc.font("Helvetica").fontSize(BODY_SIZE);
-    for (const [label, value] of terms) {
-      doc.text(`${label}: ${value}`);
+    if (!moneyFirst) {
+      drawMoney();
+      doc.moveDown(0.75);
     }
+
     if (lease.notes) {
-      doc.moveDown(0.5);
-      doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text("Notes / Special Terms");
+      doc.font("Helvetica-Bold").fontSize(H(BODY_SIZE + 2)).text("Notes / Special Terms");
+      recordTocEntry("Notes / Special Terms");
       doc.font("Helvetica").fontSize(BODY_SIZE).text(lease.notes);
+      doc.moveDown(1.5);
     }
-    doc.moveDown(1.5);
 
-    if (clauses.length > 0) {
-      doc.font("Helvetica-Bold").fontSize(BODY_SIZE + 2).text("Clauses");
+    // The numbered clauses; the placed ones print only where the law puts them.
+    const bodyClauses = clauses.filter((c) => !placementFor(c)?.place);
+    if (bodyClauses.length > 0) {
+      doc.font("Helvetica-Bold").fontSize(H(BODY_SIZE + 2)).text("Clauses");
       doc.moveDown(0.5);
 
       let currentGroup = null;
       let groupNumber = 0;
-      for (const clause of clauses) {
+      for (const clause of bodyClauses) {
         if (clause.group !== currentGroup) {
           currentGroup = clause.group;
           groupNumber += 1;
           doc.moveDown(0.5);
-          doc.font("Helvetica-Bold").fontSize(BODY_SIZE + 1).text(`${groupNumber}. ${currentGroup}`);
+          doc.font("Helvetica-Bold").fontSize(H(BODY_SIZE + 1)).text(`${groupNumber}. ${currentGroup}`);
           recordTocEntry(`${groupNumber}. ${currentGroup}`);
           doc.moveDown(0.25);
         }
         // The law's type size, bold, underlining, capitals or box for this
-        // clause (clauseFormatting.js, 2026-12-07).
-        const { runs, box, titleSize } = runsFor(clause, clause.resolvedBodyText || "", { size: BODY_SIZE });
-        doc.font("Helvetica-Bold").fontSize(titleSize).text(`${clause.sectionLabel} ${clause.title}`);
-        drawRuns(doc, runs, { box });
-        doc.font("Helvetica").fontSize(BODY_SIZE);
-        doc.moveDown();
+        // clause (clauseFormatting.js, 2026-12-07). A clause followed by a
+        // joined one leaves no gap before it.
+        const next = bodyClauses[bodyClauses.indexOf(clause) + 1];
+        drawClause(clause);
+        if (next?.joinedTo) doc.y -= doc.currentLineHeight(true) * 0.5;
+        else doc.moveDown(0.25);
       }
     }
 
-    doc.moveDown(2);
+    // The clauses the law puts immediately above the signatures.
+    doc.moveDown(1.5);
+    const lineHeight = doc.font("Helvetica").fontSize(BODY_SIZE).currentLineHeight(true);
+    const signatureHeight = lineHeight * (6 + 2.5 * Math.max(1, tenants.length));
+    const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+    const aboveHeight = aboveSignatureClauses.reduce((n, c) => {
+      const { runs } = runsFor(c, c.resolvedBodyText || "", { size: BODY_SIZE });
+      const size = Math.max(...runs.map((r) => r.size));
+      doc.font(runs.some((r) => r.bold) ? "Helvetica-Bold" : "Helvetica").fontSize(size);
+      return n + doc.heightOfString(runs.map((r) => r.text).join(""), { width }) + 3 * lineHeight;
+    }, 0);
+    // Immediately above them is what the law asks; the same page isn't
+    // required (Taylor, 2026-12-07), so a new page starts only when the two
+    // fit together on one.
+    const pageRoom = doc.page.height - doc.page.margins.top - doc.page.margins.bottom;
+    if (aboveSignatureClauses.length && aboveHeight + signatureHeight <= pageRoom && doc.y + aboveHeight + signatureHeight > doc.page.height - doc.page.margins.bottom) doc.addPage();
+    for (const clause of aboveSignatureClauses) drawClause(clause);
+
+    doc.moveDown(1);
     doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text("Signatures");
     recordTocEntry("Signatures");
     doc.moveDown(2);
@@ -262,6 +356,7 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAF
     for (const entry of tocEntries) {
       drawTocLine(doc, entry.label, entry.page);
     }
+    if (!disclaimerOnFirstPage) drawDisclaimer();
 
     // The TOC's page references are only useful if a printed page actually
     // says what page it is — added last, after every page (including the
@@ -289,6 +384,71 @@ function buildLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRAF
 
     doc.end();
   });
+}
+
+// Label and value rows: the label on the left, the value beside it (wrapping
+// in its own column). A heading row is a bold label across the page; an
+// indented row sits under it. Kept to a row at a time so a page break never
+// splits a label from its value.
+// Label and value rows as a bordered table (Taylor, 2026-12-07): a heading
+// row spans both columns on a shaded band, a row without a value spans both
+// columns, `strong` is bold, `indent` sits under its heading.
+function drawTable(doc, rows) {
+  const left = doc.page.margins.left;
+  const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+  const labelWidth = width * 0.45;
+  const PAD = 2.5;
+  for (const row of rows) {
+    const spans = row.heading || row.value == null || row.value === "";
+    const indent = row.indent ? 10 : 0;
+    doc.font(row.heading || row.strong ? "Helvetica-Bold" : "Helvetica").fontSize(BODY_SIZE);
+    const labelW = (spans ? width : labelWidth) - 2 * PAD - indent;
+    const valueW = width - labelWidth - 2 * PAD;
+    const height = Math.max(doc.heightOfString(row.label, { width: labelW }), spans ? 0 : doc.heightOfString(String(row.value), { width: valueW })) + 2 * PAD;
+    if (doc.y + height > doc.page.height - doc.page.margins.bottom) doc.addPage();
+    const y = doc.y;
+    if (row.heading) doc.save().rect(left, y, width, height).fill("#f1f5f9").restore();
+    doc.save().lineWidth(0.5).strokeColor("#94a3b8");
+    doc.rect(left, y, width, height).stroke();
+    if (!spans) doc.moveTo(left + labelWidth, y).lineTo(left + labelWidth, y + height).stroke();
+    doc.restore();
+    doc.fillColor("black").font(row.heading || row.strong ? "Helvetica-Bold" : "Helvetica").fontSize(BODY_SIZE);
+    doc.text(row.label, left + PAD + indent, y + PAD, { width: labelW });
+    if (!spans) doc.text(String(row.value), left + labelWidth + PAD, y + PAD, { width: valueW });
+    doc.x = left;
+    doc.y = y + height;
+  }
+}
+
+// Illinois' Summary of Rights for Safer Homes goes in front of the lease as
+// its first pages (765 ILCS 752/20), the Department's file as the app ships it
+// (tenantDocumentsData.js, watched monthly by checkShippedDocuments.js).
+const SUMMARY_OF_RIGHTS_IL = path.join(__dirname, "../../../frontend/public/tenant-documents/summary-of-rights-il-1.pdf");
+
+// The lease PDF: a Buffer, with `warnings` (a placement the page couldn't
+// hold; the Illinois summary missing) for the route to pass on.
+async function buildLeasePdf(args) {
+  // Money first on page 1 (Taylor, 2026-12-07); when that pushes the law's
+  // first-page clauses off the page (Nevada's double-size notice,
+  // Minnesota's three), the rent and fees move to the content pages instead.
+  let { buffer, warnings } = await renderLeasePdf(args);
+  if (warnings.some((w) => w.code === "FIRST_PAGE")) ({ buffer, warnings } = await renderLeasePdf(args, { moneyFirst: false }));
+  warnings = warnings.filter((w) => w.text).map((w) => w.text);
+  let out = buffer;
+  if ((args.clauses || []).some((c) => ruleKeyFor(c) === "summary-of-rights-il")) {
+    if (fs.existsSync(SUMMARY_OF_RIGHTS_IL)) {
+      const merged = await PdfLibDocument.create();
+      for (const bytes of [fs.readFileSync(SUMMARY_OF_RIGHTS_IL), buffer]) {
+        const part = await PdfLibDocument.load(bytes);
+        for (const page of await merged.copyPages(part, part.getPageIndices())) merged.addPage(page);
+      }
+      out = Buffer.from(await merged.save());
+    } else {
+      warnings.push("The Illinois Summary of Rights couldn't be attached; print the current one from \"Give the tenant\" and put it in front of the lease.");
+    }
+  }
+  out.warnings = warnings;
+  return out;
 }
 
 // A clause's text as runs of one style each (clauseFormatting.js), written
@@ -327,10 +487,19 @@ function drawRuns(doc, runs, { box = false } = {}) {
       doc.font("Helvetica").fontSize(BODY_SIZE).text(" ", x, doc.y, { width });
       continue;
     }
+    // A bullet line hangs its text from an indent (2026-12-07).
+    const bullet = para[0].text.startsWith("• ");
+    const indent = bullet ? 12 : 0;
+    const lineY = doc.y;
+    if (bullet) {
+      doc.font(para[0].bold ? "Helvetica-Bold" : "Helvetica").fontSize(para[0].size);
+      doc.text("•", x, lineY, { lineBreak: false });
+      para[0] = { ...para[0], text: para[0].text.slice(2) };
+    }
     para.forEach((r, i) => {
       doc.font(r.bold ? "Helvetica-Bold" : "Helvetica").fontSize(r.size);
-      const opts = { align: "justify", underline: r.underline, continued: i < para.length - 1 };
-      if (i === 0) doc.text(r.text, x, doc.y, { ...opts, width });
+      const opts = { align: bullet ? "left" : "justify", underline: r.underline, continued: i < para.length - 1 };
+      if (i === 0) doc.text(r.text, x + indent, lineY, { ...opts, width: width - indent });
       else doc.text(r.text, opts);
     });
   }
@@ -376,4 +545,5 @@ function documentTimeParts(date, timeZone, dayLocale = "en-US") {
   }
 }
 
-module.exports = { buildLeasePdf, documentTime, documentTimeParts };
+// renderLeasePdf is the lease alone, without front pages (for tests).
+module.exports = { buildLeasePdf, renderLeasePdf, documentTime, documentTimeParts };

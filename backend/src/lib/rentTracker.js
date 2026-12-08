@@ -84,7 +84,8 @@ const { addedPetRentOn, earlyPossessionRent } = require("./addenda");
 // the Dashboard's rent status) loads the lease with this, and the engine
 // refuses a lease loaded without them, so no screen can bill from half the
 // facts (the Dashboard missed move-outs until 2026-12-04).
-const RENT_TRACKER_INCLUDE = { moveOut: true, sale: true, addenda: { where: { stage: "SIGNED" } } };
+// The property's state, for Minnesota's last-period proration (firstMonth.js).
+const RENT_TRACKER_INCLUDE = { moveOut: true, sale: true, addenda: { where: { stage: "SIGNED" } }, property: { select: { state: true } } };
 
 function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new Date() }) {
   if (leaseIn.moveOut === undefined || leaseIn.addenda === undefined) {
