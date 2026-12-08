@@ -5,6 +5,7 @@ const SVGtoPDF = require("svg-to-pdfkit");
 const { PDFDocument: PdfLibDocument } = require("pdf-lib");
 const { CLAUSE_FORMATTING, runsFor, printedTitle, placementFor, separateFor, separateLine, ruleKeyFor, recitalFor, PLACEMENT_ORDER } = require("./clauseFormatting");
 const { moneyBlock, moneyLines } = require("./leaseSummary");
+const { ctSummaryFormPdf } = require("./ctSummaryForm");
 
 // The lease's type size, in points, for every word of it (Taylor, 2026-12-07:
 // one base at the largest minimum any place sets for lease text, 12 point;
@@ -494,6 +495,23 @@ async function buildLeasePdf(args) {
       out = Buffer.from(await merged.save());
     } else {
       warnings.push("The Illinois Summary of Rights couldn't be attached; print the current one from \"Give the tenant\" and put it in front of the lease.");
+    }
+  }
+  // Connecticut: the completed Rental Terms Summary Form is page one of every
+  // lease (Conn. Gen. Stat. § 47a-7d(d), 2026-12-08; ctSummaryForm.js).
+  if (args.property?.state === "CT") {
+    // A form the Department has changed (its fields renamed) is left out with
+    // the same warning, never a failed lease.
+    const form = await ctSummaryFormPdf({ ...args, summary: args.summary || moneyBlock({ lease: args.lease, property: args.property }) }, { draft: (args.copy || "DRAFT") === "DRAFT" }).catch(() => null);
+    if (form) {
+      const merged = await PdfLibDocument.create();
+      for (const bytes of [form, out]) {
+        const part = await PdfLibDocument.load(bytes);
+        for (const page of await merged.copyPages(part, part.getPageIndices())) merged.addPage(page);
+      }
+      out = Buffer.from(await merged.save());
+    } else {
+      warnings.push("Connecticut's Rental Terms Summary Form couldn't be added; fill in the current one from \"Give the tenant\" and put it in front of the lease as its first page.");
     }
   }
   out.warnings = warnings;
