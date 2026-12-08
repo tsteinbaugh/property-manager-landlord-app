@@ -198,3 +198,53 @@ describe("lease PDF placement", () => {
     }
   });
 });
+
+describe("separate documents (phase 3, 2026-12-07)", () => {
+  const { CLAUSE_SEPARATE, SEPARATE_LINES, CLAUSE_PLACEMENT: PLACED } = require("./clauseFormatting");
+  const { writerFor } = require("./writtenDocuments");
+  it("every rule names a provided clause, cites its law, and has a kind or a page of its own", () => {
+    for (const [id, rule] of Object.entries(CLAUSE_SEPARATE)) {
+      expect(byId.has(id), `${id} is not a provided clause`).toBe(true);
+      expect(typeof rule.cite === "string" && rule.cite.length > 5, `${id} has no citation`).toBe(true);
+      expect([rule.kind, rule.ownPage, rule.also].filter(Boolean), `${id} needs one of kind, ownPage, also`).toHaveLength(1);
+      if (rule.kind) expect(Object.keys(SEPARATE_LINES)).toContain(rule.kind);
+      // Only a clause that stays in the lease ("also") can be placed too (New Jersey's conversion statement).
+      if (!rule.also) expect(PLACED[id], `${id} can't be both placed and separate`).toBeUndefined();
+    }
+  });
+
+  it("each separate clause belongs to exactly one Give the tenant item in each of its states, and that item can make it", () => {
+    for (const [id, rule] of Object.entries(CLAUSE_SEPARATE)) {
+      if (!rule.kind && !rule.also) continue;
+      for (const st of byId.get(id).states) {
+        const items = TENANT_DOCUMENTS.filter((d) => d.states.includes(st) && (d.clauses || []).includes(id));
+        expect(items.map((d) => d.id), `${id} in ${st}`).toHaveLength(1);
+        expect(writerFor(items[0].id)?.fromClauses || writerFor(items[0].id)?.render, `${id}: ${items[0].id} has no writer`).toBeTruthy();
+      }
+    }
+  });
+
+  it("an omitted clause isn't numbered or printed; it's listed last on screen", () => {
+    const out = orderAndLabelClauses([
+      { id: "n", sourceTemplateId: "tenant-repair-agreement-nc", group: "Maintenance & Repairs", order: 1 },
+      { id: "r", sourceTemplateId: "rent-payment", group: "Rent & Payment", order: 2 },
+    ]);
+    expect(out.map((c) => [c.id, c.sectionLabel])).toEqual([["r", "1.1"], ["n", null]]);
+  });
+
+  it("a document made of several clauses prints each under its title", () => {
+    const w = writerFor("nonstandard-rental-provisions-wi");
+    const paras = w.render({}, { clauses: [{ title: "A", text: "One." }, { title: "B", text: "Two." }] });
+    expect(paras).toEqual([{ heading: "A" }, { text: "One.", bold: false }, { heading: "B" }, { text: "Two.", bold: false }]);
+  });
+
+  it("the lease prints the title and the line; the document prints the clause", async () => {
+    const buf = await buildLeasePdf(pdfArgs("ME", ["heat-agreement-me"]));
+    expect(buf.warnings).toEqual([]);
+    const w = writerFor("heat-agreement-me");
+    const text = "AGREEMENT ABOUT HEAT. This agreement is separate.\nSigned below.";
+    expect(w.render({}, { clause: { title: "Heat", text, bold: false } }).map((p) => p.text)).toEqual(["AGREEMENT ABOUT HEAT. This agreement is separate.", "Signed below."]);
+    expect(w.blocked({})).toBeTruthy();
+    expect(w.blocked({ clause: { title: "Heat", text } })).toBeNull();
+  });
+});

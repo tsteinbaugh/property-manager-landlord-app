@@ -220,6 +220,51 @@ const WRITERS = {
       ];
     },
   },
+  // Cal. Civ. Code § 1947.1 (read 2026-12-07 on leginfo.legislature.ca.gov):
+  // at a qualifying residential property, off-street parking "shall not be
+  // included in any residential rental agreement and shall be subject to a
+  // rental agreement addendum or provided in a separate rental agreement"
+  // (b)(1); unbundled "for the life of the property" (b)(2); a tenant's
+  // failure to pay the parking fee "shall not form the basis of any unlawful
+  // detainer action" (d)(1), and after the 45th day unpaid the owner "may
+  // revoke that tenant's right to lease that parking spot" (d)(2). Which
+  // property qualifies (certificate of occupancy from 2025, 16 or more units,
+  // ten counties, (e)(2)) is the landlord's call through the lease's Unbundled
+  // Parking clause, which this item follows.
+  "parking-agreement-ca": {
+    title: "Separate Parking Agreement",
+    cite: "Cal. Civ. Code § 1947.1",
+    needsClauseKeys: true,
+    questions: [
+      { key: "spaces", type: "text", label: "The parking space or spaces leased", help: "The space numbers or a description. Filled in from the lease's Parking section when it has them.", optional: true },
+      { key: "fee", type: "text", label: "The parking fee and when it's due", help: "For example a monthly amount due with the rent. Filled in from the lease's Parking section when it has it.", optional: true },
+      { key: "terms", type: "text", label: "Any other parking terms", help: "Vehicle rules and the like. Optional.", optional: true },
+    ],
+    warnings(answers, { lease, clauseKeys = [] }) {
+      const w = [];
+      const inLease = ["assigned-parking-space", "parking-ks-oh-ca", "parking-vehicle-rules-ca"].filter((k) => clauseKeys.includes(k));
+      if (inLease.length) w.push("The lease also has parking clauses (assigned spaces, parking or vehicle rules). Where this law applies, parking terms can't be in the lease: take them off the lease and put them in this agreement.");
+      return w;
+    },
+    render(answers, { lease }) {
+      const lf = lease?.facts || {};
+      const money = (n) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const storedSpaces = Number(lf.parkingAssigned) > 0 ? `${lf.parkingAssigned} space${Number(lf.parkingAssigned) === 1 ? "" : "s"}${lf.parkingSpaceNumbers ? ` (${lf.parkingSpaceNumbers})` : ""}` : null;
+      const storedFee = lf.parkingCharged === true && Number(lf.parkingFeePerSpace) > 0 && Number(lf.parkingAssigned) > 0 ? `${money(Number(lf.parkingFeePerSpace) * Number(lf.parkingAssigned))} a month, due with the rent` : lf.parkingCharged === false ? "No fee" : null;
+      return [
+        { text: "This parking agreement is separate from the residential lease for the Property and is not a part of it. Off-street parking at the Property is leased only under this agreement, apart from the rent." },
+        { heading: "Parking space" },
+        { text: `Landlord leases Tenant the following off-street parking: ${answers.spaces || storedSpaces || "________"}.` },
+        { heading: "Parking fee" },
+        { text: `Parking fee: ${answers.fee || storedFee || "________"}. The parking fee is not rent.` },
+        { heading: "Unpaid fee" },
+        { text: "Tenant's failure to pay the parking fee under this agreement will not be the basis of any unlawful detainer (eviction) action against Tenant. If Tenant does not pay a parking fee by the 45th day after the date it is owed, Landlord may revoke Tenant's right to lease the parking space." },
+        { heading: "Term" },
+        { text: "This agreement lasts while Tenant rents the Property, unless it ends earlier as stated above or Landlord and Tenant agree in writing to end it." },
+        ...(answers.terms ? [{ heading: "Other terms" }, { text: answers.terms }] : []),
+      ];
+    },
+  },
   // 12 V.S.A. § 4932(c)(3) (read 2026-12-05 from legislature.vermont.gov):
   // "Upon receipt of the complaint, the owner of the mortgaged property shall
   // notify each tenant who enters into a residential rental agreement that the
@@ -537,7 +582,45 @@ const WRITERS = {
 
 };
 
-const writerFor =(documentId) => (Object.hasOwn(WRITERS, documentId) ? WRITERS[documentId] : null);
+// A "Give the tenant" item whose text is a lease clause the law keeps out of
+// the lease (clauseFormatting.js CLAUSE_SEPARATE, phase 3, 2026-12-07): the
+// document is the clause as filled in on this lease, printed on its own with
+// the signatures. Nothing is asked here; the clause's questions are answered
+// in the Lease Builder. `ctx.clause` is { title, text, bold } from the route;
+// a document made of several clauses (Wisconsin's NONSTANDARD RENTAL
+// PROVISIONS) has them in `ctx.clauses`, each under its title.
+const { CLAUSE_SEPARATE } = require("./clauseFormatting");
+const { TENANT_DOCUMENTS } = require("./tenantDocumentsData");
+function clauseWriter(documentId) {
+  const doc = TENANT_DOCUMENTS.find((d) => d.id === documentId);
+  const clauseIds = (doc?.clauses || []).filter((id) => CLAUSE_SEPARATE[id]?.kind || CLAUSE_SEPARATE[id]?.also);
+  if (!clauseIds.length) return null;
+  return {
+    title: doc.title,
+    cite: CLAUSE_SEPARATE[clauseIds[0]].cite,
+    fromClauses: clauseIds,
+    questions: [],
+    warnings(answers, ctx = {}) {
+      if (!ctx.clause) return ["This document prints the lease's clause on it, and the lease doesn't have that clause. Add it in the Lease Builder first."];
+      return ctx.clause.text.includes("____________") ? ["Some of its blanks aren't filled in yet, so they print as lines. Answer them under the clause in the Lease Builder, or fill them in by hand."] : [];
+    },
+    render(answers, ctx = {}) {
+      const list = ctx.clauses || (ctx.clause ? [ctx.clause] : []);
+      const lines = (c) =>
+        c.text
+          .split(/\n+/)
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .map((t) => ({ text: t, bold: Boolean(c.bold) }));
+      if (list.length === 1) return lines(list[0]);
+      return list.flatMap((c) => [{ heading: c.title }, ...lines(c)]);
+    },
+    // The PDF needs the clause.
+    blocked: (ctx = {}) => (ctx.clause ? null : "Add the clause to the lease first."),
+  };
+}
+
+const writerFor = (documentId) => (Object.hasOwn(WRITERS, documentId) ? WRITERS[documentId] : clauseWriter(documentId));
 const shown = (q, answers) => !q.showIf || answers[q.showIf.key] === q.showIf.is;
 
 // Clean a save; returns { answers } or { error }.
@@ -566,6 +649,9 @@ function writtenView(writer, answers = {}, ctx = {}) {
     pending: writer.pending ? writer.pending(answers) : null,
     copies: writer.copies || 1,
     paragraphs: writer.render(answers, ctx),
+    // A document printed from a lease clause (phase 3): where its text is edited.
+    fromClause: writer.fromClauses ? ctx.clause?.title || null : null,
+    blocked: writer.blocked ? writer.blocked(ctx) : null,
   };
 }
 

@@ -2513,6 +2513,47 @@ describe("leases routes", () => {
       expect((await request(app).get(`/api/leases/${id}/tenant-documents/lead-pamphlet/written`)).status).toBe(404);
     });
 
+    it("prints a clause the law keeps out of the lease as its own document from its Give the tenant item (phase 3, 2026-12-07)", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "ME" } });
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      const id = created.body.id;
+      const url = `/api/leases/${id}/tenant-documents/heat-agreement-me/written`;
+      // Without the clause on the lease, there's no item.
+      expect((await request(app).get(`/api/leases/${id}`)).body.tenantDocuments.map((d) => d.id)).not.toContain("heat-agreement-me");
+      expect((await request(app).post(`/api/leases/${id}/clauses`).send({ templateId: "heat-agreement-me" })).status).toBe(201);
+      const lease = (await request(app).get(`/api/leases/${id}`)).body;
+      expect(lease.leaseClauses.find((c) => c.sourceTemplateId === "heat-agreement-me")).toMatchObject({ printsAs: "SEPARATE", printsFrom: "heat-agreement-me" });
+      expect(lease.tenantDocuments.find((d) => d.id === "heat-agreement-me")).toMatchObject({ writer: true });
+      const view = (await request(app).get(url)).body;
+      expect(view).toMatchObject({ left: [], blocked: null, fromClause: expect.any(String) });
+      expect(view.paragraphs[0].text).toMatch(/^AGREEMENT ABOUT HEAT/);
+      expect(view.paragraphs.map((p) => p.text).join(" ")).toContain("Maple St");
+      const pdf = await request(app).post(`${url}/pdf`).send({});
+      expect(pdf.body.error).toBeUndefined();
+      expect(pdf.body.downloadUrl).toMatch(/given\/heat-agreement-me\/written\.pdf/);
+    });
+
+    it("writes California's separate parking agreement and keeps the parking fee out of the lease (Civ. Code § 1947.1, 2026-12-07)", async () => {
+      await prisma.property.update({ where: { id: property.id }, data: { state: "CA" } });
+      const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });
+      const id = created.body.id;
+      await prisma.lease.update({ where: { id }, data: { facts: { parkingAssigned: 1, parkingSpaceNumbers: "P-12", parkingCharged: true, parkingFeePerSpace: 75 } } });
+      const ids = async () => (await request(app).get(`/api/leases/${id}`)).body.tenantDocuments.map((d) => d.id);
+      expect(await ids()).not.toContain("parking-agreement-ca");
+      expect((await request(app).post(`/api/leases/${id}/clauses`).send({ templateId: "unbundled-parking-ca" })).status).toBe(201);
+      expect(await ids()).toContain("parking-agreement-ca");
+      const url = `/api/leases/${id}/tenant-documents/parking-agreement-ca/written`;
+      const view = (await request(app).get(url)).body;
+      const text = view.paragraphs.map((p) => p.text).join(" ");
+      expect(view.left).toEqual([]);
+      expect(text).toContain("1 space (P-12)");
+      expect(text).toContain("$75.00 a month");
+      expect(text).toMatch(/will not be the basis of any unlawful detainer/);
+      expect(view.warnings).toEqual([]);
+      expect((await request(app).post(`/api/leases/${id}/clauses`).send({ templateId: "assigned-parking-space" })).status).toBe(201);
+      expect((await request(app).get(url)).body.warnings).toEqual([expect.stringMatching(/can't be in the lease/)]);
+    });
+
     it("leaves the lead pamphlet off a lease without the lead disclosure", async () => {
       await prisma.property.update({ where: { id: property.id }, data: { yearBuilt: 1995 } });
       const created = await request(app).post("/api/leases").send({ propertyId: property.id, startDate: "2027-01-01", monthlyRent: "1500.00" });

@@ -373,7 +373,10 @@ function storedMonthlyFees({ lease }) {
   const f = lease.facts || {};
   const out = [];
   if (Number(lease.petRentAmount) > 0) out.push({ name: "pet rent", amount: Number(lease.petRentAmount), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for keeping the approved pets" });
-  if (f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
+  // California's unbundled parking (Civ. Code § 1947.1(b)(1)): the fee is in
+  // the separate parking agreement, never the lease.
+  const unbundled = (lease.leaseClauses || []).some((c) => (c.standsInFor || c.sourceTemplateId) === "unbundled-parking-ca" && !c.deleted);
+  if (!unbundled && f.parkingCharged === true && Number(f.parkingFeePerSpace) > 0 && Number(f.parkingAssigned) > 0)
     out.push({ name: "parking fee", amount: Number(f.parkingFeePerSpace) * Number(f.parkingAssigned), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the assigned parking" });
   if (Number(f.storageUnitFee) > 0) out.push({ name: "storage unit fee", amount: Number(f.storageUnitFee), frequency: "MONTHLY", required: true, due: "WITH_RENT", purpose: "for the storage unit" });
   return out;
@@ -1175,6 +1178,9 @@ function buildVariableContext({ lease, property, entity, tenants, occupants = []
     previous_lease_end_date: formatDate(lease.renews?.endDate),
     deposit_carried_over: carriedOver(lease.renews),
     tenant_names: renters.length > 0 ? renters.map(fullName).join(", ") : null,
+    // A space for each tenant's initials, one per line (North Dakota's
+    // extended notice, N.D.C.C. § 47-16-15(4); 2026-12-07).
+    tenant_initials: renters.length > 0 ? renters.map((t) => `${fullName(t)}: ______`).join("\n") : null,
     // Filled only when every tenant has one, so no tenant is silently left out.
     tenant_email: joinOrNull(renters.map((t) => t.email)),
     tenant_emergency_contact_name: primary?.emergencyContactName || null,
@@ -1307,6 +1313,7 @@ const SOURCE = {
   start_date: ["Start date", "this lease"],
   end_date: ["End date", "this lease"],
   tenant_names: ["Tenant names", "this lease's Tenants"],
+  tenant_initials: ["Tenant initials", "this lease's Tenants"],
   tenant_email: ["Tenant email (every tenant)", "the tenant's page"],
   tenant_emergency_contact_name: ["Tenant's emergency contact", "the tenant's page"],
   tenant_emergency_contact_phone: ["Tenant's emergency contact phone", "the tenant's page"],

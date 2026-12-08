@@ -172,6 +172,84 @@ function placementFor(clause) {
 // The order "top" and "firstPage" clauses print in.
 const PLACEMENT_ORDER = Object.keys(CLAUSE_PLACEMENT);
 
+// Clauses the law wants as a document of their own, signed apart from the
+// lease (phase 3, Taylor, 2026-12-07: "own document"). The lease prints the
+// clause's title and one line saying so (`kind` picks it); the text prints as
+// its own document from the lease page's "Give the tenant" item, the one whose
+// `clauses` list this clause (writtenDocuments.js clauseWriter). Each cites
+// the law that keeps it out of the lease.
+//   kind: what the lease prints in its place (SEPARATE_LINES): "disclosure"
+//         (given to the tenant), "agreement" (signed by both), "addendum",
+//         "rider", "authorization" (signed by the tenant), or "omit" (nothing
+//         at all: a notice the law keeps out of the lease, or an agreement
+//         made after it). `line` overrides the kind's line.
+//   also: true keeps the clause in the lease as it is (the law wants it there,
+//         or allows it there but due earlier) and also prints it on its own.
+//   ownPage: true instead keeps the clause in the lease on a page of its own,
+//         where the law allows that in place of a separate document.
+// Most chore agreements need a separate writing only for a unit that isn't a
+// single-family residence; a separate signed writing is lawful for every unit,
+// so they're always printed on their own (2026-12-07).
+const CLAUSE_SEPARATE = {
+  // Agreements signed by both, apart from the lease.
+  "maintenance-allocation-az": { kind: "agreement", cite: "A.R.S. § 33-1324(D) (a separate writing signed by the parties)" },
+  "maintenance-allocation-de": { kind: "agreement", cite: "25 Del. C. § 5305(c) (a conspicuous writing, separate from the rental agreement)" },
+  "maintenance-allocation-ia": { kind: "agreement", cite: "Iowa Code § 562A.15(3) (a separate writing signed by the parties)" },
+  "maintenance-allocation-ks": { kind: "agreement", cite: "K.S.A. 58-2553(c) (a separate written agreement signed by the parties); AS 34.03.100(d) (a separate writing signed by the parties)" },
+  "maintenance-allocation-ky": { kind: "agreement", cite: "KRS 383.595(4) (a separate writing signed by the parties)" },
+  "maintenance-allocation-mt": { kind: "agreement", cite: "Mont. Code Ann. § 70-24-303(4)(a) (a separate writing signed by the parties)" },
+  "maintenance-allocation-nd": { kind: "agreement", cite: "N.D.C.C. § 47-16-13.1(5) (a separate writing signed by the parties)" },
+  "maintenance-allocation-nm": { kind: "agreement", cite: "NMSA 1978, § 47-8-20(D)(1) (a separate writing signed by the parties)" },
+  "tenant-repair-agreement-al": { kind: "agreement", cite: "Ala. Code § 35-9A-204(d)(1) (a separate writing signed by the parties)" },
+  "tenant-repair-agreement-ok": { kind: "agreement", cite: "41 O.S. § 118(B) (a conspicuous writing independent of the rental agreement)" },
+  "tenant-repair-agreement-tn": { kind: "agreement", cite: "Tenn. Code Ann. § 66-28-304(c)-(d) (the separate agreement)" },
+  "electronic-notice-hi": { kind: "agreement", cite: "HRS § 489E-5(b) (not in a standard form contract that is not an electronic record)", line: "Any agreement to send notices by e-mail is a separate, optional written agreement signed by Landlord and Tenant, apart from this Lease; it is not a part of this Lease." },
+  "heat-agreement-me": { kind: "agreement", cite: "Me. Rev. Stat. tit. 14, § 6021(6-A)(A) (a separate written document, apart from the lease, at least 12-point type)" },
+  // Made after the lease is signed, so the lease says nothing about it.
+  "tenant-repair-agreement-nc": { kind: "omit", cite: "N.C. Gen. Stat. § 42-42(b) (a subsequent written contract)" },
+  // Notices the law keeps out of the lease.
+  "scheduled-services-notice-al": { kind: "omit", cite: "Ala. Code § 35-9A-303(d) (separate from the lease)" },
+  "showing-access-notice-al": { kind: "omit", cite: "Ala. Code § 35-9A-303(b)(4) (separate from the rental agreement, signed by the tenant)" },
+  // Disclosures given apart from the lease.
+  "flood-disclosure-fl": { kind: "disclosure", cite: "Fla. Stat. § 83.512 (a separate document, at or before execution)" },
+  "flood-disclosure-vt": { kind: "disclosure", cite: "9 V.S.A. § 4466(a) (a separate written document, at or before execution)" },
+  "meth-contamination-disclosure-ky": { kind: "disclosure", cite: "KRS 224.1-410(10); 902 KAR 47:200 (a signed and dated statement the owner keeps)" },
+  "water-sewer-billing-disclosure-in": { kind: "disclosure", cite: "Ind. Code § 8-1-2-1.2(l)-(m) (a separate writing signed by the tenant)" },
+  "nrp-deposit-withholding-wi": { kind: "disclosure", cite: "Wis. Stat. § 704.28(2) (a separate written document entitled NONSTANDARD RENTAL PROVISIONS)", line: "This provision is in the separate document entitled NONSTANDARD RENTAL PROVISIONS, apart from this Lease." },
+  "nrp-entry-wi": { kind: "disclosure", cite: "Wis. Admin. Code ATCP § 134.09(2)(c) (the NONSTANDARD RENTAL PROVISIONS document)", line: "This provision is in the separate document entitled NONSTANDARD RENTAL PROVISIONS, apart from this Lease." },
+  "utility-notice-authorization-wi": { kind: "authorization", cite: "Wis. Stat. § 196.643(3)(b) (the authorization in a separate written document)" },
+  // Addenda and riders the law has signed on their own.
+  "early-termination-addendum-fl": { kind: "addendum", cite: "Fla. Stat. § 83.595(4) (a separate addendum, signed by the tenant at the time the rental agreement is made)" },
+  "electronic-notice-addendum-fl": { kind: "addendum", cite: "Fla. Stat. § 83.505 (a separate addendum)" },
+  "showing-notice-waiver-de": { kind: "addendum", cite: "25 Del. C. § 5509(b) (a signed addendum or other separate signed document)" },
+  "flood-risk-disclosure-nj": { kind: "rider", cite: "N.J.S.A. 46:8-50 (a separate rider, individually signed, not less than 12-point)" },
+  "lead-in-drinking-water-disclosure-nj": { kind: "rider", cite: "N.J.S.A. 58:12A-12.3c(e) (a separate notice or a separate rider, individually signed, not less than 12-point)" },
+  // In the lease and also on its own.
+  "conversion-statement-nj": { also: true, cite: "N.J.S.A. 2A:18-61.9 (a separate statement at application, and the first clause of the lease)" },
+  "cic-notice-ct": { also: true, cite: "Conn. Gen. Stat. § 47a-3e (written notice before entering into the rental agreement)" },
+  "flood-disclosure-ga": { also: true, cite: "O.C.G.A. § 44-7-20 (written notice before the lease is entered into)" },
+  "nonrefundable-deposit-notice-wy": { also: true, cite: "W.S. 1-21-1207 (the rental agreement states it, and written notice is given when the deposit is taken)" },
+  "formaldehyde-health-notice-mn": { also: true, cite: "Minn. Stat. § 325F.18, subd. 2 (a separate writing included with the housing unit)" },
+  // A page of its own in the lease.
+  "lead-disclosure-ri": { ownPage: true, cite: "216-RICR-50-15-3.5.3(A)(3)(e) (a stand-alone document or its own separate page when included in a written lease)" },
+};
+
+// The line the lease prints in a separate clause's place.
+const SEPARATE_LINES = {
+  disclosure: "Landlord gives Tenant this disclosure as a separate document, apart from this Lease, and Tenant signs it to acknowledge receipt.",
+  agreement: "Any agreement on this subject is a separate written document signed by Landlord and Tenant, apart from this Lease; it is not a part of this Lease.",
+  addendum: "This is a separate addendum, signed by Landlord and Tenant apart from this Lease.",
+  rider: "This is a separate rider, signed by Tenant apart from this Lease.",
+  authorization: "Any authorization on this subject is a separate written document signed by Tenant, apart from this Lease.",
+  omit: null,
+};
+const separateLine = (rule) => rule?.line || SEPARATE_LINES[rule?.kind] || null;
+
+function separateFor(clause) {
+  const key = ruleKeyFor(clause);
+  return (key && CLAUSE_SEPARATE[key]) || null;
+}
+
 // The provided clause whose rule a lease clause follows: a copy stands in for
 // it, a provided one is it.
 function ruleKeyFor(clause) {
@@ -223,4 +301,4 @@ function runsFor(clause, text, base = { size: 12 }) {
   return { runs, box: Boolean(whole.box), titleSize: Math.max(base.size, whole.size || 0), missing };
 }
 
-module.exports = { CLAUSE_FORMATTING, CLAUSE_PLACEMENT, PLACEMENT_ORDER, formatFor, placementFor, runsFor, ruleKeyFor };
+module.exports = { CLAUSE_FORMATTING, CLAUSE_PLACEMENT, CLAUSE_SEPARATE, SEPARATE_LINES, separateLine, PLACEMENT_ORDER, formatFor, placementFor, separateFor, runsFor, ruleKeyFor };

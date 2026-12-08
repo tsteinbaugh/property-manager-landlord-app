@@ -13,7 +13,8 @@ const formatDay = (d) => (d ? new Date(d).toLocaleDateString("en-US", { year: "n
 
 // `copies`: a form the law has the landlord hand over more than once (Michigan's
 // two blank checklists) prints whole, each copy from a new page.
-// A paragraph's `size` sets its type size (a notice the law sets in 12 point).
+// A paragraph's `size` sets its type size; the body is 12 point, the lease's
+// base (Taylor, 2026-12-07; Maine's heat agreement needs at least 12).
 function buildWrittenDocumentPdf({ title, paragraphs, property, entity, tenants, lease, copies = 1, generatedAt = new Date(), timeZone = null }) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ margin: 54, bufferPages: true });
@@ -40,7 +41,7 @@ function buildWrittenDocumentPdf({ title, paragraphs, property, entity, tenants,
       doc.moveDown(0.75);
       // A notice the law puts at the top of the first page comes before the facts.
       for (const p of paragraphs.filter((x) => x.top)) {
-        doc.font(p.bold ? "Helvetica-Bold" : "Helvetica").fontSize(p.size || 11).text(p.text, left, doc.y, { width });
+        doc.font(p.bold ? "Helvetica-Bold" : "Helvetica").fontSize(p.size || 12).text(p.text, left, doc.y, { width });
         doc.moveDown(0.5);
       }
 
@@ -53,7 +54,7 @@ function buildWrittenDocumentPdf({ title, paragraphs, property, entity, tenants,
       ];
       for (const [label, value] of facts) {
         if (!value) continue;
-        doc.font("Helvetica-Bold").fontSize(10).text(`${label}: `, { continued: true }).font("Helvetica").text(value);
+        doc.font("Helvetica-Bold").fontSize(12).text(`${label}: `, { continued: true }).font("Helvetica").text(value);
       }
       doc.moveDown(0.5);
 
@@ -66,7 +67,7 @@ function buildWrittenDocumentPdf({ title, paragraphs, property, entity, tenants,
           continue;
         }
         room(30);
-        doc.font(p.bold ? "Helvetica-Bold" : "Helvetica").fontSize(p.size || 11).text(p.text, left, doc.y, { width });
+        doc.font(p.bold ? "Helvetica-Bold" : "Helvetica").fontSize(p.size || 12).text(p.text, left, doc.y, { width });
         doc.moveDown(0.4);
       }
 

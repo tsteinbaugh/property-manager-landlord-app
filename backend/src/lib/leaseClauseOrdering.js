@@ -1,5 +1,5 @@
 const { CLAUSE_GROUPS } = require("./clauseGroups");
-const { placementFor, ruleKeyFor, PLACEMENT_ORDER } = require("./clauseFormatting");
+const { placementFor, separateFor, ruleKeyFor, PLACEMENT_ORDER } = require("./clauseFormatting");
 
 // Clauses the law puts on the first page or immediately above the signatures
 // print there only, without a section number (Taylor, 2026-12-07: a lease
@@ -8,6 +8,10 @@ const { placementFor, ruleKeyFor, PLACEMENT_ORDER } = require("./clauseFormattin
 const FIRST_PAGE = "First page of the lease";
 const ABOVE_SIGNATURES = "Immediately above the signatures";
 const FRONT = ["top", "firstPage", "withMoney"];
+// A clause the law keeps out of the lease entirely (clauseFormatting.js
+// CLAUSE_SEPARATE kind "omit"): listed last on screen, never numbered or printed.
+const NOT_IN_LEASE = "Its own document, not printed in the lease";
+const omitted = (c) => separateFor(c)?.kind === "omit";
 
 // Sorts a lease's clauses by (group's position in the fixed list, attach
 // order) and labels each with its computed section number — e.g. the 2nd
@@ -33,7 +37,8 @@ function orderAndLabelClauses(leaseClauses) {
     .filter((c) => placeOf(c) === "aboveSignatures")
     .sort(byPlacement)
     .map((c) => ({ ...c, group: ABOVE_SIGNATURES, ownGroup: c.group, sectionLabel: null }));
-  const sorted = leaseClauses.filter((c) => !placeOf(c)).sort((a, b) => {
+  const apart = leaseClauses.filter((c) => !placeOf(c) && omitted(c)).map((c) => ({ ...c, group: NOT_IN_LEASE, ownGroup: c.group, sectionLabel: null }));
+  const sorted = leaseClauses.filter((c) => !placeOf(c) && !omitted(c)).sort((a, b) => {
     const groupDiff = CLAUSE_GROUPS.indexOf(a.group) - CLAUSE_GROUPS.indexOf(b.group);
     return groupDiff !== 0 ? groupDiff : a.order - b.order;
   });
@@ -62,7 +67,7 @@ function orderAndLabelClauses(leaseClauses) {
     indexInGroup += 1;
     return { ...clause, sectionLabel: `${groupPositions.length}.${indexInGroup}` };
   });
-  return [...front, ...numbered, ...back];
+  return [...front, ...numbered, ...back, ...apart];
 }
 
-module.exports = { orderAndLabelClauses, FIRST_PAGE, ABOVE_SIGNATURES };
+module.exports = { orderAndLabelClauses, FIRST_PAGE, ABOVE_SIGNATURES, NOT_IN_LEASE };

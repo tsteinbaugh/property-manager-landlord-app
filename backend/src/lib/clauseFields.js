@@ -552,7 +552,6 @@ const LEASE = {
     ["promisedWorkList", "longtext", "Cleaning and repairs you promise, with dates", "promised_work_list", { help: "Each item with its completion date or period. For example: replace the kitchen faucet by the start date. Or \"None\"." }],
     ["nonrefundableDepositPurpose", "text", "What the nonrefundable part of the deposit pays for", "nonrefundable_deposit_purpose", { ...when("depositNonrefundable", "part"), help: "For example: cleaning and re-keying at move-out." }],
     ["refundableDepositAmount", "money", "Refundable part of the deposit", "refundable_deposit_amount", { ...when("depositNonrefundable", "part"), derivedOnly: true, derivedNote: "The security deposit minus its nonrefundable part, once both are on the lease page." }],
-    ["nonrefundableNoticeDate", "date", "Date you gave the separate written notice", "nonrefundable_notice_date", { help: "The day the deposit was taken." }],
     ["brokerName", "text", "Broker or real estate company", "broker_name", { ...when("brokerUsesFundsHolder", "no"), helpByState: { OK: "The real estate firm providing brokerage services in this lease." } }],
     ["nearbySchoolOrChildCare", "text", "School or child care facility within 1,000 feet", "nearby_school_or_child_care"],
     ["smokingDistanceFeet", "number", "Feet from doors, windows and vents where smoking is banned", "smoking_distance_feet", { help: "For example: 25." }],

@@ -3574,3 +3574,7 @@ Taylor, 2026-11-30: "write the California 396 row". California had no row on the
 
 "Deposit Carried Over From the Earlier Lease", Recommended, tagged in all 56 places: on a lease made with "Renew this lease", the deposits held under the earlier lease carry over to it. A contract term with no statutory text; checked against this place's deposit-at-renewal row in `docs/renewal-research.md` (official text read 2026-12-04). The row's notes list the places whose return clock may start at the old lease's end.
 
+
+## Lease PDF formatting, phase 3 leftovers (Claude Code, 2026-12-07)
+
+Unbundled parking (Civ. Code § 1947.1, read on leginfo.legislature.ca.gov in Chrome): parking at a qualifying residential property "shall not be included in any residential rental agreement and shall be subject to a rental agreement addendum or provided in a separate rental agreement" ((b)(1)). With `unbundled-parking-ca` on a lease, the app now (1) offers a "Give the tenant" item, `parking-agreement-ca`, whose writer makes the separate parking agreement: the spaces and fee from the lease's Parking section, that an unpaid fee "shall not form the basis of any unlawful detainer action" ((d)(1)), and that after the 45th day unpaid the landlord may revoke the space ((d)(2)); it warns if the lease also carries parking clauses; and (2) leaves the parking fee out of the lease's first-page money table. No CSV row changed. The shared-meter item (§ 1940.9) now says "written agreement" (the statute's "mutual written agreement") and that the lease's clause can be it.

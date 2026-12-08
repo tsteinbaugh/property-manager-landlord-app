@@ -4146,3 +4146,7 @@ The renewal and month-to-month research read this place's statutes against offic
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## Lease PDF formatting, phase 2 (Claude Code, 2026-12-07)
+
+`lease-notice-initial-requirement-nd` prints as the last lines of `termination-notice-nd`, untitled and unnumbered (Taylor: directly under the clause), and gives a line for each tenant's initials (`{{tenant_initials}}`) instead of one blank: N.D.C.C. § 47-16-15(4) makes an extended notice period not binding on a lessee who didn't initial it, so with co-tenants each one initials.

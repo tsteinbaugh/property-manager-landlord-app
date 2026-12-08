@@ -1243,6 +1243,22 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 
 ## ✅ Done backlog items
 
+### Moved 2026-12-07
+
+- **Lease PDF formatting, phase 3 leftovers (2026-12-07)**, finished the same day (Taylor: "I'd like to finish the phase 3 backlog items"); items 1 and 3-8, word for word:
+  1. Hawaii's `electronic-notice-hi` must be a "separate and optional agreement" when the lease isn't an electronic record (HRS § 489E-5(b)); it has no "Give the tenant" item, so it still prints in the lease. Add the item and a `CLAUSE_SEPARATE` rule.
+  3. Wyoming's `nonrefundable-deposit-disclosure-wy` says the notice "is attached as an exhibit to this Lease", against the rule that nothing is attached to the lease, and says it was given when the deposit was taken, untrue if that's after signing. Read W.S. 1-21-1207 and redraft.
+  4. Alabama's showing notice: `docs/pdf-formatting.md`'s table says give it no earlier than four months before the lease ends; the item says at signing and the clause reads the four months as the access window. Read Ala. Code § 35-9A-303(b)(4) and settle one reading.
+  5. Montana's `existing-condition-mt` says the statement was given "when this Lease was signed"; the item allows it at move-in. Read Mont. Code Ann. § 70-25-206(1).
+  6. `radon-disclosure-co`'s item links its clause only through `sourceRows`, not `clauses` (harmless today).
+  7. California's shared-meter item says "separate written agreement"; § 1940.9's words quoted in the notes say "mutual written agreement". Check the item's wording.
+  8. The chore agreements needing a separate writing only for a unit that isn't a single-family residence always print separately; a property-type gate could let a single-family home keep them in the lease (not needed: separate is lawful everywhere).
+  The last item, word for word:
+- **Lease PDF formatting, phase 3 leftovers (2026-12-07):**
+  1. California's `unbundled-parking-ca`: parking "shall not be included in any residential rental agreement" for qualifying properties (Civ. Code § 1947.1(b)(1)); the separate parking agreement has no text or item. Drafting it needs § 1947.1 read on leginfo.legislature.ca.gov, which refuses the shell; read it in Chrome (not connected 2026-12-07).
+  Done (same day, read in Chrome): the "Give the tenant" item `parking-agreement-ca` with a writer (`writtenDocuments.js`) shows when the lease has the Unbundled Parking clause; it fills the spaces and fee from the lease's Parking section, says an unpaid fee isn't grounds for eviction and that after 45 days unpaid the landlord may take back the space, and warns when the lease also has parking clauses; the lease's money table leaves the parking fee out then.
+  Done: 1, Hawaii's e-mail agreement prints as its own document (new item `electronic-notice-agreement-hi`); 3, Wyoming's paragraph redrafted after reading W.S. 1-21-1207, and the notice prints from its item; 4, the Alabama item says to give the notice within the last four months (meets both readings); 5, Montana's clause redrafted after reading § 70-25-206; 6, by design (a `clauses` list would hide the item once the clause is unticked), noted on the item; 7, the item now says "written agreement" and that the lease clause can be it; 8, not needed: a separate writing is lawful everywhere.
+
 ### Moved 2026-12-06
 
 - **Node 22 before January 2027 (2026-12-03):** the AWS SDK the backend uses for R2 warns that versions published after the first week of January 2027 need Node 22 or later; the VM runs Node 20.19. Upgrade Node (and check the backend tests) before updating that package, and pick Node 22+ when hosting is set up. Done 2026-12-06 (Node 22.23.5; see the build log).

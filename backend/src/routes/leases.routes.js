@@ -13,6 +13,8 @@ const { moneyBlock } = require("../lib/leaseSummary");
 const { isValidGroup } = require("../lib/clauseGroups");
 const { CLAUSE_TEMPLATES } = require("../lib/clauseTemplates");
 const { buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, derivedFacts } = require("../lib/clauseVariables");
+const { formatFor, ruleKeyFor, separateFor } = require("../lib/clauseFormatting");
+const { TENANT_DOCUMENTS } = require("../lib/tenantDocumentsData");
 const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
@@ -389,6 +391,9 @@ function computeLeaseFields(lease) {
       resolvedBodyText: clause.frozenText ?? clause.bodyText,
       terms: [],
       required: isRequiredClause(clause),
+      // Printed as its own document, or on its own page (phase 3).
+      printsAs: printsAs(clause),
+      printsFrom: printsFrom(clause, lease.property?.state),
       library: null,
     }));
     return { ...lease, leaseClauses, clauseVariables: clauseVariablesOf(leaseClauses), clauseBlanks: [], derivedFacts: {}, conditionsToConfirm: [], clausesToReview: [], tenantDocuments: givenDocuments(lease) };
@@ -400,6 +405,9 @@ function computeLeaseFields(lease) {
     resolvedBodyText: substituteVariables(clause.bodyText, context, { named: true }),
     terms: clauseTerms(clause.bodyText, lease.property?.state),
     required: isRequiredClause(clause),
+    // Printed as its own document, or on its own page (phase 3).
+    printsAs: printsAs(clause),
+      printsFrom: printsFrom(clause, lease.property?.state),
   }));
   const pending = conditionsToConfirm(lease);
   return {
@@ -441,6 +449,24 @@ function fileTime(date, timeZone) {
 
 // What a draft's clauses are filled in from: its own linked records, with the
 // property's changeable answers counted only once confirmed for this lease.
+// The "Give the tenant" item a separate clause prints from, for the
+// builder's link to it.
+function printsFrom(clause, state) {
+  const rule = separateFor(clause);
+  if (!rule || rule.ownPage) return null;
+  return TENANT_DOCUMENTS.find((d) => d.states.includes(state) && (d.clauses || []).includes(ruleKeyFor(clause)))?.id || null;
+}
+
+// Where a clause prints when the law keeps it apart (phase 3, 2026-12-07).
+function printsAs(clause) {
+  const rule = separateFor(clause);
+  if (!rule) return null;
+  if (rule.kind === "omit") return "OMITTED";
+  if (rule.kind) return "SEPARATE";
+  if (rule.also) return "ALSO";
+  return rule.ownPage ? "OWN_PAGE" : null;
+}
+
 function leaseContext(lease) {
   const property = gateConditions(lease).property;
   const entity = lease.property?.entity;
@@ -1290,9 +1316,25 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const record = await prisma.leaseTenantDocument.findUnique({ where: recordKey(found.lease, found.doc) });
     // A checklist of what the landlord owns in the unit lists Property Specs' items.
     const specItems = writer.needsSpecs ? await specItemsFor(prisma, found.lease.propertyId) : [];
-    return { ...found, writer, property, record, specItems };
+    // A document printed from a lease clause (phase 3): that clause, filled in
+    // as the lease prints it.
+    let clauses = [];
+    if (writer.fromClauses) {
+      const full = await prisma.lease.findUnique({ where: { id: found.lease.id }, include: leaseInclude });
+      const { context } = leaseContext(full);
+      clauses = orderAndLabelClauses(currentClauses(full))
+        .filter((c) => writer.fromClauses.includes(ruleKeyFor(c)))
+        .map((lc) => ({ title: lc.title, text: substituteVariables(lc.bodyText, context), bold: Boolean(formatFor(lc)?.whole?.bold) }));
+    }
+    // A writer that warns about the lease's other clauses gets their keys.
+    let clauseKeys = [];
+    if (writer.needsClauseKeys) {
+      const full = await prisma.lease.findUnique({ where: { id: found.lease.id }, include: leaseInclude });
+      clauseKeys = currentClauses(full).map(ruleKeyFor);
+    }
+    return { ...found, writer, property, record, specItems, clause: clauses[0] || null, clauses, clauseKeys };
   }
-  const writtenCtx = (w) => ({ property: w.property, lease: w.lease, specItems: w.specItems });
+  const writtenCtx = (w) => ({ property: w.property, lease: w.lease, specItems: w.specItems, clause: w.clause, clauses: w.clauses, clauseKeys: w.clauseKeys });
   const sendWritten = (res, w, answers) =>
     res.json({ ...writtenView(w.writer, answers, writtenCtx(w)), writtenAt: w.record?.writtenAt || null, hasPdf: Boolean(w.record?.writtenDocumentKey) });
   router.get("/:id/tenant-documents/:documentId/written", async (req, res) => {
@@ -1314,6 +1356,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const answers = w.record?.writtenAnswers || {};
     const view = writtenView(w.writer, answers, writtenCtx(w));
     if (view.left.length) return res.status(400).json({ error: "Answer every question first." });
+    if (view.blocked) return res.status(400).json({ error: view.blocked });
     const lts = await prisma.leaseTenant.findMany({ where: { leaseId: w.lease.id, role: { not: "GUARANTOR" } }, include: { tenant: { select: { firstName: true, lastName: true } } } });
     const tenants = lts.map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim());
     const pdf = await buildWrittenDocumentPdf({ title: view.title, paragraphs: view.paragraphs, copies: view.copies, property: w.property, entity: w.property.entity, tenants, lease: w.lease, timeZone: req.body?.timeZone });
@@ -1322,7 +1365,9 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     // Michigan's move-out checklist must be the identical form, so the items
     // printed are kept with the answers (michiganTerminationChecklist).
     const keptItems = w.writer.needsSpecs ? { writtenAnswers: { ...answers, _items: w.specItems.map(({ specType, specId, room, name }) => ({ specType, specId, room, name })) } } : {};
-    await prisma.leaseTenantDocument.update({ where: recordKey(w.lease, w.doc), data: { writtenDocumentKey: key, writtenAt: new Date(), ...keptItems } });
+    // A document with no questions (one printed from a lease clause) has no record yet.
+    const made = { writtenDocumentKey: key, writtenAt: new Date(), ...keptItems };
+    await prisma.leaseTenantDocument.upsert({ where: recordKey(w.lease, w.doc), create: { leaseId: w.lease.id, documentId: w.doc.id, ...made }, update: made });
     res.json({ downloadUrl: await r2.getDownloadUrl(key, `${w.doc.id}.pdf`) });
   });
 

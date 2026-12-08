@@ -3,7 +3,7 @@ const path = require("path");
 const PDFDocument = require("pdfkit");
 const SVGtoPDF = require("svg-to-pdfkit");
 const { PDFDocument: PdfLibDocument } = require("pdf-lib");
-const { runsFor, placementFor, ruleKeyFor, PLACEMENT_ORDER } = require("./clauseFormatting");
+const { runsFor, placementFor, separateFor, separateLine, ruleKeyFor, PLACEMENT_ORDER } = require("./clauseFormatting");
 const { moneyBlock, moneyLines } = require("./leaseSummary");
 
 // The lease's type size, in points, for every word of it (Taylor, 2026-12-07:
@@ -285,7 +285,8 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
     }
 
     // The numbered clauses; the placed ones print only where the law puts them.
-    const bodyClauses = clauses.filter((c) => !placementFor(c)?.place);
+    // A clause the law keeps out of the lease entirely ("omit") isn't printed.
+    const bodyClauses = clauses.filter((c) => !placementFor(c)?.place && separateFor(c)?.kind !== "omit");
     if (bodyClauses.length > 0) {
       doc.font("Helvetica-Bold").fontSize(H(BODY_SIZE + 2)).text("Clauses");
       doc.moveDown(0.5);
@@ -293,6 +294,8 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
       let currentGroup = null;
       let groupNumber = 0;
       for (const clause of bodyClauses) {
+        // A clause on a page of its own starts one, before any heading.
+        if (separateFor(clause)?.ownPage && doc.y > doc.page.margins.top + 1) doc.addPage();
         if (clause.group !== currentGroup) {
           currentGroup = clause.group;
           groupNumber += 1;
@@ -305,6 +308,21 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
         // clause (clauseFormatting.js, 2026-12-07). A clause followed by a
         // joined one leaves no gap before it.
         const next = bodyClauses[bodyClauses.indexOf(clause) + 1];
+        const separate = separateFor(clause);
+        if (separate?.kind) {
+          // Its own document (phase 3): the title and one line here; the
+          // text prints from its "Give the tenant" item.
+          doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text(`${clause.sectionLabel} ${clause.title}`, doc.page.margins.left);
+          doc.font("Helvetica").fontSize(BODY_SIZE).text(separateLine(separate), { align: "justify" });
+          doc.moveDown(1);
+          continue;
+        }
+        if (separate?.ownPage) {
+          // A page of its own, where the law allows that instead.
+          drawClause(clause);
+          if (next) doc.addPage();
+          continue;
+        }
         drawClause(clause);
         if (next?.joinedTo) doc.y -= doc.currentLineHeight(true) * 0.5;
         else doc.moveDown(0.25);

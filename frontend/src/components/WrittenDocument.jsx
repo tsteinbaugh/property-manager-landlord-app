@@ -78,6 +78,11 @@ export default function WrittenDocument({ api, leaseId, documentId, writtenAt, o
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
       <p className="font-medium text-stone-800">{view.title}</p>
+      {view.fromClause && (
+        <p className="text-stone-600">
+          The law keeps this out of the lease, so the lease's "{view.fromClause}" clause prints here as its own document to sign. Change its text or answers in the Lease Builder.
+        </p>
+      )}
       {view.questions
         .filter((q) => q.shown)
         .map((q) =>
@@ -118,7 +123,7 @@ export default function WrittenDocument({ api, leaseId, documentId, writtenAt, o
       </details>
       {error && <p className="text-red-700">{error}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" disabled={busy || view.left.length > 0} onClick={makePdf} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+        <button type="button" disabled={busy || view.left.length > 0 || Boolean(view.blocked)} onClick={makePdf} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
           {busy ? "Making…" : "Make the PDF to print and sign"}
         </button>
         {view.left.length > 0 && <span className="text-xs text-amber-800">{view.left.length} left to answer</span>}

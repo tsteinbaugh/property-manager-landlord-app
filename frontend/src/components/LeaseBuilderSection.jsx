@@ -306,6 +306,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                     {clause.sectionLabel ? `${clause.sectionLabel} ` : ""}{clause.title}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{clause.resolvedBodyText}</p>
+                  <PrintsAs clause={clause} />
                 </div>
               </div>
             );
@@ -480,6 +481,7 @@ export default function LeaseBuilderSection({ lease, onChange, applicability }) 
                     )}
                     {clause.library && <LibraryChange clause={clause} onReview={(action) => handleReview(clause.id, action)} onRemove={() => handleRemove(clause.id)} />}
                     <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-stone-600">{clause.resolvedBodyText}</p>
+                  <PrintsAs clause={clause} />
                     <ClauseTerms clause={clause} lease={lease} onSaved={onChange} />
                     <AboutClause
                       template={templatesById.get(clause.sourceTemplateId || clause.standsInFor)}
@@ -859,4 +861,23 @@ export function wordDiff(before, after) {
   while (i < n) push("removed", a[i++]);
   while (j < m) push("added", b[j++]);
   return runs;
+}
+
+// Where a clause prints when the law keeps it apart (phase 3, 2026-12-07),
+// with a link to the "Give the tenant" item that prints it.
+function PrintsAs({ clause }) {
+  const note = "mt-2 rounded border border-sky-200 bg-sky-50 px-2 py-1 text-xs text-sky-900";
+  const link = clause.printsFrom ? (
+    <a href={`#give-tenant-${clause.printsFrom}`} className="font-medium text-sky-800 underline">
+      Make it under Give the tenant
+    </a>
+  ) : null;
+  if (clause.printsAs === "SEPARATE")
+    return <p className={note}>The law wants this as its own document, signed apart from the lease. The lease prints only its title and a line saying so. {link}</p>;
+  if (clause.printsAs === "OMITTED")
+    return <p className={note}>The law keeps this out of the lease, so the lease doesn't print it at all; give it on its own when it's due. {link}</p>;
+  if (clause.printsAs === "ALSO")
+    return <p className={note}>Prints in the lease, and the law also has you give it before the lease is signed. {link}</p>;
+  if (clause.printsAs === "OWN_PAGE") return <p className={note}>Prints on a page of its own in the lease, as the law asks.</p>;
+  return null;
 }

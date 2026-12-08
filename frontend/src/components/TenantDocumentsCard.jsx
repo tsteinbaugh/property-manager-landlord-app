@@ -199,7 +199,7 @@ export default function TenantDocumentsCard({ api, lease, onChange, moveIn = nul
           <h4 className="font-semibold text-stone-800">{label}</h4>
           <ul className="divide-y divide-stone-100">
             {list.map((d) => (
-              <li key={d.id} className="space-y-1 py-2">
+              <li key={d.id} id={`give-tenant-${d.id}`} className="scroll-mt-24 space-y-1 py-2">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="font-medium text-stone-800">
                     {d.done ? "✓ " : ""}

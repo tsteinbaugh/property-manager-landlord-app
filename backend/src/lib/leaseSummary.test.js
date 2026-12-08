@@ -48,4 +48,12 @@ describe("first page money block", () => {
     const lines = moneyLines(moneyBlock({ lease: { startDate: "2027-01-01", monthlyRent: 1200, facts: { chargesFees: false }, fees: [] }, property: { state: "CO" } }));
     expect(find(lines, "Total monthly payment (base rent only)").value).toBe("$1,200.00");
   });
+
+  it("leaves California's unbundled parking fee out of the lease (Civ. Code § 1947.1(b)(1), 2026-12-07)", () => {
+    const parked = { ...lease, facts: { ...lease.facts, parkingAssigned: 1, parkingCharged: true, parkingFeePerSpace: 75 } };
+    const ca = { ...property, state: "CA" };
+    expect(find(moneyLines(moneyBlock({ lease: parked, property: ca })), "Parking fee")).toBeTruthy();
+    const unbundled = { ...parked, leaseClauses: [{ sourceTemplateId: "unbundled-parking-ca" }] };
+    expect(find(moneyLines(moneyBlock({ lease: unbundled, property: ca })), "Parking fee")).toBeUndefined();
+  });
 });
