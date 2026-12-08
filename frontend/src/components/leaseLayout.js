@@ -18,8 +18,11 @@ function renewalNotes(lease) {
   if (lease.property?.state === "PR")
     return ["In Puerto Rico, the lease continues on the same terms after its end date until either of you gives notice (Civil Code art. 1335). For a new fixed term, renew with a new lease."];
   const g = lease.renewal?.guide;
-  if (!g?.autoRenewal) return [];
-  const lines = [{ text: `This lease renews itself ${g.autoRenewal.monthly ? "month to month" : "for a further term"} on ${formatDay(g.autoRenewal.renewsOn)} unless notice is given.` }];
+  // Renewals recorded under "Did it renew?", and what their rent may need.
+  const recorded = (lease.renewal?.periods || []).map((p) => ({ text: `Renewed itself from ${formatDay(p.startDate)} to ${formatDay(p.endDate)} at $${Number(p.monthlyRent).toLocaleString("en-US", { minimumFractionDigits: 2 })} a month (Rent Tracker bills it; the signed lease doesn't change).` }));
+  const warned = (lease.renewal?.periodWarnings || []).map((w) => ({ text: w, warn: true }));
+  if (!g?.autoRenewal) return [...recorded, ...warned];
+  const lines = [...recorded, ...warned, { text: `This lease renews itself ${g.autoRenewal.monthly ? "month to month" : "for a further term"} on ${formatDay(g.autoRenewal.renewsOn)} unless notice is given.` }];
   for (const d of g.deadlines.filter((x) => x.autoRenewal))
     lines.push({ text: `${d.label}: ${d.from ? `${formatDay(d.from)} to ${formatDay(d.by)}` : `by ${formatDay(d.by)}`}${d.passed ? " (passed)" : ""}.`, passed: d.passed });
   return lines;

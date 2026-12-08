@@ -50,7 +50,10 @@ router.get("/", async (req, res) => {
         loadRentTrackerIncomes(lease.id),
         prisma.lateFeeWaiver.findMany({ where: { leaseId: lease.id } }),
       ]);
-      const rows = buildRentTracker({ lease, incomes, waivers, today: new Date() });
+      // Months not yet due aren't owed (2026-12-08: a lease's later months were
+      // counted, so "Rent overdue" showed the whole term).
+      const allRows = buildRentTracker({ lease, incomes, waivers, today: new Date() });
+      const rows = allRows.filter((r) => r.status !== "UPCOMING");
       const totalOwed = Math.round(rows.reduce((sum, r) => sum + Math.max(0, r.balance), 0) * 100) / 100;
       const rentOwed = Math.round(rows.reduce((sum, r) => sum + r.rentBalance, 0) * 100) / 100;
       const feesOwed = Math.round(rows.reduce((sum, r) => sum + r.feeBalance, 0) * 100) / 100;
@@ -59,7 +62,7 @@ router.get("/", async (req, res) => {
       return {
         propertyId: lease.propertyId,
         leaseId: lease.id,
-        status: summarizeRentStatus(rows),
+        status: summarizeRentStatus(allRows),
         totalOwed,
         rentOwed,
         feesOwed,

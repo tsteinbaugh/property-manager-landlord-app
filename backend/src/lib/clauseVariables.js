@@ -164,6 +164,11 @@ const DERIVE = {
     from: "the New Jersey Department of Human Services",
     get: () => "dial 2-1-1, or text your ZIP code to 898-211, or visit www.nj211.org",
   },
+  // The same instructions for the Spanish notice (55:13A-7.19(c), 2026-12-08).
+  socialServicesHotlineInstructionsEs: {
+    from: "the New Jersey Department of Human Services",
+    get: () => "marque 2-1-1, o envíe su código postal por mensaje de texto al 898-211, o visite www.nj211.org",
+  },
   landlordPhone: { from: "the owner's page", get: ({ entity }) => entity?.contactPhone || null },
   // Only a number known to take texts (Taylor, 2026-11-27).
   landlordMobileNumber: { from: "the owner's page", get: ({ entity }) => (entity?.contactPhoneTexts === true ? entity.contactPhone || null : null) },

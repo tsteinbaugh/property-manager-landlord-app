@@ -8,7 +8,7 @@ const inOptions = [...PROPERTY_FIELDS, ...LEASE_FIELDS].flatMap((q) => (q.option
 const context = (propertyFacts = {}, leaseFacts = {}) =>
   buildVariableContext({ lease: { facts: leaseFacts }, property: { facts: propertyFacts }, entity: null, tenants: [] });
 
-const STATEWIDE = ["petEvictionFactSheetLink", "sexOffenderRegistryPhone", "sexOffenderRegistryWebsite", "socialServicesHotlineInstructions"];
+const STATEWIDE = ["petEvictionFactSheetLink", "sexOffenderRegistryPhone", "sexOffenderRegistryWebsite", "socialServicesHotlineInstructions", "socialServicesHotlineInstructionsEs"];
 
 describe("clauseFields", () => {
   it("gives every variable in the provided clauses a field or a known source", () => {

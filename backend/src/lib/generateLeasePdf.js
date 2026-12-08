@@ -3,7 +3,7 @@ const path = require("path");
 const PDFDocument = require("pdfkit");
 const SVGtoPDF = require("svg-to-pdfkit");
 const { PDFDocument: PdfLibDocument } = require("pdf-lib");
-const { runsFor, placementFor, separateFor, separateLine, ruleKeyFor, recitalFor, PLACEMENT_ORDER } = require("./clauseFormatting");
+const { CLAUSE_FORMATTING, runsFor, printedTitle, placementFor, separateFor, separateLine, ruleKeyFor, recitalFor, PLACEMENT_ORDER } = require("./clauseFormatting");
 const { moneyBlock, moneyLines } = require("./leaseSummary");
 
 // The lease's type size, in points, for every word of it (Taylor, 2026-12-07:
@@ -170,10 +170,21 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
         doc.moveDown(0.75);
         return;
       }
-      doc.font("Helvetica-Bold").fontSize(double ? 2 * BODY_SIZE : doubled ? BODY_SIZE : titleSize).text(clause.sectionLabel ? `${clause.sectionLabel} ${clause.title}` : clause.title);
+      doc.font("Helvetica-Bold").fontSize(double ? 2 * BODY_SIZE : doubled ? BODY_SIZE : titleSize).text(clause.sectionLabel ? `${clause.sectionLabel} ${printedTitle(clause)}` : printedTitle(clause));
       drawRuns(doc, sized, { box });
       doc.font("Helvetica").fontSize(BODY_SIZE);
       doc.moveDown(0.75);
+    }
+    // About how tall a clause prints: its title, its text and the gap after.
+    function clauseHeight(clause) {
+      const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+      const { runs } = runsFor(clause, clause.resolvedBodyText || "", { size: BODY_SIZE });
+      const size = Math.max(BODY_SIZE, ...runs.map((r) => r.size));
+      const line = doc.font("Helvetica-Bold").fontSize(BODY_SIZE).currentLineHeight(true);
+      doc.font(runs.some((r) => r.bold) ? "Helvetica-Bold" : "Helvetica").fontSize(size);
+      const text = doc.heightOfString(runs.map((r) => r.text).join(""), { width });
+      doc.font("Helvetica").fontSize(BODY_SIZE);
+      return text + (clause.joinedTo ? 0 : line) + 1.25 * line;
     }
     const onFirstPage = () => doc.bufferedPageRange().count === 1;
 
@@ -296,6 +307,18 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
       for (const clause of bodyClauses) {
         // A clause on a page of its own starts one, before any heading.
         if (separateFor(clause)?.ownPage && doc.y > doc.page.margins.top + 1) doc.addPage();
+        // Kept on one page when it would split and fits on one (2026-12-08): a
+        // clause with the one the law puts right after it (Texas' parking
+        // rules), and a clause the law formats (Connecticut's acknowledgment,
+        // which must follow its fee provision in the same clause).
+        const follower = bodyClauses[bodyClauses.indexOf(clause) + 1];
+        const keepPair = follower && placementFor(follower)?.after && !separateFor(follower)?.kind;
+        const lawFormatted = Boolean(CLAUSE_FORMATTING[ruleKeyFor(clause)]);
+        if ((keepPair || lawFormatted) && !separateFor(clause)?.kind) {
+          const pair = clauseHeight(clause) + (keepPair ? clauseHeight(follower) : 0) + (clause.group !== currentGroup ? 3 : 0) * doc.font("Helvetica").fontSize(BODY_SIZE).currentLineHeight(true);
+          const room = doc.page.height - doc.page.margins.top - doc.page.margins.bottom;
+          if (pair <= room && doc.y + pair > doc.page.height - doc.page.margins.bottom && doc.y > doc.page.margins.top + 1) doc.addPage();
+        }
         if (clause.group !== currentGroup) {
           currentGroup = clause.group;
           groupNumber += 1;
@@ -312,7 +335,7 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
         if (separate?.kind) {
           // Its own document (phase 3): the title and one line here; the
           // text prints from its "Give the tenant" item.
-          doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text(`${clause.sectionLabel} ${clause.title}`, doc.page.margins.left);
+          doc.font("Helvetica-Bold").fontSize(BODY_SIZE).text(`${clause.sectionLabel} ${printedTitle(clause)}`, doc.page.margins.left);
           doc.font("Helvetica").fontSize(BODY_SIZE).text(separateLine(separate), { align: "justify" });
           doc.moveDown(1);
           continue;
@@ -521,6 +544,15 @@ function drawRuns(doc, runs, { box = false } = {}) {
       doc.font(para[0].bold ? "Helvetica-Bold" : "Helvetica").fontSize(para[0].size);
       doc.text("•", x, lineY, { lineBreak: false });
       para[0] = { ...para[0], text: para[0].text.slice(2) };
+    }
+    // pdfkit drops the space a continued run starts with ("PARKING RULES.Landlord"),
+    // so it goes at the end of the run before (2026-12-08).
+    for (let i = 1; i < para.length; i++) {
+      const lead = para[i].text.match(/^\s+/);
+      if (lead) {
+        para[i - 1] = { ...para[i - 1], text: para[i - 1].text + lead[0] };
+        para[i] = { ...para[i], text: para[i].text.slice(lead[0].length) };
+      }
     }
     para.forEach((r, i) => {
       doc.font(r.bold ? "Helvetica-Bold" : "Helvetica").fontSize(r.size);

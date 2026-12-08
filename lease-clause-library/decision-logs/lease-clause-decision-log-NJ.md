@@ -1527,3 +1527,10 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - **Cited:** N.J.S.A. 2A:18-61.1; N.J.S.A. 2A:18-61.3(a); N.J.S.A. 56:8-42.1
 
 ---
+
+## 2026-12-08: the hotline notice in Spanish (Claude Code)
+
+- **Why:** N.J.S.A. 55:13A-7.19(c) says the information in the lease notice (subsection b) "shall be made available in English and Spanish". Whether a Spanish copy handed over outside the lease is enough is for the courts; the cautious course prints the notice in Spanish too.
+- **Read:** 55:13A-7.19 in the official text (STATUTES.TXT, through P.L.2026, c.50); L.2021, c.269, no later amendment.
+- **Change:** `social-services-hotline-lease-notice-nj` adds the Spanish notice right after the English one, in the same bold (subsection b's "prominent boldface type"). The Spanish is Claude Code's translation; the hotline instructions in Spanish are their own filled-in variable (`social_services_hotline_instructions_es`, from the same Department of Human Services guide).
+- **Cited:** N.J.S.A. 55:13A-7.19(b)-(c)

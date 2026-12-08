@@ -132,6 +132,8 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
   const [choice, setChoice] = useState(null);
   const [rent, setRent] = useState("");
   const [renewedEnd, setRenewedEnd] = useState("");
+  // The checks on a higher rent, shown before recording (nothing blocks).
+  const [periodWarnings, setPeriodWarnings] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const g = lease.renewal?.guide || null;
@@ -184,7 +186,16 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
     setBusy(true);
     setError(null);
     try {
-      await api.post(`/api/leases/${lease.id}/renewal-periods`, { endDate: renewedEnd || auto.suggestedEnd, monthlyRent: rent === "" ? undefined : Number(rent) });
+      const body = { endDate: renewedEnd || auto.suggestedEnd, monthlyRent: rent === "" ? undefined : Number(rent) };
+      if (periodWarnings === null) {
+        const checked = await api.post(`/api/leases/${lease.id}/renewal-periods`, { ...body, check: true });
+        if (checked.warnings?.length) {
+          setPeriodWarnings(checked.warnings);
+          return;
+        }
+      }
+      await api.post(`/api/leases/${lease.id}/renewal-periods`, body);
+      setPeriodWarnings(null);
       setOpen(false);
       setChoice(null);
       setRent("");
@@ -308,16 +319,21 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="text-xs text-stone-600">
                     Last day of the renewal
-                    <input type="date" value={renewedEnd || auto.suggestedEnd || ""} min={auto.renewsOn} onChange={(e) => setRenewedEnd(e.target.value)} className="mt-1 block rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                    <input type="date" value={renewedEnd || auto.suggestedEnd || ""} min={auto.renewsOn} onChange={(e) => { setRenewedEnd(e.target.value); setPeriodWarnings(null); }} className="mt-1 block rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
                   </label>
                   <label className="text-xs text-stone-600">
                     Monthly rent (blank keeps {money(auto.currentRent)})
-                    <input type="number" step="0.01" min="0.01" value={rent} onChange={(e) => setRent(e.target.value)} className="mt-1 block w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                    <input type="number" step="0.01" min="0.01" value={rent} onChange={(e) => { setRent(e.target.value); setPeriodWarnings(null); }} className="mt-1 block w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
                   </label>
                   <button type="submit" disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
-                    Record the renewal
+                    {periodWarnings?.length ? "Record it anyway" : "Record the renewal"}
                   </button>
                 </div>
+                {periodWarnings?.map((w) => (
+                  <p key={w} className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    {w}
+                  </p>
+                ))}
               </form>
             ))}
 
@@ -352,7 +368,7 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="text-xs text-stone-600">
                     New monthly rent (blank keeps {money(lease.monthlyRent)})
-                    <input type="number" step="0.01" min="0.01" value={rent} onChange={(e) => setRent(e.target.value)} className="mt-1 block w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                    <input type="number" step="0.01" min="0.01" value={rent} onChange={(e) => { setRent(e.target.value); setPeriodWarnings(null); }} className="mt-1 block w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
                   </label>
                   <button type="submit" disabled={busy} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
                     Make the renewal

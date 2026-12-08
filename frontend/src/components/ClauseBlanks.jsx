@@ -211,7 +211,7 @@ export function ClauseTerms({ clause, lease, onSaved }) {
           <div className="space-y-1">
             {shownNow(facts).map((q) => (
               <p key={q.id} className="text-stone-600">
-                <span className="font-medium text-stone-700">{q.label}:</span>{" "}
+                <span className="font-medium text-stone-700">{String(q.label).replace(/[?:]\s*$/, "")}:</span>{" "}
                 {derived[q.id] &&
                   (derived[q.id].note ? (
                     <span className="text-xs text-amber-700">({derived[q.id].note}) </span>

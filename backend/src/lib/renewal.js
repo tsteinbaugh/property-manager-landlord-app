@@ -284,6 +284,11 @@ function autoRenewalDeadlines({ clauseId, lease, today = new Date() }) {
   }
   const deadline = tenantDays != null ? ymd(addDays(end, -tenantDays)) : null;
   if (deadline) push("leaseTenantNotice", "Tenant's last day to give notice", deadline, null, `After this the lease renews itself unless one of you has given notice (${tenantDays} days before the term ends).`);
+  // The notice of a new rent or changed terms the lease's own clause promises.
+  const changeDays = num(f.renewalChangeNoticeDays);
+  if (changeDays != null) push("leaseChangeNotice", "Your notice of changed terms (this lease)", ymd(addDays(renewalStart, -changeDays)), null, `This lease says changed terms apply to the further term only with written notice at least ${changeDays} days before it begins.`);
+  const rentDays = num(f.renewalRentNoticeDays);
+  if (rentDays != null && deadline) push("leaseRentNotice", "Your notice of a new rent (this lease)", ymd(addDays(deadline, -rentDays)), null, `This lease keeps the rent then in effect unless you give written notice of a different rent at least ${rentDays} days before the tenant's last day to give notice.`);
   const termStart = lease.currentTermStart || lease.startDate;
   const termMonths = termStart ? Math.round(monthsBetween(termStart, renewalStart)) : null;
   for (const [i, r] of (REMINDERS[clauseId] || []).entries()) {
@@ -351,6 +356,24 @@ function renewalWarnings({ state, renewal, prior, tenancyStart = null, carriedOv
   return out;
 }
 
+// A renewal period recorded on the lease ("Did it renew?"): a higher rent is
+// checked like a new lease's (the notice date the place sets, and the one this
+// lease promises). Everything warns, nothing blocks. `before` is the lease as
+// it stood before the period.
+function renewalPeriodWarnings({ state, before, period, tenancyStart = null }) {
+  const oldRent = Number(before.currentRent ?? before.monthlyRent);
+  const newRent = Number(period.monthlyRent);
+  if (!(newRent > oldRent)) return [];
+  const out = [];
+  const guide = renewalGuide({ state, lease: { ...before, monthlyRent: oldRent }, tenancyStart, newRent });
+  const d = guide.deadlines.find((x) => x.key === "increase");
+  const raise = `the rent went up from ${money(oldRent)} to ${money(newRent)} on ${longDay(period.startDate)}`;
+  if (d) out.push(`Renewal: ${raise}, which needed written notice by ${longDay(d.by)} (${d.days} days before). ${d.text}`);
+  const days = Number((before.facts || {}).renewalRentNoticeDays);
+  if (!d && Number.isFinite(days) && days > 0) out.push(`Renewal: ${raise}. This lease keeps the rent then in effect unless written notice of a different rent was given as its renewal clause says.`);
+  return out;
+}
+
 const STATE_NAMES = { WY: "Wyoming", DE: "Delaware", LA: "Louisiana", MA: "Massachusetts", HI: "Hawaii", NJ: "New Jersey", PA: "Pennsylvania", VT: "Vermont", OH: "Ohio" };
 
 function money(n) {
@@ -372,4 +395,4 @@ function renewalDates(lease) {
   return { startDate: start, endDate: addDays(next, -1) };
 }
 
-module.exports = { RULES, LIMITED_NONRENEWAL, REMIND_DAYS, REMINDERS, renewalGuide, renewalWarnings, renewalDates, autoRenewalDeadlines, withRenewals, renewsMonthly };
+module.exports = { RULES, LIMITED_NONRENEWAL, REMIND_DAYS, REMINDERS, renewalGuide, renewalWarnings, renewalDates, autoRenewalDeadlines, withRenewals, renewsMonthly, renewalPeriodWarnings };

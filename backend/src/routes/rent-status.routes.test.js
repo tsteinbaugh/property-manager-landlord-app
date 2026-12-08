@@ -74,6 +74,18 @@ describe("rent status rollup", () => {
     expect(res.body[0].totalOwed).toBe(3150);
   });
 
+  it("counts only months already due, not the rest of the term (2026-12-08)", async () => {
+    const start = new Date();
+    start.setUTCMonth(start.getUTCMonth() - 2, 1);
+    const end = new Date(start);
+    end.setUTCFullYear(end.getUTCFullYear() + 1);
+    end.setUTCDate(0);
+    await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: start, endDate: end, monthlyRent: "1000.00", rentDueDay: 1 } });
+    const res = await request(app).get("/api/rent-status");
+    // Two months past and this one, not twelve.
+    expect(res.body[0].rentOwed).toBe(3000);
+  });
+
   it("excludes a terminated lease", async () => {
     await prisma.lease.create({
       data: {

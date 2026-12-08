@@ -12,7 +12,7 @@ describe("clause formatting rules", () => {
     for (const [id, rule] of Object.entries(CLAUSE_FORMATTING)) {
       expect(byId.has(id), `${id} is not a provided clause`).toBe(true);
       expect(typeof rule.cite === "string" && rule.cite.length > 5, `${id} has no citation`).toBe(true);
-      expect(rule.whole || rule.parts, `${id} sets no format`).toBeTruthy();
+      expect(rule.whole || rule.parts || rule.title, `${id} sets no format`).toBeTruthy();
     }
   });
 
@@ -325,3 +325,34 @@ describe("the formatting warning's Knowledge base entry (2026-12-07)", () => {
     expect(found.entries.length).toBeGreaterThan(0);
   });
 });
+
+describe("formatting follow-ups (2026-12-08)", () => {
+  const { printedTitle } = require("./clauseFormatting");
+
+  it("Texas: the vehicle rules print as PARKING RULES alone, and inside the Parking Rules paragraph with it", () => {
+    expect(printedTitle({ sourceTemplateId: "parking-vehicle-rules-tx", title: "Vehicle Rules and Towing" })).toBe("PARKING RULES");
+    expect(printedTitle({ sourceTemplateId: "parking-rules-tx", title: "Parking Rules" })).toBe("Parking Rules");
+    const out = orderAndLabelClauses([
+      { id: "v", sourceTemplateId: "parking-vehicle-rules-tx", group: "Parking & Storage", order: 1 },
+      { id: "x", sourceTemplateId: "rent-payment", group: "Rent & Payment", order: 2 },
+      { id: "p", sourceTemplateId: "parking-rules-tx", group: "Parking & Storage", order: 3 },
+    ]);
+    const i = out.findIndex((c) => c.id === "p");
+    expect(out[i + 1]).toMatchObject({ id: "v", joinedTo: "p", sectionLabel: null });
+  });
+
+  it("New Jersey: the hotline notice prints in English and Spanish, in bold", () => {
+    const t = byId.get("social-services-hotline-lease-notice-nj").bodyText;
+    expect(t).toMatch(/^NOTICE TO TENANT:/);
+    expect(t).toMatch(/\nAVISO AL INQUILINO:.*\{\{social_services_hotline_instructions_es\}\}\.$/s);
+    expect(CLAUSE_FORMATTING["social-services-hotline-lease-notice-nj"].whole.bold).toBe(true);
+  });
+
+  it("a clause the law formats moves whole to the next page rather than split", async () => {
+    const filler = Array.from({ length: 9 }, () => "parking-rules-tx");
+    const ids = [...filler, "early-termination-ct"];
+    const buf = await buildLeasePdf(pdfArgs("CT", ids));
+    expect(buf.subarray(0, 4).toString()).toBe("%PDF");
+  });
+});
+

@@ -7,6 +7,8 @@
 //
 // A rule: { cite, whole?, parts? }
 //   whole: { size?, bold?, underline?, caps?, box? } for the clause's text.
+//   title: the clause's title as printed in the PDF, where the law names it
+//     (the screen keeps the library title).
 //   parts: [{ from, to?, size?, bold?, underline?, caps? }] for a passage that
 //     runs from the start of `from` to the end of `to` (or of `from`). Both are
 //     literal text from the clause, with no {{variable}} in them, so they are
@@ -56,6 +58,10 @@ const CLAUSE_FORMATTING = {
     parts: [{ from: "Tenant must not disconnect or intentionally damage a smoke alarm", to: "for not complying with this notice.", ...BOLD_UNDERLINE }],
   },
   "parking-rules-tx": { cite: "Tex. Prop. Code § 92.0131(c)", parts: [{ from: "PARKING RULES.", ...BOLD_UNDERLINE }] },
+  // The vehicle and towing rules are parking rules too: on their own they print
+  // under the title the section requires (capitals, bold); with the Parking
+  // Rules clause they print inside its paragraph (CLAUSE_PLACEMENT).
+  "parking-vehicle-rules-tx": { cite: "Tex. Prop. Code § 92.0131(c)", title: "PARKING RULES" },
   "landlord-lien-tx": { cite: "Tex. Prop. Code § 54.043(a)", whole: BOLD },
 
   // New Jersey.
@@ -178,6 +184,7 @@ const CLAUSE_PLACEMENT = {
   "special-district-disclosure-ms": { cite: "Miss. Code Ann. § 19-31-45", place: "aboveSignatures" },
   "water-power-availability-gu": { cite: "21 GCA § 60314(a) (drafting judgment: the statement the transferee signs, set just before the signatures)", place: "aboveSignatures" },
   "lease-notice-initial-requirement-nd": { cite: "N.D.C.C. § 47-16-15(4) (initials next to the notice requirement)", after: ["termination-notice-nd"], joined: true },
+  "parking-vehicle-rules-tx": { cite: "Tex. Prop. Code § 92.0131(c) (the parking rules in the paragraph titled Parking Rules)", after: ["parking-rules-tx"], joined: true },
   "fee-disclosure-ri": { cite: "R.I. Gen. Laws § 34-18-15(a)(1) (the same section as the Monthly Rent)", after: ["rent-payment"] },
 };
 
@@ -311,6 +318,9 @@ function formatFor(clause) {
 
 // The line the law has printed just above the tenant's signature, saying the
 // lease contains this clause (California's automatic renewal).
+// The title printed in the PDF: the law's own, where it names one.
+const printedTitle = (clause) => formatFor(clause)?.title || clause.title;
+
 function recitalFor(clause) {
   const r = formatFor(clause)?.recital;
   if (!r) return null;
@@ -386,4 +396,4 @@ function runsFor(clause, text, base = { size: 12 }) {
   return { runs, box: Boolean(whole.box), titleSize: Math.max(base.size, whole.size || 0), missing };
 }
 
-module.exports = { SUBJECT_RULES, subjectRulesFor, formatMissing, recitalFor, cleanOwnFormat, ownFormatOf, CLAUSE_FORMATTING, CLAUSE_PLACEMENT, CLAUSE_SEPARATE, SEPARATE_LINES, separateLine, PLACEMENT_ORDER, formatFor, placementFor, separateFor, runsFor, ruleKeyFor };
+module.exports = { printedTitle, SUBJECT_RULES, subjectRulesFor, formatMissing, recitalFor, cleanOwnFormat, ownFormatOf, CLAUSE_FORMATTING, CLAUSE_PLACEMENT, CLAUSE_SEPARATE, SEPARATE_LINES, separateLine, PLACEMENT_ORDER, formatFor, placementFor, separateFor, runsFor, ruleKeyFor };

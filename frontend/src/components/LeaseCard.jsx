@@ -332,7 +332,7 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
     >
       {card.note && <p className="text-stone-600">{card.note}</p>}
       {(card.notes?.(lease) || []).map((n) => (
-        <p key={n.text || n} className={n.passed ? "text-red-800" : "text-stone-600"}>
+        <p key={n.text || n} className={n.warn ? "rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" : n.passed ? "text-red-800" : "text-stone-600"}>
           {n.text || n}
         </p>
       ))}

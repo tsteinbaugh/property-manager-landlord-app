@@ -143,7 +143,7 @@ function validateLeaseBody(body) {
 }
 
 const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSchedule");
-const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL, withRenewals, renewsMonthly } = require("../lib/renewal");
+const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL, withRenewals, renewsMonthly, renewalPeriodWarnings } = require("../lib/renewal");
 const { owedAtRenewal } = require("../lib/owedAtRenewal");
 const { depositCapProblem } = require("../lib/depositCaps");
 const { addedPetRentOn, petRentProblem, victimCharge, victimOnMoveOut, victimCollectionsWarning } = require("../lib/addenda");
@@ -301,6 +301,23 @@ function autoRenewalClauseOf(lease) {
   return null;
 }
 
+// The checks for renewal periods recorded on a lease: each one against the
+// lease as it stood before it (the notice dates, and the state's rent limits
+// read across the whole stay, as for a renewal lease).
+async function periodChecks(leaseIn, periods, tenancyStart, { lastOnly = false } = {}) {
+  const state = leaseIn.property?.state;
+  const out = [];
+  for (let i = lastOnly ? periods.length - 1 : 0; i < periods.length; i++) {
+    const before = withRenewals({ ...leaseIn, renewalPeriods: periods.slice(0, i) });
+    const p = periods[i];
+    out.push(...renewalPeriodWarnings({ state, before: { ...before, currentRent: rentOn(before, before.endDate) ?? before.monthlyRent }, period: p, tenancyStart }));
+    if (Number(p.monthlyRent) > Number(rentOn(before, before.endDate) ?? before.monthlyRent)) {
+      out.push(...renewalRentProblems({ startDate: p.startDate, endDate: p.endDate, monthlyRent: p.monthlyRent, facts: {} }, state, before).map((w) => `Renewal: ${w}`));
+    }
+  }
+  return out;
+}
+
 // The lease page's Renewal card: what the place requires around this lease's
 // end, a renewal already started, and on a renewal, the checks against the
 // lease it renews.
@@ -330,6 +347,8 @@ async function renewalView(leaseIn) {
     // The state's own rent limits, read across the two leases (rentSchedule.js).
     if (!(lease.facts?.rentChanges === true)) out.warnings.push(...renewalRentProblems({ ...lease, facts: {} }, state, renews));
   }
+  // Each renewal period recorded: a higher rent checked like a new lease's.
+  out.periodWarnings = out.periods.length ? await periodChecks(leaseIn, out.periods, tenancyStart) : [];
   // Owed at renewal (Taylor, 2026-12-06): what the tenants owe on this lease
   // and the ones it renews, while a renewal can still be made or signed. On a
   // renewal not yet signed, it's what's owed under the lease it renews.
@@ -953,8 +972,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       monthlyRent = n;
     }
     const periods = [...(Array.isArray(loaded.renewalPeriods) ? loaded.renewalPeriods : []), { startDate, endDate, monthlyRent, recordedAt: new Date().toISOString() }];
+    // "Check" shows the warnings before anything is recorded; nothing blocks.
+    const warnings = (await periodChecks({ ...loaded, property: await prisma.property.findUnique({ where: { id: loaded.propertyId }, select: { state: true } }) }, periods, await tenancyStartFor(loaded), { lastOnly: true }));
+    if (req.body?.check) return res.json({ warnings, startDate, endDate, monthlyRent });
     await prisma.lease.update({ where: { id: loaded.id }, data: { renewalPeriods: periods, ...(loaded.status === "EXPIRED" ? { status: "ACTIVE" } : {}) } });
-    res.status(201).json({ periods });
+    res.status(201).json({ periods, warnings });
   });
 
   // Undo the last renewal period recorded (a mistake), while the tenancy goes on.

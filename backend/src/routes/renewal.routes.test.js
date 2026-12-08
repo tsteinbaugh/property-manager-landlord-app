@@ -105,6 +105,18 @@ describe("automatic renewal dates", () => {
     expect(at("automatic-renewal-id", { ...lease, facts: { ...lease.facts, renewalYearOrLonger: "yes" } }).leaseReminder0).toEqual(["2027-11-02", "2027-12-02"]);
   });
 
+  it("checks a higher rent recorded for a renewal like a new lease's (Connecticut's 45 days)", () => {
+    const { renewalPeriodWarnings } = require("../lib/renewal");
+    const w = renewalPeriodWarnings({ state: "CT", before: { ...lease, currentRent: 1400 }, period: { startDate: "2028-01-01", monthlyRent: 1500 } });
+    expect(w).toEqual([expect.stringMatching(/^Renewal: the rent went up from \$1,400\.00 to \$1,500\.00 on January 1, 2028, which needed written notice by November 17, 2027 \(45 days before\)/)]);
+    expect(renewalPeriodWarnings({ state: "CT", before: { ...lease, currentRent: 1400 }, period: { startDate: "2028-01-01", monthlyRent: 1400 } })).toEqual([]);
+  });
+
+  it("lists the notice of a new rent this lease promises (Illinois)", () => {
+    const l = { ...lease, facts: { ...lease.facts, renewalRentNoticeDays: 30 } };
+    expect(at("automatic-renewal-il", l).leaseRentNotice).toEqual([null, "2027-11-01"]);
+  });
+
   it("applies recorded renewal periods: the term's end, its rent, and the next renewal's length", () => {
     const l = withRenewals({ ...lease, renewalPeriods: [{ startDate: "2028-01-01", endDate: "2028-12-31", monthlyRent: 1500 }] });
     expect(day(l.endDate)).toBe("2028-12-31");
@@ -289,6 +301,11 @@ describe("renewal routes", () => {
     const rentFor = (m) => rows.find((r) => day(r.dueDate).startsWith(m))?.expectedRent;
     expect([rentFor("2025-12"), rentFor("2026-06")]).toEqual([1500, 1600]);
     expect(rows.some((r) => day(r.dueDate) >= "2027-01-01")).toBe(false);
+    // A higher rent is checked like a new lease's: the notice and Colorado's once-a-year limit warn, nothing blocks.
+    const check = await request(app).post(`/api/leases/${own.id}/renewal-periods`).send({ endDate: "2026-12-31", monthlyRent: 1700, check: true });
+    expect(check.status).toBe(409); // not yet: it renews on 2027-01-01
+    // One increase, and Colorado sets no notice period for a written lease: nothing to warn.
+    expect(page.body.renewal.periodWarnings).toEqual([]);
     await request(app).delete(`/api/leases/${own.id}/renewal-periods/last`);
     expect((await request(app).get(`/api/leases/${own.id}`)).body.renewal.periods).toEqual([]);
   });

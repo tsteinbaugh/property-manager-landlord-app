@@ -18856,7 +18856,7 @@ const CLAUSE_TEMPLATES = [
     states: ["NJ"],
     tag: "REQUIRED",
     bodyText:
-      "NOTICE TO TENANT: Website of the management company that manages this building: {{management_company_website}}. New Jersey operates a free, 24-hour comprehensive social services information telephone hotline that gives information and referrals on rental assistance, emergency shelter, services for victims of domestic violence, home energy assistance and other social services. To use the hotline: {{social_services_hotline_instructions}}.",
+      "NOTICE TO TENANT: Website of the management company that manages this building: {{management_company_website}}. New Jersey operates a free, 24-hour comprehensive social services information telephone hotline that gives information and referrals on rental assistance, emergency shelter, services for victims of domestic violence, home energy assistance and other social services. To use the hotline: {{social_services_hotline_instructions}}.\nAVISO AL INQUILINO: Sitio web de la compañía administradora que administra este edificio: {{management_company_website}}. Nueva Jersey ofrece una línea telefónica gratuita de información integral sobre servicios sociales, disponible las 24 horas, que brinda información y referidos sobre asistencia con el alquiler, albergue de emergencia, servicios para víctimas de violencia doméstica, asistencia con la energía del hogar y otros servicios sociales. Para usar la línea: {{social_services_hotline_instructions_es}}.",
   },
   {
     id: "lead-in-drinking-water-disclosure-nj",
