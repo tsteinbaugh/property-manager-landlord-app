@@ -186,6 +186,10 @@ const CLAUSE_PLACEMENT = {
   "lease-notice-initial-requirement-nd": { cite: "N.D.C.C. § 47-16-15(4) (initials next to the notice requirement)", after: ["termination-notice-nd"], joined: true },
   "parking-vehicle-rules-tx": { cite: "Tex. Prop. Code § 92.0131(c) (the parking rules in the paragraph titled Parking Rules)", after: ["parking-rules-tx"], joined: true },
   "fee-disclosure-ri": { cite: "R.I. Gen. Laws § 34-18-15(a)(1) (the same section as the Monthly Rent)", after: ["rent-payment"] },
+  // Add-ons to the Holdover section, which they refer to (IL and IN decision
+  // logs: placed after holdover-ca; 2026-12-08).
+  "holdover-rate-il": { cite: "IL decision log (an add-on to the Holdover section)", after: ["holdover-ca"] },
+  "holdover-rate-in": { cite: "IN decision log (an add-on to the Holdover section)", after: ["holdover-ca"] },
 };
 
 function placementFor(clause) {

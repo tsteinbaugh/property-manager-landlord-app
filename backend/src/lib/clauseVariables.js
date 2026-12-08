@@ -848,12 +848,20 @@ Object.assign(DERIVE, {
   },
   // Illinois and Minnesota: set charges owed only if something happens (a
   // lockout, a lost key). Damage is charged at its actual cost elsewhere.
+  // Illinois' optional holdover charge is listed too, since a fee not on the
+  // first page isn't owed and renaming it doesn't help (765 ILCS 705/35(b),
+  // (e), read on ftp.ilga.gov 2026-12-08).
   conditionalChargesList: {
     from: "the lease's Fees",
     get: (src) => {
       const fees = feeList(src);
       if (!fees) return null;
       const list = fees.filter((x) => x.due === "IF_EVENT").map((x) => `${feeName(x)}, ${dueText(x)}`);
+      const holdover = src.property?.state === "IL" && (src.lease.leaseClauses || []).some((c) => !c.deleted && (c.standsInFor || c.sourceTemplateId) === "holdover-rate-il");
+      if (holdover) {
+        const rate = Number(src.lease.facts?.holdoverDailyRate);
+        list.push(`Holdover charge, ${rate > 0 ? money(rate) : "the amount stated in this Lease"} for each day Tenant stays after this Lease ends without Landlord's written agreement (see the Holdover section)`);
+      }
       if (list.length) return list.join("; ");
       return src.property?.state === "IL" ? "no other charges" : "None";
     },

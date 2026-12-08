@@ -704,6 +704,13 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
     expect(d({ facts: {}, fees }, "MN").conditionalChargesList.value).toBe("None");
   });
 
+  it("puts Illinois' holdover charge in the first-page box when its clause is on the lease (765 ILCS 705/35(b))", () => {
+    const on = [{ sourceTemplateId: "holdover-rate-il" }];
+    expect(d({ facts: { holdoverDailyRate: 80 }, fees, leaseClauses: on }, "IL").conditionalChargesList.value).toBe("Holdover charge, $80.00 for each day Tenant stays after this Lease ends without Landlord's written agreement (see the Holdover section)");
+    expect(d({ facts: {}, fees, leaseClauses: on }, "IL").conditionalChargesList.value).toMatch(/^Holdover charge, the amount stated in this Lease/);
+    expect(d({ facts: { holdoverDailyRate: 80 }, fees, leaseClauses: [{ ...on[0], deleted: true }] }, "IL").conditionalChargesList.value).toBe("no other charges");
+  });
+
   it("adds a flat utility charge to Virginia's rent breakdown", () => {
     const r = d({ facts: { chargesFees: false }, fees: [] }, "VA", { utilities: { trash: { whoPays: "CHARGED_BACK", method: "FLAT", flatAmount: 30 } } });
     expect(r.rentItemization.value).toBe("base rent $1,500.00; pet rent $25.00; trash $30.00; total $1,555.00");

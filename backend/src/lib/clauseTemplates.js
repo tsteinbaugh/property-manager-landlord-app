@@ -9339,7 +9339,7 @@ const CLAUSE_TEMPLATES = [
     tag: "RECOMMENDED",
     supersedes: "electronic-signatures",
     bodyText:
-      "ELECTRONIC SIGNATURES (SEPARATE CONSENT). All individuals indicated in the Basic Terms as comprising Tenant will sign this Lease and related attached Addenda where indicated. By initialing below, Tenant separately agrees that Landlord and Tenant may sign this Lease and its Addenda electronically, and that a copy of this Lease bearing a party's electronic signature, or delivered by facsimile or as a digital copy, has the same full force and effect as a manually executed original. Landlord gives the same consent. This consent covers signing; it does not by itself allow any notice to be given electronically, which is governed by this Lease's Notices section and Maryland law. Tenant's initials: ______",
+      "ELECTRONIC SIGNATURES (SEPARATE CONSENT). All individuals indicated in the Basic Terms as comprising Tenant will sign this Lease and related attached Addenda where indicated. By initialing below, Tenant separately agrees that Landlord and Tenant may sign this Lease and its Addenda electronically, and that a copy of this Lease bearing a party's electronic signature, or delivered by facsimile or as a digital copy, has the same full force and effect as a manually executed original. Landlord gives the same consent. This consent covers signing; it does not by itself allow any notice to be given electronically, which is governed by this Lease's Notices section and Maryland law. Each Tenant's initials:\n{{tenant_initials}}",
   },
   // Security Deposit
   {
@@ -9505,7 +9505,7 @@ const CLAUSE_TEMPLATES = [
     states: ["MD"],
     tag: "REQUIRED",
     bodyText:
-      "NOTICE: THIS BUILDING IS NOT CURRENTLY PROTECTED BY A COMPLETE AUTOMATIC SPRINKLER SYSTEM. Tenant's initials: ______",
+      "NOTICE: THIS BUILDING IS NOT CURRENTLY PROTECTED BY A COMPLETE AUTOMATIC SPRINKLER SYSTEM. Each Tenant's initials:\n{{tenant_initials}}",
   },
   {
     id: "private-well-disclosure-md",
@@ -9543,7 +9543,7 @@ const CLAUSE_TEMPLATES = [
     states: ["MD"],
     tag: "RECOMMENDED",
     bodyText:
-      "AUTOMATIC RENEWAL. Unless Landlord or Tenant gives the other written notice of termination at least {{renewal_notice_days}} days before the end of the Term or of any renewal term, this Lease will automatically renew for a further term of {{renewal_term}} on the same terms, except for any change Maryland law allows on notice. Tenant's initials agreeing to this automatic renewal provision: ______",
+      "AUTOMATIC RENEWAL. Unless Landlord or Tenant gives the other written notice of termination at least {{renewal_notice_days}} days before the end of the Term or of any renewal term, this Lease will automatically renew for a further term of {{renewal_term}} on the same terms, except for any change Maryland law allows on notice. Each Tenant's initials agreeing to this automatic renewal provision:\n{{tenant_initials}}",
   },
   {
     id: "holdover-rate-md",

@@ -329,6 +329,17 @@ describe("the formatting warning's Knowledge base entry (2026-12-07)", () => {
 describe("formatting follow-ups (2026-12-08)", () => {
   const { printedTitle } = require("./clauseFormatting");
 
+  it("a holdover charge prints right after the Holdover clause", () => {
+    for (const key of ["holdover-rate-il", "holdover-rate-in"]) {
+      const out = orderAndLabelClauses([
+        { id: "r", sourceTemplateId: key, group: "Default & Termination", order: 1 },
+        { id: "x", sourceTemplateId: "early-termination", group: "Default & Termination", order: 2 },
+        { id: "h", sourceTemplateId: "holdover-ca", group: "Default & Termination", order: 3 },
+      ]);
+      expect(out.map((c) => c.id).join()).toMatch(/h,r/);
+    }
+  });
+
   it("Texas: the vehicle rules print as PARKING RULES alone, and inside the Parking Rules paragraph with it", () => {
     expect(printedTitle({ sourceTemplateId: "parking-vehicle-rules-tx", title: "Vehicle Rules and Towing" })).toBe("PARKING RULES");
     expect(printedTitle({ sourceTemplateId: "parking-rules-tx", title: "Parking Rules" })).toBe("Parking Rules");
