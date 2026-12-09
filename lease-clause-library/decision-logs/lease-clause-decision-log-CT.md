@@ -1050,3 +1050,12 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - **Cited:** Conn. Gen. Stat. § 42-126b(c)(1); Conn. Gen. Stat. § 42-158ff(b); Conn. Gen. Stat. § 47a-4e; Conn. Gen. Stat. § 47a-23c
 
 ---
+
+## 2026-12-08: plain-language sentences (Claude Code)
+
+- **Read:** Conn. Gen. Stat. §§ 42-151 to 42-158 on cga.ct.gov (current). A residential lease is a consumer contract (§ 42-151(b)(2)(C)); it passes by substantially meeting § 42-152(b) or fully meeting (c); $100 plus up to $100 in fees (§ 42-154), none for a good-faith attempt at (b) (§ 42-155(b)); required or authorized wording is exempt (§ 42-156(a)).
+- **Layout:** the lease PDF meets (b)(5)-(8) (11-point black type, bold section captions, spaced paragraphs, 0.75-inch margins).
+- **Drafting:** sentences over 50 words split in `security-deposit-holding-ct`, `security-deposit-return-ct`, `landlord-maintenance-ct`, `casualty-termination-ct`, `tenant-caused-damage-ct`, `tenant-death-ct`, `unpaid-amounts-interest-ct`, `abandoned-property-ct`, `early-termination-ct`, `reletting-after-abandonment-ct`, `automatic-renewal-ct` (three) and `due-at-signing-ct`; each split checked word by word, no condition, amount or deadline changed (rule 78). Shared `tenant-maintenance`, `fire-safety-grilling` and `addendum-precedence` still have one sentence over 50 words (backlog).
+- **Cited:** Conn. Gen. Stat. § 42-151(b); § 42-152(a)-(c); § 42-154; § 42-155(b); § 42-156(a)
+
+---

@@ -6,6 +6,7 @@ const { PDFDocument: PdfLibDocument } = require("pdf-lib");
 const { CLAUSE_FORMATTING, runsFor, printedTitle, placementFor, separateFor, separateLine, ruleKeyFor, recitalFor, PLACEMENT_ORDER } = require("./clauseFormatting");
 const { moneyBlock, moneyLines } = require("./leaseSummary");
 const { ctSummaryFormPdf } = require("./ctSummaryForm");
+const { viFrontPage } = require("./viFrontPage");
 
 // The lease's type size, in points, for every word of it (Taylor, 2026-12-07:
 // one base at the largest minimum any place sets for lease text, 12 point;
@@ -205,6 +206,19 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
 
     for (const clause of topClauses) drawClause(clause, { double: Boolean(placementFor(clause).doubleSize) });
 
+    // The Virgin Islands front-page statement (12A V.I.C. § 259(c);
+    // viFrontPage.js): the caption in 12-point bold capitals, the statement in
+    // 10-point bold, not all capitals.
+    const viStatement = viFrontPage({ property, lease, clauses });
+    if (viStatement) {
+      doc.font("Helvetica-Bold").fontSize(12).text(viStatement.caption, doc.page.margins.left);
+      doc.moveDown(0.2);
+      doc.font("Helvetica-Bold").fontSize(10).text(viStatement.items.length ? `${viStatement.intro} ${viStatement.items.join("; ")}.` : viStatement.intro);
+      doc.font("Helvetica").fontSize(BODY_SIZE);
+      doc.moveDown(0.75);
+      if (!moneyFirst && !onFirstPage()) warnings.push({ text: "The Virgin Islands \"PLEASE READ THIS\" statement runs past the lease's first page, where the law puts it (12A V.I.C. § 259(c)); fewer or shorter clause titles would let it fit." });
+    }
+
     const addressLine = [property?.address1, property?.address2].filter(Boolean).join(", ");
     const cityLine = [property?.city, property?.state, property?.zip].filter(Boolean).join(", ");
     // Each tenant on a row of their own (Taylor, 2026-12-07).
@@ -256,7 +270,7 @@ function renderLeasePdf({ lease, property, entity, tenants, clauses, copy = "DRA
     // Not a warning: when the law's first-page items can't all fit on one
     // page, spilling onto page 2 keeps their intent (Taylor, 2026-12-07); it
     // only tells buildLeasePdf to move the rent block off page 1.
-    if (topClauses.length + firstPageClauses.length > 0 && !onFirstPage()) warnings.push({ code: "FIRST_PAGE" });
+    if ((topClauses.length + firstPageClauses.length > 0 || viStatement) && !onFirstPage()) warnings.push({ code: "FIRST_PAGE" });
 
     // Nothing else in this document distinguishes app-generated clause language
     // from a document a licensed attorney reviewed for this specific property's

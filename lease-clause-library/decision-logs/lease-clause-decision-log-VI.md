@@ -587,3 +587,11 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - **Cited:** 28 V.I.C. § 840(a); 28 V.I.C. § 843; 28 V.I.C. § 790; 28 V.I.C. § 840(b); 23 V.I.C. § 1005; 28 V.I.C. § 242
 
 ---
+
+## 2026-12-08: plain-language front page built (Claude Code)
+
+- **Built:** `viFrontPage.js` and the lease PDF's page 1: "PLEASE READ THIS" in 12-point bold capitals, then a 10-point bold statement listing each clause on the lease whose notes say "list", each of the landlord's own clauses and the Notes / Special Terms (12A V.I.C. § 259(c)(1)-(2), as quoted in `edu-plain-language-consumer-statement-vi`). Every Virgin Islands lease gets it (§ 258(a)'s $25,000 measure unsettled). The contents page (§ 259(b)(2)) was already on every lease; clause text is 11-point (§ 259(b)(3)).
+- **Flagged "list":** `smoking-designated-areas`, `no-pets`, `deposit-carryover-renewal`, `reletting-after-abandonment`, `automatic-renewal-vi` (added after this pass; each restricts the tenant or protects the landlord).
+- **Education:** `edu-plain-language-consumer-statement-vi` now says what the PDF prints.
+
+---
