@@ -59,7 +59,7 @@ export default function TenantPortalStatus({ api, tenant, onChange }) {
       {!a && <p className="text-stone-600">Not connected. They connect by following the property's portal link (the Tenant portal card on the property page) with the e-mail address you have for them.</p>}
       {a && (
         <div className="space-y-2">
-          <p className="text-stone-800">
+          <p className="text-stone-800 [overflow-wrap:anywhere]">
             {a.disabledAt ? `Access turned off ${day(a.disabledAt)}.` : "Connected"} {a.user?.email ? `as ${a.user.email}, ` : ""}
             {HOW[a.how] || ""} ({day(a.connectedAt)}).
           </p>
@@ -92,7 +92,7 @@ export default function TenantPortalStatus({ api, tenant, onChange }) {
           <p className="font-medium text-stone-800">This is the same person as...</p>
           <p className="text-stone-600">If this person is already on file here (with no e-mail, or a different one), merge this record into theirs.</p>
           <div className="flex flex-wrap gap-2">
-            <select value={target} onChange={(e) => setTarget(e.target.value)} className="rounded-lg border border-stone-300 px-3 py-2 text-sm">
+            <select value={target} onChange={(e) => setTarget(e.target.value)} className="max-w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
               <option value="">Pick the tenant on file</option>
               {others.map((o) => (
                 <option key={o.id} value={o.id}>

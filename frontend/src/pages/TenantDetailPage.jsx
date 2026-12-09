@@ -632,7 +632,7 @@ export default function TenantDetailPage() {
                 </Link>
               </p>
             )}
-            <p className="text-sm text-stone-600">{[withTexts(tenant.phone, tenant.phoneTexts), tenant.email].filter(Boolean).join(" · ")}</p>
+            <p className="text-sm text-stone-600 [overflow-wrap:anywhere]">{[withTexts(tenant.phone, tenant.phoneTexts), tenant.email].filter(Boolean).join(" · ")}</p>
             {tenant.previousTenant && (
               <p className="text-sm text-stone-600">
                 Copied from{" "}
@@ -697,7 +697,7 @@ function UploadButton({ label, category, activeCategory, uploading, count, onCli
 function DetailRow({ label, value }) {
   if (!value) return null;
   return (
-    <p className="text-stone-600">
+    <p className="text-stone-600 [overflow-wrap:anywhere]">
       <span className="font-medium text-stone-700">{label}:</span> {value}
     </p>
   );

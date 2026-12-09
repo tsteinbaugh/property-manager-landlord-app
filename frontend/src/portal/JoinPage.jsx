@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { SignedIn, SignedOut } from "@clerk/clerk-react";
+import { SignedIn, SignedOut, useUser } from "@clerk/clerk-react";
 import { useApi } from "../hooks/useApi";
 import PortalLayout from "./PortalLayout";
 import ConsentQuestion from "./ConsentQuestion";
@@ -69,6 +69,17 @@ function JoinSignedIn({ token }) {
   const [form, setForm] = useState({ firstName: "", lastName: "", phone: "", moveInDate: "", message: "" });
   const [consented, setConsented] = useState(null);
   const [saving, setSaving] = useState(false);
+  // What the account already has fills the form in; the person can still change it.
+  const { user } = useUser();
+  useEffect(() => {
+    if (!user) return;
+    setForm((f) => ({
+      ...f,
+      firstName: f.firstName || user.firstName || "",
+      lastName: f.lastName || user.lastName || "",
+      phone: f.phone || user.primaryPhoneNumber?.phoneNumber || "",
+    }));
+  }, [user]);
 
   useEffect(() => {
     api
@@ -109,7 +120,7 @@ function JoinSignedIn({ token }) {
         {info && !info.ownProperty && !info.connected && (
           <form onSubmit={submit} className="space-y-3">
             <p className="text-stone-600">
-              Tell the landlord how to reach you. This doesn't apply for the home or hold it for you: the landlord's application comes after.
+              Check how the landlord can reach you. This doesn't apply for the home or hold it for you: the landlord's application comes after.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1">

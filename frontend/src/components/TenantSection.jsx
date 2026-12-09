@@ -230,7 +230,7 @@ export default function TenantSection({ items, onChange, propertyId, properties,
             <Link
               key={tenant.id}
               to={`/tenants/${tenant.id}`}
-              className="block space-y-1 rounded-lg border border-stone-200 p-3 hover:border-emerald-300"
+              className="block min-w-0 space-y-1 rounded-lg border border-stone-200 p-3 hover:border-emerald-300"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-medium text-stone-900">
@@ -251,7 +251,7 @@ export default function TenantSection({ items, onChange, propertyId, properties,
               </div>
               {isPickerMode && <p className="text-xs text-stone-400">{propertyLabel(tenant.propertyId)}</p>}
               {(tenant.phone || tenant.email) && (
-                <p className="text-sm text-stone-500">{[tenant.phone, tenant.email].filter(Boolean).join(" · ")}</p>
+                <p className="text-sm text-stone-500 [overflow-wrap:anywhere]">{[tenant.phone, tenant.email].filter(Boolean).join(" · ")}</p>
               )}
               {tenant.deleted && (
                 <p className="text-xs text-stone-500">
