@@ -5821,3 +5821,10 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - `courts-CO.csv`'s 13th JD line and the Logan, Morgan and Yuma district-court contacts still call Washington a later unit; notes-only fixes after merge.
 - Whether the 13th JD posts the same noon closings (the Wednesday before and Friday after Thanksgiving, December 24) in later years; recheck the Washington page in late 2027.
 - Phillips and Sedgwick County Courts (the last two 13th JD units): 2026-1's attachments don't cover them.
+
+### Washington: round 1 applied (2026-12-08)
+Report: `check-washington-2026-12-08-r1.md`. 7 OK; `-returns` SERIOUS plus 2 minor, `-sc-not-published` minor; contacts OK. The checker's own calendar matches every count and date (1,017 filing days; the 3-day windows; December 11 and 18, 2029; the money Wednesdays), and the general continuance rule was tested for every weekday from December 7, 2026 through 2030, morning and afternoon (2,124 cases, 0 mismatches). Applied by Claude Code from the checker's edited copy, after a field-by-field diff showed only the proposed changes:
+- Serious: the 2027 continuance examples assumed noon closings on November 24 and 26, 2027, which the county page posts only for 2026; they are now conditional on those closings, and an unposted day may be a full business day, so the landlord attends it at the original time and, if not heard or reset, also Monday, November 29. The weather-closure morning example regains "if not heard or reset".
+- Minor: the later-year noon closings are "counted as" closings (a cautious count), not stated as fact; "for 2026 and 2027" dropped (the page's only 2027 date is New Year's Day); the course still never sets a return on the Wednesday before Thanksgiving.
+- Judgment-call note in the drafting section above: the 2027 examples there are superseded by this entry.
+- Lead: the VERIFIED Yuma returns row may carry a dated continuance example resting on an unposted closure; a targeted look, not a re-audit.
