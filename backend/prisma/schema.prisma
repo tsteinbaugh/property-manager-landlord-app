@@ -29,6 +29,8 @@ model User {
   maintenanceRequests    MaintenanceRequest[]
   maintenanceSchedules   MaintenanceSchedule[]
   clauses                Clause[]
+  // Tenant portal (2026-12-08): the Tenant records this person's account is connected to.
+  portalAccesses         PortalAccess[]
 }
 
 enum EntityType {
@@ -209,6 +211,7 @@ model Property {
   waterFeatures        WaterFeature[]
   documents            PropertyDocument[]
   entryCodes           PropertyEntryCode[]
+  portalLinks          PortalLink[]
 
   @@index([userId])
   @@index([entityId])
@@ -297,6 +300,10 @@ model Tenant {
   previousTenantId String?
   previousTenant   Tenant?  @relation("TenantHistory", fields: [previousTenantId], references: [id], onDelete: SetNull)
   nextTenants      Tenant[] @relation("TenantHistory")
+
+  // Came in through the property's tenant portal link as a prospective tenant (2026-12-08).
+  fromPortal       Boolean       @default(false)
+  portalAccess     PortalAccess?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2000,4 +2007,58 @@ model PropertyEntryCode {
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
   @@index([propertyId, label])
+}
+
+// Tenant portal (docs/tenant-portal.md, 2026-12-08). A property's shareable
+// link: following it, a person makes an account and is connected to the
+// property's Tenant record with their verified e-mail, or becomes a new
+// Pending one. Turned off, or replaced (a new token; the old one stops).
+model PortalLink {
+  id         String    @id @default(cuid())
+  propertyId String
+  token      String    @unique
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  replacedAt DateTime?
+
+  property Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  accesses PortalAccess[]
+
+  @@index([propertyId])
+}
+
+// A person's account connected to one Tenant record (one account per record).
+// how: EMAIL_MATCH (their verified e-mail matched a tenant on the property),
+// NEW_PROSPECT (a new Pending record from the portal) or MERGED (the landlord
+// said a portal record was the same person as one already on file).
+model PortalAccess {
+  id           String    @id @default(cuid())
+  userId       String
+  tenantId     String    @unique
+  how          String
+  portalLinkId String?
+  // What the person entered when they came in (name, phone, move-in date, message), kept as entered.
+  intake       Json      @default("{}")
+  connectedAt  DateTime  @default(now())
+  disabledAt   DateTime?
+
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  portalLink PortalLink?     @relation(fields: [portalLinkId], references: [id], onDelete: SetNull)
+  consents   PortalConsent[]
+
+  @@index([userId])
+}
+
+// Electronic consent history: each answer with its date, never edited; the
+// latest one is in force (asked on its own, never bundled with the terms).
+model PortalConsent {
+  id        String   @id @default(cuid())
+  accessId  String
+  consented Boolean
+  at        DateTime @default(now())
+
+  access PortalAccess @relation(fields: [accessId], references: [id], onDelete: Cascade)
+
+  @@index([accessId])
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { UserButton } from "@clerk/clerk-react";
 import logo from "../assets/logo.svg";
 import { useApi } from "../hooks/useApi";
@@ -30,12 +30,24 @@ export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   useEffect(() => setMenuOpen(false), [location.pathname]);
+  const navigate = useNavigate();
+  // A tenant account opens only the tenant portal; a landlord who also rents
+  // through it gets "My rentals" in the menu (2026-12-08).
+  const [hasPortal, setHasPortal] = useState(false);
+  const navItems = hasPortal ? [...NAV_ITEMS, { to: "/portal", label: "My rentals" }] : NAV_ITEMS;
 
   // Keeps the default Self / Personal entity's name in sync with your Clerk
   // account name (edited via the account menu below) — runs once per app
   // load rather than on every request, since it's a one-way pull from Clerk.
   useEffect(() => {
-    api.post("/api/me/sync-profile").catch(() => {});
+    api
+      .get("/api/me")
+      .then((me) => {
+        if (me.role === "tenant") return navigate("/portal", { replace: true });
+        setHasPortal(Boolean(me.hasPortal));
+        api.post("/api/me/sync-profile").catch(() => {});
+      })
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -60,7 +72,7 @@ export default function AppLayout() {
 
       {menuOpen && (
         <nav className="space-y-1 border-b border-stone-200 bg-white px-3 py-2 md:hidden">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={navLinkClass}>
               {item.label}
             </NavLink>
@@ -70,7 +82,7 @@ export default function AppLayout() {
 
       <div className="mx-auto flex max-w-7xl gap-6 px-3 py-4 md:px-6 md:py-6">
         <nav className="hidden w-48 shrink-0 space-y-1 md:block">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={navLinkClass}>
               {item.label}
             </NavLink>

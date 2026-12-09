@@ -20,12 +20,24 @@ import PropertyLedgerPage from "./pages/PropertyLedgerPage";
 import MaintenancePage from "./pages/MaintenancePage";
 import ClauseLibraryPage from "./pages/ClauseLibraryPage";
 import EducationGuidePage from "./pages/EducationGuidePage";
+import JoinPage from "./portal/JoinPage";
+import PortalHomePage from "./portal/PortalHomePage";
 
 export default function App() {
   return (
     <Routes>
       <Route path="/sign-in/*" element={<SignInPage />} />
       <Route path="/sign-up/*" element={<SignUpPage />} />
+      {/* Tenant portal (2026-12-08): a property's link opens before signing in. */}
+      <Route path="/join/:token" element={<JoinPage />} />
+      <Route
+        path="/portal"
+        element={
+          <RequireAuth>
+            <PortalHomePage />
+          </RequireAuth>
+        }
+      />
 
       <Route
         path="/"

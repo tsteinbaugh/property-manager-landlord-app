@@ -242,6 +242,13 @@ export default function TenantSection({ items, onChange, propertyId, properties,
                   {tenant.applicationStatus.charAt(0) + tenant.applicationStatus.slice(1).toLowerCase()}
                 </span>
               </div>
+              {/* Tenant portal (2026-12-08): came in through the property's link, or connected to it. */}
+              <div className="flex flex-wrap gap-1.5">
+                {tenant.fromPortal && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800">From the portal</span>}
+                {tenant.portalAccess && !tenant.portalAccess.disabledAt && !tenant.fromPortal && (
+                  <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">Connected to the portal</span>
+                )}
+              </div>
               {isPickerMode && <p className="text-xs text-stone-400">{propertyLabel(tenant.propertyId)}</p>}
               {(tenant.phone || tenant.email) && (
                 <p className="text-sm text-stone-500">{[tenant.phone, tenant.email].filter(Boolean).join(" · ")}</p>

@@ -13,6 +13,8 @@ const TENANT_DETAIL_INCLUDE = {
   previousTenant: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
   nextTenants: { select: { id: true, firstName: true, lastName: true, propertyId: true, property: { select: { name: true, address1: true } } } },
   property: { select: { state: true, name: true, address1: true } },
+  // Tenant portal (2026-12-08): connected or not, how, and the latest e-consent answer.
+  portalAccess: { select: { id: true, how: true, connectedAt: true, disabledAt: true, intake: true, user: { select: { email: true } }, consents: { orderBy: { at: "desc" } } } },
 };
 
 const ASSIGNABLE_FIELDS = [
@@ -167,6 +169,7 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
         ...(deleted === "all" ? {} : { deleted: deleted === "true" }),
       },
       orderBy: { createdAt: "desc" },
+      include: { portalAccess: { select: { disabledAt: true } } },
     });
 
     res.json(tenants);
@@ -249,6 +252,39 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
   // same presigned-URL pattern as Lease.documentKey (client PUTs straight to
   // R2, bytes never touch this backend). A tenant can hold more than one per
   // category (e.g. two pay stubs), so this is a list, not a single slot.
+  // Tenant portal (docs/tenant-portal.md, 2026-12-08): turn a tenant's access off or back on.
+  for (const [path, disabledAt] of [["off", () => new Date()], ["on", () => null]]) {
+    router.post(`/:id/portal-access/${path}`, async (req, res) => {
+      const tenant = await prisma.tenant.findUnique({ where: { id: req.params.id }, include: { portalAccess: true } });
+      if (!tenant || tenant.userId !== req.currentUser.id) return res.status(404).json({ error: "Tenant not found" });
+      if (!tenant.portalAccess) return res.status(400).json({ error: "This tenant isn't connected to the portal." });
+      await prisma.portalAccess.update({ where: { id: tenant.portalAccess.id }, data: { disabledAt: disabledAt() } });
+      res.json(await prisma.tenant.findUnique({ where: { id: tenant.id }, include: TENANT_DETAIL_INCLUDE }));
+    });
+  }
+
+  // "This is the same person as...": a record that came in through the portal
+  // is someone already on file. Its portal account moves to that record, blank
+  // contact details are filled from it, and the portal record is deleted (soft).
+  router.post("/:id/merge-into", async (req, res) => {
+    const [source, target] = await Promise.all([
+      prisma.tenant.findUnique({ where: { id: req.params.id }, include: { portalAccess: true, leaseTenants: true } }),
+      prisma.tenant.findUnique({ where: { id: String(req.body?.targetTenantId || "") }, include: { portalAccess: true } }),
+    ]);
+    if (!source || source.userId !== req.currentUser.id || source.deleted) return res.status(404).json({ error: "Tenant not found" });
+    if (!target || target.userId !== req.currentUser.id || target.deleted || target.id === source.id) return res.status(404).json({ error: "Tenant to merge into not found" });
+    if (!source.fromPortal || !source.portalAccess) return res.status(400).json({ error: "Only a tenant who came in through the portal can be merged." });
+    if (source.leaseTenants.length) return res.status(400).json({ error: "This tenant is on a lease; remove them from it first." });
+    if (target.propertyId !== source.propertyId) return res.status(400).json({ error: "Both must be at the same property." });
+    if (target.portalAccess) return res.status(400).json({ error: "That tenant is already connected to the portal." });
+    await prisma.$transaction([
+      prisma.portalAccess.update({ where: { id: source.portalAccess.id }, data: { tenantId: target.id, how: "MERGED" } }),
+      prisma.tenant.update({ where: { id: target.id }, data: { email: target.email || source.email, phone: target.phone || source.phone } }),
+      prisma.tenant.update({ where: { id: source.id }, data: { deleted: true, deletedAt: new Date() } }),
+    ]);
+    res.json(await prisma.tenant.findUnique({ where: { id: target.id }, include: TENANT_DETAIL_INCLUDE }));
+  });
+
   router.get("/:id/documents", async (req, res) => {
     const tenant = await findOwnedTenant(req.params.id, req.currentUser.id);
     if (!tenant) {

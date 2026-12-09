@@ -6,6 +6,7 @@ import BackLink from "../components/BackLink";
 import YesNo from "../components/YesNo";
 import { formatDay } from "../lib/dates";
 import TextsQuestion, { withTexts } from "../components/TextsQuestion";
+import TenantPortalStatus from "../components/TenantPortalStatus";
 import { CardFrame, SectionedLayout, StatusChip, editButton, primaryButton, secondaryButton, scrollToId } from "../components/PageSections";
 
 const APPLICATION_STATUSES = ["PENDING", "APPROVED", "REJECTED"];
@@ -595,6 +596,7 @@ export default function TenantDetailPage() {
     ] },
     { key: "screening-section", title: "Screening", body: groupOf("screening").map(renderCard) },
     { key: "contacts", title: "Emergency contact and insurance", left: sum(groupOf("contacts")), body: groupOf("contacts").map(renderCard) },
+    { key: "portal-section", title: "Tenant portal", body: <TenantPortalStatus api={api} tenant={tenant} onChange={(t) => setTenant((prev) => ({ ...prev, ...t }))} /> },
   ];
   const statusClass =
     tenant.applicationStatus === "APPROVED" ? "bg-emerald-100 text-emerald-800" : tenant.applicationStatus === "REJECTED" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800";

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PropertyDocuments from "../components/PropertyDocuments";
 import EntryCodesCard from "../components/EntryCodesCard";
+import TenantPortalCard from "../components/TenantPortalCard";
 import TenantSection from "../components/TenantSection";
 import LeaseSection from "../components/LeaseSection";
 import FinancesSnapshotCard from "../components/FinancesSnapshotCard";
@@ -611,6 +612,7 @@ export default function PropertyDetailPage() {
       return { key: g.key, title: g.title, left: mine.reduce((n, c) => n + c.left, 0), links: mine.length > 2 ? mine.map((c) => [c.key, c.title]) : undefined, body: mine.map(renderCard) };
     }),
     { key: "tenants", title: "Tenants", hideTitle: true, body: <TenantSection propertyId={id} items={tenants} onChange={load} hideAddForm={!!property.archived} /> },
+    { key: "portal", title: "Tenant portal", hideTitle: true, body: <TenantPortalCard api={api} property={property} readOnly={Boolean(property.archived)} /> },
     { key: "leases", title: "Leases", hideTitle: true, body: <LeaseSection propertyId={id} items={leases} onChange={load} hideAddForm={!!property.archived} /> },
     { key: "finances", title: "Finances", hideTitle: true, body: <FinancesSnapshotCard propertyId={id} incomes={incomes} expenses={expenses} /> },
     { key: "maintenance", title: "Maintenance", hideTitle: true, body: <MaintenanceSnapshotCard propertyId={id} requests={requests} schedules={schedules} /> },

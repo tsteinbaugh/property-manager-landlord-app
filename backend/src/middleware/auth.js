@@ -33,15 +33,20 @@ function createResolveCurrentUser({ getAuth, clerkClient }) {
       // one up manually. Marked isDefault so entities.routes.js locks it
       // from direct edit/delete — the invariant "every user always has at
       // least one entity to fall back to" depends on this one being permanent.
+      // Someone whose first visit is the tenant portal (a property's link)
+      // gets a tenant account: no entity, and only the portal (2026-12-08).
+      const portalFirst = (req.originalUrl || "").startsWith("/api/portal");
       user = await prisma.user.create({
-        data: {
-          clerkId,
-          email,
-          name,
-          entities: {
-            create: { legalName: name || "Self / Personal", entityType: "PERSONAL", isDefault: true },
-          },
-        },
+        data: portalFirst
+          ? { clerkId, email, name, role: "tenant" }
+          : {
+              clerkId,
+              email,
+              name,
+              entities: {
+                create: { legalName: name || "Self / Personal", entityType: "PERSONAL", isDefault: true },
+              },
+            },
       });
     }
 
@@ -50,4 +55,13 @@ function createResolveCurrentUser({ getAuth, clerkClient }) {
   };
 }
 
-module.exports = { createRequireAuth, createResolveCurrentUser };
+// A tenant account opens only the tenant portal (docs/tenant-portal.md): every
+// other /api route refuses it, except GET /api/me, which tells the app where
+// to send it. Mounted on /api after resolveCurrentUser.
+function requireLandlordOutsidePortal(req, res, next) {
+  if (req.currentUser?.role !== "tenant") return next();
+  if (req.path.startsWith("/portal") || (req.method === "GET" && req.path === "/me")) return next();
+  return res.status(403).json({ error: "This account opens the tenant portal only.", portalOnly: true });
+}
+
+module.exports = { createRequireAuth, createResolveCurrentUser, requireLandlordOutsidePortal };

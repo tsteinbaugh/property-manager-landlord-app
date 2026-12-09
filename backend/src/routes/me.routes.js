@@ -29,6 +29,14 @@ function createMeRoutes({ clerkClient }) {
     res.json({ facts: updated.facts });
   });
 
+  // Who is signed in and which side of the app is theirs: a tenant account
+  // opens only the portal; a landlord connected to a rental gets the switch.
+  router.get("/", async (req, res) => {
+    const u = req.currentUser;
+    const portalCount = await prisma.portalAccess.count({ where: { userId: u.id, disabledAt: null, tenant: { deleted: false } } });
+    res.json({ email: u.email, name: u.name, role: u.role, hasPortal: portalCount > 0 });
+  });
+
   router.post("/sync-profile", async (req, res) => {
     const clerkUser = await clerkClient.users.getUser(req.currentUser.clerkId);
     const email = clerkUser.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId)?.emailAddress;

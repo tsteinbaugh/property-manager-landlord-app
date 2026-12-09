@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
-const { createRequireAuth, createResolveCurrentUser } = require("./middleware/auth");
+const { createRequireAuth, createResolveCurrentUser, requireLandlordOutsidePortal } = require("./middleware/auth");
+const { createPortalRoutes, publicPortalRoutes } = require("./routes/portal.routes");
+const portalLinksRoutes = require("./routes/portal-links.routes");
 const createMeRoutes = require("./routes/me.routes");
 const entitiesRoutes = require("./routes/entities.routes");
 const propertiesRoutes = require("./routes/properties.routes");
@@ -53,12 +55,17 @@ function createApp(overrides = {}) {
   });
 
   // Every /api/* route requires a logged-in user, resolved to a local User row.
-  app.use("/api", createRequireAuth({ getAuth }), createResolveCurrentUser({ getAuth, clerkClient }));
+  // The property page a portal link opens, before anyone signs in (tenant portal, 2026-12-08).
+  app.use("/api/public/portal", publicPortalRoutes);
+
+  app.use("/api", createRequireAuth({ getAuth }), createResolveCurrentUser({ getAuth, clerkClient }), requireLandlordOutsidePortal);
+  app.use("/api/portal", createPortalRoutes({ clerkClient }));
 
   app.use("/api/me", createMeRoutes({ clerkClient }));
   app.use("/api/entities", entitiesRoutes);
   app.use("/api/properties/:propertyId/documents", createPropertyDocumentsRoutes({ r2: overrides.r2 }));
   app.use("/api/properties/:propertyId/entry-codes", entryCodesRoutes);
+  app.use("/api/properties/:propertyId/portal-link", portalLinksRoutes);
   app.use("/api/properties", propertiesRoutes);
   app.use("/api/tenants", createTenantsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/inspections", createInspectionsRoutes({ r2: overrides.r2 }));
