@@ -22,6 +22,7 @@ import ClauseLibraryPage from "./pages/ClauseLibraryPage";
 import EducationGuidePage from "./pages/EducationGuidePage";
 import JoinPage from "./portal/JoinPage";
 import PortalHomePage from "./portal/PortalHomePage";
+import RentalPage from "./portal/RentalPage";
 
 export default function App() {
   return (
@@ -35,6 +36,14 @@ export default function App() {
         element={
           <RequireAuth>
             <PortalHomePage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/portal/rentals/:accessId"
+        element={
+          <RequireAuth>
+            <RentalPage />
           </RequireAuth>
         }
       />

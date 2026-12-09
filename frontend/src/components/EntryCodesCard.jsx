@@ -61,6 +61,15 @@ export default function EntryCodesCard({ api, propertyId, readOnly }) {
                 Change code
               </button>
             )}
+            {/* Tenant portal (2026-12-09): the tenants see a shared code only while their lease is current. */}
+            <span className="w-full text-xs text-stone-500">
+              {l.shareWithTenant ? "Tenants see this code in the portal while their lease is current." : "Not shown to tenants."}{" "}
+              {!readOnly && (
+                <button type="button" onClick={() => run(() => api.post(`${base}/${l.current.id}/share`, { share: !l.shareWithTenant }))} className="text-emerald-700 hover:underline">
+                  {l.shareWithTenant ? "Stop sharing" : "Share with tenants"}
+                </button>
+              )}
+            </span>
           </li>
         ))}
       </ul>

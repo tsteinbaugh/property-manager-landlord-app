@@ -3,6 +3,7 @@
 // rows: a tenant never reaches another tenant's or another landlord's records.
 const express = require("express");
 const prisma = require("../lib/prisma");
+const { rentalView, fileFor } = require("../lib/portalView");
 const { openLink, publicProperty, verifiedEmail, latestConsent } = require("../lib/portal");
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,7 +57,7 @@ async function rentalsOf(userId) {
   return accesses.map(rental);
 }
 
-function createPortalRoutes({ clerkClient }) {
+function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
   const router = express.Router();
 
   router.get("/me", async (req, res) => {
@@ -142,6 +143,33 @@ function createPortalRoutes({ clerkClient }) {
     await prisma.portalConsent.create({ data: { accessId: access.id, consented: req.body.consented } });
     const updated = await prisma.portalAccess.findUnique({ where: { id: access.id }, include: ACCESS_INCLUDE });
     res.json(rental(updated));
+  });
+
+  // One rental's read-only page (part 2, 2026-12-09): the lease and its
+  // documents, rent and charges, deposits, contacts and the property, read
+  // only through this person's own access.
+  async function ownAccess(req, res) {
+    const access = await prisma.portalAccess.findUnique({ where: { id: req.params.accessId }, include: { tenant: true } });
+    if (!access || access.userId !== req.currentUser.id || access.disabledAt || access.tenant.deleted) {
+      res.status(404).json({ error: "Not found" });
+      return null;
+    }
+    return access;
+  }
+
+  router.get("/rentals/:accessId", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    res.json(await rentalView(access));
+  });
+
+  // A file of theirs, as a short-lived download link.
+  router.get("/rentals/:accessId/files/:kind/:id", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const file = await fileFor(access, req.params.kind, req.params.id);
+    if (!file) return res.status(404).json({ error: "File not found" });
+    res.json({ url: await r2.getDownloadUrl(file.key, file.name) });
   });
 
   return router;

@@ -2002,6 +2002,8 @@ model PropertyEntryCode {
   label         String
   codeEncrypted String
   changedOn     DateTime
+  // Shown to the tenants in the portal while their lease is current (2026-12-09).
+  shareWithTenant Boolean @default(false)
   createdAt     DateTime @default(now())
 
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)

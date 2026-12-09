@@ -59,7 +59,7 @@ function createApp(overrides = {}) {
   app.use("/api/public/portal", publicPortalRoutes);
 
   app.use("/api", createRequireAuth({ getAuth }), createResolveCurrentUser({ getAuth, clerkClient }), requireLandlordOutsidePortal);
-  app.use("/api/portal", createPortalRoutes({ clerkClient }));
+  app.use("/api/portal", createPortalRoutes({ clerkClient, r2: overrides.r2 }));
 
   app.use("/api/me", createMeRoutes({ clerkClient }));
   app.use("/api/entities", entitiesRoutes);

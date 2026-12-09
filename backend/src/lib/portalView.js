@@ -1,0 +1,295 @@
+// What a tenant sees of one rental in the portal (part 2, read-only;
+// docs/tenant-portal.md, 2026-12-09). Everything is read through the
+// person's own PortalAccess: their Tenant record, the leases they're on as a
+// tenant (never as a guarantor), and that lease's property. Never shown:
+// landlord notes, clause research or education, screening records, other
+// tenants' contact details, the landlord's books or other properties.
+const prisma = require("./prisma");
+const { decrypt } = require("./crypto");
+const { CATALOG, UTILITY_KINDS, UTILITY_WHO_PAYS } = require("./factCatalog");
+const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
+const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
+const { chargesForLeases } = require("./tenantCharges");
+const { loadSettlementLease, liveSettlementFigures } = require("./settlementLoad");
+const { TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
+
+const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
+const num = (d) => (d == null ? null : Number(d));
+const text = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
+const optionLabel = (target, id, value) => CATALOG[target].find((q) => q.id === id)?.options?.find((o) => o.value === value)?.label || null;
+
+// A lease the tenant may see: out for signing or signed (a draft is still the
+// landlord's), or an older lease with its signed copy uploaded.
+const shownToTenant = (lease) => !lease.deleted && (lease.stage !== "DRAFT" || Boolean(lease.documentKey));
+const signedOrOlder = (lease) => lease.stage === "SIGNED" || (lease.stage === "DRAFT" && Boolean(lease.documentKey));
+
+// The leases this tenant is on (not as a guarantor) that they may see, newest first.
+async function tenantLeases(tenantId) {
+  const rows = await prisma.leaseTenant.findMany({
+    where: { tenantId, role: { not: "GUARANTOR" }, lease: { deleted: false } },
+    include: { lease: true },
+  });
+  return rows
+    .filter((lt) => shownToTenant(lt.lease))
+    .map((lt) => ({ ...lt.lease, myRole: lt.role, leftOn: lt.leftOn }))
+    .sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+}
+
+// Current: signed, begun, not ended, and this tenant hasn't left it.
+function isCurrent(lease, today = new Date()) {
+  if (!signedOrOlder(lease) || !["ACTIVE", "MONTH_TO_MONTH"].includes(lease.status) || lease.leftOn) return false;
+  if (new Date(lease.startDate) > today) return false;
+  return lease.status === "MONTH_TO_MONTH" || !lease.endDate || new Date(lease.endDate) >= new Date(day(today));
+}
+
+function contactsFor(property, entity, leaseFacts = {}) {
+  const f = property.facts || {};
+  const manager = {
+    company: text(f.managerCompany),
+    name: text(f.managerName),
+    phone: text(f.managerPhone),
+    email: text(f.managerEmail),
+    address: text(f.managerAddress),
+  };
+  const utilities = [
+    ["Electricity", property.electricityProvider, property.electricityContact],
+    ["Gas", property.gasProvider, property.gasContact],
+    ["Water", property.waterProvider, property.waterContact],
+    ["Sewer", property.sewerProvider, property.sewerContact],
+    ["Trash", property.trashProvider, property.trashContact],
+    ["Internet", property.internetProvider, property.internetContact],
+  ]
+    .filter(([, name]) => text(name))
+    .map(([kind, name, contact]) => ({ kind, name: text(name), contact: text(contact) }));
+  return {
+    owner: { name: entity?.legalName || null, phone: text(entity?.contactPhone), email: text(entity?.contactEmail) },
+    manager: Object.values(manager).some(Boolean) ? manager : null,
+    emergencyPhone: text(f.emergencyPhone),
+    repairContact: text(f.repairContact),
+    notices: {
+      address: text(leaseFacts.noticeAddress),
+      recipient: text(f.noticeRecipientContact),
+      serviceAgent: text(f.serviceAgentName) ? { name: text(f.serviceAgentName), phone: text(f.serviceAgentPhone), address: text(f.serviceAgentAddress) } : null,
+    },
+    rent: {
+      payee: text(leaseFacts.rentPayeeName),
+      address: text(leaseFacts.rentPaymentAddress),
+      phone: text(leaseFacts.rentPayeePhone),
+      forms: text(leaseFacts.rentPaymentForms),
+      hours: text(leaseFacts.rentPaymentDaysHours),
+      portalUrl: text(leaseFacts.paymentPortalUrl),
+    },
+    utilities,
+  };
+}
+
+function propertyInfo(property) {
+  const f = property.facts || {};
+  const util = f.utilities || {};
+  return {
+    rules: f.hasWrittenRules === true && Array.isArray(f.propertyRulesList) ? f.propertyRulesList : [],
+    smoking: f.smokingAllowed ? { policy: optionLabel("property", "smokingAllowed", f.smokingAllowed), areas: text(f.smokingAreas) } : null,
+    petsAllowed: typeof f.petsAllowed === "boolean" ? f.petsAllowed : null,
+    parking: {
+      types: (Array.isArray(f.parkingTypes) ? f.parkingTypes : []).map((v) => optionLabel("property", "parkingTypes", v)).filter(Boolean),
+      guest: f.guestParking === true ? { where: text(f.guestParkingWhere), limits: text(f.guestParkingLimits) } : null,
+    },
+    trash: {
+      pickupDay: text(property.trashPickupDay),
+      hauling: f.trashHauling ? optionLabel("property", "trashHauling", f.trashHauling) : null,
+      canStorage: text(property.trashCanStorageLocation),
+      recyclingLocation: f.recyclingElsewhere === true ? text(f.recyclingLocation) : null,
+      recyclingInstructions: text(f.recyclingInstructions),
+    },
+    mailbox: text(property.mailboxLocation),
+    utilities: UTILITY_KINDS.filter((u) => util[u.value]?.whoPays && util[u.value].whoPays !== "NOT_PROVIDED").map((u) => ({
+      kind: u.label,
+      whoPays: UTILITY_WHO_PAYS.find((o) => o.value === util[u.value].whoPays)?.label || null,
+    })),
+  };
+}
+
+async function sharedCodes(propertyId) {
+  const rows = await prisma.propertyEntryCode.findMany({ where: { propertyId }, orderBy: [{ changedOn: "desc" }, { createdAt: "desc" }] });
+  const seen = new Set();
+  const out = [];
+  for (const r of rows) {
+    const key = r.label.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (r.shareWithTenant) out.push({ label: r.label, code: decrypt(r.codeEncrypted) });
+  }
+  return out.sort((a, b) => a.label.localeCompare(b.label));
+}
+
+async function leaseView(lease, tenantId) {
+  const full = await prisma.lease.findUnique({
+    where: { id: lease.id },
+    include: {
+      fees: { orderBy: { sortOrder: "asc" } },
+      leaseTenants: { where: { role: { not: "GUARANTOR" } }, include: { tenant: { select: { id: true, firstName: true, lastName: true } } } },
+      addenda: { where: { stage: { not: "DRAFT" } }, orderBy: { number: "asc" } },
+      tenantDocuments: { where: { givenOn: { not: null } }, include: { propertyDocument: { select: { id: true } } } },
+      deposits: true,
+      moveOut: true,
+    },
+  });
+  const signed = signedOrOlder(full);
+  const view = {
+    id: full.id,
+    stage: full.stage,
+    signed,
+    status: full.status,
+    startDate: day(full.startDate),
+    endDate: day(full.endDate),
+    monthlyRent: num(full.monthlyRent),
+    rentDueDay: full.rentDueDay,
+    securityDeposit: num(full.securityDepositAmount),
+    petRent: num(full.petRentAmount),
+    myRole: lease.myRole,
+    leftOn: day(lease.leftOn),
+    // Co-tenants see each other's names only (Taylor, 2026-12-08).
+    tenants: full.leaseTenants.map((lt) => ({ name: `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim(), role: lt.role, you: lt.tenant.id === tenantId })),
+    fees: full.fees.map((f) => ({ name: f.name, amount: num(f.amount), amountNote: f.amountNote, frequency: f.frequency, refundable: f.refundable })),
+    files: {
+      signedCopy: full.documentKey ? { at: full.documentUploadedAt } : null,
+      copyForSignature: full.generatedDocumentKey && full.stage !== "DRAFT" ? { at: full.generatedDocumentAt } : null,
+    },
+    addenda: full.addenda.map((a) => ({
+      id: a.id,
+      number: a.number,
+      title: a.kind === "CUSTOM" ? a.terms?.title || `Addendum ${a.number}` : `Addendum ${a.number}`,
+      signed: a.stage === "SIGNED",
+      signedCopy: Boolean(a.documentKey),
+      copyForSignature: Boolean(a.generatedDocumentKey),
+    })),
+    documents: full.tenantDocuments
+      .map((d) => {
+        const doc = TENANT_DOCUMENT_BY_ID[d.documentId];
+        if (!doc) return null;
+        return {
+          id: d.id,
+          title: doc.title,
+          givenOn: day(d.givenOn),
+          signedCopy: Boolean(d.documentKey),
+          written: Boolean(d.writtenDocumentKey),
+          propertyFile: Boolean(d.propertyDocument),
+          official: (doc.shipped || []).map((s) => ({ file: s.file, name: s.name })),
+          officialPage: doc.download ? { url: doc.download.url, label: doc.download.label } : null,
+        };
+      })
+      .filter(Boolean),
+    deposits: full.deposits.map((d) => ({ type: d.type, amountHeld: num(d.amountHeld), dateReceived: day(d.dateReceived), status: d.status, returnedAmount: num(d.returnedAmount), returnedDate: day(d.returnedDate) })),
+    depositHeldAt: text(full.facts?.depositLocation) || (text(full.facts?.depositBankName) ? [full.facts.depositBankName, full.facts.depositBankAddress, full.facts.depositBankCity].map(text).filter(Boolean).join(", ") : null),
+    moveOut: full.moveOut ? { tenancyEndsOn: day(full.moveOut.tenancyEndsOn), movedOutOn: day(full.moveOut.movedOutOn) } : null,
+    rent: null,
+    charges: [],
+    settlement: null,
+  };
+
+  if (signed) {
+    // Rent and charges, from Rent Tracker as the landlord recorded them: what's
+    // come due, and the next period (bookkeeping, never an eviction decision).
+    const rtLease = await prisma.lease.findUnique({ where: { id: full.id }, include: RENT_TRACKER_INCLUDE });
+    const [incomes, waivers] = await Promise.all([loadRentTrackerIncomes(full.id), prisma.lateFeeWaiver.findMany({ where: { leaseId: full.id } })]);
+    const rows = buildRentTracker({ lease: rtLease, incomes, waivers, today: new Date() });
+    const due = rows.filter((r) => r.status !== "UPCOMING");
+    const next = rows.find((r) => r.status === "UPCOMING");
+    view.rent = [...due, ...(next ? [next] : [])].reverse().map((r) => ({
+      period: day(r.period),
+      dueDate: day(r.dueDate),
+      expected: r.totalExpected,
+      lateFee: r.expectedLateFee,
+      lateFeeWaived: r.isLateFeeWaived,
+      paid: r.totalCollected,
+      balance: r.balance,
+      status: r.status,
+    }));
+    view.charges = (await chargesForLeases([full.id])).map((c) => ({ title: c.title, chargedOn: c.chargedOn, amount: c.amount, paid: c.paid, unpaid: c.unpaid }));
+
+    // The deposit statement, once the landlord has sent it or closed the settlement.
+    const sl = await loadSettlementLease(full.id);
+    const s = sl?.settlement;
+    if (s && (s.closedAs || s.statementSentOn)) {
+      const fig = s.closedAs ? s.closedFigures : await liveSettlementFigures(sl);
+      view.settlement = {
+        final: Boolean(s.closedAs),
+        statementSentOn: day(s.statementSentOn),
+        statement: Boolean(s.statementPdfKey),
+        rentOwed: fig.rentOwed,
+        lateFeesOwed: fig.lateFeesOwed,
+        charges: (fig.charges || []).map((c) => ({ description: c.description || c.title, amount: c.amount })),
+        depositsHeld: fig.depositsHeld,
+        interest: fig.interest,
+        paymentsTotal: fig.paymentsTotal,
+        balanceOwed: fig.balanceOwed,
+        refundDue: fig.refundDue,
+        refundPaidOn: day(s.refundPaidOn),
+      };
+    }
+  }
+  return view;
+}
+
+// The whole rental page for one PortalAccess.
+async function rentalView(access) {
+  const tenant = access.tenant;
+  const property = await prisma.property.findUnique({ where: { id: tenant.propertyId }, include: { entity: true } });
+  const leases = await tenantLeases(tenant.id);
+  const base = {
+    accessId: access.id,
+    applicationStatus: tenant.applicationStatus,
+    property: { address1: property.address1, address2: property.address2, city: property.city, state: property.state, zip: property.zip },
+    leases: [],
+  };
+  // Someone with no lease to see yet (a prospect) gets the address only.
+  if (leases.length === 0) return base;
+  const current = leases.find((l) => isCurrent(l));
+  const views = [];
+  for (const l of leases) views.push(await leaseView(l, tenant.id));
+  return {
+    ...base,
+    landlordName: property.entity?.legalName || null,
+    currentLeaseId: current?.id || null,
+    leases: views,
+    contacts: contactsFor(property, property.entity, (current || leases[0]).facts || {}),
+    propertyInfo: propertyInfo(property),
+    // Entry codes the landlord shares, only while this tenant's lease is current.
+    entryCodes: current ? await sharedCodes(property.id) : [],
+  };
+}
+
+// The R2 key behind a file the tenant asks for, or null when it isn't theirs.
+async function fileFor(access, kind, id) {
+  const leases = await tenantLeases(access.tenantId);
+  const leaseIds = new Set(leases.map((l) => l.id));
+  if (kind === "lease-signed" || kind === "lease-copy") {
+    const l = leases.find((x) => x.id === id);
+    if (!l) return null;
+    if (kind === "lease-signed") return l.documentKey ? { key: l.documentKey, name: "Signed lease.pdf" } : null;
+    return l.generatedDocumentKey && l.stage !== "DRAFT" ? { key: l.generatedDocumentKey, name: "Lease.pdf" } : null;
+  }
+  if (kind === "addendum-signed" || kind === "addendum-copy") {
+    const a = await prisma.leaseAddendum.findUnique({ where: { id } });
+    if (!a || !leaseIds.has(a.leaseId) || a.stage === "DRAFT") return null;
+    const key = kind === "addendum-signed" ? a.documentKey : a.generatedDocumentKey;
+    return key ? { key, name: `Addendum ${a.number}${kind === "addendum-signed" ? ", signed" : ""}.pdf` } : null;
+  }
+  if (kind === "document-signed" || kind === "document-written" || kind === "document-property") {
+    const d = await prisma.leaseTenantDocument.findUnique({ where: { id }, include: { propertyDocument: true } });
+    if (!d || !leaseIds.has(d.leaseId) || !d.givenOn) return null;
+    const title = TENANT_DOCUMENT_BY_ID[d.documentId]?.title || "Document";
+    if (kind === "document-signed") return d.documentKey ? { key: d.documentKey, name: d.fileName || `${title}.pdf` } : null;
+    if (kind === "document-written") return d.writtenDocumentKey ? { key: d.writtenDocumentKey, name: `${title}.pdf` } : null;
+    return d.propertyDocument ? { key: d.propertyDocument.documentKey, name: d.propertyDocument.fileName } : null;
+  }
+  if (kind === "statement") {
+    const l = leases.find((x) => x.id === id);
+    if (!l || !signedOrOlder(l)) return null;
+    const s = await prisma.leaseSettlement.findUnique({ where: { leaseId: l.id } });
+    return s?.statementPdfKey && (s.closedAs || s.statementSentOn) ? { key: s.statementPdfKey, name: "Deposit statement.pdf" } : null;
+  }
+  return null;
+}
+
+module.exports = { rentalView, fileFor, isCurrent, tenantLeases };

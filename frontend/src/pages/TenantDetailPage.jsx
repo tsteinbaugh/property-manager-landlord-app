@@ -168,6 +168,18 @@ export default function TenantDetailPage() {
     }
   }
 
+  // Approve or reject a pending applicant from the top card (2026-12-09); the
+  // Contact card's Edit still changes it either way.
+  async function setStatus(applicationStatus) {
+    try {
+      const updated = await api.put(`/api/tenants/${id}`, { applicationStatus });
+      setTenant(updated);
+      setForm(toForm(updated));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     setSubmitting(true);
@@ -633,6 +645,16 @@ export default function TenantDetailPage() {
               </p>
             )}
             <p className="text-sm text-stone-600 [overflow-wrap:anywhere]">{[withTexts(tenant.phone, tenant.phoneTexts), tenant.email].filter(Boolean).join(" · ")}</p>
+            {tenant.applicationStatus === "PENDING" && !tenant.deleted && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button onClick={() => setStatus("APPROVED")} className={primaryButton}>
+                  Approve
+                </button>
+                <button onClick={() => setStatus("REJECTED")} className={secondaryButton}>
+                  Reject
+                </button>
+              </div>
+            )}
             {tenant.previousTenant && (
               <p className="text-sm text-stone-600">
                 Copied from{" "}
