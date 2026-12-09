@@ -77,9 +77,11 @@ describe("smoking policy from the property's Smoking card", () => {
   it("keeps each smoke-free version's own terms in its designated-areas version", () => {
     for (const id of DESIGNATED_IDS) {
       const parent = byId[id.replace("smoking-designated-areas", "smoking-policy")];
-      const last = parent.bodyText.split(". ").slice(-1)[0];
-      expect(byId[id].bodyText, id).toContain(last);
-      expect(byId[id].bodyText, id).toContain("Smoking in a listed area is still not permitted where the law prohibits it.");
+      // Compared with whitespace collapsed: paragraph breaks (2026-12-08 layout) may fall differently.
+      const flat = (t) => t.replace(/\s+/g, " ");
+      const last = flat(parent.bodyText).split(". ").slice(-1)[0];
+      expect(flat(byId[id].bodyText), id).toContain(last);
+      expect(flat(byId[id].bodyText), id).toContain("Smoking in a listed area is still not permitted where the law prohibits it.");
     }
   });
 });

@@ -1940,3 +1940,9 @@ Tag-only: AR, GA, VI joined the shared row with its own notes segment after its 
 - `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
 
 ---
+
+## 2026-12-08: paragraphs and lists (Claude Code; Taylor: "Do all of it")
+
+- Long text laid out for reading: 193 education rows and 35 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
+
+---

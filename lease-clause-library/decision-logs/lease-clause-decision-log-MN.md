@@ -10702,3 +10702,9 @@ Taylor's review of the sample PDFs; Minn. Stat. §§ 504B.146 and 504B.116 re-re
 - **Utility allowance on the first page (2026-12-08, Claude Code):** with `utility-allowance-cap-mn` on the lease, `{{included_utilities}}` in `required-fees-mn` says the covered utilities are included only up to the allowance and any excess is reimbursed separately, not part of the Total Monthly Payment (Minn. Stat. § 504B.120, subd. 1, read on revisor.mn.gov), as the utility-allowance-cap recommendation above proposed.
 
 ---
+
+## 2026-12-08: paragraphs and lists (Claude Code; Taylor: "Do all of it")
+
+- Long text laid out for reading: 191 education rows and 46 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
+
+---

@@ -1024,3 +1024,9 @@ The renewal and month-to-month research read this place's statutes against offic
 - **Fee list built (2026-12-08, Claude Code):** `fee-disclosure-ri`'s `{{required_fees_list}}` is built from the lease (Fees card with optional fees marked, pet rent, parking, storage, flat utility charges, the late fee and the returned-payment fee), never typed. R.I. Gen. Laws § 34-18-15(a)(1)-(5) read on webserver.rilegislature.gov; the "additional fees may apply" sentence is the statute's own.
 
 ---
+
+## 2026-12-08: paragraphs and lists (Claude Code; Taylor: "Do all of it")
+
+- Long text laid out for reading: 248 education rows and 21 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
+
+---

@@ -3847,3 +3847,9 @@ The renewal and month-to-month research read this place's statutes against offic
 - **Will-not-store notice at renewal (2026-12-08, Claude Code):** Wis. Stat. § 704.05(5)(bf) read on docs.legis.wisconsin.gov ("when the tenant enters into or renews a rental agreement"). A renewal lease carries `abandoned-property-wi` again; for a lease that renews itself (`auto-renewal-wi`) the Renewal card lists the notice to give before the renewal begins (cautious course; whether an automatic renewal renews is for the courts).
 
 ---
+
+## 2026-12-08: paragraphs and lists (Claude Code; Taylor: "Do all of it")
+
+- Long text laid out for reading: 152 education rows and 31 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
+
+---
