@@ -2132,3 +2132,9 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 ## Re-renting after abandonment clause added (Claude Code, 2026-12-05)
 
 `reletting-after-abandonment-new-tenancy`, "Re-Renting After Abandonment", Recommended (rule 54 option), Default & Termination, the shared row. Taylor's decision 2026-12-05 ("All 53 places now"). If the tenant abandons the property during the term, the landlord may retake possession as the law allows and makes reasonable efforts to re-rent; the tenant stays liable as the rent comes due, with no acceleration, and the last sentence keeps any early-termination right the law gives. Drafted with the other places and checked in two independent rounds; this place was held until its official sections were read the same day (see the row's notes for the source). The row's notes give each sentence's basis. Hidden on a month-to-month lease.
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

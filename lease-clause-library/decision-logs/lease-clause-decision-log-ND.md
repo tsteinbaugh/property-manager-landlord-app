@@ -4150,3 +4150,9 @@ Tag-only: AR, GA, VI joined the shared row with its own notes segment after its 
 ## Lease PDF formatting, phase 2 (Claude Code, 2026-12-07)
 
 `lease-notice-initial-requirement-nd` prints as the last lines of `termination-notice-nd`, untitled and unnumbered (Taylor: directly under the clause), and gives a line for each tenant's initials (`{{tenant_initials}}`) instead of one blank: N.D.C.C. § 47-16-15(4) makes an extended notice period not binding on a lessee who didn't initial it, so with co-tenants each one initials.
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

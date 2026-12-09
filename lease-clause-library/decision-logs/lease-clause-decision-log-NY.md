@@ -3699,3 +3699,9 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 
 ## Lease PDF formatting, phase 1 (Claude Code, 2026-12-07)
 `sprinkler-disclosure-ny`, `certificate-of-occupancy-notice-ny` and `indoor-air-test-notice-ny` lost the `**` marks that wrapped their text: the PDF printed them as asterisks. Their bold now comes from `backend/src/lib/clauseFormatting.js` (whole clause bold; the indoor air notice also at least 12 point; `environmental-easement-ny`'s "This property is subject ..." sentence at 15-point bold; `accommodation-notice-ny` at 12 point). No word of any clause changed. N.Y. Real Prop. Law § 231-a(1) read on nysenate.gov 2026-12-07 ("conspicuous notice in bold face type"). First-page placement of the indoor air notice is phase 2 (`docs/pdf-formatting.md`).
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

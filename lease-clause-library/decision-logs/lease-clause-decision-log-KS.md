@@ -4277,3 +4277,9 @@ Tag-only: TN joined the shared row with its own notes segment after its official
 ## Shared clause `reletting-after-abandonment-new-tenancy`: NM added (Claude Code, 2026-12-05)
 
 Tag-only: NM joined the shared row with its own notes segment after its official sections were read; the clause text did not change.
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

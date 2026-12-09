@@ -1836,3 +1836,9 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Shared clause `reletting-after-abandonment`: AR, GA, VI added (Claude Code, 2026-12-05)
 
 Tag-only: AR, GA, VI joined the shared row with its own notes segment after its official code was read in Chrome; the clause text did not change.
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

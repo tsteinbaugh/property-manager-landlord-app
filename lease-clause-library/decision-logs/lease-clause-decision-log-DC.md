@@ -658,3 +658,9 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - **Cited:** D.C. Code § 42-3505.01(a)(1); D.C. Code § 42-3202(b); D.C. Code § 42-3505.53; D.C. Code § 42-3509.04(b); D.C. Code § 28A-203(b)(2)(A); D.C. Code § 42-3502.05(g)(1)(A); D.C. Code § 42-3502.08(e); D.C. Code § 28A-203(a), (d)
 
 ---
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

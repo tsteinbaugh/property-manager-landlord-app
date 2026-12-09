@@ -3595,3 +3595,9 @@ Taylor (2026-12-07): offer a real California automatic renewal clause like the o
 - **Consumer automatic renewal law not built in:** § 17601 defines "consumer" by "goods, services, money, or credit". A lease of a dwelling is a hiring of real property, so the article's 15-to-45-day notice isn't built in. Whether a court would read the article to reach a lease is for the courts.
 
 `edu-auto-renewal-formatting-ca`'s last sentence now points to the clause and to the builder's offer to format a landlord's own automatic renewal clause the same way.
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

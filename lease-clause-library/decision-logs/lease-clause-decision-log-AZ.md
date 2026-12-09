@@ -2255,3 +2255,9 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - **Cited:** A.R.S. § 33-1314(A); A.R.S. § 33-1310(18); A.R.S. § 32-2173; A.R.S. § 33-1375(B); A.R.S. § 33-1315(A)(1); A.R.S. § 33-1314(D); A.R.S. § 33-1381; A.R.S. § 33-1311; A.R.S. § 33-1312(A)
 
 ---
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

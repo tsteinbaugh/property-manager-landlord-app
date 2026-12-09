@@ -1644,3 +1644,9 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - **Cited:** N.C. Gen. Stat. § 75-41
 
 ---
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

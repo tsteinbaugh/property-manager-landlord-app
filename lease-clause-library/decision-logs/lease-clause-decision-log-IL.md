@@ -2171,3 +2171,9 @@ Re-read in Chrome on ilga.gov: 765 ILCS 721/5, /15, /20 (retaliation, including 
 ## Lease PDF formatting, phase 2 (Claude Code, 2026-12-07)
 
 Taylor's review of the sample PDFs. `fee-disclosure-first-page-il`: the title "Fees and Utilities (First Page of Lease)" became "Fees and Utilities", the opening "FEES AND UTILITIES." line was dropped, and the text is laid out as a list with bullets (each non-optional fee on its own bullet; the late fee, the returned-payment fee and the other event-only charges as bullets). 765 ILCS 705/35(b), as quoted in the row, requires the non-optional fees "explicitly contained on the first page" and prescribes no heading or wording; the first-page placement is kept by the PDF (`clauseFormatting.js` CLAUSE_PLACEMENT: at the top of the lease's first page, after the Summary of Rights pages, 765 ILCS 752/20). The items and their conditions are unchanged. The clause prints there without a section number, and the PDF's own rent table leaves out what the box already states.
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

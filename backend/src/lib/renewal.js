@@ -289,6 +289,15 @@ function autoRenewalDeadlines({ clauseId, lease, today = new Date() }) {
   if (changeDays != null) push("leaseChangeNotice", "Your notice of changed terms (this lease)", ymd(addDays(renewalStart, -changeDays)), null, `This lease says changed terms apply to the further term only with written notice at least ${changeDays} days before it begins.`);
   const rentDays = num(f.renewalRentNoticeDays);
   if (rentDays != null && deadline) push("leaseRentNotice", "Your notice of a new rent (this lease)", ymd(addDays(deadline, -rentDays)), null, `This lease keeps the rent then in effect unless you give written notice of a different rent at least ${rentDays} days before the tenant's last day to give notice.`);
+  // Wisconsin: the landlord's notice that it won't store property left
+  // behind is given "when the tenant enters into or renews a rental
+  // agreement"; without it the 2009 storage rules apply (Wis. Stat.
+  // § 704.05(5)(bf), read 2026-12-08). Whether a lease renewing itself counts
+  // as renewing is for the courts; the cautious course is to give it again.
+  const notStoring = (lease.leaseClauses || []).some((c) => !c.deleted && (c.standsInFor || c.sourceTemplateId) === "abandoned-property-wi");
+  if (clauseId === "auto-renewal-wi" && notStoring) {
+    push("wiWillNotStore", "Your notice that you won't store property left behind", end, null, "Wisconsin asks for this written notice when a lease is entered into or renewed, and a lease that renews itself may count. Give the tenant a copy of the lease's Handling of Property Left Behind section before the renewal begins; without it, older rules on storing property left behind apply (Wis. Stat. § 704.05(5)(bf)).");
+  }
   const termStart = lease.currentTermStart || lease.startDate;
   const termMonths = termStart ? Math.round(monthsBetween(termStart, renewalStart)) : null;
   for (const [i, r] of (REMINDERS[clauseId] || []).entries()) {

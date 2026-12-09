@@ -3498,3 +3498,9 @@ The renewal research found two holdover clauses that could both go on a Wyoming 
 ## Lease PDF formatting, phase 3 leftovers (Claude Code, 2026-12-07)
 
 `nonrefundable-deposit-disclosure-wy`: the SEPARATE WRITTEN NOTICE paragraph said the notice was given on a stated date "at the time the deposit was taken" and "is attached as an exhibit to this Lease". Both could be untrue (a deposit taken after signing), and the app attaches nothing to the lease. W.S. 1-21-1207 re-read on wyoleg.gov: the rental agreement states whether any portion is nonrefundable, and written notice "shall also be provided to the renter at the time the deposit is taken". The paragraph now says Landlord gives that notice as a separate written document when it takes the deposit. The notice prints from its "Give the tenant" item, which prints `nonrefundable-deposit-notice-wy` on its own (`also`).
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

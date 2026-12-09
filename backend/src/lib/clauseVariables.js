@@ -67,6 +67,24 @@ function utilityLists(facts) {
   };
 }
 
+// Minnesota: the first page says whether utilities are included in rent and
+// gives the Total Monthly Payment (Minn. Stat. § 504B.120, subd. 1, read
+// 2026-12-08; treble damages, subd. 2). Under the utility allowance clause a
+// utility is included only up to the allowance, and the excess is a separate
+// reimbursement whose amount isn't known at signing, so the first page's
+// utilities line says so rather than reading as fully included (MN decision
+// log, utility-allowance-cap; 2026-12-08).
+function minnesotaAllowance(lease, property, pf, lf) {
+  if (property?.state !== "MN") return {};
+  const on = (lease?.leaseClauses || []).some((c) => !c.deleted && (c.standsInFor || c.sourceTemplateId) === "utility-allowance-cap-mn");
+  if (!on || !(Number(lf.utilityAllowance) > 0)) return {};
+  const lists = utilityLists(pf);
+  if (!lists.included_utilities) return {};
+  const what = lf.allowanceUtilities || "the utilities the Utility Allowance section names";
+  const note = `${what} only up to ${money(lf.utilityAllowance)} a month; Tenant reimburses any cost above that as the Utility Allowance section states, separately and not as part of the Total Monthly Payment`;
+  return { included_utilities: lists.included_utilities === "none" ? `none, except ${note}` : `${lists.included_utilities} (${note})` };
+}
+
 // Every clause that uses {{county}} but one writes "County" after it, so a
 // stored "Fulton County" becomes "Fulton".
 function countyName(facts) {
@@ -411,6 +429,28 @@ function nevadaRentLease(src) {
   const schedule = Array.isArray(lease.facts?.rentSchedule) ? lease.facts.rentSchedule.map((r) => ({ ...r, amount: r.amount == null ? null : Number(r.amount) + charges })) : lease.facts?.rentSchedule;
   return { ...lease, monthlyRent: Number(lease.monthlyRent) + charges, facts: { ...lease.facts, rentSchedule: schedule } };
 }
+// Rhode Island: every fee beyond the rent, in the rent's own section (R.I.
+// Gen. Laws § 34-18-15(a)(1), read 2026-12-08); a fee left off can be
+// recovered by the tenant (§ 34-18-15(a)(5)). Built from everything the lease
+// stores so nothing is missed: the Fees card (optional ones marked), pet rent,
+// parking, storage, a flat utility charge, the late fee and the
+// returned-payment fee (the only fees Rhode Island's clauses create).
+function rhodeIslandFees(src) {
+  const fees = feeList(src);
+  if (!fees) return null;
+  const f = src.lease.facts || {};
+  const rows = [
+    ...storedMonthlyFees(src).map((x) => `${feeName(x)}, due with each month's Rent`),
+    ...Object.entries(src.property?.facts?.utilities || {})
+      .filter(([, u]) => u?.whoPays === "CHARGED_BACK" && u.method === "FLAT" && u.flatAmount != null)
+      .map(([k, u]) => `${UTILITY_LABELS[k] || k} charge of ${money(u.flatAmount)} per month, due with each month's Rent`),
+    ...fees.filter((x) => x.required).map((x) => `${feeName(x)}, ${dueText(x) || "due with each month's Rent"}`),
+    ...fees.filter((x) => !x.required).map((x) => `${feeName(x)}${x.due ? `, ${dueText(x)}` : ""} (optional, only if Tenant chooses it)`),
+  ];
+  if (Number(src.lease.lateFeeAmount) > 0) rows.push(`late fee of ${money(src.lease.lateFeeAmount)}, owed only if Monthly Rent is not paid in full within ${src.lease.lateFeeGraceDays ?? 0} days after it is due`);
+  if (Number(f.returnedPaymentFee) > 0) rows.push(`returned-payment fee of ${money(f.returnedPaymentFee)}, owed only if a payment is returned unpaid`);
+  return rows.length ? rows.join("; ") : "None";
+}
 // Charges owed only if something happens are kept out of the scheduled lists.
 const scheduled = (fees) => fees.filter((x) => x.due !== "IF_EVENT");
 const VA_BILLED = { SUBMETER: "billed each month from this unit's own meter", SHARED_SPLIT: "this unit's share of the building's bill each month, split by the formula in this Lease" };
@@ -588,6 +628,7 @@ Object.assign(DERIVE, {
   requiredFees: {
     from: "the lease's Fees",
     get: (src) => {
+      if (src.property?.state === "RI") return rhodeIslandFees(src);
       if (src.property?.state !== "NV") return null;
       const fees = feeList(src);
       if (!fees) return null;
@@ -1173,6 +1214,7 @@ function buildVariableContext({ lease, property, entity, tenants, occupants = []
     [ANSWERS]: { answers: { ...pf, ...lf }, state: property?.state ?? null },
     [DERIVED]: derived,
     ...utilityLists(pf),
+    ...minnesotaAllowance(lease, property, pf, lf),
     // Cal OES's MyHazards tool, named in Cal. Gov. Code § 8589.45.
     myhazards_url: "https://myhazards.caloes.ca.gov",
     renters_liability_limit: money(lease.tenantInsuranceMinimumCoverage),

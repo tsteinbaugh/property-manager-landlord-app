@@ -2519,3 +2519,9 @@ The shared Scheduled Rent Changes clause (`rent-escalation-la`): uniform edit 20
 ## Lease PDF formatting, phase 3 leftovers (Claude Code, 2026-12-07)
 
 `existing-condition-mt` said the condition statement was given "When this Lease was signed" and that Tenant "has examined the property". Mont. Code Ann. § 70-25-206(1) (re-read on leg.mt.gov, MCA 2025) has it furnished "in conjunction with execution of a lease or creation of a tenancy", so it may come at move-in. The clause now says Landlord gives it in conjunction with the lease or the start of the tenancy, and the tenant agrees to the condition it describes except as the tenant notes in writing on receiving it.
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

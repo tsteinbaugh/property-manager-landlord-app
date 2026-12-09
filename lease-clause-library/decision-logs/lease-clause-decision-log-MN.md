@@ -10690,3 +10690,15 @@ Taylor's review of the sample PDFs; Minn. Stat. §§ 504B.146 and 504B.116 re-re
 - `lease-term-limitation-mn`: the sentence "Both dates are stated on the first page of this Lease, because Minnesota law requires a written residential lease to identify them there." is removed (education, not lease text). § 504B.146 prescribes no wording; the PDF keeps the clause on the first page.
 - `required-fees-mn`: the fee list prints as bullets; "For each one, this Section states the amount or how it is calculated and when it is due" became "each with its amount or how it is calculated and when it is due" (the clause now prints on page 1 without a section number). Same content (§ 504B.120, subd. 1).
 - `prorated-rent-mn`: redrafted to work for any rent due day. The old first sentence promised proration whenever the tenant moved in mid-month, which was wrong for a Full first month and for rent due on another day; § 504B.146 asks for the amounts only when "the rent is prorated". Now the prorated amount of each partial rent period is listed, and a lease ending partway through a rent period has that last period prorated at the average daily rate over the calendar days of the calendar month in which the lease expires (§ 504B.116(b)), with the advance last-month sentence kept (§ 504B.116(a)). Whether § 504B.116's "final month" is the calendar month or the final rent period when rent is due on another day is for the courts; prorating the final partial rent period leaves the tenant paying only for the days occupied under either reading. `{{prorated_rent_list}}` is now worked out for any due day; the applicability rule (`lease.startsMidMonth`, `lease.endsMidMonth`) follows the rent due day; Rent Tracker bills Minnesota's last partial period over the calendar month's days (`firstMonth.js`).
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---
+
+## 2026-12-08: follow-up (Claude Code)
+
+- **Utility allowance on the first page (2026-12-08, Claude Code):** with `utility-allowance-cap-mn` on the lease, `{{included_utilities}}` in `required-fees-mn` says the covered utilities are included only up to the allowance and any excess is reimbursed separately, not part of the Total Monthly Payment (Minn. Stat. § 504B.120, subd. 1, read on revisor.mn.gov), as the utility-allowance-cap recommendation above proposed.
+
+---

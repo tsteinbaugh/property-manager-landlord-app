@@ -2280,3 +2280,9 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - **Cited:** NRS 118A.220(1)(e); NRS 118A.300; NRS 118A.200(6); NRS 118A.470; NRS 40.251(5); NRS 40.251(1)(b); NRS 118A.510
 
 ---
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `addendum-precedence`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---

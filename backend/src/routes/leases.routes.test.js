@@ -2365,11 +2365,14 @@ describe("leases routes", () => {
       );
       expect(DERIVE.requiredFees.get({ lease: { monthlyRent: 1200, facts: { chargesFees: false }, fees: [] }, property: { state: "NV", facts: {} } })).toBe("None");
       expect(DERIVE.requiredFees.get({ lease: { monthlyRent: 1200, facts: {}, fees: [] }, property: { state: "NV", facts: {} } })).toBeNull();
-      expect(DERIVE.requiredFees.get({ lease, property: { ...property, state: "RI" } })).toBeNull();
-      // Worked out, never typed, in Nevada; still typed elsewhere.
+      expect(DERIVE.requiredFees.get({ lease, property: { ...property, state: "NM" } })).toBeNull();
+      // Rhode Island lists every fee the lease stores (2026-12-08, § 34-18-15(a)).
+      expect(DERIVE.requiredFees.get({ lease, property: { ...property, state: "RI" } })).toMatch(/^pet rent of \$25\.00 per month, due with each month's Rent; water charge of \$40\.00 per month/);
+      // Worked out, never typed, in Nevada and Rhode Island; still typed elsewhere.
       const { clauseTerms } = require("../lib/clauseVariables");
       expect(clauseTerms("{{required_fees_list}}", "NV").find((q) => q.id === "requiredFees").derivedOnly).toBe(true);
-      expect(clauseTerms("{{required_fees_list}}", "RI").find((q) => q.id === "requiredFees").derivedOnly).toBeFalsy();
+      expect(clauseTerms("{{required_fees_list}}", "RI").find((q) => q.id === "requiredFees").derivedOnly).toBe(true);
+      expect(clauseTerms("{{required_fees_list}}", "NM").find((q) => q.id === "requiredFees").derivedOnly).toBeFalsy();
     });
 
     it("in Minnesota, the Total Monthly Payment lists each rent period's total, and nothing extra without a table", () => {

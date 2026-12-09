@@ -3095,3 +3095,9 @@ The renewal and month-to-month research read this place's statutes against offic
 ## Lease PDF formatting, phase 3 (Claude Code, 2026-12-07)
 
 `showing-access-notice-al` and `scheduled-services-notice-al` are no longer printed in the lease at all (Ala. Code § 35-9A-303(b)(4), (d): separate from the rental agreement); they print on their own from their "Give the tenant" items. The showing notice's item now says to give it within the last four months before the lease ends: § 35-9A-303(b)(4), as quoted in the row, lets the landlord show the premises "if a landlord provides the tenant separate from the rental agreement a general notice signed by the tenant for the right to access for such a purpose within four months of the expiration of the rental agreement". The four months can be read as when the notice is given or when access is allowed; a notice given inside those four months satisfies both readings. The clause already limits access to that window. (Alabama's code site doesn't serve the shell; the row's quote is verbatim.)
+
+## 2026-12-08: shared clauses, a long sentence split (Claude Code)
+
+- `tenant-maintenance`, `fire-safety-grilling`: one sentence over 50 words split in two for Connecticut's plain-language law (Conn. Gen. Stat. § 42-152); the same words and conditions, so nothing changes for this state (uniform shared edit, SOP rule 78).
+
+---
