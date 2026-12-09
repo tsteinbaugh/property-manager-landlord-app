@@ -502,6 +502,18 @@ All six v1 MVP modules are built (tagged `v1.0.0`), along with v2 Property Specs
 - **Renewal research leftovers:** Pennsylvania § 501(e) read on palegis.us (the library's rows follow it); Tennessee § 66-28-201 read on Lexis, and `edu-holdover-remedies-tn` corrected: a consented holdover pays rent as agreed (§ 66-28-201(c)), not the reasonable value of use and occupancy, which is for a tenant with no lease agreement (§ 66-28-201(b)); Maine's form-notice duty is 14 M.R.S. § 6001(7), which both rows already cite and quote.
 - **Sources:** Texas's statutes site now serves plain requests only a script page, so Texas reads go through Chrome, like Alabama's and Indiana's.
 
+### 2026-12-08/09: LLT research, local law and court research (Claude Code; Taylor: "LLT research", "I'm here (2 agents at most)", "stepping away (up to 4 agents)", "wrap up only: the 95% weekly cap is reached")
+- **Court research:**
+  - Phase 4 units 48-54 are merged: Custer, Dolores, Washington, Crowley, Ouray, San Juan and Hinsdale. That makes 940 VERIFIED rows, with 137 of 151 Colorado courts RESEARCHED. Each unit had up to three independent check rounds, Claude Code's rule 80 reads and a spot-check.
+  - New patterns: Hinsdale's court open only the third Friday of the month (8:30-1:30), with both readings of the other weekdays under Rule 306(a) and 24-11-110 and a continuance step to "the next such weekday" tested on 16,800 cases; San Miguel's counter open Monday-Thursday while the court may sit Fridays; the 7th JD's December 24, 2026 closure stated for 2026 only.
+  - A targeted fix: the first Thursday in May (National Day of Prayer, C.R.S. 24-11-101(1) and 36 U.S.C. 119) is handled in 66 VERIFIED rows: counted as a holiday when counting back, never relied on to extend a deadline, avoided for a date the landlord fills in, and attended if something is set on it.
+  - San Miguel (unit 55) is through round 1; Jackson was stopped at wrap-up.
+- **Local law:**
+  - 521 Colorado local rows are VERIFIED (65 new), all inactive: Garfield County, Littleton and La Plata County (their codes on enCodePlus read in Taylor's Chrome, rendered page only), Northglenn, and Eagle County (8 rows, 5 of them read in Chrome, among them a floodplain permit's notice that must go in the lease, LUR 3-350.N.6).
+  - Parker drafted (8 rows, round 1 applied, one serious finding: the state ADU law left out of the secondary family space row); Municode refused both the shell and Chrome (needs-taylor item 36). Castle Rock's site refused the shell (Cloudflare); COULD_NOT_CHECK.
+- **Method:** with several agents appending to the same files, each unit was committed alone by staging HEAD plus that unit's lines (`git update-index --cacheinfo`), never another unit's half-written lines.
+- **Stopped at the 95% weekly cap** (Wed 2026-12-09); nothing pushed. Leads and open items: `docs/backlog.md`, "LLT research 2026-12-08/09, follow-ups".
+
 ### 2026-12-05: LLT research, local law and court research (Claude Code; Taylor: "LLT research", "I'm here (2 agents at most)", "Push now", "Keep merging", per-site Chrome save approvals, "I passed the check, go ahead", "Yes, read and save", "wrap up, usage is 74%")
 - **Court research:**
   - Phase 4 units 33-47 are merged: Archuleta, Gilpin, Park, Gunnison, Huerfano, Pitkin, Elbert, Lincoln, Bent, Baca, Rio Blanco, Saguache, Yuma, Conejos and Costilla. That makes 876 VERIFIED rows, with 123 of 151 Colorado courts RESEARCHED.

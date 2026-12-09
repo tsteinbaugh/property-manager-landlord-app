@@ -222,6 +222,9 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - Parker's 8 rows (round 1 applied) rest on the town's own PDFs and pages. Two rows (sidewalk snow, stormwater) can't be VERIFIED until the code is read.
 - **Recommendation:** no download yet. Next session retries Municode in Chrome (it cleared after a day last time, item 33). If it's still blocked, the ask is a Municode download of the Parker Municipal Code (chapters 1, 4, 6.01, 9, 10.01, the stormwater utility chapter, 11.16 and 13 are enough).
 
+## 37. [Both tracks] Push this week's commits? (2026-12-09 wrap-up, 95% cap)
+- 32 commits on main aren't pushed (court research units 48-54 merged and San Miguel's round 1; local law's Garfield County, Littleton, La Plata County, Northglenn and Eagle County VERIFIED, Parker's draft and round 1, Castle Rock's block; the wrap-up notes). Nothing reaches the app until pushed. **Recommendation:** push.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
