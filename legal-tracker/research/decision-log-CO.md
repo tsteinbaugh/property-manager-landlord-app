@@ -5893,3 +5893,11 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - Crowley County Sheriff's civil practice (no official page links it; Chrome).
 - `crt-co-16jd-which-orders-govern` (VERIFIED) and the 16th JD `courts-CO.csv` line still call Crowley a later unit; notes-only fixes after merge (Crowley's listing has the same three orders, no firearms order).
 - The statewide National Day of Prayer question (from Washington's lead) reaches every Monday/weekday count; a targeted look.
+
+### Crowley: round 1 clean, spot-check, merge (2026-12-08)
+- **Round 1** (`check-crowley-2026-12-08-r1.md`): clean, 8 rows and 6 contacts OK, so the checks stop (SOP rule 80). The checker's own calendar matches every tally and date (1,017 filing days; 125 or 105 filing days with no open Monday; the money counts and their exceptions), the continuance step holds for every weekday from December 7, 2026 through 2030, morning and afternoon, with and without the assumed and surprise closures, and the 2021-02 page image confirms "2021-02 says the same" as 2021-03. No Bent fact is left.
+- **Rule 80 reads:** none needed.
+- **Spot-check** (Claude Code): the county page's Monday 8:30 a.m. return line, its Setting Dates line and its 4:00 p.m. close; 24-11-110; 24-11-101(2); 13-40-111(1); C.R.C.P. 306(a)(2). All match.
+- **Merged:** 8 rows VERIFIED into `court-rules-CO.csv` (913); 6 contacts appended (369); `staging/court-crowley.csv` removed. Crowley County Court and its Small Claims Division are RESEARCHED.
+- **Observations (no edit):** the small claims count-back doesn't carry the returns row's unposted-Friday assumption (one trial date in range, Monday, November 27, 2028; the VERIFIED Bent and Washington rows read the same; the 2028 schedule will be posted first). The National Day of Prayer is always a Thursday, so it can't touch Crowley's Monday course.
+- **Leads:** the Crowley County Sheriff (Chrome); notes-only fixes to `crt-co-16jd-which-orders-govern` and the 16th JD queue line ("later unit"); the statewide day-of-prayer look.
