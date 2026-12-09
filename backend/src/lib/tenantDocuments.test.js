@@ -46,6 +46,7 @@ describe("documents to give the tenant", () => {
       for (const r of d.sourceRows) expect(templates.has(r) || educationIds.has(r), `${d.id}: ${r}`).toBe(true);
       // A document tied to clauses must be reachable in each of its places.
       for (const c of d.clauses || []) expect(templates.has(c), `${d.id}: ${c}`).toBe(true);
+      for (const c of d.unlessClauses || []) expect(templates.has(c), `${d.id}: ${c}`).toBe(true);
       if (d.clauses?.length) for (const s of d.states) expect(d.clauses.some((c) => templates.get(c).states.includes(s)), `${d.id}: no clause in ${s}`).toBe(true);
       for (const c of [d.condition, d.showIf].filter(Boolean)) for (const f of factsIn(c)) expect(FACT_PATHS, `${d.id}: ${f}`).toContain(f);
       if (d.propertyDoc) expect(PROPERTY_DOCUMENT_KINDS, d.id).toHaveProperty(d.propertyDoc);
@@ -99,5 +100,32 @@ describe("documents to give the tenant", () => {
     expect(tenantDocumentsFor(withLead, ctx(withLead)).find((d) => d.id === "lead-pamphlet").shipped[0].file).toMatch(/^\/tenant-documents\/.*\.pdf$/);
     const order = tenantDocumentsFor(withLead, ctx(withLead)).map((d) => WHEN.indexOf(d.when));
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("decides more \"Only if\" documents from stored answers and clauses (2026-12-08)", () => {
+    const ids = (state, { clauses = [], facts = {}, propertyType } = {}) => {
+      const property = { state, facts: { ...facts, ...(propertyType ? { propertyType } : {}) } };
+      const l = { property, leaseClauses: clauses.map((id) => ({ sourceTemplateId: id })), facts: {} };
+      return tenantDocumentsFor(l, { property, lease: l, account: {} }).map((d) => d.id);
+    };
+    // Unanswered keeps each on; a definite answer leaves it off.
+    expect(ids("IA")).toContain("co-alarm-information-ia");
+    expect(ids("IA", { facts: { coAlarmsRequired: "no" } })).not.toContain("co-alarm-information-ia");
+    expect(ids("IA", { facts: { coAlarmsRequired: "yes" } })).toContain("co-alarm-information-ia");
+    const util = (water, sewer) => ({ utilities: { water: { whoPays: water }, sewer: { whoPays: sewer } } });
+    expect(ids("GA", { facts: util("TENANT_DIRECT", "INCLUDED") })).not.toContain("water-sewer-terms-ga");
+    expect(ids("GA", { facts: util("TENANT_DIRECT", "CHARGED_BACK") })).toContain("water-sewer-terms-ga");
+    expect(ids("GA", { facts: util("TENANT_DIRECT", undefined) })).toContain("water-sewer-terms-ga");
+    expect(ids("FL", { facts: { associationType: "HOA" } })).not.toContain("association-retrofit-notice-fl");
+    expect(ids("FL", { facts: { associationType: "CONDO" } })).toContain("association-retrofit-notice-fl");
+    expect(ids("RI", { facts: { leadHazardKnowledge: "none" } })).not.toContain("lead-inspection-results-ri");
+    expect(ids("VA", { propertyType: "SINGLE_FAMILY" })).not.toContain("displacement-conversion-disclosure-va");
+    expect(ids("VA", { propertyType: "APARTMENT" })).toContain("displacement-conversion-disclosure-va");
+    // Minnesota's inspection notice: the clause gives it, so only without the clause.
+    expect(ids("MN")).toContain("inspection-option-notice-mn");
+    expect(ids("MN", { clauses: ["initial-final-inspection-mn"] })).not.toContain("inspection-option-notice-mn");
+    // Massachusetts' renewal disclosure follows the lease's automatic renewal clause.
+    expect(ids("MA")).not.toContain("auto-renewal-disclosure-ma");
+    expect(ids("MA", { clauses: ["automatic-renewal-ma"] })).toContain("auto-renewal-disclosure-ma");
   });
 });

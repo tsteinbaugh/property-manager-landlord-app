@@ -10,6 +10,8 @@
 //     definite No leaves it off, an unanswered one keeps it on;
 //   - `showIf`: a rule that must be a definite Yes (a voucher tenant, a
 //     holding deposit taken), for documents most leases never need;
+//   - `unlessClauses`: needed only when none of these clauses is on the
+//     lease (Minnesota's inspection notice, which its clause gives itself);
 //   - `onlyIf`: a situation the app can't check, shown as "Only if ..." with
 //     "Doesn't apply" beside it;
 //   - none of these: every lease in its places.
@@ -64,6 +66,8 @@ function tenantDocumentsFor(lease, ctx, recorded = [], propertyDocs = []) {
   const kept = new Map(propertyDocs.map((p) => [p.kind, p]));
   return TENANT_DOCUMENTS.filter((d) => d.states.includes(state))
     .filter((d) => !d.clauses?.length || d.clauses.some((id) => onLease.has(id)))
+    // Needed only when none of these clauses is on the lease (a clause that gives the notice itself).
+    .filter((d) => !d.unlessClauses?.some((id) => onLease.has(id)))
     .filter((d) => !d.condition || evaluate(d.condition, ctx) !== false)
     .filter((d) => !d.showIf || evaluate(d.showIf, ctx) === true)
     .map((d) => {
