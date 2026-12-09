@@ -6115,3 +6115,12 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - Recheck the Hinsdale hours now and then (undated); if they change, the closures, clerk, returns and small claims rows' third-Friday sentences change. The "Hours vary -- please call first to 970-944-2777" line and the location page's 970-944-2227 disagree; a recheck may settle it.
 - For the statewide look: C.R.C.P. 305.5(e) (an e-filed document is filed the day it is transmitted by 11:59 p.m.) may help other closed-day courts' forward steps for e-filing landlords.
 - San Miguel County Court is the last 7th JD unit (closed all day December 24, 2026 under the announcement).
+
+### Hinsdale: round 1 applied (2026-12-09)
+Report: `check-hinsdale-2026-12-08-r1.md`. 6 OK, 3 MINOR (5 findings), 0 serious; 1 contact edit. The checker's own calendar matches every stated date, count and tally (49 third Fridays, 48 open; the strict-reading count back to the issue day; the other reading's 4 to 6 open weekdays). Applied by Claude Code from the checker's copies after a field-by-field diff:
+- `-closures` continuance step names the first Thursday in May (a Wednesday closure may stand continued to the Friday if that Thursday is a legal holiday for holding court) and Columbus Day (an open Monday for this step); the checker's model of the edited step has 0 misses.
+- `-closures`, `-clerk-filing` and the clerk contact: the e-file-by-11:59 p.m. step adds "having opted in to the case well before", quoting the statewide page's "can take up to 2 business days".
+- `-closures` notes: why E-Filing for Non-Attorneys is C.R.C.P. 305.5's "E-System" (Comment [4] names "Colorado Courts E-Filing"; 305.5(b), (c)(2) reach county court civil and eviction cases and self-represented parties).
+- `-closures` adds C.R.C.P. 377 (courts "deemed always open" for filing and process; the clerk's office keeps the hours law or local rule sets) beside the two readings; it settles neither, and the course doesn't change.
+- `-sheriff-service-not-published`: serve "on the day the summons issues where you can".
+- Leads: Friday, November 10, 2028 (no posted closure yet); whether a third Friday's 8:30-1:30 is a "full business day" (course safe either way); "opt in early" wherever a row relies on 305.5(e) (statewide look).
