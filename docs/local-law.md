@@ -37,7 +37,7 @@ The library covers federal and state law only (SOP rule 3 flags local law withou
 
 ## Phase 1: Set up (first local day; small)
 1. `docs/local-law.md`: the procedure. It reuses the SOP's standing and source rules (official text only, quotes checked, verification statuses, three-bucket test, rule 56 tags) and adds only what differs. Rule 3 is amended to point to it: local text still never enters state rows.
-2. `lease-clause-library/local/`, separate from `lease-clauses.csv` so state files and guards are untouched:
+2. `lease-clause-library/local/`, separate from the state library (`lease-clause-library/clauses/`, `lease-clauses.csv` until its 2026-12-08 split; see `docs/court-research.md`, the routine) so state files and guards are untouched:
    - `places-CO.csv`: the queue. Place, Census GEOID, type, counties (every one it sits in, since more than one can apply), home rule or statutory, renter-occupied homes, code source and URL, status, checked date, what was searched, next step.
    - `local-clauses-CO.csv`: the 17 library columns plus `jurisdiction` (GEOID) and parent-state row.
    - `citations-local-CO.csv`, and one decision log for the state with a section per place.
