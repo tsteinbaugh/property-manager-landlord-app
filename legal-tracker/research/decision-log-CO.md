@@ -6035,3 +6035,8 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - `crt-co-6jd-which-orders-govern` (VERIFIED) and the 6th JD `courts-CO.csv` line still call San Juan a later unit; notes-only fixes after merge (San Juan's listing is La Plata's less 12162010; 2016-9 isn't on it, which answers the Archuleta unit's lead for San Juan).
 - Recheck the San Juan hours now and then (the county page shows no date for them); if they change, the closures row's Monday, Wednesday and Friday sentences change.
 - No other 6th JD unit remains (La Plata and Archuleta are RESEARCHED).
+
+### San Juan: round 1 applied (2026-12-08)
+Report: `check-san-juan-2026-12-08-r1.md`. 7 OK, 2 rows MINOR (4 findings), 0 serious; contacts OK. The checker's own calendar matches every date and tally; continuances held in 8,496 cases (Monday read both ways); forward deadlines never late with Wednesdays and Fridays counted closed or open. Applied by Claude Code from the checker's copy after a field-by-field diff (only the closures rule and the returns notes changed):
+- `-closures`: the forward-filing note states both readings of whether the weekly Wednesday and Friday closures are closed days under Rule 306(a), instead of treating it as settled; counting back from a Wednesday or Friday to a Tuesday that is a holiday gets its own step (a Thursday, July 20, 2028 small claims trial: serve by Monday, July 3, 2028); "stands continued to Monday, December 28, 2026" becomes "goes to", since whether a Monday half day is a full business day is for the courts.
+- `-returns-not-published` notes: the "3 on 51" tally names Mondays, December 10 and 17, 2029 (the assumed December 24, 2029 closure). Ouray's VERIFIED notes use the same wording (optional notes-only fix, wrap-up).
