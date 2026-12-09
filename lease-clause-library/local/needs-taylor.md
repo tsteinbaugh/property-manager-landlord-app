@@ -217,6 +217,11 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 ## 35. [Court research] Merges while you were away (2026-12-05 wrap-up)
 - After "stepping away (up to 4 agents)" I kept merging finished units into `court-rules-CO.csv` and applying targeted fixes to VERIFIED rows: Rio Grande, Prowers and the 15th JD, Grand, the Adams money-mediation row, the contacts' counter-filing fix and the ADA-copies sweep. Each went through three independent check rounds (the sweeps through a draft and an independent check), and none was pushed. The routine's "Never overnight: merge, push, delete" line can be read to cover these merges. **Recommendation:** keep merging checked units while you're away, since nothing reaches the app until it's pushed, and change that line to "never push". If you'd rather hold merges until you're back, the next session will stage finished units and wait.
 
+## 36. [Local law] Municode refuses Taylor's Chrome again, for Parker (2026-12-09)
+- Parker town's code is only on Municode. The shell got a Cloudflare challenge, and at 07:44 UTC Taylor's Chrome showed "Access blocked ... Your browser version can't access this site." Nothing was clicked or worked around (decision log, "Parker: Municode read in Chrome").
+- Parker's 8 rows (round 1 applied) rest on the town's own PDFs and pages. Two rows (sidewalk snow, stormwater) can't be VERIFIED until the code is read.
+- **Recommendation:** no download yet. Next session retries Municode in Chrome (it cleared after a day last time, item 33). If it's still blocked, the ask is a Municode download of the Parker Municipal Code (chapters 1, 4, 6.01, 9, 10.01, the stormwater utility chapter, 11.16 and 13 are enough).
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
