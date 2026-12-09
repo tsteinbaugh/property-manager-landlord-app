@@ -9,9 +9,10 @@
 #
 # Usage (from the repo root):
 #   python3 scripts/clause-library/build-topic-reference.py
-import csv, collections, re
+import csv, collections, re, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
-CSV = "lease-clause-library/lease-clauses.csv"
 QUESTIONS = "scripts/clause-library/topic-questions.csv"
 OUT = "lease-clause-library/lease-clause-topics.md"
 GROUP_ORDER = [
@@ -21,7 +22,7 @@ GROUP_ORDER = [
     "Disclosures", "Other / Miscellaneous",
 ]
 
-rows = [r for r in csv.DictReader(open(CSV, newline="", encoding="utf-8")) if r["is_active"] == "TRUE"]
+rows = [r for r in csv.DictReader(library.open_text()) if r["is_active"] == "TRUE"]
 states_of = lambda r: [s.strip() for s in re.split("[;,]", r["states"]) if s.strip()]
 all_states = sorted({s for r in rows for s in states_of(r)})
 

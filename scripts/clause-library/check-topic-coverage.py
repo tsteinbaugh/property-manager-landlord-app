@@ -3,17 +3,20 @@
 # cover every topic_key used by any active row.
 #
 # Usage (from the repo root):
-#   python3 scripts/clause-library/check-topic-coverage.py [lease-clause-library/lease-clauses.csv]
+#   python3 scripts/clause-library/check-topic-coverage.py [JOINED.csv]  (default: the clause library)
 #
 # Added 2026-11-21 after a check found 17 later-researched jurisdictions
 # (MD to VI) missing 288 state-topic pairs: topics that later states added had
 # been back-filled only in the 37 early states, and no guard counted topics
 # per jurisdiction.
 import csv, sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 from collections import defaultdict
 
-path = sys.argv[1] if len(sys.argv) > 1 else "lease-clause-library/lease-clauses.csv"
-rows = [r for r in csv.DictReader(open(path, newline="", encoding="utf-8"))
+path = sys.argv[1] if len(sys.argv) > 1 else None  # None: the clause library
+rows = [r for r in csv.DictReader(open(path, newline="", encoding="utf-8") if path else library.open_text())
         if r["is_active"].strip().upper() == "TRUE"]
 keys = {r["topic_key"] for r in rows if r["topic_key"].strip()}
 blank = [r["id"] for r in rows if not r["topic_key"].strip()]

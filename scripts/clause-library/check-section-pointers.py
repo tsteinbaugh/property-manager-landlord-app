@@ -7,14 +7,18 @@ Rule 78 asks for this sweep whenever a pass switches off or renames a
 clause; done by hand it missed six of seven states (WY retro, 2026-10-01),
 so it runs as a guard at every sync.
 
-Usage: python3 scripts/clause-library/check-section-pointers.py [lease-clause-library/lease-clauses.csv]
+Usage: python3 scripts/clause-library/check-section-pointers.py [JOINED.csv]  (default: the clause library)
 """
 import csv
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
+import sys
 from collections import defaultdict
 
-path = sys.argv[1] if len(sys.argv) > 1 else "lease-clause-library/lease-clauses.csv"
-rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+path = sys.argv[1] if len(sys.argv) > 1 else None  # None: the clause library
+rows = list(csv.DictReader(open(path, newline="", encoding="utf-8") if path else library.open_text()))
 clauses = [r for r in rows if r["content_type"] == "LEASE_CLAUSE"]
 active = [r for r in clauses if r["is_active"] == "TRUE"]
 all_titles = {r["title"] for r in clauses}

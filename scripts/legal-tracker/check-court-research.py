@@ -18,7 +18,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RESEARCH = os.path.join(ROOT, "legal-tracker", "research")
-LIBRARY = os.path.join(ROOT, "lease-clause-library", "lease-clauses.csv")
+sys.path.insert(0, os.path.join(ROOT, "scripts", "clause-library"))
+import library  # the clause library, split by row (2026-12-08)
 
 COURT_TYPES = {"district", "county", "Denver County", "small claims division"}
 COURT_STATUSES = {"NOT_STARTED", "CHECKING", "RESEARCHED", "COULD_NOT_CHECK"}
@@ -35,7 +36,7 @@ def read(path):
 
 def main(states):
     problems = []
-    lib_ids = {r["id"] for r in read(LIBRARY)}
+    lib_ids = {r["id"] for r in csv.DictReader(library.open_text())}
     if not states:
         states = sorted(os.path.basename(p)[7:-4] for p in glob.glob(os.path.join(RESEARCH, "courts-*.csv")))
     for st in states:

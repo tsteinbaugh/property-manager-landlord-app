@@ -6,12 +6,14 @@
 # round trip; the CSV keeps its CRLF line endings).
 #
 # Usage (from the repo root):
-#   python3 scripts/clause-library/check-clause-titles.py [--fix] [lease-clauses.csv]
-import csv, io, re, sys
+#   python3 scripts/clause-library/check-clause-titles.py [--fix] [JOINED.csv]  (default: the clause library)
+import csv, io, re, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
 args = [a for a in sys.argv[1:] if a != "--fix"]
 fix = "--fix" in sys.argv[1:]
-path = args[0] if args else "lease-clause-library/lease-clauses.csv"
+path = args[0] if args else None  # None: the clause library
 
 NAMES = [
     "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
@@ -32,7 +34,7 @@ def clean(title):
     return TRAILING_OPTIONAL.sub(")", WHOLE.sub("", title)).strip() or title
 
 
-raw = open(path, "rb").read()
+raw = open(path, "rb").read() if path else library.read_bytes()
 rows = list(csv.reader(io.StringIO(raw.decode("utf-8"), newline="")))
 
 
@@ -49,7 +51,10 @@ bad = [r for r in rows[1:] if r[H["is_active"]].strip().upper() == "TRUE" and cl
 if fix:
     for r in bad:
         r[H["title"]] = clean(r[H["title"]])
-    open(path, "wb").write(dump(rows))
+    if path:
+        open(path, "wb").write(dump(rows))
+    else:
+        library.write_bytes(dump(rows))
     print(f"ok - cleaned {len(bad)} titles")
     sys.exit(0)
 if bad:

@@ -4,7 +4,7 @@
 # every state from Ohio on classified rows without it.
 #
 # Usage (from the repo root):
-#   python3 scripts/clause-library/check-clause-basis.py [lease-clause-library/lease-clauses.csv]
+#   python3 scripts/clause-library/check-clause-basis.py [JOINED.csv]  (default: the clause library)
 #
 # Valid `lease_clause_basis` values, one or more separated by " | ":
 #   REQUIRED_DISCLOSURE: <statute>   a statute requires the text (citation required)
@@ -15,9 +15,12 @@
 # The 2026-09-29 scrub's temporary PENDING_SCRUB value was retired when the
 # scrub finished the same day; it now fails like any other invalid basis.
 import csv, sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
-path = sys.argv[1] if len(sys.argv) > 1 else "lease-clause-library/lease-clauses.csv"
-rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+path = sys.argv[1] if len(sys.argv) > 1 else None  # None: the clause library
+rows = list(csv.DictReader(open(path, newline="", encoding="utf-8") if path else library.open_text()))
 if rows and "lease_clause_basis" not in rows[0]:
     sys.exit("FAIL - lease-clauses.csv has no lease_clause_basis column")
 

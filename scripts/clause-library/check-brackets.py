@@ -17,8 +17,10 @@ Usage (from the repo root): python3 scripts/clause-library/check-brackets.py
 import csv
 import re
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
-CSV = "lease-clause-library/lease-clauses.csv"
 ALLOWED = re.compile(r"\[(?: |x|X|[A-Za-z]|sic)\]")
 BRACKET = re.compile(r"\[[^\[\]]*\]")
 ADVICE = re.compile(
@@ -34,7 +36,7 @@ ADVICE = re.compile(
 def main():
     csv.field_size_limit(10**9)
     problems = []
-    with open(CSV, newline="", encoding="utf-8") as f:
+    with library.open_text() as f:
         for r in csv.DictReader(f):
             if r["is_active"] != "TRUE" or r["content_type"] != "LEASE_CLAUSE":
                 continue

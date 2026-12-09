@@ -1,4 +1,4 @@
-# Merges a state's delta CSV (from a Claude Desktop pass) into lease-clauses.csv,
+# Merges a state's delta CSV (from a Claude Desktop pass) into the clause library (library.py),
 # field by field, against the library version the pass started from.
 #
 # Why: a Desktop pass can start from an older library than the one Claude Code
@@ -18,7 +18,9 @@
 #   (add --dry-run to report without writing)
 # The base is the commit whose lease-clauses.csv the pass was given (match the
 # row count the pass reports against `git log`).
-import csv, io, re, subprocess, sys
+import csv, io, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
 args = sys.argv[1:]
 dry = "--dry-run" in args
@@ -28,7 +30,7 @@ if len(args) != 4 or args[2] != "--base":
     sys.exit("usage: merge-delta.py DELTA.csv ST --base <git-rev> [--dry-run]")
 delta_path, st, _, base_rev = args
 st = st.upper()
-MASTER = "lease-clause-library/lease-clauses.csv"
+MASTER = "the clause library (lease-clause-library/clauses/)"
 
 
 def read(data):
@@ -41,16 +43,13 @@ def write(rows):
     return out.getvalue().encode("utf-8")
 
 
-master_bytes = open(MASTER, "rb").read()
+master_bytes = library.read_bytes()
 master = read(master_bytes)
 if write(master) != master_bytes:
-    sys.exit("FAIL - lease-clauses.csv does not round-trip byte-exactly; stop")
-# The library moved from the repo root into lease-clause-library/ on 2026-11-21;
-# a base commit from before then has the CSV at the old path.
-_shown = subprocess.run(["git", "show", f"{base_rev}:{MASTER}"], capture_output=True)
-if _shown.returncode != 0:
-    _shown = subprocess.run(["git", "show", f"{base_rev}:lease-clauses.csv"], capture_output=True, check=True)
-base = read(_shown.stdout)
+    sys.exit("FAIL - the clause library does not round-trip byte-exactly; stop")
+# The library at the base commit, joined (a commit from before the 2026-12-08
+# split, or the 2026-11-21 move, reads the single file at its old path).
+base = read(library.read_bytes(base_rev))
 delta_bytes = open(delta_path, "rb").read()
 delta = read(delta_bytes)
 header = master[0]
@@ -144,5 +143,5 @@ out = [header] + [updates.get(r[0], r) for r in master[1:]] + new_rows
 if dry:
     print(f"\nok (dry run) - would write {len(out) - 1} rows")
 else:
-    open(MASTER, "wb").write(write(out))
+    library.write_bytes(write(out))
     print(f"\nok - wrote {len(out) - 1} rows ({len(new_rows)} new, {len(updates)} updated)")

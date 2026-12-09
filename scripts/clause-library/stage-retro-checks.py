@@ -12,6 +12,8 @@
 #   python3 scripts/clause-library/stage-retro-checks.py [ST ...] [--out DIR]
 # Default: every state with a due check, into ~/Desktop/retro-checks/.
 import csv, os, re, shutil, sys, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
 args = sys.argv[1:]
 out = os.path.expanduser("~/Desktop/retro-checks")
@@ -91,7 +93,7 @@ extras = collections.defaultdict(list)
 for e in csv.DictReader(open("scripts/clause-library/retro-extras.csv", newline="", encoding="utf-8")):
     extras[e["state"]].append(e["item"])
 
-rows = list(csv.DictReader(open("lease-clause-library/lease-clauses.csv", newline="", encoding="utf-8")))
+rows = list(csv.DictReader(library.open_text()))
 import datetime
 staged_at = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 clauses = [r for r in rows if r["is_active"] == "TRUE" and r["content_type"] == "LEASE_CLAUSE"]
@@ -136,10 +138,11 @@ index = []
 for st in states:
     d = os.path.join(out, st)
     os.makedirs(d, exist_ok=True)
-    files = ["lease-clause-library/lease-clause-sop.md", "lease-clause-library/lease-clause-topics.md", "lease-clause-library/lease-clauses.csv",
+    files = ["lease-clause-library/lease-clause-sop.md", "lease-clause-library/lease-clause-topics.md",
              f"lease-clause-library/decision-logs/lease-clause-decision-log-{st}.md", f"lease-clause-library/citations/lease-clause-citations-{st}.csv"]
     for f in files:
         shutil.copy(f, d)
+    open(os.path.join(d, "lease-clauses.csv"), "wb").write(library.read_bytes())  # joined, as before the split
     checks = "\n".join(f"{n}. **Rule {r}.** {ASK[r]}{pointers(st, r)}" for n, r in enumerate(due[st], 1))
     if extras[st]:
         checks += "\n\n**Targeted fixes (not tied to one rule):**\n" + "\n".join(

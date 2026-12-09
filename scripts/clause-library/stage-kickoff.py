@@ -8,13 +8,15 @@
 #   python3 scripts/clause-library/stage-kickoff.py NY "New York" [outdir]
 # Default outdir: ~/Desktop/<state-name>-kickoff/
 import csv, os, re, shutil, sys, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
 if len(sys.argv) < 3:
     sys.exit(__doc__ or "usage: stage-kickoff.py ST 'State Name' [outdir]")
 st, name = sys.argv[1].upper(), sys.argv[2]
 out = sys.argv[3] if len(sys.argv) > 3 else os.path.expanduser(f"~/Desktop/{name.lower().replace(' ', '-')}-kickoff")
 
-rows = list(csv.DictReader(open("lease-clause-library/lease-clauses.csv", newline="", encoding="utf-8")))
+rows = list(csv.DictReader(library.open_text()))
 states_of = lambda r: [s.strip() for s in re.split("[;,]", r["states"]) if s.strip()]
 active = [r for r in rows if r["is_active"] == "TRUE"]
 per_state = collections.Counter(s for r in active for s in states_of(r))
@@ -62,8 +64,10 @@ if left:
     sys.exit(f"unfilled placeholders: {left}")
 
 os.makedirs(out, exist_ok=True)
-for f in ["lease-clause-library/lease-clause-sop.md", "lease-clause-library/lease-clause-topics.md", "lease-clause-library/lease-clauses.csv"]:
+for f in ["lease-clause-library/lease-clause-sop.md", "lease-clause-library/lease-clause-topics.md"]:
     shutil.copy(f, out)
+# Desktop gets the library as one joined lease-clauses.csv, as before the split.
+open(os.path.join(out, "lease-clauses.csv"), "wb").write(library.read_bytes())
 
 
 def format_extract(state, max_lines=2, max_bytes=30000):

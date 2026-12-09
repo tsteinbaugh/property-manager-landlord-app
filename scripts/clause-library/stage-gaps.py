@@ -8,6 +8,8 @@
 #   python3 scripts/clause-library/stage-gaps.py CO "Colorado" [outdir]
 # Default outdir: ~/Desktop/<state-name>-topic-gaps/
 import csv, os, re, shutil, sys, collections, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import library  # the clause library, split by row (2026-12-08)
 
 if len(sys.argv) < 3:
     sys.exit("usage: stage-gaps.py ST 'State Name' [outdir]")
@@ -16,8 +18,8 @@ out = sys.argv[3] if len(sys.argv) > 3 else os.path.expanduser(f"~/Desktop/{name
 if os.path.exists(out):
     sys.exit(f"{out} exists; never restage a folder Taylor may be using")
 
-csv_bytes = open("lease-clause-library/lease-clauses.csv", "rb").read()
-rows = list(csv.DictReader(open("lease-clause-library/lease-clauses.csv", newline="", encoding="utf-8")))
+csv_bytes = library.read_bytes()  # joined, as before the split
+rows = list(csv.DictReader(library.open_text()))
 states_of = lambda r: [s.strip() for s in re.split("[;,]", r["states"]) if s.strip()]
 active = [r for r in rows if r["is_active"] == "TRUE"]
 topics = sorted({r["topic_key"] for r in active if r["topic_key"]})
