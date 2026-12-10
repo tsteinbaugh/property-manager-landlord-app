@@ -5415,3 +5415,32 @@ Applied by Claude Code with the checker's script: 17 field edits on 5 rows and 1
 - **CO detectors:** "install new batteries" at each new lease.
 
 Round 3 follows.
+
+### Pitkin County: round 3, rule 80 reads, 2 rows VERIFIED (2026-12-10)
+Report: `check-pitkin-county-2026-12-10-r3.md`. 2 serious, 4 minor, applied with the checker's script: 15 field edits on 10 rows, 1 citation line changed, 11 added (1 READ, 10 LEAD). A diff confirmed only Pitkin County rows changed.
+
+**Serious:**
+- **Code currency:** each posted title stops at a different ordinance. Title 5 stops at 033-2023, Title 6 at 010-2026, and Title 11 and the LUC at 019-2026 (chapter 11 at 034-2026). Every county-code row gains a notes sentence and a LEAD line.
+- **CO detectors:** the Title 8 ordinance list says Ordinance 033-2023 changed code violations in Titles 5, 6, 8, 9, 10, 11 and 12 to civil infractions. Posted Title 11 still prints class 2 petty offenses, so the body says a violation may now be a civil infraction. A READ line is added for the list entry and a LEAD line for the ordinance.
+
+**Minor:**
+- The heating citation is 11.04.040.
+- "11.20.040".
+- The septic L.9 sanitation-district parenthesis.
+- The heating title adds "Other Solid-Fuel Device".
+
+**Rule 80 reads by Claude Code, matching:**
+- Title 8's list entry, lines 1307-1310.
+- 11.48.080's posted text.
+- The OWTS regulations' parenthesis.
+- The new heating title.
+
+**Spot-check, the checker's five rules, matching:** 6.12.030(G) with 6.12.020; 11.48.040(C)(2)-(3); STR 6.50.030, .053(12) and .055(12); APCHA II.1.D, 3.A.1.e and IV.1.A.5; OWTS 43.14.A with C.R.S. 38-12-506.
+
+**VERIFIED (inactive):**
+- Septic and graywater: rests on the Board of Health's regulations.
+- Deed-restricted rentals: rests on APCHA's regulations and the C.R.S. Its one 6.50.030 sentence is backed by APCHA definition 67; re-read it with the STR row.
+
+**Stay NEEDS_REVIEW (9 rows):** short-term rental, caretaker, CO detectors, heating, noise, trash, weeds, dogs, household. They wait on a source read, not more rounds: list and read the ordinances after each title's posted date from the BOCC records (Laserfiche, not yet fetched), with Ordinance 033-2023. A row whose cited sections none touched can then close on a rule 80 read.
+
+**Proposed flag:** recycling on `edu-no-recycling-notice-rule-co` (wording in the round 1 report). Not applied; a lead for wrap-up.
