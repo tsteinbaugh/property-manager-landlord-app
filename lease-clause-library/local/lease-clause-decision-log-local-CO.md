@@ -4315,3 +4315,16 @@ Report: `check-eagle-county-2026-12-08-r1.md`. 1 SERIOUS, 12 MINOR (every row ha
 - **Proposed "Exception due to local rule" flag** (log only; the state library isn't edited): `edu-heating-duty-co`, "Colorado sets no minimum indoor temperature, so if you want a temperature floor you have to put one in the lease.": "Exception due to local rule: unincorporated Adams County. Where a lease has the landlord furnish heat, the county's property maintenance code requires 68°F in habitable rooms, bathrooms and toilet rooms, with no heating season named. See the Adams County entry on heat." As for Boulder, Denver, Fort Collins, Lakewood, Longmont, Wheat Ridge, Greeley, Englewood and Northglenn. No other row contradicts a state sentence that states silence (the ADU parent's owner-occupancy sentences state requirements; Parker round 2).
 - **Overlap with the cities and towns:** the county's DSR, building and fire codes, blight, illicit discharge, haulers' licensing and parking district rules reach only unincorporated Adams County (the fire and building codes unless a city or town elects otherwise). Arvada, Aurora, Northglenn, Thornton and Westminster have their own VERIFIED rows; Commerce City is being drafted separately today; Brighton, Federal Heights, Lochbuie and Bennett are NOT_STARTED, each its own unit. Arvada, Aurora, Bennett, Brighton, Lochbuie, Northglenn, Thornton and Westminster also sit in other counties (Jefferson, Arapahoe, Douglas, Weld), whose county rules are likewise unincorporated only. Ordinance No. 19's General Assistance (no row) is county-wide.
 - **Queue:** `places-CO.csv` Adams County set to HAS_RULES (checked_date 2026-12-09; code_source, code_url, searched, next_step). Next: check rounds on the 10 rows (at most 3), rule 80 reads, the place spot-check. Nothing for `needs-taylor.md`.
+
+### Montrose County: round 1 applied (2026-12-10)
+Report: `check-montrose-county-2026-12-09-r1.md`. 0 serious, 6 minor. All 63 hashes match. All 3 body quotes were found and the 10 planted near misses caught; 24 figures were checked. The checker read the page images of the zoning use tables, the dog ordinance and OWTS Appendix A. The penalty paragraph, the septic row's joint and several quote and county-wide reach, the state ADU law not reaching the county (Redvale is its only census designated place), and the household row all held.
+
+Applied by Claude Code with the checker's script (19 fields in 8 rows and 11 citation lines; `check-local` OK):
+- **Short-term rental:** not allowed in the Multiple Family Residential district (II.C.2 and II.C.3.a: the Director classifies only a use no district lists).
+- **ADU:** the Director's classification route was removed, for the same reason.
+- **Dogs:** the vicious-dog bullet gains the "without provocation" rule and the 6.3 defenses.
+- **Fire bans:** adds running an engine without a working spark arrester (2.2).
+- **Septic:** "whatever the lease says" is narrowed to how the county sees it (11.2).
+- **Notes:** record what the round closed (page images; Appendix A: no inspection required on sale, occupancy two per bedroom for bedrooms 1-3 and one for each after that; statute reads).
+
+Leads: whether county sales taxes reach stays under 30 days; fire ban 3.6 (the Sheriff can exempt an inspected fire); Resolutions 10-2026 and 22-2026 (titles only); the 2018 IPMC base text.
