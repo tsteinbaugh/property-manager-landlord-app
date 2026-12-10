@@ -6510,3 +6510,24 @@ Applied by Claude Code with the checker's script: 34 field edits in 11 rows and 
 **Status:** no row can be VERIFIED until the code on eCode360 is read (needs-taylor item 49). The unit is parked after round 1. Round 2 runs once the code is read, against the sections the report lists for each row. The FAQ- and news-only rows (fireworks, animals, towing, watering) stay drafts; drop watering if the code has no watering provision.
 
 **Lead:** VERIFIED `edu-*-alamosa-county`'s 24-hour hotel-room sentence lacks 38-12-505(4)(l)'s inoperable-elevator case, a targeted fix for wrap-up.
+
+### Chaffee County: round 3 applied, 7 rows VERIFIED (2026-12-10)
+Report: `check-chaffee-county-2026-12-10-r3.md`. 0 serious, 4 minor, 4 notes-only. Round 2's edits hold.
+
+- **Fixes**, applied with the checker's script (11 field edits in 5 rows):
+  - **Burn times:** cover agricultural burns (9.A), with 12.C's ditch-burning variance.
+  - **Events ban:** the short-term rental row adds 7.d's agritourism proviso.
+  - **Condominiums:** each condominium unit counts as its own property (section 5), in the short-term rental and ADU rows.
+  - **Camping standards:** the camping row's list of 2.3.5.1's standards is complete (D.6, D.7, E.3).
+  - **Closing condition:** each of the four currency rows' notes now states its closing condition.
+- **Rule 80 read by Claude Code:** the burn-times sentence against Ordinance 2025-03 section 12.B ("No ignition before sunrise"; the snow cover exception) and 12.C (setbacks and the ditch-burning variance), matching.
+- **Spot-check by Claude Code**, five rules against the saved text, all matching:
+  - the county's "1.9% county-wide Lodging Tax" on stays under 30 consecutive days;
+  - "Unvented room heaters are prohibited" (G2445 amendment);
+  - the vicious dog muzzle (Resolution 2001-04 section 5.D);
+  - 12.B's burn times;
+  - 12.C's setbacks.
+
+**VERIFIED:** lodging tax, dogs, open burning, septic, weeds, property maintenance code and heaters, with their READ citation lines. The rows stay inactive.
+
+**Still NEEDS_REVIEW:** short-term rentals, ADUs, camping and trash wait on the currency read of the Board's CivicClerk agendas and minutes from September 16, 2025, in Chrome. If Chrome can't render the portal, they close on the posted code under the published-record rule.
