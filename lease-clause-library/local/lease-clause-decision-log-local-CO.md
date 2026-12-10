@@ -4703,3 +4703,21 @@ Calls with no text edit:
 - **The STR and snow rows stay NEEDS_REVIEW** until 26-14-22, chapter 55 and 70-18 are read (needs-taylor item 40), as Parker's were.
 
 Leads: whether a long-term landlord needs a city business license (110-37); how the Phase II route fits 30-5-3's sworn statement; IRC R309 exception 3 for short-term rentals; the saved "Ord. No. 25, Series 2025" file is No. 24.
+
+### Brighton: round 1 applied (2026-12-10)
+Report: `check-brighton-2026-12-10-r1.md`. 0 serious, 10 minor. All 110 hashes match, all 19 quoted passages found, 25 planted near-miss pairs caught. The utility row checks out against the city's pages, the fee resolution and C.R.S. 32-1-1001(1)(j)(I); no flag is needed.
+
+Applied by Claude Code with the checker's script (14 field edits on 8 rows and 1 citation line added; a diff confirmed only Brighton rows changed):
+- **Lodging tax:** research wording replaced with the page's own pointer to the Municipal Code; the 30-day exemption is the state's, so get the city's written position first.
+- **Snow:** research wording dropped; the cautious course stays.
+- **Watering:** says only what the page says (the city asks all residents to comply; fines by tap size); the 2026 restrictions ended November 15, 2026, so check each spring.
+- **Alarms:** the smoke alarm trigger excludes plumbing and mechanical permits, as the handout does, and adds a new bedroom.
+- **Alarms and fire pits:** the adopted codes control; manufacturer instructions apply to all outdoor fireplaces.
+- **Chickens and bees:** two conditions are restored: the rules don't affect farms, and shelters must meet zoning height and setbacks. A READ line was added for the Animal Welfare page.
+- **Property maintenance code:** the electrical code took effect July 1, 2023.
+- **Graffiti:** report it to the non-emergency dispatch line, 7 a.m. to 5 p.m.
+
+Leads:
+- The handouts' dates come from PDF metadata.
+- Whether a rental qualifies for the 50/50 sidewalk program.
+- The Municode chapters (item 41).
