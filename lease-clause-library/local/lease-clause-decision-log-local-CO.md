@@ -6952,3 +6952,36 @@ m1 (the property maintenance code row's notice sentence) is held for the repair-
 - 38-12-503(6)(b)(II), read earlier today.
 
 **Where it stands:** none of Louisville's 9 rows can be VERIFIED until the Municode sections and Laserfiche or CivicClerk records in the round 3 report's table are read (item 52). They stay NEEDS_REVIEW and inactive.
+
+### Targeted fix: the repair-notice sentence (2026-12-10)
+Fix report: `fix-repair-notice-2026-12-10.md`, with its Revision section. Check round 1: `check-repair-notice-2026-12-10-r1.md`, 0 serious, 3 minor.
+
+**The fault:** a county or city notice was described as covering only a condition that makes the home uninhabitable, with the course "act on it within the time it gives". C.R.S. 38-12-503(2)(a) covers two conditions:
+- uninhabitable under 38-12-505;
+- one that materially interferes with the tenant's life, health or safety.
+
+(2)(b)(I) gives 24 or 72 hours to begin remedial action, and (3)(e)(I) makes a governmental entity's written notice count. A local notice's own deadline can be longer than the state's.
+
+**The fix, in 11 rows:**
+- **Rows:** El Paso's unsafe buildings; Pueblo's dangerous buildings; the Larimer, Montrose, Adams, Alamosa, Routt and Chaffee County property maintenance code rows (8 VERIFIED); Glendale, Alamosa city and Louisville (in review).
+- **Notice sentence:** names both conditions, with 24 and 72 hours.
+- **Course:**
+  - begin within the state's time;
+  - keep at the repairs until the condition is fixed;
+  - finish within a reasonable time and by the notice's deadline ((2)(b)(I)-(III));
+  - the 7- and 14-day presumption and its rebuttal ((3)(a)(II), (b)(I)), added at round 1;
+  - "Act on any other notice within the time it gives."
+- **El Paso:** gets the comparable unit or hotel room clause ((4)(a)(II)) and a new READ, VERIFIED citation line dated 2026-12-10.
+- **Citation lines:** 10 lines widened to (2)(a), (b), with (3)(a)(II), (b)(I) where added.
+- **Notes:** each row gets a dated "Targeted fix (2026-12-10, repair-notice sentence)" sentence.
+- **Unchanged:** everything else in each row (notice periods, appeals, penalties, status, last_checked). Nothing says a local rule makes a state row untrue.
+
+**Applied by Claude Code** with `apply-repair-notice-r1.py --skip-federal-heights`, dry run first: 42 edits (31 row fields, 10 citation lines, 1 added). `check-local.py` passes, and only the 11 rows changed.
+- Federal Heights' rental housing standards row (drafted after the inventory, with Alamosa city's old "whichever ends first" course) is left for its own check round, which is running.
+- Louisville's round 3 m1 is superseded by this fix.
+
+**Rule 80 reads by Claude Code, matching:**
+- 38-12-503(2)(a)(I)-(II), (b)(I)(A)-(B), (II), (III), (3)(a)(II)(A)-(B), (b)(I)(A)-(C), (3)(e)(I) and (4)(a)(II), read whole in the saved 2026 title 38.
+- Larimer County's applied paragraph, read whole against them.
+
+Round 2 checks the applied text.
