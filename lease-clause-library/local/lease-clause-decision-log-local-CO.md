@@ -4903,3 +4903,28 @@ Leads:
 - **Leads:** the LUDC on Municode: 3809 (accessory apartments and the other local resident housing), 3804 (marijuana, residential cultivation), the STR sections, chapter 11 as current (rubbish 11200-11206, weeds 11300-11306), any household definition or occupancy limit (chapter 15); Ordinance 15 (smoking) and the rubbish and hauler ordinances (403); the county's animal control and licensing regulations (not found on the site as saved); the fee-waiver covenant's other terms; Keystone town's GEOID for `places-CO.csv`.
 - **Overlap with the towns:** the STR, lodging tax, ADU, noise, heater, weed and fire rows cover only unincorporated Summit County, so none applies inside Blue River, Breckenridge, Dillon, Frisco, Keystone, Montezuma or Silverthorne, each its own unit (Summit Fire & EMS and Red, White and Blue apply their fire codes in some towns too, as each town adopts them). The deed-restriction guidelines reach county-funded projects in the towns too, and the OWTS Regulations reach every town without its own public health agency (43.2.D.1), so those two rows also hold for such homes in a town; when the towns are researched, point to them.
 - **Queue:** `places-CO.csv` line 43 set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). `needs-taylor.md` item 42 (the LUDC on Municode, folded into item 38).
+
+### Summit County: round 1 applied (2026-12-10)
+Report: `check-summit-county-2026-12-10-r1.md`. 0 serious, 8 minor. The short-term rental, noise and outdoor fire rows are clean.
+- All 851 manifest and 122 SOURCES hashes match.
+- 8 planted near misses were caught.
+- The Ordinance 20-C and 22 figures, the lodging tax, the state ADU law's test and the census figures check out, and the fire code page image was read.
+- **No flag:** Summit's covenant limits one unit to local workers but never requires the owner to live on the lot, unlike Fremont's.
+- **Keystone as a town** is confirmed by Resolution 2025-66.
+
+Applied by Claude Code with the checker's script: 12 field edits in 6 rows and 3 citation-line edits. A diff confirmed only those fields and lines changed. (The script was first run with an unrecognized `--help`, which it treated as a real run; its result is the intended one, and a second run refuses.)
+- **Lodging tax:** the county's own tax reaches only stays of less than 30 consecutive days (Res. 2025-66 section 2), and the cautious course is reworded to match. Res. 2025-66 is added to the notes and the citation line.
+- **ADU:** "every ADU must have a deed restriction" is attributed to the county. The current covenant restricts either the ADU or the main home.
+- **Deed-restricted homes:** the title now says "Minimum Lease Terms", adding employer-owned units' 30-day, 3-month or 6-month minimums (template section 11.D).
+- **Septic:** systems with a disinfection component are added to the 43.14.D duties.
+- **Unvented heaters:** the IRC G2433 exception for log lighters is added.
+- **Weeds:**
+  - The Chapter 11 sections are attributed to the 2019 posted copy.
+  - The inspection sentence keeps 35-5.5-109(1) and (2)'s triggers.
+  - County control keeps 109(5)(b) and (c)'s conditions.
+
+Leads:
+- The fire districts' IFC 304.1.3 weed duty could join the fire row.
+- Ordinance 14 section 2: an emergency fire ban lapses unless ratified.
+- Keystone's GEOID and its own sales tax.
+- Item 42.
