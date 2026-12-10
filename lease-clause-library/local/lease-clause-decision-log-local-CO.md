@@ -8164,3 +8164,36 @@ Round 2 is next.
 - **Pitkin County rows:** not touched. `edu-deed-restricted-rentals-pitkin-county` describes all APCHA inventory, so in substance it reaches units inside the city; the Aspen row adds the Aspen ADU rule and the 2027 table. The other Pitkin rows say Aspen has its own rules.
 - **Proposed flag (notes only):** on `edu-no-recycling-notice-rule-co`, its first sentence, as to Aspen's organics collection for multifamily properties from January 15, 2026 and every premises from January 15, 2028, if the check rounds treat organics as recycling and the ordinance confirms the page.
 - **Checks:** `check-local.py` run after the append (result in the caller's report). Next: independent check rounds (at most 3), rule 80 reads, the spot-check; Municode and the records host once readable.
+
+### Superior town: round 1 applied (2026-12-10)
+Report: `check-superior-2026-12-10-r1.md`. 1 serious, 13 minor, 6 observations.
+
+Applied by Claude Code with `apply-superior-r1.py`, dry run first: 29 field edits in 7 rows, 13 edits on 12 citation lines. `check-local.py` passes; only Superior rows changed.
+
+**S1, short-term rentals:** the standard license needs the owner's sworn affidavit that their "principal place of residence" is in the town (6-9-30(b)). That is defined by habitation and intent to return, under C.R.S. 31-10-201(3). Before, the row said only "lives in Superior".
+
+**Minor fixes (13):**
+- Resolution R-25 (the November 5, 2024 charter vote) was read on its page image; this is noted.
+- The penalty paragraph gets the advisement's limit to comparable state offenses; its date comes only from the file name.
+- Short-term rentals:
+  - the festival compliance condition;
+  - a cautious course of 29 days a year;
+  - 6-9-90's payment and injunction clauses.
+- The state sales tax question now goes to the Department of Revenue.
+- Utility shutoff: a hearing request with its deposit stops the door hanger and the disconnection; the 10 days run from the notice date; the door hanger goes at the customer's residence.
+- ADUs:
+  - the vacant-lot exception in the title;
+  - an unsupported account sentence removed;
+  - the exempt-parcel limit (29-35-402(9), 403(4)).
+- Wildfire code:
+  - the Class 1/2 coverage contradiction;
+  - the option lists;
+  - landscaping and gutters need no permit.
+
+**Rule 80 read by Claude Code, matching:** Ordinance O-11's definition: "Principal place of residence means the home or place in which one's habitation is fixed and to which one has a present intention of returning after a departure or absence therefrom ... the Town shall consider the criteria set forth in C.R.S. § 31-10-201(3)".
+
+**The checker's view:**
+- Lodging and utility could close after a clean round 2.
+- Short-term rentals, property maintenance, snow, ADU and wildfire wait on item 61.
+
+Round 2 is next.
