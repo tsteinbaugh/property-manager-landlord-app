@@ -6383,3 +6383,25 @@ Leads:
 - AO 2021-01 6(d) lists "Any Court Ordered Mediation" among in-person services.
 - The Friday after Thanksgiving: if the counter is open that day, filing then leaves 7 days to serve.
 - The district courthouse contact doesn't list Judge Kim Cortez-Rodriguez (optional).
+
+### Mineral: round 3, rule 80 read, spot-check, merge (2026-12-10)
+- **Round 3** (`check-mineral-2026-12-09-r3.md`): 0 serious, 1 minor. Round 2's edits are in place. All 32 hashes match. All 209 quote pieces were found and 326 planted near misses caught. Every date and tally matches the checker's own model; the continuance step has 0 misses.
+  - The finding: the filing-day course treated the Friday after Thanksgiving as closed (no 12th JD page says so). It now says to file that Friday if the counter is open, which leaves 7 days to serve, or 4 from the Monday after.
+  - Applied by Claude Code from the checker's copy, after a diff confirmed the change is only in the civil-returns `rule`.
+- **Rule 80 read** (Claude Code): C.R.S. 13-40-111(1) and 13-40-112(3), "at least seven days before the day for appearance". The three Thanksgiving Fridays (November 26, 2027; November 24, 2028; November 29, 2030) give returns on December 10, 2027, December 8, 2028 and December 13, 2030, leaving 7 days to serve, or 4 from the Monday after.
+- **Spot-check:** all match.
+  - AO 2011-04 item 3 on the page image: "2nd and 4th Friday".
+  - The county page's "Civil Return Dates are set on the 2nd and 3rd Friday".
+  - The location page's "Friday 9:00 a.m. - 4:00 p.m.".
+  - Judge Wheelwright's room, 920 745 915.
+  - 13-40-112(3).
+- **Merged:** 9 rows VERIFIED into `court-rules-CO.csv` (967 rows), each row's notes recording the rounds, the rule 80 read and the spot-check. The 5 contacts were appended (404). The five existing 12th JD district contacts that called Mineral a later unit gained an update sentence. `staging/court-mineral.csv` is removed. Mineral County Court and its Small Claims Division are RESEARCHED, and the 12th JD line is updated: every 12th JD county court is researched.
+- **Corrections to the drafting section:** read "2017-06" as AO 2003-06. "509 ... plus June 7-11" means 509 days counting the two exception weeks, and 499 from the pattern alone.
+- **Leads:**
+  - A targeted fix to the VERIFIED Saguache small claims row (and check the Alamosa, Conejos, Costilla and Rio Grande ones), which leave out the Friday before a Saturday holiday and the later December 24s.
+  - The Mineral County Sheriff (Chrome).
+  - Which hours source governs.
+  - The Friday after Thanksgiving.
+  - Fifth Fridays.
+  - AO 2021-01 6(d)'s court-ordered mediation.
+  - Judge Cortez-Rodriguez in the district courthouse contact.
