@@ -4797,3 +4797,37 @@ Leads:
 - The November 2024 to December 2025 minutes.
 - Which towns keep their own health agency.
 - Resolution 10-2026's effective date.
+
+### Lafayette: round 3, rule 80 reads, 7 rows VERIFIED (2026-12-10)
+Report: `check-lafayette-2026-12-10-r3.md`. 0 serious, 6 minor, all applied with the checker's script. The script made 16 field edits on the 9 rows; a diff confirmed only Lafayette rows changed.
+- **Short-term rentals:** the title and heading now tie the primary-residence rule to the standard license; a grammar fix.
+- **ADU:** the pointer now reads "the host's primary residence".
+- **Property maintenance code:** restores 101.3.1.10's "a reasonable level of".
+- **Parking:** 115-23 "enacts" 103(4). The notes no longer claim junk-vehicle rules are in other chapters.
+
+**Rule 80 reads by Claude Code, all matching the saved text:**
+- Building Code 101.3.1.10.
+- Ord. 9/2025 115-21 ("such local amendments shall not apply to any street which is a state highway within the city") and 115-23 ("are enacted to provide").
+- Ord. 12/2026 30-5-1 (a home with a permanently installed furnace or heating system has no "sole source of heat") and 30-5-3.
+- The Lafayette Listens page ("must be the operator's primary residence").
+
+**Spot-check, all matching:**
+- 602.3 (heat "from September 1 to June 1", 68 degrees F).
+- 304.14 (April 1 through November 30; air curtains or insect repellent fans).
+- 30-5-3(b) (every applicant signs the sworn statement).
+- The 3.87% sales tax and the 2% lodging tax under 30 days.
+
+**Status:**
+- **VERIFIED (7 rows):** lodging tax, ADU, property maintenance code, heat, weeds, solid fuel and parking, and their READ citation lines.
+- **NEEDS_REVIEW (2 rows):** the short-term rental and snow rows, until 26-14-22, chapter 55 and 70-18 are read (needs-taylor item 40). At wrap-up, item 40's "Depends on it" can drop the lodging tax row.
+- **Heat flag:** proposed on `edu-heating-duty-co`, not applied, logged for wrap-up.
+
+Leads:
+- Whether 26-14-22's exempted subsections include the primary-residence rule.
+- 115-47(6)(a) and a tenant selling a car.
+- 13-10-113(1.5): the fine cap is $300 if the municipal court isn't a court of record. Every local row stating $2,650 assumes it is; a targeted check across local rows.
+- The business license (110-37).
+- The Phase II route.
+- IRC R309 exception 3.
+- The event-rental exclusion.
+- The mislinked Ord. 25/2025.
