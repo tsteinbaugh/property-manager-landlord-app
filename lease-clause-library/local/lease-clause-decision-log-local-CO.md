@@ -8274,3 +8274,61 @@ Report: `check-fort-morgan-2026-12-10-r3.md`. 0 serious, 0 minor; no apply scrip
 **For when the contractor row reopens:**
 - Ordinance 1337's 21-9-20(b) list of permit-exempt repairs.
 - The pets row: when the 30 days run for a pet bought before four months old. The cautious course, if the code is silent: within 30 days of turning four months.
+
+### Rio Grande County: drafting (2026-12-10)
+- **Unit:** Rio Grande County, unincorporated (GEOID 08105; `places-CO.csv` line 75, 1,590 renter homes). Del Norte, Monte Vista, South Fork and the Rio Grande County part of Center are their own units. **Statutory or home rule:** not confirmed from county text (none could be read); home_rule left blank, as for the other counties. Nothing seen suggests a home rule charter, so any row would rest on C.R.S. 30-15-401 and 30-15-402.
+- **Source: none saved.** www.riograndecounty.org answers with a 302 to riograndecounty.colorado.gov (Colorado's state-hosted Drupal platform). From the shell, 2026-12-10 23:28Z to 23:29Z UTC, plain requests with the default user agent, one at a time: the redirect probe (302), the home page (HTTP 403) and the Land Development Code PDF (`/sites/riograndecounty/files/documents/RGC%20Development%20Code.pdf`, its address from a web search result listing; HTTP 403 "Request blocked", `x-cache: Error from cloudfront`). The last request saved the refusal page and headers to record the block (`~/local-corpus-build/CO/rio-grande-county/raw/rgc-development-code.403.html`, `.headers`; `fetch-log.tsv`, 3 lines; SHA-256 in `SOURCES.txt` and `MANIFEST.sha256`, written last). Then stopped: no retry, no other path, no changed user agent, no data endpoint, no mirror or cache. This is "refuses the shell", the same CloudFront 403 as Las Animas, Morgan and Otero Counties, Fountain and DOLA. Chrome wasn't tried (the brief allowed plain requests only).
+- **Public health agency:** the county's own (Rio Grande County Public Health, Del Norte office), not a district. Alamosa County's saved Regional Environmental Health page says the regional program based at Alamosa County Public Health serves Rio Grande County for retail food and body art, and its Programs page names "Rio Grande" among the separate public health agencies of the San Luis Valley Public Health Partnership. Its pages are on the same blocked host (a search listing shows `riograndecounty.colorado.gov/departments/public-health` with an "OWTS Regulation 43" item), so its septic regulations couldn't be read either; whether OWTS permits are run by Public Health, by Land Use or by the regional program is unconfirmed.
+- **Publisher (from the search listing, unread):** the county posts its own PDFs: the Development Code (Planning and Zoning Commission adoption December 3, 2019, effective January 1, 2020, revised June 1, 2023), an "RGC Short Term Rental permit" form, RV park and campground regulations (a copy dated 3.15.24 appears on a newspaper's site, a third-party copy, not used), and land use pages on camping on vacant land, sheds and containers, blight and unsafe structures and draft renewable energy regulations. No Municode or other publisher was seen, so no Municode item for `needs-taylor.md`. Listed only so the next pass knows what to save.
+- **Code currency:** not established. Whether the June 1, 2023 revision is current, any later amendments, resolutions, a fee schedule from January 1, 2027, and the Board's agendas and minutes could not be read.
+- **Search:** not run: no county or public health text saved, so none of the 16 `subjects-CO.csv` patterns, the extra pattern (vicious dog, at large, dogs, household, rental license, registration, contractor, snow, short-term, vacation rental, deed restrict, workforce housing, recycl, compost, bear, wildlife, trash, lodging, septic, OWTS, burn, camping, recreational vehicle), the zzqqxx control or an own-text positive could be run. No quote check (no bodies). The state's DR 1003 transcript (`~/local-corpus-build/CO/county-lodging-2026-12-02/`) lists "Rio Grande County | Rio Grande County limits | 2% | -", a county lodging tax; following Morgan and Otero Counties, it backs a lodging tax row only alongside the county's own text, so none is drafted now.
+- **Rows:** none drafted; nothing appended to `local-clauses-CO.csv` or `citations-local-CO.csv`. No row from memory, a search snippet, a third-party copy or state law alone (rule 11). State rows unchanged; no flag proposed.
+- **Queue:** `places-CO.csv`'s Rio Grande County line set to COULD_NOT_CHECK (checked_date 2026-12-10; code_source, code_url, searched and next_step record the refusal), per Procedure item 2.
+- **Needs Taylor (for the caller to add to `needs-taylor.md`):** read riograndecounty.colorado.gov in Taylor's Chrome, one page at a time, or have Taylor download the files named above into `~/local-corpus-build/CO/rio-grande-county/raw/`; with Las Animas, Morgan and Otero Counties and Fountain (item 48), which wait on the same block.
+- **Leads (no row):** the Development Code and amendments (ADUs and owner occupancy, the family definition under C.R.S. 29-20-111(3), short-term rentals, camping and RVs as homes, the penalty paragraph under 30-28-124); the Short Term Rental permit form and its resolution (30-15-401(1)(s)); the RV park and campground regulations; blight and unsafe structures rules and any building code adoption (owner exemptions in permit rules); dog, nuisance, weed, fire ban and marijuana ordinances, each with 30-15-401 and 30-15-402 read whole; the county lodging tax resolution and election (DR 1003's 2%); Public Health's OWTS regulations and their reach into the towns (43.2.D); the 2026 BOCC agendas and minutes.
+- **Overlap:** a Rio Grande County row would cover only unincorporated land unless a statute or the county's own rule says otherwise (the septic regulations may reach towns without their own public health agency).
+
+### Aspen city: round 1 applied (2026-12-10)
+Report: `check-aspen-2026-12-10-r1.md`. 2 serious, 11 minor.
+
+Applied by Claude Code with `apply-aspen-r1.py`, dry run first: 58 field edits in 9 rows, 12 citation-line edits, 2 lines inserted (29-20-104 READ; 14.08 LEAD). `check-local.py` passes; only Aspen rows changed.
+
+**Serious**
+- **S1, lodging (transfer tax):** a lease that amounts to a sale is taxed on "the capitalization at five (5) percent of the average annual rental over the entire term of the lease" plus other consideration, or on assessed value. The draft said "five percent of the average annual rent". Now quoted, with:
+  - the $100,000 exclusion;
+  - the lease copy and notarized statement the exemption takes.
+- **S2, trash:** 12.06.050(A): every premises keeps recyclables, compostables and yard waste separate from trash. Added, with:
+  - owner and occupant liability (12.06.070(C));
+  - the banned yard waste rule.
+
+  The proposed flag on `edu-no-recycling-notice-rule-co` now rests on this rule, with organics to be added once 12.05 is read.
+
+**Minor (11)**
+- **Short-term rentals:** conditions restored, and the revocation for not renting during the permit term added.
+- **Short-term rentals (26.530):** "a later ordinance amended 26.530" is narrowed; the Guidelines can also change by resolution. The drafting section above says the same, and this replaces it.
+- **Lodging:** "include" for the license exemptions, the sales tax filing conflict, research wording removed.
+- **Deed-restricted:** the body is cut to Aspen's own points, since Pitkin County's VERIFIED row also shows for Aspen properties:
+  - the ADU rule;
+  - no short stays;
+  - the 2027 caps;
+  - the rent-control paragraph with 29-20-104(1)(e.5)/(e.7).
+- **Trash:** title (fines from $50; organics attributed), "stored indoors" course, 12.06.030(B).
+- **Snow:** "should".
+- **Watering:** all irrigation.
+- **Discrimination:** the title, the intent/impact link, the 90-day vs one-year conflict.
+- **Contractors:**
+  - the inspection rule and the plumbing footnotes;
+  - no written-confirmation escape for electrical and plumbing work on rental property;
+  - the Maintenance license.
+- **Penalty paragraph (4 rows):** the charter was submitted to the voters June 16, 1970 (adopted by the convention May 14, 1970).
+- **Benchmarking:** "each year" removed.
+
+**Rule 80 read by Claude Code, matching:**
+- dc-15255 (exemption form): "the real estate transfer tax shall be based upon the capitalization at five (5) percent of the average annual rental over the entire term of the lease, including any renewal term, plus the actual consideration, other than rent, paid or to be paid. When the average annual rental cannot be determined, or at the election of the Director of Finance, the tax shall be based upon the assessed value".
+- dc-618 and dc-671 (Title 12): 12.06.050(A) as quoted.
+
+**The checker's view:**
+- Short-term rentals and deed-restricted homes could close after round 2.
+- The other seven wait on item 62; 14.08 is added to its list at wrap-up.
+
+Round 2 is next.
