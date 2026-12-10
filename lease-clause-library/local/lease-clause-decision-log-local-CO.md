@@ -6184,3 +6184,25 @@ All 14 rows are VERIFIED and their 48 READ citation lines VERIFIED; the 2 LEAD l
 - The Milner and Phippsburg utility rules.
 - Resolution 91-032.
 - The Wildfire Resiliency Code.
+
+### Logan County: round 1 applied (2026-12-10)
+Report: `check-logan-county-2026-12-10-r1.md`. 4 serious, 9 minor. Hashes and quotes pass; the use-grid cells and NCHD's Appendix A were confirmed on the page images.
+
+Applied by Claude Code with the checker's script: 24 field edits on 7 rows and 3 citation lines. A diff confirmed only Logan County rows changed; `check-local.py` OK.
+
+**Serious:**
+- **Accessory quarters:** section 7.5.H. No accessory building is a dwelling except living quarters for hired personnel, which are allowed only in EP and A. Also 7.5.O and P.
+- **Fire:** the Stage I and Red Flag exceptions name only charcoal grills. No gas grill in Stage I, Stage II or on a Red Flag day without the Sheriff's written authorization.
+- **Dogs:** the ordinance's own definitions answer what the draft left for the courts. Premises are real property "owned" or "used", so "owner" can reach a landlord who keeps a tenant's dog three days or more. Section 17 reaches any dog at large. The title is narrowed.
+- **Right-to-farm statement:** recommended dropped. Resolution 99-50 amends the master plan. Claude Code read C.R.S. 30-28-106(3)(a): a master plan "is an advisory document to guide land development decisions", binding only when written into the land development regulations, and here only a plat note carries it. The resolution itself says "voluntary process" and sets no penalty.
+
+**Decision (Claude Code):** drop the row and its 3 citation lines and list it under "Not drafted". Removal waits for wrap-up, since nothing is deleted while Taylor is away; the row stays inactive and NEEDS_REVIEW and is out of round 2.
+
+**Minor:**
+- **Dogs:** impoundment "in violation of this Ordinance"; 30-15-402 added; an unsourced sentence about Sterling removed.
+- **Fire:** farm burning, with the Sheriff's permission as the course.
+- **Septic:** Appendix A's setback exception; the 1.9 continued-use permit; Regulation 43 cited without a date (the state lists June 15, 2025 as current).
+- **Code currency:** the notes now give the record (the 2026 energy resolutions; section 3.1 otherwise unchanged) and a next-pass recheck.
+- **Citations:** section 6.3 added.
+
+Round 2 follows.
