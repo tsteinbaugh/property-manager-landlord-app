@@ -6827,3 +6827,34 @@ No row can be VERIFIED until the Municode sections and Laserfiche records are re
   - `edu-septic-permit-maintenance-boulder-county`: the county's OWTS Regulations say Boulder County Public Health's jurisdiction "extends over all unincorporated areas and over all municipal corporations within the territorial limits of Boulder County", "but not over the territory of any municipal corporation that maintains its own public health agency" (section 2.3(A); `~/local-corpus-build/CO/boulder-county/pdf/owts-regulations-2026.txt`).
   - Louisville has no public health agency of its own in what was read: the city's site lists no health department among its 18 departments (sitemap.xml), and its mosquito control page names Boulder County Public Health ("Boulder County Public Health and City of Louisville urge residents ..."). A city may establish a municipal public health agency under C.R.S. 25-1-507 (read whole); nothing on the city's pages shows one. The 1997 Uniform Housing Code adoption's "The Code Official will be considered the health officer" (15.23.020) names an officer for that code only, not a public health agency.
   - So both county rows reach Louisville properties: the meth ordinance under (i), and the septic regulations for any Louisville property on a septic system (section 2.5 bars new septic permits where public sewer service is available and feasible, so few city lots will have one). Record for the app layer: these two county rows apply in Louisville, as in any Boulder County city or town without its own public health agency. The county's other rows remain unincorporated-only unless their own text says otherwise. No county row edited.
+
+### Alamosa city: round 2 applied (2026-12-10)
+Report: `check-alamosa-2026-12-10-r2.md`. 0 serious, 8 minor, so the round isn't clean.
+
+Applied by Claude Code with `apply-alamosa-r2.py`, dry run first: 22 field edits across the 12 rows and 4 citation line edits. `check-local.py` passes, and only Alamosa rows changed.
+
+What changed:
+- **Contractor row:**
+  - The 38-12-503(6) notice covers either (2)(a) condition.
+  - The tenant "may permit" less notice.
+  - The re-inspection footnote (total cost, whichever is greatest).
+  - The plan review fee isn't added to every permit.
+  - The title says "Building".
+  - The plumbing cite is (6).
+- **Property maintenance code row:** a city notice of either (2)(a) condition starts the state clock, 24 hours or 72 hours; act within whichever deadline ends first.
+- **Open burning:** 7-1 (overcrowding) is added to the chapter 7 lead.
+- **Notes:** a round 2 sentence in every row.
+
+**Corrections to the "round 1 follow-ups m12 and m13" section (l1):**
+- The contractor row's entry notice there was described as covering only an uninhabitable condition; round 2 widened it to both (2)(a) conditions.
+- The 7-1 lead edit that section claimed was made only in round 2.
+
+**Rule 80 read by Claude Code, matching:** 38-12-503(2)(a), (b)(I)(A)-(B), read whole in the saved 2026 title 38, against the property maintenance code row's new sentence. 24 hours applies where the condition materially interferes with life, health or safety; 72 hours where the premises are uninhabitable "or otherwise".
+
+**Lead (l2), for a targeted fix:** the same narrow notice sentence ("a condition that makes the home uninhabitable" only, with "act on it within the time it gives") is in seven VERIFIED rows:
+- Pueblo County's dangerous buildings row;
+- the Larimer, Montrose, Adams, Alamosa, Routt and Chaffee County property maintenance code rows.
+
+Glendale's and Louisville's rows (in review) have it too.
+
+Round 3 is next.
