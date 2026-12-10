@@ -6405,3 +6405,82 @@ Leads:
   - Fifth Fridays.
   - AO 2021-01 6(d)'s court-ordered mediation.
   - Judge Cortez-Rodriguez in the district courthouse contact.
+
+### Sedgwick County Court: drafting (2026-12-10)
+Phase 4, unit 54 (busiest first): Sedgwick County Court (the Sedgwick Combined Court, 315 Cedar Street, Julesburg, CO 80737; 970-474-3627; fax 970-458-7755; SedgwickClerksOffice@judicial.state.co.us; Monday-Friday 8:00 a.m.-3:00 p.m.) and its Small Claims Division, 13th JD. No district rows: Sedgwick's order listing (topic 63, 4 pages, 40 items) has no media id that Washington's listing lacks, and the VERIFIED `crt-co-kc-ao-*` (pilot) and `crt-co-13jd-*` (Logan unit) rows cover the orders. It lacks five of Washington's: 2026-1 (security zones; media/21153), 2019-B and three copies of 2022-2. So there is no security-zone row: 2026-1 isn't on Sedgwick's listing and none of its three maps is of Julesburg. Nine rows in `staging/court-sedgwick.csv` (LF), all NEEDS_REVIEW, last checked 2026-12-10:
+- court layer, Sedgwick County Court: 8 (`crt-co-sedgwick-clerk-filing`, `-closures`, `-returns-not-published`, `-remote`, `-self-help`, `-mediation-not-published`, `-sheriff-service-not-published`, `-sheriff-writ-not-published`);
+- court layer, its Small Claims Division: 1 (`crt-co-sedgwick-sc-not-published`).
+
+Built from VERIFIED rows by asserted one-time replacements, with every other unit's court fact checked gone by script:
+- clerk-filing, mediation and small claims from Washington's (same district, collections page and orders);
+- closures and returns-not-published in the shape of the Ouray pair (the closures row's "Above the page" and 2027 mailing sentences and the returns row's statute and counting text are Ouray's; the continuance step follows `crt-co-washington-returns`'s general step);
+- remote from Morgan's; self-help from Yuma's (clinic sentences dropped, as Washington); both sheriff rows from Saguache's (as Washington and Yuma).
+
+### Saved (`~/court-corpus-build/CO/courts/sedgwick/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 14 requests through `tools/fetch-sedgwick.sh`, one at a time, at least 5 s apart, 2026-12-10 07:32-07:34 UTC (December 10 local), all to www.coloradojudicial.gov; every one 200, no bot page, block, CAPTCHA or redirect (no `FAILURES.txt`). No site search was run. Text in `txt/`.
+- `sedgwick-county.html` (topic 63), `location-sedgwick.html`, `judges-staff.html`, `virtual-courtrooms.html`, `cases-interest.html` (empty), `cjo-list-p0.html` to `-p3.html` (index in `txt/cjo-index.tsv`), `collections-d13.html`, `holidays.html` (2027 list), `closures-christmas-new-year.html`, `transcript-request.html`, `e-filing-non-attorneys.html`. The last five aren't byte-identical to the Washington copies (fetched a day earlier), but their text is the same after `tools/h2t.py`.
+- Read from other units' copies: JDF 4 (`washington/jdf4.pdf`, the same statewide page and link), 2021-17 second amended (`morgan/txt/`, `kit-carson/`) and 2016-A-2 (`kit-carson/`), same media ids on Sedgwick's listing; C.R.S. titles 13, 18, 24, 30 and 38 (`local-corpus-build/CO/_state/statutes/`); `rules/lexis/`.
+- Not fetched: Probation, Jury Information, the Weekend Bond Hearing Schedule (a Highlights heading with no link in the saved page), FAQs, Find a Mediator, interpreter, ADA, records, docket search, online payments, livestreams, the Spanish page. No sheriff or county site: no official page read links one; no domain guessed, no web search.
+
+### Findings
+- **The county page is bare:** no hours, no "Courthouse Closures and Delays" section, no return days, no Pro Se Resources, no forms or clinic links. Its Highlights name only the Weekend Bond Hearing Schedule; it gives the payment plan line and the coordinator line.
+- **Hours:** the location page's "Monday - Friday 8:00 a.m. - 3:00 p.m." (the collections page gives the same for in-person payments). This is the earliest close of any 13th JD court so far (Washington 4:00).
+- **Closures:** only the Judicial Branch announcement: the 13th JD's combined courts "will close at noon" on Thursday, December 24, 2026; all courts closed December 25, 2026 and January 1, 2027; no 13th JD closure on December 31, 2026. The 2027 list is as in earlier units. The Logan, Washington, Kit Carson and Yuma pages posted Thanksgiving-week closings for 2026; Sedgwick's posts none (read after those dates).
+- **Returns:** none published for any case type.
+- **Judges and staff:** County Court Judge Myka M. Landry (Division 5, myka.landry@, 970-474-3627); Magistrate Aaron S. Hockman (Division M, all seven counties); Clerk of Court and Jury Commissioner Kathy Browning (Phillips and Sedgwick; kathy.browning@, 970-762-7010, the number the page also gives District Judge Killin); coordinator Stephanie Mayer (13SelfHelp@, 970-542-5252); Court Executive Jennifer Elliott.
+- **Phone discrepancies on the county page:**
+  - "Contact Collections at (970) 542-5252", but the link dials 970-526-3966 (the Collection Investigator's number, as on Washington's page). 970-542-5252 is the coordinator's number on the Judges and Staff page.
+  - The coordinator line says "please call 970-526-3978", a number no other page read explains.
+- **Remote:** the virtual page's prior-approval sentence, with no codes or rooms; the county page has no "in-person, unless you have permission" sentence (unlike Kit Carson and Washington).
+- **Payments:** in person at 315 Cedar Street, Monday-Friday 8:00-3:00; telephone 970-474-3627; mailed checks or money orders to the courthouse (no P.O. Box is published); payment plans through the Collection Investigator in Sterling (Monday-Thursday 8-5).
+- **Mediation, small claims, sheriff:** no mediation order or page beyond Find a Mediator; no small claims page; no sheriff link or phone; Cases of Interest empty.
+
+### Where a practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `-remote`: the virtual page's prior approval vs. C.R.S. 13-40-113.5(1)(a), (2), 113(4)(c) in residential county court evictions (as Morgan).
+2. `-clerk-filing`: the statewide fee-waiver e-filing bar vs. 13-40-113.5(1)(b) (for the courts, as Washington).
+3. `-closures`: whether a noon closing makes a day one the court "is closed" (Rule 306(a)(2)) or the office "is closed" (24-11-110), and whether it is a "full business day", is for the courts. The course counts it as closed going back, never relies on it to extend a deadline, and attends at the set time when it may not count.
+4. Sheriff rows (no practice measured): the open questions of the VERIFIED Saguache and Washington rows.
+- Differences, not called conflicts: the county page's Collections number (shown 542-5252, linked 526-3966) vs. the collections page; the coordinator's 970-526-3978 (county page) vs. 970-542-5252 (Judges and Staff).
+
+### Judgment calls
+- **Assumed closings, counting back only:** the Wednesday before and the Friday after Thanksgiving, and December 24 on a weekday, are counted as noon closings from 2027, and Friday, November 10, 2028 as closed. This is the cautious course; the other 13th JD pages posted such closings for 2026, and Sedgwick's page, read after them, shows none. They are never used to extend the landlord's own deadline, and are attended in the continuance step.
+- **Continuance:** the next weekday the court is open at the original time; an unposted half day is attended at the original time, and if the matter isn't heard or reset, also the next full day (Washington's rounds 1-3). Tested for every weekday through 2030, morning and afternoon (2,124 cases, model B): never later than the day 24-11-110 or 24-11-101(2) gives.
+- **The National Day of Prayer:** in the model (not in Washington's calendar, which predates the day-of-prayer fix). It is counted when counting back and never chosen for a return, and filing on it is advised against with Columbus Day and the noon-closing days (a 7-day return then leaves no countable service day).
+- **Window counts** (`tools/sedgwick-calendar.py` B; output in `sedgwick/calc/`): 1,017 filing days; 3 to 6 days the court is open all day in every 7-to-14-day window (3 on 14 filing days, all before Thanksgiving). With the latest of those days, service is due 7 days after issue on 908 filing days, 6 on 38, 5 on 11, 4 on 58 and 3 on 2 (Tuesday, December 11 and 18, 2029). No countable day with a 7-day return on 19 filing days (the Columbus Days, National Days of Prayer and noon closings). Money cases: the latest appearance leaves 49 days to serve on 900 filing days, 45 to 48 on the rest. Model A (posted closings only): 4 to 6 open days in every window.
+- **Filing and returns:** new eviction, money and small claims cases at the counter by 3:00 p.m. (by noon on December 24, 2026). The clerk sets the return on the summons, with no date taken by phone (as Yuma and Logan).
+- **Self-help:** both coordinator numbers are stated and email is offered first; no step sends the landlord to the clerk with questions.
+- **Clerk:** Browning's 970-762-7010 is stated as the page gives it; the row doesn't say where she works.
+
+### Contacts (proposed in `sedgwick/CONTACTS-PROPOSED.csv`, not appended)
+6 rows:
+- Sedgwick County Court: clerk, self_help (phone 970-526-3978 as the county page gives it; the Judges and Staff number in notes), courthouse;
+- its Small Claims Division: clerk;
+- the 13th JD district court: Sedgwick clerk and courthouse (as Washington's unit did).
+
+No sheriff_civil row. `check-court-contacts.py CO` passes on a scratch copy with them appended (410 rows).
+
+### Checks
+Quotes were machine-checked twice:
+- **By the builder** (`~/court-corpus-build/CO/tools/build-sedgwick-staging.py`, Mineral's with only the paths, court names, rows file, id prefix, dates and header changed): 171 pieces, 0 missing. Its `--negative-test` caught 45 of 45 planted near misses (2 annotation-only, present in the raw statute files).
+- **By `tools/sedgwick-qcheck.py`** (Mineral's unchanged but for its first comment line; `python3 -I`, paths as arguments), against every Sedgwick HTML file, Washington's `jdf4.pdf`, the pilot's 2016-A-2, the Morgan text of 2021-17, `rules/lexis/` and C.R.S. titles 13, 18, 24, 30 and 38: 171/171 found, 45/45 negatives caught, and all 51 single-quoted passages in `rule` fields are in their row's quote.
+
+The negatives include a transposed address and phone, a Sedgwick P.O. Box, 4:00 p.m. hours, a Probate Registrar title, the Collections number swapped, an all-day or December 31 13th JD closure, a posted day-after-Thanksgiving, a Wednesday 1:30 return, Division 7, a 13th JD FED return order, an in-person-unless-permission sentence, the coordinator's numbers swapped, and 2016-A-2 without Sedgwick.
+
+`check-court-research.py CO`: OK (151 courts, 976 rule rows, staging included). `courts-CO.csv`: Sedgwick's two lines set to CHECKING, 2026-12-10 (byte-exact round trip; only those two lines changed).
+
+Tools (all new; no existing tool changed): `fetch-sedgwick.sh`, `build-sedgwick-staging.py`, `sedgwick-rows.py`, `sedgwick-calendar.py`, `sedgwick-qcheck.py`, `sedgwick-qcheck-negatives.txt`.
+
+### Questions for the checkers
+1. `-closures`: is counting the unposted Thanksgiving-week days and later December 24s as noon closings when counting back the right cautious course, given that Sedgwick's page posts nothing? Is "for the courts" the right width for a noon closing? Are the count-back examples right (January 25, May 13, June 25, October 18 and December 3, 2027; December 31, 2026; January 7, 2027; December 31, 2029)?
+2. `-closures`: does the continuance step (the next weekday open at the original time; an unposted half day attended, then the next full day; a posted noon closing skipped for an afternoon time) meet 24-11-110 and 24-11-101(2) on every reading? Are the January 18, 2027, December 24, 2026 and 2027 and November 26/29, 2027 examples right?
+3. `-returns-not-published`: are the window counts and the filing-day advice (not on Columbus Day, the National Day of Prayer, December 24, 2026 or the assumed noon-closing days) right?
+4. `-clerk-filing` and `-self-help`: are the phone discrepancies stated at the right width (the Collections line shown as 542-5252 but linked to 526-3966; the coordinator at 526-3978 vs. 542-5252)?
+5. `-sc-not-published`: are the new examples right (May 21, 2027 past the National Day of Prayer; January 8, 2030 past December 24, 2029), and the rest of Washington's examples under Sedgwick's closures?
+
+### Leads for Claude Code (not done in this unit)
+- The Sedgwick County Sheriff's civil practice (no official page links or mentions it; Chrome).
+- Recheck the county page in late 2027 for posted closures (Thanksgiving week, December 24); if any are posted, the closures row's assumed-closing sentences change.
+- The 970-526-3978 coordinator number and the 542-5252/526-3966 Collections link mismatch on the county page (a site error, not ours; recheck at the next visit).
+- Washington's VERIFIED calendar counts predate the National Day of Prayer fix (its returns row may need the day named in the filing-day advice; a targeted look).
+- After merge, notes-only updates: the 13th JD line in `courts-CO.csv` and the 13th JD district contacts that call Sedgwick a later unit (Kit Carson clerk, Logan, Morgan, Yuma and Washington courthouses).
+- Phillips County Court is the last 13th JD unit; 2026-1 doesn't cover it either.
