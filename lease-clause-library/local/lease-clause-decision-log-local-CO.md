@@ -7321,3 +7321,32 @@ Applied by Claude Code with `apply-canon-city-r3.py`, dry run first: 5 field edi
 - **Code currency, rows that can't be closed and why:** every row rests on city pages, newsletters and council records; the code is unreadable (Municode). A later round can close: the contractor row once the contractor licensing chapter and the building code adoption are read; the snow row once Secs. 17-22 and 21-26 are read; the weeds and nuisance rows once chapter 11 (Sec. 11-20 and the abatement and cost sections) is read; the pets row once Appendix A 703.2 and 714 (after Ordinance 7 of 2026), chapter 4 (Sec. 4-44, at large) and the chicken sections are read; the trash row once chapter 16 is read; the watering row once Resolution 4-2-12 (or the code section behind it) is read; the open burning row once the fire code adoption and any open burning section are read; the utility row once chapter 21 (Sec. 21-26, liens, shut-off) is read; the short-term rental row once Appendix A sections 402 and 502 are read and the January 27 vote is confirmed (the February 10 packet's minutes); every penalty paragraph once sections 1-15, 2-243 and 12-23 are read and the court's record status is found.
 - **Leads:** on Municode: the Charter; sections 1-15, 2-243, 12-23; chapter 4 (animals; at large); chapter 7 (fire code; article III, the 2025 Colorado Wildfire Resiliency Code, Ordinance 3 of 2026); chapter 11 (nuisances, Sec. 11-20); chapter 16 (refuse); chapter 17 (Sec. 17-22); chapter 19 (sales and use tax; any lodging tax); chapter 21 (utilities, Sec. 21-26); Appendix A (sections 402, 502, 703, 714; definitions of family and dwelling); the contractor licensing sections. Off Municode: Resolution 4-2-12; the Charges and Fees Policy 2025 pages 3-15 (OCR; contractor license and chicken permit fees); the February 10, 2026 packet (January 27 minutes); the July 14 and December 8 packets (over the size cap); the city's lodging tax measure; whether recycling (October 2026 "coming soon") or a nuisance ordinance (July 28 work session) is adopted later.
 - **Queue:** `places-CO.csv` line 66 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+### Evans city: round 1 applied (2026-12-10)
+Report: `check-evans-2026-12-10-r1.md`. 0 serious, 9 minor.
+
+Applied by Claude Code with `apply-evans-r1.py`, dry run first: 32 row field edits, 1 citation field, 1 new citation line. `check-local.py` passes; only Evans rows changed.
+- **Registered offenders:**
+  - the title gains recreation centers;
+  - the bus-stop sentence no longer implies the map shows bus stops;
+  - "Penalties." starts its own paragraph.
+- **Property maintenance code:** the IPMC is described as "written for the upkeep of existing buildings". The Building and Renovating page's "We currently follow the 2018 I-Codes" is the dated basis (new READ line).
+- **Contractors:**
+  - the title says "only in the owner's primary residence";
+  - the cautious course says "any state license the trade requires".
+- **Utility billing:**
+  - the $250 tampering fee is "not including repair expenses";
+  - the notes credit the lien sentence to Alamosa's wording, in review.
+- **Trash, junk and weeds:** the title no longer puts weeds under 8.24.060's owner-and-tenant clause, and the 12 inches is "may be required to be cut".
+- **Snow:** the penalty amounts are credited to the brochures they come from.
+- **Pets:** the title keeps the seeing-eye-dog exception.
+- **Lodging:** a cautious course on the three office questions, following Golden and Lone Tree: hold both licenses, and get the city's written position before treating a stay as exempt.
+- **Fetch time:** "19:12Z" is corrected to 19:10Z.
+
+**Rule 80 read by Claude Code, matching:**
+- The January 2026 bill insert's tampering sentence.
+- The 2026 fee schedule's "Equipment Tampering/Unauthorized Use Fee ... This does not include allowing for potential charges associated with repair/replacement of the equipment. $250.00/Incident".
+
+**The checker's view:** 5 rows may close without the code once round 2 holds: registered offenders, property maintenance code, contractors, utility billing, lodging. Watering, trash/junk/weeds, snow, vehicles and pets wait on item 55 (13.04.200 and 860-26; 8.24 and 863-26; 8.27, 10.04.070; 6.04 and 867-26).
+
+The flag on `edu-no-sex-offender-occupancy-rule-co` holds as proposed (Greeley's form). Round 2 is next.
