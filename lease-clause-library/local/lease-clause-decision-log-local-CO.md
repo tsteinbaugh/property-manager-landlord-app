@@ -8332,3 +8332,24 @@ Applied by Claude Code with `apply-aspen-r1.py`, dry run first: 58 field edits i
 - The other seven wait on item 62; 14.08 is added to its list at wrap-up.
 
 Round 2 is next.
+
+### Superior town: round 3 applied, check rounds closed, 2 rows VERIFIED (2026-12-10)
+Report: `check-superior-2026-12-10-r3.md`. 0 serious, 2 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply-superior-r3.py`, dry run first: 9 field edits in 7 rows, 2 citation-line notes.
+- **Utility:** the foreclosure fee is $2,000 "plus engineer and attorney's fees" (Appendix A-6), and rule 6.14 lets the district charge an overdue customer "all legal, court and other costs necessary to or incidental to the collection of said account".
+- **Lodging notes:** the flyer is dated by its file.
+
+**Rule 80 read by Claude Code, matching:** rule 6.14 and the A-6 foreclosure line, as quoted.
+
+**Spot-check (the checker's five, all matching):**
+- rule 1.8, the owner as Customer;
+- the 7.2 shut-off steps;
+- 32-1-1001(1)(j)(I), the perpetual lien;
+- the $4 lodging fee for stays under 30 days, filed monthly;
+- O-11's principal-residence affidavit.
+
+**Closed:**
+- **VERIFIED (inactive):** lodging fee, utility billing.
+- **NEEDS_REVIEW, waiting on item 61:** short-term rentals, property maintenance, snow, ADU, wildfire.
+- **The penalty paragraph** can close on what's read once those rows can.
