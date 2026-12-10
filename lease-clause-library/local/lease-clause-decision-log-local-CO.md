@@ -7895,3 +7895,28 @@ Applied by Claude Code with `apply-glenwood-springs-r2.py`, dry run first: 16 fi
 Short-term rentals, lodging, ADU, trash, contractor and watering wait on item 59.
 
 Round 3 is next.
+
+### Glenwood Springs city: round 3 applied, check rounds closed, 4 rows VERIFIED (2026-12-10)
+Report: `check-glenwood-springs-2026-12-10-r3.md`. 0 serious, 5 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply-glenwood-springs-r3.py`, dry run first: 15 field edits in 10 rows, 2 edits on the dc-9908 citation line.
+- **Utility:**
+  - the medical no-shutoff rule puts the inability to pay on the customer (080.010.060(f)(3)), with a state-licensed physician, an existing condition, and the second certification before the 60 days end;
+  - only Pay-As-You-Throw trash is on the water bill, and buildings of eight or more units are excluded;
+  - a wrong drafting note is removed.
+- **Deed-restricted:**
+  - the leave-of-absence tenant must apply and agree to abide by the association's covenants, rules and regulations (III.H);
+  - the Guidelines' Part I.C is named beside the rental application for the employment areas.
+
+**Rule 80 read by Claude Code, matching:** Ordinance No. 12, Series of 2026, 080.010.060(f)(3): "... any residential customer or permanent resident of the customer's household and such customer has established that he/she was unable to pay for the service as regularly billed ...".
+
+**Spot-check (the checker's five, all matching):**
+- the 31-day shutoff;
+- shared-meter notices;
+- 24-hour full-width snow clearing;
+- the leave-of-absence rent and deposit caps;
+- IPMC room sizes.
+
+**Closed:**
+- **VERIFIED (inactive):** deed-restricted homes, utility disconnection, sidewalk snow, property maintenance code. Their "stays NEEDS_REVIEW" notes sentence is marked superseded.
+- **NEEDS_REVIEW, waiting on item 59:** short-term rentals, lodging, ADU, trash, contractor, watering.
