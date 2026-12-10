@@ -5479,3 +5479,30 @@ Report: `check-pitkin-county-2026-12-10-r3.md`. 2 serious, 4 minor, applied with
 - **Leads:** the resolution adopting the 2018 I-codes effective July 1, 2023 (and any IPMC amendments: heat dates, weed height); the OWTS Regulations' current hard copy; Ordinance No. 20 (2026)'s Exhibit A and the City of Alamosa code sections it adopts (11-53, 21-2-501, 14-51 to 14-57); the November 2014 retail marijuana election result and any ordinance after No. 17; the lodging tax and local marketing district adopting resolutions, elections and the district's boundaries; whether the City of Alamosa levies its own lodging tax; which towns keep their own public health agency (OWTS 43.2.D.1); the effective date of Ordinance No. 20 (2025) (publication after adoption); Ordinance No. 7 (traffic; OCRed, Model Traffic Code fines, not drafted); the Code of the West and Right to Farm and Ranch resolution (policy, read, no rental rule).
 - **Overlap with the city and town:** the zoning, SVP, grow, fire and dog rows cover only unincorporated Alamosa County, so none applies inside the City of Alamosa or the Town of Hooper, each its own unit (the fire and dog ordinances reach a town only if it elects or contracts). The OWTS Regulations reach any town without its own public health agency (43.2.D.1), so the septic row may also be true of a septic home in Hooper; check when the towns are researched. The lodging tax row covers the unincorporated county; the marketing district's boundaries are unknown.
 - **Queue:** `places-CO.csv` line 50 set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing for `needs-taylor.md`.
+
+### Alamosa County: round 1 applied (2026-12-10)
+Report: `check-alamosa-county-2026-12-10-r1.md`. 0 serious, 13 minor, 1 notes-only.
+- Hashes and quotes pass. The use table and the dog fine schedule were read on the page images (the second-offense figures are $60).
+- Applied by Claude Code with the checker's script: 32 field edits on 10 rows and 1 citation line added. A diff confirmed only Alamosa County rows changed.
+- Claude Code read 30-15-402(1) for M1: a county ordinance violation is a civil infraction with a fine of "not more than one thousand dollars" for each violation.
+
+**Fixes:**
+- **Grow:** the $1,000 state cap is set beside the ordinance's $5,000.
+- **Fire:**
+  - Gas grills under Stage 2 are for the courts (the exemption names gas-fueled stoves).
+  - Section 8's countywide reach and putting out burns under way.
+  - The fire definition is whole.
+- **Dogs:** 2(o)'s owner permission; "being trained" and the park leash limit; the owner definition whole; the cat limit tied to a single-family detached home; habitual-offender sanctions.
+- **RV:** the title no longer says "Never for a Charge" (permitted parks and campgrounds). H's accessory-use sentence is for the courts; the renewal test follows H.2.g.
+- **Household:** the five-person definition is kept, with why it isn't a cap, and 29-20-111(3).
+- **Lodging:** rests on 29-25-112(1)(a).
+- **Property maintenance code:** research wording rewritten.
+- **Septic:** the title keeps the written-permission exception; O.2.a whole.
+- **Sex offender:** 5(d)'s "County recognized".
+- **Short-term rental notes:** TA-26-03 amends 8.11.4.
+
+**Log corrections:**
+- The drafting section's TA-26-03 line should read "changes none of the sections the rows use except 8.11.4".
+- The proposed flag on `edu-no-sex-offender-occupancy-rule-co` fits the flag rule, with the round 1 report's wording (naming the clauses the county meets and sections 4(a) and 4(b)). It replaces the drafting section's text. Not applied; a lead for wrap-up.
+
+Round 2 follows.
