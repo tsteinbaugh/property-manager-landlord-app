@@ -6642,3 +6642,109 @@ Applied by Claude Code from the checker's copy, after a diff confirmed only the 
 Leads:
 - **Targeted fix: the VERIFIED Baca and Prowers rows and contacts miss the 15th JD's December 24 and 31, 2026 noon closings.** They were read on December 5, before the announcement was posted. For example, a Baca return on Thursday, December 31, 2026 shows service due December 24 instead of December 23. The Kiowa unit must include the closings.
 - **Recheck the 2027 announcement** for other noon closings around the holidays.
+
+### Phillips County Court: drafting (2026-12-10)
+Phase 4, unit 56 (busiest first; "county only (district read)"; the last 13th JD unit): Phillips County Court (the Phillips Combined Court, 221 S. Interocean Avenue, 2nd Floor, Holyoke, CO 80734; 970-762-7010; fax 970-458-7742; PhillipsClerksOffice@judicial.state.co.us; Monday through Friday 8:00 a.m.-3:00 p.m.) and its Small Claims Division, 13th JD. No district rows: Phillips's order listing (topic 54, 4 pages, 40 items) has the same media ids, titles and dates as Sedgwick's (`txt/cjo-index.tsv` is identical), so the VERIFIED `crt-co-kc-ao-*` and `crt-co-13jd-*` rows cover it; 2026-1 (security zones) isn't on it, and its three maps are Logan, Morgan and Washington. Nine rows in `staging/court-phillips.csv` (LF), all NEEDS_REVIEW, last checked 2026-12-10:
+- court layer, Phillips County Court: 8 (`crt-co-phillips-clerk-filing`, `-closures`, `-returns-not-published`, `-remote`, `-self-help`, `-mediation-not-published`, `-sheriff-service-not-published`, `-sheriff-writ-not-published`);
+- court layer, its Small Claims Division: 1 (`crt-co-phillips-sc-not-published`).
+
+Phillips has Sedgwick's hours, district, orders, collections page and closures, so every row is the VERIFIED Sedgwick row (rounds 1-3 and rule 80 reads included), read from `court-rules-CO.csv` at build time and changed only by asserted one-time replacements, with a script check that no Sedgwick, Cheyenne, Baca or other unit's court fact survives outside the district's county lists. The closures row's continuance step is restated as the Cheyenne draft's one general rule. Phillips-only changes:
+- clerk-filing: the Phillips facts; 970-762-7010 stated as each page gives it; the county page's domestic relations e-filing line added; Sedgwick's Collections-number mismatch dropped (Phillips's page shows and links 970-526-3966);
+- returns: the Highlights sentence and Judge Keleher;
+- remote: the county page's "in person unless you have an order from the Court" sentence added (as Washington's page sentence) and the course's last step fitted to it;
+- self-help: the coordinator line (shown 542-5252, linked 526-3978) and the 2022 clinics press release;
+- small claims: Judge Keleher, Holyoke, and the continuance pointer the Cheyenne draft added.
+
+### Saved (`~/court-corpus-build/CO/courts/phillips/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 15 requests through `tools/fetch-phillips.sh` (a copy of `fetch-sedgwick.sh` with only the folder and its own name changed), one at a time, at least 5 s apart, 2026-12-10 UTC, all to www.coloradojudicial.gov; every one 200, no bot page, block, CAPTCHA or redirect (no `FAILURES.txt`). No site search was run. Text in `txt/`.
+- `phillips-county.html` (topic 54), `location-phillips.html`, `judges-staff.html`, `virtual-courtrooms.html`, `cases-interest.html` (empty), `cjo-list-p0.html` to `-p3.html` (index in `txt/cjo-index.tsv`), `collections-d13.html`, `holidays.html`, `closures-christmas-new-year.html`, `transcript-request.html`, `e-filing-non-attorneys.html`, `free-legal-clinics-press.html` (the page both Highlights links open). The five shared pages (collections, holidays, announcement, transcript request, e-filing) are byte-identical to the Sedgwick unit's copies, fetched the same day.
+- Read from other units' copies: JDF 4 (`washington/jdf4.pdf`, as Sedgwick), 2021-17 second amended (`morgan/txt/`, `kit-carson/`), 2016-A-2 (`kit-carson/`), same media ids on Phillips's listing; C.R.S. titles 13, 24, 30 and 38 (`local-corpus-build/CO/_state/statutes/`); `rules/lexis/`.
+- Not fetched: Probation, Jury Information, FAQs, Find a Mediator, interpreter, ADA, records, docket search, payments, livestreams, the Spanish page, the Self-Help Resources page, the Gilpin closure and livestreaming notices; the press release's www.courts.state.co.us links (not coloradojudicial.gov). No sheriff or county site: no official page read links one; no domain guessed, no web search.
+
+### Findings
+- **The county page is bare:** no hours, closures, return days, forms or Pro Se Resources. General Information: "Phillips County Combined Court appearances are in person unless you have an order from the Court stating otherwise." Resources: the Collections line, the coordinator line, a domestic relations e-filing line and a Self Help link.
+- **Hours:** location page "Monday through Friday 8:00 a.m. - 3:00 p.m."; the collections page gives the same for Phillips in-person payments (221 South Interocean Ave). No P.O. Box is published.
+- **970-762-7010** (the lead from Sedgwick, checked against the saved pages): it is the courthouse number on the location page; on the Judges and Staff page it is given for Clerk of Court and Jury Commissioner Kathy Browning (Phillips and Sedgwick), County Court Judge Kimberlee Keleher (Division 4) and District Judge Kimbra L. Killin (Division E); and it is Phillips County's "Telephone Pay" line on the 13th JD collections page. So in Phillips it is simply the courthouse's number; the rows state it page by page and don't say where Browning or Killin work.
+- **Closures:** the 13th JD's combined courts "will close at noon" on Thursday, December 24, 2026; all courts are closed December 25, 2026 and January 1, 2027; no 13th JD closure is listed on December 31, 2026. The 2027 list is as in earlier units. The Phillips page posts no Thanksgiving-week closing (read after those dates), as Sedgwick's didn't.
+- **Returns:** none published. Cases of Interest is empty. Judge Keleher has no email listed. Magistrate Aaron S. Hockman (Division M, all seven counties).
+- **Phone discrepancies on the county page:**
+  - Collections: shows and dials 970-526-3966 (unlike Sedgwick's page), but gives "8:00 a.m. and 4:00 p.m., Monday - Friday" where the collections page lists the Sterling office Monday-Thursday 8-5 (as Washington's page).
+  - Coordinator: shows "( 970)-542-5252", but only the "970)-" is a link, and it dials 970-526-3978 (the number Sedgwick's page gives the coordinator). The Judges and Staff page gives Stephanie Mayer 970-542-5252.
+- **Highlights:** "Free Legal Clinics" and "Weekend Bond Hearing Schedule" both link to the Judicial Branch's press release "Free legal clinics offered regularly online" of Tuesday, February 15, 2022 (2022 dates; its clinic list and coordinator links are on www.courts.state.co.us). No bond hearing schedule or current clinic schedule is published.
+- **Remote:** the virtual page's prior-approval sentence; no codes or rooms.
+- **Mediation, small claims, sheriff:** nothing beyond Find a Mediator; no small claims page; no sheriff link or phone.
+
+### Where a practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `-remote`: the virtual page's prior approval and the county page's "unless you have an order" vs. C.R.S. 13-40-113.5(1)(a), (2), 113(4)(c) in residential county court evictions.
+2. `-clerk-filing`: the statewide fee-waiver e-filing bar vs. 13-40-113.5(1)(b) (for the courts, as Sedgwick).
+3. `-closures`: whether a noon closing is a day the court "is closed" (Rule 306(a)(2)) or the office "is closed" (24-11-110), and whether it is a "full business day", is for the courts; the course counts it as closed going back, never relies on it to extend a deadline, and attends at the set time when it may not count.
+4. Sheriff rows (no practice measured): the open questions of the VERIFIED Sedgwick (Saguache) rows.
+- Differences, not called conflicts: the coordinator line (shown 542-5252, linked 526-3978); the county page's Collections hours vs. the collections page's office hours; both Highlights links opening a 2022 press release.
+
+### Judgment calls
+- **Assumed closings, counting back only:** as Sedgwick: the Wednesday before and the Friday after Thanksgiving, and December 24 on a weekday, counted as noon closings from 2027, and Friday, November 10, 2028 as closed. The other 13th JD pages posted such closings for 2026; Phillips's, read after them, shows none. No later December 31 is assumed (the 13th JD was open December 31, 2026). They are never used to extend the landlord's own deadline.
+- **Continuance, one general rule** (the Cheyenne draft's wording, with Phillips's examples): after a closure, attend at the original time on each weekday from the next one on that isn't a 24-11-101 legal holiday and isn't posted as closed at that time (a posted noon closing is closed for a time at noon or later), and keep coming back on each such weekday until the matter is heard or reset. Unposted days (the National Day of Prayer, Columbus Day, the Thanksgiving Wednesday and Friday, a later December 24 or 31, a Friday before a Saturday holiday) are named as such weekdays. Sedgwick's examples kept: January 18, 2027; December 24, 2027; the December 23-28, 2026 morning and afternoon cases; May 5-7, 2027; November 23-29, 2027; November 9-13, 2028.
+- **Continuance test, as it runs** (`tools/phillips-calendar.py`, `test_continuance()`, the same in both runs):
+  - Every weekday from December 7, 2026 through December 31, 2030 is taken as a day the court turns out to be closed, at a morning and an afternoon time.
+  - The statute's day is the first later weekday that isn't a legal holiday and on which the court is open at that time. It is computed under every combination of readings:
+    - a posted noon closing is or isn't a full business day for a morning time (never for a time at or after noon);
+    - the National Day of Prayer is or isn't a legal holiday;
+    - Columbus Day is or isn't a legal holiday (added for this unit);
+    - each class of unposted day is open, closes at noon or is closed, and is posted (so the course knows it) or not: the Thanksgiving Wednesday/Friday, a later December 24, a later December 31 (added for this unit), the Friday before a later Saturday holiday.
+  - The course's days are every weekday from the next one on that isn't a 24-11-101 legal holiday (neither the day of prayer nor Columbus Day counted as one) and isn't posted as closed at that time.
+  - Result: 22,021,632 cases. The statute's day is among the days attended in every case, and the first day attended is never later than it. At most three days are attended, the statute's day included (after Tuesday, November 23, 2027: November 24, 26 and 29).
+  - A second unposted closure on a later day (weather) isn't modeled; the rule treats it the same way.
+- **Window counts** (model B: the posted and assumed noon closings counted as closed when counting back and never chosen for a return; the National Day of Prayer never chosen; Columbus Day allowed). Every count is the same as Sedgwick's:
+  - 1,017 filing days; 3 to 6 return days in every 7-to-14-day window (3 on 14, all before Thanksgiving).
+  - With the latest, service is due 7 days after issue on 908 filing days, 6 on 38, 5 on 11, 4 on 58 and 3 on 2 (Tuesday, December 11 and 18, 2029).
+  - With the earliest, 0 days on 942. No countable day with a 7-day return on 19 filing days (the Columbus Days, National Days of Prayer and noon closings).
+  - Money: 49 days to serve on 900 filing days, 45 to 48 on the rest.
+  - Model A (only the posted December 24, 2026 noon closing, counted as open; returns on any open day): 4 to 6 return days; latest leaves 7/6/4 days on 933/35/49 filing days; 8 with no countable day.
+- **Mailing:** the next weekday that isn't a legal holiday, even when the court is closed or closes at noon; on the National Day of Prayer or Columbus Day as that weekday, mail that day (in the Sedgwick text kept); a filing on Wednesday, December 23, 2026 is mailed by Thursday, December 24; one on Thursday, December 31, 2026, by Monday, January 4, 2027.
+- **Filing:** new eviction, money and small claims cases at the counter on the 2nd Floor by 3:00 p.m. (by noon on December 24, 2026). The clerk sets the return on the summons.
+- **Remote:** the county page's "order" sentence is treated like the approval sentence: outside a residential county court eviction, appear in person unless the court has ordered or approved a remote appearance, and ask before the proceeding. It gives no courtroom-confirmation step (unlike Washington's), so none is added.
+- **Self-help:** 970-542-5252 (shown, and the Judges and Staff number) first after email, 970-526-3978 (the link) as a fallback. The 2022 press release is described, not relied on; the clinic step points to the statewide 2026 clinics described in `crt-co-yuma-self-help` (not linked from any Phillips page).
+- No row sends the landlord to the clerk with questions or asks them to research the court.
+
+### Contacts (proposed in `phillips/CONTACTS-PROPOSED.csv`, not appended)
+6 rows, as Sedgwick's unit:
+- Phillips County Court: clerk, self_help (phone 970-542-5252; the 526-3978 link in notes), courthouse;
+- its Small Claims Division: clerk;
+- the 13th JD district court: Phillips clerk and courthouse.
+
+No sheriff_civil row. The 13th JD courthouse row's notes carry a note for Claude Code: with this unit every 13th JD courthouse has a district row, and the older notes that call the Phillips (and Sedgwick) courthouse a later unit (the Kit Carson clerk row; the Logan, Morgan, Yuma, Washington and Sedgwick courthouse rows) can be tidied at merge, notes only. `court-contacts-CO.csv` isn't edited. `check-court-contacts.py CO` passes on a scratch copy with the 6 rows appended (416 rows).
+
+### Checks
+Quotes were machine-checked twice:
+- **By the builder** (`~/court-corpus-build/CO/tools/build-phillips-staging.py`, Sedgwick's with only the paths, court names, rows file, id prefix and header changed): 178 pieces, 0 missing, none matched only without spaces. Its `--negative-test` caught 54 of 54 planted near misses (2 annotation-only, present in the raw statute files).
+- **By `tools/phillips-qcheck.py`** (Sedgwick's unchanged but for its first comment line; `python3 -I`, paths as arguments), against every Phillips HTML file, `washington/jdf4.pdf`, the pilot's 2016-A-2, the Morgan text of 2021-17, `rules/lexis/` and C.R.S. titles 13, 24, 30 and 38: 178/178 found, 59/59 negatives caught, and all 57 single-quoted passages in `rule` fields are in their row's quote.
+
+The negatives include:
+- a transposed street number, a 3rd Floor, a Phillips P.O. Box, a transposed phone and fax, a misspelled clerk's email;
+- 4:00 p.m. hours, "Monday - Friday" on the location page, a Monday-Thursday payment window;
+- the clerk as Probate Registrar, Judge Keleher in Division 5 or with an email, a Magistrate Keleher;
+- the Collections line at 542-5252, the coordinator line at 526-3978, Mayer listed for Logan, the Judges and Staff coordinator at 526-3978;
+- an all-day or December 31 13th JD closure, a posted day-after-Thanksgiving or Columbus Day closure;
+- a Wednesday 1:30 return line, an "Online Payments" quick link, the Highlights without Free Legal Clinics;
+- an "in-person, unless you have permission" sentence and a "permission from the Court" variant;
+- the press release dated 2026, a landlord-tenant clinic, a Wednesday small claims clinic;
+- 2016-A-2 without Phillips, and statute near misses (five days, 35 days, forty-five dollars, forty-five days, ten days, "without the payment of any fee", "commonly called Columbus day").
+
+`check-court-research.py CO`: OK (151 courts, 994 rule rows, Cheyenne's and Phillips's staging included). `courts-CO.csv`: Phillips's two lines set to CHECKING, 2026-12-10 (byte-exact round trip; only those two lines changed).
+
+Tools (all new; no existing tool changed): `fetch-phillips.sh`, `build-phillips-staging.py`, `phillips-rows.py`, `phillips-calendar.py` (output in `phillips/calc/`), `phillips-qcheck.py`, `phillips-qcheck-negatives.txt`.
+
+### Questions for the checkers
+1. `-closures`: is the general continuance rule safe on every reading, with the readings the test adds (Columbus Day as a legal holiday; an unposted later December 31)? Are the examples right? Does the test miss a reading?
+2. `-closures`, `-returns-not-published`: is carrying Sedgwick's assumed Thanksgiving-week and December 24 noon closings to Phillips (same district, same bare page) the right cautious course, and leaving out a later December 31?
+3. `-clerk-filing`: is 970-762-7010 stated at the right width (the courthouse's number, also given for Browning, Keleher, Killin and telephone payments)? Is the domestic relations e-filing line read right (it reaches no landlord case)?
+4. `-remote`: is the county page's "unless you have an order from the Court" sentence handled right, and is the course's last step ("appear in person unless the court has ordered or approved a remote appearance, and ask before the proceeding") right outside residential evictions?
+5. `-self-help`: is the coordinator line (shown 542-5252, linked 526-3978) stated at the right width? Is the 2022 press release described without relying on it, and is pointing to `crt-co-yuma-self-help` for the 2026 clinics right when no Phillips page links that flyer?
+6. `-sc-not-published`: are Sedgwick's examples right under Phillips's calendar (they should be identical), and is the added continuance pointer right?
+
+### Leads for Claude Code (not done in this unit)
+- The Phillips County Sheriff's civil practice (no official page links or names it; Chrome).
+- Recheck the Phillips page and the Judicial Branch's announcements in November and December 2027 for 13th JD closures (Thanksgiving week, December 24, and December 23 or 30, 2027); the assumed-closing sentences change if any are posted, or none are.
+- The county page's coordinator link (526-3978 behind a shown 542-5252), its Collections hours, and both Highlights links opening the 2022 press release (site errors, not ours; recheck at the next visit).
+- After merge, notes only: the 13th JD line in `courts-CO.csv` (all seven county units done) and the older 13th JD district contact notes that call Phillips or Sedgwick a later unit (named in the proposed courthouse row's notes).
+- The general continuance wording could replace the enumerated steps in the VERIFIED Ouray-shape rows, Sedgwick's included (a targeted fix, with Sedgwick's rounds 1-3 leads).
