@@ -479,6 +479,23 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Steamboat Springs into the item 38 ask, plus the OnBase portal in Chrome.
 - **Depends on it:** closing most Steamboat Springs rows. Some may close on the city's dated forms and handouts.
 
+## 59. [Local law] Glenwood Springs' code is on Municode too (2026-12-10)
+- The Glenwood Springs Municipal Code and Home Rule Charter are only on Municode. One request got a Cloudflare challenge (HTTP 403).
+- Council minutes are on CivicClerk, which wasn't requested.
+- Nothing was worked around.
+- 10 rows are drafted from the city's own ordinances (2021-2026) and pages (decision log, "Glenwood Springs city: drafting"):
+  - short-term rental permits; lodging taxes; ADUs; deed-restricted homes;
+  - wildlife trash; the property maintenance code; contractors;
+  - sidewalk snow; watering; utility disconnection.
+- What's needed:
+  - the short-term rental definition (070.070) and the accommodations definition (040.010.010);
+  - the contractor exemptions in 050.040;
+  - which Housing Guidelines version is current;
+  - the charter's court provisions;
+  - the CivicClerk minutes for the October 15, 2026 trash decision.
+- **Recommendation:** fold Glenwood Springs into the item 38 ask.
+- **Depends on it:** closing the Glenwood Springs rows; some may close on the city's dated ordinances.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
