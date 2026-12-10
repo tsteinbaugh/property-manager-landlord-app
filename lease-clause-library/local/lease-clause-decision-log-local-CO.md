@@ -7524,3 +7524,45 @@ Applied by Claude Code with `apply-sterling-r3.py`, dry run first:
 - **Leads:** the Board's agendas and minutes (CivicClerk, JavaScript); the town lodging taxes (Woodland Park, Cripple Creek, Victor, Green Mountain Falls) for those units; the graywater resolution (12-18-2025(38)) whole; the 1997 UCADB and 2003 IFC base texts; C.R.S. 18-9-204.5 and 30-28-125; the LUR kennel definition and handout; the Woodland Park, Cripple Creek and Victor units should point to the septic row.
 - **Overlap with the towns:** every row covers only unincorporated Teller County, except that the septic regulation can reach the towns (as the row says) and Ordinance #14 reaches any town that adopts it.
 - **Queue:** `places-CO.csv`'s Teller County line set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). For `needs-taylor.md`: nothing blocked; the CivicClerk portal is the only source the shell couldn't use.
+
+### Teller County: round 1 applied (2026-12-10)
+Report: `check-teller-county-2026-12-10-r1.md`. 1 serious, 12 minor.
+
+Applied by Claude Code with `apply_teller_county_r1.py`, dry run first: 31 field edits on 7 rows, 2 citation edits, 1 inserted. `check-local.py` passes; only Teller County rows changed.
+- **S1 (serious), dogs:** the row said the ordinance sets no number of dogs. The kennel permit it requires is a Land Use Regulations conditional use permit, needed for six but fewer than 30 cats or dogs over four months old (8.3.S), with a special use permit for 30 or more. The row now says so, and the cautious course holds the tenant to five in all.
+- **Dogs:**
+  - the vicious-dog exceptions are attached to the right items;
+  - the guard-dog conditions are tightened;
+  - the assistance-dog fee exemption is "to the extent" state law provides;
+  - provocation is a defense to a barking charge.
+- **Short-term rentals:**
+  - "Multi-Family Building" in the title;
+  - whether "Leased properties shall not be eligible" also bars licensing a home under a long-term lease is for the courts, so the course is not to apply for or hold a license while it is leased;
+  - the 60-day deadline is only for the cap exemption;
+  - the 10(2) exception;
+  - the posted-rules list;
+  - the suspension rule;
+  - 3(25);
+  - HB 26-1239's reach.
+- **Septic:**
+  - the repair permit is 43.4.B.7 and change of use B.8;
+  - bedroom sizing is 43.6.A.2.d-f, h, i (h for new homes only);
+  - the community-plan exemption needs the system inspected under the plan.
+- **Fire:**
+  - the setbacks' reach is unsettled, so there is a cautious course;
+  - the 50-foot rule and the ban on open burning during Red Flag Warnings and fire restrictions;
+  - 7.5's fine schedule;
+  - Green Mountain Falls is among the towns.
+- **Junk:** Green Mountain Falls is among the towns; "owner" includes the lessee (2.7).
+- **Camping:** "up to 14 days"; the penalty minimum is for first and second violations only.
+- **Contractors:** the question is how section 101's two sentences fit a permitted repair on a rental you don't live in. The course is a licensed or registered contractor.
+
+**Rule 80 read by Claude Code, matching:** Land Use Regulations 8.3.S: "six but less than 30, cats, or dogs ... over four months of age".
+
+**Corrections to the drafting section:**
+- SOURCES.txt lists 62 files, not 61.
+- The reused 30-28-124 wording is VERIFIED in Routt County's rows; Chaffee's are in review.
+
+**The checker's view:** lodging tax may close now; short-term rentals, septic, junk and contractors once round 2 reads the edits. Fire, camping, ADU and dogs wait on item 57, which now names the dogs row and the 2023 burn regulations.
+
+Round 2 is next.

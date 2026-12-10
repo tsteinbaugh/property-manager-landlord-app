@@ -447,7 +447,8 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - The county's own site served every page (no block). The Board of County Commissioners' agendas and minutes after October 2024 are only on CivicClerk (tellercoco.portal.civicclerk.com), which needs JavaScript. It wasn't tried from the shell.
 - 9 rows are drafted (decision log, "Teller County: drafting"). Most rest on dated county ordinances and resolutions read whole. Two depend on the minutes:
   - the fire ban row: is a ban resolution in force?
-  - the camping and ADU rows: is there any Land Use Regulations amendment after April 24, 2025?
+  - the camping, ADU and dogs rows (the dogs row now states the kennel permit in Land Use Regulations 8.3.S): is there any Land Use Regulations amendment after April 24, 2025?
+  - the fire row: were the Sheriff's 2023 burn permit regulations amended later?
 - **Recommendation:** read the CivicClerk portal in your Chrome through Claude in Chrome, one page at a time, with the other Chrome reads.
 - **Depends on it:** closing the fire ban, camping and ADU rows. The others may close by check rounds.
 
