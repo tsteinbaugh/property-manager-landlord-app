@@ -7117,3 +7117,30 @@ Round 1's m11 (`check-federal-heights-2026-12-10-r1.md`). Drafter's follow-up, b
 - **Quote check:** 39 quoted passages in the three edited bodies. 37 match the corpus text exactly. The 2 that don't are the layout splits already noted at drafting. 4 planted near-misses are absent and 2 planted positives are found.
 
 **Federal Heights m11 applied (2026-12-10, Claude Code):** `apply-fh-m11.py`, dry run first. It edits 3 rows (standards, contractor, pets and chickens), 1 citation line, and adds 5 READ lines. `check-local.py` passes; the row count is unchanged and only those 3 rows changed. Round 2 checks them.
+
+### Cañon City city: round 1 applied (2026-12-10)
+Report: `check-canon-city-2026-12-10-r1.md`. 1 serious, 10 minor. The CSV edits and the report went in with commit 9ae06a9; this entry follows it.
+
+Applied by Claude Code with `apply-canon-city-r1.py`, dry run first: 25 row field edits in 9 rows, 6 field edits on 3 citation lines, 1 new line. `check-local.py` passes; the row count is unchanged and only Cañon City rows changed.
+- **s1 (serious), property maintenance code row:** it still had the old narrow repair-notice sentence. It now has the applied paragraph (both 38-12-503(2)(a) conditions, 24 and 72 hours, begin/continue/finish, 7 and 14 days, "Act on any other notice within the time it gives"), and its citation line is widened.
+- **Household:** whether five or more separately leased rooms make a boarding house is for the courts. The cautious course is one lease for the whole home (as Fremont County's row says).
+- **ADU:** "only" one water and one sewer tap is restored; 29-35-403(4) on exempt parcels is added.
+- **Water:**
+  - Ordinance No. 19, Series of 2026 is adopted.
+  - The title keeps the owner's written authorization route.
+- **Dogs:** the four-dog and vicious-dog limits are credited to the undated FAQ, and may be out of date.
+- **Marijuana:**
+  - The firewall rule covers any garage or accessory structure.
+  - (m) is quoted.
+  - (C)(2)(c)'s permission point is for the courts, with written permission in the lease as the course.
+- **Weeds:** "that is".
+- **Vehicles:** "interior" side or rear yard, outside vision clearance areas.
+- **Storage:** 17.05.150.F's temporary portable container.
+
+**Rule 80 read by Claude Code, matching:** the December 7, 2026 packet's draft minutes of November 16: "Second Reading and Adoption, by title only, of ORDINANCE 19, SERIES 2026 ... REGARDING WATER RATES. MOTION: On motion by Council Member Reeves ...", "Council Adopted, by title only, ORDINANCE 19, SERIES 2026". needs-taylor item 54's bullet on it is marked settled.
+
+**The checker's view on what can close:**
+- Every row but household and ADU may close on dated city pages, handouts and ordinances once round 2 holds, as with Montrose's service-page rows.
+- Household and ADU need the current 17.13 and 17.05.070.B and 17.05.140.B, from Municode or the 2022-2025 council packets.
+
+Round 2 decides.

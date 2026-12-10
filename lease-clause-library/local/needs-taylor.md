@@ -394,7 +394,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - chapter 5.12; chapter 6.08;
   - Titles 8 and 12 (12.16.020, 12.26.030); 13.08;
   - Title 15 (the IPMC adoption); current Title 17;
-  - whether Ordinance No. 19, Series of 2026 was adopted.
+  - (settled: Ordinance No. 19, Series of 2026 was adopted November 16, 2026, per the draft minutes in the December 7 packet; Cañon City check round 1.)
 - **Recommendation:** fold Cañon City into the item 38 ask.
 - **Depends on it:** closing the Cañon City rows. The water row may close on its dated documents.
 
