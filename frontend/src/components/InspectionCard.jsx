@@ -1,3 +1,5 @@
+import { CONDITIONS, conditionLabel } from "../lib/inspectionConditions";
+import ItemRepair from "./ItemRepair";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
@@ -6,6 +8,7 @@ import { formatDay } from "../lib/dates";
 import { toJpegIfHeic } from "../lib/heic";
 import YesNo from "./YesNo";
 import ResponsePanel, { ItemReviews } from "./InspectionResponse";
+import RoomPicker from "./RoomPicker";
 import { photoTakenAt, photoDateLabel } from "../lib/photoTime";
 
 // A move-in or move-out inspection (Taylor, 2026-12-03; docs/product-spec.md).
@@ -14,13 +17,6 @@ import { photoTakenAt, photoDateLabel } from "../lib/photoTime";
 // as much as a computer. The backend copies each item's room and name in, so a
 // signed inspection never changes when Specs do.
 
-export const CONDITIONS = [
-  { value: "GOOD", label: "Good", on: "border-emerald-600 bg-emerald-600 text-white" },
-  { value: "FAIR", label: "Fair", on: "border-stone-600 bg-stone-600 text-white" },
-  { value: "POOR", label: "Poor", on: "border-amber-600 bg-amber-600 text-white" },
-  { value: "MISSING", label: "Missing", on: "border-red-700 bg-red-700 text-white" },
-  { value: "DAMAGED", label: "Damaged", on: "border-red-700 bg-red-700 text-white" },
-];
 const TITLES = { "move-in": "Move-in inspection", "move-out": "Move-out inspection", renewal: "Walk-through before renewal", "tenant-form": "Tenant's move-in form" };
 const FIXTURE_TYPES = [
   ["DOOR", "Door"], ["WINDOW", "Window"], ["WINDOW_COVERING", "Blinds or window covering"], ["LIGHT_FIXTURE", "Light fixture"],
@@ -85,7 +81,6 @@ function AddMedia({ label, onFiles, busy }) {
   );
 }
 
-const conditionLabel = (v) => CONDITIONS.find((c) => c.value === v)?.label;
 const money = (n) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // What the item was like earlier: at move-in (on the move-out), or at the last move-out (on a carried-over move-in).
@@ -324,15 +319,10 @@ function AddItem({ rooms, propertyId, onAdded }) {
         </Link>
         .
       </p>
-      <label className="block">
+      <div className="block">
         <span className="mb-1 block font-medium text-stone-700">Room</span>
-        <input required list="inspection-rooms" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={input} />
-        <datalist id="inspection-rooms">
-          {rooms.map((r) => (
-            <option key={r} value={r} />
-          ))}
-        </datalist>
-      </label>
+        <RoomPicker required value={form.location} options={rooms} onChange={(location) => setForm({ ...form, location })} />
+      </div>
       <label className="block">
         <span className="mb-1 block font-medium text-stone-700">Type</span>
         <select value={form.fixtureType} onChange={(e) => setForm({ ...form, fixtureType: e.target.value })} className={input}>
@@ -584,7 +574,8 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
 
   const closed = which === "move-out" && Boolean(lease.settlement?.closedAs);
   const given = Boolean(inspection.response?.givenForReviewOn);
-  const editable = !inspection.frozen && !closed && !given;
+  // The tenant's form is theirs once they fill it in the portal (part 5, 2026-12-09).
+  const editable = !inspection.frozen && !closed && !given && !(inspection.kind === "TENANT_FORM" && inspection.response?.inPortal);
   const responds = which !== "renewal";
   const rooms = [];
   // Additions from a response show in the response section, not among the rooms.
@@ -632,8 +623,10 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
       <div className="space-y-2">
         {rooms.map((r) => {
           const left = r.items.filter((i) => !i.condition || i.carriedOver).length;
+          // A room with a disputed item opens, and says so (Taylor, 2026-12-09).
+          const disputed = r.items.filter((i) => (i.reviews || []).some((x) => x.verdict === "DISPUTED")).length;
           return (
-            <details key={r.room} className="rounded-lg border border-stone-200" open={editable && left > 0}>
+            <details key={r.room} className="rounded-lg border border-stone-200" open={(editable && left > 0) || disputed > 0}>
               <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 font-medium text-stone-800">
                 {r.room}
                 {editable && left > 0 ? (
@@ -641,6 +634,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
                 ) : (
                   <span className="text-xs font-normal text-stone-500">{r.items.length} {r.items.length === 1 ? "item" : "items"}</span>
                 )}
+                {disputed > 0 && <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">{disputed} disputed</span>}
               </summary>
               <div className="space-y-2 px-3 pb-3">
                 {r.items.map((item) => (
@@ -662,7 +656,8 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
                       onLeaseChanged?.();
                     }}
                   />
-                  {responds && <ItemReviews key={`${item.id}-reviews`} item={item} response={closed ? null : inspection.response} call={run} uploadReview={uploadReview} uploading={uploading} />}
+                  {responds && <ItemReviews key={`${item.id}-reviews`} item={item} response={closed ? null : inspection.response} call={run} uploadReview={uploadReview} uploading={uploading} filledBy={inspection.response?.filledBy} />}
+                  {responds && <ItemRepair item={item} kind={inspection.kind} propertyId={lease.propertyId} run={run} />}
                   </div>
                 ))}
               </div>
@@ -681,7 +676,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
         )}
       </label>
 
-      {responds && <ResponsePanel inspection={inspection} call={run} rooms={rooms.map((r) => r.room)} uploadReview={uploadReview} uploading={uploading} closed={closed} />}
+      {responds && <ResponsePanel inspection={inspection} propertyId={lease.propertyId} call={run} rooms={rooms.map((r) => r.room)} uploadReview={uploadReview} uploading={uploading} closed={closed} />}
 
       <Report which={which} base={base} inspection={inspection} editable={editable} onChange={onChange} state={lease.property?.state} />
 

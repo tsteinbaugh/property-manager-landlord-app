@@ -12,6 +12,7 @@ import RenewalCard, { LeaseEnd, leaseEndOffered } from "../components/RenewalCar
 import SaleCard from "../components/SaleCard";
 import { DepositReturnLine } from "../components/DepositReturnSection";
 import InspectionCard from "../components/InspectionCard";
+import BasicsCard from "../components/BasicsCard";
 import AddendaCard from "../components/AddendaCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
@@ -78,6 +79,7 @@ export default function LeaseDetailPage() {
   const [pets, setPets] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [inspections, setInspections] = useState([]);
+  const [basics, setBasics] = useState(null);
   const [addenda, setAddenda] = useState(null);
   // The Move-out card shows once a move-out is recorded, or once "Lease end" →
   // Move out is picked (Taylor, 2026-12-05).
@@ -89,7 +91,7 @@ export default function LeaseDetailPage() {
     setLoading(true);
     try {
       const data = await api.get(`/api/leases/${id}`);
-      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData, addendaData] = await Promise.all([
+      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData, addendaData, basicsData] = await Promise.all([
         api.get(`/api/tenants?propertyId=${data.propertyId}`),
         api.get(`/api/deposits?leaseId=${id}`),
         api.get(`/api/occupants?leaseId=${id}`),
@@ -98,6 +100,7 @@ export default function LeaseDetailPage() {
         api.get(`/api/leases/${id}/applicability`).catch(() => null),
         api.get(`/api/leases/${id}/inspections`).catch(() => []),
         api.get(`/api/leases/${id}/addenda`).catch(() => null),
+        api.get(`/api/leases/${id}/basics`).catch(() => null),
       ]);
       setLease(data);
       setApplicability(applies);
@@ -108,6 +111,7 @@ export default function LeaseDetailPage() {
       setVehicles(vehicleData);
       setInspections(inspectionData);
       setAddenda(addendaData);
+      setBasics(basicsData);
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -298,7 +302,7 @@ export default function LeaseDetailPage() {
     if (s.key === "moveout") return lease.moveOut?.left?.length || 0;
     if (s.key === "sale") return lease.sale?.left?.length || 0;
     if (s.key === "addenda") return (addenda?.addenda || []).filter((a) => a.stage === "DRAFT").reduce((n, a) => n + a.left.length, 0);
-    if (s.key === "inspections") return inspections.filter((i) => !i.frozen && !(i.kind === "MOVE_OUT" && lease.settlement?.closedAs)).reduce((n, i) => n + i.left, 0);
+    if (s.key === "inspections") return inspections.filter((i) => !i.frozen && !(i.kind === "MOVE_OUT" && lease.settlement?.closedAs)).reduce((n, i) => n + i.left, 0) + (basics?.use && !basics.given ? 1 : 0);
     if (frozen) return 0;
     if (s.key === "clauses")
       return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired + toReview;
@@ -325,6 +329,8 @@ export default function LeaseDetailPage() {
         return <RenewalCard key="renewal-plan" lease={lease} />;
       case "addenda":
         return <AddendaCard key="addenda" lease={lease} data={addenda} onChange={setAddenda} onLeaseChanged={load} />;
+      case "basics":
+        return basics ? <BasicsCard key="basics" lease={lease} view={basics} onChange={setBasics} /> : null;
       case "inspection": {
         const kind = INSPECTION_KIND[card.which];
         const inspection = inspections.find((i) => i.kind === kind) || null;

@@ -9,6 +9,7 @@ const propertiesRoutes = require("./routes/properties.routes");
 const createTenantsRoutes = require("./routes/tenants.routes");
 const createLeasesRoutes = require("./routes/leases.routes");
 const createInspectionsRoutes = require("./routes/inspections.routes");
+const createBasicsRoutes = require("./routes/basics.routes");
 const createAddendaRoutes = require("./routes/addenda.routes");
 const createPropertyDocumentsRoutes = require("./routes/propertyDocuments.routes");
 const createIncomeRoutes = require("./routes/income.routes");
@@ -59,6 +60,9 @@ function createApp(overrides = {}) {
   app.use("/api/public/portal", publicPortalRoutes);
 
   app.use("/api", createRequireAuth({ getAuth }), createResolveCurrentUser({ getAuth, clerkClient }), requireLandlordOutsidePortal);
+  // The tenant's part of their inspections (portal part 5, 2026-12-09).
+  app.use("/api/portal/rentals/:accessId/leases/:leaseId/inspections", createInspectionsRoutes({ r2: overrides.r2, portal: true }));
+  app.use("/api/portal/rentals/:accessId/leases/:leaseId/basics", createBasicsRoutes({ r2: overrides.r2, portal: true }));
   app.use("/api/portal", createPortalRoutes({ clerkClient, r2: overrides.r2 }));
 
   app.use("/api/me", createMeRoutes({ clerkClient }));
@@ -69,6 +73,7 @@ function createApp(overrides = {}) {
   app.use("/api/properties", propertiesRoutes);
   app.use("/api/tenants", createTenantsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/inspections", createInspectionsRoutes({ r2: overrides.r2 }));
+  app.use("/api/leases/:leaseId/basics", createBasicsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/addenda", createAddendaRoutes({ r2: overrides.r2 }));
   app.use("/api/leases", createLeasesRoutes({ r2: overrides.r2 }));
   app.use("/api/income", createIncomeRoutes({ r2: overrides.r2 }));

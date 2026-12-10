@@ -87,6 +87,12 @@ function responseView(inspection, lease, state) {
   const additions = items.filter((i) => i.addedBy === responder);
   const byResponder = answered(responder);
   const byFiller = answered(filledBy);
+  // In the reply the party who filled it in answers each addition and each
+  // disputed item: agree (with a corrected condition if it changes) or
+  // disagree (Taylor, 2026-12-09).
+  const disputedIds = new Set(reviews.filter((r) => r.party === responder && r.verdict === "DISPUTED").map((r) => r.itemId));
+  const disputedItems = original.filter((i) => disputedIds.has(i.id));
+  const replyTargets = [...additions, ...disputedItems];
   const response = responseWindow(inspection, lease, state);
   const reply = replyWindow(inspection, state);
   const isLate = (submittedAt, w) => Boolean(w && submittedAt && day(submittedAt) > w.due);
@@ -100,7 +106,7 @@ function responseView(inspection, lease, state) {
       ? "not-given"
       : !inspection.responseSubmittedAt
         ? "response"
-        : additions.length && !inspection.replySubmittedAt
+        : replyTargets.length && !inspection.replySubmittedAt
           ? "reply"
           : "done";
   return {
@@ -118,7 +124,9 @@ function responseView(inspection, lease, state) {
     responseLate: isLate(inspection.responseSubmittedAt, response) || (phase === "response" && response && day(new Date()) > response.due),
     replyDue: reply?.due || null,
     replyRule: reply?.rule || null,
-    replyLeft: additions.filter((i) => !byFiller.has(i.id)).length,
+    replyLeft: replyTargets.filter((i) => !byFiller.has(i.id)).length,
+    replyAdditionsLeft: additions.filter((i) => !byFiller.has(i.id)).length,
+    replyDisputesLeft: disputedItems.filter((i) => !byFiller.has(i.id)).length,
     replyLate: isLate(inspection.replySubmittedAt, reply) || (phase === "reply" && reply && day(new Date()) > reply.due),
     disputed: reviews.filter((r) => r.verdict === "DISPUTED").length,
   };
@@ -126,12 +134,19 @@ function responseView(inspection, lease, state) {
 
 // Who may answer which item now: the responder answers the original items
 // (until the response is submitted), the party who filled it in answers the
-// additions (after the response, until the reply is submitted).
+// additions and the disputed items (after the response, until the reply is
+// submitted).
 function mayReview(inspection, item, party) {
   const filledBy = filledByOf(inspection);
   if (!inspection.givenForReviewOn) return "Give the inspection for review first.";
   if (!item.addedBy) {
-    if (party !== other(filledBy)) return "The party who filled in the inspection doesn't answer its own items.";
+    if (party === filledBy) {
+      const disputed = (inspection.reviews || []).some((r) => r.itemId === item.id && r.party === other(filledBy) && r.verdict === "DISPUTED");
+      if (!disputed) return "The party who filled in the inspection answers only the items disputed.";
+      if (!inspection.responseSubmittedAt) return "Disputes are answered after the response is submitted.";
+      if (inspection.replySubmittedAt) return "The reply is submitted; it can't be changed.";
+      return null;
+    }
     if (inspection.responseSubmittedAt) return "The response is submitted; it can't be changed.";
     return null;
   }

@@ -1,29 +1,51 @@
 import { useState } from "react";
-import { formatDay } from "../lib/dates";
+import { formatDay, formatLocalDay } from "../lib/dates";
 import { photoDateLabel } from "../lib/photoTime";
+import RoomPicker from "./RoomPicker";
+import { CONDITIONS as RATINGS, conditionLabel } from "../lib/inspectionConditions";
+import ItemRepair from "./ItemRepair";
 
 // Inspection responses (Taylor, 2026-12-05; backend lib/inspectionResponses.js):
 // one set of ratings and photos; the other party marks each item true and
 // accurate or disputes it (a note, a photo if they have one) and adds what was
-// missed; the party who filled it in answers each addition. Until the tenant
-// portal exists, the landlord enters the tenant's part.
+// missed; the party who filled it in answers each addition and each dispute
+// (agree, with a corrected condition if it changes, or disagree; 2026-12-09). The tenant answers
+// in the portal (part 5, 2026-12-09; one shared answer per household, each
+// with the tenant's name); the landlord enters the tenant's part from paper
+// only until the tenant starts there. `viewer` is who is looking: LANDLORD
+// here, TENANT in the portal.
 
 const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
 const smallButton = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
 const PARTY = { LANDLORD: "Landlord", TENANT: "Tenant" };
-const CONDITIONS = [["GOOD", "Good"], ["FAIR", "Fair"], ["POOR", "Poor"], ["MISSING", "Missing"], ["DAMAGED", "Damaged"]];
-const today = () => new Date().toISOString().slice(0, 10);
+const CONDITIONS = RATINGS.map((c) => [c.value, c.label]);
+// The landlord's own calendar day (not UTC, which is tomorrow in a US evening).
+const today = () => new Date().toLocaleDateString("en-CA");
 
 // Who answers this item now, if anyone: the responder answers the original
-// items during the response; the party who filled it in answers additions during the reply.
-export function answererFor(item, response) {
+// items during the response; the party who filled it in answers additions and
+// disputes during the reply.
+const disputeOf = (item, filledBy) => (item.reviews || []).find((r) => r.party !== filledBy && r.verdict === "DISPUTED");
+export function answererFor(item, response, viewer = "LANDLORD") {
   if (!response) return null;
-  if (!item.addedBy && response.phase === "response") return response.responder;
-  if (item.addedBy && response.phase === "reply") return response.filledBy;
-  return null;
+  let party = null;
+  if (!item.addedBy && response.phase === "response") party = response.responder;
+  if (response.phase === "reply" && (item.addedBy || disputeOf(item, response.filledBy))) party = response.filledBy;
+  if (viewer === "TENANT") return party === "TENANT" ? party : null;
+  // The landlord enters the tenant's part only until the tenant starts in the portal.
+  return party === "TENANT" && response.inPortal ? null : party;
+}
+// "Tenant (Ana Lopez)" on the landlord's side, "Ana Lopez" in the portal.
+const whoSaid = (r, viewer) => (r.party === "TENANT" ? (viewer === "TENANT" ? r.byName || "Your household" : r.byName ? `Tenant (${r.byName})` : "Tenant") : "Landlord");
+// What an answer says. On an original item, the answer of the party who
+// filled the inspection in is its answer to the other's dispute.
+function saying(r, isAnswer) {
+  if (!isAnswer) return r.verdict === "DISPUTED" ? `disputes: ${r.note}` : "true and accurate";
+  if (r.verdict === "DISPUTED") return `disagrees with the dispute: ${r.note}`;
+  return `agrees with the dispute${r.agreedCondition ? `; the condition is now ${conditionLabel(r.agreedCondition)}` : ""}${r.note ? `: ${r.note}` : ""}`;
 }
 
-function Photos({ media, onDelete }) {
+export function Photos({ media, onDelete }) {
   if (!media?.length) return null;
   return (
     <div className="flex flex-wrap gap-2">
@@ -44,7 +66,7 @@ function Photos({ media, onDelete }) {
   );
 }
 
-function PhotoButton({ label, busy, onFiles }) {
+export function PhotoButton({ label, busy, onFiles }) {
   return (
     <label className={`${smallButton} inline-block cursor-pointer ${busy ? "pointer-events-none opacity-50" : ""}`}>
       {busy ? "Uploading…" : label}
@@ -54,26 +76,34 @@ function PhotoButton({ label, busy, onFiles }) {
 }
 
 // Under each item: the answers given, and the controls for whoever answers it now.
-export function ItemReviews({ item, response, call, uploadReview, uploading }) {
-  const party = answererFor(item, response);
+// `filledBy` is who filled in the inspection (the item's ratings are theirs).
+export function ItemReviews({ item, response, call, uploadReview, uploading, viewer = "LANDLORD", filledBy }) {
+  const party = answererFor(item, response, viewer);
   const mine = party ? item.reviews?.find((r) => r.party === party) : null;
   const [disputing, setDisputing] = useState(false);
   const [note, setNote] = useState(mine?.note || "");
   const others = (item.reviews || []).filter((r) => r !== mine);
+  const filler = filledBy || response?.filledBy;
+  const isAnswer = (r) => !item.addedBy && r.party === filler;
 
   return (
     <div className="space-y-1">
       {others.map((r) => (
         <div key={r.id} className={`rounded-lg px-3 py-2 ${r.verdict === "DISPUTED" ? "bg-red-50 text-red-900" : "bg-emerald-50 text-emerald-900"}`}>
-          <p>
-            <span className="font-medium">{PARTY[r.party]}:</span> {r.verdict === "DISPUTED" ? `disputes: ${r.note}` : "true and accurate"}
+          <p className="[overflow-wrap:anywhere]">
+            <span className="font-medium">{whoSaid(r, viewer)}:</span> {saying(r, isAnswer(r))}
           </p>
           <Photos media={r.media} />
         </div>
       ))}
-      {party && (
+      {party && !item.addedBy && party === filler && (
+        <AnswerDispute key={mine?.id || "new"} item={item} party={party} mine={mine} viewer={viewer} call={call} uploadReview={uploadReview} uploading={uploading} />
+      )}
+      {party && !(!item.addedBy && party === filler) && (
         <div className="space-y-2 rounded-lg border border-stone-200 px-3 py-2">
-          <p className="text-xs font-medium text-stone-600">{PARTY[party]}'s answer{party === "TENANT" ? " (you're entering it for the tenant)" : ""}</p>
+          <p className="text-xs font-medium text-stone-600">
+            {viewer === "TENANT" ? (mine?.byName ? `Your household's answer (last given by ${mine.byName})` : "Your household's answer") : `${PARTY[party]}'s answer${party === "TENANT" ? " (you're entering it for the tenant, from paper)" : ""}`}
+          </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => { setDisputing(false); call("PUT", `review/items/${item.id}`, { verdict: "ACCURATE" }); }} className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${mine?.verdict === "ACCURATE" ? "border-emerald-600 bg-emerald-600 text-white" : "border-stone-300 text-stone-700 hover:bg-stone-50"}`}>
               True and accurate
@@ -114,7 +144,70 @@ export function ItemReviews({ item, response, call, uploadReview, uploading }) {
   );
 }
 
-function AddAddition({ rooms, call }) {
+// The party who filled it in answers the other's dispute (Taylor,
+// 2026-12-09): agree, optionally changing the condition (the original rating
+// stays on the record; the agreed one is what a later inspection compares
+// against), or disagree, saying why. Photos either way.
+function AnswerDispute({ item, party, mine, viewer, call, uploadReview, uploading }) {
+  const [choice, setChoice] = useState(mine ? (mine.verdict === "ACCURATE" ? "agree" : "disagree") : null);
+  const [condition, setCondition] = useState(mine?.agreedCondition || "");
+  const [note, setNote] = useState(mine?.note || "");
+  const save = () => call("PUT", `review/items/${item.id}`, choice === "agree" ? { verdict: "ACCURATE", condition: condition || null, note } : { verdict: "DISPUTED", note });
+  const changed = !mine || (choice === "agree") !== (mine.verdict === "ACCURATE") || (condition || null) !== (mine.agreedCondition || null) || note.trim() !== (mine.note || "");
+  const pick = (c) => `rounded-lg border px-3 py-1.5 text-sm font-medium ${choice === c ? (c === "agree" ? "border-emerald-600 bg-emerald-600 text-white" : "border-red-700 bg-red-700 text-white") : "border-stone-300 text-stone-700 hover:bg-stone-50"}`;
+  return (
+    <div className="space-y-2 rounded-lg border border-stone-200 px-3 py-2">
+      <p className="text-xs font-medium text-stone-600">
+        {viewer === "TENANT" ? "Your household's answer to the dispute" : `${PARTY[party]}'s answer to the dispute${party === "TENANT" ? " (you're entering it for the tenant, from paper)" : ""}`}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setChoice("agree")} className={pick("agree")}>
+          Agree
+        </button>
+        <button type="button" onClick={() => setChoice("disagree")} className={pick("disagree")}>
+          Disagree
+        </button>
+        {mine && (
+          <button type="button" onClick={() => { setChoice(null); setNote(""); setCondition(""); call("PUT", `review/items/${item.id}`, { verdict: null }); }} className="text-sm text-stone-500 hover:underline">
+            Clear
+          </button>
+        )}
+      </div>
+      {choice === "agree" && (
+        <div className="space-y-1">
+          <p className="text-stone-700">Change the condition? <span className="text-xs text-stone-500">It was rated {conditionLabel(item.condition) || "not rated"}. That rating stays on the record; the one you agree to is what the move-out compares against.</span></p>
+          <div className="flex flex-wrap gap-2">
+            {RATINGS.map((c) => (
+              <button key={c.value} type="button" onClick={() => setCondition(condition === c.value ? "" : c.value)} className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${condition === c.value ? c.on : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"}`}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {choice && (
+        <label className="block">
+          <span className="mb-1 block text-stone-700">{choice === "agree" ? "Note (optional)" : "Why you disagree"}</span>
+          <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} className={input} />
+        </label>
+      )}
+      {choice && changed && (
+        <button type="button" disabled={choice === "disagree" && !note.trim()} onClick={save} className={smallButton}>
+          Save the answer
+        </button>
+      )}
+      {mine && !changed && <p className="text-xs text-emerald-800">Saved: {saying(mine, true)}</p>}
+      {mine && (
+        <div className="space-y-2">
+          <PhotoButton label="Add a photo" busy={uploading === mine.id} onFiles={(files) => uploadReview(files, { reviewId: mine.id })} />
+          <Photos media={mine.media} onDelete={(m) => call("DELETE", `review/media/${m.id}`)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function AddAddition({ rooms, call }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ room: "", name: "", condition: "", note: "" });
   if (!open) {
@@ -127,11 +220,10 @@ function AddAddition({ rooms, call }) {
   return (
     <div className="space-y-2 rounded-lg border border-stone-200 p-3">
       <div className="grid gap-2 sm:grid-cols-2">
-        <label className="block">
+        <div className="block">
           <span className="mb-1 block text-stone-700">Room</span>
-          <input list="response-rooms" value={form.room} onChange={(e) => setForm({ ...form, room: e.target.value })} className={input} />
-          <datalist id="response-rooms">{rooms.map((r) => <option key={r} value={r} />)}</datalist>
-        </label>
+          <RoomPicker value={form.room} options={rooms} onChange={(room) => setForm({ ...form, room })} />
+        </div>
         <label className="block">
           <span className="mb-1 block text-stone-700">What it is</span>
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} />
@@ -163,15 +255,22 @@ function AddAddition({ rooms, call }) {
 
 // The response section: who filled it in, giving it for review, the window,
 // the additions, comments and submitting each side.
-export default function ResponsePanel({ inspection, call, rooms, uploadReview, uploading, closed }) {
+export default function ResponsePanel({ inspection, propertyId, call, rooms, uploadReview, uploading, closed }) {
   const r = inspection.response;
   const [on, setOn] = useState(today());
   const [comments, setComments] = useState("");
   if (r?.recordsOnly) return <p className="border-t border-stone-100 pt-3 text-xs text-stone-500">This inspection is your own record. The tenant gives their account on the tenant's move-in form below, so they don't answer this one.</p>;
   if (!r || r.phase === "none") return null;
   const additions = inspection.items.filter((i) => i.addedBy);
+  // Every disputed original item in one place, so none is missed in a folded room.
+  const disputes = inspection.items
+    .filter((i) => !i.addedBy)
+    .flatMap((item) => (item.reviews || []).filter((x) => x.verdict === "DISPUTED" && x.party !== r?.filledBy).map((review) => ({ item, review, answer: (item.reviews || []).find((x) => x.party === r?.filledBy) })));
   const tenantForm = inspection.kind === "TENANT_FORM";
-  const tenantPart = (party) => (party === "TENANT" ? " You enter it for the tenant, from their paper response or at the walk-through, until the tenant portal exists." : "");
+  // The tenant's part: theirs once they start in the portal; until then the
+  // landlord may enter it from a paper response or at the walk-through.
+  const tenantLocked = (party) => party === "TENANT" && r.inPortal;
+  const tenantPart = (party) => (party !== "TENANT" ? "" : r.inPortal ? " The tenant is answering in the portal." : " The tenant can answer in the portal; or enter it for them from their paper response or at the walk-through.");
 
   return (
     <div className="space-y-3 border-t border-stone-100 pt-3">
@@ -179,7 +278,8 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
 
       {r.filledBy === "TENANT" && r.tenantFormNote && <p className="text-xs text-stone-500">{r.tenantFormNote}</p>}
 
-      {r.phase === "not-given" && (
+      {r.phase === "not-given" && tenantForm && r.inPortal && !closed && <p className="text-stone-600">The tenant is filling in this form in the portal. It shows here once they return it.</p>}
+      {r.phase === "not-given" && !(tenantForm && r.inPortal) && (
         closed ? (
           <p className="text-stone-600">It wasn't given for review.</p>
         ) : (
@@ -208,6 +308,7 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
           {tenantForm ? (
             <>
               The tenant returned it on {formatDay(r.givenForReviewOn)}
+              {r.returnedBy ? ` (${r.returnedBy}, in the portal)` : ""}
               {r.formLate ? <span className="font-medium text-amber-800"> (after the {formatDay(r.formDue)} deadline)</span> : ""}.{" "}
             </>
           ) : (
@@ -215,7 +316,8 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
           )}
           {inspection.responseSubmittedAt ? (
             <>
-              Response submitted {formatDay(inspection.responseSubmittedAt)}
+              Response submitted {formatLocalDay(inspection.responseSubmittedAt)}
+              {r.responseBy ? ` by ${r.responseBy} in the portal` : ""}
               {r.responseLate ? <span className="font-medium text-amber-800"> (late; it was due {formatDay(r.responseDue)})</span> : ""}.
             </>
           ) : (
@@ -240,6 +342,29 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
         </div>
       )}
 
+      {disputes.length > 0 && (
+        <div className="space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-red-900">
+          <p className="font-medium">Disputed ({disputes.length})</p>
+          {disputes.map(({ item, review, answer }) => (
+            <div key={review.id} className="[overflow-wrap:anywhere]">
+              <p>
+                <span className="font-medium">
+                  {item.room}, {item.name}
+                </span>{" "}
+                ({whoSaid(review, "LANDLORD")}): {review.note}
+              </p>
+              {answer ? (
+                <p className="text-xs">
+                  {whoSaid(answer, "LANDLORD")} {saying(answer, true)}
+                </p>
+              ) : (
+                r.phase === "reply" && <p className="text-xs font-medium">Not answered yet</p>
+              )}
+            </div>
+          ))}
+          <p className="text-xs text-red-800">Each is also under its item above, with any photos.</p>
+        </div>
+      )}
       {additions.length > 0 && (
         <div className="space-y-2">
           <p className="font-medium text-stone-700">Added by the {PARTY[r.responder].toLowerCase()}</p>
@@ -250,20 +375,22 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
                   <span className="font-medium">{a.room}, {a.name}</span>: {CONDITIONS.find(([v]) => v === a.condition)?.[1] || "no condition given"}
                   {a.note ? ` (${a.note})` : ""}
                 </p>
-                {r.phase === "response" && !closed && (
+                {a.byName && <span className="text-xs text-stone-500">Added by {a.byName} in the portal</span>}
+                {r.phase === "response" && !closed && !tenantLocked(r.responder) && (
                   <button type="button" onClick={() => call("DELETE", `review/additions/${a.id}`)} className="text-sm text-red-700 hover:underline">
                     Remove
                   </button>
                 )}
               </div>
-              <Photos media={a.media} onDelete={r.phase === "response" && !closed ? (m) => call("DELETE", `review/media/${m.id}`) : null} />
-              {r.phase === "response" && !closed && <PhotoButton label="Add photo" busy={uploading === a.id} onFiles={(files) => uploadReview(files, { itemId: a.id })} />}
-              <ItemReviews item={a} response={closed ? null : r} call={call} uploadReview={uploadReview} uploading={uploading} />
+              <Photos media={a.media} onDelete={r.phase === "response" && !closed && !tenantLocked(r.responder) ? (m) => call("DELETE", `review/media/${m.id}`) : null} />
+              {r.phase === "response" && !closed && !tenantLocked(r.responder) && <PhotoButton label="Add photo" busy={uploading === a.id} onFiles={(files) => uploadReview(files, { itemId: a.id })} />}
+              <ItemReviews item={a} response={closed ? null : r} call={call} uploadReview={uploadReview} uploading={uploading} filledBy={r.filledBy} />
+              {propertyId && <ItemRepair item={a} kind={inspection.kind} propertyId={propertyId} run={call} />}
             </div>
           ))}
         </div>
       )}
-      {r.phase === "response" && !closed && <AddAddition rooms={rooms} call={call} />}
+      {r.phase === "response" && !closed && !tenantLocked(r.responder) && <AddAddition rooms={rooms} call={call} />}
 
       {inspection.responseComments && (
         <p className="text-stone-700">
@@ -272,17 +399,25 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
       )}
       {inspection.replySubmittedAt && (
         <p className="text-stone-700">
-          {PARTY[r.filledBy]}'s reply submitted {formatDay(inspection.replySubmittedAt)}
+          {PARTY[r.filledBy]}'s reply submitted {formatLocalDay(inspection.replySubmittedAt)}
+          {r.replyBy ? ` by ${r.replyBy} in the portal` : ""}
           {r.replyLate ? <span className="font-medium text-amber-800"> (late; it was due {formatDay(r.replyDue)})</span> : ""}
           {inspection.replyComments ? `: ${inspection.replyComments}` : "."}
         </p>
       )}
 
-      {(r.phase === "response" || r.phase === "reply") && !closed && (
+      {(r.phase === "response" || r.phase === "reply") && !closed && tenantLocked(r.phase === "response" ? r.responder : r.filledBy) && (
+        <p className="rounded-lg bg-stone-50 p-3 text-stone-600">Waiting for the tenant's {r.phase === "response" ? "response" : "reply"} in the portal.</p>
+      )}
+      {(r.phase === "response" || r.phase === "reply") && !closed && !tenantLocked(r.phase === "response" ? r.responder : r.filledBy) && (
         <div className="space-y-2 rounded-lg bg-stone-50 p-3">
           {r.phase === "reply" && (
             <p className="text-stone-700">
-              The {PARTY[r.responder].toLowerCase()} added {additions.length === 1 ? "an item" : `${additions.length} items`}: mark each true and accurate or dispute it. Reply due {formatDay(r.replyDue)}
+              The {PARTY[r.responder].toLowerCase()}{" "}
+              {[disputes.length && `disputed ${disputes.length === 1 ? "an item" : `${disputes.length} items`}`, additions.length && `added ${additions.length === 1 ? "an item" : `${additions.length} items`}`].filter(Boolean).join(" and ")}
+              : {disputes.length > 0 && "agree or disagree with each dispute under its item above"}
+              {disputes.length > 0 && additions.length > 0 && ", and "}
+              {additions.length > 0 && "mark each added item true and accurate or dispute it"}. Reply due {formatDay(r.replyDue)}
               {r.replyLate ? <span className="font-medium text-amber-800"> (past due)</span> : ""}. <span className="text-xs text-stone-500">{r.replyRule}</span>
               {tenantPart(r.filledBy)}
             </p>
@@ -292,9 +427,10 @@ export default function ResponsePanel({ inspection, call, rooms, uploadReview, u
             <textarea rows={2} value={comments} onChange={(e) => setComments(e.target.value)} className={input} />
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            {(r.phase === "response" ? r.responseLeft : r.replyLeft) > 0 && (
+            {/* In the reply only the added items: each dispute is answered on its own. */}
+            {(r.phase === "response" ? r.responseLeft : r.replyAdditionsLeft) > 0 && (
               <button type="button" onClick={() => call("POST", "review/accept-rest")} className={smallButton}>
-                Mark the rest true and accurate
+                {r.phase === "response" ? "Mark the rest true and accurate" : "Mark the rest of the added items true and accurate"}
               </button>
             )}
             <button type="button" disabled={(r.phase === "response" ? r.responseLeft : r.replyLeft) > 0} onClick={async () => { if (await call("POST", "review/submit", { comments })) setComments(""); }} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">

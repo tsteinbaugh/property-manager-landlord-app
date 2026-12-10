@@ -5,6 +5,7 @@
 const { kindLabel } = require("./specKinds");
 
 const CONDITIONS = ["GOOD", "FAIR", "POOR", "MISSING", "DAMAGED"];
+
 // Phone photos and videos. iPhones send HEIC unless the browser converts it.
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "video/mp4", "video/quicktime", "video/webm"];
 // The renewal walk-through (Taylor, 2026-12-05) is optional: damage it finds
@@ -90,6 +91,13 @@ function carryOver(items, lastMoveOutItems) {
   });
 }
 
+// The condition both parties accept: the item's own, unless the party who
+// filled in the inspection agreed with a dispute and gave a corrected one.
+function effectiveCondition(item, reviews = item.reviews || []) {
+  const agreed = reviews.find((r) => r.itemId === item.id && r.verdict === "ACCURATE" && r.agreedCondition);
+  return agreed ? agreed.agreedCondition : item.condition;
+}
+
 // An item still needs the landlord: no condition yet, or carried over and not confirmed.
 const itemLeft = (item) => !item.condition || item.carriedOver;
 const inspectionView = (inspection) => ({
@@ -99,4 +107,4 @@ const inspectionView = (inspection) => ({
   frozen: Boolean(inspection.frozenAt),
 });
 
-module.exports = { WATER_LABELS, CONDITIONS, MEDIA_TYPES, KINDS, FIXTURE_LABELS, SPEC_SOURCES, NO_ROOM, specItemsFor, sortItems, planSync, carryOver, itemLeft, inspectionView };
+module.exports = { WATER_LABELS, CONDITIONS, MEDIA_TYPES, KINDS, FIXTURE_LABELS, SPEC_SOURCES, NO_ROOM, specItemsFor, sortItems, planSync, carryOver, effectiveCondition, itemLeft, inspectionView };

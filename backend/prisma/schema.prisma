@@ -484,6 +484,11 @@ model Lease {
   tenantDocuments    LeaseTenantDocument[]
   moveOut            LeaseMoveOut?
   inspections        Inspection[]
+  // The Move-in basics form (Taylor, 2026-12-09; lib/moveInBasics.js): use it
+  // on this lease? Blank means yes (the default); Arkansas's defect form clause
+  // makes it a yes.
+  basicsFormOff      Boolean               @default(false)
+  basicsForm         MoveInBasicsForm?
   settlement         LeaseSettlement?
   addenda            LeaseAddendum[]
   sale               LeaseSale?
@@ -1234,13 +1239,16 @@ model MaintenanceRequest {
   // rows pointing here; whatever is unpaid at move-out goes on the Settlement
   // card, where the deposit can cover it. Never rent.
   chargeLeaseId    String?
-  chargeAmount     Decimal?        @db.Decimal(10, 2)
+  chargeAmount     Decimal?            @db.Decimal(10, 2)
   chargedOn        DateTime?
   // The walk-through item the damage was found on, if any.
   inspectionItemId String?
-  chargeLease      Lease?          @relation("MaintenanceCharge", fields: [chargeLeaseId], references: [id])
-  inspectionItem   InspectionItem? @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
-  chargePayments   Income[]        @relation("MaintenanceChargePayment")
+  // A "Not working" answer on the Move-in basics form (2026-12-09).
+  basicsAnswerId   String?
+  basicsAnswer     MoveInBasicsAnswer? @relation(fields: [basicsAnswerId], references: [id], onDelete: SetNull)
+  chargeLease      Lease?              @relation("MaintenanceCharge", fields: [chargeLeaseId], references: [id])
+  inspectionItem   InspectionItem?     @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
+  chargePayments   Income[]            @relation("MaintenanceChargePayment")
 
   @@index([userId])
   @@index([entityId])
@@ -1837,6 +1845,15 @@ model Inspection {
   responseSubmittedAt DateTime?
   replyComments       String?
   replySubmittedAt    DateTime?
+  // The tenant's part in the portal (part 5, 2026-12-09): set at the
+  // tenant's first answer there, after which the landlord no longer enters
+  // the tenant's part. One shared answer per household (Taylor): each answer
+  // keeps which tenant gave it; these say who returned the form, submitted
+  // the response or the reply (Tenant ids).
+  tenantPortalAt      DateTime?
+  returnedByTenantId  String?
+  responseByTenantId  String?
+  replyByTenantId     String?
   // The move-out this move-in was carried over from (a prior lease on the property).
   carriedFromId       String?
   // Set when the tenant's signed copy is uploaded (move-in) or the settlement
@@ -1875,6 +1892,8 @@ model InspectionItem {
   sortOrder         Int                  @default(0)
   // Added in a response, by the party answering the inspection (not on Specs).
   addedBy           InspectionParty?
+  // The tenant who added it, or rated it on the tenant's form, in the portal.
+  tenantId          String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1895,14 +1914,20 @@ model InspectionItem {
 // One party's answer to one item: true and accurate, or disputed with a note
 // (and photos, on InspectionMedia.reviewId).
 model InspectionReview {
-  id           String            @id @default(cuid())
-  inspectionId String
-  itemId       String
-  party        InspectionParty
-  verdict      InspectionVerdict
-  note         String?
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id              String               @id @default(cuid())
+  inspectionId    String
+  itemId          String
+  party           InspectionParty
+  verdict         InspectionVerdict
+  note            String?
+  // The tenant who gave (or last changed) it in the portal.
+  tenantId        String?
+  // Agreeing with the other party's dispute of an item (2026-12-09): the
+  // condition both now accept, if it changes. The item's own rating stays as
+  // it was; this is the condition a later inspection compares against.
+  agreedCondition InspectionCondition?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
 
   inspection Inspection        @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
   item       InspectionItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
@@ -2137,4 +2162,50 @@ model PortalChange {
 
   @@index([tenantId, createdAt])
   @@index([accessId])
+}
+
+// The Move-in basics form (Taylor, 2026-12-09; lib/moveInBasics.js): the
+// tenant's own report, at move-in, of whether the home's six basics work
+// (Arkansas's six standards, Ark. Code Ann. § 18-17-502(a)). In Arkansas it is
+// the statute's move-in defect form; elsewhere it carries no legal weight. The
+// tenant fills it in, in the portal or on paper (the landlord enters a paper
+// copy until the tenant starts in the portal); no agree/disagree round.
+model MoveInBasicsForm {
+  id                 String    @id @default(cuid())
+  leaseId            String    @unique
+  givenOn            DateTime? @db.Date
+  returnedOn         DateTime? @db.Date
+  returnedByTenantId String?
+  // The tenant's first entry in the portal: from then the answers are theirs.
+  tenantPortalAt     DateTime?
+  tenantComments     String?
+  landlordNote       String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  lease   Lease                @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  answers MoveInBasicsAnswer[]
+}
+
+model MoveInBasicsAnswer {
+  id        String       @id @default(cuid())
+  formId    String
+  // water, electricity, drinking-water, plumbing, leaks, heat-ac
+  key       String
+  status    BasicsStatus
+  note      String?
+  // The tenant who gave (or last changed) it in the portal.
+  tenantId  String?
+  updatedAt DateTime     @updatedAt
+
+  form    MoveInBasicsForm     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  repairs MaintenanceRequest[]
+
+  @@unique([formId, key])
+}
+
+enum BasicsStatus {
+  WORKING
+  NOT_WORKING
+  NOT_APPLICABLE
 }

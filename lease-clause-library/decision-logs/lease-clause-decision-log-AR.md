@@ -1082,3 +1082,8 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - Long text laid out for reading: 231 education rows and 30 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
 
 ---
+
+## 2026-12-09: the move-in defect form is the app's Move-in basics form (Claude Code; Taylor's decision)
+
+- `move-in-defect-form-ar`: "separate" taken out of "a separate written form". Re-read Ark. Code Ann. § 18-17-502(c)(1) in Act 1052 of 2021 on arkleg.state.ar.us (the wording matches the 2026-10-19 Lexis read): the landlord supplies, "at the time possession is available to the tenant, a written form with which to list any defects listed in (a)"; the statute doesn't say separate. The rest of the clause (the six items, signing, two business days, the effect) is unchanged.
+- The form itself is now the app's Move-in basics form on every lease (Taylor, 2026-12-09; `backend/src/lib/moveInBasics.js`), titled Move-in defect form in Arkansas: the tenant fills in the six items (the statute's wording shown under each), in the tenant portal or on paper; due two business days after it's given (weekends and federal holidays skipped; a state holiday only moves it later); it can't be turned off on a lease with this clause. Outside Arkansas the same form claims no legal effect and is due in the app's 7-day default. The tenant's signing in the portal waits for the signing effort; until then it prints for signature.

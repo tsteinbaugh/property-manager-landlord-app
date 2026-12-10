@@ -292,4 +292,4 @@ async function fileFor(access, kind, id) {
   return null;
 }
 
-module.exports = { rentalView, fileFor, isCurrent, tenantLeases };
+module.exports = { rentalView, fileFor, isCurrent, tenantLeases, shownToTenant };

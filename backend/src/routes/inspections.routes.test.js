@@ -132,6 +132,13 @@ describe("inspections routes", () => {
     expect(res.body.items.find((i) => i.id === door.id)).toMatchObject({ condition: "DAMAGED", note: "Hole near the handle" });
     expect(res.body.left).toBe(2);
     expect((await request(app).patch(`${base()}/move-in/items/${door.id}`).send({ condition: "BROKEN" })).status).toBe(400);
+    // A Damaged move-in item can open a repair request (2026-12-09); an undamaged one can't.
+    const couch = created.items.find((i) => i.name === "Couch or sofa");
+    expect((await request(app).post(`${base()}/move-in/items/${couch.id}/repair`)).status).toBe(400);
+    const opened = await request(app).post(`${base()}/move-in/items/${door.id}/repair`);
+    expect(opened.status).toBe(201);
+    expect(opened.body.items.find((i) => i.id === door.id).repairs).toEqual([expect.objectContaining({ status: "OPEN" })]);
+    expect((await prisma.maintenanceRequest.findFirst({ where: { inspectionItemId: door.id } })).description).toBe("Rated Damaged on the move-in inspection: Hole near the handle");
   });
 
   it("picks up an item added to Specs after the inspection started", async () => {
@@ -329,14 +336,33 @@ describe("inspections routes", () => {
     expect(rest.items.find((i) => i.id === walls.id).reviews[0].verdict).toBe("ACCURATE");
     expect(rest.items.find((i) => i.id === door.id).reviews[0].verdict).toBe("DISPUTED");
     const submitted = (await request(app).post(`${base()}/move-in/review/submit`).send({ comments: "Otherwise fine" })).body;
-    expect(submitted).toMatchObject({ responseComments: "Otherwise fine", response: { phase: "reply", replyLeft: 1 } });
+    expect(submitted).toMatchObject({ responseComments: "Otherwise fine", response: { phase: "reply", replyLeft: 2, replyAdditionsLeft: 1, replyDisputesLeft: 1 } });
     expect((await request(app).put(`${base()}/move-in/review/items/${couch.id}`).send({ verdict: "DISPUTED", note: "late" })).status).toBe(409);
     expect((await request(app).delete(`${base()}/move-in/review/give`)).status).toBe(409);
 
-    // The landlord answers the addition, then the reply locks.
+    // The landlord answers the addition and the dispute (2026-12-09): agreeing
+    // with a corrected condition leaves the item's own rating as it was.
     await request(app).put(`${base()}/move-in/review/items/${dish.id}`).send({ verdict: "DISPUTED", note: "It worked at the walk-through" });
+    expect((await request(app).put(`${base()}/move-in/review/items/${door.id}`).send({ verdict: "ACCURATE", condition: "BROKEN" })).status).toBe(400);
+    const agreed = (await request(app).put(`${base()}/move-in/review/items/${door.id}`).send({ verdict: "ACCURATE", condition: "FAIR", note: "Yes, a small scratch" })).body;
+    const answeredDoor = agreed.items.find((i) => i.id === door.id);
+    expect(answeredDoor.condition).toBe("GOOD");
+    expect(answeredDoor.reviews).toEqual(expect.arrayContaining([expect.objectContaining({ party: "LANDLORD", verdict: "ACCURATE", agreedCondition: "FAIR", note: "Yes, a small scratch" })]));
+    expect(agreed.response.replyLeft).toBe(0);
+    // A repair request from the dispute, linked to the item, once.
+    expect((await request(app).post(`${base()}/move-in/items/${walls.id}/repair`)).status).toBe(400);
+    const repaired = await request(app).post(`${base()}/move-in/items/${door.id}/repair`);
+    expect(repaired.status).toBe(201);
+    expect(repaired.body.items.find((i) => i.id === door.id).repairs).toEqual([expect.objectContaining({ title: `${door.name} (${door.room})`, status: "OPEN" })]);
+    const req = await prisma.maintenanceRequest.findFirst({ where: { inspectionItemId: door.id } });
+    expect(req.description).toBe("From the tenant's dispute on the move-in inspection: Scratch near the latch");
+    expect((await request(app).post(`${base()}/move-in/items/${door.id}/repair`)).status).toBe(409);
     const done = (await request(app).post(`${base()}/move-in/review/submit`).send({})).body;
-    expect(done.response).toMatchObject({ phase: "done", disputed: 2 });
+    expect(done.response).toMatchObject({ phase: "done" });
+    // The move-out compares against the condition both accepted.
+    await prisma.leaseMoveOut.create({ data: { leaseId: lease.id, reason: "TERM_ENDED", movedOutOn: new Date("2027-08-31") } });
+    const mo = (await request(app).post(base()).send({ kind: "move-out" })).body;
+    expect(mo.items.find((i) => i.name === door.name).moveIn).toMatchObject({ condition: "FAIR" });
     expect(done.items.find((i) => i.id === dish.id).reviews).toEqual([expect.objectContaining({ party: "LANDLORD", verdict: "DISPUTED" })]);
     // The report shows it all; the signed copy still freezes it.
     expect((await request(app).post(`${base()}/move-in/pdf`).send({})).status).toBe(200);

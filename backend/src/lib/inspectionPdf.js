@@ -124,11 +124,24 @@ function buildInspectionPdf({ inspection, property, entity, tenants, lease, imag
       doc.moveDown(0.5);
     }
 
-    // Each party's answer under an item: true and accurate, or disputed with its note and photos.
+    // Each party's answer under an item: true and accurate, or disputed with
+    // its note and photos; on an original item, the answer of the party who
+    // filled it in is its answer to the other's dispute (2026-12-09).
+    const filledBy = inspection.response?.filledBy || (inspection.kind === "TENANT_FORM" ? "TENANT" : "LANDLORD");
     function reviews(item) {
-      for (const r of item.reviews || []) {
-        doc.font("Helvetica-Bold").fontSize(9.5).fillColor(r.verdict === "DISPUTED" ? "#b91c1c" : "#047857").text(r.verdict === "DISPUTED" ? `${PARTY[r.party]} disputes: ` : `${PARTY[r.party]}: `, left, doc.y, { width, continued: true });
-        doc.font("Helvetica").fillColor("black").text(r.verdict === "DISPUTED" ? r.note || "" : "True and accurate");
+      const order = [...(item.reviews || [])].sort((a, b) => (a.party === filledBy) - (b.party === filledBy));
+      for (const r of order) {
+        const answer = !item.addedBy && r.party === filledBy;
+        const head = answer ? (r.verdict === "DISPUTED" ? `${PARTY[r.party]} disagrees with the dispute: ` : `${PARTY[r.party]} agrees with the dispute`) : r.verdict === "DISPUTED" ? `${PARTY[r.party]} disputes: ` : `${PARTY[r.party]}: `;
+        const body = answer
+          ? r.verdict === "DISPUTED"
+            ? r.note || ""
+            : `${r.agreedCondition ? `; the condition is now ${CONDITION[r.agreedCondition]}` : ""}${r.note ? `: ${r.note}` : ""}` || "."
+          : r.verdict === "DISPUTED"
+            ? r.note || ""
+            : "True and accurate";
+        doc.font("Helvetica-Bold").fontSize(9.5).fillColor(r.verdict === "DISPUTED" ? "#b91c1c" : "#047857").text(head, left, doc.y, { width, continued: true });
+        doc.font("Helvetica").fillColor("black").text(body);
         if (r.media?.length) media(r.media);
       }
     }
