@@ -437,6 +437,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - Resolution 4-2-12;
   - the contractor and fire-code sections;
   - Ordinance No. 7, Series of 2026, or section 703 as codified (it added shipping containers to 703; Sterling check round 1).
+  - Appendix A 402, 502 and 504, and the January 27, 2026 council minutes (a scan) for the short-term rental vote (Sterling check round 2).
 - **Recommendation:** fold Sterling into the item 38 ask.
 - **Depends on it:** closing all 10 Sterling rows.
 

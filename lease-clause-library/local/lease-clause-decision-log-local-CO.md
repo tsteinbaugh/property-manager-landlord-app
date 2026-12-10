@@ -7394,3 +7394,27 @@ Applied by Claude Code with `apply-evans-r2.py`, dry run first: 12 row field edi
 **The checker's view:** the same five rows can be VERIFIED once round 3 holds: registered offenders, property maintenance code (an edition fact only), contractors, utility billing, lodging. Watering, trash/weeds, snow, vehicles and pets wait on item 55; Ordinance 837-25 is a lead for that read.
 
 Round 3 is next.
+
+### Sterling city: round 2 applied (2026-12-10)
+Report: `check-sterling-2026-12-10-r2.md`. 0 serious, 6 minor. Round 1's edits hold.
+
+Applied by Claude Code with `apply-sterling-r2.py`, dry run first: 12 field edits in 5 rows, 1 citation line. `check-local.py` passes; only Sterling rows changed.
+- **Short-term rentals:**
+  - the title and body say the city has handled two requests as conditional uses, and the January 27 agenda set public hearings (whether they were held is in the unread minutes);
+  - the course asks Planning and Zoning in writing whether the zone allows one and whether it needs a conditional use.
+- **Contractors:**
+  - the cautious course treats work on any rented unit as needing a licensed contractor, including the rented half of an owner-occupied duplex;
+  - 9-59 and 5-1 et seq. are named from Resolution 11-14-24.
+- **Trash:** "a container damaged by misuse".
+- **Utility:** "sign a promissory note on the account".
+- **Pets:** "a current city permit for them".
+
+**Rule 80 read by Claude Code, matching:**
+- The January 27, 2026 agenda: "D. Public Hearing – Application for Conditional Use at 616 Jay Drive ... for use as a short-term rental property E. Public Hearing – Application for Conditional Use at 317 Jackson Street ...".
+- The packet: "In accordance with Section 502 of the Zoning Ordinance, all requests for conditional use shall be acted upon by the City Council following receipt of a recommendation from the Planning Commission ... At its January 7, 2026, meeting, the Planning Commission recommended the approval ... with the condition that this conditional use be reviewed by the Planning Commission for a two (2) year review."
+
+**Other changes:**
+- needs-taylor item 56 adds Appendix A 402, 502, 504 and the January 27 minutes.
+- The checker's view: the short-term rental row can be VERIFIED once round 3 holds; the other nine wait on item 56.
+
+Round 3 is next.
