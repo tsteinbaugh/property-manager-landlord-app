@@ -5240,3 +5240,28 @@ Leads: the code chapters, Ordinance 2290's wildfire code, Resolution 3311 and th
 - **Leads:** the current online Land Use Code (civiclinQ; compare with the 2024 PDF, ideally read in Chrome by Claude Code); Resolution 2026-R-30 (site plan review; LEAD line); Resolution 2024-R-03 (2024 update); the graduated fine schedules the code (13.3.C) and the rubbish ordinance (15.3) call for (LEAD line); the county animal control resolution (Sheriff's page summary only); the lodging tax adopting resolution and election (LEAD line); Resolution 2026-R-26's proposed ADU and use-table changes if adopted; the Highway 92 and 50 overlay supplements; `/1116` (403).
 - **Overlap with the towns:** the Land Use Code, rubbish, marijuana and fire rows cover only unincorporated Delta County (the rubbish and fire ordinances reach a town only if it opts in), so none applies inside Cedaredge, Crawford, Delta, Hotchkiss, Orchard City or Paonia, each its own unit. The OWTS Regulations are the exception: they apply to every septic system in those six towns too (1.2.C), so the septic row is also true of a septic home in a town; point the towns' units to it. DR 1003 lists no Delta County town with its own lodging tax, so whether the county's 2 percent reaches into the towns should be checked when they're researched (30-11-107.5(1)).
 - **Queue:** `places-CO.csv` line 47 set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing for `needs-taylor.md`.
+
+### Delta County: round 1 applied (2026-12-10)
+Report: `check-delta-county-2026-12-10-r1.md`. 0 serious, 13 minor.
+- All hashes pass, and the quotes match (two by the page image).
+- 16 near-miss negatives were absent.
+- Figures and statutes are right (2% lodging tax, 6.5% combined sales tax).
+- No heat row and no flag, confirmed.
+
+**The 2024 code PDF:** the county's Land Use Regulations page links it under "Historical Land Use Code" and calls the online code "the primary source for current land use regulations".
+- Resolution 2026-R-30 (November 3, 2026) changed site plan review after the PDF.
+- Resolution 2026-R-26 (October 6, 2026) quotes the PDF's wording, and its section histories end with 2024-R-03.
+
+So the rows rest on the PDF as the code current through 2024-R-03 plus 2026-R-30. Reading the online code (hosting.civiclinq.com, script-only to the shell) in Chrome stays a lead before VERIFIED.
+
+Applied by Claude Code with the checker's script: 25 field edits on 8 rows and 1 citation line. A diff confirmed only Delta County rows changed.
+- **Rentable rooms:** count each bedroom (no more than four, or the limited-use permit) unless Planning confirms otherwise in writing.
+- **Resolution 2026-R-30:** cited directly, not through the Planning page.
+- **Notes:** the "Historical" label recorded.
+- **Cistern rule:** the stricter reading as the cautious course.
+- **Pre-HUD:** the closed "Abandoned" list kept whole, "at a minimum ... made safe", a cautious course for the penalty, the $100-a-day continuing penalty and the lien, and the 180-day removal (4.B.2.f).
+- **Household:** the research wording is moved to the notes.
+- **Rubbish:** the cost "can become" a lien. Staff action without a complaint, emergency orders and junk stored inside junk vehicles are restored.
+- **Home grow:** the business-ban heading is narrowed to the ordinance's four kinds.
+- **Fire:** "all or portions" of the county; Stage I's smoking exceptions and the spark arrester restored.
+- **Lodging notes:** the DR 1003 transcript can't show that no town has its own lodging tax.
