@@ -335,6 +335,25 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Greenwood Village into the item 38 ask (read Municode in Chrome, or download those chapters).
 - **Depends on it:** closing all 9 Greenwood Village rows.
 
+## 51. [Local law] Alamosa city's code is on Municode too (2026-12-10)
+- The Alamosa Code of Ordinances and Charter are only on Municode (library.municode.com/co/alamosa). Cloudflare challenged the shell (HTTP 403) on four requests that came through the city's own link redirects. Nothing was worked around.
+- The council portal (cityofalamosa.diligent.community) loads by script. The STR regulations are a Google Drive file the city links to, and weren't fetched under the source rule.
+- 11 rows are drafted from city pages, Ordinance 16-2018 and the court's 2019 fine schedule (decision log, "Alamosa city: drafting"):
+  - short-term rentals, lodging tax, water waste and watering, open burning;
+  - utility billing, dogs, sidewalk snow, home marijuana grows;
+  - junk vehicles and parking, noise, the property maintenance code.
+- What's needed:
+  - the Charter and the general penalty;
+  - chapter 3 (animals);
+  - 4-172 to 4-176, 7-2, 11-43, 14-2, 14-33, 14-56, 14-71;
+  - 16-21, 19-41, 19-43;
+  - chapter 20 (utilities and the turf ordinance);
+  - chapter 21 (zoning and STR);
+  - the building code adoption;
+  - 2025-2026 council minutes.
+- **Recommendation:** fold Alamosa into the item 38 ask.
+- **Depends on it:** closing all 11 Alamosa city rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
