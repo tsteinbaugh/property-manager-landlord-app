@@ -6786,3 +6786,36 @@ Applied by Claude Code with `apply-greenwood-village-r3.py`, dry run first: 10 f
 **Closing notes pass:** every Greenwood Village row's notes get a dated sentence saying the check rounds are closed and the row stays NEEDS_REVIEW and inactive until the Municode sections in the round 3 report's table are read (item 50).
 
 **Note (2026-12-10, Claude Code):** Alamosa city's contractor row (`edu-contractor-license-alamosa`, 9 citation lines) and its "round 1 follow-ups m12 and m13" log section were appended while Greenwood Village's round 3 was being committed, so they went into commit a3c2163 with it. They are intact: 1 row, 20 fields, 9 citation lines, and `check-local.py` passes.
+
+### Louisville city: round 1 applied (2026-12-10)
+Report: `check-louisville-2026-12-10-r1.md`. 0 serious, 18 minor.
+
+Applied by Claude Code with `apply-louisville-r1.py`, dry run first: 28 field edits in all 8 rows, 3 citation lines edited and 6 added. `check-local.py` passes, and the id diff shows only the 8 rows.
+
+What changed:
+- **Short-term rentals:**
+  - 30 consecutive days, not "a month".
+  - The principal residence course: don't apply unless the city confirms in writing.
+  - The full standards list.
+  - Criminal enforcement from the start; paying a citation ends a challenge.
+- **Lodging:** 30 consecutive days; the per-property license course; businesses not located in the city.
+- **ADUs:**
+  - "A guest house isn't a separate rental".
+  - The 5.28.060(D) misstatement corrected.
+  - The parking note fixed.
+- **Utility title:** water accounts, with the lessee exception.
+- **Maintenance:** names the codes 15.21.010 compares.
+- **Snow:** keeping snow out of the street is a recommendation.
+- **Fire:**
+  - The defensible space title isn't citywide.
+  - Fences "new or replacement".
+  - The full list of 16 Marshall Fire subdivisions.
+  - Junipers are firmer: Ordinance 1913 struck the construction-only limit.
+  - WUI (D), (L) and the replacement triggers.
+- **Penalty notes:** the court's $500 fines point to a court of record, with no change to the body.
+
+Left for the drafter before round 2:
+- m17: a contractor licensing and permit row.
+- m18: the log wrongly says Boulder County's rows don't reach the city. The VERIFIED meth-affected property and septic rows apply in cities without their own public health agency.
+
+No row can be VERIFIED until the Municode sections and Laserfiche records are read (item 52).
