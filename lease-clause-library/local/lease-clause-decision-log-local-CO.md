@@ -6083,3 +6083,28 @@ Claude Code fetched all three from the county's archive (plain requests, HTTP 20
 - **Leads:** minutes after August 25, 2026 and Monday work sessions; the Housing Guidelines adoption; the Milner and Phippsburg utility rules' adoption; Resolution 91-032; the Wildfire Resiliency Code; the wood burning policy (404).
 - **Overlap with the city and towns:** every row covers only unincorporated Routt County, so none applies inside Steamboat Springs, Hayden, Oak Creek or Yampa, each its own unit. The lodging tax also applies in Oak Creek and Yampa, and those towns' units should point to it.
 - **Queue:** `places-CO.csv`'s Routt County line set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing for `needs-taylor.md`.
+
+### Routt County: round 1 applied (2026-12-10)
+Report: `check-routt-county-2026-12-10-r1.md`. 3 serious, 9 minor.
+- Hashes and quotes pass. The use table was read on the page image.
+- Applied by Claude Code with the checker's script: 23 edits to 16 fields in 9 rows, and 1 citation line added. A diff confirmed only Routt County rows changed.
+
+**Serious:**
+- **Short-term rental:** a bed and breakfast is allowed by right in the Commercial zone, with site plan review (UDC 2.22.G.2.g).
+- **Household:** C.R.S. 29-20-111(3) allows occupancy limits "based only on" demonstrated health and safety standards or affordable housing program guidelines; Claude Code read it in the saved title 29. Whether the per-bedroom limit meets that test is for the courts; the cautious course is to follow it.
+- **Dogs:** a dangerous or vicious dog must be in a secure enclosure on the premises (7(b)) and leashed off them (7(a)).
+
+**Minor:**
+- **Household:** septic sizing for any number of bedrooms.
+- **Dogs:** the provocation defense's limit; "Rabies Shots" in the title.
+- **Fire:** chainsaws on the Stage Two list, and the fire pit permit title.
+- **Weeds:** the II.5 notice duty "as soon as practicable", the appeal delivery, and the title.
+- **Camping:** allowed only in the AF zone; the 180-day permit.
+- **Secondary unit title:** no longer says "One ... Unit".
+- **Property maintenance code and heaters:** rest on the resolution's purpose clause. The Permitting Process page has its citation line.
+
+**No row waits on currency:** every Tuesday agenda from September 1 to December 8 was read, and UDC changes are made at Tuesday meetings.
+
+**The proposed offender flag** on `edu-no-sex-offender-occupancy-rule-co` fits the flag rule, matching Jefferson County and Lakewood. Not applied; a lead for wrap-up.
+
+Round 2 follows.
