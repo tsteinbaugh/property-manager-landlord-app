@@ -7174,3 +7174,18 @@ Since round 1 had a serious finding, round 2 follows.
 - The five bare "mail by the next business day" sheriff and fed lines (Montrose, Delta, Larimer, Boulder) want a consistency pass.
 - Larimer's county page posts only December 24.
 - Fremont's "December 10, 2026 @ 3:00" closing has no "p.m.".
+
+**Check round 2 (2026-12-10):** `check-closure-steps-seven-2026-12-10-r2.md`. 0 serious, 2 minor. Round 1's revisions are right: the six mailing sentences give Thursday, December 24 (and for Larimer Thursday, December 31) for a Wednesday filing, whatever the closure. As a negative control, counting the closed day as a holiday gives late days. The checker's own simulator found no misses; 363 dates, 272 quote pieces and 231 pointers are right.
+- **Larimer fed-return-date:** cites and quotes 24-11-101(1).
+- **Boulder fed-return-mediation:** the pointer also names the December 23 mailing.
+
+**Applied by Claude Code:** `apply_r1.py` with `edits-c7-r2.json`, on a copy first ("ok 6", 2 rows). Contacts are byte-identical, and both check scripts pass.
+
+**Rule 80 reads by Claude Code, matching:**
+- 13-40-112(2), "no later than the next business day following the day on which the plaintiff files the complaint", with (4), against the Larimer and Boulder sentences and Delta's count back.
+
+**The fix is closed.** The rows stay VERIFIED.
+
+**Leads:**
+- A consistency pass for the bare mailing lines.
+- Re-read Larimer's county page before December 31.
