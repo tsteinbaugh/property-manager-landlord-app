@@ -398,6 +398,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Cañon City into the item 38 ask.
 - **Depends on it:** closing the Cañon City rows. The water row may close on its dated documents.
 
+- (Cañon City check round 3, 2026-12-10: water, marijuana, contractor and property maintenance code rows are VERIFIED on dated city documents. The other seven wait on this item. Add Title 14 (Ordinance No. 9, Series of 2026 amended 14.04.030(L); the building codes may sit there, not only in Title 15), 17.05.150.F, chapter 12.26, 8.30 and 17.06.010.I. Council minutes do exist: each meeting's draft minutes ride in the next meeting's packet.)
 ## 55. [Local law] Evans' code is on Municode too (2026-12-10)
 - The Evans Municipal Code and Charter are only on Municode (library.municode.com/co/evans): one request got a Cloudflare challenge (HTTP 403).
 - The council's 2025-26 agendas and minutes (events.evanscolorado.gov/council) gave HTTP 403 to one request.

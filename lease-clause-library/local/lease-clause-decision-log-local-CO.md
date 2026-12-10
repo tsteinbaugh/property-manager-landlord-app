@@ -7251,3 +7251,23 @@ Round 3 is next.
 - **Leads:** on Municode: Charter (court of record); 1.16.010, 1.17.130; chapter 6.04; 8.24, 8.27; 9.16.010, 9.29; 10.04.070; 13.04 (13.04.120, 13.04.200); title 3 (sales, accommodations tax, business licenses); the building code and IPMC adoption; 18.02.040 (fences), 18.08.080. Council records 2025-2026 (events.evanscolorado.gov, 403). The ADU ordinance 865-26 for a later ADU row.
 - **Overlap:** Weld County's rows (08123) mostly cover unincorporated land only. These reach homes in Evans on a septic system (the county runs onsite wastewater countywide, cities included): `edu-sewage-system-weld`, `edu-septic-maintenance-weld`, `edu-unpermitted-septic-vaults-weld`. `edu-meth-lab-report-weld` doesn't say whether it reaches cities. `edu-pet-livestock-limits-weld` says its dog rules don't apply inside city limits. Weld has no county lodging or sales tax.
 - **Queue:** `places-CO.csv` line 65 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+### Cañon City city: round 3 applied, check rounds closed, 4 rows VERIFIED (2026-12-10)
+Report: `check-canon-city-2026-12-10-r3.md`. 0 serious, 2 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply-canon-city-r3.py`, dry run first: 5 field edits in 4 rows, 1 citation note extended, 3 lines inserted. `check-local.py` passes; only Cañon City rows changed.
+- **Property maintenance code:** the renewal form (dc-211) says the city's amendments and deletions are available from the Building Department. The row now says to ask for them.
+- **Contractor and dogs:** Resolution No. 5, Series of 2026 (the fee schedule adopted June 15, 2026) confirms the fees. Notes and citations only.
+
+**Rule 80 read by Claude Code, matching:** dc-211, "...International Property Maintenance Code were adopted by the City of Cañon City and became effective January 1st 2021. Copies of the amendments and deletions are available by request at the City Building Department. These codes continue to be in effect."
+
+**Spot-check (the checker's five, all matching):**
+- 18-18-406(3)(a)(II)(A), (B);
+- 17.05.020(C)(2)(l), (m);
+- Ordinance 19 of 2025's Schedule D, and 2026's adoption;
+- the chapter 5.12 sentence and the $125 fees;
+- 38-12-503's 24 and 72 hours.
+
+**Closed:**
+- **VERIFIED (inactive, like the other VERIFIED local rows):** water billing, home marijuana grow, contractor license, property maintenance code. Each rests on Montrose's closing test: the city's own dated ordinances, forms, handouts or minutes, and statutes read whole.
+- **NEEDS_REVIEW, waiting on item 54:** household, ADU, snow, weeds, storage, vehicles and dogs. Each row's notes say so. Item 54 now adds Title 14, 17.05.150.F, 12.26, 8.30 and 17.06.010.I.
