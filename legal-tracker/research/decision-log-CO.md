@@ -6370,3 +6370,16 @@ Leads:
 - The drafting section's "509 ... plus June 7-11" has the same slip as the civil-returns figure.
 - The VERIFIED `crt-co-saguache-sc-not-published` (and maybe the Conejos, Costilla and Rio Grande small claims rows) leave the Friday before a Saturday holiday out of the count-back list; that needs a targeted fix later.
 - In a month with five Fridays, the "last Friday" is a 5th Friday, which 2011-04 doesn't name; the row's fallback covers it.
+
+### Mineral: round 2 applied (2026-12-09/10)
+Report: `check-mineral-2026-12-09-r2.md`. Of 9 rows, 2 are OK and 7 minor; the contacts are OK; 0 serious. Round 1's seven edits are in place word for word. All 32 hashes match, all 209 quote pieces were found and all 225 planted near misses caught. Every count and date matches the checker's own model, and the continuance step has 0 misses under all three readings of the hours.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed the changes:
+- **`crt-co-mineral-sc-not-published` (`rule`):** the 15-day count-back list now includes the later December 24s that the closures row counts as closed: Monday, December 24, 2029 and Tuesday, December 24, 2030. For a trial on Tuesday, January 8, 2030, serve by Friday, December 21, 2029.
+- **Notes of 7 rows:** `media-17297` is relabeled AO 2003-06, Concerning Fax Filings. It had been "2017-06", the same slip as the drafting section above; read the drafting section's "2017-06" as 2003-06.
+
+Leads:
+- The VERIFIED Saguache small claims row, and maybe the other 12th JD small claims rows, leave out the Friday before a Saturday holiday and the later December 24s (a targeted fix).
+- AO 2021-01 6(d) lists "Any Court Ordered Mediation" among in-person services.
+- The Friday after Thanksgiving: if the counter is open that day, filing then leaves 7 days to serve.
+- The district courthouse contact doesn't list Judge Kim Cortez-Rodriguez (optional).
