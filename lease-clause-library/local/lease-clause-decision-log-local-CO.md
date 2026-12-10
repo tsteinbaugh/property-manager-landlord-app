@@ -4754,3 +4754,18 @@ Applied by Claude Code with the checker's script: 9 field edits on 2 rows and 2 
 - **Trailers citation line:** adds "use tables ch. 4".
 
 Lead for round 3: whether the owner-occupancy covenant reaches an older ADU with lawful status.
+
+### Brighton: round 2 applied (2026-12-10)
+Report: `check-brighton-2026-12-10-r2.md`. 0 serious, 4 minor. Round 1's edits are in place word for word and correct. All 110 hashes match, all 19 quotes found, 46 planted near-miss pairs checked.
+
+Applied by Claude Code with the checker's script (4 field edits on 3 rows and 1 citation line replaced; a diff confirmed only Brighton rows changed):
+- **Chickens and bees, title:** "Detached Single-Family Homes Only" (the handout excludes attached homes, townhomes and duplexes).
+- **Property maintenance code, title:** "a Permit Application by the Next Business Day", as the page says.
+- **Watering:** restores the sod permit's exception. Its six-week schedule replaces the twice-a-week days and the 10 a.m. to 6 p.m. ban.
+- **Building Code Editions citation line:** gives the electrical code's July 1, 2023 date.
+
+Leads:
+- **Vehicles:** the parking text's "truck, tractor, trailer" read literally against its RV paragraph (chapter 10, item 41).
+- **Utility row:** the deposit-deduction sentence copies the VERIFIED parent, which may be stricter than C.R.S. 38-12-103(1)(b)(II). Check the parent state row: a targeted fix candidate.
+- **Utility Billing page:** has no citation line.
+- **Beekeeping practices:** the handout's practices are left out.
