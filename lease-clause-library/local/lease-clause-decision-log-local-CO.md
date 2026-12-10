@@ -5151,3 +5151,26 @@ Leads:
 - **Questions for the checkers:** none (no rows). No flag proposed.
 - **needs-taylor:** no new item. The next step is a Chrome read of the town site, as for Castle Rock; if the town's code turns out to be on Municode, it joins item 38's ask.
 - **Leads (no row; an unsaved source would be the only basis):** the town site in Taylor's Chrome, one page at a time: the Municipal Code link and its publisher; the Home Rule Charter, if any; ordinances since the code's date (council agendas); and the usual subjects for a Weld and Larimer County town: zoning definitions and use tables (short-term rentals and any owner-occupancy rule, ADUs against C.R.S. 29-35-403, the family definition against 29-20-111(3)), any short-term rental license and lodging tax, sales tax on rent, building and property maintenance code adoptions with local amendments, nuisances and weeds, sidewalk snow, trash, water, sewer and stormwater billing and liens, animals, fire restrictions, and the general penalty (checked against C.R.S. 13-10-113). Any owner-occupancy rule found is a candidate for the "Exception due to local rule" flag on `edu-no-single-family-zone-lease-limit-rule-co`, as for Boulder, Jefferson, Fremont and Durango.
+
+### Golden: round 1 applied (2026-12-10)
+Report: `check-golden-2026-12-10-r1.md`. 0 serious, 14 minor. All four drafter questions are answered; no flag is called for.
+- All 16 quotes were found, and 15 near misses caught.
+- Page images confirm the struck text in Ordinances 2271, 2292 and 2297.
+- No later saved agenda (through December 8, 2026) amends a cited section.
+
+Applied by Claude Code with the checker's script: 23 field edits on 7 rows and 10 citation edits on 9 lines. A diff confirmed only Golden rows changed.
+- **Lodging tax:** the scope is narrowed to commercial lodging.
+- **Occupancy:** the health-and-safety wording is narrowed, and the cautious reading is stated as a reading.
+- **ADU:** the zone list is open ("including"). The state ADU law's size range and district list are as in Arvada and Thornton, and the Declaration of Use is added.
+- **Water:** the account holder's charges (13.04.190), the landlord's responsibility when the account is in their name, and the general penalty's source.
+- **Lead lines:** the assessment is "as section 5.01.050 provides", and the entry tip rests on the city page.
+- **Fines:** 13-10-113(1.5)'s no-jail rule for a court not of record.
+- **Fire:** "not closer than 30 feet" is kept apart from "more than 30 feet".
+- **Citations:** the 8.25 lines note Ordinance 2297's reprint.
+
+**Note for round 2:** two body sentences now open "The city's pages don't say whether ...". That is research wording in landlord text, to be restated plainly.
+
+**Log corrections:**
+- The citation split is 31 READ and 8 LEAD.
+- The last saved agenda is December 8, 2026.
+- Ordinance 2270 amends only the mixed-use part of 18.28.03.01.
