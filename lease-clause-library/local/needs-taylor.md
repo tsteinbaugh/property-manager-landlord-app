@@ -454,6 +454,28 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** read the CivicClerk portal in your Chrome through Claude in Chrome, one page at a time, with the other Chrome reads.
 - **Depends on it:** closing the fire ban, camping and ADU rows. The others may close by check rounds.
 
+## 58. [Local law] Steamboat Springs' code is on Municode too (2026-12-10)
+- The Steamboat Springs Municipal Code is only on Municode (library.municode.com/co/steamboat_springs). One request got a Cloudflare challenge (HTTP 403).
+- The Home Rule Charter's page on co-steamboatsprings.civicplus.com didn't connect.
+- Council agendas and minutes are on a script-only OnBase portal.
+- Nothing was worked around. The Community Development Code was read whole in the city's own PDF.
+- 10 rows are drafted (decision log, "Steamboat Springs city: drafting"):
+  - the short-term rental license, zones and caps;
+  - lodging, short-term rental and marketing district taxes;
+  - deed-restricted homes;
+  - secondary units;
+  - household occupancy (Ordinance 3044);
+  - bear-resistant trash; sidewalk snow; winter parking; watering; fire pits.
+- What's needed:
+  - the Charter; 1-15;
+  - chapter 12 article IX (short-term rentals);
+  - 15-6, 19, 20-5, 22;
+  - the parking, water conservation and fire code sections;
+  - the minutes adopting Ordinances 3043, 3044, 3053 and 3055;
+  - the Home Base Administrative Procedures.
+- **Recommendation:** fold Steamboat Springs into the item 38 ask, plus the OnBase portal in Chrome.
+- **Depends on it:** closing most Steamboat Springs rows. Some may close on the city's dated forms and handouts.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
