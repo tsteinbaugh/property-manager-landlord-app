@@ -291,6 +291,13 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Lone Tree into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
 - **Depends on it:** checking the rows against current code text, a possible owner-occupancy flag from the ADU rules, and possible noise, parking and occupancy rows.
 
+## 47. [Local law] Montrose's code is on Municode too (2026-12-10)
+- The Official Code of the City of Montrose and its Regulations Manual are only on Municode; the shell got HTTP 403 (one request, logged, not worked around), and Chrome wasn't tried (Municode has been refusing it, items 36 and 38). The adopted Title 11 chapters (land development) are on the city-linked code project site and were used.
+- 11 rows are drafted from Title 11, the city's own pages and documents, and the ordinances it posts (decision log, "Montrose (city): drafting"): short-term rentals, the lodging tax, ADUs, the household definition, sidewalk snow, weeds, the pet limit, utility billing, trash, junk vehicles and noise.
+- What can't be read: the general penalty and Ordinance 2705's sentencing changes, trash (3-1, with Ordinance 2737 pending), water and sewer billing and liens (3-5, Regulations Manual 3-1-8), the Housing Code (4-9), sales and lodging tax (title V), noise, graffiti, RVs, animals, junk and nuisances (chapter 6), the current text of the weeds and snow sections (6-5, 9-4-1).
+- **Recommendation:** fold Montrose into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
+- **Depends on it:** checking the page-based rows against current code text, whether long-term rent is taxed, any city utility lien or heat rule, and a possible graffiti row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
