@@ -6896,3 +6896,20 @@ Report: `check-phillips-2026-12-10-r2.md`: 9 rows OK, contacts OK, the proposed 
 - The staging file is removed.
 
 **Lead (targeted fix across 14 VERIFIED small claims rows):** the example "a trial on Monday, January 10, 2028 is served by Thursday, December 23, 2027" becomes Wednesday, December 22 if the 13th JD posts a December 23, 2027 noon closing. Either add "(by Wednesday, December 22, 2027 if the court posts that it closes or closes at noon on December 23)" or settle it at the November-December 2027 recheck.
+
+### Kiowa: round 1 applied (2026-12-10)
+Report: `check-kiowa-2026-12-10-r1.md`. 1 serious, 1 minor; 7 rows OK; contacts OK.
+- All 12 hashes match.
+- All 182 quote pieces were found, and 43 planted near misses were caught.
+- Every tally and example matches the checker's own model of a Monday-Thursday court.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed only the named fields changed:
+- **Serious (closures, continuance step).** Kiowa's pages post hours only Monday to Thursday but never say the court is closed on Fridays. Whether a Friday is then a business day is for the courts.
+  - As drafted, the step never sent the landlord to court on a Friday.
+  - If a Friday counts, a matter continued after a Thursday closure or legal holiday stands on that Friday, and the landlord wouldn't be there. The checker's test found 755,240 misses of the statute's day in 6,372,000 cases, all under that reading.
+  - Now Fridays stay closed for counting back and for choosing a day to file or appear, and become days to attend when a closure continues a matter. With that, the test finds no miss under any reading. Two examples gain their Fridays.
+- **Minor (returns notes).** The cause of the 52 three-day Mondays is restated.
+
+The drafting section's continuance bullet ("a Friday is never such a day", "at most two days") and its "3 on 52" phrase are superseded by this round.
+
+**Lead:** the same question applies to any unit whose pages leave out a weekday without saying "closed". Jackson's pages do say closed.
