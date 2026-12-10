@@ -7163,3 +7163,14 @@ Applied by Claude Code with `apply-fh-r2.py`, dry run first: 8 field edits in 5 
 - Whether replacing IPMC 107-109 changes notices or orders stays a lead for the code read.
 
 None of the 6 rows can be VERIFIED until the Municode sections are read (item 53). Round 3 is next.
+
+### Federal Heights city: round 3 applied, check rounds closed (2026-12-10)
+Report: `check-federal-heights-2026-12-10-r3.md`. 0 serious, 2 minor, so the round isn't clean, but it was the last. Round 2's edits hold.
+
+Applied by Claude Code with `apply-fh-r3.py`, dry run first:
+- The utility row's stormwater fee lists the page's user classes, not the Residential class only.
+- The 25-01/25-08 LEAD line credits the council minutes, not the Adopted Technical Codes page.
+
+**Rule 80 read by Claude Code:** the Stormwater Utility Fee page's table. It also lists "Common Area of Mobile Home Parks $0.00162 per sq. ft. impervious area", which Claude Code added. The 2026 Fee Schedule's Drainage lines agree.
+
+**Closing notes pass:** each of the 6 rows' notes says the check rounds are closed and the row stays NEEDS_REVIEW and inactive until the Municode sections in the round 3 report's table are read (item 53).
