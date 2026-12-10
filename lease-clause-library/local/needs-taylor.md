@@ -398,6 +398,28 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Cañon City into the item 38 ask.
 - **Depends on it:** closing the Cañon City rows. The water row may close on its dated documents.
 
+## 55. [Local law] Evans' code is on Municode too (2026-12-10)
+- The Evans Municipal Code and Charter are only on Municode (library.municode.com/co/evans): one request got a Cloudflare challenge (HTTP 403).
+- The council's 2025-26 agendas and minutes (events.evanscolorado.gov/council) gave HTTP 403 to one request.
+- Ordinance texts aren't online; the Public Notices page has titles only.
+- Nothing was worked around.
+- 10 rows are drafted from city pages, forms, brochures, the court's fine order and Ordinance 752-21 (decision log, "Evans city: drafting"):
+  - registered offenders (the 300-foot rule; knowingly renting in violation is unlawful);
+  - the property maintenance code; contractors;
+  - utility billing (the account stays in the owner's name);
+  - watering; trash, junk and weeds; sidewalk snow;
+  - inoperable vehicles; pets (four per household); the 3% lodging tax.
+- What's needed:
+  - the Charter;
+  - 1.16.010, 1.17.130;
+  - chapters 6.04, 8.24, 8.27;
+  - 9.16.010, 9.29;
+  - 10.04.070, 13.04 (.120, .200);
+  - Title 3; the IPMC adoption;
+  - Ordinances 860-26, 863-26, 867-26 and 830-24.
+- **Recommendation:** fold Evans into the item 38 ask, plus the council minutes page in Chrome.
+- **Depends on it:** closing all 10 Evans rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
