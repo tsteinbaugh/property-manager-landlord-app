@@ -383,6 +383,21 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Federal Heights into the item 38 ask.
 - **Depends on it:** closing all 6 Federal Heights rows.
 
+## 54. [Local law] Cañon City's code is on Municode too (2026-12-10)
+- The Cañon City Municipal Code and Charter are only on Municode (library.municode.com/co/canon_city). Two requests made through the city's own redirect pages got a Cloudflare challenge (HTTP 403). Nothing was worked around. No 2026 council minutes are posted.
+- 11 rows are drafted from city pages, handouts, the 2021 Unified Development Code and 2026 council packets (decision log, "Cañon City city: drafting"):
+  - household definition, ADUs, sidewalk snow, weeds, outside storage;
+  - vehicles and RVs, dogs, water billing, the property maintenance code;
+  - contractor licenses, home marijuana grows.
+- What's needed:
+  - the Charter and 1.28.010;
+  - chapter 5.12; chapter 6.08;
+  - Titles 8 and 12 (12.16.020, 12.26.030); 13.08;
+  - Title 15 (the IPMC adoption); current Title 17;
+  - whether Ordinance No. 19, Series of 2026 was adopted.
+- **Recommendation:** fold Cañon City into the item 38 ask.
+- **Depends on it:** closing the Cañon City rows. The water row may close on its dated documents.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).

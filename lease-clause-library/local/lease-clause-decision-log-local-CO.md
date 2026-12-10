@@ -7073,3 +7073,5 @@ Applied by Claude Code with `apply-fh-r1.py`, dry run first: 20 row edits and 3 
 - Ordinance 21-01;
 - "Projects that Require a Building Permit";
 - the chicken coop application.
+
+**Note (2026-12-10, Claude Code):** Cañon City's 11 rows, 118 citation lines and drafting section were appended while Federal Heights' round 1 was being committed, so they went into commit fc51e85 with it. They are intact and `check-local.py` passes. Its `places-CO.csv` line and needs-taylor item 54 are committed separately.
