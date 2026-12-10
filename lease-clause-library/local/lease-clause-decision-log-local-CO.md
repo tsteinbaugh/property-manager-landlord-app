@@ -7684,3 +7684,38 @@ Applied by Claude Code with `apply_teller_county_r3.py`, dry run first: 11 field
   - On Municode: the Home Rule Charter; chapter 1 (1-15); chapter 4 (animals, 4-12); chapter 12, article IX; chapter 15 (15-6); chapter 19; chapter 20 (20-5); chapter 22; the parking and water conservation sections; the fire code adoption (Ordinance 2939, 2021 IFC).
   - Off Municode: council minutes adopting Ordinances 3043, 3044, 3053 and 3055; the Home Base Administrative Procedures; DOLA's ADU subject jurisdiction list; the commercial recycling mandate's reach to multifamily rentals; the city's fire restriction stages.
 - **Queue:** `places-CO.csv` line 70 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check; the Revised Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+### Steamboat Springs city: round 1 applied (2026-12-10)
+Report: `check-steamboat-springs-2026-12-10-r1.md`. 0 serious, 14 minor.
+
+Applied by Claude Code with `apply-steamboat-springs-r1.py`, dry run first: 37 field edits in 10 rows, 7 citation edits, 1 inserted line, and the 79 lines' content_type set to LANDLORD_EDUCATION. `check-local.py` passes; only Steamboat Springs rows changed.
+- **Short-term rentals:**
+  - the Zone A group exemption (12-571(d)), and the advertising rule's "Unless granted an exemption";
+  - a long-term lease can end eligibility: nonconforming status ends after 12 consecutive months without the use, and a lottery license renews only after short-term use in the prior period;
+  - the notes no longer say CDC 238 agrees.
+- **Lodging:** the title no longer extends the "30 days or more" exemption to the 9% short-term rental tax. The handout lists it for sales and accommodations tax only, and says it is not binding.
+- **Deed-restricted homes:**
+  - the title is narrowed (a roommate with approval needn't be a qualified employee);
+  - the SCRA exception is added;
+  - Guidelines 7.3 (rents from an illegal lease can be taken);
+  - door-posted notice is to occupants only;
+  - the price-capped form was compared line by line, and its leasing terms match.
+- **Secondary unit:** table 300-2.
+- **Household and secondary unit:** Ordinance 3044 is an undated "Adopted" listing, and the household course rests on 29-20-111 either way.
+- **Bear trash:** the 72-hour rule applies to a dumpster damaged so wildlife can get in, and the warning's source is corrected.
+- **Snow:** "15-6, paragraph 7".
+- **Parking:** the alley ban isn't winter-only.
+- **Watering:** the schedule is mandatory year-round, and the 2020 ordinance is noted.
+- **Fire:** research wording removed; the 720 URL redirects to 201.
+
+**Rule 80 read by Claude Code, matching:** the Legal Nonconforming Registration page: "legal nonconforming status of an STR terminates immediately if the use has been abandoned or discontinued for any period of 12 consecutive months regardless of any intent to resume operation of the use".
+
+**Corrections to the drafting section:**
+- The penalty paragraph's Alamosa shape is in review, not VERIFIED; it stands on its own statute reads.
+- The Evans and Golden lodging rows are now VERIFIED.
+
+**Other changes:** needs-taylor item 58 adds chapter 22's definitions, 12-574, CDC 103, the 2020 watering ordinance and DOLA's list.
+
+**The checker's view:** deed-restricted homes, secondary unit and household could close after round 2; the other seven wait on item 58.
+
+Round 2 is next.
