@@ -6484,3 +6484,19 @@ Tools (all new; no existing tool changed): `fetch-sedgwick.sh`, `build-sedgwick-
 - Washington's VERIFIED calendar counts predate the National Day of Prayer fix (its returns row may need the day named in the filing-day advice; a targeted look).
 - After merge, notes-only updates: the 13th JD line in `courts-CO.csv` and the 13th JD district contacts that call Sedgwick a later unit (Kit Carson clerk, Logan, Morgan, Yuma and Washington courthouses).
 - Phillips County Court is the last 13th JD unit; 2026-1 doesn't cover it either.
+
+### Sedgwick: round 1 applied (2026-12-10)
+Report: `check-sedgwick-2026-12-10-r1.md`. 1 serious, 6 minor; 5 rows OK; contacts OK. All 14 hashes match. All 171 quote pieces were found and 44 planted near misses caught. Every date and tally matches the checker's own model: 1,017 filing days, the 7-to-14-day windows, and the May 21, 2027 and January 8, 2030 examples.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed the changes are only in the named fields (9 edits in 4 rows):
+- **Serious (closures, continuance step):** after a posted noon closing, a morning return set on a day the court turns out to be closed went only to the noon-closing day. The step now goes to that morning and, if the matter isn't heard or reset that day, also to the next full business day at the original time: a 9:00 a.m. return on Wednesday, December 23, 2026 goes to Thursday, December 24, then Monday, December 28. With the fix, the checker's test has 0 misses in 8,440 cases, against 2 before. The drafter's test had checked only that the course is never later than the statute's day.
+- **Closures, mailing:** on the National Day of Prayer or Columbus Day as the next weekday, mail that day.
+- **Returns:** don't file on Friday, November 10, 2028; the notes' model description is corrected.
+- **Clerk-filing:** 970-762-7010 is named as Judge Killin's and as Phillips County's payment line on the collections page; the county page's "(970) 542-5252" Collections link dials 970-526-3966.
+- **Self-help:** no longer says the Judges and Staff page describes the coordinator's help.
+
+Leads:
+- The same mailing gap is in every VERIFIED closures row built on the Ouray shape (Ouray, Jackson, Washington and others): a targeted fix.
+- Check other Ouray-shape rows with posted noon closings for the continuance gap.
+- In Phillips, 970-762-7010.
+- Drafters' continuance tests should check that the statute's day is always among the days attended.

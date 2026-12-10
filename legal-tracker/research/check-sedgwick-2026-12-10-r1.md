@@ -1,0 +1,85 @@
+# Independent check, round 1: Sedgwick County Court and its Small Claims Division
+
+Staging file: `legal-tracker/research/staging/court-sedgwick.csv` (9 rows, all NEEDS_REVIEW): 8 rows for Sedgwick County Court and 1 for its Small Claims Division. I also checked the 6 proposed contacts in `~/court-corpus-build/CO/courts/sedgwick/CONTACTS-PROPOSED.csv`.
+
+I checked on 2026-12-10 from disk only. I didn't draft the rows. I fetched nothing, ran no backend tests, didn't use git and edited nothing in the repo but this report. I read:
+- every row whole (`rule`, `quote`, `citation`, `source_url`, `notes`) and every contact whole;
+- `docs/court-research.md`;
+- the decision log's "Sedgwick County Court: drafting (2026-12-10)" section, with its 5 questions;
+- every saved Sedgwick page (`sedgwick/txt/`, and `cjo-list-p1` to `-p3` converted with `tools/h2t.py`), JDF 4 (`washington/jdf4.pdf`), 2016-A-2 and 2020-G (`kit-carson/`), 2021-17 (`morgan/txt/`), `rules/lexis/`, and C.R.S. titles 13, 18, 24, 30 and 38;
+- the VERIFIED model rows in `court-rules-CO.csv` (Washington's clerk, self-help, remote, mediation, sheriff and small claims rows; Ouray's closures and returns; Yuma's, Logan's, Morgan's and Jackson's closures and continuance steps; `co-rule-306-a-time-computation`), word-diffed against the Sedgwick rows.
+
+I wrote my own quote checker and calendar model before opening `sedgwick/calc/`. I looked at `sedgwick-calendar.py` only afterwards, to explain two small differences in the notes.
+
+**Counts: 9 checked. OK 5, MINOR 3 (clerk-filing, returns, self-help), SERIOUS 1 (closures, which also carries one minor finding). Not a clean round:** 9 staging edits (2 in closures; 3 in returns: 1 in the rule, 2 in the notes; 1 in self-help; 3 in clerk-filing: 2 in the rule, 1 in the quote), 0 contact edits. Every count and tally in the rows is right under my own model. Every date and weekday is right.
+
+| Row | Result |
+|---|---|
+| crt-co-sedgwick-clerk-filing | MINOR (findings 4, 5) |
+| crt-co-sedgwick-closures | SERIOUS (finding 1); MINOR (finding 2) |
+| crt-co-sedgwick-returns-not-published | MINOR (findings 3, 6) |
+| crt-co-sedgwick-remote | OK |
+| crt-co-sedgwick-self-help | MINOR (finding 7) |
+| crt-co-sedgwick-mediation-not-published | OK |
+| crt-co-sedgwick-sheriff-service-not-published | OK |
+| crt-co-sedgwick-sheriff-writ-not-published | OK |
+| crt-co-sedgwick-sc-not-published | OK |
+
+## Findings
+
+1. **SERIOUS, closures (rule), the continuance step at a posted noon closing.** The step says: "if the next weekday is a day the court closes at noon and the original time is in the afternoon, go on to the next weekday the court is open all day". For a morning time it stops at the noon-closing day. The row itself says whether such a day is a "full business day" under 24-11-110 is for the courts. Under the reading that it isn't, a matter whose day is closed stands continued past it to the next full day, and the landlord isn't told to be there. Example: a 9:00 a.m. return on Wednesday, December 23, 2026, if the court turns out to be closed that day. The row sends the landlord to Thursday, December 24 only; under that reading the matter stands at Monday, December 28. The same gap opens for every later noon closing the court posts. The VERIFIED Washington and Jackson rows cover it ("or the matter isn't heard or reset that day, also ..."). The Ouray shape dropped it. The drafter's 2,124-case test checks only that the course is "never later" than the statutes' day, not that the statutes' day is always among the days attended. My test (`tools/contin.py`: every weekday December 10, 2026 to 2030 as a closed day, morning and afternoon, unposted noon days real or not, a noon day a full business day or not; 8,440 cases) finds 2 misses with the current text, both this one, and 0 with the fix.
+   - **Fix:** old `and if the next weekday is a day the court closes at noon and the original time is in the afternoon, go on to the next weekday the court is open all day;` new `and if the next weekday is a day the court closes at noon, go that day only if the original time is before noon, and if the original time is noon or later, or the matter isn't heard or reset that day, also be there at the original time on the next weekday the court is open all day (a morning return set on Wednesday, December 23, 2026, if the court turns out to be closed that day, goes to the morning of Thursday, December 24, then Monday, December 28, 2026);`
+2. **MINOR, closures (rule), mailing on the National Day of Prayer or Columbus Day.** The mailing step says to mail "by the next weekday that isn't a legal holiday". The same row tells the landlord to treat the first Thursday in May as a legal holiday when counting back. Rule 306(a)(2) calls Columbus Day a legal holiday. A landlord who files on a Wednesday before the day of prayer, or on the Friday before Columbus Day, could read the step as allowing mail a day later. Neither is safe: the day of prayer is uncertain, and Columbus Day isn't on 24-11-101(1)'s list. `co-rule-306-a-time-computation` says "never rely on it ... (file or mail by that day)", but the row doesn't carry that into the mailing step.
+   - **Fix:** old `(C.R.S. 13-40-112(2), (4)), so a filing on Wednesday, December 23, 2026` new `(C.R.S. 13-40-112(2), (4)); whether the first Thursday in May, the National Day of Prayer, is a legal holiday for the mailing is for the courts, and Columbus Day, the second Monday in October, isn't on 24-11-101(1)'s list, so when either is the next weekday, mail that day (co-rule-306-a-time-computation); a filing on Wednesday, December 23, 2026`
+3. **MINOR, returns (rule), filing-day advice.** The count back treats Friday, November 10, 2028 as closed, and the closures row allows that the court may be open that day. If the landlord files then, a return set 7 days later (Friday, November 17) leaves no countable day for service: the seventh day before is November 10 itself. The advice names Columbus Day, the day of prayer and the noon closings, but not this day. My model and the drafter's both leave it out of the filing days, so the counts don't change.
+   - **Fix:** old `or a day crt-co-sedgwick-closures counts as a noon closing (the Wednesday before Thanksgiving, the Friday after it, and December 24 in later years),` new `or a day crt-co-sedgwick-closures counts as a noon closing (the Wednesday before Thanksgiving, the Friday after it, and December 24 in later years) or as closed (Friday, November 10, 2028, if the court is open that day),`
+4. **MINOR, clerk-filing (rule), Browning's phone.** The rule calls 970-762-7010 "a number the page also gives for a district judge outside Julesburg". The Judges and Staff page gives that number for District Judge Kimbra L. Killin, but no page says where she sits. The Collections & Payments page does give 970-762-7010 as Phillips County's "Telephone Pay" line (Holyoke), which says more and is sourced. The row doesn't say where Browning works, and the fix keeps it that way.
+   - **Fix (rule):** old `a number the page also gives for a district judge outside Julesburg)` new `a number the page also gives for District Judge Kimbra L. Killin, and the Collections & Payments page gives as Phillips County's telephone payment line)`
+   - **Fix (quote, appended after its last piece):** `[...] Kimbra L. Killin District Court Judge 13th Judicial District Kit Carson County Logan County Morgan County Phillips County Sedgwick County Washington County Yuma County Primary Phone 970-762-7010 Division E [...] Phillips County In-Person Payments 221 South Interocean Ave Holyoke, CO 80734 Monday - Friday: 8:00 a.m. - 3:00 p.m. Telephone Pay: 970-762-7010` (both pieces checked against the saved pages).
+5. **MINOR, clerk-filing (rule), the Collections link.** The rule quotes the shown "(970) 542-5252" and says it's the coordinator's number, but leaves out that the page's link on it dials 970-526-3966 (`href="tel:970-526-3966"`, checked in the saved HTML). The log's question 4 describes the mix-up as "shown as 542-5252 but linked to 526-3966". Only the notes say so. A landlord tapping the number gets the Collection Investigator.
+   - **Fix:** old `Monday - Friday.', and 970-542-5252 is the number` new `Monday - Friday.' (the link on that number dials 970-526-3966, the Collection Investigator's number), and 970-542-5252 is the number`
+6. **MINOR, returns (notes), how the models are described.** "Model A, posted closings only" counts the posted December 24, 2026 noon closing as an open day. It counts the unposted Friday, November 10, 2028 as closed, and allows a return on any open day. I reproduce its 933 / 35 / 49 and 8 only that way. A true posted-only model gives 930 / 37 / 2 (5 days) / 49 and 9. Separately, the notes say Columbus Day is "never chosen for a return", but model B allows it. Leaving it out too gives the same eviction counts (I checked: 908 / 38 / 11 / 58 / 2), so only the wording changes.
+   - **Fix:** old `(model A, posted closings only:` new `(model A, all-day closures only, Friday, November 10, 2028 included, with the December 24, 2026 noon closing counted as an open day and a return allowed on any open day:`; and old `the noon closings, Columbus Day and the National Day of Prayer never chosen for a return)` new `the noon closings and the National Day of Prayer never chosen for a return; leaving out Columbus Day too gives the same eviction counts)`. The log's "Judgment calls" paragraph uses the same "posted closings only" words.
+7. **MINOR, self-help (rule), says more than the page.** "the page doesn't say what the coordinator helps with (the Judges and Staff page and crt-co-kc-self-help-coordinator do)". The Judges and Staff page gives only name, title, counties, email and phone (`sedgwick/txt/judges-staff.txt`). Only the Kit Carson row's source describes the help.
+   - **Fix:** old `(the Judges and Staff page and crt-co-kc-self-help-coordinator do)` new `(crt-co-kc-self-help-coordinator does)`
+
+## What I checked, and what held
+
+- **SHA-256:** all 14 files in `SOURCES.txt` match.
+- **Quotes:** my own checker (`tools/qc.py`, `python3 -I`, sources as arguments). It folds quotes and dashes, collapses whitespace, and adds a line-break-hyphen-joined copy of each source, needed for "e-\nfiling" in 2021-17 and "victim-\nsurvivor" in 13-40-110 and 122. Each quote is split on `[...]`.
+  - 171 of 171 pieces found (173 of 173 after fix 4).
+  - Every single-quoted passage in every `rule` is in its row's quote.
+  - 44 planted near misses, all caught (`tools/negatives.txt`, `tools/negcheck.py`). Among them: a transposed phone, fax or ZIP; 4:00 or 5:00 p.m. hours; the Collections and coordinator numbers swapped; Browning for Logan; Landry in Division 7; a 3 p.m. or December 31 13th JD closure; a posted day after Thanksgiving; an "in-person unless permission" sentence; "may refuse" for "shall refuse"; the fee-waiver line inverted; small claims on e-filing; Columbus and Cabrini swapped; 24-11-110 without "full"; business days without legal holidays; a $45 recording; ten units for the mediation exemption; fourteen days for 13-40-112(3); a Wednesday 1:30 return; a Sedgwick 2026-1.
+- **Other units' details:** none survive in any `rule` or contact. I grepped for Akron, 26861, P.O. Box 455, 345-2756, Lenan, Hansen, 4:00 p.m., Wray, Fort Morgan, Burlington and the Washington courtroom step. The word diffs against the VERIFIED Washington rows show only the intended changes: county names, pointers, Landry, 40 orders, and the dropped Wednesday 1:30, pro se portal, in-person and courtroom-confirmation sentences.
+- **Calendar (my own model, `tools/mycal.py`).** It applies 24-11-101(1) with (2)'s Sunday rule, Juneteenth, Cabrini, the first Thursday in May, Rule 306(a)(2)'s Columbus Day, the 2027 Friday closures, Friday, November 10, 2028, the posted December 24, 2026 noon closing, and the assumed noon closings from 2027. Those are November 24/26, 2027; November 22/24, 2028; November 21/23 and December 24, 2029; and November 27/29 and December 24, 2030. December 24, 2027 is a full closure.
+  - 1,017 filing days, with 4 Columbus Days, 4 days of prayer and 11 noon closings (1 posted, 10 assumed).
+  - 3 to 6 open days in every window. 3 on 14 filing days, all in the weeks before Thanksgiving: the same 14 dates.
+  - Latest return: 908 / 38 / 11 / 58 / 2. The 3-day cases are Tuesday, December 11 and 18, 2029.
+  - Earliest return: 0 days on 942.
+  - 19 filing days leave no countable day for a 7-day return, the same 19.
+  - Money: 49 days on 900 filing days and 45 to 48 on the rest, with an appearance on any day open all day other than the day of prayer, as the row advises. With Columbus Day left out too, it's 896, so 900 is right for the advice as written.
+- **Count-back examples, all right.**
+  - Evictions: January 25, 2027 → January 15; October 18, 2027 → October 8; May 13, 2027 → May 5; June 25, 2027 → June 17; December 31, 2026 → December 23; December 3, 2027 → November 23; December 31, 2029 → December 21, 2029.
+  - Money: January 7, 2027 → December 23, 2026.
+  - Small claims, 15 days: October 26, 2027 → October 8; December 10, 2027 → November 23; May 21, 2027 → May 5; January 8, 2027 → December 23, 2026; January 8, 2030 → December 21, 2029; January 10, 2028 → December 23, 2027.
+  - Every weekday named in the rows is right (`tools/wd.py`).
+- **Noon closings:** the assumed ones are used only to count back, which gives an earlier deadline. They're never used to extend the landlord's own paper ("file it by noon that day"), never used to skip a mailing, and in the continuance step an unposted day is attended. So they never give the landlord more time. This is the right cautious course for question 1. "For the courts" is the right width for a noon closing.
+- **Mailing:** the next-business-day examples are right (December 23 → December 24, 2026; December 31, 2026 → January 4, 2027; the 2027 Fridays "that day or at the latest the next day"), apart from finding 2.
+- **Continuance examples:** January 18 → 19, 2027; December 24, 2027 → December 27; the afternoon of December 24, 2026 and December 25, 2026 → December 28; Friday, November 26, 2027, then Monday, November 29. All right. A Friday legal holiday goes to Saturday under 24-11-101(2), then on under 24-11-110, as the row says.
+- **Phone mix-ups:** both are stated as the pages give them: the coordinator's 970-526-3978 on the county page against 970-542-5252 on Judges and Staff, and the Collections line, apart from the link (finding 5). Neither is called a conflict, and neither is relied on for a filing.
+- **Exceptions kept:** 13-40-110(1)(a)(III) and (d); 13-40-112(1), (2) and (4); 13-40-122(1)(a.5) and its separate 30 days; 13-40-113(4)(a)'s exceptions; 13-6-411.5(2); 30-1-105.5(2)'s open question; Rule 306(a)(2)'s "any other day". All carried. Nothing says more than its source apart from findings 4 and 7.
+- **Plain language:** no research notes in any `rule`. Pointers and "the course" are as in the VERIFIED rows.
+- **Contacts:** all 6 OK. The addresses, phones, fax, email and hours match the pages. The self_help row's phone is the county page's 970-526-3978, with 542-5252 in its notes, which is defensible. No sheriff_civil row, rightly. `check-court-contacts.py CO` passes with them appended (410 rows).
+- **Scripts on a scratch copy with my fixed file in place** (`scratchpad/sg1/repo/`): `check-court-research.py CO`: OK (151 courts, 976 rule rows). `check-court-contacts.py CO`: OK.
+
+## Leads (not fixes for this unit)
+- **Finding 2's gap is in every VERIFIED closures row with this mailing sentence:** Ouray, Jackson, Washington and the other rows built from them. A targeted look would add the same clause.
+- **Finding 1's shape:** check any other VERIFIED row built from the Ouray closures shape that also has posted noon closings. Jackson and Washington are already right.
+- **Phillips unit (the last 13th JD unit):** 970-762-7010 is Phillips County's telephone payment line on the collections page, Judge Killin's listed number, and Browning's. Use it there with care.
+- **Drafters' continuance tests** should check that the statutes' day is among the days attended under each reading, not only "never later". `tools/contin.py` does this.
+
+## Files
+- Fixed staging copy: `/tmp/claude-1000/s/073765674145/scratchpad/sg1/out/fixed.csv`. 9 edits; `last_checked` and `verification_status` unchanged; LF, every other byte unchanged.
+- No contact fixes, so there's no `fixed-contacts.csv`. The proposed file stands.
+- Apply script: `/tmp/claude-1000/s/073765674145/scratchpad/sg1/tools/apply-fixes.py`, with edits in `tools/edits.json`. Usage: `python3 -I apply-fixes.py edits.json IN.csv OUT.csv`. It refuses, and writes nothing, if any edit's old text isn't found exactly once, if a new text holds a double quote or newline, or if the row or column count changes. A second run on `fixed.csv` refuses at the first edit, as it should.
+- My tools: `tools/qc.py`, `negcheck.py`, `negatives.txt`, `mycal.py`, `variants.py`, `contin.py` and `wd.py`, all in the same `sg1/` folder.
