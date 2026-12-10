@@ -6444,3 +6444,26 @@ All 8 rows are VERIFIED and their READ citation lines VERIFIED; the LEAD lines s
   5. Any "may"/"must" placement that flips meaning, any "and"/"or" changed, any exception dropped.
 - **Leads:** the Glendale Municipal Code on eCode360 (needs-taylor): the general penalty and the municipal court chapter (court of record), chapters 3.20 and 3.27 (current tax text, lodging tax rate), 3.21 (occupational privilege tax), Title 13 (water and sewer billing, liens; chapter 13.06), chapter 15.04 with Ordinance 1 of 2026's amendments (IPMC heating, screens, weeds), Title 17 (PUD zoning, dwelling unit and residential use definitions, any occupancy or ADU rule), the animal, fireworks, towing, snow and sidewalk, solid waste, cross-connection and nuisance sections; the texts and adoption of Ordinances 1, 4, 5, 9, 10 and 11 of 2026 (packets not posted; minutes after September 1, 2026 not posted); the 2025 rate sheets (CivicPlus forms, 403).
 - **Queue:** `places-CO.csv` line 58 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check.
+
+### Chaffee County: round 1 applied (2026-12-10)
+Report: `check-chaffee-county-2026-12-10-r1.md`. 2 serious, 8 minor, 5 notes-only. Hashes, quotes (12 planted near-misses absent) and parents pass.
+
+Applied by Claude Code with the checker's script: 20 field edits in 6 rows and 3 citation edits. A diff confirmed only Chaffee County rows changed; `check-local.py` OK. (Glendale city's draft was committed first, separately.)
+
+**Serious:**
+- **Open burning:** the ordinance's class 2 petty offense and six months' jail against 30-15-402(1)'s civil infraction and 30-15-201(1)(b). Claude Code read 30-15-201: leaving a campfire unattended is "a petty offense", or a class 2 misdemeanor in a forested or grassland area. Now for the courts, as in Logan County's row.
+- **Short-term rentals:** section 2's exemptions for approvals and agreements that contemplate short-term rentals, and that those units still meet the use standards.
+
+**Minor:**
+- **Short-term rentals:** the cap covers the unincorporated county, and the Board can change it by a resolution approved by November 1.
+- **Open burning:** a "permanent" fire ring; 8.D reaches all open burning, so call Dispatch; "grinding metal".
+- **Camping:** no "only"; the permit's full list of conditions.
+- **Dogs:** "bi-annually" unsettled; the harboring definition.
+- **Lodging tax:** the county's own words on 1A; its page still gives 1.9% (December 2026); nothing about 1A's result.
+- **Heaters:** IMC 903.3's deletion.
+
+**Can be VERIFIED after round 2's reads:** lodging tax, dogs, open burning, septic, weeds, property maintenance code, heaters.
+
+**Wait on currency:** short-term rentals, ADUs, camping and trash wait on the Board's agendas and minutes since September 16, 2025, on the CivicClerk portal (JavaScript only, not blocked). Next pass: read them in Chrome. If nothing amends the code, the rows close on the September 16, 2025 text.
+
+Round 2 follows.
