@@ -4831,3 +4831,34 @@ Leads:
 - IRC R309 exception 3.
 - The event-rental exclusion.
 - The mislinked Ord. 25/2025.
+
+### Brighton: round 3, rule 80 reads, VERIFIED (partial) (2026-12-10)
+Report: `check-brighton-2026-12-10-r3.md`. 0 serious, 4 minor. All 4 were applied with the checker's script: 7 field edits on 3 rows and 1 citation line added. A diff confirmed only Brighton rows changed.
+- **Vehicles:** the title now reads "Limits on Trucks, Trailers and Equipment". A new sentence says that the page's "any truck, tractor, trailer", read literally, reaches any truck or trailer while the weight limit exempts RVs. The city code's wording controls, so ask the city first.
+- **Junk:** the title and a lease sentence now say "Not Left Outside".
+- **Watering:** the sod permit's own schedule is added: 10 minutes a watering, and no watering from 10 a.m. to 6 p.m. from the third week.
+- **Snow:** a READ line is added for the 50/50 page that prints 12-8-20.
+
+**Rule 80 reads by Claude Code, all matching the saved pages:**
+- Code Enforcement, Chapter 10 ("No person shall park, keep or store any truck, tractor, trailer, ... on private property in a residential zone except while the driver is making deliveries").
+- Code Enforcement, Chapter 8 ("cannot be left outside on any residential property").
+- Watering Restrictions, sod permits ("In no case shall each individual event exceed 10 minutes"; weeks three to six, "not permitted between 10 a.m. and 6 p.m.").
+- The 50/50 page's 12-8-20 ("the owner (or his or her tenant)").
+
+**Spot-check, all matching:**
+- Snow "within 24 hours of any snowfall".
+- Graffiti "no later than seven days".
+- "The owner of a property is the one ultimately responsible for the utility bill".
+- The 3.75% sales tax.
+- The 3% lodging tax.
+
+All 12 rows are VERIFIED (inactive), and their READ citation lines too. The 12 LEAD lines stay. The unit is partial: the rows rest on the city's own pages and handouts, as Commerce City's do. The Municipal Code and the LUDC weren't searched (needs-taylor item 41), and when they are read, every row is rechecked. No flag is proposed.
+
+Leads:
+- **Targeted fix:** `edu-municipal-utility-lien-co` (state parent). Its notes read C.R.S. 38-12-103(1)(b)(III) as why the lease must list utility charges. But (1)(b)(II), "Nonpayment of utility charges", stands on its own, and only (III) needs the lease to list a charge. The round 3 report proposes the fixed notes and optional body wording. Brighton's utility row copies the parent and follows it if the parent changes.
+- **Home rule citation:** four rows say Brighton is home rule but have no citation line for it.
+- **Utility Billing page:** has no citation line.
+- **Chapter 10:** if it says "truck tractor", the vehicles sentence can come out.
+- **Handout dates:** taken from PDF metadata.
+- **50/50 program:** whether a rental qualifies.
+- **Beekeeping:** the beekeeping practices.
