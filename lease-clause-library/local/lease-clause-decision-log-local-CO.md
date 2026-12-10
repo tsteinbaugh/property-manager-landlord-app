@@ -4407,3 +4407,24 @@ Applied by Claude Code with the checker's script (7 fields in 2 rows and 1 citat
   - "so under that section either home may be rented".
 
 Leads: C.R.S. 12-28-101(8) (still a LEAD); the census places' 2020 populations; the rest of the DSR; IPMC chapter 1; which parking districts are in force; 30-15-401(2)(a)(I).
+
+### Montrose County: round 3, rule 80 reads, 10 rows VERIFIED (2026-12-10)
+- **Round 3** (`check-montrose-county-2026-12-10-r3.md`): 0 serious, 4 minor. Round 2's edits are in place word for word. All 63 hashes match, 66 quotes and figures were found, and 38 of 39 planted near misses were absent. The 39th is a "five (5) years" elsewhere in the zoning rules, outside the short-term rental section.
+  - Applied by Claude Code with the checker's script (8 field edits in 4 rows, 2 citation lines; `check-local` OK).
+  - The fixes: the grow row's multi-home lot question is for the courts; the barking exception's breeding facilities, hospitals and their condition; the Board's delegation and ratification of a Sheriff's ban (3.7); the workforce-housing citation III.B.2.c(1) and the use tables.
+- **Rule 80 reads** (Claude Code, against the saved county text): barking 8.7; fire ban 3.7; zoning III.B.2.c(1) to (3).
+  - One correction made at the read: the fire ban row had said the Sheriff may declare "a ban for no longer than the current calendar year". 3.7 limits the delegation, not the ban: "at no time shall the delegation extend beyond the current calendar year". The row now says "under a delegation that can't extend beyond the current calendar year".
+- **Spot-check:** all match.
+  - Short-term rental registration "valid for three (3) years" and "not transferable".
+  - OWTS "jointly and severally responsible".
+  - Ordinance 2017-01's "maximum of twelve (12) plants".
+  - Ordinance 2023-01's "within twenty-one (21) days".
+  - The fire ban's "not more than one thousand dollars".
+- **Result:** all 10 rows VERIFIED (inactive), last_checked 2026-12-10; their 35 READ citation lines VERIFIED (2 LEAD lines unchanged); places-CO.csv next step marked done.
+- **Leads:**
+  - County sales taxes on stays under 30 days.
+  - Fire ban 3.6 and 4.4.
+  - Rubbish 5.2.b.
+  - Resolutions 10-2026 and 22-2026.
+  - The 2018 IPMC base text.
+  - When Montrose, Olathe, Nucla and Naturita are researched, point to the county's septic row (county-wide).
