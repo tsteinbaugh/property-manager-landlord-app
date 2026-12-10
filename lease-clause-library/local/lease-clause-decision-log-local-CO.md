@@ -4550,3 +4550,125 @@ Leads: the 2021 IPMC 401.2; the short-term rental page's own 30-day mismatch; th
 - **Overlap with Boulder County:** the county's rows (STR, ADU, household definition, home grow, rubbish and weeds, meth, septic, pet limit) cover only unincorporated land, so none applies inside Lafayette. Boulder County levies no county lodging tax (`county-lodging-taxes-2026-12-02.md`), so Lafayette's 2 percent is the only local lodging tax; the 1.335 percent county sales tax is state-collected and not in the row.
 - **Checks:** `check-local.py` OK; appends byte-exact (each file's earlier bytes unchanged, one append-mode write each; local-clauses 20 fields LF, citations 10 fields CRLF); `places-CO.csv` line 39 the only line changed.
 - **Queue:** `places-CO.csv` line 39 set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). `needs-taylor.md`: Lafayette's code on Municode, folded into the item 38/39 ask.
+
+### Brighton: drafting (2026-12-10)
+- **Source (the only basis):** the City of Brighton website (www.brightonco.gov, CivicPlus), saved by the shell 2026-12-10T07:43-08:04Z (UTC; night of 2026-12-09/10 local), one request at a time with a 6-second pause plus transfer time, 3 tries with back-off (none needed) (`~/local-corpus-build/CO/brighton/tools/fetch.sh`, resumable; `fetch-log.tsv`; URL, time, HTTP code and SHA-256 of every file in `SOURCES.txt`; `MANIFEST.sha256`): 110 files with HTTP 200. Among them: the site map; the Municipal Code, Codes & Information, Code Enforcement and Community Services Unit pages; the Building Code Editions sheet; the alarm and fire-pit handouts; the Permitting and Inspections pages; the Utility Services & Rates, Tenant Accounts and Utility Billing pages; the 2026 fee resolution (Resolution No. 2025-76) and the 2026 rates attachment; the proposed 2027 fee resolution (Resolution 2026-91); the Sales Tax, Sales Tax & Business Licensing and Business Licensing pages; the Watering Restrictions page; the Urban Agriculture handout; the ADU page, guide and table; the 50/50 sidewalk page; Marijuana Licensing with Ordinance No. 2439; and the Legal Notices page with ten 2026 ordinances (Nos. 2512-2521) and hearing notices. Text in `txt/` (`tools/totext.py`: CivicPlus main content; `pdftotext -layout`). No Chrome used.
+- **Blocks:**
+  - **Municode (refuses the shell; Chrome not tried).** Every Municipal Code link on the city's site goes to library.municode.com/co/brighton, including the Land Use and Development Code (Article 17) and chapter 15's building code amendments. One request gave HTTP 403 (07:58:00Z). Logged and left: no retry, no other Municode URL, no user agent change, no data endpoint.
+  - **Sign-in pages.** The city's LUDC page (/3299) and Building Division Resources page (/3190) serve the CivicPlus sign-in page. Saved as served, not worked around.
+  - **Search and archive.** The five site-search result pages (/Search/Results) are script-loaded shells with no results in the HTML. The Archive Center shows "There are no Archive items at this time."
+- **Text layers:** 12 PDFs have no text layer (scanned).
+  - OCR'd whole (`tools/ocr.sh`, tesseract, `ocr/`): Ordinance No. 2514 (LUDC articles 1 and 11, administration and definitions; nothing on family, household, rentals or short-term rentals) and No. 2518 (flood control district).
+  - Page 1 OCR'd, enough for each title: Nos. 2512, 2513, 2516, 2517, 2519, 2520 and 2521 (a zoning map amendment, youth members of the sustainability board, two Bromley Park PUD amendments, a one-year data center moratorium, parks and open space, the East Ridge Addition PUD).
+  - Not OCR'd (titles show no rental subject): No. 2515 (77 pages; the Legal Notices title begins "Authorizing The"), the amended 2026 fee resolution (No. 2025-87) and the affordable housing expedited review policy. Recorded as unread.
+  - No HTML page is under 20 words except the sign-in pages, the search shells and the empty Archive page.
+- **Currency:** the Municipal Code's own currency can't be read. The legal notices list ordinances through No. 2521 (late 2026) and hearings on LUDC amendments to Articles 4 and 11 (Planning Commission, December 10, 2026; zoning districts, uses and definitions). The Building Code Editions sheet gives the 2021 I-codes, with revisions effective January 1, 2023, and NEC 2023. The 2026 fee resolution was resolved October 21, 2025. The alarm (2017), fire-pit (2014) and urban agriculture (2015) handouts are older than the current codes; the dates are from PDF metadata and the fire-pit form number.
+- **Search:** the 16 `subjects-CO.csv` patterns, line by line, over 119 text files (`tools/search.py`, from the Commerce City build, `python3 -I`; `derived/search-2026-12-10.csv` and `.out`).
+  - Counts: rent-control 0, rental-licensing 0, short-term-rental 5, occupancy-zoning 27, housing-code 28, pests-health 17, nuisance-crime 28, property-upkeep 130, animals 10, parking-towing 36, discrimination 40, tenant-protection 72, fees-taxes 31, smoking-cannabis 240 (195 in Ordinance No. 2439, marijuana businesses), building-energy 7, other 23.
+  - Control `zzqqxx` 0 in all 119 files. Every known positive matches its pattern. Own-text positive: the short-term-rental pattern matches the Sales Tax page's "lodging tax" lines.
+  - Every rental, lease, tenant, landlord and occupancy hit was read:
+    - Tenant: the Tenant Accounts page, which became a row.
+    - Fee resolutions: application, late and security-deposit fees for city permits and licenses; "a lease or rental receipt" as proof of residency.
+    - Marijuana ordinance: a lease as proof of the business premises.
+    - Discrimination: the city's employment and services anti-discrimination pages and the municipal court's immigration order.
+    - Occupancy: ADU fee waivers and the ADU guide.
+- **Findings:**
+  - The owner is ultimately responsible for city utility bills, even on a tenant account, with lien and disconnection.
+  - A 3 percent lodging tax on top of the 3.75 percent sales tax.
+  - Sidewalk snow within 24 hours, and sidewalk repair on the owner (or tenant) under 12-8-20.
+  - Weeds under 6 inches, alley included; junk, trash, brush and appliances kept off residential yards; graffiti removed within 7 days.
+  - Vehicle rules.
+  - Poultry and bees at single-family detached homes only, a tenant needing the owner's written agreement.
+  - The 2026 Stage 1 watering restrictions, with fines by tap size.
+  - Smoke and CO alarms when permitted work is done.
+  - The 2021 codes, including the IPMC, an emergency-repair permit by the next business day, and inspectors needing an adult present.
+  - Fire-pit limits.
+  - Nothing found, in what was saved, on rent, rental licensing or registration, rental inspections, occupancy limits, short-term rental licensing, source of income or other landlord-tenant rules. The 2026 and 2027 fee resolutions list no short-term rental or rental license fee. The Municipal Code itself wasn't read.
+- **Rows drafted (12, all LANDLORD_EDUCATION, NEEDS_REVIEW, inactive, ADDS, jurisdiction 0808675; 38 citation lines, 26 READ and 12 LEAD, all NEEDS_REVIEW):**
+  - `edu-utility-owner-liable-brighton` (municipal-utility-lien; parent `edu-municipal-utility-lien-co`; REQUIRED).
+  - `edu-lodging-tax-brighton` (rent-tax; parent `edu-rent-tax-co`; REQUIRED/CONDITIONAL).
+  - `edu-sidewalk-snow-brighton` (snow-removal; parent `snow-removal`; REQUIRED).
+  - `edu-sidewalk-repair-brighton` (landlord-maintenance; parent `landlord-maintenance`; REQUIRED).
+  - `edu-weeds-brighton` (landscaping-irrigation; parent `landscaping-irrigation`; REQUIRED).
+  - `edu-junk-graffiti-brighton` (nuisance; parent `edu-nuisance-co`; REQUIRED).
+  - `edu-vehicles-brighton` (parking-vehicle-rules; parent `parking-vehicle-rules`; PROHIBITED).
+  - `edu-chickens-bees-brighton` (pet-policy; parent `pet-policy`; CONSTRAINED).
+  - `edu-watering-restrictions-brighton` (landscaping-irrigation; parent `landscaping-irrigation`; CONDITIONAL/REQUIRED).
+  - `edu-smoke-co-alarms-brighton` (alarm-duties; parent `edu-alarm-duties-co`; CONDITIONAL/REQUIRED).
+  - `edu-property-maintenance-code-brighton` (landlord-maintenance; parent `edu-habitability-operational-duties-co`; REQUIRED).
+  - `edu-fire-pits-brighton` (fire-safety-grilling; parent `edu-fire-code-standard-co`; CONSTRAINED).
+  - Wording reused from VERIFIED rows:
+    - the nuisance-notice sentence (31-15-401(1)(c) and home rule "for the courts") from Commerce City;
+    - the snow-clause paragraph from Thornton, without its first sentence;
+    - the cut-off-service sentence from Loveland;
+    - the C.R.S. 38-45-104 paragraph from Larimer County;
+    - the landscaping clause sentence from Greeley.
+  - Statutes read in the saved 2026 C.R.S.: 31-15-401(1)(c); 38-45-104(1) to (4).
+  - Quotes: 19 double-quoted passages (12 characters or more) in titles and bodies were machine-checked against the saved city text (txt/, ocr/, plus each PDF's plain `pdftotext` reading order) and C.R.S. titles 31 and 38. Whitespace, case and typographic quotes were normalized (`python3 -I`, scratchpad script). All 19 were found.
+  - Planted negatives, none found while every true twin was found (16 pairs):
+    - snow: 24 hours made 48;
+    - graffiti: seven days made ten;
+    - lien fee: $30 made $50;
+    - disconnection fee: $45 made $55;
+    - lodging tax: 3% made 5%;
+    - sales tax: 3.75% made 4.75%;
+    - drought restrictions: April 7 made April 17;
+    - watering fine: $125 made $150;
+    - written agreement from the owner made written permission from the city;
+    - hives: 15 feet made 25;
+    - recreational fires: 25 feet made 35;
+    - weeds: 6 inches made 8;
+    - vehicles: 8000 pounds made 10000;
+    - emergency permit: next business day made three business days;
+    - 12-8-20: "owner (or his or her tenant)" made "the city";
+    - the owner made the tenant as responsible for unpaid utility bills.
+  - Checks: `check-local.py` OK. Every record parses to the right count: `local-clauses-CO.csv` 20 fields (589 records, LF), `citations-local-CO.csv` 10 (2,313 records, CRLF). The appends are byte-exact (each file's earlier bytes compared unchanged). `places-CO.csv` line 41 is the only line changed.
+- **Judgment calls:**
+  - **Rows resting on city pages and handouts.** Nearly all of Brighton's code text that reaches the public is the city's own summary on its pages: the Community Services Unit page for weeds, junk, graffiti, sidewalks and parking, plus handouts and fee resolutions. Only 12-8-20 is quoted as code text. Each row cites the page, and the chapter on Municode is a LEAD. Bodies say where a page doesn't name who is liable (snow) instead of guessing; the cautious course is given.
+  - **Sidewalk repair, 12-8-20.** The quoted code says "the owner (or his or her tenant)", while both city pages put repair on the owner. Both are stated, with the cautious course of treating repairs as yours.
+  - **Watering restrictions.** These are seasonal and adopted by the council for 2026 (April 7 to November 15). The row is CONDITIONAL/REQUIRED, gives the 2026 terms with their dates, and tells the landlord to check each spring. Who is fined isn't stated beyond tap size, so the row says the rules apply to whoever waters.
+  - **Lodging tax.** The pages give the 3 percent rate and the separate return, not the definitions or any 30-day exemption. The row says the terms are in the city's tax code and gives the cautious course. No short-term rental license program was found on the pages or in the fee resolutions, so no STR row; the business-license sentence is the page's general rule only.
+  - **Alarm and fire-pit handouts.** These predate the 2021 codes the city now enforces. The rows rest on the handouts and say the code (as amended) controls; the 2021 IRC and IFC texts and chapter 15 are LEADs.
+  - **Property maintenance code.** Brighton enforces the 2021 IPMC, but its amendments (chapter 15) and the base text aren't saved. So no heat, screen or occupancy standard is stated; the row gives the adoption, the emergency-permit rule and the inspection access rule, and tells the landlord to get the amendments.
+  - **Not drafted:**
+    - ADUs: the guide and table give construction and size rules only (one ADU per lot with a compliant detached house or duplex, the 1,200-square-foot cap, HUD or state-certified factory-built units), with no owner-occupancy or rental rule.
+    - Marijuana: Ordinance No. 2439 is business licensing; home grows aren't on the pages.
+    - Trash: the city's drop-off page sends residents to "your home trash removal company"; no hauler or container rule was saved.
+    - Noise: construction hours 6 a.m. to 9 p.m. (8-32-50, cited on the Codes page) are not a rental rule.
+    - Mosquito, floodplain and lead service line pages: programs, not rules.
+    - The anti-discrimination pages: city employment and services, not housing.
+    - The municipal court's immigration order.
+    - Help for Homes and the Minor Home Repairs program: owner-occupant programs.
+- **Proposed "Exception due to local rule" flags:** none. `edu-alarm-duties-co` already sends landlords to local codes. `edu-municipal-utility-lien-co` already says a home rule city may have its own billing and shut-off rules. `edu-nuisance-co` and the lease-clause parents state no silence.
+- **Questions for the checkers:**
+  1. Are rows resting on the city's Community Services Unit page summaries (with the chapter as LEAD) acceptable at VERIFIED, as Commerce City's were? Should any wait for the Municode text?
+  2. Sidewalk repair: the "owner (or his or her tenant)" reading and the cautious course.
+  3. Snow: is "the page doesn't say whether the owner or the occupant must do it", with the cautious course, the right way to handle an unnamed duty?
+  4. Utility row: is "Unpaid utility bills may result in a lien on the property and/or water service disconnection", stated as the form's words, enough without 13-4-110? Is the special district sentence right against the state row?
+  5. Watering row: is CONDITIONAL/REQUIRED and "Check the page each spring" right for a restriction whose 2026 term has ended?
+  6. Alarm row: did any condition from the handout get dropped or widened (the CO trigger for any permitted work; the smoke trigger and its exceptions)?
+  7. Vehicles: the reading of the page's double-negative RV sentence.
+  8. Any "may"/"must" placement that flips the meaning, any "and"/"or" changed, and any exception dropped.
+- **Leads (no row; an unsaved source would be the only basis):**
+  - The Brighton Municipal Code and Charter on Municode (refuses the shell; Chrome or a download from Taylor):
+    - chapter 3 (sales and lodging tax: definitions, 30-day exemption, penalties);
+    - chapter 6 (animals, pet limits, licensing; Ordinance No. 2199);
+    - chapters 8 and 9 (weeds, refuse, junk, graffiti: notice, abatement, assessment, penalties);
+    - chapter 10 (parking);
+    - chapter 12 (sidewalks, 12-8-20, snow);
+    - chapter 13 (water: 13-4-100, -110 lien, -120 shutoff; drought stages);
+    - chapter 15 (the 2021 IPMC, IRC and IFC adoptions and amendments: heat, screens, occupancy);
+    - 8-32-50 (noise);
+    - the general penalty;
+    - any short-term rental, rental license or home-grow provision;
+    - Article 17, the LUDC: family definition, use tables, ADUs, short-term rentals.
+  - Pending LUDC amendments to Articles 4 and 11 (Planning Commission December 10, 2026): text not published on the notice.
+  - Ordinance No. 2515 and the amended 2026 fee resolution (scanned, not OCR'd).
+  - The Greater Brighton Fire Protection District's rules.
+  - The South Beebe Draw Metropolitan District's storm drainage fee and lien.
+- **Overlap with Adams and Weld counties:** Brighton sits in both counties, most of it in Adams. The rows cover the City of Brighton only.
+  - Adams County's VERIFIED rows reach only unincorporated land. Its fire code row itself says Brighton has its own fire code. Its building, property maintenance, short-term rental, ADU, parking district and dog rules don't apply inside the city.
+  - Weld County's rows are likewise for unincorporated Weld.
+  - The city's licensing page warns that "having a Brighton mailing address does not necessarily mean that the location is within the Brighton City limits". The rows say "In Brighton" for the city, and a property with a Brighton address outside the limits takes the county's rows instead.
+  - Nothing from either county was used here.
+- **Queue:** HAS_RULES in `places-CO.csv` line 41 (home_rule, code_source, code_url, checked_date 2026-12-10, searched (PARTIAL), next_step filled). Next: check rounds on the 12 rows (at most 3), rule 80 reads, the place spot-check; the Municode leads in Chrome or by download (`needs-taylor.md` item 41).

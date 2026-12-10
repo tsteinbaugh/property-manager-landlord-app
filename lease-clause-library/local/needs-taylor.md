@@ -241,6 +241,13 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - 9 rows are drafted from what the city publishes itself: its 2025-2026 ordinances (ADUs, the 2026 building and property maintenance codes, wood burning, parking), the 2026 Lafayette Building Code, the festival STR resolution and city pages (decision log, "Lafayette: drafting"). What can't be read: the short-term rental code (26-14-22, chapter 55), the definition of family and any occupancy limit (chapter 26), the snow and nuisance sections (chapter 70), the sales and lodging tax chapter (110) and animals (chapter 25).
 - **Recommendation:** fold Lafayette into the item 38 ask: once Chrome can read Municode, the next session reads those chapters; otherwise a Municode download of them. **Depends on it:** moving the STR, lodging tax and snow rows past their check rounds on code text; a possible household or occupancy row.
 
+## 41. [Local law] Brighton's code is on Municode too (2026-12-10)
+- Brighton's Municipal Code, including its Land Use and Development Code (Article 17), is only on Municode. Every code link on the city's site goes there, and the shell got HTTP 403. Nothing was worked around, and Chrome wasn't tried (Municode has been refusing it, items 36 and 38).
+- 12 rows are drafted from what the city publishes itself (decision log, "Brighton: drafting"): its Community Services page summaries (weeds, junk, graffiti, sidewalks, parking), the utility and tenant-account pages, the fee resolution, the tax pages and the building division's handouts.
+- What can't be read: the lodging tax chapter (3), animals (6), nuisances (8, 9), parking (10), sidewalks and snow (12), water liens and shutoffs (13), the building and property maintenance code amendments (15), and the LUDC (family, ADUs, any short-term rental rule).
+- **Recommendation:** fold Brighton into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
+- **Depends on it:** checking the page-based rows against code text, and any household, short-term rental or heat row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
