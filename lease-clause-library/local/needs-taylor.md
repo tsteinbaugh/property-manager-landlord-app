@@ -497,6 +497,21 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Glenwood Springs into the item 38 ask.
 - **Depends on it:** closing the Glenwood Springs rows; some may close on the city's dated ordinances.
 
+## 60. [Local law] Fort Morgan's code is on Municode too (2026-12-10)
+- The Fort Morgan Municipal Code and Charter are only on Municode (library.municode.com/co/fort_morgan). One request got a Cloudflare challenge (HTTP 403). Nothing was worked around.
+- 9 rows are drafted from the city's ordinances (1281, 1320, 1331, 1337), handouts, forms and pages (decision log, "Fort Morgan city: drafting"):
+  - weeds; nuisances and junk; vehicles; building maintenance;
+  - sidewalk snow; trash rollouts; pet licenses;
+  - utility billing; contractor registration.
+- What's needed:
+  - the Charter; chapter 6 as codified;
+  - 7-1-20, 7-2-10, 7-2-20, 7-2-410;
+  - 11-1-40(a), (b), 11-2-10, 11-2-100;
+  - chapter 15; chapter 21 (21-1-90, 21-12-20, local amendments);
+  - the utility lien sections.
+- **Recommendation:** fold Fort Morgan into the item 38 ask.
+- **Depends on it:** closing the pets, snow, trash, utility and contractor rows. Weeds, nuisances, vehicles and building maintenance may close on the dated ordinances.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
