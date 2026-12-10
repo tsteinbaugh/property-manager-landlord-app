@@ -6956,3 +6956,24 @@ The checker read every Friday sentence under both readings and found each safe. 
 - The Kiowa sheriff's civil practice (Chrome).
 - The 15th JD notes tidy.
 - Any court whose pages omit a weekday without saying "closed".
+
+### Baca and Prowers: the 15th JD's December 24 and 31, 2026 noon closings (targeted fix, 2026-12-10)
+The VERIFIED Baca and Prowers rows (read December 5) predated the Judicial Branch's announcement that the 15th Judicial District's courts "will close at noon" on Thursday, December 24 and Thursday, December 31, 2026.
+
+**Drafter's fix** (`fix-baca-prowers-noon-2026-12-10.md`): 69 edits to 6 rows and 10 contacts.
+- Filing until noon on those days.
+- Returns, small claims and mailing count the noon closings.
+- Later years' December 24 and 31 are assumed closings for counting back only.
+- The general continuance rule replaces each county's own step.
+- Baca's tallies are recounted (equal to Cheyenne's model B, the National Day of Prayer included).
+
+**Checker round 1** (`check-baca-prowers-noon-2026-12-10-r1.md`): 1 serious, 3 minor. 14 more edits, to the two returns rows only. The checker's own calendar matches all 1,017 filing days, and its continuance test ran 145,760 cases with 0 misses.
+- **Serious:** Prowers's Tuesday 9:00 a.m. returns are set by the clerk, and nothing posted stops the clerk using an assumed noon-closing morning. So the row's "file on December 24, 2030" advice could leave no day for service. Now: don't file on December 24 or 31, 2030. The December 2030 examples and the notes tallies are restated (17 filing days with no Tuesday, not 26).
+- **Minor:**
+  - Prowers's December 2029 example now gives one service date (Friday, December 28).
+  - Working words ("this row", "in range") are removed from landlord text.
+  - Baca's mailing step now covers a filing the day before the National Day of Prayer.
+
+**Applied by Claude Code:** the drafter's edits with its script, then the checker's with the checker's script, both against the live files (Kiowa had been merged since the copies were made, so no full copy was used). The result matches the checker's copy on all 16 Baca and Prowers rows and all the contacts. Kiowa's 9 rows are untouched, and both check scripts pass.
+
+`last_checked` and `verification_status` are unchanged. Round 2 follows.
