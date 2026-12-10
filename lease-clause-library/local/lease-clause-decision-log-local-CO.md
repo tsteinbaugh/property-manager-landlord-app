@@ -6873,3 +6873,18 @@ Applied by Claude Code with `apply-alamosa-r3.py`, dry run first: 14 field edits
 - The Development Services page names "Short Term Rentals" with an application and waitlist, not a permit.
 
 **Where it stands:** the round 3 notes say rule 80 reads and the place spot-check come next. Those wait on reading the code: none of the 12 rows can be VERIFIED until the Municode sections and later ordinances in the round 3 report's table are read (item 51). They stay NEEDS_REVIEW and inactive.
+
+### Louisville city: round 2 applied (2026-12-10)
+Report: `check-louisville-2026-12-10-r2.md`. 1 serious, 3 minor, all in the new contractor row; the eight older rows and the m18 correction hold.
+
+Applied by Claude Code with `apply-louisville-r2.py`, dry run first: 7 field edits in `edu-contractor-license-louisville`, 2 citation lines edited and 1 READ line added (Ordinance No. 1895). `check-local.py` passes, and only that row changed.
+- **S1 (serious):** the row said the city is silent on owners doing their own work. Ordinance No. 1895's 5.12.010(C) answers it: homeowners residing onsite and working on their primary residence aren't contractors. That exemption doesn't reach a rental the owner doesn't live in. The cautious course stays, and the stop work order and the no-permit fee (5.12.135) are added.
+- **Title:** "Most Projects".
+- **Permit list:** adds foundation repair and private sewer and water repair.
+- **State plumbing sentence:** names the (6)(a)(I) appliance exemptions too.
+
+**Rule 80 read by Claude Code, matching:** Ordinance No. 1895 rendered from the saved PDF.
+- Page 1 is the clerk's affidavit of publication on May 23, 2025.
+- Page 2 prints 5.12.010(C) with "Homeowners residing onsite and doing work on their personal, primary residence are not considered contractors and are not required to obtain a contractor license" as unmarked text, against the row's owner paragraph.
+
+Round 3 is next.
