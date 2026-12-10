@@ -421,6 +421,24 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Evans into the item 38 ask, plus the council minutes page in Chrome.
 - **Depends on it:** closing all 10 Evans rows.
 
+## 56. [Local law] Sterling's code is on Municode too (2026-12-10)
+- The Sterling Municipal Code is only on Municode (library.municode.com/co/sterling): one request got a Cloudflare challenge (HTTP 403). Nothing was worked around.
+- The city's permit and license forms were "pulled from the site due to ADA compliance".
+- 10 rows are drafted from city pages, newsletters and council packets (decision log, "Sterling city: drafting"):
+  - contractor licenses (rentals must use a city-licensed contractor);
+  - sidewalk snow; weeds; nuisances;
+  - pets and chickens; trash; watering days;
+  - open burning; utility billing; short-term rentals.
+- What's needed:
+  - 1-15, 2-243, 12-23;
+  - 11-20, 17-22, 21-26;
+  - chapters 4, 11, 16 and 21;
+  - Appendix A 402, 502, 703 and 714;
+  - Resolution 4-2-12;
+  - the contractor and fire-code sections.
+- **Recommendation:** fold Sterling into the item 38 ask.
+- **Depends on it:** closing all 10 Sterling rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
