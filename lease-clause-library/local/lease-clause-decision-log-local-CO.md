@@ -6206,3 +6206,19 @@ Applied by Claude Code with the checker's script: 24 field edits on 7 rows and 3
 - **Citations:** section 6.3 added.
 
 Round 2 follows.
+
+### Logan County: round 2 applied (2026-12-10)
+Report: `check-logan-county-2026-12-10-r2.md`. 0 serious, 7 minor. Round 1's edits hold apart from three wording slips. Hashes, quotes and the page images (use grid pages 2 and 3, NCHD Appendix A) pass.
+
+Applied by Claude Code with the checker's script: 14 field edits on 5 rows, with no citation changes. A diff confirmed only Logan County rows changed; `check-local.py` OK.
+
+**Fixes:**
+- **Section 10.2:** the Zoning Administrator's discretion is restored.
+- **Accessory row:** 7.5.O and P are restated without "only", with their conditions kept; the title now says the RM district is the only district where it is allowed by right (6.3 PUDs).
+- **Fire row:**
+  - 06-01 9.3's farm-burning conditions are restored.
+  - No charcoal grill in Stage II without the Sheriff's written authorization.
+  - The petty offense versus civil infraction penalty is for the courts (30-15-402(1)).
+- **Notes:** the open checker items are recorded with their answers.
+
+The right-to-farm row stays out of review; it will be dropped at wrap-up. Round 3 follows.
