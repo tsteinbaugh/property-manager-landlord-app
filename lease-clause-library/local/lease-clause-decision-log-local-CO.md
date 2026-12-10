@@ -7375,3 +7375,22 @@ Applied by Claude Code with `apply-sterling-r1.py`, dry run first: 19 field edit
 - The checker's view: only the short-term rental row may close once round 2 holds; the other nine wait on item 56.
 
 Round 2 is next.
+
+### Evans city: round 2 applied (2026-12-10)
+Report: `check-evans-2026-12-10-r2.md`. 0 serious, 7 minor. Round 1's edits hold.
+
+Applied by Claude Code with `apply-evans-r2.py`, dry run first: 12 row field edits (2 bodies, 2 titles, 8 notes), 5 citation notes. `check-local.py` passes; only Evans rows changed.
+- **Registered offenders:** "a recreation center (a recreation or sports center)", as 9.29.020 defines it.
+- **Contractor title:** "Building Permits".
+- **Inoperable vehicles title:** one per property, in a garage or other building, or under restoration behind a privacy fence.
+- **Trash:** brush "which includes".
+- **Notes:**
+  - the lodging row's stale phrase is gone;
+  - four LEAD lines call the code read residual risk;
+  - the Sex Offender Information page's dated announcement (Dec. 17, 2025) is recorded as currency evidence for 9.29.
+
+**Rule 80 read by Claude Code, matching:** the OCR of Ordinance 752-21 (derived/), 9.29.020: "means a publicly owned recreation or sports center".
+
+**The checker's view:** the same five rows can be VERIFIED once round 3 holds: registered offenders, property maintenance code (an edition fact only), contractors, utility billing, lodging. Watering, trash/weeds, snow, vehicles and pets wait on item 55; Ordinance 837-25 is a lead for that read.
+
+Round 3 is next.
