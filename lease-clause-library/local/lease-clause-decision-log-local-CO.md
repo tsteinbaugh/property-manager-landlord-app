@@ -4466,3 +4466,23 @@ Leads: the 2021 IPMC 401.2; the short-term rental page's own 30-day mismatch; th
   - The census places' 2020 populations.
   - The rest of the DSR; IPMC chapter 1.
   - Which parking districts are in force.
+
+### Commerce City: round 3, rule 80 reads, 10 rows VERIFIED (2026-12-10)
+- **Round 3** (`check-commerce-city-2026-12-10-r3.md`): 0 serious, 4 minor. Round 2's edits are in place word for word. All 120 hashes match, all 35 quotes were found, 25 planted near misses were absent, and every citation line parses to 10 fields.
+  - Applied by Claude Code with the checker's script (4 edits on 3 rows; `check-local` OK).
+  - The fixes: 9-3904(c)'s "any tax, fee, interest or penalties"; 9-3903(d), no running a rental after its license expires unless a complete renewal is under review; the grow handout's "other flammable, combustible or hazardous material"; the snow rule's exception for the city's employees and agents.
+- **Rule 80 reads** (Claude Code, against the saved text): 9-3904(c), 9-3903(d), the handout and the Hazardous Sidewalk page. All match.
+- **Spot-check:** all match.
+  - IPMC 602.3 as amended: September 15 to May 15, 68°F.
+  - The tax code's 4.5%.
+  - Weeds: eight inches.
+  - Snow: within 24 hours.
+  - 9-3904(b).
+- **Result:** all 10 rows VERIFIED (inactive), last_checked 2026-12-10; READ citation lines VERIFIED (LEAD lines unchanged); places-CO.csv marked done (partial).
+  - The Municipal Code on Municode, the general penalty, chapter 5's occupancy standards, chapter 6's nuisance article and Ordinances 2737-2739 (ADUs, family, occupancy) wait on needs-taylor item 39.
+  - The two proposed flags (stove, heat) are in round 1's section.
+- **Leads:**
+  - The short-term rental page's food-service ban.
+  - Snow Guardians' "other conditions".
+  - Three style nits.
+  - The 2021 IPMC 401.2.
