@@ -7074,3 +7074,22 @@ With the revised 81 edits, no court misses the statute's day on any reading the 
 - December 24, 2026 closures not mentioned in 10 counties' rows.
 - Jackson under reading B.
 - Columbus Day's "for the courts" wording.
+
+**Check round 2:** `check-continuance-step-2026-12-10-r2.md`. 0 serious, 4 minor. The checker built its own simulator: every weekday through 2030, every reading, further closures. It found no misses at Meeker, Rangely, Sedgwick, Mineral, Custer or San Miguel, and every stated date matches.
+
+Applied by Claude Code (`apply_r1.py` on a copy first, "ok 8"; rule and notes on 4 rows; contacts byte-identical; both check scripts pass):
+- **Rio Blanco:** the row no longer says as fact that Rangely is closed Mondays and Fridays.
+- **Custer returns:** the opening hours sentence, and the note's Wednesday wording.
+- **San Miguel returns and small claims:** dated notes.
+
+**Rule 80 reads by Claude Code:**
+- **Rangely:** the location page posts hours for Tuesday-Wednesday and Thursday morning only, so Mondays and Fridays are unposted. Matching.
+- **Custer:** the county page says the clerk's office "will be closed Wednesdays", gives hours "Monday, Tuesday & Thursday", and allows faxing "on Wednesday or Friday". Round 2's "closed Wednesdays and Fridays" said more than the page, so Claude Code narrowed it to the page's words, with a dated note.
+- **The statute:** C.R.S. 24-11-110 and 24-11-101(2) were read earlier today.
+
+**The fix is closed.** The rows stay VERIFIED.
+
+**Leads:**
+- Custer and Park have no general continuance step, only dated ones.
+- Other Rio Blanco rows may also say Rangely is closed Mondays and Fridays.
+- The notes say "four" further weekdays were tested; both rounds tested six.
