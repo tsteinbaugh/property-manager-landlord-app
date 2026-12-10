@@ -305,6 +305,19 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** read the county's pages in your Chrome through Claude in Chrome one page at a time, or download those PDFs into `~/local-corpus-build/CO/otero-county/raw/`. Do it together with Morgan County and Fountain, which wait on the same block.
 - **Depends on it:** every Otero County row.
 
+## 49. [Local law] Glendale's code is on eCode360, which refused the shell (2026-12-10)
+- The Glendale Municipal Code is only on eCode360 (ecode360.com/GL4460); the city's own code link points there. One plain request got HTTP 403 at 2026-12-10T16:01:56Z, and nothing was worked around.
+- 12 rows are drafted from the city's own pages, FAQs, news posts and posted ordinances (decision log, "Glendale city: drafting"). Every row waits on the code text.
+- What's needed:
+  - the general penalty and court-of-record provisions;
+  - chapters 3.20 and 3.27 (sales and lodging tax, and the current rate);
+  - Title 13 (water and sewer billing and liens, 13.06);
+  - 15.04 with Ordinance No. 1 of 2026's code amendments;
+  - Title 17 (PUD zoning, dwelling and residential definitions, any occupancy or ADU rule);
+  - animals, fireworks, towing, snow and sidewalks, solid waste, cross-connection and nuisance.
+- **Recommendation:** read eCode360 in your Chrome through Claude in Chrome one page at a time (it may need the same test as Municode, item 38).
+- **Depends on it:** closing all 12 Glendale rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
