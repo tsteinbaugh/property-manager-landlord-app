@@ -6737,3 +6737,25 @@ What changed:
 **Scalpel fix to the c1 lead:** the same narrow "12-155-118(2)" cite was widened to "(2), (6)" in `edu-contractor-license-englewood` and `-arvada` (both VERIFIED) and `-glendale` (in review), each with a dated notes sentence. The sentence they cite was already right under (6)(a). Frederick's freeze row already cites (6)(a)(II) separately.
 
 Round 3 is next. No row can be VERIFIED until its Municode sections are read (item 50).
+
+### Alamosa city: round 1 applied (2026-12-10)
+Report: `check-alamosa-2026-12-10-r1.md`. 0 serious, 13 minor.
+
+Applied by Claude Code with `apply-alamosa-r1.py`, dry run first: 41 field edits in all 11 rows (title, bodyText, notes), 8 citation lines edited and 1 added (Ordinance No. 12-2020, named in the Water Efficiency Plan). `check-local.py` passes, and the id diff shows only the 11 rows.
+
+What changed:
+- Research wording restated in 9 bodies.
+- Fine schedule page numbers corrected.
+- The dog row points to chapter 3, not misprinted section numbers.
+- **Lodging:** treat the county's 2% lodging tax as applying in the city (DR 1003 lists no town left out) unless told in writing the city levies its own.
+- **Water:** Ordinance No. 12-2020 named.
+- **Burning:** no charcoal or wood grill during a red flag warning; the recycling center and green-toter conditions restored.
+- **Short-term rentals:** the course covers any stay that isn't an ordinary lease; "the city's approval".
+- **Utility billing:** "If you are moving to Alamosa" restored.
+- **Titles:** the home-grow title drops "Odor"; the IPMC title says it is a plan-submission handout.
+
+Left for the drafter before round 2:
+- m12: a contractor licensing and permit row from the saved Contractor's License Application and 2023 fee schedule.
+- m13: the log names "7-1 OVERCROWDING" as considered, and Ordinance No. 12-2020 in the water entries.
+
+No row can be VERIFIED until the Municode sections and later ordinances are read (item 51).
