@@ -6108,3 +6108,21 @@ Report: `check-routt-county-2026-12-10-r1.md`. 3 serious, 9 minor.
 **The proposed offender flag** on `edu-no-sex-offender-occupancy-rule-co` fits the flag rule, matching Jefferson County and Lakewood. Not applied; a lead for wrap-up.
 
 Round 2 follows.
+
+### Routt County: round 2 applied (2026-12-10)
+Report: `check-routt-county-2026-12-10-r2.md`. 0 serious, 3 minor. Every round 1 edit was read against its source and found correct.
+
+Applied by Claude Code with the checker's script: 3 body edits and 2 citation lines. A diff confirmed only Routt County rows changed; `check-local.py` OK.
+- **Dogs:** the control definition's item 2(i)(iv), nuisance barking.
+- **Camping:** commercial camping in C is by right with a site plan review (2.22.G.2.g).
+- **Citations:** 2.32.A, 2.22.G.2.f and g.
+
+Rule 80 reads by Claude Code, matching:
+- **Dogs:** the new clause against Resolution 07-026 section 2(i), "(iv) A dog whose owner prevents the dog from nuisance barking."
+- **Camping:** the bullet.
+
+**Leads:**
+- Section 2.34.B.1 points to 2.32.B, apparently meaning 2.33.B.
+- The fire row's Stage One "Allowed" list leaves out exemptions 2, 5, 6 and 8, none of them a tenant use.
+
+Round 3 follows.
