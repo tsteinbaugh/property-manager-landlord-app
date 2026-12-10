@@ -236,6 +236,11 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - The city's site also began answering HTTP 503 after about 20 requests, more often as the night went on; 15 files weren't saved (among them Ordinance 2648, the short-term rental zoning rules). The next session retries those from the city's site. Nothing for Taylor there.
 - **Recommendation:** fold Commerce City into the item 38 ask: once Chrome is updated, the next session reads chapters 1, 5 (articles V and XVIII), 6, 9 (article I), 12-6012 and the accommodations tax chapter on Municode in Chrome. If Municode still refuses Chrome, the ask is a Municode download of those chapters. **Depends on it:** moving Commerce City's rows past their check rounds with the code text read; a possible occupancy-standards row.
 
+## 40. [Local law] Lafayette's code is on Municode too (2026-12-10)
+- Lafayette's Code of Ordinances is only on Municode; the city's Municipal Code pages redirect there, and the shell got HTTP 403. Nothing was worked around, and Chrome wasn't tried (Municode has been refusing it, items 36 and 38).
+- 9 rows are drafted from what the city publishes itself: its 2025-2026 ordinances (ADUs, the 2026 building and property maintenance codes, wood burning, parking), the 2026 Lafayette Building Code, the festival STR resolution and city pages (decision log, "Lafayette: drafting"). What can't be read: the short-term rental code (26-14-22, chapter 55), the definition of family and any occupancy limit (chapter 26), the snow and nuisance sections (chapter 70), the sales and lodging tax chapter (110) and animals (chapter 25).
+- **Recommendation:** fold Lafayette into the item 38 ask: once Chrome can read Municode, the next session reads those chapters; otherwise a Municode download of them. **Depends on it:** moving the STR, lodging tax and snow rows past their check rounds on code text; a possible household or occupancy row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
