@@ -5921,3 +5921,30 @@ The checker weighed the missing 2025 ordinances: they don't hold the Title 11 ro
 **VERIFIED (inactive):** lodging tax, ADU, household, sidewalk snow, utility billing, trash, short-term rental and weeds.
 
 **Stay NEEDS_REVIEW until needs-taylor item 47 (Municode):** pets, junk vehicles and noise.
+
+### Gunnison County: round 1 applied (2026-12-10)
+Report: `check-gunnison-county-2026-12-10-r1.md`. 3 serious, 13 minor, 3 notes-only.
+- Hashes and quotes pass. Resolution 2026-36, the dog resolution (in force January 1, 2019) and the fire ordinances were read on the page images.
+- The deed-restricted row holds against 38-12-301(1)-(5) and 29-20-104.
+- The state ADU law reaches no part of the unincorporated county.
+
+Applied by Claude Code with the checker's script: 23 field edits on 8 rows, 6 citation lines changed and 3 LEAD lines added. A diff confirmed only Gunnison County rows changed, and the other units' lines were intact.
+
+**Minor fixes:**
+- **Short-term rentals:** "Renting a Home" title; the $150 fee from Exhibit B.
+- **Lodging tax:** Ohio and Somerset at 3.9 percent; the Colorado Account Number course.
+- **RVs:** the title allows the Long-Term Camping Permit; LUR 9-305.B and C.3.
+- **Secondary residences:** the north transition area exemption.
+- **Deed-restricted housing:** the fee exemptions aren't a closed list; ask the body the restriction names.
+- **Dogs:** muzzle and leash for a vicious dog in public; a vicious dog confined at all times, the rented property included.
+- **Septic:** the Crested Butte self-certification exception.
+- **Article 16:** runs to 16-118.
+
+**Serious (later instruments on the county's list):**
+- Resolution 2022-18 clarifies the dog penalties.
+- Resolution 2026-3 sets the fire restriction stages and exemptions; Ordinance No. 8a also ratifies a 1996 ban, Resolution 96-17.
+- Resolution 2025-16 amends the Crested Butte South Special Area Regulations.
+
+Claude Code fetched all three from the county's archive (plain requests, HTTP 200) and is OCRing them for round 2. Until they are read into the rows, dogs, fires and secondary residences stay open.
+
+**Log correction:** the county's 2026 resolutions list starts at 2026-1, not 2026-10.
