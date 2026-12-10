@@ -5187,3 +5187,26 @@ Applied by Claude Code with the checker's script: 6 field edits on 2 rows and 2 
 - **Citation lines for pets and fire:** 1.01.110(a) gains "where no definite fine or penalty is provided".
 
 The drafting section's "industrial explosives exceptions" is superseded by this round.
+
+### Golden: round 3, rule 80 reads, VERIFIED (2026-12-10)
+Report: `check-golden-2026-12-10-r3.md`. 0 serious, 3 minor, applied with the checker's script (6 edits in 4 fields on 2 rows; no citation line):
+- The fire row's "undeveloped area" definition keeps "groomed" and "watered by means other than natural precipitation" (16.05.020).
+- The short-term rental definition keeps "for valuable consideration" (18.22.010).
+- The primary-residence documents are a closed list ("two of these documents").
+
+**Rule 80 reads by Claude Code, matching:**
+- 16.05.020 in Ordinance 2277.
+- 18.22.010 in Ordinance 2271 Exhibit C. Page 7 was rendered, and it shows "or a utility bill" struck and "or" inserted.
+
+**Spot-check, all matching:**
+- 18.22.080(a), (b), (e) (same page).
+- 18.28.03.01's "Up to four adults and their dependents" and "two (2) persons per Potential Sleeping Room".
+- Ordinance 2292's billed individual "deemed the party responsible" and the $1,000.00 fines.
+- Ordinance 2297's December 31, 2026 notices, 30 and 90 days, the $1,000.00 penalties and December 31, 2037.
+- Ordinance 2284's "more than three dogs or cats".
+
+All 8 rows are VERIFIED (inactive), with their 31 READ lines; the 8 LEAD lines stay. No flag is called for.
+
+Partial on the Municipal Code (item 44): weeds, trash, snow, water billing and liens, urban agriculture and the lodging tax ordinance wait on it.
+
+Leads: the code chapters, Ordinance 2290's wildfire code, Resolution 3311 and the drought plan.
