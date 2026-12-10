@@ -7093,3 +7093,34 @@ Applied by Claude Code (`apply_r1.py` on a copy first, "ok 8"; rule and notes on
 - Custer and Park have no general continuance step, only dated ones.
 - Other Rio Blanco rows may also say Rangely is closed Mondays and Fridays.
 - The notes say "four" further weekdays were tested; both rounds tested six.
+
+### Targeted fix: closure steps where rows had none (2026-12-10)
+**Fix report:** `fix-closure-steps-2026-12-10.md`. It acts on the continuance-step checkers' leads and gives the general continuance step, or the statute in its own words, to 13 VERIFIED rows:
+- **Closures rows with no step:** Logan, Kit Carson, Morgan, Montezuma and Denver.
+- **Returns rows that paraphrased the statute as "the next day the court is open":** Chaffee, Park and Gunnison. Chaffee gets the step in its returns row.
+- **Dated steps made general:** Park and Custer closures.
+- **Rio Blanco:** three rows no longer say as fact that Rangely is closed Mondays and Fridays.
+
+**Denver:** its own posted list is the posted list. Its 2026 closures that aren't legal holidays are attended in later years unless posted, and Cabrini Day is skipped as a legal holiday.
+
+**Check round 1:** `check-closure-steps-2026-12-10-r1.md`. 0 serious, 4 minor. The checker built its own simulator first and found no misses at any court on any reading; narrowed steps do miss. All 90 stated dates match.
+- **Denver:** the wording is clarified.
+- **Morgan:** the Tuesday clause.
+- **Quotes:** 24-11-101(2) (and 24-11-110 for Kit Carson) added to the quote fields.
+- **Citations:** Kit Carson, Montezuma and Chaffee completed.
+- **Park returns:** the day-of-prayer clause chains to its closures row.
+
+**Applied by Claude Code:** `apply_r1.py` with the revised edits, on a copy first ("ok 44"). 13 rows changed (rule, notes, quote, citation). Contacts are byte-identical, and both check scripts pass.
+
+**Rule 80 reads by Claude Code, matching:**
+- Morgan's county page: "Friday, December 11, Clerk's Office from 12:00 p.m. - 4:00 p.m.".
+- Morgan's location page: "Tuesday: 8:30 a.m. - 4:00 p.m.".
+- Denver's new Cabrini Day sentence.
+- 24-11-101(2) in the saved 2026 title 24.
+
+**The fix is closed.** The rows stay VERIFIED.
+
+**Leads:**
+- Custer's rows still say the clerk's office is closed Fridays; fix them together.
+- Kit Carson's undated county-fair notice will match its weekdays again in 2030.
+- Gunnison's step doesn't name the 7th JD's December 24, 2026 closure (with the 10-county lead).
