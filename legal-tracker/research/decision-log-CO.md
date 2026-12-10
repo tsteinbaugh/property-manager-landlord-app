@@ -6223,6 +6223,13 @@ Applied by Claude Code from the checker's copies, after a field-by-field diff co
 
 Leads: small tally wording in the notes; contact source-field gaps (also in earlier units); AO 2019-2's blank date line; recheck the Rengel/Ryan name question.
 
+### Jackson: round 2 applied (2026-12-09)
+Report: `check-jackson-2026-12-09-r2.md`. Of 9 rows, 8 are OK and 1 has a minor finding; the 6 contacts are OK; 0 serious. Round 1's five edits are in place word for word. The continuance step had 0 misses in 815,616 cases. All 183 quote pieces were found, 35 of 35 planted near misses were caught, all 28 hashes match, and every date and tally matches the checker's own model.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed the change is only in the closures row's `rule` and `notes`. The finding: when a count back ends on a Friday, "finish by the Thursday before" now keeps going back when that Thursday is a holiday, a closure or a noon closing. This is San Miguel round 3's wording plus noon closings, with two examples: Friday, December 3, 2027 gives Wednesday, November 24, 2027, and Friday, January 8, 2027 gives Wednesday, December 30, 2026. It matters only for a Friday event the court sets.
+
+Leads: C.R.C.P. 377 ("deemed always open") could join the "for the courts" sentence of units that close on Fridays (Hinsdale's row has it). Round 1's leads stand.
+
 ### Saved (`~/court-corpus-build/CO/courts/jackson/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
 - 28 requests through `tools/fetch-jackson.sh`, one at a time, at least 5 s apart, 2026-12-09 07:36-07:42 UTC, all to www.coloradojudicial.gov; every one 200, no bot page, block, CAPTCHA or redirect. No site search was run.
 - `jackson-county.html` (topic 36), `location-jackson.html`, `judges-staff.html`, `virtual-courtrooms.html` (Jackson's own room only), `cases-interest.html` (empty), `cjo-list-p0.html` to `-p7.html`, `collections-d08.html`, `holidays.html` (2027 list), `closures-christmas-new-year.html`, `transcript-request.html`, `media-20156.pdf` (8th JD FY2026 overview), the orders `media-6418` (2019-16), `6443` (2016-7), `21066` (2023-1 amended May 26, 2026), `19451` (2025-06), `6431` (2019-2), `17936` (2025-02), `6385` (2022-7), `6422` (amended 2019-12), `6439` (2017-7) and the county page's "Larimer County Access to Justice Resources" sheet (2016).
