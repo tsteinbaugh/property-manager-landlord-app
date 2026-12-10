@@ -4328,3 +4328,25 @@ Applied by Claude Code with the checker's script (19 fields in 8 rows and 11 cit
 - **Notes:** record what the round closed (page images; Appendix A: no inspection required on sale, occupancy two per bedroom for bedrooms 1-3 and one for each after that; statute reads).
 
 Leads: whether county sales taxes reach stays under 30 days; fire ban 3.6 (the Sheriff can exempt an inspected fire); Resolutions 10-2026 and 22-2026 (titles only); the 2018 IPMC base text.
+
+### Adams County: round 1 applied (2026-12-10)
+Report: `check-adams-county-2026-12-10-r1.md`. 0 serious, 9 minor (plus 3 points left as drafted). All 6 hashes match; 12 body quotes were found and 19 planted near misses caught; no figure is wrong. The drafter's points were confirmed:
+- There is no C.R.S. 30-28-409 (article 28 ends at 30-28-404).
+- The IPMC is adopted under "International Building Codes".
+- Ordinance No. 6's at-large fines are used.
+- The animal code's territory is stated with a hedge.
+- The state ADU law reaches a county only through census designated places of 40,000 or more people, so it "doesn't appear to reach" Adams County.
+- The proposed flag on `edu-heating-duty-co` meets the flag rule.
+
+Applied by Claude Code with the checker's script (commit 318aaf2: 14 fields in 7 rows and 1 citation line; `check-local` OK):
+- **Heat:** gains IPMC 602.2's exception, 65°F where the average monthly temperature is above 30°F (it was saved after all).
+- **Household:** Table 404.5 is noted as saved. Read the drafting section's "Table 404.5 not saved" lead as closed.
+- **Short-term rental:** a new owner's application after revocation "may be considered".
+- **Property maintenance:** 301.2 is restated for the owner, and "three of the county's changes matter at a rental" replaces "changed three sections".
+- **Stormwater:** neutral wording replaces "No one may discharge", since the ordinance's "person" means an owner or the owner's agent.
+- **Dogs:** the either-or confinement rule; "a female dog in heat".
+- **ADU title:** ends "in the ADU Section".
+
+Fireworks lead closed by Claude Code in Chrome after the round. `o4-5601-1-3-marked.txt` is saved with its source line: none of the model exceptions 1-4 is struck, and exceptions 5 (permissible fireworks under C.R.S. 12-28-101(8)) and 6 (temporary stands under DSR 4-05-02-06) are the county's additions.
+
+Leads: the 2020 census populations of the county's census designated places; the rest of the DSR; IPMC chapter 1; C.R.S. 12-28-101(8); which parking districts exist.
