@@ -7869,3 +7869,29 @@ Applied by Claude Code with `apply-glenwood-springs-r1.py`, dry run first: 29 fi
 **The checker's view:** deed-restricted, utility disconnection and sidewalk snow could close after round 2; the other seven wait on item 59.
 
 Round 2 is next.
+
+### Glenwood Springs city: round 2 applied (2026-12-10)
+Report: `check-glenwood-springs-2026-12-10-r2.md`. 0 serious, 8 minor. Round 1's edits hold.
+
+Applied by Claude Code with `apply-glenwood-springs-r2.py`, dry run first: 16 field edits in 10 rows (3 bodies, 10 notes), 3 citation edits. `check-local.py` passes; only Glenwood Springs rows changed.
+- **Trash:** 100.010.060(a)'s existing duty: the homeowner, property manager and/or resident removes trash, furniture, appliances and debris. The proposed recycling flag is now in the row's notes.
+- **Deed-restricted:**
+  - the leave request is "a request", not a written one (III.H);
+  - employment area one's middle case (a company with its principal office in the city limits);
+  - research wording removed.
+- **Lodging:**
+  - research wording removed;
+  - the 2C tax's 20-year sunset, in the notes and on the citation line.
+- **Utility notes:** the ordinance's citation as printed.
+
+**Rule 80 read by Claude Code, matching:** the Guidelines' employment area one, in dc-9908 and dc-10143: "employees working for an employer with a physical address within the corporate city limits ..., are directly employed by a company that has its principal office located in the city limits, or an employee who is self-employed ...".
+
+**The checker's view:** four rows can be VERIFIED once round 3 holds:
+- deed-restricted homes;
+- utility disconnection;
+- sidewalk snow;
+- the property maintenance code. dc-8461 is Ordinance No. 6, Series of 2022 itself: signed, and it repeals and reenacts Title 060 whole. This corrects round 1.
+
+Short-term rentals, lodging, ADU, trash, contractor and watering wait on item 59.
+
+Round 3 is next.
