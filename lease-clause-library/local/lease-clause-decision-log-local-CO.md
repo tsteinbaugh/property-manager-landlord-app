@@ -5759,3 +5759,21 @@ Applied by Claude Code with the checker's script: 9 field edits on 6 rows and 1 
 **Log correction:** three rows rest on the Land Use Code (guest unit, household, short-term rental), not four as the round 1 entry says.
 
 Round 3 follows.
+
+### Montezuma County: round 3, rule 80 reads, VERIFIED (2026-12-10)
+Report: `check-montezuma-county-2026-12-10-r3.md`. 0 serious, 2 minor, applied with the checker's script (8 field edits in 4 rows).
+- **Dogs:** the cautious course adds that a vicious dog is outside the home only in its keeper's immediate presence and under command.
+- **Guest unit, household, short-term rental:** "the zones whose uses by right include the code's residential uses". The old wording also fit the Commercial Zone, which allows multi-family dwellings by right.
+
+**Rule 80 reads by Claude Code, matching:**
+- Ordinance 1-2010's 2(a), on the OCR text.
+- Land Use Code 3314.3.A.21: "Group homes, long term care facilities, multi-family dwellings".
+
+**Spot-check:** the checker's five rules (dogs 2(a), 2(b), 5; septic 43.14.A with 38-12-506; 30-28-124 as amended; the fire ban and Resolution 11-2026 with 30-15-402; DR 1003 with 30-11-107.5 and 39-26-704(3)), matching.
+
+**VERIFIED (inactive):** all 7 rows, with their READ lines. The lodging tax row can close with Ballot Issue 1B unread: no sentence depends on its result.
+
+**LEADs for the next pass:**
+- the 2027 rate (Chrome read of the Clarity results, or the January 2027 DR 1003);
+- the proposed short-term rental ordinance;
+- the December minutes.
