@@ -4928,3 +4928,19 @@ Leads:
 - Ordinance 14 section 2: an emergency fire ban lapses unless ratified.
 - Keystone's GEOID and its own sales tax.
 - Item 42.
+
+### Summit County: round 2 applied (2026-12-10)
+Report: `check-summit-county-2026-12-10-r2.md`. 0 serious, 3 minor.
+
+What the round confirmed:
+- Round 1's edits match commit cd977aa word for word and are correct against their sources.
+- All 851 manifest hashes and all 123 SOURCES hashes match. (The drafting section's count of 122 raw files is one short.)
+- 16 planted near misses were all caught.
+- Two page images were read: the Red, White and Blue district's P301.1, and Ordinance 14's adoption date, July 21, 2026.
+
+Applied by Claude Code with the checker's script (3 field edits in 2 rows, 1 citation line; a diff confirmed only those changed):
+- **Noise:** Ordinance 12's exemption for property used for "commercial business purposes" (VI.b) is added. Whether a rental home counts is for the courts. The cautious course follows Ordinance 20-C 7.2(c), which enforces the noise rules "for all properties".
+- **Deed-restricted homes:** "(Housing Guidelines, Article 4.G.5)", so the cite isn't read as the template's.
+- **ADU citation line:** now names the Sales Tax and Business Licenses pages the body cites.
+
+Lead: Res. 2026-45 also adopts the 1997 Uniform Code for the Abatement of Dangerous Buildings.
