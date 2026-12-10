@@ -230,6 +230,12 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - Castle Rock's town site (crgov.com) opens in Chrome (the shell is refused). Its Municipal Code page says the code is "hosted by Municipal Code Corporation" (Municode), so Castle Rock hits the same block.
 - **Recommendation:** update Chrome and restart it, then say so; the next session retries Municode for Parker and Castle Rock. If it's still blocked, the ask is downloads: Parker's chapters (item 36) and Castle Rock's whole code. **Depends on it:** Parker's two unverifiable rows, and all of Castle Rock.
 
+## 39. [Local law] Commerce City's code is on Municode too (2026-12-10)
+- Commerce City's Municipal Code and Charter are only on Municode; the city's own Municipal Code link redirects there, and the shell got HTTP 403. Nothing was worked around. Chrome wasn't tried (this agent had none), but Municode has been refusing Taylor's Chrome (items 36, 38). The city's 2025 Land Development Code is on enCodePlus.
+- 10 rows are drafted from what the city publishes on its own site (code text it reprints on its pages, the short-term rental ordinance, the tax handbook), each saying so (decision log, "Commerce City: drafting"). What can't be read: the general penalty, the nuisance and noise sections, home grows (12-6012), the accommodations tax, and three January 2026 ordinances: ADUs (2737), the definition of family (2738) and residential space and occupancy standards (2739), which may set an occupancy limit.
+- The city's site also began answering HTTP 503 after about 20 requests, more often as the night went on; 15 files weren't saved (among them Ordinance 2648, the short-term rental zoning rules). The next session retries those from the city's site. Nothing for Taylor there.
+- **Recommendation:** fold Commerce City into the item 38 ask: once Chrome is updated, the next session reads chapters 1, 5 (articles V and XVIII), 6, 9 (article I), 12-6012 and the accommodations tax chapter on Municode in Chrome. If Municode still refuses Chrome, the ask is a Municode download of those chapters. **Depends on it:** moving Commerce City's rows past their check rounds with the code text read; a possible occupancy-standards row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
