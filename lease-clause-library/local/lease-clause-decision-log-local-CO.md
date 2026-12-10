@@ -5332,3 +5332,25 @@ Applied by Claude Code with the checker's script: 16 field edits on 6 rows, 1 ci
 **Lead for the comparison:** the online 8.1 requires review "prior to commencement of use", which bears on whether starting short stays needs the review.
 
 **Next:** round 3 on the five rows that rest on other sources (VERIFIED if clean). The four code rows wait for item 45 and then get a read against the current text.
+
+### Delta County: round 3, rule 80 reads, 5 rows VERIFIED (2026-12-10)
+Report: `check-delta-county-2026-12-10-r3.md`. 0 serious, 4 minor, applied with the checker's script (9 field edits in 4 rows, 1 citation line):
+- Rubbish definitions (a) and (c), and the Pre-HUD "Abandoned" item (3), restated word for word.
+- Fire Stage I "trash or debris", and Stage II's fuels with a shut-off valve.
+- The septic citation line gains section 1.11.1.
+
+**Rule 80 reads by Claude Code, matching:** Ordinance 2022-01's definitions (OCR text, lines 143-158), and Ordinance 2024-02's Stage I item and Stage II's "propane, natural gas, jellied petroleum, or pressurized liquid fuels ... equipped with a shut-off valve".
+
+**Spot-check, all matching:**
+- Rubbish: "any tenant, occupant or inhabitant"; five days, five percent, ninety days, a ten percent penalty.
+- Septic 1.10.A-B: the owner is responsible "unless the responsibility has been contractually assigned to a tenant or a third party"; the burden of proof is on whoever denies responsibility. C.R.S. 38-12-506 was read.
+- Ordinance 2018-01's twelve plants per residential property "regardless".
+- Ordinance 2024-02's $50, $250, $500 and $1,000.
+
+**VERIFIED (inactive):** lodging tax, rubbish, home grow, septic and fire, with their READ lines. They rest on DR 1003 and the rate table, Ordinances 2022-01, 2018-01, 2013-01 and 2024-02, the septic regulations and the C.R.S., none of which a Land Use Code resolution amends.
+
+**Still NEEDS_REVIEW, waiting on needs-taylor item 45** (the current code download and a read against it): short-term rental, ADU, RV and Pre-HUD, and household. When the download comes, also check whether the code's appendix carries any ordinance besides 2006-10.
+
+**Log corrections** (round 2's two proposals, now adopted):
+- The drafting section's "Overlap with the towns" sentence: the DR 1003 transcript holds only Boulder and Weld town rows, so it can't show that no Delta County town has its own lodging tax.
+- Judgment call (1): the 2024 PDF is labeled "Historical", and the code rows wait for the current code.
