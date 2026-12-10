@@ -6512,3 +6512,24 @@ Applied by Claude Code from the checker's copy, after a diff confirmed the chang
 The drafting section's judgment calls ("posted closings only", "never later") are superseded by rounds 1 and 2.
 
 Leads: the same continuance gap after the day of prayer appears in other VERIFIED steps (Ouray's read; Washington, Logan, Morgan, Yuma and most others flagged by a scan). This is a targeted fix to add to the backlog with round 1's mailing and noon-closing leads. Future continuance tests should vary the day of prayer's status and every unposted closure.
+
+### Sedgwick: round 3, rule 80 reads, VERIFIED and merged (2026-12-10)
+Report: `check-sedgwick-2026-12-10-r3.md`. 0 serious, 1 minor; 8 rows OK; contacts OK. Round 2's edits are in place word for word. All 14 hashes match, all 173 quote pieces were found and 46 planted near misses caught, and every tally matches the checker's own model.
+
+- **Applied (closures, continuance step):** the follow-on repeats on each day the landlord is sent to. After a closure on Tuesday, November 23, 2027, the landlord goes to Wednesday, November 24, then Friday, November 26, then Monday, November 29, 2027. With the fix, the checker's test has 0 misses in 17,792 cases per reading.
+- **Rule 80 reads by Claude Code:** round 2's and round 3's continuance text, read against C.R.S. 24-11-101(2) ("shall stand continued to the next succeeding day at the same time and place", with a Sunday going to the next business day) and 24-11-110 in the saved 2026 C.R.S. The National Day of Prayer's status is for the courts because 24-11-101(1) covers a day the President recommends for prayer. Every weekday named is right. Both match.
+- **Spot-check against the saved pages and statutes, all matching:**
+  - The 13th JD's December 24, 2026 noon closing.
+  - Hours of 8:00 a.m.-3:00 p.m. at 315 Cedar Street.
+  - The virtual page's prior approval, against 13-40-113.5(1)(a) and its 48-hour exception.
+  - Next-business-day mailing under 13-40-112(2), (4).
+  - The county page's phone numbers: 970-526-3978 for self-help, and the Collections "(970) 542-5252" whose link dials 970-526-3966.
+
+The 9 rows are VERIFIED and merged after Washington's in `court-rules-CO.csv`. The 6 contacts are appended to `court-contacts-CO.csv`. Sedgwick County Court and its Small Claims Division are RESEARCHED. The staging file is removed.
+
+Older 13th JD district contact notes that call Sedgwick's courthouse a later unit are left as written, as at the Washington merge. The Phillips unit, the last in the 13th JD, can tidy them.
+
+Leads:
+- The continuance follow-on over Thanksgiving week may be unstated in other VERIFIED Ouray-shape rows, Washington's included. This is a targeted fix, together with rounds 1 and 2's leads.
+- A simpler general follow-on wording for future units.
+- Recheck the 2027 Christmas-week announcement for a 13th JD closing on December 23 or 30, 2027.
