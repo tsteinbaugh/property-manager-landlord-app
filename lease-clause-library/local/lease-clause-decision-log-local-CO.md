@@ -5115,3 +5115,28 @@ Round 3 follows. Rule 80 reads at sync cover round 2's passages.
   3. Should the water row's general penalty sentence (Ordinance 2292 section 12) stay, given 8.25.120(g) and the bill surcharges also apply?
   4. Is the lead line row's last sentence (entry notice for city crews) a fair practice tip without a city rule behind it?
 - **Leads:** the Municipal Code on Municode (needs-taylor item 44): 1.01.110 current text; ch. 3 lodging tax (Ord. 2170) and sales tax; 5.01 nuisances (amended by Ord. 2279), 5.03 trash containers, 5.05 weeds, 5.15 noise and amplified music (Ord. 2276); title 7 animals (dog license); 10.04 parking (Ords. 2263, 2278); 13.04 water billing, shutoff and any lien; 18.22 licensing procedure; 18.26 urban agriculture; any sidewalk snow rule. The Colorado Wildfire Resiliency Code as adopted by Ordinance 2290 (ch. 15.80; mapped wildfire hazard areas, mainly construction and alterations). Resolution 3311 (Stage 1 drought charges) and the Golden Drought Management Plan. The trash pages (5280 Waste Solutions pay-as-you-throw contract; bear guidance) have no code rule saved.
+
+### Durango: round 3, rule 80 reads, VERIFIED (2026-12-10)
+Report: `check-durango-2026-12-10-r3.md`. 0 serious, 2 minor, applied with the checker's script after a diff confirmed only the Fair Share row and its LUDC citation line changed:
+- Where a home's agreement sets a rent level above the Manual's figure, the cautious course is to charge no more than the rent at the Manual's figure.
+- The notes and citation line now list 5-4-4-3, Manual Part 1 and 2.2.5, and the Chrome read.
+
+**Rule 80 reads by Claude Code, matching:** the new rent clause against the Manual ("the maximum rent of any FSH affordable for households earning no more than 90% AMI" under Moderate, 70% under Deep) and 5-4-4-3's effective date (3/20/2026).
+
+**Spot-check against the saved text, all matching:**
+- ADU owner occupancy (2-3-2-3(D)(1)).
+- Manual 4.3.1 and 4.3.2 (renters 90% and 70% AMI).
+- Vacation rentals "not less than one day and not more than 29 days" (Article 7-3), and the $750 permit fee (LUDC fee table).
+- The lodgers' tax at 5.25% plus 3.5% sales tax, and DR 1003's "Durango omitted".
+- The watering schedule: written warning, $50.00, $100.00, then $300.00 with disconnection.
+
+All 13 rows are VERIFIED (inactive), with their 41 READ lines; the 12 LEAD lines stay. Partial on the Municode code (item 43), as for Brighton and Summit County.
+
+Proposed flags, not applied (state rows are outside this routine): recycling on `edu-no-recycling-notice-rule-co`, and ADU owner occupancy on `edu-no-single-family-zone-lease-limit-rule-co`.
+
+Leads:
+- Regenerate `MANIFEST.sha256` (only `tools/rows.py` fails).
+- O-2026-0045 once published.
+- Whether Stage 1 watering is still in effect.
+- Durango's MPO status.
+- The utility parent's targeted fix.
