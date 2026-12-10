@@ -6531,3 +6531,8 @@ Report: `check-chaffee-county-2026-12-10-r3.md`. 0 serious, 4 minor, 4 notes-onl
 **VERIFIED:** lodging tax, dogs, open burning, septic, weeds, property maintenance code and heaters, with their READ citation lines. The rows stay inactive.
 
 **Still NEEDS_REVIEW:** short-term rentals, ADUs, camping and trash wait on the currency read of the Board's CivicClerk agendas and minutes from September 16, 2025, in Chrome. If Chrome can't render the portal, they close on the posted code under the published-record rule.
+
+**Chaffee currency read, first try (2026-12-10, Claude Code in Chrome):** the CivicClerk portal (chaffeecoco.portal.civicclerk.com) renders in Chrome and needs no sign-in. Its search runs over packet and attachment text: "Land Use Code" found 15 events, from January 5, 2027 back to October 28, 2026, with From/To date filters.
+- Nothing in those 15 results' titles is a Land Use Code text amendment. The hits are a rezoning (Salassa, Planning Commission November 17, 2026), development agreements and the "CCLUC" public notice forms.
+- The read isn't complete: it needs the date filter set back to September 16, 2025, the BOCC packets opened, and the Appendix L, 310-cap and section names searched.
+- Left for the next pass. It is a long Chrome read, one page at a time, better done while Taylor is here.
