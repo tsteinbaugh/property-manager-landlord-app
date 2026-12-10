@@ -5602,3 +5602,33 @@ Report: `check-alamosa-county-2026-12-10-r3.md`. 0 serious, 2 minor, 1 notes-onl
 **VERIFIED (inactive):** all 11 rows, with their READ lines. The 2018 code adoption resolution and the septic regulations' hard copy stay LEADs for the next pass.
 
 **Proposed flag:** the sex-offender flag on `edu-no-sex-offender-occupancy-rule-co`, in round 1's wording. Not applied; a lead for wrap-up.
+
+### Lone Tree: round 1 applied (2026-12-10)
+Report: `check-lone-tree-2026-12-10-r1.md`. 1 serious, 14 minor.
+- All hashes and quotes pass.
+- The ordinance numbers run without a gap through December 1, 2026.
+- Every fine is within C.R.S. 13-10-113.
+
+Applied by Claude Code with the checker's script: 18 fields on 9 rows, 8 citation lines edited and 9 added. A diff confirmed only Lone Tree rows changed.
+
+**Correction by Claude Code:** the checker's fireworks cite was 24-33.5-2001(11). In the saved title 24, "Fireworks" is defined in (5)(a); subsection (11) of that section is a different definition. Corrected in the fire row (2 places) and its 2 citation lines. Claude Code also read title 29's "mixed statewide and local concern" declaration for the ADU row.
+
+**Serious, short-term rental:** the row no longer suggests a tenant can host in a home that already holds a permit. The sources give no such route, and business licenses are nontransferable.
+
+**Minor:**
+- **Court of record:** rests on the city's What to Expect at Court page, not on Ordinance 26-04, whose adoption isn't shown.
+- **Ordinance 26-05:** described as proposed.
+- **ZIP code 80134:** also includes unincorporated land.
+- **Lodging tax:** the 60-day line turns on the city's tax code (the state's 30-day line is in 39-26-704(3)).
+- **Nuisance:** 7-1-50(8)(b), and 16-3-10(1) and (3), kept whole.
+- **Fire:** the fireworks definition is now the statute's; the $499 and $2,650 penalties are explained from 1-4-20.
+- **Wildfire:** 26-02's rule for nonconforming structures.
+- **ADU:** Resolution 25-50 is shown only on an agenda. HB24-1007, title 29's declaration and the home-rule definition are added.
+- **Citation lines:** 26-02 prints 1-4-20; it doesn't amend it. The population figure.
+- **Agenda count:** 26 City Council agendas, not 27 as the drafting section says.
+
+**Which rows can close:**
+- Lodging tax, nuisance, yards, trash, wildfire and ADU can be VERIFIED after the rounds and rule 80 reads.
+- Short-term rental, snow and fire wait on needs-taylor item 46: they rest on the city's page summaries of unread code sections.
+
+Round 2 follows.
