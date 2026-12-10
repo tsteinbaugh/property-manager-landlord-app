@@ -248,6 +248,14 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - **Recommendation:** fold Brighton into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
 - **Depends on it:** checking the page-based rows against code text, and any household, short-term rental or heat row.
 
+## 42. [Local law] Summit County's Land Use and Development Code is on Municode too (2026-12-10)
+- Summit County's Land Use and Development Code is only on Municode (the county's code page links there); it wasn't fetched, since Municode refuses the shell, and Chrome wasn't tried (Municode has been refusing it, items 36 and 38).
+- 9 rows are drafted from what the county publishes itself (decision log, "Summit County: drafting"): its short-term rental, noise and fire ban ordinances, the 2024 building and fire code resolutions, the septic regulations, the housing guidelines and covenants, the ADU covenant and design manual, a 2019 PDF of the code's Chapter 11, and county pages.
+- What can't be read: section 3809 (accessory apartments; the ADU covenant rests on it), section 3804 (marijuana, including home growing), the short-term rental sections, and Chapter 11 as it stands now (rubbish and noxious weeds).
+- Separately, nine older ordinance PDFs with uppercase .PDF names returned HTTP 403 (rubbish, haulers, smoking, false alarms, abandoned vehicles); they were logged and left. Nothing for Taylor there.
+- **Recommendation:** fold Summit County into the item 38 ask. Once Chrome can read Municode, the next session reads those sections; otherwise the ask is a Municode download of them.
+- **Depends on it:** checking the ADU and noxious weeds rows against current code text, and a possible home marijuana grow or rubbish row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
