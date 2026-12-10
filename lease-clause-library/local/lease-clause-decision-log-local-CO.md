@@ -5898,3 +5898,26 @@ Report: `check-montrose-2026-12-10-r2.md`. 0 serious, 7 minor.
 - **Pets:** stale notes corrected.
 
 Round 3 follows.
+
+### Montrose (city): round 3, rule 80 reads, 8 rows VERIFIED (2026-12-10)
+Report: `check-montrose-2026-12-10-r3.md`. 0 serious, 3 minor, applied with the checker's script: 4 field edits on 2 rows and 1 citation line.
+- **Weeds:** for exceptions the program points to its map (Exhibit B).
+- **Bed and breakfast:** "3,125 square feet per rental bedroom", without "of lot".
+- **REDO citation notes:** "may reduce".
+
+The checker weighed the missing 2025 ordinances: they don't hold the Title 11 rows open.
+- The city's page still points to the project site for the adopted chapters.
+- No 2026 ordinance touches the sections relied on.
+
+**Rule 80 reads by Claude Code, matching:** 11-11-1(2) in the saved Title 11 chapter file.
+
+**Spot-check, matching:**
+- 9-4-1(A): "within twenty-four (24) hours".
+- 6-5-1(A): out to "the center line of said rights of way".
+- Ordinance 2671's title: ".9% TO 6%".
+- The City Beat notice of the 6% rate from January 1, 2025.
+- 11-11-5 and 11-15-2 with 29-20-111(3), per the checker's reads.
+
+**VERIFIED (inactive):** lodging tax, ADU, household, sidewalk snow, utility billing, trash, short-term rental and weeds.
+
+**Stay NEEDS_REVIEW until needs-taylor item 47 (Municode):** pets, junk vehicles and noise.
