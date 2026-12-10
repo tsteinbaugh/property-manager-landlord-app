@@ -6858,3 +6858,18 @@ What changed:
 Glendale's and Louisville's rows (in review) have it too.
 
 Round 3 is next.
+
+### Alamosa city: round 3 applied, check rounds closed (2026-12-10)
+Report: `check-alamosa-2026-12-10-r3.md`. 0 serious, 3 minor, so the round isn't clean, but it was the last.
+
+Applied by Claude Code with `apply-alamosa-r3.py`, dry run first: 14 field edits and 1 citation line. `check-local.py` passes, and only Alamosa rows changed.
+- **Contractor row:** the no-notice exception keeps 38-12-503(6)(a)(III)'s "and without immediate remediation would cause".
+- **Lodging row:** "short-term rental rules", not "permit rules".
+- **Fee schedule line:** the footnote is quoted whole.
+- **Notes:** a round 3 sentence in every row.
+
+**Rule 80 reads by Claude Code, matching:**
+- 38-12-503(6)(a)(III), read earlier today, against the contractor row's exception.
+- The Development Services page names "Short Term Rentals" with an application and waitlist, not a permit.
+
+**Where it stands:** the round 3 notes say rule 80 reads and the place spot-check come next. Those wait on reading the code: none of the 12 rows can be VERIFIED until the Municode sections and later ordinances in the round 3 report's table are read (item 51). They stay NEEDS_REVIEW and inactive.
