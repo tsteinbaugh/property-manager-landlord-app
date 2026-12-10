@@ -315,6 +315,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
     - Public Health's OWTS regulations;
     - the 2026 commissioners' minutes.
   - **How:** read them in the same Chrome session, or download them into `~/local-corpus-build/CO/rio-grande-county/raw/`.
+- **Johnstown town (added 2026-12-10):** johnstown.colorado.gov gives the same CloudFront 403 (2 pages, 23:35Z), and its code is on eCode360, which gave a Cloudflare challenge (1 request). The place is COULD_NOT_CHECK and has no rows.
+  - **What's needed:**
+    - the Home Rule Charter (2006), for home rule and the court of record;
+    - the eCode360 code;
+    - Ordinance 2025-280 (building codes);
+    - the 2026 council minutes;
+    - any fee schedule from January 1, 2027.
+  - **A question for later:** the council's agenda attachments sit on Municode Meetings' storage host. If the town links them from its own site, they count as the town's own documents when read through that link.
+  - **How:** read them in the same Chrome session, or download them into `~/local-corpus-build/CO/johnstown/raw/`.
+  - **Overlap:** three VERIFIED Weld County septic rows (`edu-sewage-system-weld`, `edu-septic-maintenance-weld`, `edu-unpermitted-septic-vaults-weld`) already reach the town's Weld County part.
 
 ## 49. [Local law] Glendale's code is on eCode360, which refused the shell (2026-12-10)
 - The Glendale Municipal Code is only on eCode360 (ecode360.com/GL4460); the city's own code link points there. One plain request got HTTP 403 at 2026-12-10T16:01:56Z, and nothing was worked around.

@@ -8353,3 +8353,33 @@ Applied by Claude Code with `apply-superior-r3.py`, dry run first: 9 field edits
 - **VERIFIED (inactive):** lodging fee, utility billing.
 - **NEEDS_REVIEW, waiting on item 61:** short-term rentals, property maintenance, snow, ADU, wildfire.
 - **The penalty paragraph** can close on what's read once those rows can.
+
+### Johnstown town: drafting (2026-12-10)
+- **Unit:** Johnstown town (GEOID 0839855, Larimer County and Weld County; `places-CO.csv` line 77, 1,495 renter homes). **Home rule or statutory:** not confirmed from town text, since none could be read. A web search result listing names a posted "Home Rule Charter and Code of the Town of Johnstown" (charter dated November 7, 2006) and Ordinance 2025-280 adopting building codes under section 4.9 of the Home Rule Charter. These are leads only, so `home_rule` is left blank. **Court of record:** not read. With no rows drafted, no penalty paragraph was needed.
+- **Source: none saved.** The town's official site is johnstown.colorado.gov, on Colorado's state-hosted Drupal platform. The shell sent plain requests with the default user agent, one at a time, 2026-12-10 23:34Z to 23:36Z UTC:
+  - a probe of www.johnstown.colorado.gov got no connection (curl code 000; the host doesn't resolve);
+  - the home page got HTTP 403 "Request blocked" from CloudFront;
+  - the posted charter and code PDF (`/sites/johnstown/files/documents/2019%20HR%20and%20Planning%20and%20Development%20Code.pdf`, its address from the search listing) got HTTP 403 "Request blocked" (`x-cache: Error from cloudfront`). That request saved the refusal page and headers to record the block.
+
+  Then I stopped: two requests to the town's host, no retry, no other path, no changed user agent, no data endpoint, no mirror or cache. This is "refuses the shell", the same CloudFront 403 as Las Animas, Rio Grande, Morgan and Otero Counties, Fountain and DOLA. Chrome wasn't tried (the brief allowed plain requests only).
+- **Code publisher:** the search listing shows the Municipal Code on eCode360 (`ecode360.com/JO6992`). One request (23:35:58Z) got a Cloudflare challenge ("Just a moment...", HTTP 403), which was logged and not retried. Its page and headers are kept.
+- **Not requested:** council agenda attachments appear on a Municode Meetings storage host (`mccmeetingspublic.blob.core.usgovcloudapi.net`, containers `johnstowco-meet-...`). That host isn't the town's own site, so whether it may be used is for the caller. A Best Friends copy of a November 2023 Johnstown ordinance (third-party) was not used.
+- **Corpus:** `~/local-corpus-build/CO/johnstown/` holds `fetch-log.tsv` (4 lines), `SOURCES.txt` with SHA-256, `MANIFEST.sha256` (written last, built in scratch, doesn't list itself) and `raw/` with only the refusal pages and headers (40 KB).
+- **Code currency:** not established. The newest ordinances, the 2026 council agendas and minutes, and any fee schedule taking effect January 1, 2027 could not be read.
+- **Search:** not run. With no town text saved, none of the 16 `subjects-CO.csv` patterns, the extra pattern ("vicious dog|at large|dogs|household|rental license|registration|contractor|snow|short-term|vacation rental|recycl|compost|trash|weeds|utility|water service|shut"), the zzqqxx control or an own-text positive could be run. There was no quote check, since there are no bodies. The state's DR 1003 transcript wasn't searched for a town lodging tax; a lodging row would need the town's own text anyway.
+- **Rows:** none drafted, and nothing appended to `local-clauses-CO.csv` or `citations-local-CO.csv`. No row comes from memory, a search snippet, a third-party copy or state law alone (rule 11). State rows are unchanged, and no flag is proposed.
+- **Overlap:** Larimer County's VERIFIED rows cover unincorporated land only. Three VERIFIED Weld County rows reach the town's Weld County part, because Weld County Code 30-1-20 makes the septic regulations cover the whole county, cities and towns included: `edu-sewage-system-weld`, `edu-septic-maintenance-weld` and `edu-unpermitted-septic-vaults-weld`. `edu-meth-lab-report-weld` says its reach into towns isn't stated. The other Weld rows are unincorporated only. None was touched.
+- **Queue:** `places-CO.csv` line 77 is set to COULD_NOT_CHECK under Procedure item 2 (checked_date 2026-12-10; code_source, code_url, searched and next_step record the refusals). It is the only line changed.
+- **Needs Taylor (for the caller to add to `needs-taylor.md`):** read johnstown.colorado.gov in Taylor's Chrome, one page at a time, or have Taylor download the files. The code needs Chrome or a download from eCode360. This goes with item 48 (Las Animas, Rio Grande, Morgan and Otero Counties and Fountain), which waits on the same CloudFront block.
+- **Leads (no row):**
+  - the Home Rule Charter (home rule status; whether the municipal court is a court of record, for 13-10-113(1) or (1.5));
+  - Ordinance 2025-280 (building codes) and any property maintenance code, with local amendments and owner exemptions in contractor and permit rules;
+  - short-term rentals and lodging tax;
+  - rental licensing or registration;
+  - ADUs and owner occupancy, and the family definition under 29-20-111(3) and (4) read whole;
+  - nuisances, weeds, sidewalk snow;
+  - trash, recycling and organics duties on premises;
+  - water and sewer billing, deposits, shut-off, owner responsibility and liens, with 38-12-103(1)(b)(II);
+  - dogs and parking;
+  - the general penalty;
+  - ordinances since the code's date, the 2026 agendas and minutes, and any January 1, 2027 fee schedule.
