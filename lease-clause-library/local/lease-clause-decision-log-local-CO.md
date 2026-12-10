@@ -8251,3 +8251,26 @@ Applied by Claude Code with `apply-superior-r2.py`, dry run first: 14 field edit
 - The other five wait on item 61.
 
 Round 3 runs to close the unit.
+
+### Fort Morgan city: round 3 clean, check rounds closed, 6 rows VERIFIED (2026-12-10)
+Report: `check-fort-morgan-2026-12-10-r3.md`. 0 serious, 0 minor; no apply script. Round 2's edits hold.
+
+**Rule 80 read by Claude Code, matching:**
+- the 6-2-40 sentence, read before, on the page 5 image of Ordinance 1320;
+- the Spring Clean Up curb clause against the Nuisance page ("by the curb for those who do not have dumpsters");
+- the utility moving-out bullet against FAQ line 264 ("If you have already moved, a letter or fax ... will be acceptable").
+
+**Spot-check (the checker's five, all matching):**
+- 6-2-30(b)(2) and (c): 24 hours, or 10 days;
+- 6-2-40(b);
+- 6-1-150(b), hard surfaces;
+- 15-1-60(b)2, the rollout times;
+- 38-12-503's 24- and 72-hour clocks and (4)(a)(II).
+
+**Closed:**
+- **VERIFIED (inactive):** weeds, nuisances, vehicles, building maintenance, trash rollouts, utility billing.
+- **NEEDS_REVIEW, waiting on item 60:** sidewalk snow, pet licenses, contractor registration (also the 2027 Schedule of Fees).
+
+**For when the contractor row reopens:**
+- Ordinance 1337's 21-9-20(b) list of permit-exempt repairs.
+- The pets row: when the 30 days run for a pet bought before four months old. The cautious course, if the code is silent: within 30 days of turning four months.
