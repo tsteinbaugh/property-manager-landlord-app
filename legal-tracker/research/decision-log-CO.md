@@ -7222,3 +7222,34 @@ The checker's own simulator found no misses: 55.9 million cases for December and
 - The Huerfano, Las Animas and Montezuma clerk-filing counter hours omit the December closings.
 - The Holiday Closures page isn't cited for the 2027 Fridays.
 - The statewide gloss.
+
+### Targeted fix: closure leads (2026-12-10)
+Fix report: `fix-closure-leads-2026-12-10.md`.
+- **Las Animas returns' and Teller clerk-filing's mailing glosses:** now name the December 24 and 31, 2026 early closings, with the December 23 and 30 examples.
+- **Counter hours:** Huerfano and Las Animas clerk-filing name the 3rd JD's "will close at 3 p.m." on both Thursdays; Montezuma's names its December 24 closure.
+- **Holiday Closures page:** the Judicial Branch's page (2027) is cited and quoted in the 21 rows that use the 2027 Fridays for the mailing.
+- **Rangely contacts:** the two rows now say the pages post no Monday or Friday hours instead of saying it is closed then.
+
+**Check round 1:** `check-closure-leads-2026-12-10-r1.md`. 0 serious, 4 minor.
+- The fax sentence now credits the location page.
+- Montezuma's "closed all day" is sourced to the announcement, now cited and quoted.
+- Teller's counter step names its closings.
+- The Rio Blanco note is corrected: round 1 found the first draft missed at Rangely.
+
+118 dates and 78 quote pieces are right. The mailing days under 13-40-112(4): December 23 to December 24, December 30 to December 31, December 31 to January 4, 2027.
+
+**Applied by Claude Code:** `apply_r1.py` with `edits-lz-r1.json`, on copies first ("ok 79"). 23 rule rows changed (rule, quote, citation, notes) and 2 contact rows (hours, notes). Both check scripts pass.
+
+**Rule 80 reads by Claude Code, matching:**
+- Montezuma's county page line "will be closed: Thursday, December 24-Friday, December 25, 2026 in observance of Christmas", against the row's quote.
+- Teller's new counter step against the announcement's Teller lines (closed December 24; "will close at noon" December 31), read earlier today.
+
+**The fix is closed.** The rows stay VERIFIED.
+
+**Leads, for a consistency pass:**
+- About 25 clerk-filing rows cite only 13-40-112(2), with no 24-11-101.
+- 27 rows name the 2027 Fridays without citing the Holiday Closures page.
+- `crt-co-montezuma-sheriff-eviction-papers` says "closed all day" without citing the announcement.
+- Contact hours in Huerfano, Las Animas, Teller and Montezuma omit the December closings.
+- 32 notes say "next four weekdays".
+- The statewide gloss on `crt-co-summons-service`.
