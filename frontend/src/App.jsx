@@ -24,6 +24,7 @@ import JoinPage from "./portal/JoinPage";
 import PortalHomePage from "./portal/PortalHomePage";
 import RentalPage from "./portal/RentalPage";
 import MyDetailsPage from "./portal/MyDetailsPage";
+import RepairsPage from "./portal/RepairsPage";
 
 export default function App() {
   return (
@@ -45,6 +46,14 @@ export default function App() {
         element={
           <RequireAuth>
             <RentalPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/portal/rentals/:accessId/repairs"
+        element={
+          <RequireAuth>
+            <RepairsPage />
           </RequireAuth>
         }
       />

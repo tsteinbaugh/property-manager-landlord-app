@@ -4,6 +4,7 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
 const { rentalView, fileFor } = require("../lib/portalView");
+const { repairsView, createRepair, photoUploadUrl, confirmPhoto, photoFile } = require("../lib/portalRepairs");
 const details = require("../lib/portalDetails");
 const { openLink, publicProperty, verifiedEmail, latestConsent } = require("../lib/portal");
 
@@ -207,6 +208,32 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     const access = await ownAccess(req, res);
     if (access) await answer(res, access)(await details.requestChange(access, req.body));
   });
+  // Repair requests (part 4, 2026-12-09).
+  const send = (res, out, status = 200) => (out.error ? res.status(out.status || 400).json({ error: out.error }) : res.status(status).json(out));
+  router.get("/rentals/:accessId/repairs", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) res.json(await repairsView(access));
+  });
+  router.post("/rentals/:accessId/repairs", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) send(res, await createRepair(access, req.body), 201);
+  });
+  router.post("/rentals/:accessId/repairs/:repairId/photos/upload-url", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) send(res, await photoUploadUrl(access, req.params.repairId, req.body, r2));
+  });
+  router.post("/rentals/:accessId/repairs/:repairId/photos/confirm", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) send(res, await confirmPhoto(access, req.params.repairId, req.body), 201);
+  });
+  router.get("/rentals/:accessId/repairs/:repairId/photos/:photoId", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const file = await photoFile(access, req.params.repairId, req.params.photoId);
+    if (!file) return res.status(404).json({ error: "Photo not found" });
+    res.json({ url: await r2.getDownloadUrl(file.key, file.name) });
+  });
+
   router.delete("/rentals/:accessId/requests/:changeId", async (req, res) => {
     const access = await ownAccess(req, res);
     if (access) await answer(res, access)(await details.withdrawRequest(access, req.params.changeId));

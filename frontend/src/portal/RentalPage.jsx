@@ -103,6 +103,12 @@ export default function RentalPage() {
         <h2 className="text-base font-semibold text-stone-900">My details</h2>
         <p className="text-stone-600">Your phone, e-mail, emergency contact, renter's insurance, vehicles and household, and your plans for moving out.</p>
       </Link>
+      {r.leases.length > 0 && (
+        <Link to={`/portal/rentals/${accessId}/repairs`} className="block space-y-1 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm hover:border-emerald-300">
+          <h2 className="text-base font-semibold text-stone-900">Repairs</h2>
+          <p className="text-stone-600">{current ? "Ask for a repair, with photos, and see where your requests stand." : "Your repair requests and where they stood."}</p>
+        </Link>
+      )}
       {current && <LeaseCard lease={current} current FileButton={FileButton} />}
       {shown && <RentCard lease={shown} />}
       {shown && <DepositCard lease={shown} FileButton={FileButton} />}

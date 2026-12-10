@@ -386,6 +386,12 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
                   >
                     {request.status.replace("_", " ")}
                   </span>
+                  {request.portalAccessId && (
+                    <span className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800">From the tenant</span>
+                  )}
+                  {request.urgency === "EMERGENCY" && request.status !== "CLOSED" && (
+                    <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">Emergency</span>
+                  )}
                   {isPickerMode && (
                     <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
                       {propertyLabel(request.propertyId)}
@@ -428,6 +434,7 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
               </div>
               {expandedId === request.id && (
                 <div className="mt-3 space-y-2 border-t border-stone-200 pt-3 text-xs text-stone-500">
+                  {request.portalAccessId && <FromTenant request={request} />}
                   {request.notes && (
                     <p>
                       <span className="font-semibold text-stone-600">Notes: </span>
@@ -452,5 +459,35 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
         </div>
       )}
     </CardFrame>
+  );
+}
+
+const URGENCY = { EMERGENCY: "Emergency", URGENT: "Urgent", ROUTINE: "Routine" };
+
+// What a tenant sent from the portal (part 4, 2026-12-09), as they sent it.
+function FromTenant({ request }) {
+  const photos = (request.documents || []).filter((d) => d.fromTenant).length;
+  return (
+    <div className="space-y-1 rounded-lg border border-sky-100 bg-sky-50 p-2 text-stone-700">
+      <p className="font-semibold text-sky-900">Sent by the tenant in the portal on {formatDay(request.reportedDate)}</p>
+      <p>
+        <span className="font-semibold">How urgent (their word): </span>
+        {URGENCY[request.urgency] || "Not said"}
+      </p>
+      {request.location && (
+        <p>
+          <span className="font-semibold">Where: </span>
+          {request.location}
+        </p>
+      )}
+      {request.description && <p className="whitespace-pre-line [overflow-wrap:anywhere]">{request.description}</p>}
+      <p>
+        <span className="font-semibold">May someone come in to fix it? </span>
+        {request.entryAllowed === true ? "Yes" : request.entryAllowed === false ? "No" : "Not answered"}
+        {request.entryAllowed === true && request.entryTimes ? `. Best times: ${request.entryTimes}` : ""}
+      </p>
+      {request.entryAllowed === true && <p className="text-stone-500">Their permission doesn't replace any notice the law requires before entering.</p>}
+      {photos > 0 && <p className="text-stone-500">Their photos ({photos}) are with this request's files below.</p>}
+    </div>
   );
 }

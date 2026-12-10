@@ -48,7 +48,7 @@ function validateRequestBody(body) {
 // With the request's own files and the expenses bought for it (Taylor, 2026-12-04).
 const includeStatusChanges = {
   statusChanges: { orderBy: { changedAt: "asc" } },
-  documents: { orderBy: { createdAt: "asc" }, select: { id: true, fileName: true, createdAt: true } },
+  documents: { orderBy: { createdAt: "asc" }, select: { id: true, fileName: true, createdAt: true, fromTenant: true } },
   expenses: { where: { deleted: false }, orderBy: { date: "asc" }, select: { id: true, date: true, amount: true, payee: true, category: true, documents: { select: { id: true, fileName: true } } } },
   settlementCharges: { select: { id: true, settlement: { select: { leaseId: true, closedAs: true } } } },
   chargePayments: { where: { deleted: false }, orderBy: { date: "asc" } },

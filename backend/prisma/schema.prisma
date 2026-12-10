@@ -60,22 +60,22 @@ model Entity {
   // Whether the phone can receive text messages; null = not known yet (Taylor, 2026-11-27).
   contactPhoneTexts      Boolean?
   mailingAddress         String?
-  mailingStreet           String?
-  mailingUnit             String?
-  mailingCity             String?
-  mailingState            String?
-  mailingZip              String?
+  mailingStreet          String?
+  mailingUnit            String?
+  mailingCity            String?
+  mailingState           String?
+  mailingZip             String?
   stateOfFormation       String?
   ein                    String? // encrypted at rest at the app layer
   // The registered agent's name (a person or a registered-agent service) and
   // address: who accepts lawsuits and official mail for a business owner.
   registeredAgent        String?
   registeredAgentAddress String?
-  registeredAgentStreet   String?
-  registeredAgentUnit     String?
-  registeredAgentCity     String?
-  registeredAgentState    String?
-  registeredAgentZip      String?
+  registeredAgentStreet  String?
+  registeredAgentUnit    String?
+  registeredAgentCity    String?
+  registeredAgentState   String?
+  registeredAgentZip     String?
   // Owner-level applicability answers (factCatalog.js OWNER): where a person
   // owner lives, or a business owner's principal office, and unit counts.
   facts                  Json       @default("{}")
@@ -269,11 +269,11 @@ model Tenant {
   emergencyContactPhoneTexts     Boolean? // can receive text messages; null = not known yet
   emergencyContactRelation       String?
   emergencyContactAddress        String?
-  emergencyContactStreet          String?
-  emergencyContactUnit            String?
-  emergencyContactCity            String?
-  emergencyContactState           String?
-  emergencyContactZip             String?
+  emergencyContactStreet         String?
+  emergencyContactUnit           String?
+  emergencyContactCity           String?
+  emergencyContactState          String?
+  emergencyContactZip            String?
   // Is the emergency contact also who to contact if the tenant dies or can't
   // act for themselves? Yes/No that starts blank; on No, deathContact names
   // that person (Taylor, 2026-11-28).
@@ -327,9 +327,9 @@ model Tenant {
   nextTenants      Tenant[] @relation("TenantHistory")
 
   // Came in through the property's tenant portal link as a prospective tenant (2026-12-08).
-  fromPortal       Boolean       @default(false)
-  portalAccess     PortalAccess?
-  portalChanges    PortalChange[]
+  fromPortal    Boolean        @default(false)
+  portalAccess  PortalAccess?
+  portalChanges PortalChange[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -458,7 +458,7 @@ model Lease {
   // The lease this one renews (Taylor, 2026-12-04): "Renew this lease" makes a
   // new full lease for the same tenants starting the day after this one ends.
   // When the renewal is signed, the deposits held move to it.
-  renewsLeaseId String?
+  renewsLeaseId  String?
   // Terms this lease renewed itself for, recorded on the lease page ("Did it renew?",
   // Taylor 2026-12-07): [{ startDate, endDate, monthlyRent, recordedAt }]. Beside
   // the signed terms, which never change; renewal.js withRenewals applies them.
@@ -578,20 +578,20 @@ model LeaseClause {
   // On a draft, a provided clause's bodyText/title are the wording the landlord
   // last reviewed and approved; the page shows the library's current wording
   // and flags any difference (Taylor, 2026-11-24, 2026-11-29).
-  title       String
-  bodyText    String
-  group       String
-  order       Int
+  title        String
+  bodyText     String
+  group        String
+  order        Int
   // The clause exactly as it reads, filled in, when the lease was locked for
   // signing; null on a draft.
-  frozenText  String?
+  frozenText   String?
   // The landlord's own formatting (Clause.format) as it was when locked.
   frozenFormat Json?
   // The provided clause a "Your version" copy stands in for on this lease, so
   // it counts for that clause's requirement checks, defaults and pick-one group.
-  standsInFor String?
+  standsInFor  String?
   // Why the app added this clause to a draft, until the landlord acknowledges it (2026-11-29).
-  changeNote  String?
+  changeNote   String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -770,11 +770,11 @@ model LeaseTenant {
   // lib/leaseParties.js): a tenant added from a date, or one who leaves on a
   // date, released from the lease after it or still bound by it. The row is
   // never deleted, so the lease keeps who was on it when.
-  addedOn            DateTime?
-  addedByAddendumId  String?
-  leftOn             DateTime?
-  released           Boolean?
-  leftByAddendumId   String?
+  addedOn           DateTime?
+  addedByAddendumId String?
+  leftOn            DateTime?
+  released          Boolean?
+  leftByAddendumId  String?
 
   lease  Lease  @relation(fields: [leaseId], references: [id], onDelete: Cascade)
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -1041,6 +1041,8 @@ model MaintenanceRequestDocument {
   maintenanceRequestId String
   fileName             String
   documentKey          String
+  // A photo the tenant sent with the request in the portal; only these show to the tenant.
+  fromTenant           Boolean  @default(false)
   createdAt            DateTime @default(now())
 
   maintenanceRequest MaintenanceRequest @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
@@ -1185,6 +1187,17 @@ model MaintenanceRequest {
   reportedBy   String? // free text — landlord, tenant name, neighbor, etc.
   reportedDate DateTime @default(now())
 
+  // Sent by a tenant in the portal (part 4, 2026-12-09): who sent it, where
+  // the problem is, how urgent they say it is, and whether someone may come
+  // in to fix it and when. Permission never replaces an entry notice the law
+  // requires. The tenant sees the request, its status and their own photos.
+  portalAccessId String?
+  location       String?
+  urgency        String? // EMERGENCY, URGENT or ROUTINE (the tenant's word)
+  entryAllowed   Boolean?
+  entryTimes     String?
+  portalAccess   PortalAccess? @relation(fields: [portalAccessId], references: [id], onDelete: SetNull)
+
   status        MaintenanceStatus @default(OPEN)
   estimatedCost Decimal?          @db.Decimal(10, 2)
   actualCost    Decimal?          @db.Decimal(10, 2)
@@ -1243,6 +1256,7 @@ model MaintenanceRequest {
   @@index([exteriorFeatureId])
   @@index([waterFeatureId])
   @@index([chargeLeaseId])
+  @@index([portalAccessId])
 }
 
 // The audit trail Manora's design explicitly calls out as a differentiator —
@@ -1708,11 +1722,11 @@ model SettlementDelivery {
   // MAIL, HAND or EMAIL
   method         String
   address        String?
-  addressStreet   String?
-  addressUnit     String?
-  addressCity     String?
-  addressState    String?
-  addressZip      String?
+  addressStreet  String?
+  addressUnit    String?
+  addressCity    String?
+  addressState   String?
+  addressZip     String?
   email          String?
   // The day it was mailed, e-mailed or handed over.
   sentOn         DateTime?
@@ -1970,11 +1984,11 @@ model LeaseSale {
   rentThrough           DateTime?
   buyerName             String?
   buyerAddress          String?
-  buyerStreet            String?
-  buyerUnit              String?
-  buyerCity              String?
-  buyerState             String?
-  buyerZip               String?
+  buyerStreet           String?
+  buyerUnit             String?
+  buyerCity             String?
+  buyerState            String?
+  buyerZip              String?
   buyerContact          String?
   depositsTransferred   Boolean?
   depositsTransferredOn DateTime?
@@ -2032,15 +2046,15 @@ model WaterFeature {
 // A keypad or smart lock code (Taylor, 2026-11-22), encrypted at rest and
 // changed for each tenancy. Each change is a new row; the newest per lock is current.
 model PropertyEntryCode {
-  id            String   @id @default(cuid())
-  propertyId    String
+  id              String   @id @default(cuid())
+  propertyId      String
   // Which lock: "Front door", "Garage keypad".
-  label         String
-  codeEncrypted String
-  changedOn     DateTime
+  label           String
+  codeEncrypted   String
+  changedOn       DateTime
   // Shown to the tenants in the portal while their lease is current (2026-12-09).
-  shareWithTenant Boolean @default(false)
-  createdAt     DateTime @default(now())
+  shareWithTenant Boolean  @default(false)
+  createdAt       DateTime @default(now())
 
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
@@ -2080,11 +2094,12 @@ model PortalAccess {
   connectedAt  DateTime  @default(now())
   disabledAt   DateTime?
 
-  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  portalLink PortalLink?     @relation(fields: [portalLinkId], references: [id], onDelete: SetNull)
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant     Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  portalLink PortalLink?          @relation(fields: [portalLinkId], references: [id], onDelete: SetNull)
   consents   PortalConsent[]
   changes    PortalChange[]
+  repairs    MaintenanceRequest[]
 
   @@index([userId])
 }
