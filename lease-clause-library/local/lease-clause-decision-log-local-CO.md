@@ -4736,3 +4736,21 @@ Leads:
 - 115-47(6)(a) and a tenant selling a car at the rental.
 - Whether the festival license needs a primary residence (26-14-22, item 40).
 - The city page's exclusion of event rentals.
+
+### Fremont County: round 2 applied (2026-12-10)
+Report: `check-fremont-county-2026-12-10-r2.md`. 0 serious, 5 minor.
+- Round 1's edits are in place word for word, and the ADU flag now matches Jefferson County's form.
+- All 91 hashes (and 26 lodging hashes) match.
+- All 5 quotes were found, and 23 planted near misses were caught.
+
+Applied by Claude Code with the checker's script: 9 field edits on 2 rows and 2 citation-line edits. A diff confirmed only those rows and lines changed.
+- **ADU:**
+  - A pre-existing ADU must conform to all applicable building and zoning codes (5.02(a)(i)13).
+  - The 250 sq ft minimum (5.01(a)(i)).
+  - Three off-street spaces unless the Board approves another plan (5.05(d)).
+- **Home grow:**
+  - "Attached residential developments" are under the 6-plant cap (3.G).
+  - 6.G's bar on grows where non-owners have temporary residential use now reaches a tenant's or guest's trailer or tent stay.
+- **Trailers citation line:** adds "use tables ch. 4".
+
+Lead for round 3: whether the owner-occupancy covenant reaches an older ADU with lawful status.
