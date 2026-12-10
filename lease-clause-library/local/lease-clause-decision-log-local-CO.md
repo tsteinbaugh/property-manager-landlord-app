@@ -7436,3 +7436,27 @@ Applied by Claude Code with `apply-evans-r3.py`, dry run first: 11 notes edits (
 - **NEEDS_REVIEW, waiting on item 55:** watering, trash/weeds, snow, vehicles, pets. Each row's notes say so.
 
 **Proposed flag:** on `edu-no-sex-offender-occupancy-rule-co`, the silence sentence only, in Greeley's form; it holds word for word. It stays a proposal in the row's notes until the local rows go live.
+
+### Sterling city: round 3 applied, check rounds closed, 1 row VERIFIED (2026-12-10)
+Report: `check-sterling-2026-12-10-r3.md`. 0 serious, 3 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply-sterling-r3.py`, dry run first:
+- **Short-term rentals:** the tax question now asks the Finance Department in writing whether a city sales tax or a lodging tax applies, and whether a city sales tax license is needed. Ordinance 15 of 2026 restates 19-122 as a tax on "certain services" specified in the unread 19-120.
+- **Notes and citations:**
+  - Resolution 11-14-24 gets a citation line, and the agenda coverage is corrected;
+  - the contractor row's notes say the 4% use tax before 2027 turns on the code (Ordinance 16 of 2026 restates 19-142 as 3%, plus 1% from January 1, 2027).
+
+**Rule 80 read by Claude Code, matching:**
+- The Sales & Use Tax page: "ALL new businesses local to Sterling must obtain zoning compliance with the Public Works Department prior to applying for a City of Sterling sales tax license".
+- The November 24 packet's Ordinance 15: "sale at retail of tangible personal property and the furnishing of certain services as ...".
+
+**Spot-check (the checker's five, all matching):**
+- the penalty paragraph against Ordinance 11 and 13-10-113;
+- the contractor row's 38-12-503 entry paragraph;
+- 12-115-116 and 12-155-118;
+- 703.2 and 4-44;
+- the utility shut-off and promissory note.
+
+**Closed:**
+- **VERIFIED (inactive):** the short-term rental row, on the dated January 27, 2026 agenda and packet.
+- **NEEDS_REVIEW, waiting on item 56:** the other nine. Item 56 adds 19-120, 19-122, 19-142 and 19-146.
