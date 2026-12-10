@@ -7153,3 +7153,24 @@ Fix report: `fix-year-end-closures-2026-12-10.md`. It adds the posted closures o
 - Custer's contact rows still say Fridays.
 - The small claims count-backs in these counties: for a trial on January 8, 2027, the fifteenth day back is December 24, so serve by December 23.
 - Teller's general Order 2022-7 step comes back only once.
+
+### Targeted fix: closure steps for seven counties (2026-12-10)
+Fix report: `fix-closure-steps-seven-2026-12-10.md`. The county courts of Montrose, Delta, Larimer, Alamosa, Boulder, La Plata and Fremont had no closures or continuance step, though each closes on December 24, 2026. 78 edits to 19 VERIFIED rows; no new rows.
+- **Steps:** each county gets the general step in an existing row, with its posted closures and the district's closure order (7th JD 2016-05, 8th JD 2016-7, 12th JD 2016-06, 11th JD 16-05, 20th JD 03-105).
+- **Noon closings:** Delta from noon December 24; Larimer from noon December 24 and 31. An afternoon matter is treated as continued as the cautious course, and whether it is continued is for the courts.
+- **Small claims:** the 15-day count back; a trial on January 8 or 11, 2027 is served by December 23.
+
+**Check round 1:** `check-closure-steps-seven-2026-12-10-r1.md`. 1 serious, 3 minor. The checker's own simulator found no misses (4.2 million cases a pattern), including the two extra noon readings; narrowed steps miss; 426 dates and 158 quote pieces are right.
+- **Serious, the eviction mailing:** for a filing on Wednesday, December 23, mailing is due Thursday, December 24, since 13-40-112(4)'s business days exclude only Saturdays, Sundays and legal holidays. La Plata's "count it as a legal holiday" would have made it December 28, which is late. The mailing example is now in the six step rows, with La Plata "though not for the eviction mailing".
+- **Minor:** Fremont "to ask to be added" (Directive 16-05); La Plata's advisements exception; dated notes.
+
+**Applied by Claude Code:** `apply_r1.py` with `edits-c7-r1.json`, on a copy first ("ok 78"). 19 rows changed, only in rule, notes, quote and citation. Contacts are byte-identical, and both check scripts pass.
+
+**Rule 80 read by Claude Code:** 13-40-112(4), "'business days' means any calendar day excluding Saturdays, Sundays, and legal holidays", against La Plata's new clause, matching.
+
+Since round 1 had a serious finding, round 2 follows.
+
+**Leads:**
+- The five bare "mail by the next business day" sheriff and fed lines (Montrose, Delta, Larimer, Boulder) want a consistency pass.
+- Larimer's county page posts only December 24.
+- Fremont's "December 10, 2026 @ 3:00" closing has no "p.m.".
