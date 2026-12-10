@@ -8383,3 +8383,62 @@ Applied by Claude Code with `apply-superior-r3.py`, dry run first: 9 field edits
   - dogs and parking;
   - the general penalty;
   - ordinances since the code's date, the 2026 agendas and minutes, and any January 1, 2027 fee schedule.
+
+### Moffat County: drafting (2026-12-10)
+- **Unit:** Moffat County, unincorporated (GEOID 08081; `places-CO.csv` line 78, 1,479 renter homes). Craig and Dinosaur are their own units. **Statutory or home rule:** not confirmed from county text (none could be read); home_rule left blank, as for the other counties. Nothing seen suggests a home rule charter, so any row would rest on C.R.S. 30-15-401 and 30-15-402, and land use penalties on 30-28-124. Those sections weren't re-read for this unit, since no row was drafted.
+- **Source: none saved.** From the shell, 2026-12-10 UTC, plain requests with the default user agent, one at a time:
+  - `www.moffatcounty.net` (the county's old domain; it resolves) gave no connection, HTTP 000, after three tries with back-off (23:39Z to 23:41Z; one logged request).
+  - `moffatcounty.colorado.gov` (Colorado's state-hosted platform, served through CloudFront) answered the home page with HTTP 403 "Request blocked", `x-cache: Error from cloudfront` (23:41:21Z). That request saved the refusal page and headers to record the block (`~/local-corpus-build/CO/moffat-county/raw/home-colorado-gov.403.html`, `.headers`; `fetch-log.tsv`, 2 lines; SHA-256 in `SOURCES.txt` and `MANIFEST.sha256`, written last).
+  - Then stopped: no retry, no other path, no changed user agent, no data endpoint, no mirror or cache. This is "refuses the shell", the same CloudFront 403 as Rio Grande, Las Animas, Morgan and Otero Counties, Fountain and Johnstown. Chrome wasn't tried (the brief allowed plain requests only).
+- **Public health agency:** not confirmed. No separate host for Moffat County Public Health was found, so none was requested; its pages, and the county's OWTS regulations, are likely on the same blocked host (unconfirmed). Whether it is the county's own agency or part of a district, and whether its septic regulations reach Craig and Dinosaur (Regulation 43, 43.2.D), are for the next pass.
+- **Code currency:** not established. No zoning or land use regulations, ordinance, resolution, fee schedule (including any taking effect January 1, 2027), or Board of County Commissioners agenda or minutes could be read.
+- **Search:** not run. No county or public health text was saved, so none of the 16 `subjects-CO.csv` patterns, the extra pattern ("vicious dog|at large|dogs|household|rental license|registration|contractor|snow|short-term|vacation rental|recycl|trash|lodging|septic|OWTS|burn|camping|recreational vehicle"), the zzqqxx control or an own-text positive could be run. No quote check (no bodies).
+- **State sources already saved (no new fetch):** the DR 1003 transcript (July 2026, read in Chrome 2026-12-02, `~/local-corpus-build/CO/county-lodging-2026-12-02/`) lists "Moffat County | Moffat County limits | 2% | -", a county lodging tax, and its local marketing district note reads "*Moffat County (district eliminated effective 12/31/2025)". The state's Sales & Use Tax Rate Changes page for July 1, 2026 (same folder) lists "Moffat LMD (District Eliminated)". Following Rio Grande, Morgan and Otero Counties, these back a lodging tax row only alongside the county's own text, so none is drafted now.
+- **Rows:** none drafted; nothing appended to `local-clauses-CO.csv` or `citations-local-CO.csv`. No row from memory, a search snippet, a third-party copy or state law alone (rule 11). State rows unchanged; no flag proposed.
+- **Queue:** `places-CO.csv`'s Moffat County line set to COULD_NOT_CHECK (checked_date 2026-12-10; code_source, code_url, searched and next_step record the refusal), per Procedure item 2.
+- **Needs Taylor (for the caller to add to `needs-taylor.md`):** read moffatcounty.colorado.gov in Taylor's Chrome, one page at a time, or have Taylor download the files named under Leads into `~/local-corpus-build/CO/moffat-county/raw/`; with Rio Grande, Las Animas, Morgan and Otero Counties, Fountain and Johnstown (item 48), which wait on the same block.
+- **Leads (no row):**
+  - the zoning or land use regulations and amendments: ADUs and owner occupancy, the family definition under C.R.S. 29-20-111(3), camping and RVs as dwellings, short-term rentals, with the penalty paragraph read against 30-28-124 whole;
+  - building code adoption, with any owner exemptions, and contractor licensing;
+  - dog and animal control, nuisance, junk, weed, fire ban and open burning and marijuana ordinances or resolutions, each with 30-15-401 and 30-15-402 read whole;
+  - the county lodging tax resolution and election (DR 1003's 2%), and the Moffat LMD's elimination;
+  - Moffat County Public Health's OWTS regulations and their reach into Craig and Dinosaur;
+  - any fee schedule taking effect January 1, 2027, and the 2026 BOCC agendas and minutes.
+- **Overlap:** a Moffat County row would cover only unincorporated land unless a statute or the county's own rule says otherwise (the septic regulations, and the lodging tax, which DR 1003 lists for the county's limits, may reach Craig and Dinosaur).
+
+### Aspen city: round 2 applied (2026-12-10)
+Report: `check-aspen-2026-12-10-r2.md`. 0 serious, 11 minor.
+
+Applied by Claude Code with `apply-aspen-r2.py`, dry run first: 41 field edits, 5 citation-line edits. `check-local.py` passes; only Aspen rows changed.
+
+**m1 corrects round 1.** The charter's last page carries the City Clerk's certificate: "the Charter adopted at the Special Election for the City of Aspen, Colorado, held Tuesday, June 16, 1970". The drafting wording ("adopted at the city's special election of June 16, 1970") is restored in:
+- the 4 penalty paragraphs;
+- 8 rows' notes;
+- 4 charter citation lines.
+
+Round 1's entry above ("submitted to the voters ...") is superseded by this.
+
+**Other fixes:**
+- **Short-term rentals:**
+  - the November 2026 Guidelines are no longer called adopted under 26.530.050(D) (no resolution for this version was read);
+  - the Director's extension of 21 working days;
+  - the last revocation ground;
+  - the alarm and fire-escape items credited to the self-inspection form.
+- **Deed-restricted:** where the regulations and a deed restriction conflict over rent, the stricter governs (Table III's note).
+- **Trash:**
+  - the 12.04.100/.110 tagging, removal and lien sentence moved to the trash service bullet;
+  - 12.08.060's "knowingly";
+  - the organics ban attributed to the page and FAQ.
+- **Research wording** removed from three bodies.
+- **Watering:** "Single-Family Pools or Hot Tubs".
+- **Discrimination:** "also lists, as not prohibited".
+- **Contractors:** a rental "may not count as" own use.
+
+**Rule 80 read by Claude Code, matching:** dc-245, the clerk's certificate, as quoted.
+
+**Item 62 updated:**
+- adds 12.04, 12.06 and 14.08.040;
+- the temporary permit's adopting action, ordinance or resolution;
+- the short-term rental and APCHA rows may close without the code.
+
+**The checker's view:** short-term rentals and deed-restricted homes can be VERIFIED after round 3. The other seven wait on item 62.
