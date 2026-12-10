@@ -7019,3 +7019,26 @@ The explanation is reworded so it doesn't conflict with Rule 306(a)(2). It now c
 Round 2 follows: the 37 reworded steps read in their sentences, and the 43 drops confirmed.
 
 **Lead:** a one-line explanation on the statewide `crt-co-summons-service` row (and `co-form-jdf100-posting-no-money-judgment`) would reach every dropped row that points there.
+
+### Mailing step: round 2 clean, rule 80 read, spot-check, done (2026-12-10)
+Report: `check-mailing-step-2026-12-10-r2.md`. 0 serious, 0 minor, so the checks stopped.
+- All 58 changed rows were read in their sentences.
+- Round 1's scope test was confirmed on all 79 bare rows: the 36 kept can mislead, and the 43 dropped can't.
+- The 852 weekday-and-date pairs are right.
+- The copied Baca and Cheyenne clauses match word for word.
+
+**Rule 80 read by Claude Code:** `crt-co-pueblo-sheriff-faq-procedure`'s new step ("mail the papers in every case (whether service will be by posting isn't known by then) by the next business day after filing ..."), in its sentence; it matches 13-40-112(2), (4).
+
+**Spot-check against the saved text, all matching:**
+- 24-11-101(1) lists Cabrini day, not Columbus Day, and adds "any day appointed or recommended by ... the president of the United States as a day of fasting or prayer".
+- 24-11-101(2) moves a holiday that "falls upon a Sunday".
+- Rule 306's "any other day except Saturday or Sunday when the court is closed".
+- The Judicial Branch schedule's "the legal holidays for the 2027 calendar year" and its Fridays.
+- 13-40-112(4)'s definition of "business days".
+
+The fix is done; the rows stay VERIFIED.
+
+**Leads:**
+- "do the same whenever the court is closed ... for any other reason" (Baca's wording, in 7 rows) would, read literally, have a landlord mail on Thanksgiving. That is stricter than the law and always on time, so it's left for a consistency pass.
+- Post offices close on Columbus Day and the 2027 Fridays, so "mail it the day you file if you can" is a possible later tip.
+- A one-line explanation on `crt-co-summons-service` and `co-form-jdf100-posting-no-money-judgment`.
