@@ -4379,3 +4379,19 @@ Proposed "Exception due to local rule" flags (log only, for the state rows' next
 - **`edu-heating-duty-co`:** "Exception due to local rule: Commerce City. Where a lease has the landlord furnish heat, the city's property maintenance code requires 68°F in habitable rooms, bathrooms and toilet rooms from September 15 to May 15, without counting portable space heaters (City of Commerce City Property Maintenance Code section 602.3). See the Commerce City entry on heat."
 
 Leads: the report's leads stand, and needs-taylor item 39 (the Municode code, and Ordinances 2737-2739 on ADUs, family and occupancy) still decides how far the unit can go.
+
+### Montrose County: round 2 applied (2026-12-10)
+Report: `check-montrose-county-2026-12-10-r2.md`. 0 serious, 8 minor. Round 1's edits are in place word for word. All 63 hashes match. 3 body quotes and 41 figures were found, and 20 planted near misses were absent. The fire ban's page 1 was read from the page image, and every cited C.R.S. section was read.
+
+Applied by Claude Code with the checker's script (18 field edits in 7 rows, 2 citation lines edited and 1 inserted; `check-local` OK):
+- **Short-term rental:** the appeal's limit (III.A.9.e).
+- **ADU title:** "(More on Large Agricultural Lots)".
+- **RV row:** whether a stay is a tenancy is now for the courts, with the same cautious course, and the title is softened. Only (b) limits occupants to an owner's guests.
+- **Septic:** "if required", and the hearing before a cease and desist order (10.A.2, 10.B.1).
+- **Dogs:** the barking warning's conditions, repeat citations, exemptions and the provocation defense (8.2, 8.5, 8.7, 8.8), and 2.20's police and livestock dog exclusions.
+- **Fire bans:** 2.1's garbled punctuation is now given as one reading, with the courts' role and a cautious course.
+- **Citations:** a line for C.R.S. 30-28-201(1), and the zoning lines cite II.C.2-3.
+
+Correction to the drafting and round 1 sections: the citations were 34 READ and 2 LEAD, not 33 and 3. After this round there are 37 lines: 35 READ and 2 LEAD.
+
+Leads: county sales taxes on stays under 30 days; fire ban 3.6 and 3.7; Resolutions 10-2026 and 22-2026 (titles only); the 2018 IPMC base text.
