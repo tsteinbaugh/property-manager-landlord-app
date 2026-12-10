@@ -8197,3 +8197,32 @@ Applied by Claude Code with `apply-superior-r1.py`, dry run first: 29 field edit
 - Short-term rentals, property maintenance, snow, ADU and wildfire wait on item 61.
 
 Round 2 is next.
+
+### Fort Morgan city: round 2 applied (2026-12-10)
+Report: `check-fort-morgan-2026-12-10-r2.md`. 0 serious, 10 minor. Round 1's edits hold, among them the 2027 fee sentence: no further than the November 3, 2026 minutes.
+
+Applied by Claude Code with `apply-fort-morgan-r2.py`, dry run first: 21 field edits in 9 rows (one title), 7 citation-line notes. `check-local.py` passes; only Fort Morgan rows changed.
+
+**Fixes:**
+- **6-2-40 (four rows):** only "the responsible party" is deemed to have consented, by failing to abate after notice.
+- **Weeds:** sourcing commentary is out of the body.
+- **Nuisances:** the Spring Clean Up curb option is only for those without dumpsters.
+- **Building maintenance:** 21-11-10's July 1, 2026 date for the 2024 energy code.
+- **Snow:** the title is now "the City Can Clear It".
+- **Trash:** large items by the dumpster are attributed to the city's pages.
+- **Pets:** the 30 days run from moving into the city.
+- **Utilities:** stopping service by letter or fax applies only after moving.
+- **Contractor fines:** the fine-on-top-of-fee wording now covers only the permit and registration fines.
+- **dc-7327:** a Word document, Exhibit A to Resolution No. 2026-03-03, amended March 17.
+
+**Rule 80 read by Claude Code, matching:** the page 5 image of Ordinance 1320 (no text layer). The added 6-2-40(b): "The reasonable cost of any City-performed abatement will be charged to the owner, occupant, or person responsible. By failing to abate the nuisance after notice, the responsible party is deemed to have consented to abatement by the City and to the assessment of costs."
+
+**PDF metadata as a date (the checker's view, adopted):**
+- It isn't a date the city printed, so it doesn't by itself carry a code duty.
+- The fetch date and SHA-256 fix the version read. That is enough for a row that only says what a form says.
+
+**The checker's view:**
+- **Can be VERIFIED after round 3:** weeds, nuisances, vehicles, building maintenance, trash, utility billing. In the utility row, the $15 shut-off-list charge and the dates are attributed to the information sheet and FAQ.
+- **Wait on item 60:** snow, pets, contractor; the contractor row also on the 2027 schedule.
+
+Round 3 is next.
