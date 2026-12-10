@@ -6930,3 +6930,29 @@ Applied by Claude Code from the checker's copies, after a diff confirmed only th
 **Leads:**
 - Dolores's same phrase is right, because its page says closed on Fridays. It would need a second look at any court whose pages omit a weekday without saying "closed".
 - The returns notes' "one week before Columbus Day" matches no filing day (notes only).
+
+### Kiowa: round 3, rule 80 reads, VERIFIED and merged (2026-12-10)
+Report: `check-kiowa-2026-12-10-r3.md`. 0 serious, 2 minor, applied after a diff confirmed only the named fields changed:
+- The returns notes drop "or one week before Columbus Day"; that Monday is always Cabrini Day.
+- The 5 contacts' hours say Fridays are attended "when the court sets a matter on one or a closure or holiday may carry a matter to one".
+
+The checker read every Friday sentence under both readings and found each safe. Its continuance test ran 432,320 cases with 0 misses (51,296 if Fridays were skipped). Both calendar models match every tally, and all 182 quotes were found.
+
+**Rule 80 reads by Claude Code** of rounds 1-3's last-edited text: the continuance step's Friday wording, the day-of-prayer parentheses, and the notes and contact hours. Read against 24-11-110 ("next succeeding full business day") and 24-11-101(2) ("next succeeding day"); they match.
+
+**Spot-check against the saved text, all matching:**
+- The location page's "Monday - Thursday 8:00 a.m. to 12:00 p.m., 12:30 p.m. to 4:30 p.m." with no Friday line. The "Monday - Friday" lines on the collections page are the Baca and Cheyenne payment offices.
+- The announcement's line for the 15th Judicial District (Baca, Cheyenne, Kiowa and Prowers): courts "will close at noon".
+- 13-40-112(4): "business days" excludes only Saturdays, Sundays and legal holidays.
+- C.R.C.P. 306's Columbus Day and "any other day except Saturday or Sunday when the court is closed".
+
+**Merge:**
+- The 9 rows are VERIFIED and merged after the 15th JD rows, and the 6 contacts are appended.
+- Both Kiowa court lines are RESEARCHED. **Kiowa is the last Colorado county court in Phase 4**, so every county court and small claims division in `courts-CO.csv` is now researched.
+- Per `docs/court-research.md`, Phase 5 starts with a report to Taylor on lessons and pace, so it waits for him.
+
+**Leads:**
+- The 2027 eves (with Phillips's).
+- The Kiowa sheriff's civil practice (Chrome).
+- The 15th JD notes tidy.
+- Any court whose pages omit a weekday without saying "closed".
