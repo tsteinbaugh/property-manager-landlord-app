@@ -7742,3 +7742,32 @@ Applied by Claude Code with `apply-steamboat-springs-r2.py`, dry run first: 19 f
 **The checker's view:** household, secondary unit and deed-restricted can be VERIFIED once round 3 holds. The deed-restricted forms are dated by the city's own file names (2026-02-17); the checker accepts that for blank program forms the row only describes. The other seven wait on item 58.
 
 Round 3 is next.
+
+### Steamboat Springs city: round 3 applied, check rounds closed, 3 rows VERIFIED (2026-12-10)
+Report: `check-steamboat-springs-2026-12-10-r3.md`. 0 serious, 6 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply-steamboat-springs-r3.py`, dry run first: 16 field edits in 10 rows, 2 citation edits, 1 inserted line.
+- **Bear trash:** CDC 408.D.3.b's alternative for a property with no dumpster (movable containers kept out of easy view, visible no more than 14 hours on collection day).
+- **Household:** the short-term rental occupancy figures are dropped, since they rest only on a page's summary of unread code; the cross-reference stays.
+- **Secondary unit:** the penalty parenthesis no longer says "not read".
+- **Deed-restricted:**
+  - the city says the posted Home Base documents are for review only and not legal documents, so the landlord is sent to the recorded restriction;
+  - the Affordable Housing Guidelines were adopted February 3, 2026.
+- **Short-term rentals:** the deed restriction sentence is narrowed to Home Base homes.
+
+**Rule 80 read by Claude Code, matching:** the Housing page: "The above program documents are modified to be accessible for review only; not legal documents", and the Guidelines "adopted February 3, 2026".
+
+**Spot-check (the checker's five, all matching):**
+- the short-term rental license requirement;
+- no new short-term rentals in Zone C;
+- the secondary unit short-term rental ban under 29-35-403(3)(g);
+- Home Base leasing only with prior written approval at capped rent;
+- 29-20-111(3), (4).
+
+**Closed:**
+- **VERIFIED (inactive):** household, secondary unit, deed-restricted homes. The forms dated by the city's file names are accepted for blank program forms, for the checker's reasons: created June 16, 2026, listed as current, the Guidelines' adoption date posted, and the October 2026 FAQ agrees.
+- **NEEDS_REVIEW, waiting on item 58:** short-term rentals, lodging taxes, bear trash and recycling, snow, parking, watering, fire pits.
+
+**Proposed flag:** on `edu-no-recycling-notice-rule-co`, its first sentence only (triplexes and larger with curbside pickup must have recycling capacity of at least 50% of trash capacity). It is in the bear row's notes, and stays a proposal until the local rows go live.
+
+The drafting section's "Proposed flags: none" is superseded by it.
