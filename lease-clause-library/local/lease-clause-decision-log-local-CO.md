@@ -6759,3 +6759,28 @@ Left for the drafter before round 2:
 - m13: the log names "7-1 OVERCROWDING" as considered, and Ordinance No. 12-2020 in the water entries.
 
 No row can be VERIFIED until the Municode sections and later ordinances are read (item 51).
+
+### Alamosa city: round 1 follow-ups m12 and m13 (2026-12-10)
+- **m12, contractor row drafted:** `edu-contractor-license-alamosa` (landlord-maintenance; parent `landlord-maintenance`, as at Englewood, Arvada, Loveland, Frederick and Greenwood Village; CONDITIONAL/REQUIRED; NEEDS_REVIEW, inactive, ADDS, jurisdiction 0801090). It rests only on the saved Contractor's License Application (Public Works; General $25.00 and Limited $10.00 licenses, an insurance copy, the ten-day investigation period with no work in the city until it ends, falsification as grounds for revocation) and the Building Permit Fee Schedule (Revision 8/9/2023: fees from $24 by valuation, 25% plan review, $50-an-hour re-inspections with a one-hour minimum, $15 demolition permit with a state permit, the one-time 90-day renewal at 50%, refunds of 80% only if no inspections, and "200% of original permit fee" for roofing or building without a permit and for occupancy without a certificate of occupancy). The body says the city licenses contractors, not that every trade or owner needs a license (the form doesn't say who must hold one), and gives a city-licensed contractor or the Building Official's written answer as the cautious course. State paragraph: C.R.S. 12-115-116(2), (4), (6) and 12-155-118(2), (6)(a)(II), both read whole. Entry: the lease's notice, plus 38-12-503(6)'s 24-hour written notice (with (b)'s date, time, duration and alternative-time rules and (a)(III)'s two exceptions) only where the work repairs an uninhabitable condition; no general Colorado entry-notice rule. Penalty paragraph as round 1 left the others. 9 citation lines (7 READ, 2 LEAD; the four home rule, court and penalty lines copied from the noise row). Quote check: 9 body quotes found; 12 planted near-misses absent; 4 true forms of the near-misses found (`tools/contractor-row.py`). The building permit application (Sec. 16-42 sidewalks over $20,000; Regulation No. 8 asbestos) and the 2009 exemption sheet weren't used, per the lead session's scope. Appended in one append-mode write per file, earlier bytes checked unchanged; `check-local.py` OK.
+- **m13, considered:** the fine schedule's page 10 lists "7-1 OVERCROWDING" (mandatory court) beside "7-2 BURNING IN CITY LIMITS". It sits in chapter 7 with burning, so it is probably a fire-code occupant-load rule rather than a household limit, but nothing was drafted from the name. The chapter 7 lead now reads: 7-1 (overcrowding) and 7-2 (burning), read together, to rule 7-1 in or out as an occupancy rule.
+- **m13, water entries:** the turf watering schedule's ordinance is Ordinance No. 12-2020, passed May 20, 2020 ("restricts the use of water, and limiting times when residents may water their lawns"; City of Alamosa Water Efficiency Plan, section 7.2). The drafting section's water judgment call (3) and its leads ("the ordinance behind the page isn't named") should be read with this: the lead is Ordinance No. 12-2020's text (days, hours, season, penalties) with section 20-36's current text.
+
+### Greenwood Village city: round 3 applied, check rounds closed (2026-12-10)
+Report: `check-greenwood-village-2026-12-10-r3.md`. 0 serious, 6 minor, so the round isn't clean, but it was the last.
+
+Applied by Claude Code with `apply-greenwood-village-r3.py`, dry run first: 10 field edits in 3 rows and the notes of 2 citation lines.
+- **Contractor row:**
+  - The Fee Schedule's demolition exception.
+  - The finish-work sentence names carpet, interior paint and cabinet replacements and "applicable local taxes".
+  - The 24-hour notice is triggered by either 38-12-503(2)(a) condition.
+  - Stale notes updated.
+- **Snow, other property:** tied to the page's "within 48 hours of accumulation".
+- **Vehicles title:** the RV limit is for one "not owned by the property owner".
+
+**Rule 80 reads by Claude Code, matching:**
+- 38-12-503(2)(a)(I)-(II), against the notice sentence's trigger.
+- The Building Permits page ("The City treats carpet (carpet only, not other flooring types), interior paint, and cabinet replacements as finish work ...").
+- The Fee Schedule ("(Exceptions: Demolition permits)").
+- The Code Enforcement page ("within 48 hours of accumulation"; "not owned by the property owner").
+
+**Closing notes pass:** every Greenwood Village row's notes get a dated sentence saying the check rounds are closed and the row stays NEEDS_REVIEW and inactive until the Municode sections in the round 3 report's table are read (item 50).
