@@ -5683,3 +5683,27 @@ Round 3 follows.
 - **Leads:** the Ballot Issue 1B result and the 2027 rate; the county's 2% lodging tax adopting resolution; 2026 Resolutions 3, 4, 5, 9 and 10; December 2026 minutes and any adopted short-term rental ordinance, revised Land Use Code or Planning Procedure Resolution; Resolution 13-2008 (floodplain); which of Cortez, Dolores and Mancos keeps its own public health agency (for the septic row's reach); the `subjects-CO.csv` animals pattern (add "vicious dog", "at large", "under control").
 - **Overlap with the city and towns:** every row covers only unincorporated Montezuma County, so none applies inside Cortez, Dolores or Mancos, each its own unit. The OWTS Regulations reach any municipality in the county without its own public health agency (1.2.C), so the septic row may also be true there; the DR 1003 lodging list omits only Cortez.
 - **Queue:** `places-CO.csv`'s Montezuma County line set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing for `needs-taylor.md`.
+
+### Lone Tree: round 3, rule 80 reads, 6 rows VERIFIED (2026-12-10)
+Report: `check-lone-tree-2026-12-10-r3.md`. 0 serious, 5 minor. Round 2's edits, the permissible-fireworks cite included, were upheld on a whole-section read.
+
+Applied with the checker's script: 14 fields on 9 rows and 1 citation line.
+- **Fire:** the stage lists still decide which fires are allowed, and Stage 2 bans open burning of any kind.
+- **Wildfire:** the deck rule reaches only the wildfire district.
+- **Yards:** 16-3-20(4)'s last sentence, and "Your Water District" in the title.
+- **ADU:** the Home Rule page stated with its own statewide-concern sentence.
+
+**Rule 80 reads by Claude Code, matching:**
+- 16-3-20(4): text lines 113-119.
+- 16-20-30(b): decks existing as of April 15, 2025.
+- 16-2-120(c)(4): "regardless of height".
+- 7-1-50: lawns over six inches.
+
+**Spot-check:** the checker's five rules (lodging tax against 39-26-704(3); the fence repair duty and 1-4-20 against 13-10-113; the yards tests; the wildfire permits; 29-35-403(2)(b) and 402(21)(a)), matching.
+
+**VERIFIED (inactive):** lodging tax, nuisance, yards, trash, wildfire code and ADU, with their READ lines.
+
+**Stay NEEDS_REVIEW** until needs-taylor item 46 (Municode, and Ordinances 23-01 and 23-02 behind a CivicWeb sign-in):
+- short-term rental
+- sidewalk snow
+- fire restrictions
