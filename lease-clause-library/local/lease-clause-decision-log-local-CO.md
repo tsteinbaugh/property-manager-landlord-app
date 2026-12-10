@@ -5506,3 +5506,28 @@ Report: `check-alamosa-county-2026-12-10-r1.md`. 0 serious, 13 minor, 1 notes-on
 - The proposed flag on `edu-no-sex-offender-occupancy-rule-co` fits the flag rule, with the round 1 report's wording (naming the clauses the county meets and sections 4(a) and 4(b)). It replaces the drafting section's text. Not applied; a lead for wrap-up.
 
 Round 2 follows.
+
+### Alamosa County: round 2 applied (2026-12-10)
+Report: `check-alamosa-county-2026-12-10-r2.md`. 1 serious, 5 minor, 2 notes-only.
+- Hashes and quotes pass.
+- Applied by Claude Code with the checker's script: 13 field edits on 5 rows and 3 citation fields. A diff confirmed only Alamosa County rows changed.
+
+**Serious, dogs:** round 1's clause read as letting a dog go uncontrolled on private property with the owner's permission. Section 2(o) says only that such a dog "shall not be considered to be at large"; Claude Code read it in the OCR text. Section 6(a) separately requires control off the owner's premises. The row now sets the two side by side, says how they fit is for the courts, and gives the cautious course: keep dogs under control in common yards.
+
+**Minor:**
+- **Grow:** "the state's law on county ordinances" (part 4 of article 15).
+- **Dogs:**
+  - A fourth dog against the kennel definition ("four dogs or more") is for the courts; the cautious course is three.
+  - The hunting-dog and dangerous-dog conditions are whole.
+- **Short-term rental:** section 2.4.6, the administrator's similar-use finding.
+- **Sex offender:** the title names all six places.
+
+**Notes-only:**
+- The property maintenance code row's superseded NEEDS_REVIEW sentence is marked.
+- 8.15 is not new.
+
+**Log items:**
+- The drafting section's judgment call (5) on the $5,000 fine is superseded by round 1.
+- Round 1's answer to question 2 should be read with M4 (section 2.4.6).
+
+Round 3 follows.
