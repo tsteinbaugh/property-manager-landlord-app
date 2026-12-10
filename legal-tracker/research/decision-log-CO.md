@@ -6748,3 +6748,34 @@ Tools (all new; no existing tool changed): `fetch-phillips.sh`, `build-phillips-
 - The county page's coordinator link (526-3978 behind a shown 542-5252), its Collections hours, and both Highlights links opening the 2022 press release (site errors, not ours; recheck at the next visit).
 - After merge, notes only: the 13th JD line in `courts-CO.csv` (all seven county units done) and the older 13th JD district contact notes that call Phillips or Sedgwick a later unit (named in the proposed courthouse row's notes).
 - The general continuance wording could replace the enumerated steps in the VERIFIED Ouray-shape rows, Sedgwick's included (a targeted fix, with Sedgwick's rounds 1-3 leads).
+
+### Cheyenne: round 2 clean, rule 80 reads, VERIFIED and merged (2026-12-10)
+Report: `check-cheyenne-2026-12-10-r2.md`: 9 rows OK, contacts OK, 0 findings, so the checks stopped after round 2.
+- Round 1's edits are in place word for word.
+- All 11 hashes match. All 180 quote pieces were found, and 49 planted near misses were caught.
+- Every tally matches the checker's own model.
+- The continuance rule passed 11,456,640 cases with no miss.
+
+**Rule 80 reads by Claude Code (round 1's edits), both matching:**
+- The December 2026 announcement: under both "Thursday, Dec. 24, 2026 Closures" and "Thursday, Dec. 31, 2026 Closures", the 15th Judicial District's "Courts and Probation Offices will close at noon".
+- C.R.S. 24-11-101(2)'s Sunday rule.
+
+**Spot-check against the saved pages, all matching:**
+- Hours: Monday-Friday 8:00 a.m.-4:00 p.m.
+- 51 S. 1st St. and P.O. Box 696.
+- Self-help 719-336-8929.
+- Division A's meeting code 2598 064 5778.
+- Both noon closings.
+
+**Merge:**
+- The 9 rows are VERIFIED and merged after the 15th JD's Baca and Prowers rows in `court-rules-CO.csv`.
+- The 6 contacts are appended.
+- Cheyenne County Court and its Small Claims Division are RESEARCHED.
+- The staging file is removed.
+- The rows' "Drafted 2026-12-10; no independent check yet." now reads "Drafted 2026-12-10." The same tidy is applied to Sedgwick's merged rows (notes only).
+
+**Leads:**
+- **Targeted fix:** the VERIFIED Baca and Prowers rows and contacts miss the December 24 and 31, 2026 noon closings.
+- **Recheck the 2027 announcement:** the real 2027 noon closings may be Thursday, December 23 and 30, 2027, which affects small claims trials set weeks ahead. If so, fix this unit's assumed closings and Kiowa's.
+- **Notes-only update:** `crt-co-15jd-which-orders-govern` and the 15th JD line should name the empty Cheyenne and Baca order pages.
+- **Kiowa:** the last 15th JD unit. Its window is Monday-Thursday.
