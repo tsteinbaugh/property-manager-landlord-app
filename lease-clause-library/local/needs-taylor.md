@@ -368,6 +368,21 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Louisville into the item 38 ask, plus the Laserfiche pages in Chrome.
 - **Depends on it:** closing all 8 Louisville rows.
 
+## 53. [Local law] Federal Heights' code is on Municode too (2026-12-10)
+- The Federal Heights Municipal Code and Charter are only on Municode (library.municode.com/co/federal_heights): one shell request got a Cloudflare challenge (HTTP 403). Nothing was worked around.
+- The annual rental registration form is a Google Form off the city's site, and wasn't fetched.
+- 6 rows are drafted from city pages, the 2023 inspection checklist and posted ordinances (decision log, "Federal Heights city: drafting"):
+  - rental registration and inspection (Ordinance 13-02);
+  - rental housing standards (10-100 to 10-107);
+  - contractor registration and permits;
+  - weeds and junk; utility billing; pets and chickens.
+- What's needed:
+  - chapter 10, articles II and V;
+  - chapter 30; chapter 62; chapter 6 and the chicken sections;
+  - Sec. 1-15 (Ordinance 26-03).
+- **Recommendation:** fold Federal Heights into the item 38 ask.
+- **Depends on it:** closing all 6 Federal Heights rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
