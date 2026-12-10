@@ -354,6 +354,20 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Alamosa into the item 38 ask.
 - **Depends on it:** closing all 11 Alamosa city rows.
 
+## 52. [Local law] Louisville's code is on Municode, its records on Laserfiche (2026-12-10)
+- The Louisville Municipal Code is only on Municode (library.municode.com/co/louisville): one shell request got a Cloudflare check (HTTP 403).
+- The city's Laserfiche WebLink, which holds agendas, packets, minutes and the ordinance archive, gave HTTP 403. The CivicClerk portal loads by script.
+- Nothing was worked around.
+- 8 rows are drafted from city pages and posted ordinances (decision log, "Louisville city: drafting"):
+  - short-term rentals, lodging tax, ADUs, utility billing;
+  - the property maintenance code (Ordinance 1907);
+  - sidewalk snow, fire hardening, trees.
+- What's needed:
+  - from Municode: 1.28.010 and court-of-record status; chapters 3.20, 3.22, 5.28, 13.12, 15.21, 15.23, 15.70, 15.80; 17.08.130, 17.16.035; the snow and tree sections;
+  - from Laserfiche: Ordinance 1918's adoption record, Ordinances 1891 and 1939, and the 2026 minutes.
+- **Recommendation:** fold Louisville into the item 38 ask, plus the Laserfiche pages in Chrome.
+- **Depends on it:** closing all 8 Louisville rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
