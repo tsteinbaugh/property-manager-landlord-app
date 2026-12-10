@@ -6985,3 +6985,8 @@ Fix report: `fix-repair-notice-2026-12-10.md`, with its Revision section. Check 
 - Larimer County's applied paragraph, read whole against them.
 
 Round 2 checks the applied text.
+
+**Repair-notice fix, round 2 (2026-12-10):** `check-repair-notice-2026-12-10-r2.md`, clean (0 serious, 0 minor), so the fix is closed for the 11 rows.
+- Federal Heights' rental housing standards row still needs the same three edits; the exact text is in the round 2 report. They are applied with that unit's own check round.
+- Louisville closing pass: all 9 Louisville rows' notes get a dated sentence saying the check rounds are closed and the rows wait on item 52. The stale "pending" notes (round 2's o4) are superseded.
+- Lead (o5), for a targeted fix after reading the statute: `edu-habitability-operational-duties-co` (VERIFIED) cites 38-12-503(6)(a) for the time to begin repairs, where (2)(b)(I) and (4)(a)(I) are the right cites, and says "or otherwise requires repair" where the statute says "or otherwise".
