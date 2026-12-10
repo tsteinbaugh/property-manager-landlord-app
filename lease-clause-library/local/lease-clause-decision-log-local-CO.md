@@ -4992,3 +4992,30 @@ Lead: Res. 2026-45 also adopts the 1997 Uniform Code for the Abatement of Danger
 - **Leads:** the Code of Ordinances on Municode: ch. 4 (animals), 8-2 (fireworks), 10 (solid waste and recycling, O-2018-6, the priority wildlife areas, set-out hours, multi-unit recycling), 15 (municipal court), 16 (noise: 16-3, 16-5, the penalty), 21-36 and 21-38 (sidewalk snow, deadline and penalty), 21-112 and ch. 21 art. VII (smoking, fire restrictions), 23 (sales, use and lodgers' tax: 23-17, 23-30, whether residential rent is taxable, the business license), 24 (parking, junk and abandoned vehicles), 25 (utilities: billing, delinquency, any lien, 25-33 current text, 25-58); ordinances after August 26, 2026 (agendas answered 500), including any Article 5-4 amendment; the online LUDC compared with the PDF; Durango's metropolitan planning organization status; the Durango Fire Protection District's own fire code amendments; View/15804 and View/8037; the ADU for Locals program's lease terms if a rebate row is wanted.
 - **Overlap with La Plata County:** the county's rows cover unincorporated land only; its code doesn't apply inside municipalities (62-4), and its lodging tax omits Durango (DR 1003), so no county row applies inside the city. Animal control and pet registration inside the city are by the La Plata County Humane Society (Common Complaints and Register Your Pet pages); not a row.
 - **Queue:** `places-CO.csv` line 44 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). `needs-taylor.md` item 43 (the Code of Ordinances on Municode, folded into item 38).
+
+### Summit County: round 3, rule 80 reads, VERIFIED (2026-12-10)
+Report: `check-summit-county-2026-12-10-r3.md`. 0 serious, 1 minor, applied with the checker's script (3 field edits in 1 row). The heater row's title and advice had banned log lighters outright; they now allow the IRC G2433 exception.
+
+**Rule 80 reads by Claude Code, all matching:**
+- Ordinance 12 VI.b ("Property used for: Manufacturing, industrial, or commercial business purposes").
+- Ordinance 20-C 7.2(c) ("for all properties located in unincorporated Summit County").
+- The Housing Guidelines' Article 4.G.5.
+- Resolution 2026-45's IRC G2433 ("Exception: Log lighters are allowed if listed as a component of EPA phase II or III appliances and approved by the Building Official") and IFGC 603.1 ("Log lighters are prohibited", no exception).
+
+The new title, "Log Lighters Only in Approved EPA-Listed Appliances", gave the exception too widely, since the fuel gas code has none. At this read it is narrowed to "No Unvented Room Heaters, Unvented Gas Logs or Log Lighters (One Residential-Code Exception), and Limits on Wood Stoves and Fireplaces". The body already scopes the exception to the residential code.
+
+**Spot-check, all matching:**
+- Ordinance 20-C's fines ("1st: $250", "2nd: $750", "3rd or more: $1,000").
+- The 35-booking count.
+- The responsible agent "available 24 hours per day, 7 days per week" and responding "within an hour".
+- DR 1003's "Unincorporated Summit County Only | 2%".
+- The septic regulations' "up to fifty dollars ($50)/day".
+
+All 9 rows are VERIFIED (inactive), along with their 24 READ citation lines; the 3 LEAD lines stay. No row waits on Municode: the short-term rental row rests on the ordinances themselves. The rubbish, home grow and smoking rules weren't drafted and wait on item 42.
+
+Leads:
+- The septic penalty sentence names 3 of 7 infractions ("among others").
+- The noise ordinance's "Residential zone" definition.
+- The fire districts' IFC 304.1.3.
+- Ordinance 14's emergency fire bans.
+- Keystone's GEOID.
