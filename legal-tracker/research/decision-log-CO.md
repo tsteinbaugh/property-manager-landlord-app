@@ -6211,6 +6211,18 @@ Phase 4, unit 56 (busiest first; the 8th JD's second and last county court): Jac
 - court layer, Jackson County Court: 8 (`crt-co-jackson-clerk-filing`, `-closures`, `-civil-returns`, `-remote`, `-self-help`, `-mediation`, `-sheriff-service-not-published`, `-sheriff-writ-not-published`);
 - court layer, its Small Claims Division: 1 (`crt-co-jackson-sc-not-published`).
 
+### Jackson: round 1 applied (2026-12-09)
+Report: `check-jackson-2026-12-09-r1.md`. Of 9 rows, 6 are OK and 3 have minor findings, with 0 serious. Of the contacts, 5 are OK and 1 has a minor finding. All 183 quote pieces are found, and 30 of 30 planted near misses were caught. All 28 SHA-256 values match. Every date and tally matches the checker's own calendar, and no stated date changes.
+
+Applied by Claude Code from the checker's copies, after a field-by-field diff confirmed the changes are only in the named fields:
+- **Closures row, continuance step.** It now attends the noon-closing days and keeps going past closed days, and it covers two closures in a row before the first Thursday in May. With the edit, 0 misses in 203,904 cases under four readings of "full business day". This was the closest finding to serious; it was rated minor following San Miguel round 1.
+- **Civil-returns row, National Day of Prayer.** An unheard matter now points to the closures row's continuance step.
+- **Civil-returns row, posted court dates.** When dates are posted but none falls 7 to 14 days out, the row uses the latest Tuesday in the window anyway (13-40-111(1)).
+- **Clerk-filing row, lunch hour.** The collections page's noon-to-1 closing now applies Monday to Friday.
+- **County court clerk contact.** AO 2019-12 and AO 2022-7 were added to its sources.
+
+Leads: small tally wording in the notes; contact source-field gaps (also in earlier units); AO 2019-2's blank date line; recheck the Rengel/Ryan name question.
+
 ### Saved (`~/court-corpus-build/CO/courts/jackson/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
 - 28 requests through `tools/fetch-jackson.sh`, one at a time, at least 5 s apart, 2026-12-09 07:36-07:42 UTC, all to www.coloradojudicial.gov; every one 200, no bot page, block, CAPTCHA or redirect. No site search was run.
 - `jackson-county.html` (topic 36), `location-jackson.html`, `judges-staff.html`, `virtual-courtrooms.html` (Jackson's own room only), `cases-interest.html` (empty), `cjo-list-p0.html` to `-p7.html`, `collections-d08.html`, `holidays.html` (2027 list), `closures-christmas-new-year.html`, `transcript-request.html`, `media-20156.pdf` (8th JD FY2026 overview), the orders `media-6418` (2019-16), `6443` (2016-7), `21066` (2023-1 amended May 26, 2026), `19451` (2025-06), `6431` (2019-2), `17936` (2025-02), `6385` (2022-7), `6422` (amended 2019-12), `6439` (2017-7) and the county page's "Larimer County Access to Justice Resources" sheet (2016).
