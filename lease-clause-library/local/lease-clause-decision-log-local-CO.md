@@ -4684,3 +4684,22 @@ Applied by Claude Code with the checker's script (15 field edits on 5 rows, no c
 - **Trailers:** the title no longer says "Never" (a bus or container is allowed with Building Department approval); only park models are tied to a travel trailer park; tiny home communities need special review only.
 - **Home grow:** adds 8.D: an outdoor grow combining more than one medical patient or caregiver needs one of them to own at least half the parcel and live there.
 - **Weeds:** the cost share's conditions are back (an approved weed plan; no funds after a complaint or for a landowner who doesn't cooperate).
+
+### Lafayette: round 1 applied (2026-12-10)
+Report: `check-lafayette-2026-12-10-r1.md`. 1 serious, 13 minor (11 text edits, 2 status or flag calls); heat and weeds rows clean. All 140 hashes match, all 31 quotes found, 8 planted near misses caught, the Ord. 10/2025 and Ord. 12/2026 amendments read on the page images.
+
+Applied by Claude Code with the checker's script (23 field edits on the 9 rows and 1 citation line added; a diff confirmed only Lafayette rows changed):
+- **Serious (solid fuel):** 30-5-3(b) has every exemption applicant swear the device is their sole source of heat; the draft had limited that to one route. Restated as written, with a cautious course: in a home with any other permanently installed heating system, don't count on an exemption.
+- **Short-term rentals:** the building code's definition is "much the same", not the same; a tenant who lives there as their primary residence may apply with the owner's permission; the festival licenses expire June 1, 2027, the January 11 to February 8, 2027 window is "an Event Window", and the resolution's own certification wording is used; "the penalties" dropped (chapter 55 unread).
+- **Lodging tax:** the MuniRevs page's real heading.
+- **ADU:** the 29-35-403 pointer narrowed to the cities the state rules cover.
+- **Property maintenance code:** 304.14's exception restored; 114.3's district court action is "In addition", not tied to the cure date.
+- **Snow:** the city puts the duty on owners, so the lease doesn't shift it; the snow-clause paragraph matches Thornton's.
+- **Parking:** kept, with a cautious course (115-47(6)(b) binds the owner; whether a tenant's car counts against the owner is for the courts) and a READ line for the Code Compliance page.
+
+Calls with no text edit:
+- **The candidate STR flag on `edu-no-single-family-zone-lease-limit-rule-co` is dropped.** The primary residence is the operator's, so a tenant's satisfies it, and the state row already names license residence rules. Same call as Boulder County.
+- **The heat flag meets the flag rule.**
+- **The STR and snow rows stay NEEDS_REVIEW** until 26-14-22, chapter 55 and 70-18 are read (needs-taylor item 40), as Parker's were.
+
+Leads: whether a long-term landlord needs a city business license (110-37); how the Phase II route fits 30-5-3's sworn statement; IRC R309 exception 3 for short-term rentals; the saved "Ord. No. 25, Series 2025" file is No. 24.
