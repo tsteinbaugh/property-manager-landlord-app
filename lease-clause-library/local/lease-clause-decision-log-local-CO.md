@@ -5395,3 +5395,23 @@ Applied by Claude Code with the checker's script: 21 field edits on 10 rows and 
 - No other flag.
 
 **Log slip:** the drafting section's judgment call (4) "V.B.1" is IV.5.B.1.
+
+### Pitkin County: round 2 applied (2026-12-10)
+Report: `check-pitkin-county-2026-12-10-r2.md`. 0 serious, 9 minor.
+- Round 1's 21 edits match their sources. Three read wrong in their sentence and are fixed here.
+- All hashes pass; 16 quotes were found, and 13 near misses absent.
+
+Applied by Claude Code with the checker's script: 17 field edits on 5 rows and 1 citation line. A diff confirmed only Pitkin County rows changed.
+- **Short-term rentals:**
+  - "final" is dropped from the Impact Study.
+  - The mailed notice's renewal exception is restored.
+  - The LUC citation line gains 3-40-20(e).
+- **Dogs:**
+  - The pet-clause sentence now says what the clause covers.
+  - The working-dog exception is limited to 5.04.070 and keeps "locating or".
+  - The vicious-dog definition keeps "in a vicious or terrorizing manner".
+- **Heating:** "wood stove" becomes any solid fuel burning device (6.12.020). The repair allowance keeps "installed as of the date of enactment" and "to the extent".
+- **Septic:** the conditional acceptance document is its own route.
+- **CO detectors:** "install new batteries" at each new lease.
+
+Round 3 follows.
