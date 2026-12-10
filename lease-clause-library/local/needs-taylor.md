@@ -474,6 +474,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - the minutes adopting Ordinances 3043, 3044, 3053 and 3055;
   - the Home Base Administrative Procedures;
   - chapter 22's tax definitions (whether 30 days or more is exempt from the 9% short-term rental tax), 12-574 and CDC 103, the 2020 watering ordinance, and DOLA's ADU list as a lead (Steamboat Springs check round 1).
+  - 19-29(a)(1) (the recycling mandate for triplexes and larger with curbside pickup) and Ordinance 2899's adoption date (Steamboat Springs check round 2).
 - **Recommendation:** fold Steamboat Springs into the item 38 ask, plus the OnBase portal in Chrome.
 - **Depends on it:** closing most Steamboat Springs rows. Some may close on the city's dated forms and handouts.
 

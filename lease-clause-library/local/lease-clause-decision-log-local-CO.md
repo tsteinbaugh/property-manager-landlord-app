@@ -7719,3 +7719,26 @@ Applied by Claude Code with `apply-steamboat-springs-r1.py`, dry run first: 37 f
 **The checker's view:** deed-restricted homes, secondary unit and household could close after round 2; the other seven wait on item 58.
 
 Round 2 is next.
+
+### Steamboat Springs city: round 2 applied (2026-12-10)
+Report: `check-steamboat-springs-2026-12-10-r2.md`. 1 serious, 5 minor. Round 1's edits hold.
+
+Applied by Claude Code with `apply-steamboat-springs-r2.py`, dry run first: 19 field edits in 10 rows, 2 citation edits, 5 inserted lines. `check-local.py` passes; only Steamboat Springs rows changed.
+- **s1 (serious), bear trash row:** the city's recycling mandate was missing. Commercial waste customers include "any triplexes or larger residential units" receiving curbside collection, and they must provide recycling capacity of at least 50% of trash capacity: compliance by July 31, 2024, fines from March 2025, and a two-year waiver. CDC 408's screening rule for containers is also added.
+- **Bear trash:** Ordinance 2899 was adopted in March 2023; May 10, 2020 is when the bear provision took effect.
+- **Parking:** the clause sentence is narrowed to what the parking clause says.
+- **Deed-restricted:** new leases, renewals, tenant changes and material changes need the Housing Authority's advance approval; the 24-month lease may renew.
+- **Secondary unit:** Version 7 bars a secondary unit accessory to any manufactured home; 3044's narrower wording is attributed to the undated listing.
+- **Household:** the title rests on 29-20-111(3).
+
+**Rule 80 read by Claude Code, matching:** the Recycling Waiver Application page: "Commercial waste customers are any triplexes or larger residential units and any non-residential customer ... receiving curbside waste collection services ... Provide appropriate recycling capacity (at least 50% of trash) on your property."
+
+**Corrections to the drafting section:**
+- Its "Considered, no row" entry on the recycling mandate is wrong, and the ordinance is 2899, not 2958.
+- The watering schedule's "mandatory year-round" sits inside the Stage 2 list; the row is right either way.
+
+**Other changes:** needs-taylor item 58 adds 19-29(a)(1).
+
+**The checker's view:** household, secondary unit and deed-restricted can be VERIFIED once round 3 holds. The deed-restricted forms are dated by the city's own file names (2026-02-17); the checker accepts that for blank program forms the row only describes. The other seven wait on item 58.
+
+Round 3 is next.
