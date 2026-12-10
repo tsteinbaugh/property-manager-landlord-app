@@ -284,6 +284,13 @@ The site has a "Download book to PDF" button, the county's own official copy. **
 
 Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 
+## 46. [Local law] Lone Tree's code is on Municode too (2026-12-10)
+- Lone Tree's Municipal Code is only on Municode; the shell got HTTP 403 (one request, logged, not worked around), and Chrome wasn't tried (Municode has been refusing it, items 36 and 38). Ordinances 23-01 and 23-02 (short-term rentals), linked from the city's STR page, are behind a CivicWeb sign-in.
+- 9 rows are drafted from the city's own pages, the city's code printouts in the Ordinance 26-02 packet (current through Supp. No. 20, Update 2, October 31, 2025) and the ordinances on the city's meeting portal (decision log, "Lone Tree: drafting"): short-term rentals, lodging tax and business license, nuisances, yards, sidewalk snow, trash, fire restrictions, the wildfire code, and ADUs.
+- What can't be read: chapter 4 (lodging tax definitions and exemptions), the STR licensing and zoning sections, chapter 7 beyond 7-1-50 (abatement and notice, trees, Sec. 7-5 fire restrictions), chapter 10 (noise, fireworks), chapter 16 (ADU rules, the family definition and occupancy, parking), and the signed texts of 1-4-20 and 2-2-50 after Ordinances 26-04 and 26-05.
+- **Recommendation:** fold Lone Tree into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
+- **Depends on it:** checking the rows against current code text, a possible owner-occupancy flag from the ADU rules, and possible noise, parking and occupancy rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
