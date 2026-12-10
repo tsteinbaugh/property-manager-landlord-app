@@ -5045,3 +5045,9 @@ Leads:
 - The utility parent targeted fix (38-12-103(1)(b)(II)).
 - Whether Stage 1 watering is still in effect.
 - Item 43.
+
+**Chrome read of the online LUDC (Claude Code, 2026-12-10).** Article 5-4 was read in Taylor's Chrome in the publisher's online viewer (transcript in `derived/chrome-ludc-article-5-4-2026-12-10.txt`).
+- Every "Effective on" date shown is 10/1/2024 or 3/20/2026.
+- 5-4-5-1 still gives renters 100% (moderate) and 80% (deep) AMI.
+
+So the online code has not yet taken in O-2026-0045, and it matches the September 2026 PDF. The row's figures (the Manual's 90% and 70%, under O-2026-0045) and its cautious course (the lower limit, certified before signing) stand. O-2026-0045 stays a LEAD until it is codified or the agenda pages answer.
