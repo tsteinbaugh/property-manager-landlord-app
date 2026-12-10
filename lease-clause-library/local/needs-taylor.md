@@ -532,6 +532,25 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Superior into the item 38 ask. Retry the 503 documents from the shell first at a quiet hour; they may be a passing outage.
 - **Depends on it:** closing every Superior row. Utility billing may close on the district's dated rules.
 
+## 62. [Local law] Aspen's code is on Municode, and its ordinance archive didn't connect (2026-12-10)
+- **Blocks:**
+  - The Aspen Municipal Code is only on Municode. One request got a Cloudflare challenge (HTTP 403).
+  - The city's ordinance and minutes host, records.aspen.gov (Laserfiche), gave no connection on a correct request.
+  - Nothing was worked around.
+- **Drafted:** 9 rows (decision log, "Aspen city: drafting"):
+  - short-term rentals; lodging taxes; APCHA deed-restricted homes;
+  - wildlife trash and organics; sidewalk snow; watering;
+  - housing discrimination; contractor license; energy benchmarking.
+- **What's needed:**
+  - **On Municode:** 1.04.080, 8.12, 8.60, Title 12 (12.05, 12.08), 23.50, 23.54, 25.28, 26.104.100, 26.470, 26.520, 26.530 as amended, the sidewalk snow section, and the non-discrimination chapter.
+  - **On records.aspen.gov:**
+    - the 2024 non-discrimination ordinance;
+    - Ord. 04-2023 (organics) and Ord. 05-2022 (Building IQ);
+    - the short-term rental temporary permit ordinance;
+    - the May 12, 2026 water action.
+- **Recommendation:** fold Aspen's Municode sections into the item 38 ask. Retry records.aspen.gov from the shell at a quiet hour first; it may be a passing outage.
+- **Depends on it:** closing every Aspen row but the APCHA one.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
