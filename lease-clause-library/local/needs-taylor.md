@@ -298,6 +298,13 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Montrose into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
 - **Depends on it:** checking the page-based rows against current code text, whether long-term rent is taxed, any city utility lien or heat rule, and a possible graffiti row.
 
+## 48. [Local law] Otero County's site refuses the shell (2026-12-10)
+- oterocounty.colorado.gov (the state-hosted county platform; www.oterogov.com redirects there) answered every plain request with HTTP 403 "Request blocked" from CloudFront: 7 logged requests, 2026-12-10 16:14Z to 16:17Z. Morgan County, Fountain and DOLA's site give the same block. Nothing was worked around.
+- No rows were drafted; the place is COULD_NOT_CHECK (decision log, "Otero County: drafting").
+- What's needed: the 2025 Otero County Land Use Code (and the 2023 revision), Chapters 16, 17 and 19, and the 1041 regulations.
+- **Recommendation:** read the county's pages in your Chrome through Claude in Chrome one page at a time, or download those PDFs into `~/local-corpus-build/CO/otero-county/raw/`. Do it together with Morgan County and Fountain, which wait on the same block.
+- **Depends on it:** every Otero County row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
