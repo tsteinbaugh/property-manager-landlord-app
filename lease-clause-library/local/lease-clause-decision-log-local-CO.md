@@ -7075,3 +7075,45 @@ Applied by Claude Code with `apply-fh-r1.py`, dry run first: 20 row edits and 3 
 - the chicken coop application.
 
 **Note (2026-12-10, Claude Code):** Cañon City's 11 rows, 118 citation lines and drafting section were appended while Federal Heights' round 1 was being committed, so they went into commit fc51e85 with it. They are intact and `check-local.py` passes. Its `places-CO.csv` line and needs-taylor item 54 are committed separately.
+
+### Federal Heights city: m11 documents (2026-12-10)
+Round 1's m11 (`check-federal-heights-2026-12-10-r1.md`). Drafter's follow-up, by Claude Code.
+
+- **Fetched:** four PDFs from www.fedheights.org uploads, by the shell 2026-12-10 18:44Z, all HTTP 200. Plain requests, one at a time, 6 seconds apart (`tools/fetch.sh tools/urls-m11.tsv`). Each has a text layer, so no OCR. They are logged in `fetch-log.tsv`, listed with SHA-256 in `SOURCES.txt`, and `MANIFEST.sha256` was rewritten last and verified (365 files).
+  - To stay under 40 MB, the unused 2019 address-change list PDF (6.4 MB) was removed from `raw/`. Its SOURCES line, hash and text stay. The corpus is now 35 MB.
+- **What each says:**
+  - **Ordinance No. 23-02** (second reading March 7, 2023; 10 pages): repeals and reenacts chapter 10, article II.
+    - 10-16(10) adopts the 2021 IPMC "including appendix chapter A".
+    - 10-17 replaces named model-code sections with the city's own text on:
+      - a three-member Board of Appeals (IPMC 107 and 108);
+      - fees by resolution (IPMC [A] 104.1);
+      - valuations;
+      - the investigation fee (10-17(d), word for word as the Building Permit Fees page quotes it);
+      - refunds (IPMC 104.2);
+      - violations under Sec. 1-15 (IPMC 109).
+    - 10-18 to 10-22 amend the IBC, IRC, IPC, IMC and IFGC only. The IBC 105.2 amendments delete the model exemptions for one-story detached structures, fences and retaining walls.
+    - It adopts the 2018 IFGC, while the city's page lists 2021. No row relies on this.
+    - Section 6 prints Sec. 1-15 as it stood in 2023: a fine up to the state maximum; each 24 hours a separate offense; fine-only offenses not criminal; the city recovers costs and reasonable attorney fees. Ordinance 26-03 has since reenacted 1-15(a), so the penalty paragraphs are unchanged.
+  - **Ordinance No. 21-01:** the 2018 adoption, superseded. It adopted the 2018 IPMC with appendix A and has the same 10-17(d) sentence.
+  - **Building Permit Requirements** (Building Department, revised September 13, 2023): a two-column list, "not a complete list", of work that does and doesn't need a permit.
+  - **Backyard Chicken Application** (2019):
+    - An applicant who isn't the owner of record with the Adams County Assessor must attach the land owner's signed authorization.
+    - The requirements (1) to (11) are initialed under Municipal Code Sec. 6-170, and a violation is a nuisance abatable under chapter 30, article IV.
+    - $75 at issuance.
+- **What the script changes** (`apply-fh-m11.py`; tested on a scratch copy only, with `check-local.py` OK; not run on the live files):
+  - Contractor row:
+    - 10-17(d) is attributed to Ordinance 23-02.
+    - A bullet with the permit list is added.
+    - The notes gain one m11 sentence group.
+  - Standards row:
+    - One sentence on what 23-02 does to the 2021 IPMC: appendix A, and the 10-17 replacements by subject; article II has been amended since.
+    - The notes record the 1-15 text and the IFGC edition, with two checker questions.
+  - Pets row:
+    - A bullet on the owner authorization and 6-170.
+    - "permission letter" becomes "signed authorization".
+    - The notes are updated.
+  - Citations: the standards LEAD line drops 23-02 (25-01 and 25-08 stay LEAD), and five READ lines are added (23-02 twice, 21-01, the permit handout, the chicken application).
+  - Status and last_checked are unchanged.
+- **Quote check:** 39 quoted passages in the three edited bodies. 37 match the corpus text exactly. The 2 that don't are the layout splits already noted at drafting. 4 planted near-misses are absent and 2 planted positives are found.
+
+**Federal Heights m11 applied (2026-12-10, Claude Code):** `apply-fh-m11.py`, dry run first. It edits 3 rows (standards, contractor, pets and chickens), 1 citation line, and adds 5 READ lines. `check-local.py` passes; the row count is unchanged and only those 3 rows changed. Round 2 checks them.
