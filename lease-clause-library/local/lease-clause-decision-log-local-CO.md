@@ -5883,3 +5883,18 @@ Round 2 follows.
 - **Leads:** the Gunnison River Valley Local Marketing District's formation, boundaries and its 2022 ballot issue resolution (listed, not opened); any Housing Authority guidelines or deed restriction forms (not posted); the 2022-2025 BOCC resolutions not opened (only those the rows name were read); recorded resolutions before 2011 (not online, Recorder's Office); Resolution No. 2026-9 (Wildfire Resiliency Code; not in the posted list); which towns keep their own public health agency (OWTS 2.C.1); the county's district maps (Crested Butte Watershed and Marble OWTS districts, Gunnison Special Area); C.R.S. 13-21-124 (named by the dog resolution, not summarized).
 - **Overlap with the city and towns:** the zoning, STR, dog and fire rows cover only unincorporated Gunnison County, so none applies inside the City of Gunnison or the Towns of Crested Butte, Mount Crested Butte, Marble or Pitkin, each its own unit; the STR FAQ says a property inside those limits needs no county license. The OWTS Regulations reach any town without its own public health agency (2.C.1), so the septic row may also be true of a septic home in a town; check when the towns are researched. The Crested Butte Watershed OWTS District includes the Town of Crested Butte's watershed protection district and needs the town's Watershed District permit for new systems, major repairs and alterations (Appendix C 1, 4.a). The lodging tax row covers the unincorporated county; the marketing district's boundaries are unknown.
 - **Queue:** `places-CO.csv` line 54 set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing for `needs-taylor.md`.
+
+### Montrose (city): round 2 applied (2026-12-10)
+Report: `check-montrose-2026-12-10-r2.md`. 0 serious, 7 minor.
+- Round 1's penalty paragraph matches 13-10-113(1), (2) and 13-10-103.
+- Applied by Claude Code with the checker's script: 13 field edits on 6 rows and 3 citation lines. A diff confirmed only Montrose city rows changed.
+
+**Fixes:**
+- **Snow:** 9-4-1(F) is whole: "or cause to be deposited", and (3)'s places and "or impede".
+- **Weeds:** the program's right-of-way lines are given separately, each with its own condition, and Exhibit B is a map. The section is V(B), not IV.
+- **Lodging tax:** 39-26-704(3)(b)'s "during the calendar year or preceding calendar year" and its opt-out timing. Claude Code read (3)(a)-(b) in the saved title 39.
+- **ADU:** "tap & investment charges".
+- **Utility:** Bear Creek is no longer placed inside city limits, and the sentence on that provider's rules is dropped.
+- **Pets:** stale notes corrected.
+
+Round 3 follows.
