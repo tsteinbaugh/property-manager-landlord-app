@@ -7969,3 +7969,139 @@ Applied by Claude Code with `apply-glenwood-springs-r3.py`, dry run first: 15 fi
 - **Leads:** on Municode: the Charter; chapter 6 as codified; 7-1-20, 7-2-10, 7-2-20, 7-2-410, 7-4-10; 11-1-10, 11-1-40(a), (b), 11-2-10, 11-2-100; chapter 15 (15-1-60, service and charges); chapter 21 (21-1-90, 21-12-20, the local amendments to the 2024 codes); the utility deposit, shut-off and lien sections; Ordinance No. 1259 (2021, stormwater liens) and No. 1199 (2017) from the city's archive.
 - **Overlap:** Morgan County has no rows (its site refused the shell earlier); none to check.
 - **Queue:** `places-CO.csv` line 67 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+### Superior town: drafting (2026-12-10)
+- **Unit:** Superior town (GEOID 0875640, Boulder County with a part in Jefferson County; `places-CO.csv` line 72, 1,798 renter homes). **Home rule:** the town's Home Rule Information page says "Home Rule Charter adopted Dec. 10, 2024." The posted charter (`home-rule-charter-final-dr.pdf`, PDF created May 6, 2024) says it takes effect on certification of the election (14.01), that the Board of Trustees becomes the Town Council (14.02), and that earlier ordinances stay in force (14.04). The election canvass answered HTTP 503, so certification itself is unread. The Human Resources page still says "The Town of Superior is a statutory town with a trustee-manager form of government"; that line predates the charter and was not followed. **Court of record:** charter 7.02(1), "The Municipal Court shall be a qualified Municipal Court of record". So the penalty paragraph uses the home-rule, court-of-record shape: C.R.S. 13-10-113(1), which a home rule town may supersede (13-10-103, read whole; the exception list includes (1.5), not (1)). The paragraph adds the maximums in the court's Advisement of Rights (dated August 18, 2026): $2,650 for a non-criminal offense, and $2,650 and/or 180 days for a criminal violation. The 31-16-101 limits for statutory towns are not used.
+- **Sources:** the town's own site, www.superiorcolorado.gov (Granicus OpenCities; documents under /files/), fetched by the shell 2026-12-10 21:50Z to 22:45Z, one plain request at a time, several seconds apart, default curl user agent, no cookies (`~/local-corpus-build/CO/superior/tools/fetch.sh`, resumable; redirects followed by hand only on the town's host). `fetch-log.tsv` has 258 lines:
+  - 136 HTTP 200, one of them the CivicClerk portal;
+  - 37 redirects;
+  - 63 HTTP 503;
+  - one 403 (Municode);
+  - 21 off-site links logged and not requested.
+
+  Text is in `txt/` (135 files), and SHA-256 hashes are in `SOURCES.txt` and `MANIFEST.sha256`. The state statutes came from the saved 2026 C.R.S. in `~/local-corpus-build/CO/_state/statutes/`.
+- **Blocks:**
+  - **Municode (refuses the shell; Chrome not tried).** The Superior Municipal Code is only on library.municode.com/co/superior, and every code link on the town's pages goes there. One request (logged 22:07:32Z) got a Cloudflare challenge (HTTP 403). I didn't work around it. This is for the caller's `needs-taylor.md`.
+  - **Ordinances and Resolutions pages.** Their document lists load only by script (a document-center data call, not used).
+  - **Council records.** These are on the CivicClerk portal (superiorco.portal.civicclerk.com). It loads by script; one request returned 28 words.
+  - **HTTP 503, every time (two to four tries each, across separate runs).** None of these was read:
+    - the town's Ordinance No. 7, Series 2026 (festival STRs; effective March 19, 2026 per the STR page);
+    - Ordinance No. 1, Series 2026 (2025 Colorado Wildfire Resiliency Code);
+    - the December 10, 2024 election canvass;
+    - the standard and festival STR affidavits;
+    - the STR taxes and fees report and the lodging fee form;
+    - the 2022 rebuild fee waiver ordinance;
+    - the noxious weed FAQ and the 2025 fire safety alert;
+    - the Fence Permit Requirements, Services Snow Removal, Sustainability Energy, Board of Adjustment, Community Recreation, Marshall Fire Assistance and Recovery Resources pages.
+- **Code currency:** the code itself is unread. The newest town documents read are:
+  - the STR renewal form (PDF created October 22, 2026, file dated 10.16.26);
+  - the court's advisement (August 18, 2026);
+  - the STR flyer (June 17, 2026);
+  - the May 12, 2026 waste and fence news post;
+  - the SMD No. 1 rates appendix (March 11, 2026);
+  - the 2026 fee schedule ("FINAL 2026 03/09/26");
+  - Ordinance O-11, Series 2024 (passed August 26, 2024; effective January 1, 2025).
+
+  The newest ordinances the pages name, Nos. 7 and 1 of 2026, answered 503. A later amendment to any rule here can't be ruled out until the code and the 2026 minutes are read.
+- **Search:** the 16 `subjects-CO.csv` patterns plus "vicious dog|at large|under control|dogs|cats|household|pet animals|rental license|registration|contractor|snow|ice removal|quantity of animals|short-term|vacation rental|recycl|bear|wildlife|trash container|marshall fire|rebuild". The search ran line by line and case-insensitive (`tools/search.py`, `python3 -I`) over 135 text files (`derived/search-2026-12-10.csv`, `.out`).
+  - Hit lines: rent-control 0, rental-licensing 19, short-term-rental 93, occupancy-zoning 13, housing-code 15, pests-health 116, nuisance-crime 14, property-upkeep 485, animals 0, parking-towing 24, discrimination 5, tenant-protection 36, fees-taxes 30, smoking-cannabis 13, building-energy 47, other 38; extra pattern 520.
+  - The control `zzqqxx` matched 0, and every known positive matches its own pattern.
+  - Own-text positives:
+    - short-term-rental: the STR page;
+    - property-upkeep: the Snow Removal page;
+    - housing-code: the Building Codes page;
+    - tenant-protection: the Utility Billing FAQ;
+    - occupancy-zoning: the ADU Code page.
+
+    The animals pattern misses the fine schedule's "Dog at Large", which the extra pattern finds.
+  - Not found on the town's pages: a rent rule, rental license, landlord registration, source-of-income rule or multifamily recycling mandate. The town doesn't serve apartment complexes for waste. Bell Flatirons has shared recycling containers.
+- **Rows drafted (7, all LANDLORD_EDUCATION, NEEDS_REVIEW, inactive, ADDS, jurisdiction 0875640; 65 citation lines, 51 READ and 14 LEAD, all NEEDS_REVIEW):**
+  1. `edu-short-term-rental-superior` (sublet-assign; parent `no-sublet-assign`; CONSTRAINED; 13 lines). It rests on O-11 read whole (6-9-20 to 6-9-90, as O-11 numbered them; the town's page links the codified rules as chapter 6, Article X). It covers:
+     - the definition and the license requirement;
+     - the standard license: an owner resident in Superior, one STR per owner, $200 new and $100 renewal by October 31;
+     - the festival license as the page and flyer give it (both the 29 days per festival and "29 rental days per home per year"; Sundance 2027 dates);
+     - the affidavit and HOA proof;
+     - the $1,000,000 insurance (a platform's doesn't count);
+     - every 6-9-50 standard, with the outdoor fire ban including grills and fire pits;
+     - the sign, occupancy of 2 per bedroom plus 2, no multiple STRs on a lot (dwelling plus ADU), inspection on 24 hours' notice;
+     - advertising, taxes, and the 60 and 30 minute response;
+     - 6-9-90: daily offenses, owner liability, $150 and $300 civil fines, protest leading to criminal enforcement, three-year suspension, eviction injunction, revocation with 14 days' notice;
+     - the subletting course and the penalty paragraph.
+  2. `edu-lodging-fee-superior` (rent-tax; parent `edu-rent-tax-co`; REQUIRED/CONDITIONAL; 7 lines). It covers:
+     - the $4 per room per night lodging fee (4-1-90 as the 2019 guidelines name it; the 2026 fee schedule);
+     - the town's 3.775% sales tax and the page's combined 9.11% (all eight Boulder County taxes in the notes);
+     - the three conflicting filing schedules, all given, with monthly by the 15th as the cautious course;
+     - the tax page's "collected by the State" against the STR page's town report, with the course to ask the town in writing which taxes go where;
+     - 18% interest, records kept three years, and the platform warning.
+  3. `edu-utility-billing-superior` (municipal-utility-lien; parent `edu-municipal-utility-lien-co`; REQUIRED; 9 lines). It covers:
+     - the owner as the responsible party (the FAQ, and SMD No. 1 rule 1.8's "the property owner is the Customer");
+     - the landlord transfer form, filed before move-in or move-out with one day's notice;
+     - due dates and shut-off (rules 6.14, 7.2, 7.4, 7.5) and the 2026 fees;
+     - the perpetual lien and foreclosure (32-1-1001(1)(j)(I), read whole; rule 6.15);
+     - trash service areas and cart prices, the landscape fee by class, and the no-opt-out policy;
+     - the Montrose course and the 38-12-103(1)(b)(II) sentence.
+  4. `edu-property-maintenance-code-superior` (landlord-maintenance; parent `edu-habitability-operational-duties-co`; REQUIRED; 11 lines). The Building Codes page lists the 2024 IPMC among the adopted codes, with Chapter 18 amendments. The row gives no adoption date, because the page is undated and the adopting ordinance is unread. It carries SAFEbuilt and the repair-notice paragraph copied from the 2026-12-10 targeted fix ("city" changed to "town"; checked identical otherwise), plus the penalty paragraph.
+  5. `edu-sidewalk-snow-superior` (snow-removal; parent `snow-removal`; REQUIRED; 10 lines). It covers the Snow Removal page's 24-hour rule for "Residents" and the Code Enforcement page's chapter 10 listing, Snow Busters, the snow clause paragraph (whoever the code names, make sure it's done), 31-15-401(1)(c) and the penalty paragraph.
+  6. `edu-accessory-dwelling-superior` (accessory-dwelling-unit; parent `edu-accessory-dwelling-unit-co`; CONDITIONAL/CONSTRAINED; 10 lines). It covers:
+     - the ADU Code page: number, size, standards, parking, owner residence on the application date (not on a vacant lot), shared water and sewer unless approved in writing, mobile and manufactured homes, no subdivision;
+     - O-11's STR rule for ADUs;
+     - the state paragraph (29-35-402(21)(a), 403(2)(b), (3)(g); Louisville's wording);
+     - the penalty paragraph.
+  7. `edu-wildfire-code-superior` (fire-code-standard; parent `edu-fire-code-standard-co`; CONDITIONAL/REQUIRED; 5 lines). It covers:
+     - the town's CWRC page and flow chart: classes by map color, what the code applies to and what it doesn't (both the page's "Over 500" and the chart's "500 or more");
+     - Class 1 and Class 2 items, enforcement when a building permit is filed, and the Permit Guidance list;
+     - a course for landlords.
+
+     The town's adopting ordinance (No. 1, 2026) answered 503, so the row says only what the page says.
+- **Wording reused:**
+  - from VERIFIED rows: the 31-15-401(1)(c) sentences and the snow clause sentences (Montrose); the 38-12-103 and utility-transfer sentences (Montrose); the subletting sentence (Durango, Routt County);
+  - from rows still in review: the repair-notice paragraph (the applied 2026-12-10 fix, as Louisville carries it); the ADU state paragraph (Louisville, from VERIFIED Golden); the platform and license course in the lodging row (Steamboat Springs and Louisville).
+- **Statutes read whole in the saved 2026 C.R.S.:** 13-10-103; 13-10-113; 29-20-111; 29-35-402(9), (15), (16), (21) and 29-35-403; 31-15-401(1)(a) to (f); 31-16-101; 32-1-1001(1)(j); 38-12-103(1), (1.5), (2); 38-12-503(2), (3), (4)(a); 38-12-505(4)(l).
+- **Judgment calls:**
+  1. **Home rule.** I followed the Home Rule Information page and the charter over the HR page's "statutory town". Certification (the canvass) is unread, but the page states the charter was adopted, and the court's 2026 advisement uses $2,650, a court-of-record figure.
+  2. **STR numbering.** O-11 adds "a new Article IX" (6-9-x); the town's links go to Article X (6-10-50). Ordinance No. 7's file name says "article x of chp. 16". The body cites O-11's own numbers, "as O-11 numbered them".
+  3. **Festival licenses.** These rest on the page and flyer only, because O-7 is unread. O-11's 6-9-30(b)(2) principal-residence affidavit would bar a non-resident; the page says a festival operator "need not be resident". The row follows the page and names the festival as the town's later exception.
+  4. **Lodging filing.** The guidelines say monthly, the STR page quarterly, the flyer "by the 15th of the following month". The cautious course is monthly, which meets all three. The page's combined rate lists only Boulder County taxes, so the row gives it as the page does; the Jefferson County part's rate is a lead.
+  5. **Watering left out.** The Utility Billing page "requests" no potable irrigation from 10 a.m. to 6 p.m. The FAQ answers "Yes" to restrictions, but the stated rule is a request. No row.
+  6. **No penalty paragraph** in the lodging and wildfire rows. The lodging documents give interest only; the wildfire code is enforced through the permit.
+- **Considered, no row:**
+  - Contractor licensing (from October 13, 2025; $200 first and $100 renewal on the page, $75 on the fee schedule). The code section and any owner exemption are unread, so no row; a later round can draft it once the section is read.
+  - Dogs (fine schedule: Dog at Large $75/$150; chapter 7 unread).
+  - Single-hauler waste. A September 23, 2024 agenda memo would amend 6-5-70 to end the HOA exclusion; the waste page says "The Town Board passed an ordinance". There's no dated adoption proof and no landlord duty beyond the utility row.
+  - Rock Creek fences (private, per the May 2026 post).
+  - Marshall Fire rebuild exceptions (original owners only).
+  - Floodplain and stormwater (development permits).
+  - The plastic pollution act (retail).
+- **Overlap:**
+  - Boulder County's VERIFIED `edu-meth-affected-property-boulder-county` and `edu-septic-permit-maintenance-boulder-county` reach towns without their own public health agency (Louisville m18). No Superior page shows a town health agency, so they likely reach Superior.
+  - Jefferson County's `edu-septic-permits-upkeep-jefferson-county` likewise reaches the Jefferson County part.
+  - The other county rows are for unincorporated areas only. The Law Enforcement page says the Boulder County Sheriff serves the town.
+  - None was touched.
+- **Proposed flags:** none. Superior's ADU rule asks for owner residence only on the application date, which 29-35-403(2)(b)(I) allows. No rule found makes a state row's sentence untrue for Superior.
+- **Quote check:** `tools/quotecheck.py` (`python3 -I`; lowercase alphanumerics) checked every double-quoted passage of 12 characters or more in the 7 titles and bodies against `txt/` and the saved C.R.S. Result: 43 quotes, 43 found (`derived/quotecheck-2026-12-10.out`).
+  - 10 planted near-miss negatives were all absent: 48 hours; $5.00; 30 rental days; 60%; 1,000 sq ft; "does qualify"; tenant as Customer; "not of record"; $1,000; $300/renewal.
+  - 4 planted positives were found.
+  - The single-quoted passages in the notes were also checked. Two were corrected to the source's words (the Chapter 18 line has a link in the gap; the FAQ's collections sentence).
+  - The bodies have no research words.
+  - Before writing, each figure was re-read in its source. Fixes made then: the trash neighborhood list (Montmere at Autrey Shores; prices from the fee schedule), the landscape fee's class-map area and the fee schedule's classes, "sale" for the guideline's 24-hour count, the advisement's criminal line, the CWRC's red/high Class 2, and "adopted in 2025" given as the page's words.
+- **Checks:** `check-local.py` OK. The appends were byte-exact, one append-mode write per file (`tools/append-2026-12-10.py`; local-clauses 20 fields LF, citations 10 fields CRLF; earlier bytes checked by SHA-256). `places-CO.csv` line 72 is the only line changed there. `needs-taylor.md` was not written.
+- **Questions for the checkers:**
+  1. Is the Home Rule Information page plus the charter enough for "home rule" without the canvass, given the HR page's contrary line?
+  2. STR row: is giving both festival limits (per festival, per home per year) and the page's non-resident festival rule right while O-7 is unread?
+  3. Lodging row: is monthly filing the right cautious course, and should the row name the state's sales tax account more firmly?
+  4. Utility row: the rules' "Customer" is the owner; does the 7.2 shut-off summary keep every step (notice, 10 days, hearing, door hanger, 2 business days)?
+  5. Property maintenance row: is an undated "adopted Codes" list enough to keep the row, or should it wait for Chapter 18?
+  6. Any "may"/"must" placement that flips meaning, any "and"/"or" changed, any exception attached to the wrong item, any page's advice stated as a rule.
+- **Code currency, rows that can't be closed and why.** A later round can close:
+  - the STR row once chapter 6, Article X as codified and Ordinance No. 7, Series 2026 are read;
+  - the lodging row once 4-1-90 and the STR tax report are read, or on the guidelines, fee schedule and pages alone if the checkers accept them as the town's dated statements (the STR page and tax page are undated);
+  - the utility row on the SMD No. 1 rules and appendix (dated) plus the undated FAQ;
+  - the property maintenance row once Chapter 18 or the 2024 codes' adopting ordinance is read;
+  - the snow row once the chapter 10 sidewalk section is read;
+  - the ADU row once 16-6-160 and its adopting ordinance are read;
+  - the wildfire row once Ordinance No. 1, Series 2026 is read;
+  - every penalty paragraph once 1-3-20 is read and the canvass confirms the charter's effective date.
+- **Leads:**
+  - On Municode: 1-3-20; 4-1-90; chapter 4's landscape fee; 6-5-70; chapter 6, Article X; chapter 7 (animals); chapter 10; chapter 18; 16-6-160; the contractor license section.
+  - Off Municode: retry the 503 documents; the 2026 council minutes (CivicClerk); DOLA's ADU subject-jurisdiction list; the state's rate lookup for the Jefferson County part.
+- **Queue:** `places-CO.csv` line 72 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).

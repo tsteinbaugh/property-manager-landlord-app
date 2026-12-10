@@ -512,6 +512,26 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Fort Morgan into the item 38 ask.
 - **Depends on it:** closing the pets, snow, trash, utility and contractor rows. Weeds, nuisances, vehicles and building maintenance may close on the dated ordinances.
 
+## 61. [Local law] Superior's code is on Municode, and key town documents answered 503 (2026-12-10)
+- The Superior Municipal Code is only on Municode. One request got a Cloudflare challenge (HTTP 403).
+- The Ordinances and Resolutions pages, and the council's CivicClerk portal, load only by script.
+- These answered HTTP 503 on every try:
+  - Ordinances No. 7 and No. 1 of 2026;
+  - the election canvass for the home rule charter;
+  - the short-term rental affidavits;
+  - the tax forms;
+  - several pages.
+- Nothing was worked around.
+- 7 rows are drafted (decision log, "Superior town: drafting"):
+  - short-term rentals; the $4 lodging fee; utility billing;
+  - the property maintenance code; sidewalk snow; ADUs; the wildfire code.
+- What's needed:
+  - on Municode: 1-3-20, 4-1-90, 6-5-70, chapter 6 Article X, chapters 7, 10 and 18, 16-6-160, and the contractor license section;
+  - a retry of the 503 documents, perhaps in Chrome;
+  - the 2026 council minutes.
+- **Recommendation:** fold Superior into the item 38 ask. Retry the 503 documents from the shell first at a quiet hour; they may be a passing outage.
+- **Depends on it:** closing every Superior row. Utility billing may close on the district's dated rules.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
