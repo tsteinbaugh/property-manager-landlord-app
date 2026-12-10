@@ -5174,3 +5174,16 @@ Applied by Claude Code with the checker's script: 23 field edits on 7 rows and 1
 - The citation split is 31 READ and 8 LEAD.
 - The last saved agenda is December 8, 2026.
 - Ordinance 2270 amends only the mixed-use part of 18.28.03.01.
+
+### Golden: round 2 applied (2026-12-10)
+Report: `check-golden-2026-12-10-r2.md`. 0 serious, 4 minor.
+- All of round 1's 14 edits were read against their sources and are right.
+- 16 of 16 quotes were found, and 31 near-miss pairs caught.
+- No flag is called for.
+
+Applied by Claude Code with the checker's script: 6 field edits on 2 rows and 2 citation notes.
+- **Lodging tax:** the two "The city's pages don't say whether ..." sentences are restated as the question and its cautious course (treat a short-stay home as commercial lodging; hold the business license).
+- **Fire:** "industrial explosives work" becomes "explosives work" (16.05.040(2)(i)). The summons "is posted ... and mailed" (16.05.060(2) says "shall").
+- **Citation lines for pets and fire:** 1.01.110(a) gains "where no definite fine or penalty is provided".
+
+The drafting section's "industrial explosives exceptions" is superseded by this round.
