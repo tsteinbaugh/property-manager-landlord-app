@@ -264,10 +264,20 @@ model Tenant {
   // that person (Taylor, 2026-11-28).
   emergencyContactIsDeathContact Boolean?
   deathContact                   String?
-  mailingAddress                 String? // only if mail goes somewhere other than the rental
+  mailingAddress                 String? // only if mail goes somewhere other than the rental; one line, built from the parts below when they're entered (2026-12-09)
+  mailingStreet                  String?
+  mailingUnit                    String?
+  mailingCity                    String?
+  mailingState                   String?
+  mailingZip                     String?
   // After move-out (Taylor, 2026-12-01): where the tenant went, for the deposit
   // statement and refund and for where a former tenant can be sued (lesson 6).
-  forwardingAddress              String?
+  forwardingAddress              String? // one line, built from the parts below when they're entered (2026-12-09)
+  forwardingStreet               String?
+  forwardingUnit                 String?
+  forwardingCity                 String?
+  forwardingState                String? // two-letter state or territory code
+  forwardingZip                  String?
   currentState                   String? // two-letter state or territory code
   // How the tenant would like the deposit back: CHECK_MAIL, ELECTRONIC, IN_PERSON or OTHER.
   depositReturnMethod            String?
@@ -304,6 +314,7 @@ model Tenant {
   // Came in through the property's tenant portal link as a prospective tenant (2026-12-08).
   fromPortal       Boolean       @default(false)
   portalAccess     PortalAccess?
+  portalChanges    PortalChange[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2048,6 +2059,7 @@ model PortalAccess {
   tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   portalLink PortalLink?     @relation(fields: [portalLinkId], references: [id], onDelete: SetNull)
   consents   PortalConsent[]
+  changes    PortalChange[]
 
   @@index([userId])
 }
@@ -2062,5 +2074,27 @@ model PortalConsent {
 
   access PortalAccess @relation(fields: [accessId], references: [id], onDelete: Cascade)
 
+  @@index([accessId])
+}
+
+// What a tenant changed or asked to change in the portal (part 3, 2026-12-09):
+// contact details save right away (SAVED); a legal name, birth date, occupant
+// or pet waits for the landlord (PENDING, then APPROVED or DECLINED, or
+// WITHDRAWN by the tenant). `changes` holds each field's from and to, or the
+// request's details.
+model PortalChange {
+  id        String    @id @default(cuid())
+  accessId  String
+  tenantId  String
+  kind      String
+  changes   Json      @default("{}")
+  status    String
+  decidedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  access PortalAccess @relation(fields: [accessId], references: [id], onDelete: Cascade)
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
   @@index([accessId])
 }

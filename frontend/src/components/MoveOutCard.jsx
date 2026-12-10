@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import AddressFields, { partsOf, partsBody } from "./AddressFields";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
@@ -95,8 +96,8 @@ function WhereTheyWent({ lt, onSaved, confidential = false }) {
     setError(null);
     try {
       await api.put(`/api/tenants/${t.id}`, {
-        forwardingAddress: form.forwardingAddress.trim() || null,
-        currentState: form.currentState || null,
+        ...partsBody(form),
+        currentState: form.currentState || form.forwardingState || null,
         depositReturnMethod: form.depositReturnMethod || null,
         depositReturnDetails: form.depositReturnDetails.trim() || null,
       });
@@ -131,7 +132,7 @@ function WhereTheyWent({ lt, onSaved, confidential = false }) {
         </div>
         <button
           type="button"
-          onClick={() => setForm({ forwardingAddress: t.forwardingAddress || "", currentState: t.currentState || "", depositReturnMethod: t.depositReturnMethod || "", depositReturnDetails: t.depositReturnDetails || "" })}
+          onClick={() => setForm({ ...partsOf(t), currentState: t.currentState || "", depositReturnMethod: t.depositReturnMethod || "", depositReturnDetails: t.depositReturnDetails || "" })}
           className={editButton}
         >
           {t.forwardingAddress ? "Edit" : "Answer"}
@@ -142,10 +143,8 @@ function WhereTheyWent({ lt, onSaved, confidential = false }) {
     <form onSubmit={save} className="space-y-3 py-2">
       <p className="font-medium text-stone-800">{name}</p>
       {error && <p className="text-red-700">{error}</p>}
-      <label className="block">
-        <span className="mb-1 block font-medium text-stone-700">Forwarding address</span>
-        <textarea rows={2} value={form.forwardingAddress} onChange={(e) => setForm({ ...form, forwardingAddress: e.target.value })} className={inputClass("w-full")} />
-      </label>
+      {t.forwardingAddress && !t.forwardingStreet && <p className="text-xs text-stone-500">On file as one line: {t.forwardingAddress}</p>}
+      <AddressFields label="Forwarding address" value={form} onChange={(next) => setForm(next.forwardingState !== form.forwardingState && (!form.currentState || form.currentState === form.forwardingState) ? { ...next, currentState: next.forwardingState } : next)} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="block">
           <span className="mb-1 block font-medium text-stone-700">State they live in now</span>

@@ -4,6 +4,7 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
 const { rentalView, fileFor } = require("../lib/portalView");
+const details = require("../lib/portalDetails");
 const { openLink, publicProperty, verifiedEmail, latestConsent } = require("../lib/portal");
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -170,6 +171,45 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     const file = await fileFor(access, req.params.kind, req.params.id);
     if (!file) return res.status(404).json({ error: "File not found" });
     res.json({ url: await r2.getDownloadUrl(file.key, file.name) });
+  });
+
+  // My details and moving out (part 3, 2026-12-09): contact details save
+  // right away; a name, birth date, occupant or pet goes to the landlord.
+  const answer = (res, access) => async (r) => {
+    if (r.error) return res.status(r.status || 400).json({ error: r.error });
+    res.json(await details.detailsView(access));
+  };
+  router.get("/rentals/:accessId/details", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) res.json(await details.detailsView(access));
+  });
+  router.put("/rentals/:accessId/details", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.saveFields(access, req.body));
+  });
+  router.post("/rentals/:accessId/vehicles", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.saveVehicle(access, null, req.body));
+  });
+  router.put("/rentals/:accessId/vehicles/:vehicleId", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.saveVehicle(access, req.params.vehicleId, req.body));
+  });
+  router.delete("/rentals/:accessId/vehicles/:vehicleId", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.removeVehicle(access, req.params.vehicleId));
+  });
+  router.put("/rentals/:accessId/move-out", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.saveMoveOut(access, req.body));
+  });
+  router.post("/rentals/:accessId/requests", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.requestChange(access, req.body));
+  });
+  router.delete("/rentals/:accessId/requests/:changeId", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.withdrawRequest(access, req.params.changeId));
   });
 
   return router;

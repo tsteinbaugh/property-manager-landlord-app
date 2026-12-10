@@ -3,6 +3,8 @@ const { STATE_CODES } = require("../lib/factCatalog");
 const { METHODS } = require("../lib/moveOut");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
+const { decideRequest } = require("../lib/portalDetails");
+const { applyForwardingParts } = require("../lib/address");
 const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
 
@@ -15,6 +17,8 @@ const TENANT_DETAIL_INCLUDE = {
   property: { select: { state: true, name: true, address1: true } },
   // Tenant portal (2026-12-08): connected or not, how, and the latest e-consent answer.
   portalAccess: { select: { id: true, how: true, connectedAt: true, disabledAt: true, intake: true, user: { select: { email: true } }, consents: { orderBy: { at: "desc" } } } },
+  // What the tenant changed or asked for in the portal (part 3, 2026-12-09), newest first.
+  portalChanges: { where: { status: { not: "WITHDRAWN" } }, orderBy: { createdAt: "desc" }, take: 50 },
 };
 
 const ASSIGNABLE_FIELDS = [
@@ -44,9 +48,19 @@ const ASSIGNABLE_FIELDS = [
   "emergencyContactIsDeathContact",
   "deathContact",
   "mailingAddress",
+  "mailingStreet",
+  "mailingUnit",
+  "mailingCity",
+  "mailingState",
+  "mailingZip",
   "petCaretaker",
   "hasPets",
   "forwardingAddress",
+  "forwardingStreet",
+  "forwardingUnit",
+  "forwardingCity",
+  "forwardingState",
+  "forwardingZip",
   "currentState",
   "depositReturnMethod",
   "depositReturnDetails",
@@ -105,7 +119,7 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
   const router = express.Router();
 
   router.post("/", async (req, res) => {
-    const validationError = validateTenantBody(req.body);
+    const validationError = validateTenantBody(req.body) || applyForwardingParts(req.body);
     if (validationError) {
       return res.status(400).json({ error: validationError });
     }
@@ -204,6 +218,8 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
     if (!existing) {
       return res.status(404).json({ error: "Tenant not found" });
     }
+    const addressError = applyForwardingParts(req.body, existing);
+    if (addressError) return res.status(400).json({ error: addressError });
 
     const tenant = await prisma.tenant.update({
       where: { id: req.params.id },
@@ -263,6 +279,18 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
     });
   }
 
+  // The landlord's answer to a tenant's request from the portal (a name, birth
+  // date, occupant or pet); approving applies it to the Tenant record.
+  for (const [path, approve] of [["approve", true], ["decline", false]]) {
+    router.post(`/:id/portal-requests/:changeId/${path}`, async (req, res) => {
+      const tenant = await findOwnedTenant(req.params.id, req.currentUser.id);
+      if (!tenant) return res.status(404).json({ error: "Tenant not found" });
+      const r = await decideRequest(tenant, req.params.changeId, approve);
+      if (r.error) return res.status(r.status || 400).json({ error: r.error });
+      res.json(await prisma.tenant.findUnique({ where: { id: tenant.id }, include: TENANT_DETAIL_INCLUDE }));
+    });
+  }
+
   // "This is the same person as...": a record that came in through the portal
   // is someone already on file. Its portal account moves to that record, blank
   // contact details are filled from it, and the portal record is deleted (soft).
@@ -279,6 +307,9 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
     if (target.portalAccess) return res.status(400).json({ error: "That tenant is already connected to the portal." });
     await prisma.$transaction([
       prisma.portalAccess.update({ where: { id: source.portalAccess.id }, data: { tenantId: target.id, how: "MERGED" } }),
+      // Its portal changes go with it; a pending removal named the old record's people or pets, so it lapses.
+      prisma.portalChange.updateMany({ where: { tenantId: source.id, status: "PENDING", kind: { in: ["OCCUPANT_REMOVE", "PET_REMOVE"] } }, data: { status: "WITHDRAWN", decidedAt: new Date() } }),
+      prisma.portalChange.updateMany({ where: { tenantId: source.id }, data: { tenantId: target.id } }),
       prisma.tenant.update({ where: { id: target.id }, data: { email: target.email || source.email, phone: target.phone || source.phone } }),
       prisma.tenant.update({ where: { id: source.id }, data: { deleted: true, deletedAt: new Date() } }),
     ]);

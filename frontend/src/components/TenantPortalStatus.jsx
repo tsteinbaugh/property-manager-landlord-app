@@ -7,13 +7,76 @@ const HOW = {
   NEW_PROSPECT: "came in through the property's portal link",
   MERGED: "came in through the portal link; merged into this record",
 };
+// What the tenant changed or asked for in the portal (part 3, 2026-12-09).
+const FIELD = {
+  phone: "phone",
+  phoneTexts: "texts on that phone",
+  email: "e-mail",
+  emergencyContactName: "emergency contact",
+  emergencyContactPhone: "emergency contact's phone",
+  emergencyContactPhoneTexts: "texts on the emergency contact's phone",
+  emergencyContactRelation: "emergency contact's relation",
+  emergencyContactAddress: "emergency contact's address",
+  rentersInsuranceInsurer: "insurance company",
+  rentersInsurancePolicyNumber: "policy number",
+  rentersInsuranceCoverageAmount: "liability coverage",
+  rentersInsuranceExpirationDate: "policy end date",
+  rentersInsuranceLandlordAdditionalInsured: "landlord listed on the policy",
+  forwardingAddress: "forwarding address",
+  mailingAddress: "mailing address",
+  currentState: "state they're moving to",
+  make: "make",
+  model: "model",
+  year: "year",
+  color: "color",
+  licensePlate: "plate",
+  state: "plate state",
+  vin: "VIN",
+};
+const val = (v) => (v === true ? "Yes" : v === false ? "No" : v == null || v === "" ? "blank" : String(v));
+const fieldList = (c) =>
+  Object.entries(c)
+    .filter(([k]) => FIELD[k])
+    .map(([k, x]) => `${FIELD[k]} ${val(x.from)} → ${val(x.to)}`)
+    .join("; ");
+function describe(c) {
+  const x = c.changes || {};
+  switch (c.kind) {
+    case "DETAILS":
+      return `Changed ${fieldList(x)}`;
+    case "VEHICLE_ADD":
+      return `Added a vehicle: ${fieldList(x).replace(/blank → /g, "")}`;
+    case "VEHICLE_EDIT":
+      return `Changed a vehicle: ${fieldList(x)}`;
+    case "VEHICLE_REMOVE":
+      return `Removed a vehicle: ${[x.vehicle?.make, x.vehicle?.model, x.vehicle?.licensePlate].filter(Boolean).join(" ")}`;
+    case "MOVE_OUT_PLAN":
+      return x.plannedOn ? `Plans to move out on ${new Date(`${x.plannedOn}T12:00:00`).toLocaleDateString()} (not a notice to move out)` : "Cleared their planned move-out date";
+    case "NAME":
+      return `Change their name to ${x.firstName} ${x.lastName}${x.reason ? ` (${x.reason})` : ""}`;
+    case "BIRTH_DATE":
+      return `Change their date of birth to ${new Date(`${x.dateOfBirth}T12:00:00`).toLocaleDateString()}`;
+    case "OCCUPANT_ADD":
+      return `Add ${x.name} to the household${x.dateOfBirth ? `, born ${new Date(`${x.dateOfBirth}T12:00:00`).toLocaleDateString()}` : ""}`;
+    case "OCCUPANT_REMOVE":
+      return `Remove ${x.name} from the household`;
+    case "PET_ADD":
+      return `Add a pet: ${[x.name, x.type, x.breed].filter(Boolean).join(", ")}`;
+    case "PET_REMOVE":
+      return `Remove a pet: ${[x.name, x.type].filter(Boolean).join(", ")}`;
+    default:
+      return c.kind;
+  }
+}
+const DECIDED = { APPROVED: "approved", DECLINED: "declined" };
+
 const day = (d) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 // The tenant's portal connection, on their page (docs/tenant-portal.md,
 // 2026-12-08): whether and how they're connected, their e-consent answer
 // (paper when No), what they entered coming in, turning access off or on,
 // and "This is the same person as..." for a portal record already on file.
-export default function TenantPortalStatus({ api, tenant, onChange }) {
+export default function TenantPortalStatus({ api, tenant, onChange, onReload }) {
   const navigate = useNavigate();
   const a = tenant.portalAccess;
   const [others, setOthers] = useState([]);
@@ -51,6 +114,19 @@ export default function TenantPortalStatus({ api, tenant, onChange }) {
     }
   }
 
+  async function decide(changeId, approve) {
+    setError(null);
+    try {
+      onChange(await api.post(`/api/tenants/${tenant.id}/portal-requests/${changeId}/${approve ? "approve" : "decline"}`));
+      if (approve) onReload?.();
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  const changes = tenant.portalChanges || [];
+  const pending = changes.filter((c) => c.status === "PENDING");
+  const history = changes.filter((c) => c.status !== "PENDING").slice(0, 15);
+
   const consent = a?.consents?.[0];
   const intake = a?.intake || {};
   return (
@@ -85,6 +161,42 @@ export default function TenantPortalStatus({ api, tenant, onChange }) {
               </button>
             )}
           </div>
+        </div>
+      )}
+      {pending.length > 0 && (
+        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <p className="font-medium text-amber-900">The tenant asks to:</p>
+          <ul className="space-y-2">
+            {pending.map((c) => (
+              <li key={c.id} className="space-y-1">
+                <p className="text-stone-800">
+                  {describe(c)} <span className="text-xs text-stone-500">({day(c.createdAt)})</span>
+                </p>
+                <div className="flex gap-3">
+                  <button onClick={() => decide(c.id, true)} className="text-sm font-medium text-emerald-800 hover:underline">
+                    Approve
+                  </button>
+                  <button onClick={() => decide(c.id, false)} className="text-sm text-stone-700 hover:underline">
+                    Decline
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-stone-600">Approving updates this tenant's record. A locked or signed lease keeps what was signed; a later lease or renewal picks up the change.</p>
+        </div>
+      )}
+      {history.length > 0 && (
+        <div className="space-y-1 border-t border-stone-100 pt-3">
+          <p className="font-medium text-stone-800">Changed by the tenant in the portal</p>
+          <ul className="space-y-1 text-stone-700 [overflow-wrap:anywhere]">
+            {history.map((c) => (
+              <li key={c.id}>
+                {describe(c)}
+                {DECIDED[c.status] ? `: you ${DECIDED[c.status]} it` : ""} <span className="text-xs text-stone-500">({day(c.createdAt)})</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {canMerge && others.length > 0 && (

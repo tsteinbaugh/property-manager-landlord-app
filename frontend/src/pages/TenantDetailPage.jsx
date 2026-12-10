@@ -7,6 +7,7 @@ import YesNo from "../components/YesNo";
 import { formatDay } from "../lib/dates";
 import TextsQuestion, { withTexts } from "../components/TextsQuestion";
 import TenantPortalStatus from "../components/TenantPortalStatus";
+import AddressFields, { partsOf } from "../components/AddressFields";
 import { CardFrame, SectionedLayout, StatusChip, editButton, primaryButton, secondaryButton, scrollToId } from "../components/PageSections";
 
 const APPLICATION_STATUSES = ["PENDING", "APPROVED", "REJECTED"];
@@ -24,8 +25,6 @@ const TEXT_FIELDS = [
   "emergencyContactRelation",
   "emergencyContactAddress",
   "deathContact",
-  "mailingAddress",
-  "forwardingAddress",
   "currentState",
   "petCaretaker",
   "rentersInsuranceInsurer",
@@ -83,6 +82,7 @@ function toForm(tenant) {
     applicationStatus: tenant.applicationStatus,
   };
   for (const f of TEXT_FIELDS) form[f] = tenant[f] || "";
+  Object.assign(form, partsOf(tenant), partsOf(tenant, "mailing"));
   for (const f of DATE_FIELDS) form[f] = tenant[f] ? tenant[f].slice(0, 10) : "";
   for (const f of NUMBER_FIELDS) form[f] = tenant[f] ?? "";
   for (const f of BOOL_FIELDS) form[f] = !!tenant[f];
@@ -363,8 +363,18 @@ export default function TenantDetailPage() {
             <TextsQuestion value={form.phoneTexts} onChange={(v) => setForm({ ...form, phoneTexts: v })} />
           </div>
           {field("email", "Email", { type: "email" })}
-          {field("mailingAddress", "Mailing address, if not the rental")}
-          {field("forwardingAddress", "Forwarding address, after moving out")}
+          <div className="sm:col-span-2">
+            {tenant.mailingAddress && !tenant.mailingStreet && <p className="mb-1 text-xs text-stone-500">On file as one line: {tenant.mailingAddress}</p>}
+            <AddressFields label="Mailing address, if not the rental" prefix="mailing" value={form} onChange={setForm} />
+          </div>
+          <div className="sm:col-span-2">
+            {tenant.forwardingAddress && !tenant.forwardingStreet && <p className="mb-1 text-xs text-stone-500">On file as one line: {tenant.forwardingAddress}</p>}
+            <AddressFields
+              label="Forwarding address, after moving out"
+              value={form}
+              onChange={(next) => setForm(next.forwardingState !== form.forwardingState && (!form.currentState || form.currentState === form.forwardingState) ? { ...next, currentState: next.forwardingState } : next)}
+            />
+          </div>
           {field("currentState", "State they live in now (two letters)")}
         </div>
       ),
@@ -608,7 +618,7 @@ export default function TenantDetailPage() {
     ] },
     { key: "screening-section", title: "Screening", body: groupOf("screening").map(renderCard) },
     { key: "contacts", title: "Emergency contact and insurance", left: sum(groupOf("contacts")), body: groupOf("contacts").map(renderCard) },
-    { key: "portal-section", title: "Tenant portal", body: <TenantPortalStatus api={api} tenant={tenant} onChange={(t) => setTenant((prev) => ({ ...prev, ...t }))} /> },
+    { key: "portal-section", title: "Tenant portal", body: <TenantPortalStatus api={api} tenant={tenant} onChange={(t) => setTenant((prev) => ({ ...prev, ...t }))} onReload={load} /> },
   ];
   const statusClass =
     tenant.applicationStatus === "APPROVED" ? "bg-emerald-100 text-emerald-800" : tenant.applicationStatus === "REJECTED" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800";
