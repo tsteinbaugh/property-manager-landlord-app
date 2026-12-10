@@ -6784,3 +6784,5 @@ Applied by Claude Code with `apply-greenwood-village-r3.py`, dry run first: 10 f
 - The Code Enforcement page ("within 48 hours of accumulation"; "not owned by the property owner").
 
 **Closing notes pass:** every Greenwood Village row's notes get a dated sentence saying the check rounds are closed and the row stays NEEDS_REVIEW and inactive until the Municode sections in the round 3 report's table are read (item 50).
+
+**Note (2026-12-10, Claude Code):** Alamosa city's contractor row (`edu-contractor-license-alamosa`, 9 citation lines) and its "round 1 follow-ups m12 and m13" log section were appended while Greenwood Village's round 3 was being committed, so they went into commit a3c2163 with it. They are intact: 1 row, 20 fields, 9 citation lines, and `check-local.py` passes.
