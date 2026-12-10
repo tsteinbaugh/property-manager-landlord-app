@@ -7042,3 +7042,35 @@ The fix is done; the rows stay VERIFIED.
 - "do the same whenever the court is closed ... for any other reason" (Baca's wording, in 7 rows) would, read literally, have a landlord mail on Thanksgiving. That is stricter than the law and always on time, so it's left for a consistency pass.
 - Post offices close on Columbus Day and the 2027 Fridays, so "mail it the day you file if you can" is a possible later tip.
 - A one-line explanation on `crt-co-summons-service` and `co-form-jdf100-posting-no-money-judgment`.
+
+### Targeted fix: the continuance step after a closure (2026-12-10)
+**Fix report:** `fix-continuance-step-2026-12-10.md`. 29 VERIFIED county court rows sent the landlord back on one day only. That misses the day C.R.S. 24-11-110 or 24-11-101(2) sets when:
+- the Day of Prayer or Columbus Day is a legal holiday,
+- a noon closing or an unposted short day isn't a full business day, or
+- the court closes again.
+
+The fix gives most rows the general rule: come back on each weekday that isn't a legal holiday or posted closed at that time, until the matter is heard or reset. Jackson, Mineral, Hinsdale and Sedgwick get narrow steps that repeat through doubtful days.
+
+**Check round 1:** `check-continuance-step-2026-12-10-r1.md`. 3 serious, 7 minor. The checker built its own simulator first: every weekday through 2030, every reading of the holidays, short days and unposted days, and further closures.
+- **Rio Blanco (serious):** Rangely's Mondays and Fridays aren't posted closed, so they are now attended. Its day-of-prayer clause goes to the Friday first.
+- **Sedgwick (serious):** a posted noon closing no longer skips a morning time. December 31 joins the unposted days.
+- **Mineral (serious):** each Friday is attended while closed or doubtful, not just one more.
+- **Custer:** Wednesdays are attended.
+- **Notes:** days-attended counts.
+- **Washington:** "lists".
+- **San Miguel:** the returns and small-claims rows defer to the closures row.
+
+With the revised 81 edits, no court misses the statute's day on any reading the checker accepts. Its 331 stated dates all match its own calendar.
+
+**Applied by Claude Code:** `apply_r1.py` with the revised edits file, on a copy first ("ok 81"). 31 rows changed, in `rule` and `notes` only. Contacts are byte-identical, and both check scripts pass.
+- **Rule 80 read:** Gilpin's December 10-11 step, applied now because it matters only through December 14. Its dates match: Thursday December 10, Monday December 14, and Tuesday December 15 and Wednesday December 16, 2026.
+- **Round 2 follows:** the Rio Blanco, Sedgwick, Mineral and Custer changes.
+
+**Leads (from the report, for wrap-up):**
+- Closures rows with no step for a matter set on a closure day: Logan, Morgan, Montezuma, Kit Carson and Denver.
+- Chaffee, Park and Gunnison paraphrase the statute as "the next day the court is open".
+- District order rows were out of scope.
+- The 3 p.m. closings on December 24 and 31, 2026 at Huerfano and Las Animas.
+- December 24, 2026 closures not mentioned in 10 counties' rows.
+- Jackson under reading B.
+- Columbus Day's "for the courts" wording.
