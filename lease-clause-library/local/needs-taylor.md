@@ -435,7 +435,8 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - chapters 4, 11, 16 and 21;
   - Appendix A 402, 502, 703 and 714;
   - Resolution 4-2-12;
-  - the contractor and fire-code sections.
+  - the contractor and fire-code sections;
+  - Ordinance No. 7, Series of 2026, or section 703 as codified (it added shipping containers to 703; Sterling check round 1).
 - **Recommendation:** fold Sterling into the item 38 ask.
 - **Depends on it:** closing all 10 Sterling rows.
 

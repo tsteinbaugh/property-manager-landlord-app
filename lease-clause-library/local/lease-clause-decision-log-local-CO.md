@@ -7350,3 +7350,28 @@ Applied by Claude Code with `apply-evans-r1.py`, dry run first: 32 row field edi
 **The checker's view:** 5 rows may close without the code once round 2 holds: registered offenders, property maintenance code, contractors, utility billing, lodging. Watering, trash/junk/weeds, snow, vehicles and pets wait on item 55 (13.04.200 and 860-26; 8.24 and 863-26; 8.27, 10.04.070; 6.04 and 867-26).
 
 The flag on `edu-no-sex-offender-occupancy-rule-co` holds as proposed (Greeley's form). Round 2 is next.
+
+### Sterling city: round 1 applied (2026-12-10)
+Report: `check-sterling-2026-12-10-r1.md`. 1 serious, 5 minor.
+
+Applied by Claude Code with `apply-sterling-r1.py`, dry run first: 19 field edits in 6 rows, 2 citation lines edited, 1 inserted. `check-local.py` passes; only Sterling rows changed.
+- **s1 (serious), short-term rentals:** the title said the council "has approved" them as conditional uses. The vote is in an unread scan, and two applications aren't a rule. The title now says the city has treated them as conditional uses, heard by the Planning Commission and the City Council, and "If you approve one" is "If the city approves one".
+- **Snow:** the Streets and Sidewalks page's Sec. 17-22 sentence is added (occupants, owners and managers; within a 24-hour period).
+- **Contractors:**
+  - zoning compliance permits keep the page's limit;
+  - framing and drywall are on the permit list;
+  - the plumbing cite is 12-155-118(6)(a).
+- **Pets:**
+  - the feed advice is quoted as a "should";
+  - 4-44(e) keeps its two-complainant condition;
+  - Ordinance No. 7 of 2026 (section 703) is noted unread.
+- **Trash:** "home-based and intermediate daycare"; returning the container is quoted as the page's request.
+- **Watering:** "whoever is at fault" is dropped.
+
+**Rule 80 read by Claude Code, matching:** the Streets and Sidewalks page: "The City of Sterling Snow Removal Ordinance (Sec. 17-22) requires that all snow and ice hazards must be removed from public sidewalks within a 24-hour period. This is the responsibility of the occupants, owners and managers of the adjacent property."
+
+**Other changes:**
+- needs-taylor item 56 adds Ordinance No. 7 of 2026.
+- The checker's view: only the short-term rental row may close once round 2 holds; the other nine wait on item 56.
+
+Round 2 is next.
