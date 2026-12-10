@@ -4428,3 +4428,18 @@ Leads: C.R.S. 12-28-101(8) (still a LEAD); the census places' 2020 populations; 
   - Resolutions 10-2026 and 22-2026.
   - The 2018 IPMC base text.
   - When Montrose, Olathe, Nucla and Naturita are researched, point to the county's septic row (county-wide).
+
+### Commerce City: round 2 applied (2026-12-10)
+Report: `check-commerce-city-2026-12-10-r2.md`. 0 serious, 7 minor. Round 1's edits are in place, and the 9-3904(b) sentence matches the ordinance. Both proposed flags (stove, heat) meet the flag rule, and their wording matches the city's 403.3, 202 and 602.3. All 120 hashes match, all 35 quotes were found, 18 planted near misses were absent, and every figure matches.
+
+Applied by Claude Code with the checker's script (11 edits on 8 rows, 1 citation line added; `check-local` OK):
+- **Short-term rental:** a renewal needs a new self-inspection (9-3907(a)).
+- **Tax row:** "The city's tax pages don't give its rate or terms"; a READ citation line for 9-3904(b).
+- **Property maintenance row:** "this code requires one in every dwelling unit, so plan to supply it". 403.3 names no one, and base IPMC 401.2 (2021) isn't saved; it is now a LEAD. The proposed stove flag text stands.
+- **Weeds:** the fourth 6-2012 exception is restored (right-of-way next to farmed land over one acre with no curb, gutter or sidewalk).
+- **Trash:** narrowed to the page's "varies" for other housing types.
+- **Shared enforcement paragraph (5 rows):** an owner found liable at a protest pays the hearing costs, and one who doesn't attend is found liable.
+
+Also fixed by Claude Code (the checker's lead): `citations-local-CO.csv` line 2137 (`edu-dogs-cats-montrose-county`) had an unquoted comma in its notes ("pp. 4, 7-8"), which made it parse to 11 fields. The notes field is now quoted, with no text changed, and every line parses to 10 fields. `check-local.py` doesn't count fields, so this is a gap in the guard (backlog at wrap-up).
+
+Leads: the 2021 IPMC 401.2; the short-term rental page's own 30-day mismatch; the home-grow handout's permit line; zone names after the 2026 rezoning; needs-taylor item 39.
