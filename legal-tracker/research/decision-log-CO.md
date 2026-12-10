@@ -6999,3 +6999,23 @@ The fix is done, and the rows and contacts stay VERIFIED (`last_checked` unchang
 **Leads:**
 - **Prowers mailing step (VERIFIED December 5), a separate targeted fix:** it doesn't say to mail by the next business day when the day after filing is a Friday closure, Columbus Day or the National Day of Prayer (for example, a filing on Thursday, June 17, 2027 is mailed by Friday, June 18).
 - **Kiowa:** no clerk-set-return problem. Its filing-day step names all 14 days that could leave no day for service.
+
+### Mailing step (13-40-112(2), (4)): targeted fix, check round 1 applied (2026-12-10)
+The drafter's inventory (`fix-mailing-step-2026-12-10.md`) found 161 VERIFIED county court rows with a mailing step and drafted 206 edits to 101 of them.
+
+The checker (`check-mailing-step-2026-12-10-r1.md`, 0 serious, 2 minor) narrowed the scope. A bare "by the next business day after filing" step can mislead only where the row itself gives a reason to treat a weekday as not a business day:
+- a named whole-day or noon closing that isn't a listed holiday;
+- a closed day or Columbus Day treated as a legal holiday under Rule 306(a)(2); or
+- the landlord's own office closed on a weekday.
+
+So 36 of the 79 bare rows keep the explanation and 43 are dropped. All 22 rows with day rules keep their edits: 8 Day of Prayer, 7 closures, 4 Friday-and-prayer, Gunnison, Prowers, and Pueblo's "in every case".
+
+The explanation is reworded so it doesn't conflict with Rule 306(a)(2). It now counts "such a closed day, Columbus Day ... and the National Day of Prayer ... as business days, since whether any of them is a legal holiday for the mailing is for the courts".
+
+**Applied by Claude Code with the checker's edits file:** 120 edits, `rule` and `notes` only, in 58 rows. `last_checked` and `verification_status` are unchanged, and the contacts are untouched. `check-court-research.py` passes.
+
+**Read in its sentence:** Teller's clerk-filing step. The 2027 Fridays are right: Juneteenth (Saturday, June 19), Christmas (Saturday, December 25) and New Year's Day 2028 (Saturday, January 1) give June 18, December 24 and December 31.
+
+Round 2 follows: the 37 reworded steps read in their sentences, and the 43 drops confirmed.
+
+**Lead:** a one-line explanation on the statewide `crt-co-summons-service` row (and `co-form-jdf100-posting-no-money-judgment`) would reach every dropped row that points there.
