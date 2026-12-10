@@ -6628,3 +6628,17 @@ Tools (all new; no existing tool changed): `fetch-cheyenne.sh`, `build-cheyenne-
 - After merge: a notes-only fix to `crt-co-15jd-which-orders-govern` naming Cheyenne's (and Baca's) empty order page; the 15th JD line in `courts-CO.csv` (Kiowa remains; its window is Monday-Thursday). The 15th JD district clerk contact for Prowers that calls Cheyenne a later unit can be tidied in the Kiowa unit.
 - The 2023/2024 self-help lists' "Cheyenne Combined Court" line at the Lamar address with 719-336-7424 (a stale list, not ours).
 - Kiowa County Court is the last 15th JD unit. Its window is Monday-Thursday, and the handout lists lana.lawrence@ for it.
+
+### Cheyenne: round 1 applied (2026-12-10)
+Report: `check-cheyenne-2026-12-10-r1.md`. 0 serious, 2 minor; 7 rows OK; contacts OK.
+- All 11 hashes match. All 181 quote pieces were found, and 57 planted near misses were caught.
+- Every count matches the checker's own model.
+- The general continuance rule passed 9,177,984 cases with 0 misses, a second weather closure included. Its wording says plainly what the test checks.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed only the named fields changed:
+- **Closures:** "closed at noon on both in 2026" now says what the announcement says ("will close at noon").
+- **Small claims:** a repeated 24-11-101(1) quote piece and the notes clause about it are dropped. All 180 remaining pieces are still found.
+
+Leads:
+- **Targeted fix: the VERIFIED Baca and Prowers rows and contacts miss the 15th JD's December 24 and 31, 2026 noon closings.** They were read on December 5, before the announcement was posted. For example, a Baca return on Thursday, December 31, 2026 shows service due December 24 instead of December 23. The Kiowa unit must include the closings.
+- **Recheck the 2027 announcement** for other noon closings around the holidays.
