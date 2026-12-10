@@ -4769,3 +4769,31 @@ Leads:
 - **Utility row:** the deposit-deduction sentence copies the VERIFIED parent, which may be stricter than C.R.S. 38-12-103(1)(b)(II). Check the parent state row: a targeted fix candidate.
 - **Utility Billing page:** has no citation line.
 - **Beekeeping practices:** the handout's practices are left out.
+
+### Fremont County: round 3, rule 80 reads, VERIFIED (2026-12-10)
+Report: `check-fremont-county-2026-12-10-r3.md`. 0 serious, 1 minor.
+- **Applied (ADU):** whether the owner-occupancy covenant reaches an older ADU given lawful status is for the courts. 5.02(a)(i)9 and (ii)3 tie the covenant to a new ADU's building permit; 13 says only that a pre-existing ADU must conform to the codes. The cautious course is to live in one of the two homes unless the Board of Zoning Adjustment waives it. The title and the flag stay.
+- **Rule 80 reads by Claude Code, all matching:**
+  - Zoning Resolution 5.02(a)(i)9 (the covenant "Requires the property/landowner to live in one of the dwelling units", recorded "Prior to issuance of a building permit"), 13 (lawful status, "shall conform to all applicable building and zoning codes", the waiver "for any ADU in existence prior to the adoption of these regulations and for any proposed ADU") and (ii)3.
+  - The 250 square foot minimum.
+  - 5.05(d) ("unless an alternative parking plan is approved by the Board") and its "1 for ADU + 2 for Primary".
+  - Ordinance 2017-1 3.G ("attached residential developments") and 6.G ("temporary residential uses by non-owners").
+- **Spot-check against the saved text, all matching:**
+  - 6.I (a tenant needs "written permission from the owner").
+  - The short-term rental definition ("less than 30 continuous days").
+  - DR 1003's 2% for Fremont County.
+  - The weed bill's "20% administrative fee".
+  - The septic regulations' penalty "up to fifty dollars for each day".
+
+All 8 rows are VERIFIED (inactive), and their READ citation lines too.
+
+**Proposed flag, not applied (logged for wrap-up):** on the first sentence of `edu-no-single-family-zone-lease-limit-rule-co`, as for Boulder and Jefferson County. Its wording is in the ADU row's notes.
+
+Leads:
+- The county's current recorded covenant form. The 2024 application packet lists a private cause of action and a size-change approval.
+- The lodging tax resolutions and the 2015 result.
+- The weed plan.
+- Resolution 14-2026.
+- The November 2024 to December 2025 minutes.
+- Which towns keep their own health agency.
+- Resolution 10-2026's effective date.
