@@ -4350,3 +4350,32 @@ Applied by Claude Code with the checker's script (commit 318aaf2: 14 fields in 7
 Fireworks lead closed by Claude Code in Chrome after the round. `o4-5601-1-3-marked.txt` is saved with its source line: none of the model exceptions 1-4 is struck, and exceptions 5 (permissible fireworks under C.R.S. 12-28-101(8)) and 6 (temporary stands under DSR 4-05-02-06) are the county's additions.
 
 Leads: the 2020 census populations of the county's census designated places; the rest of the DSR; IPMC chapter 1; C.R.S. 12-28-101(8); which parking districts exist.
+
+### Commerce City: round 1 applied (2026-12-10)
+Report: `check-commerce-city-2026-12-10-r1.md`. 2 serious, 13 minor. All 120 hashes match. All 34 quotes were found, and the 12 planted near misses were absent. Every figure matches, and the heat row had no finding.
+
+Claude Code read both serious findings against the saved text before applying:
+- **S1:** Section 9-3904(b) (Ordinance 2653 Exhibit A) says "The property owner is ultimately responsible for the filing of all required tax returns ..." The tax row had named the licensee.
+- **S2:** the city's amended 403.3 requires dwelling units to "be provided with a cooking appliance". The state row `edu-stove-refrigerator-co` says Colorado doesn't make the landlord supply a stove, so this is a mesh point.
+
+Applied with the checker's script (30 field edits on 9 rows; `check-local` OK):
+- **Tax row:** the owner, not the licensee, is responsible (S1). Also:
+  - the exemption's conditions kept, and the regulation's rental-receipt rule added;
+  - the "for the courts" sentence points to the code sections;
+  - it says the handbook dates from 11/2/2020;
+  - rule_type is REQUIRED/CONDITIONAL, like the other rent-tax rows.
+- **Property maintenance row:** points to the state stove entry (S2).
+- **Wording in 9 bodies:** "couldn't be read" and "couldn't be saved" research wording is rewritten.
+- **Short-term rental row:** 9-3907(b)'s "may" and "other good cause" are kept, and the on-street parking exception is restored.
+- **Shared enforcement paragraph (5 rows):** the docket fee is restored.
+- **Other rows:**
+  - weeds: the right-of-way and over-one-acre rules;
+  - vehicles: "any competition vehicle";
+  - nuisances: the city manager's extension;
+  - home grow: the handout's own limits.
+
+Proposed "Exception due to local rule" flags (log only, for the state rows' next targeted edit):
+- **`edu-stove-refrigerator-co`** (the sentence "Colorado does not make you supply a stove, an oven or a refrigerator." and the title): "Exception due to local rule: Commerce City. The city's property maintenance code requires every dwelling unit, housekeeping unit and efficiency unit to be provided with a cooking appliance, meaning a permanent stove, oven, range or similar appliance (a microwave or countertop appliance doesn't count), with at least 30 inches of clear working space in front of it (City of Commerce City Property Maintenance Code sections 403.3, 202). See the Commerce City entry on the property maintenance code."
+- **`edu-heating-duty-co`:** "Exception due to local rule: Commerce City. Where a lease has the landlord furnish heat, the city's property maintenance code requires 68°F in habitable rooms, bathrooms and toilet rooms from September 15 to May 15, without counting portable space heaters (City of Commerce City Property Maintenance Code section 602.3). See the Commerce City entry on heat."
+
+Leads: the report's leads stand, and needs-taylor item 39 (the Municode code, and Ordinances 2737-2739 on ADUs, family and occupancy) still decides how far the unit can go.
