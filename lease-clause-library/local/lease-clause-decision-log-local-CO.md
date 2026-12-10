@@ -4672,3 +4672,15 @@ Leads: the 2021 IPMC 401.2; the short-term rental page's own 30-day mismatch; th
   - The city's licensing page warns that "having a Brighton mailing address does not necessarily mean that the location is within the Brighton City limits". The rows say "In Brighton" for the city, and a property with a Brighton address outside the limits takes the county's rows instead.
   - Nothing from either county was used here.
 - **Queue:** HAS_RULES in `places-CO.csv` line 41 (home_rule, code_source, code_url, checked_date 2026-12-10, searched (PARTIAL), next_step filled). Next: check rounds on the 12 rows (at most 3), rule 80 reads, the place spot-check; the Municode leads in Chrome or by download (`needs-taylor.md` item 41).
+
+### Fremont County: round 1 applied (2026-12-10)
+Report: `check-fremont-county-2026-12-10-r1.md`. 1 serious, 9 minor; household/boarding, lodging tax and septic rows clean. All 91 hashes match (and the 26 in the lodging folder), all 5 quoted passages found, 20 planted near misses caught, every figure matched, 6.I and the use tables read on the page images.
+
+Applied by Claude Code with the checker's script (15 field edits on 5 rows, no citation lines; a diff confirmed only those fields changed):
+- **Serious (short-term rentals):** the county's verification form only states a lot's zoning, not whether stays under 30 days are allowed. The cautious course is now: no stays under 30 days unless Planning and Zoning confirms in writing that the zoning allows them.
+- **Short-term rentals:** a bed and breakfast is an allowed use with a commercial development plan in Rural Highway Business, special review in R1, R2, R3 and LDR.
+- **ADU:** Coaldale's (116) and Cotopaxi's (34) household counts, and the state ADU law's exception, are corrected; the good-cause waiver covers proposed ADUs too; the covenant is broken once the owner lives in neither home.
+- **ADU flag:** meets the flag rule. Its text now names the sentence it affects ("Affects: ...") and says the covenant is required before the ADU's building permit. This supersedes the flag wording in the drafting section above.
+- **Trailers:** the title no longer says "Never" (a bus or container is allowed with Building Department approval); only park models are tied to a travel trailer park; tiny home communities need special review only.
+- **Home grow:** adds 8.D: an outdoor grow combining more than one medical patient or caregiver needs one of them to own at least half the parcel and live there.
+- **Weeds:** the cost share's conditions are back (an approved weed plan; no funds after a complaint or for a landowner who doesn't cooperate).
