@@ -305,6 +305,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** read the county's pages in your Chrome through Claude in Chrome one page at a time, or download those PDFs into `~/local-corpus-build/CO/otero-county/raw/`. Do it together with Morgan County and Fountain, which wait on the same block.
 - **Depends on it:** every Otero County row.
 - **Las Animas County (added 2026-12-10):** lasanimascounty.colorado.gov and the Las Animas-Huerfano Counties District Health Department (la-h-health.colorado.gov) give the same CloudFront 403 (6 logged requests, about 20:12Z to 20:14Z); www.lasanimascounty.org doesn't connect. COULD_NOT_CHECK, no rows. What's needed: the April 2013 Land Use Regulations and later amendments, Ordinance 2024-001 (open fires and fireworks), other ordinances and resolutions, the Board's 2026 agendas and minutes, and the health district's OWTS regulations. Read them in the same Chrome session, or download them into `~/local-corpus-build/CO/las-animas-county/raw/`.
+- **Rio Grande County (added 2026-12-10):** riograndecounty.colorado.gov (www.riograndecounty.org redirects there) gives the same CloudFront 403, on 2 pages at 23:28Z-23:29Z. Rio Grande County Public Health's own pages are on the same host. The place is COULD_NOT_CHECK, with no rows.
+  - **What's needed:**
+    - the Development Code (effective January 1, 2020, revised June 1, 2023);
+    - the short-term rental permit and its resolution;
+    - the RV park and campground regulations;
+    - the land use pages (camping on vacant land, sheds and containers, blight and unsafe structures);
+    - the lodging tax resolution;
+    - Public Health's OWTS regulations;
+    - the 2026 commissioners' minutes.
+  - **How:** read them in the same Chrome session, or download them into `~/local-corpus-build/CO/rio-grande-county/raw/`.
 
 ## 49. [Local law] Glendale's code is on eCode360, which refused the shell (2026-12-10)
 - The Glendale Municipal Code is only on eCode360 (ecode360.com/GL4460); the city's own code link points there. One plain request got HTTP 403 at 2026-12-10T16:01:56Z, and nothing was worked around.
