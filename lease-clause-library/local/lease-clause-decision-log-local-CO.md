@@ -5308,3 +5308,27 @@ The rows can't rest on the 2024 PDF until the current text is compared. The site
 - **Leads:** ordinances and resolutions after the code PDFs (BOCC records on Laserfiche, not fetched; the Land Use Code list stops at Ord. 019-2026); the STR Impact Study's recommended actions (report due summer 2026, implementation to be decided by the Board); Title 6 Appendix 1 (Manager's Rules for solid waste; LEAD line); the county's weed management plan (LEAD line); Title 9's address-change notice to tenants; 11.35 Wildfire Resiliency Code and 11.36 fire code with the Aspen, Roaring Fork and Carbondale fire districts' amendments (outdoor fires, grills); radon and asbestos pages; the OWTS Regulation's operating-permit penalties (43.14.D.8 points to "43.4.N", which is the variance section).
 - **Overlap with the towns:** every row covers only unincorporated Pitkin County, so none applies inside Aspen, Snowmass Village or the part of Basalt in Pitkin County, each its own unit; the OWTS Regulation reaches towns without their own public health agency (43.2.D.1), and the APCHA Regulations govern APCHA units in Aspen too (the deed-restricted row is written for any APCHA unit).
 - **Queue:** `places-CO.csv` line 48 set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). No needs-taylor item.
+
+### Delta County: round 2 applied (2026-12-10)
+Report: `check-delta-county-2026-12-10-r2.md`. 1 serious, 6 minor.
+- Hashes, quotes and figures pass. The rentable-rooms line was read on the page image.
+- One planted near miss turned out to be real 2024 PDF text: "Allowed Uses do not require Site Plan Review". The online 8.1 says the opposite, which confirms the PDF is out of date.
+
+Applied by Claude Code with the checker's script: 16 field edits on 6 rows, 1 citation line changed and 4 LEAD lines added. A diff confirmed only Delta County rows changed.
+- **Serious (basis):** the four Land Use Code rows (short-term rental, ADU, RV and Pre-HUD, household) can't rest on the 2024 PDF while 2026-R-22 and 2026-R-23 are unread. Round 1's notes sentence saying they can is replaced, and each gets a LEAD line for the current online text.
+  - These rows stay NEEDS_REVIEW until the current code is downloaded and compared (needs-taylor item 45).
+  - The lodging tax, rubbish, home grow, septic and fire rows rest on other sources.
+- **Minor:**
+  - **Pre-HUD:** the "Abandoned" items are restored word for word, "removed from the county", and the gas piping test.
+  - **Rubbish:** definition (c) is kept whole.
+  - **Short-term rental:** the septic guest-limit wording is fixed.
+  - **Fire:** Stage I's explosives, exploding targets and tracer ammunition, and the $10 surcharge (30-15-402(2)(a)).
+  - **ADU notes:** the FAQ takes the less strict cistern reading.
+
+**Log corrections:**
+- Round 1's line "Resolution 2026-R-30: cited directly" is wrong: the bodies attribute it to the Planning page.
+- Round 1's two proposed log edits (the DR 1003 towns sentence, and judgment call (1)) stand as proposals here.
+
+**Lead for the comparison:** the online 8.1 requires review "prior to commencement of use", which bears on whether starting short stays needs the review.
+
+**Next:** round 3 on the five rows that rest on other sources (VERIFIED if clean). The four code rows wait for item 45 and then get a read against the current text.
