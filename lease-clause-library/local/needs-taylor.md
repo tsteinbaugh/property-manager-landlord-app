@@ -318,6 +318,23 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** read eCode360 in your Chrome through Claude in Chrome one page at a time (it may need the same test as Municode, item 38).
 - **Depends on it:** closing all 12 Glendale rows.
 
+## 50. [Local law] Greenwood Village's code is on Municode too (2026-12-10)
+- The Greenwood Village Municipal Code is only on Municode (library.municode.com/co/greenwood_village). One shell request got a Cloudflare challenge (HTTP 403). The city's own Municipal Code pages (/1323, /1507, /2805) and its Right-of-Way Ordinances page (/2298) challenged the shell too. Nothing was worked around.
+- 9 rows are drafted from the city's pages and FAQs (decision log, "Greenwood Village city: drafting"):
+  - short-term rentals and the three-unrelated-persons limit;
+  - lodging and occupational privilege taxes;
+  - property maintenance, weeds, sidewalk snow, trash, vehicles and parking, pets and wildlife, fireworks.
+- What's needed:
+  - the general penalty section (and court-of-record status);
+  - chapter 7 (nuisances);
+  - chapter 8 article 3 (permit parking);
+  - chapter 9 article 18 (fireworks);
+  - chapter 11 article 1 (snow);
+  - chapter 16 (short-term rentals, the family or household definition, ADUs, 16-21-2, 16-24-40);
+  - the tax chapter.
+- **Recommendation:** fold Greenwood Village into the item 38 ask (read Municode in Chrome, or download those chapters).
+- **Depends on it:** closing all 9 Greenwood Village rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
