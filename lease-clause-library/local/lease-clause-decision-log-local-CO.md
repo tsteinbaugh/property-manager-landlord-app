@@ -6711,3 +6711,29 @@ No row can be VERIFIED until its Municode sections are read (item 50).
   6. Any "may"/"must" placement that flips meaning, any "and"/"or" changed, any exception dropped.
 - **Leads:** the Louisville Municipal Code on Municode (needs-taylor): 1.28.010 and the municipal court chapter (court of record); chapter 3.20 and 3.22 (lodging tax rate and exemptions); chapter 5.28 as codified; 13.12.100 and the Title 13 billing, shut-off and lien sections; chapters 15.21, 15.23 (any amendments), 15.70 and 15.80; 17.08.130 and 17.16.035; the sidewalk snow, tree and forestry, animal, nuisance, weed and fireworks sections. Laserfiche/CivicClerk: Ordinance 1918's adoption record and final text, Ordinance 1891, Ordinance 1939's text, the 2026 council minutes. The posted 1997 Uniform Housing Code: OCR the rest (heat 701, room sizes and occupancy 503). Ordinance 1895 (contractor licensing): OCR.
 - **Queue:** `places-CO.csv` line 61 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check.
+
+### Greenwood Village city: round 2 applied (2026-12-10)
+Report: `check-greenwood-village-2026-12-10-r2.md`. 0 serious, 10 minor.
+
+Applied by Claude Code with `apply-greenwood-village-r2.py`, dry run first: 13 field edits in 4 rows, 3 citation lines edited, 1 removed (About Us) and 2 added (the Building Materials Use Tax page; C.R.S. 38-12-503(6)). `check-local.py` passes.
+
+What changed:
+- **Contractor row:**
+  - The plumbing cite is now 12-155-118(2), (6).
+  - Entry: the lease's notice, plus 38-12-503(6)'s 24-hour written notice when repairing an uninhabitable condition.
+  - The use tax paragraph: 3.25% of 60%, the first $3,500 exempt.
+  - The double-permit-fee sentence is quoted.
+  - All four insurance minimums.
+  - Level E: "fee: not applicable".
+- **Noise:** the officer "and" police, depending on the complaint, back to the page's word.
+- **Snow, other property:** clear as soon as you can, never later than 48 hours.
+- **Short-term rentals:** the bar points to the accessory-structure exception.
+
+**Rule 80 reads by Claude Code, matching:**
+- 38-12-503(6)(a)(III) and (b)(I)-(III), read whole in the saved 2026 title 38, against the contractor row's notice sentence: the 24-hour written notice, date, time and duration, the tenant's agreeing to less, the emergency exception.
+- The Building Materials Use Tax page ("3.25% of 60% of the cost of construction", "The first $3,500 of building materials") against the new paragraph.
+- 12-155-118 read whole: (6)(a)(II) exempts repair, maintenance and replacement of sinks, faucets, drains, showers, tubs and toilets.
+
+**Scalpel fix to the c1 lead:** the same narrow "12-155-118(2)" cite was widened to "(2), (6)" in `edu-contractor-license-englewood` and `-arvada` (both VERIFIED) and `-glendale` (in review), each with a dated notes sentence. The sentence they cite was already right under (6)(a). Frederick's freeze row already cites (6)(a)(II) separately.
+
+Round 3 is next. No row can be VERIFIED until its Municode sections are read (item 50).
