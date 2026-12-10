@@ -5948,3 +5948,138 @@ Applied by Claude Code with the checker's script: 23 field edits on 8 rows, 6 ci
 Claude Code fetched all three from the county's archive (plain requests, HTTP 200) and is OCRing them for round 2. Until they are read into the rows, dogs, fires and secondary residences stay open.
 
 **Log correction:** the county's 2026 resolutions list starts at 2026-1, not 2026-10.
+
+### Routt County: drafting (2026-12-10)
+- **Source (the only basis):** the county's own site, co.routt.co.us (CivicPlus), by the shell 2026-12-10 from 14:17Z to 14:38Z, one request at a time with 3 seconds between requests, plain requests with the default user agent, resumable (`~/local-corpus-build/CO/routt-county/tools/fetch.sh`; `fetch-log.tsv`, 81 lines: 80 HTTP 200, one 404 for the building department's wood burning policy, DocumentCenter/View/6884). 80 raw files, with URL, fetch time and SHA-256 of each in `SOURCES.txt`; text in `txt/` (`pdftotext -layout`; `tools/html2txt.py` for pages) and `ocr/` (tesseract, 300 dpi, page by page: the open fire ordinance's five scanned pages and the 39 scanned pages of the building code resolution; page images deleted after reading); `derived/pages/` holds the searched text, with the CivicPlus footer menus cut; `MANIFEST.sha256` written last. The Unified Development Code is the county's own PDF, not Municode, so nothing for `needs-taylor.md`. No CAPTCHA, challenge or block. The site's search pages render no results to a plain request; the documents were found from the department pages and the Ordinances, Resolutions & Regulations page. Department of Revenue lodging sources reused from `~/local-corpus-build/CO/county-lodging-2026-12-02/`.
+- **Code currency:** the UDC was adopted June 11, 2024; the PDF's footers read "V5 Effective July 28, 2026". Later instruments: the Board adopted Text Amendment #4 (PL20250088) on June 30, 2026, except the EV charging section (2.46), which it approved July 28, 2026; Resolution 2026-P-059, amending the UDC as approved July 28, was signed on the August 11, 2026 consent agenda. Minutes read: June 30, July 7, 14 and 28, August 11, 18 and 25, 2026. Posted minutes stop at August 25. The Tuesday hearing agendas from September 1 to December 8, 2026 were read: no UDC text amendment and no new ordinance, only fire restriction actions (Stage 1 re-imposed around September 8, rescinded September 29), plats, zone changes and budget items. Monday work session agendas were not read. The UDC rows rest on V5 and stay NEEDS_REVIEW until the checkers confirm nothing later was adopted. Ordinances and resolutions are listed on the county's page, which says "Not all such resolutions are listed below".
+- **Search:** all 16 `subjects-CO.csv` patterns, plus "vicious dog|at large|under control|\bdogs\b|\bcats\b", "\bhousehold" and an own-text positive, over the 80 files in `derived/pages/` (`tools/search.py`, `python3 -I`; `derived/search-hits.csv`). Totals: rent-control 0, rental-licensing 7, short-term-rental 107, occupancy-zoning 1, housing-code 37, pests-health 94, nuisance-crime 110, property-upkeep 280, animals 23, parking-towing 98, discrimination 6, tenant-protection 33, fees-taxes 5, smoking-cannabis 127, building-energy 181, other 115; extra animal terms 55; household 49; control zzqqxx 0. The own-text positive "less than thirty (30) days|Short-Term Rentals are not allowed" found 3 times (Ordinance 2024-001, UDC 2.80). Every rental, tenant, lessee, lease, short-term, lodging, occupancy and household hit was read. The tenant-protection hits are airport leases in the minutes, agricultural "owner or lessee" uses, planning fees and the energy code's "first tenant finish". The rental-licensing hits are the housing rules. The single occupancy-zoning hit is the bed and breakfast owner-occupancy rule.
+- **Rows drafted (14, all LANDLORD_EDUCATION, NEEDS_REVIEW, inactive, ADDS, jurisdiction 08107).** There are 49 citation lines: 47 READ and 2 LEAD, all NEEDS_REVIEW. Each UDC row opens with the unincorporated-only sentence and C.R.S. 30-28-111(1), and ends with the UDC enforcement paragraph (6.1, 6.2), which notes the repealed 30-28-124.5, then the 30-28-124 paragraph.
+  1. `edu-short-term-rental-routt-county` (sublet-assign; parent `no-sublet-assign`; CONDITIONAL/PROHIBITED):
+     - Ordinance 2024-001 paragraph 5 quoted: no short-term rentals without a special or conditional use permit or a PUD allowing them, and it is unlawful to lease, advertise or permit the leasing of one without approval.
+     - The definitions (less than thirty days; lodging unit includes campers, tents and yurts) and UDC 2.80 (fewer than 30 consecutive days).
+     - Advertising, and the duties and $1,000 fine on booking platforms.
+     - Bed and breakfast (owner-occupied, no more than four guest rooms, stays under 30 days).
+     - The library sentence; penalties under the UDC paragraph and 30-15-402.
+  2. `edu-lodging-tax-routt-county` (rent-tax; parent `edu-rent-tax-co`; REQUIRED/CONDITIONAL):
+     - The tax is 6 percent in the unincorporated county, Oak Creek and Yampa, not in Steamboat Springs or Hayden.
+     - Resolution 2025-070 starts it January 1, 2026; voters approved it as Ballot Issue 1B on November 4, 2025 (Resolution 2025-103). The Department of Revenue lists it among rate changes effective July 1, 2026, and DR 1003 gives 6%.
+     - Sales tax: state 2.9 plus county 1, 3.9 in all.
+     - Section 1's 39-26-102(11) wording and the ballot's "short-term period" wording both stated, with the 30-day cautious course (Montezuma wording).
+     - Short stays point to the ban.
+  3. `edu-household-occupancy-routt-county` (permitted-occupants; parent `permitted-occupants`; CONSTRAINED):
+     - 3.12.A: no more than two persons per bedroom plus two.
+     - The definitions of dwelling unit and family, quoted whole.
+     - Renting room by room is for the courts; the cautious course is one lease for the whole home.
+     - Septic sizing is lower than the zoning limit for four or more bedrooms; 29-20-111(3), (4).
+  4. `edu-registered-offenders-routt-county` (sex-offender-occupancy; parent `edu-no-sex-offender-occupancy-rule-co`; CONDITIONAL/CONSTRAINED): a family "shall not include more than one registered sex offender over the age of 18, unless related by blood, marriage, or legal adoption to all other occupants". Whether 29-20-111(3) reaches the rule is for the courts; the cautious course follows the rule in any home with more than one adult registrant.
+  5. `edu-secondary-dwelling-unit-routt-county` (accessory-dwelling-unit; parent `edu-accessory-dwelling-unit-co`; CONDITIONAL/CONSTRAINED):
+     - One secondary unit per single-family home, by right in AF, HDR, LDR, MR, MRE, SOR, SMR and HT (use table, page image).
+     - 850 or 1,000 square feet; one entry point; 200 or 300 feet from the main home; five acres without central water and sewer; separate large-lot and historic rules.
+     - 3.12 occupancy.
+     - No owner-occupancy or rental bar.
+     - State ADU law doesn't reach the county: Phippsburg CDP, 170 households.
+  6. `edu-deed-restricted-rentals-routt-county` (rent-control; parent `edu-rent-control-co`; CONDITIONAL/CONSTRAINED):
+     - UDC 2.97 (workforce housing), 3.21 (employee housing) and 4.53.B.5 (affordable housing in major subdivisions).
+     - The Community Housing Guidelines (Exhibit A, October 2025, with a draft preface; adoption not found).
+     - Rental housing only by voluntary agreement or a deed restriction under one.
+     - Eligibility by category, each with its own terms; documents.
+     - Rent caps: 30 percent of household gross income under the guidelines, and 30 percent of the applicable AMI monthly income under UDC 2.97.B.3.
+     - Enforcement and grievances.
+     - The 38-12-301(2), (5) and 29-20-104 paragraph (Pitkin wording, with (5)).
+  7. `edu-dogs-cats-routt-county` (pet-policy; parent `pet-policy`; CONSTRAINED): Resolution 07-026 (April 17, 2007):
+     - Dog licenses ($25 or $5, by March 1, tag worn; residents only, 30 days); yearly rabies shots for dogs and cats unless a veterinarian recommends three years for a dog.
+     - Dogs at large, the definition of control whole, and premises; dangerous and vicious dogs; barking with the warning process.
+     - Heat, cruelty (a vehicle at 70 degrees or above), excrement.
+     - The owner definition reaches tenants.
+     - Penalties: the resolution's $1,000 and 90 days, misdemeanor $250 to $1,000 and three to twelve months, the fine schedule, $10 surcharge and impound fees, with the 30-15-102 figures and "for the courts" (Alamosa wording).
+  8. `edu-fire-restrictions-routt-county` (fire-safety-grilling; parent `edu-fire-code-standard-co`; CONSTRAINED): Ordinance 2026-001 (May 12, 2026):
+     - The Board's Stage One and Two restrictions, and the Sheriff's Red Flag/High Wind ban, which means Stage Two.
+     - Stage One allows a residential recreational fire only with a fire district chief's permit; Stage Two has no such exemption.
+     - The enclosed cooking device is allowed at both stages; smoking limits.
+     - The duty to check (section 8, quoted); the call to dispatch before any open burn ("open burn" undefined, for the courts, so call).
+     - Rescinded October 1, 2026.
+     - Fireworks under (n.7) for the courts; $100/$500/$1,000 and 30-15-402.
+  9. `edu-noxious-weeds-routt-county` (landscaping-irrigation; parent `landscaping-irrigation`; REQUIRED): Ordinance 2024-002:
+     - Every owner and occupant must manage noxious weeds (quoted).
+     - Inspection and warrant; the owner must pass inspection and eradication notices on to occupants (II.5, quoted).
+     - Ten days after the notice of violation; appeal or arbitration by an occupant only with the owner's written authority.
+     - County control costs assessed on the land; vacancy is no defense.
+     - Penalties: the ordinance's $500 to $1,000 plus $100 a day, and up to $1,000 a day as a civil infraction, with 35-5.5-118.5 and 30-15-402 stated and "for the courts".
+  10. `edu-septic-routt-county` (landlord-maintenance; parent `edu-habitability-operational-duties-co`; REQUIRED/CONDITIONAL): the OWTS Regulations (adopted May 12, 2026):
+      - The owner maintains the system unless a contract assigns it (43.14.A), and 38-12-506.
+      - The owner or occupant must allow county inspections (5.0.A.1, quoted).
+      - Permits, engineered design, final inspection, licensed cleaners.
+      - Bedroom sizing, including unfinished space (Appendix A, page images).
+      - Adequate sewage; sealed vaults only in the Morrison Creek district; no inspection at sale.
+      - 25-10-113.
+  11. `edu-camping-rv-living-routt-county` (single-family-zone-lease-limit; parent `edu-no-single-family-zone-lease-limit-rule-co`; CONDITIONAL/PROHIBITED):
+      - Dwelling unit excludes tents and RVs, and the RV definition.
+      - Private camping is for the owner and non-paying guests, AF only, 60 days a year, never a dwelling unit; extended camping (61 to 180 days) needs a minor use permit.
+      - Commercial camping needs a permit.
+      - Temporary workforce housing is not for general rental.
+      - Don't rent an RV, camper, tent or yurt as a place to live.
+  12. `edu-bear-resistant-trash-routt-county` (recycling-notice; parent `edu-no-recycling-notice-rule-co`; REQUIRED):
+      - 3.1.A, quoted: the standards "apply to all development and land uses".
+      - 3.1.J, quoted: garbage in IGBC-certified bear-resistant canisters or a wildlife-proof structure, never outside in bags or standard cans.
+      - It names no one, so the cautious course is to supply containers.
+      - The habitability paragraph (La Plata wording).
+  13. `edu-property-maintenance-code-routt-county` (landlord-maintenance; parent `edu-habitability-operational-duties-co`; REQUIRED):
+      - Resolution 2024-120 (passed December 10, 2024, effective January 1, 2025) adopts the 2021 IPMC for repairing, vacating or demolishing dangerous buildings, but deletes Chapters 3 to 8 and Appendix A (page image), so there are no maintenance standards.
+      - The habitability and 30-28-209 paragraphs (Alamosa wording).
+  14. `edu-unvented-heaters-routt-county` (heating; parent `edu-heating-duty-co`; PROHIBITED): Resolution 2024-120:
+      - "Unvented room heaters are not to be installed in dwelling units" (IRC G2445.2, IFGC 621.2).
+      - The deleted sections on unvented decorative heaters, ventless fireboxes, unvented gas logs and log lighters are stated as deleted, with the building department's written approval as the cautious course.
+      - EPA Phase III wood and pellet devices and catalytic converters for site-built fireplaces (Steamboat Springs fireplace-rights exception).
+      - Penalties (Summit wording).
+- **Not drafted (no county rule to add, or leads):**
+  - Marijuana: Ordinance 2016-001 bans recreational establishments and Resolution 2011-033 new medical operations. There is no home-grow rule, so the state row stands.
+  - Recycling: the page gives services only, so no flag.
+  - The Milner and Phippsburg county utility rules make the owner personally liable for charges, a lien on the property, and the owner's to repair private service lines within five days (3.7.4, 4.8.2). The signature block is undated, so this is a LEAD.
+  - Air Pollution Control Resolution 91-032 (wood burning?): LEAD.
+  - The Wildfire Resiliency Code mentioned in the June 30 minutes (construction): LEAD.
+  - Vacant property maintenance (2.98).
+  - Noise standards only for permitted uses.
+  - Resolutions on firearms, OHVs and county-property smoking.
+- **Wording reused from VERIFIED rows:**
+  - The 30-28-124 paragraph (Summit, Alamosa, Montezuma).
+  - The household and registrant "for the courts" sentences (Montezuma, El Paso, Jefferson).
+  - The ADU census-place sentence (Summit).
+  - The deed-restriction paragraph with 38-12-301(5) (Pitkin).
+  - The lodging tax bullets (Montezuma).
+  - The 30-15-102 dog penalty paragraph (Alamosa).
+  - The 30-15-402 sentence (Montezuma, Alamosa).
+  - The weed penalty paragraph (Summit).
+  - The septic upkeep, 38-12-506 and 25-10-113 paragraphs (Delta, Montezuma).
+  - The trash habitability paragraph (La Plata).
+  - The property maintenance code and heater penalty paragraphs (Alamosa, Summit).
+- **Judgment calls:**
+  1. The lodging tax start date: the resolution says January 1, 2026 and the Department's change list says July 1, 2026. Both are stated as each source says; the row doesn't say when collection began.
+  2. The household row's closing sentence says the limit counts people per bedroom, without deciding whether it rests on "demonstrated health and safety standards".
+  3. The registrant row's cautious course covers any home with more than one adult registrant, which is the stricter reading.
+  4. The trash row applies 3.1.J to existing homes through 3.1.A's "all development and land uses", and says the code names no one.
+  5. The heater row states the deleted sections as deleted, since the ICC text isn't read.
+  6. The fire row reads "open burn" as undefined.
+  7. UDC 2.34.B.1's cross-reference to "2.32.B" is read as 2.33.B (not in the body).
+  8. The guidelines' draft status is told to the landlord as a reason to ask the housing authority which version applies.
+- **Proposed "Exception due to local rule" flag** (in the registrant row's notes; the state library isn't edited): `edu-no-sex-offender-occupancy-rule-co`, its sentence "There is no distance rule measured from a school, park or day care, no limit on how many registrants may share a dwelling, and no offence of knowingly renting a home to one.":
+  - Proposed flag text: "Exception due to local rule: unincorporated Routt County. Affects: no limit on how many registrants may share a dwelling. Under the county's zoning code, a family may not include more than one registered sex offender over 18 unless related by blood, marriage or legal adoption to all other occupants (Unified Development Code section 9.3, Family). See the county's entry on registered offenders."
+  - No flag on `edu-no-single-family-zone-lease-limit-rule-co`. The only owner-occupancy rule is the bed and breakfast's, a short-stay use; there is none for secondary units or for leasing a home.
+  - No recycling or heating flag. There is no temperature rule, because the IPMC's Chapter 6 is deleted.
+- **Quote check:** `tools/quotecheck.py` (`python3 -I`; alphanumerics only) over the bodies' double-quoted passages and the notes' quoted passages, against `derived/pages/`, Regulation 43, the DR 1003 transcript and the Department's rate-changes page:
+  - Every body quote was found but one, the IPMC purpose clause, whose OCR reads "eccupants". That clause was read on the page image (p. 13).
+  - The notes' misses are row wording and parser artifacts (120 quotes checked, 30 notes misses; `derived/quotecheck-2026-12-10.out`).
+  - Seven planted near-miss negatives were all reported missing, as they should be: three persons per bedroom; two registered sex offenders; recreational fires "without a permit"; occupant notifying owner; "Hayden, Oak Creek and Steamboat Springs Omitted"; "The tenant must be responsible for maintenance of an OWTS"; "Short-Term Rentals are allowed".
+- **Checks:** `check-local.py` was run after the append (result in the report). The appends are byte-exact (`tools/append-2026-12-10.py`: one append-mode write each; local-clauses 20 fields LF, citations 10 fields CRLF). `places-CO.csv`'s Routt County line is the only line changed.
+- **Questions for the checkers:**
+  1. Lodging tax: when collection began (January 1 per the resolution, July 1 per the Department), and whether the ballot's "short-term period" wording limits the tax.
+  2. Household row: should the septic comparison say "for any home" (it is lower at three bedrooms too)?
+  3. Trash row: does 3.1.J bind an existing home's day-to-day trash outside a permit review?
+  4. Heater row: what the deleted IRC, IMC and IFGC sections leave allowed (ICC text).
+  5. PMC row: the IPMC chapter titles behind "those chapters hold the model code's maintenance standards".
+  6. Deed-restricted row: whether the October 2025 guidelines were adopted, and by what resolution.
+  7. Fire row: whether "open burn" in section 7 reaches a backyard fire pit; whether the shortened Stage One list ("trash, debris or vegetation") drops anything that matters.
+  8. Dog row: whether 2(bb) premises excludes shared yards; whether any later resolution amends 07-026.
+  9. Any "may"/"must" placement that flips meaning, any "and"/"or" changed, any exception dropped.
+- **Leads:** minutes after August 25, 2026 and Monday work sessions; the Housing Guidelines adoption; the Milner and Phippsburg utility rules' adoption; Resolution 91-032; the Wildfire Resiliency Code; the wood burning policy (404).
+- **Overlap with the city and towns:** every row covers only unincorporated Routt County, so none applies inside Steamboat Springs, Hayden, Oak Creek or Yampa, each its own unit. The lodging tax also applies in Oak Creek and Yampa, and those towns' units should point to it.
+- **Queue:** `places-CO.csv`'s Routt County line set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing for `needs-taylor.md`.
