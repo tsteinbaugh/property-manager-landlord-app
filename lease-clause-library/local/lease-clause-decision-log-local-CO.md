@@ -5707,3 +5707,33 @@ Applied with the checker's script: 14 fields on 9 rows and 1 citation line.
 - short-term rental
 - sidewalk snow
 - fire restrictions
+
+### Montezuma County: round 1 applied (2026-12-10)
+Report: `check-montezuma-county-2026-12-10-r1.md`. 1 serious, 9 minor, 1 notes-only.
+- Hashes, quotes and penalties pass.
+- Ordinances 1-2010 and 2-2015, and the code pages, were read on the page images.
+
+Applied by Claude Code with the checker's script: 21 field edits on 6 rows. A diff confirmed only Montezuma County rows changed.
+
+**Serious, dogs:** the cautious course had exempted the rented yard while calling that very question for the courts. Now the lease requires each dog to be restrained, or with its keeper and under command, whenever it is outside the home, the yard included.
+
+**Minor:**
+- **Guest unit:**
+  - The cautious course says what to do without a yes.
+  - Farm housing is limited to the zones allowing farming by right.
+- **Septic:**
+  - One dwelling per system turns on the application and the permit.
+  - The Planning Department decides whether the use has changed.
+  - The 2,000 gallons a day scope.
+- **Short-term rental:** the title no longer says "Is Being Prepared"; it's a dated sentence instead.
+- **Fire:**
+  - The Dispatch call applies only during a suspension.
+  - Fireworks on Red Flag and high-wind days.
+  - The title names charcoal and gas grills.
+- **Lodging tax:** the 2% rate dated 2026.
+
+**Code currency (M9):** three posted 2026 special-meeting minutes (June 4, July 6, August 31) are unread. Read them before the four zoning rows are VERIFIED. If they show no Land Use Code amendment, those rows can close.
+
+"Cortez omitted" is a quote of the state lodging list, kept.
+
+Round 2 follows.
