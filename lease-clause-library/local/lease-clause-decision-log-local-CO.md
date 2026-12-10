@@ -8226,3 +8226,28 @@ Applied by Claude Code with `apply-fort-morgan-r2.py`, dry run first: 21 field e
 - **Wait on item 60:** snow, pets, contractor; the contractor row also on the 2027 schedule.
 
 Round 3 is next.
+
+### Superior town: round 2 applied (2026-12-10)
+Report: `check-superior-2026-12-10-r2.md`. 0 serious, 7 minor. Round 1's edits hold, among them the principal home rule against 31-10-201(3) read whole, and utility rule 7.2.
+
+Applied by Claude Code with `apply-superior-r2.py`, dry run first: 14 field edits in 4 rows, 5 citation-line notes. `check-local.py` passes; only Superior rows changed.
+
+**Fixes:**
+- **Short-term rentals:** the festival course is reworded without research wording ("unless the town confirms in writing ...").
+- **Flyer date:** given as "its file is dated June 2026".
+- **Lodging:**
+  - the 9.11% rate is Boulder County's part; it may differ in the Jefferson County part;
+  - the guidelines audit the information reported, not the records.
+- **Utility:** the landscape fee is a town fee on residential units; the map shows the area it maintains.
+- **Wildfire:**
+  - red areas are Class 2 too;
+  - retaining walls integral to the structure or to the way out to a road;
+  - the underfloor alternative.
+
+**Rule 80 read by Claude Code, matching:** the town's tax page table lists the town 3.775%, state 2.90%, RTD 1.00%, SCFD 0.10% and eight Boulder County taxes, "Total 9.11%". No Jefferson County line, so the new qualifier holds.
+
+**The checker's view:**
+- Lodging and utility can be VERIFIED now; the utility title also rests on district rules 1.8 and 6.16.
+- The other five wait on item 61.
+
+Round 3 runs to close the unit.
