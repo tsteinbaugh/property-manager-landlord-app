@@ -256,6 +256,14 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - **Recommendation:** fold Summit County into the item 38 ask. Once Chrome can read Municode, the next session reads those sections; otherwise the ask is a Municode download of them.
 - **Depends on it:** checking the ADU and noxious weeds rows against current code text, and a possible home marijuana grow or rubbish row.
 
+## 43. [Local law] Durango's code is on Municode too (2026-12-10)
+- Durango's Code of Ordinances is only on Municode; the city's City Code page redirects there, and the shell got HTTP 403. Nothing was worked around, and Chrome wasn't tried (Municode has been refusing it, items 36 and 38). The city's Land Use and Development Code is on enCodePlus; its publisher's PDF, linked from the city, was used.
+- 13 rows are drafted from the LUDC and what the city publishes itself (decision log, "Durango: drafting"): vacation rentals, the lodgers' tax, ADU owner occupancy, wildlife trash, multi-unit recycling, sidewalk snow, utility bills, watering limits, fire restrictions, vehicles, chickens, Fair Share homes and noise.
+- What can't be read: the wildlife trash ordinance (O-2018-6) and the solid waste chapter (10), noise (16), sidewalks and snow, smoking and fire restrictions (21), sales and lodgers' tax (23), parking and junk vehicles (24), utilities (25) and animals (4).
+- Separately, the city's site began answering HTTP 500 partway through (public meetings and agenda pages), so ordinances adopted after August 2026 aren't in the corpus; the next session retries those from the city's site. Nothing for Taylor there.
+- **Recommendation:** fold Durango into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
+- **Depends on it:** checking the page-based rows (trash, recycling, snow, noise, watering penalties, utilities) against code text, and whether a long-term landlord needs a city business license or collects sales tax on rent.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
