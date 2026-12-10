@@ -4721,3 +4721,18 @@ Leads:
 - The handouts' dates come from PDF metadata.
 - Whether a rental qualifies for the 50/50 sidewalk program.
 - The Municode chapters (item 41).
+
+### Lafayette: round 2 applied (2026-12-10)
+Report: `check-lafayette-2026-12-10-r2.md`. 0 serious, 7 minor. Round 1's edits are in place word for word and correct. All 140 hashes match, all 31 quotes found, 13 planted near misses caught, and the amendments read on the page images. The heat flag meets the flag rule.
+
+Applied by Claude Code with the checker's script: 15 field edits on the 9 rows and 1 citation line added. A diff confirmed only Lafayette rows changed.
+- **Short-term rentals:** the title now reads "Only the Host's Primary Residence". The primary-residence sentence is tied to the standard license.
+- **Snow:** the 24-hour wording is attributed to the city's FAQ, not to the unread 70-18.
+- **Parking:** 115-21's exception is added (the city's Model Traffic Code changes don't apply on state highways). An unsupported "other chapters" sentence is dropped.
+- **Solid fuel:** the yearly-application course is limited to "where the home can qualify".
+- **Property maintenance code:** a READ line for C.R.S. 13-10-113 (the $2,650 fine limit).
+
+Leads:
+- 115-47(6)(a) and a tenant selling a car at the rental.
+- Whether the festival license needs a primary residence (26-14-22, item 40).
+- The city page's exclusion of event rentals.
