@@ -7805,7 +7805,7 @@ The drafting section's "Proposed flags: none" is superseded by it.
   5. **Spring 2027 carts.** Given only as the city page reports a council vote; no dated ordinance, resolution or minutes were found.
   6. **Watering.** The 2026 ordinance's 9 a.m. is given over the older page's 10 a.m.; 10A's unclear lettering of the fines paragraph is left out of the body.
   7. **Penalties.** Rows naming offenses carry the penalty paragraph; the tax, deed restriction and utility rows don't.
-- **Considered, no row:** chickens (permit, six hens, no roosters, 5,000 square foot parcels; the city's chicken permit form wasn't found and the 2018 code is the only text; Ordinance 2024-15 now points the animal-keeping rule to 070.030.040(d)(2)) and the animal nuisance fines ($50/$75/$100, 090.110.120(d)); open burning and fire restrictions (lifted September 23, 2026; seasonal declarations; the burn permit form is for agricultural and ditch burns); the Colorado Wildfire Resiliency Code (Ordinance 2026-04; construction only); marijuana (licensing of businesses only); a long-term rental business license (the Business FAQs say all businesses in city limits register, but no page says a long-term residential landlord is a business for that purpose; a lead); noise (100.070.030, construction hours and sound devices; no landlord duty); graffiti nuisance (2024-04); organics and commercial recycling (2024-18, 2026-15; haulers and commercial accounts); employer rental assistance and the Strategic Housing Plan (programs, plans).
+- **Considered, no row:** chickens (permit, six hens, no roosters, 5,000 square foot parcels; the city's chicken permit form wasn't found and the 2018 code is the only text; Ordinance 2024-15 now points the animal-keeping rule to 070.030.040(d)(2)) and the animal nuisance fines ($50/$75/$100, 090.110.120(d)); open burning and fire restrictions (lifted September 23, 2026; seasonal declarations; the burn permit form is for agricultural and ditch burns); the Colorado Wildfire Resiliency Code (Ordinance 2026-04; construction only); marijuana (licensing of businesses only); a long-term rental business license (the Business FAQs say all businesses in city limits register, but no page says a long-term residential landlord is a business for that purpose; a lead); noise (100.070.030, construction hours and sound devices; no landlord duty); graffiti nuisance (2024-04); organics and commercial recycling (2024-18, 2026-15; haulers and commercial accounts) [corrected by Glenwood Springs check round 1: both bind multifamily owners, managers and responsible parties, and both are now in the trash row]; employer rental assistance and the Strategic Housing Plan (programs, plans).
 - **Overlap with Garfield County:** the county's Land Use and Development Code rows (short-term rentals, ADUs, home marijuana grows, cabins, mitigation units) say the code doesn't apply inside Glenwood Springs; the unvented heaters row is the county building code (unincorporated area); the noxious weeds row leaves cities their own plans. `edu-septic-garfield-county` (the county public health septic rules) may reach a city property on a septic system; not touched. DR 1003's county lodging district table lists no Garfield County district.
 - **Proposed flags (notes only; the state library isn't edited):** none. No rule found that makes a state row's sentence untrue for Glenwood Springs.
 - **Quote check:** `tools/quotecheck.py` (`python3 -I`; lowercase alphanumerics, link markers stripped) over every double-quoted passage of 12 characters or more in the 10 titles and bodies, against `txt/` and the saved 2026 C.R.S.: 59 quotes, 59 found (`derived/quotecheck-2026-12-10.txt`). Ten planted near-miss negatives (a $2,500 court maximum, an 18-to-20 GID cap, a twenty-minute responsible party, an 8 p.m. set-out, 48 hours for snow, a 10 a.m. watering start, 80 square foot bedrooms, a 2x deposit, 30 days unpaid, a $150 Class C fee) all absent; four own-text positives found. One planted negative first failed because the struck-and-added "eighteen (18) fifteen (15)" is real text; it was replaced.
@@ -7830,3 +7830,42 @@ The drafting section's "Proposed flags: none" is superseded by it.
   - On Municode: the charter; 010.020.080; Title 040 (040.010.010); Article 050.040; 070.030.030, 070.030.040, 070.070; Title 080 (utility liens, owner accounts); 090.040.070-.080; 100.010; Article 060.060.
   - Off Municode: council minutes on CivicClerk (the October 15, 2026 PAYT decision; Ordinances 2026-22, 2026-10A); the ADU guide and application (404s); the chicken permit form; DOLA's ADU subject jurisdiction list; whether a long-term residential landlord needs a city business license.
 - **Queue:** `places-CO.csv` line 71 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+### Glenwood Springs city: round 1 applied (2026-12-10)
+Report: `check-glenwood-springs-2026-12-10-r1.md`. 3 serious, 17 minor.
+
+Applied by Claude Code with `apply-glenwood-springs-r1.py`, dry run first: 29 field edits in 10 rows, 2 citation edits, 5 inserted lines. `check-local.py` passes; only Glenwood Springs rows changed.
+- **S1, trash row:** Ordinance No. 1, Series of 2025 struck "non-wildlife-resistant" from 100.010.090(e). The 6 a.m. to 7 p.m. collection-day window now covers every container with trash or organics.
+- **S2, trash row:**
+  - Ordinance 2024-18's recyclables-container duty for multifamily owners, managers and operators;
+  - Ordinance 2026-15's organics rule for multifamily buildings (3 or more units) not on Pay-As-You-Throw, from May 1, 2029: the responsible party's duties (access, proof of diversion, training, inspection, labels).
+
+  The drafting section's "Considered, no row" bullet is marked corrected.
+- **S3, deed-restricted:** a rental while the home is listed for sale keeps Guidelines III.J.9's conditions (owner must relocate before the sale, a written request, rent capped at the leave-of-absence cost, qualified tenants).
+- **Minor, by row:**
+  - **Short-term rentals:** the cap includes existing permits; the GID buffer exemption; the accessory tourist rental's limits.
+  - **Lodging:** "visitors and lodgers"; the lease-length advice no longer implies a 30-day lease avoids the accommodations tax.
+  - **ADU:** 29-35-403's construction-or-conversion words; the parking course names one space per bedroom.
+  - **Deed-restricted:**
+    - the leave request's contents;
+    - the reporting duty;
+    - the rental application;
+    - the cautious course on the rent cap;
+    - an inclusionary sentence without figures;
+    - the Guidelines "Last updated 4/01/2021".
+  - **Property maintenance code:** 060.060.010(c)'s second sentence.
+  - **Snow:** 090.040.070(b).
+  - **Watering:** the title allows the drip and hand-watering exceptions.
+  - **Utility:** C.R.S. 31-35-617 (no sewer disconnection inside city limits; unpaid charges can be a lien). Whether it binds a home rule city is for the courts; the cautious course is stated.
+
+**Rule 80 read by Claude Code, matching:**
+- The page image of Ordinance No. 1, Series of 2025 (raw/adid-3061.pdf, page 4) shows "non-wildlife-resistant" and the secure-location sentences struck in 100.010.090(e).
+- The added text reads "After pick up, all containers must be removed from the curb, alley or public right-of-way on the same day", with new (f) on storing containers in any public right of way. The row carries both.
+
+**Proposed flag (in the report and the trash row's notes):** on `edu-no-recycling-notice-rule-co`'s first sentence, as with Steamboat Springs.
+
+**Other changes:** needs-taylor item 59 adds 100.010.060 and 100.010.090 and the 2C ballot text.
+
+**The checker's view:** deed-restricted, utility disconnection and sidewalk snow could close after round 2; the other seven wait on item 59.
+
+Round 2 is next.

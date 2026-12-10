@@ -493,6 +493,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - which Housing Guidelines version is current;
   - the charter's court provisions;
   - the CivicClerk minutes for the October 15, 2026 trash decision.
+  - 100.010.060 and 100.010.090 as amended, and the 2C ballot text (whether the tax sunsets) (Glenwood Springs check round 1).
 - **Recommendation:** fold Glenwood Springs into the item 38 ask.
 - **Depends on it:** closing the Glenwood Springs rows; some may close on the city's dated ordinances.
 
