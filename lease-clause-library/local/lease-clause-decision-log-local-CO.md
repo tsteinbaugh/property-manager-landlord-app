@@ -6488,3 +6488,25 @@ Applied by Claude Code with the checker's script: 14 field edits in 5 rows, plus
 **Currency, still waiting:** short-term rentals, ADUs, camping and trash. The Board's agendas and minutes from September 16, 2025 must show no Land Use Code amendment to Appendix L, 2.3.3, 2.3.4, 2.3.5.1, 2.3.7.2, 5.2.9.4, 2.6.1.3, 5.1.3.1 or 5.3, and no resolution changing the 310 cap. If Chrome can't render the CivicClerk portal, the rows close on the county's posted code under the published-record rule.
 
 Round 3 follows.
+
+### Glendale city: round 1 applied, parked on item 49 (2026-12-10)
+Report: `check-glendale-2026-12-10-r1.md`. 0 serious, 8 minor. Hashes and quotes pass (18 planted near-misses absent). Ordinance 19 of 2007's strikeouts were read on the page image. The 38-12-103(1)(b)(II) sentence is right.
+
+Applied by Claude Code with the checker's script: 34 field edits in 11 rows and 11 citation lines added. A diff confirmed only Glendale rows changed; `check-local.py` OK.
+
+**Fixes:**
+- **Penalty paragraph:** says Glendale is home rule.
+- **Lodging tax:**
+  - 3.20.140(B) exempts only "from the tax under this chapter", and chapter 3.27 lists its own exemptions. So the written-lease exemption doesn't reach the lodging tax; only whether a residential landlord is a "vendor" stays for the courts.
+  - "certain sales".
+  - 6.5% is dated from 2008.
+- **Towing:** topic and parent `edu-towing-co`.
+- **Fire inspections:** says only what the page says.
+- **Backflow:** the hazardous cross-connection shutoff.
+- **Property maintenance code:** the title says in effect from June 23, 2026 (adopted June 2); the 38-12-505(4)(l) inoperable-elevator case.
+- **Watering:** the post doesn't say whether the days are set by ordinance.
+- **Utility:** the post's reason for the 5% increase.
+
+**Status:** no row can be VERIFIED until the code on eCode360 is read (needs-taylor item 49). The unit is parked after round 1. Round 2 runs once the code is read, against the sections the report lists for each row. The FAQ- and news-only rows (fireworks, animals, towing, watering) stay drafts; drop watering if the code has no watering provision.
+
+**Lead:** VERIFIED `edu-*-alamosa-county`'s 24-hour hotel-room sentence lacks 38-12-505(4)(l)'s inoperable-elevator case, a targeted fix for wrap-up.
