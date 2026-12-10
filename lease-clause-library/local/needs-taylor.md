@@ -443,6 +443,14 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Sterling into the item 38 ask.
 - **Depends on it:** closing all 10 Sterling rows.
 
+## 57. [Local law] Teller County's Board minutes are on CivicClerk (2026-12-10)
+- The county's own site served every page (no block). The Board of County Commissioners' agendas and minutes after October 2024 are only on CivicClerk (tellercoco.portal.civicclerk.com), which needs JavaScript. It wasn't tried from the shell.
+- 9 rows are drafted (decision log, "Teller County: drafting"). Most rest on dated county ordinances and resolutions read whole. Two depend on the minutes:
+  - the fire ban row: is a ban resolution in force?
+  - the camping and ADU rows: is there any Land Use Regulations amendment after April 24, 2025?
+- **Recommendation:** read the CivicClerk portal in your Chrome through Claude in Chrome, one page at a time, with the other Chrome reads.
+- **Depends on it:** closing the fire ban, camping and ADU rows. The others may close by check rounds.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
