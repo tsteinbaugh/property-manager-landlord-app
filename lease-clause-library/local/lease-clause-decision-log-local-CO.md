@@ -5584,3 +5584,21 @@ Round 3 follows.
   4. Should the nuisance row's long list stay whole (it keeps 7-1-50's items by number), or be trimmed to the rental-relevant items with a pointer to the section?
   5. Is it right to rely on 26-04 and 26-05 as presented (signed copies not saved) for the court of record and the identical-conduct limit?
 - **Leads:** the Municipal Code on Municode (needs-taylor item 46): 1-4-20 and 2-2-50 current text; chapter 4 (sales, use and lodging tax: lodging accommodations, exemptions); the STR licensing and zoning sections (Ordinances 23-01, 23-02); chapter 7, article I beyond 7-1-50 (abatement, notice, cost recovery, liens), article III (trees), article V (fire restrictions, Sec. 7-5); chapter 10 (noise 10-4-80, fireworks 10-4-100); chapter 16 (ADU, family definition and occupancy, parking); any solid waste, animal and snow sections; Ordinances 23-01 and 23-02 behind the CivicWeb sign-in; the result of the November 3, 2026 charter questions (26-06).
+
+### Alamosa County: round 3, rule 80 reads, VERIFIED (2026-12-10)
+Report: `check-alamosa-county-2026-12-10-r3.md`. 0 serious, 2 minor, 1 notes-only, applied with the checker's script (4 field edits in 2 rows).
+- **Dogs:** 6(a)'s presumption keeps "even if it is under control". The control parenthesis gives 2(l)'s leash control: a leash held by a person who can in fact stop the dog.
+- **Fire notes:** the drafting call's gas-grill sentence is marked superseded.
+
+**Rule 80 reads by Claude Code, matching:** the dog row's "No dogs at large" bullet against Ordinance No. 13's 2(e), 2(l), 2(n), 2(o) and 6(a) (text lines 80-81 and 318-326).
+
+**Spot-check, matching:**
+- The offender ordinance's ban on letting or renting.
+- LUDC 3.6.3.J.5: "may not be rented or leased separately".
+- Ordinance No. 16's notarized statement from the owner.
+- Ordinance No. 13's 6(a).
+- The RV limits.
+
+**VERIFIED (inactive):** all 11 rows, with their READ lines. The 2018 code adoption resolution and the septic regulations' hard copy stay LEADs for the next pass.
+
+**Proposed flag:** the sex-offender flag on `edu-no-sex-offender-occupancy-rule-co`, in round 1's wording. Not applied; a lead for wrap-up.
