@@ -7189,3 +7189,36 @@ Since round 1 had a serious finding, round 2 follows.
 **Leads:**
 - A consistency pass for the bare mailing lines.
 - Re-read Larimer's county page before December 31.
+
+### Targeted fix: mailing lines, Las Animas and Custer contacts (2026-12-10)
+Fix report: `fix-mailing-contacts-2026-12-10.md`.
+
+- **Mailing:** 14 rows that told the landlord to mail the summons and complaint by the next business day now say it is still due on a day the court is closed or closes early. They give the December 23 (and where posted December 30) example, in counties whose courts post a weekday closure that isn't a 24-11-101(1) legal holiday:
+  - Montrose, Delta, Larimer, Boulder (2);
+  - Logan, Morgan (2), Montezuma (2);
+  - the 22nd JD order row;
+  - Teller, Huerfano, Las Animas.
+- **Las Animas returns:** gets the general continuance step.
+- **Custer contacts:** five rows now give the pages' words ("Clerk's Office will be closed Wednesdays"; "Monday, Tuesday & Thursday").
+
+**Check round 1:** `check-mailing-contacts-2026-12-10-r1.md`. 0 serious, 2 minor.
+- Logan and Morgan now say "when the court is closed from 12:00 to 4:00 p.m.", the county pages' words.
+- Las Animas's step cites and quotes its sources: the Holiday Closures page (2027), 24-11-101(2), 13-40-112(1)-(4).
+
+The checker's own simulator found no misses: 55.9 million cases for December and January, 22.0 million over 2027. Narrowed steps miss. 99 dates and 49 quote pieces are right.
+
+**Applied by Claude Code:** `apply_r1.py` with `edits-mc-r1.json`, on copies first ("ok 71"). 15 rule rows changed (rule, quote, citation, notes) and 5 contact rows (hours, notes); both check scripts pass.
+
+**Rule 80 reads by Claude Code, matching:**
+- Logan's county page, "Thursday, December 24, from 12:00 p.m. - 4:00 p.m.", against Logan's sheriff row.
+- Custer's page, "Monday, Tuesday & Thursday, 8:00 a.m. - 5:00 p.m.", against the contact hours.
+- 13-40-112(2), (4) as read earlier today.
+
+**The fix is closed.** The rows stay VERIFIED.
+
+**Leads:**
+- Las Animas returns' mailing gloss has no December 23 example.
+- Teller's clerk-filing gloss names only December 24.
+- The Huerfano, Las Animas and Montezuma clerk-filing counter hours omit the December closings.
+- The Holiday Closures page isn't cited for the 2027 Fridays.
+- The statewide gloss.
