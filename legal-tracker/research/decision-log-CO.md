@@ -6500,3 +6500,15 @@ Leads:
 - Check other Ouray-shape rows with posted noon closings for the continuance gap.
 - In Phillips, 970-762-7010.
 - Drafters' continuance tests should check that the statute's day is always among the days attended.
+
+### Sedgwick: round 2 applied (2026-12-10)
+Report: `check-sedgwick-2026-12-10-r2.md`. 1 serious, 2 minor; 7 rows OK; contacts OK. Round 1's edits are in place word for word, and round 1's noon-closing fix passes all 169,440 cases. All 14 hashes match, all 173 quote pieces were found and 64 planted near misses caught, and every tally matches the checker's own model.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed the changes are only in the named fields:
+- **Serious (closures, continuance step):** the step now has the landlord also come back after the National Day of Prayer. If the court is closed on Wednesday, May 5, 2027 and the first Thursday in May is a legal holiday (a reading the unit leaves for the courts), the matter stands on Friday, May 7. The same goes for an unposted Friday closure such as Friday, November 10, 2028 after a closure on Thursday, November 9. Before the fix, the checker found 10 day-and-time cases that missed (360 across the combinations of readings); with it, none. The VERIFIED Jackson row already covers this; the Ouray row this one was built from doesn't.
+- **Closures notes:** the case counts and the test described are restated.
+- **Returns notes:** the 58 four-day cases are described correctly (51 Mondays before a Monday legal holiday or Monday, December 24, 2029, and 7 Fridays before Thanksgiving).
+
+The drafting section's judgment calls ("posted closings only", "never later") are superseded by rounds 1 and 2.
+
+Leads: the same continuance gap after the day of prayer appears in other VERIFIED steps (Ouray's read; Washington, Logan, Morgan, Yuma and most others flagged by a scan). This is a targeted fix to add to the backlog with round 1's mailing and noon-closing leads. Future continuance tests should vary the day of prayer's status and every unposted closure.
