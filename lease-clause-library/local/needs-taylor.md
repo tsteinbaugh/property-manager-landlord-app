@@ -450,6 +450,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - the camping, ADU and dogs rows (the dogs row now states the kennel permit in Land Use Regulations 8.3.S): is there any Land Use Regulations amendment after April 24, 2025?
   - the fire row: were the Sheriff's 2023 burn permit regulations amended later?
   - the contractor row: any Building Code amendment after November 9, 2023 (the posted PDF dates from November 29, 2023, and its amendments table is cut off; Teller County check round 2).
+  - also Land Use Regulations 1.13 (the ADU row now states the non-conforming ADU rule), Ordinances #14, #17 and No. 20 not amended, and any Board meeting after June 9, 2026 that amended the septic regulation (Teller County check round 3). Four Teller rows are VERIFIED without this; dogs, fire, camping, contractor and ADU wait on it.
 - **Recommendation:** read the CivicClerk portal in your Chrome through Claude in Chrome, one page at a time, with the other Chrome reads.
 - **Depends on it:** closing the fire ban, camping and ADU rows. The others may close by check rounds.
 

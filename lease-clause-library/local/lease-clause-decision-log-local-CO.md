@@ -7586,3 +7586,31 @@ Applied by Claude Code with `apply_teller_county_r2.py`, dry run first: 7 field 
 **The checker's view:** short-term rentals, lodging tax, septic and junk can be VERIFIED once round 3 holds. Dogs, fire, camping, ADU and contractor wait on item 57.
 
 Round 3 is next.
+
+### Teller County: round 3 applied, check rounds closed, 4 rows VERIFIED (2026-12-10)
+Report: `check-teller-county-2026-12-10-r3.md`. 0 serious, 6 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply_teller_county_r3.py`, dry run first: 11 field edits on 6 rows, 2 citation lines.
+- **Short-term rentals:** 10(2)'s trust is "a revocable trust of which the owner is a settlor and trustee".
+- **Junk:** 2.8's exception for tires the Solid Wastes Disposal Sites and Facilities Act regulates.
+- **Septic notes:** the regulation was adopted at a Board of County Commissioners meeting serving as the Board of Health, so any later Board meeting is residual risk too. Any amendment needs state review and a noticed hearing and takes effect 45 days after adoption (43.4.A.3).
+- **ADU:** a legal non-conforming ADU may continue (1.13.A); for one existing before May 22, 2008, the discontinuance and replacement limits don't apply.
+- **Contractor:** 102.a's "except as allowed by this code", and its permit refusal for a suspended or revoked license.
+- **Dogs:** both exceptions also cover a dog that caused a death.
+
+**Rule 80 read by Claude Code, matching:**
+- the OCR of Ordinance No. 21, 2.8 ("outside storage of used or waste tires (except as otherwise regulated pursuant to the Solid Wastes Disposal Sites and Facilities Act ...");
+- Ordinance No. 23, 10(2) ("A transfer of title to a revocable trust of which the owner is a settlor and trustee, a transfer between spouses, or any other transfer in which beneficial ownership is unchanged ...").
+
+**Spot-check (the checker's five, all matching):**
+- short-term rental eligibility 2(3), 3(17), 3(25);
+- 4(2)(l);
+- septic transfer of title 43.4.L and M.1;
+- 38-12-506(1)(a), (b), (3);
+- junk 2.7 with 3.1.
+
+**Closed:**
+- **VERIFIED (inactive):** short-term rentals, lodging tax, septic, junk.
+- **NEEDS_REVIEW, waiting on item 57:** dogs, fire, camping, contractor, ADU. Each row's notes say so, and item 57 lists the rest.
+
+**Committing:** this commit carries only Teller County's rows and lines. Steamboat Springs' drafting rows, appended meanwhile, were left out by staging HEAD plus Teller's changes.
