@@ -6868,3 +6868,31 @@ Tools (all new; no existing tool changed): `fetch-kiowa.sh`, `build-kiowa-stagin
 - After merge, notes only: `crt-co-15jd-which-orders-govern` and the 15th JD line in `courts-CO.csv` (all four county units done; Kiowa's order page empty too), and older 15th JD contact notes calling Kiowa or Cheyenne a later unit.
 - The targeted fix from the Cheyenne rounds still stands: the VERIFIED Baca and Prowers rows and contacts miss the December 24 and 31, 2026 noon closings.
 - The scratch disk (`/`) was full during this unit (about 64 MB free; the scratchpad holds 4.8 GB, mostly earlier checkers' copies); a scratch copy of the repo for the contacts check had to be cut down. Worth clearing before the next check rounds.
+
+### Phillips: round 2 clean, rule 80 reads, VERIFIED and merged (2026-12-10)
+Report: `check-phillips-2026-12-10-r2.md`: 9 rows OK, contacts OK, the proposed contacts tidy OK, 0 findings. The checks stopped after round 2.
+- Round 1's four edits are in place word for word.
+- All hashes match. All 178 quote pieces were found, and 65 planted near misses were caught.
+- Every tally and example matches the checker's own model.
+- The continuance rule passed 30,992 cases with no miss.
+
+**Rule 80 reads by Claude Code (round 1's edits):**
+- The continuance clause, read in its sentence.
+- The remote sentence, against C.R.S. 13-40-113.5(1)(a).
+- The Yuma clinics' listed dates (November 18 and December 2, 2026, both past).
+- The 970-762-7010 count, against the saved pages. The pages give the number six times, not five: Judges and Staff lists it four times (District Judge Killin, Judge Keleher, and Browning as Clerk of Court and again as Jury Commissioner). Corrected in `crt-co-phillips-clerk-filing`'s notes (notes only).
+
+**Spot-check against the saved pages, all matching:**
+- Hours: Monday through Friday, 8:00 a.m.-3:00 p.m.
+- The Holyoke address.
+- The in-person sentence.
+- The coordinator link dials 970-526-3978, and the Collections link dials 970-526-3966.
+- 970-762-7010 is the courthouse and telephone payment number.
+
+**Merge:**
+- The 9 rows are VERIFIED and merged after Sedgwick's in `court-rules-CO.csv`, and the 6 contacts are appended.
+- In the older 13th JD district contacts, the six notes that called a courthouse or clerk a "later unit" now say each county's courthouse (or clerk) has its own row. These are the Kit Carson clerk row and the Logan, Morgan, Yuma, Washington and Sedgwick courthouse rows; notes only.
+- Phillips County Court and its Small Claims Division are RESEARCHED, so all seven 13th JD county units are done.
+- The staging file is removed.
+
+**Lead (targeted fix across 14 VERIFIED small claims rows):** the example "a trial on Monday, January 10, 2028 is served by Thursday, December 23, 2027" becomes Wednesday, December 22 if the 13th JD posts a December 23, 2027 noon closing. Either add "(by Wednesday, December 22, 2027 if the court posts that it closes or closes at noon on December 23)" or settle it at the November-December 2027 recheck.
