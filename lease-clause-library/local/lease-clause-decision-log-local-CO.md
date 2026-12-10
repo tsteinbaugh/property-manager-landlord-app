@@ -4395,3 +4395,15 @@ Applied by Claude Code with the checker's script (18 field edits in 7 rows, 2 ci
 Correction to the drafting and round 1 sections: the citations were 34 READ and 2 LEAD, not 33 and 3. After this round there are 37 lines: 35 READ and 2 LEAD.
 
 Leads: county sales taxes on stays under 30 days; fire ban 3.6 and 3.7; Resolutions 10-2026 and 22-2026 (titles only); the 2018 IPMC base text.
+
+### Adams County: round 2 applied (2026-12-10)
+Report: `check-adams-county-2026-12-10-r2.md`. 0 serious, 4 minor. Round 1's edits are in place word for word. All 7 hashes match, including the new fireworks file. All 12 body quotes were found, 19 planted near misses were absent, and no figure is wrong.
+
+Applied by Claude Code with the checker's script (7 fields in 2 rows and 1 citation line; `check-local` OK):
+- **Grill row:** the notes and citation line record the marked fireworks read (nothing struck; exceptions 5 and 6 are the county's). The body now names the library's own grill clause, `fire-safety-grilling` (VERIFIED, tagged CO: no open-flame devices on porches and balconies or within 15 feet of a building), and notes that the county's rule also reaches other structures within 10 feet.
+- **ADU row:**
+  - the design standard's exception is restored ("unless these design standards are more restrictive than those currently required for single-family dwelling units");
+  - "an existing legal lot";
+  - "so under that section either home may be rented".
+
+Leads: C.R.S. 12-28-101(8) (still a LEAD); the census places' 2020 populations; the rest of the DSR; IPMC chapter 1; which parking districts are in force; 30-15-401(2)(a)(I).
