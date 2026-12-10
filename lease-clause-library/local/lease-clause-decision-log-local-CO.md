@@ -5019,3 +5019,29 @@ Leads:
 - The fire districts' IFC 304.1.3.
 - Ordinance 14's emergency fire bans.
 - Keystone's GEOID.
+
+### Durango: round 1 applied (2026-12-10)
+Report: `check-durango-2026-12-10-r1.md`. 0 serious, 12 minor. The lodgers' tax, snow, chickens and noise rows are clean.
+- All 47 quotes were found and 38 planted near-miss pairs caught.
+- The drought memo's 25-33 page image matches its text layer.
+- All 159 raw hashes match. `MANIFEST.sha256` fails only on a drafting script changed afterward (regenerate at sync).
+
+Applied by Claude Code with the checker's script: 21 field edits on 9 rows, 4 citation lines widened and 1 LEAD line added. A diff confirmed only Durango rows changed.
+- **Vacation rentals:** the CB and MU grandfather exception (2-2-3-4.G.15.a.i) is restored. The room-rental bullet gains its definition, parking, posting and the three licenses (2-3-2-5).
+- **ADU:** the state ADU law's exempt parcels are added as a pointer. The owner-occupancy flag on `edu-no-single-family-zone-lease-limit-rule-co` is called for after all, as for Boulder, Jefferson and Fremont Counties. Its wording is in the row's notes; not applied.
+- **Wildlife trash:** the hours become a cautious course.
+- **Recycling:** the flag on `edu-no-recycling-notice-rule-co` is agreed. Its wording now has an "Affects:" line; not applied.
+- **Utility:** a lease gives a claim against the tenant but doesn't end your liability to the city.
+- **Watering:** 4-6-6-3(E)'s scope, that the article applies to new development and existing lots get only 4-6-1-2(A), is set beside the city page's broader reading. The difference is for the courts, with a cautious course.
+- **Fire:** recreational fires are barred at every stage, so don't allow a wood-burning fire pit.
+- **Vehicles:** 4-5-4-1(B)(1) also covers nonresidential and mixed-use parking.
+- **Fair Share:**
+  - The retired or unable-to-work exception keeps its conditions (Manual 9.3.5).
+  - The income limits are 90% and 70% AMI under Ordinance O-2026-0045 (effective December 3, 2026, after the LUDC PDF). The cautious course is the lower of the Manual's limit and the recorded instrument's, with the renter certified before signing. O-2026-0045 is added as a LEAD.
+
+**Before VERIFIED:** the LUDC PDF is a snapshot as of September 29, 2026, and Article 5-4 was amended after it. Read the online LUDC in Chrome (at least Article 5-4), or retry the agenda pages that answered HTTP 500.
+
+Leads:
+- The utility parent targeted fix (38-12-103(1)(b)(II)).
+- Whether Stage 1 watering is still in effect.
+- Item 43.
