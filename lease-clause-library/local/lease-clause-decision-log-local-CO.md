@@ -6243,3 +6243,26 @@ All 8 rows are VERIFIED, with their READ citation lines; LEAD lines stay LEAD. T
 **`edu-right-to-farm-disclosure-logan-county`** stays NEEDS_REVIEW and inactive until it is dropped at wrap-up.
 
 **Lead:** C.R.S. 29-22.5-105 (notice before a controlled burn), which no state fire row cites.
+
+### Gunnison County: round 2 applied (2026-12-10)
+Report: `check-gunnison-county-2026-12-10-r2.md`. 1 serious, 4 minor. It read Resolutions 2022-18, 2026-3 and 2025-16, and found every round 1 edit holds.
+
+Applied by Claude Code with the checker's script: 19 field edits in 6 rows and 3 citation lines (LEAD to READ). A diff confirmed only Gunnison County rows changed; `check-local.py` OK.
+
+**Serious:** the open fires row now gives Resolution 2026-3. Claude Code read it in the saved OCR: adopted February 2026, in force "until midnight Mountain Time, December 31, 2026". Under it the Sheriff may declare Stage I or Stage II restrictions "without the need for further proceedings or resolution", and only the Board can impose Stage III. The row now gives Stage I and II with every exception. The grill and closing advice holds at Stage II, and a gas grill on a red flag day is for the courts, with no grilling as the cautious course.
+
+**Decision (Claude Code):** Resolution 96-17's 1996 ban goes in the notes only. Nothing published shows it lifted (pre-2011 resolutions are only at the Recorder's Office), but the county's later instruments impose and lift restrictions in turn. Its cautious course, no open fire ever, would be unworkable.
+
+**Recheck in January 2027** for the 2027 stage resolution (lead).
+
+**Minor:**
+- **Dogs:** 2022-18 replaces only Article VII 1.A and keeps the schedule; it adds a petty offense, and the state's $300 limit is named.
+- **Secondary residences:** 2025-16 replaces the Crested Butte South rules; the sections used read the same, so only the citation changes.
+- **Notes:** the 2026 list runs from 2026-1 to 2026-36.
+- **Deed-restricted housing:** "the bodies that administer it".
+
+**Drafting log correction:** the county's list carries 36 recorded 2026 resolutions, from 2026-1, including 2026-3 and 2026-9 (the Wildfire Resiliency Code).
+
+**Corpus:** SOURCES.txt has the three new files; MANIFEST.sha256 is to be rewritten when the OCR of 2025-16 finishes.
+
+Round 3 follows.
