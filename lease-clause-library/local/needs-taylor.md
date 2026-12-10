@@ -325,6 +325,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - **A question for later:** the council's agenda attachments sit on Municode Meetings' storage host. If the town links them from its own site, they count as the town's own documents when read through that link.
   - **How:** read them in the same Chrome session, or download them into `~/local-corpus-build/CO/johnstown/raw/`.
   - **Overlap:** three VERIFIED Weld County septic rows (`edu-sewage-system-weld`, `edu-septic-maintenance-weld`, `edu-unpermitted-septic-vaults-weld`) already reach the town's Weld County part.
+- **Moffat County (added 2026-12-10):** the county is COULD_NOT_CHECK, with no rows.
+  - **Block:** moffatcounty.colorado.gov gives the same CloudFront 403. www.moffatcounty.net doesn't connect.
+  - **What's needed:**
+    - the zoning or land use regulations;
+    - the building code adoption;
+    - the ordinances and resolutions on dogs, nuisances, fire bans and burning;
+    - the lodging tax resolution;
+    - Moffat County Public Health's septic rules (and whether it has its own site);
+    - the 2026 commissioners' minutes.
+  - **How:** read them in the same Chrome session, or download them into `~/local-corpus-build/CO/moffat-county/raw/`.
 
 ## 49. [Local law] Glendale's code is on eCode360, which refused the shell (2026-12-10)
 - The Glendale Municipal Code is only on eCode360 (ecode360.com/GL4460); the city's own code link points there. One plain request got HTTP 403 at 2026-12-10T16:01:56Z, and nothing was worked around.
