@@ -6266,3 +6266,33 @@ Applied by Claude Code with the checker's script: 19 field edits in 6 rows and 3
 **Corpus:** SOURCES.txt has the three new files; MANIFEST.sha256 is to be rewritten when the OCR of 2025-16 finishes.
 
 Round 3 follows.
+
+### Gunnison County: round 3 applied, VERIFIED (2026-12-10)
+Report: `check-gunnison-county-2026-12-10-r3.md`. 1 serious, 2 minor, all in the open fires row; the other seven rows were clean.
+
+**Serious:** in Resolution 2026-3, read on all five page images, the Stage II exception for "devices using pressurized liquid fuel or gas (e.g., stoves, grills or lanterns" belongs to item 1.b.i.3, gas fires. Item 1.b.i.4, "Fires burned in portable chimineas, fire pits and tiki torches", has no exception. The row now gives the exception only for the gas fires and gives fire pits "with no exception". The closing advice allows only a stove, grill or lantern, and no fire pit, chiminea or tiki torch.
+
+**Minor:**
+- "inside an enclosed building or vehicle".
+- A Stage III the Board imposes may go further, and each declaration states its stage, parameters and duration.
+- After December 31, 2026, check for the Board's next resolution.
+
+Applied with the checker's script: 4 body edits and a notes append in one row, plus one citation line's notes.
+
+**Rule 80 reads by Claude Code, matching the saved OCR of 2026-3:**
+- Stage II items 1 to 4: the exception sits in item 3, and item 4 has none.
+- "Smoking, except within an enclosed vehicle or building".
+- The expiry "until midnight Mountain Time, December 31, 2026".
+
+**Spot-check by Claude Code**, five rules against the saved text, all matching:
+- Resolution 2026-36 Exhibit B: "Short-Term Rental License $150, renewal required every 3 years".
+- The dog resolution's fines, $100, $250, $500 and $1,000, and bodily injury as a Class 2 Misdemeanor.
+- 2026-3's Stage I exceptions.
+- 2026-3's Stage II items.
+- 2026-3's expiry.
+
+All 8 rows are VERIFIED and their READ citation lines VERIFIED; the LEAD lines stay LEAD. The rows stay inactive.
+
+**Leads:**
+- Recheck the 2027 fire stage resolution in January 2027.
+- Rewrite MANIFEST.sha256 once the 2025-16 OCR finishes, and run the checker's `sardiff.py` against the Crested Butte South copy.
