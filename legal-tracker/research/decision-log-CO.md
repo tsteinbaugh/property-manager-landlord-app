@@ -6273,3 +6273,60 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - Jackson County Sheriff's civil practice (no official page links or mentions it; Chrome).
 - Recheck the county page for 2027 County Court dates and any change to the hours; if posted, the returns row's "2026 only" and window sentences change.
 - The 8th JD `courts-CO.csv` line 9 ("Jackson County Court is a later unit"): update after merge.
+
+### Mineral County Court: drafting (2026-12-09)
+Phase 4, unit 59 (busiest first; the 12th JD's last county court): Mineral County Court (the Mineral Combined Court, 1201 North Main, P.O. Box 337, Creede, CO 81130; 719-658-2575; mineralclerk@judicial.state.co.us) and its Small Claims Division, 12th JD. No district rows: Mineral's order listing (topic 46, 7 pages) has the same titles, dates, file names and 62 media links as the Saguache and Costilla listings, and the VERIFIED `crt-co-12jd-*` rows (Alamosa unit) cover them. Nine rows drafted in `staging/court-mineral.csv` (NEEDS_REVIEW, last checked 2026-12-09):
+- court layer, Mineral County Court: 8 (`crt-co-mineral-clerk-filing`, `-closures`, `-civil-returns`, `-remote`, `-self-help`, `-mediation-not-published`, `-sheriff-service-not-published`, `-sheriff-writ-not-published`);
+- court layer, its Small Claims Division: 1 (`crt-co-mineral-sc-not-published`).
+Every row but `-closures` is built from the VERIFIED `crt-co-saguache-*` row on the same topic (same district, page templates, collections page and order listing; their round 1-3 fixes and the 2026-12-08 National Day of Prayer fix included) by asserted one-time replacements, with every Saguache fact checked gone by script; `-closures` is new, built around the Saguache returns row's statute and rule passages, in the shape of the Ouray and Jackson closures rows.
+
+### Saved (`~/court-corpus-build/CO/courts/mineral/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 32 requests through `tools/fetch-mineral.sh`, one at a time, at least 5 s apart, 2026-12-10 06:18-06:27 UTC (December 9 local), all to www.coloradojudicial.gov; every one 200, no bot page, block, CAPTCHA or redirect. No site search was run.
+- `mineral-county.html` (topic 46), `location-mineral.html`, `judges-staff.html`, `virtual-courtrooms.html` (`webex-links-mineral.html` is the same bytes), `cases-interest.html` (empty), `cjo-list-p0.html` to `-p6.html`, `advisements-local-procedure.html` and `faq.html` (both "under construction"), `court-business-resources.html`, `self-help.html`, `bond-hearing-schedule.html` (criminal), `collections-d12.html`, `holidays.html` (2027), `closures-christmas-new-year.html`, the orders `media-17297` (2017-06), `17341` (2011-04), `17372` (2021-01), `17354` (2017-01), `17304` (2005-06), `17356` (2017-02), `17352` (2016-06), `transcript-policy.pdf`, `jdf4-2025-09.pdf`, `transcript-request.html`, `fed-clinic-slides.pdf`. Every PDF is byte-identical to the Alamosa (JDF 4: Saguache) copy; the Alamosa unit's OCR text of the two scans is copied to `mineral/txt/`. `ocr/p-1.png`: 2011-04 page 1 at 200 dpi, read by eye for item 3.
+- Read from other units' copies: the statewide E-Filing for Non-Attorneys page (`eagle/txt/`); C.R.S. titles 13, 18, 24, 30 and 38 (`local-corpus-build/CO/_state/statutes/`); `rules/lexis/`.
+- Not fetched: Probation, Jury Information, Find a Mediator, interpreter, ADA, records, online payments, the livestream and Webex links, any Mineral County government site.
+
+### Findings
+- **Returns (new):** county page Highlights: "Mineral County Court Civil Return Dates are set on the 2nd and 3rd Friday of each month at 9:30 a.m." No eviction page, civil procedures notice or FAQ (both pages "under construction").
+- **Open days (new, three versions):** county page "Courthouse Hours: Monday-Friday: 9:00 a.m. - 4:00 p.m. except for State Holidays."; location page "Location Hours Friday 9:00 a.m. - 4:00 p.m." and no other day; AO 2011-04 (amended September 9, 2011), item 3, read from the page image: "The Mineral Combined Courts shall be open on the 2nd and 4th Friday of every month. On other days, business may be conducted at the Rio Grande Combined Courts." (the OCR reads "2 and 4" Friday", so the quote is cut around the ordinals); AO 2021-01 applies "to all courthouses in the 12th Judicial District" with counters open 8:00 a.m. to noon and 1:00 to 4:00 p.m., Monday through Friday. The returns' 3rd Friday is a day 2011-04 doesn't name.
+- **Judges:** County Court Judges Ruth M. Acheson and Hollie G. Wheelwright (Mineral County, both at 719-658-2575) and Jason Kelly (all six counties). Clerk of Court Alex Maestas; Court Executive Jennifer Pacheco; Jury Commissioner Lachelle Montaño (mineraljury@judicial.state.co.us, 719-589-7602).
+- **Remote:** Judge Wheelwright's room "Mineral Combined Court", code 920 745 915; "Mineral Combined Court - Courtroom Z" (Judge Kelly), 2598 753 7910; Visiting Judges 2598 463 5011; prior approval required. No room for Judge Acheson.
+- **Closures:** county page: the 12th JD courts closed December 24 and 25, 2026; the statewide announcement lists the 12th JD among the December 24, 2026 closures and not December 31; the 2027 list (June 18, December 24 and 31 on Fridays; June 18, 2027 is a 3rd Friday, a return day).
+- **Payments:** collections page, Mineral in person at 1201 North Main, "Monday-Friday: 8:00 a.m.-5:00 p.m.", pay-by-phone 719-657-3394, the number it gives for Rio Grande County (and the Judges and Staff page for Chief Judge Hopkins); mail to P.O. Box 337.
+- **Self-help, mediation, small claims, sheriff:** the same pages and text as Saguache (the Alamosa coordinator by phone and email; no walk-in hours in Creede); no mediation program; no small claims page; no sheriff link or mention.
+
+### Where a practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `-civil-returns`: returns only on the 2nd and 3rd Fridays vs. 13-40-111(1)'s 7-to-14-day window: a published return day is in the window only for a summons issued from a month's last Friday through the next 2nd Friday; 509 of 1,010 open days (Monday, December 7, 2026 through 2030, model B) have none, plus June 7-11, 2027 (June 18 closed) and, if November 10, 2028 closes, October 27-November 2, 2028. The course files on the last Friday of a month (7 days to serve) and says not to file a new eviction in the no-window weeks.
+2. `-closures`: which days the court is open (county page, location page, 2011-04, 2021-01) and so which days are "closed" under Rule 306(a)(2) and 24-11-110: for the courts. Counting back uses the county page's hours (the strict readings would leave a January 8, 2027 return unmeetable); counter business on a Friday, 9:00 to noon and 1:00 to 4:00, the only day and hours every source shares.
+3. `-remote`: the virtual page's prior approval vs. C.R.S. 13-40-113.5(1)(a), (2), 113(4)(c) (as Saguache).
+4. `-clerk-filing`: the statewide fee-waiver e-filing bar vs. 13-40-113.5(1)(b) (for the courts, as Saguache).
+5. Sheriff rows: the open questions of the VERIFIED Saguache rows.
+- Differences, not called conflicts: the payment hours (8:00 to 5:00) beside the courthouse hours; the Rio Grande pay-by-phone number.
+
+### Judgment calls
+- "Mineral County Court Civil" read as county court civil cases, evictions and money cases alike; the course follows the date on the issued summons.
+- Counting back by the county page's Monday-to-Friday hours, with service starting the day the summons issues; never relying on an assumed closure to extend the landlord's own deadline. The Friday after Thanksgiving, Friday November 10, 2028 (Veterans Day on a Saturday) and December 24, 2029 and 2030 counted as closed (models A and B in `tools/mineral-calendar.py`; output in `mineral/calc/`).
+- Continuance (in `-closures`, the returns row points there): be at the courthouse at the set time on the next weekday not a holiday or posted closure, then the next open Friday, then (if that isn't a 2nd or 4th Friday) the next open 2nd or 4th Friday; go to the clerk's window (2016-06). Tested on every closed weekday through 2030 (48 in model A, 52 in B) against three readings of "next full business day" (any open weekday, Fridays only, 2nd and 4th Fridays only) with 24-11-101(2)'s Saturday carried on: 0 misses.
+- Filing: a new eviction at the counter in Creede on a Friday (the last Friday of a month); 2011-04's Rio Grande route not relied on for a new eviction; money and small claims complaints, later papers and payments may be mailed to P.O. Box 337.
+- Money case: a 2nd- or 3rd-Friday 9:30 a.m. appearance; latest leaves Friday 49, Monday 46, Tuesday 45, Wednesday 44, Thursday 43 days; never fewer than 21.
+- The small claims row's January 10, 2028 example kept from Saguache (the same holidays and closures).
+- No sheriff page or domain guessed (as Saguache, Costilla, Conejos).
+
+### Contacts (proposed in `mineral/CONTACTS-PROPOSED.csv`, not appended)
+5 rows: Mineral County Court clerk, self_help (the 12th JD coordinator in Alamosa), courthouse; its Small Claims Division clerk; the 12th JD district court's Mineral Combined Court courthouse. No sheriff_civil row. `check-court-contacts.py CO` passes on a scratch copy with them appended (398 rows).
+
+### Checks
+Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/build-mineral-staging.py`, Jackson's with only the paths, court names, rows file, id prefix and header changed): 209 pieces, 0 missing, and its `--negative-test` 39 of 39 planted near misses caught (2 of them annotation-only text, present in the raw statute files); and by `tools/mineral-qcheck.py` (Jackson's unchanged but for its first comment line; `python3 -I`, paths as arguments) against the union of the unit's files (every Mineral HTML and PDF file and the two OCR texts, the Eagle unit's e-filing text, every `rules/lexis/` file and C.R.S. titles 13, 18, 24, 30 and 38): 209/209, 39/39 negatives caught, and 82 single-quoted passages in `rule` fields all in their row's quote. `check-court-research.py CO` OK (151 courts, 967 rule rows, staging included). `courts-CO.csv`: Mineral's two lines set to CHECKING, 2026-12-09 (byte-exact round trip; only those two lines changed).
+
+### Questions for the checkers
+1. `-closures`: is "for the courts" the right width for which days the Creede court "is closed" (county page vs. location page vs. 2011-04 vs. 2021-01), and is counting back by the county page's hours the cautious course? Is the three-step continuance right on every reading, with the June 18, 2027 example (Monday, June 21, then Friday, June 25)?
+2. `-civil-returns`: are the window counts (509 of 1,010; the two exception weeks) and the filing-day course (last Friday of a month; the Monday-after dates when it's closed; November 3, 2028) right? Are the January 8, 2027 and November 17, 2028 eviction examples and the January 8 and December 10, 2027 money examples right?
+3. `-clerk-filing`: is 2011-04's Mineral sentence quoted and described at the right width, and the Rio Grande pay-by-phone number stated without overreach?
+4. `-remote`: Judge Acheson has no room on the virtual page; is "use the connection information the court gives" enough?
+5. `-sc-not-published`: does the Saguache January 10, 2028 example hold for Mineral?
+
+### Leads for Claude Code (not done in this unit)
+- Mineral County Sheriff's civil practice (no official page links or mentions it; Chrome).
+- Whether 2011-04's 2nd- and 4th-Friday days still govern, or the county page's Monday-to-Friday hours; recheck the location page's hours.
+- Whether the 12th JD closes the Friday after Thanksgiving (no page lists it).
+- After merge, notes-only updates: the 12th JD line in `courts-CO.csv` (line 13: "Mineral ... later units") and the 12th JD district contacts that call Mineral a later unit (Alamosa clerk, Rio Grande, Saguache, Conejos and Costilla courthouses).
