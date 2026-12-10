@@ -6977,3 +6977,25 @@ The VERIFIED Baca and Prowers rows (read December 5) predated the Judicial Branc
 **Applied by Claude Code:** the drafter's edits with its script, then the checker's with the checker's script, both against the live files (Kiowa had been merged since the copies were made, so no full copy was used). The result matches the checker's copy on all 16 Baca and Prowers rows and all the contacts. Kiowa's 9 rows are untouched, and both check scripts pass.
 
 `last_checked` and `verification_status` are unchanged. Round 2 follows.
+
+### Baca and Prowers noon fix: round 2, rule 80 read, done (2026-12-10)
+Report: `check-baca-prowers-noon-2026-12-10-r2.md`. 0 serious, 1 minor.
+- The checker's own calendar matches every tally (1,017 filing days, both readings), and its continuance test found 0 misses in 256,960 cases.
+- Every quote piece this fix added was found.
+- Round 1's 14 edits are right.
+
+**The minor finding, applied as 2 edits to `crt-co-prowers-returns` (rule and notes) with the checker's script:** for a return date the landlord fills in, the row now also says not to file from Wednesday, December 11 through Monday, December 23, 2030. Every Tuesday in those windows is December 24 or 31, 2030. The drafted 26 is the count for a date the landlord fills in, and the 17 for a date the clerk sets.
+
+**Rule 80 read by Claude Code, matching:**
+- The new clause in its sentence.
+- The Prowers page's "Civil return dates are set on Tuesdays at 9:00 a.m."
+- C.R.S. 13-40-111(1)'s "not less than seven days but not more than fourteen days after the day of issuing".
+- The weekdays: December 11, 2030 is a Wednesday, December 23 a Monday, and December 24 and 31 Tuesdays. A summons issued December 11 has only December 24 in its window, and one issued December 23 only December 31.
+
+The round 1 spot-check items (the announcement's 15th JD line, 13-40-112(4), 24-11-110 and 24-11-101(2), Rule 306) were all read today for Kiowa against the same saved text and match.
+
+The fix is done, and the rows and contacts stay VERIFIED (`last_checked` unchanged; the notes record the fix and its date).
+
+**Leads:**
+- **Prowers mailing step (VERIFIED December 5), a separate targeted fix:** it doesn't say to mail by the next business day when the day after filing is a Friday closure, Columbus Day or the National Day of Prayer (for example, a filing on Thursday, June 17, 2027 is mailed by Friday, June 18).
+- **Kiowa:** no clerk-set-return problem. Its filing-day step names all 14 days that could leave no day for service.
