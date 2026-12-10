@@ -5365,3 +5365,33 @@ Report: `check-delta-county-2026-12-10-r3.md`. 0 serious, 4 minor, applied with 
 - **Questions for the checkers:** none (no rows). No flag proposed.
 - **needs-taylor:** no new item. The next step is a Chrome read of the city site, as for Morgan County and Windsor; if the city's code turns out to be on Municode, it joins item 38's ask.
 - **Leads (no row; an unsaved source would be the only basis):** the city site in Taylor's Chrome, one page at a time: the Municipal Code link and its publisher; the Home Rule Charter, if any; ordinances since the code's date (council agendas and minutes); and the usual subjects for an El Paso County city: zoning definitions and use tables (short-term rentals and any owner-occupancy rule, ADUs against C.R.S. 29-35-403 and whether the state ADU law reaches the city, the family definition against 29-20-111(3)), any rental or short-term rental license and lodging tax, sales tax on rent, building and property maintenance code adoptions with local amendments, nuisances and weeds, sidewalk snow, trash, the city's own electric, water and wastewater billing (any owner liability or lien for a tenant's bill), animals, fire restrictions, and the general penalty (checked against C.R.S. 13-10-113, court of record or not). Any owner-occupancy rule found is a candidate for the "Exception due to local rule" flag on `edu-no-single-family-zone-lease-limit-rule-co`, as for Boulder, Jefferson, Fremont and Durango. Fort Carson and other federal land next to the city are outside both the city's and the county's rules (not checked).
+
+### Pitkin County: round 1 applied (2026-12-10)
+Report: `check-pitkin-county-2026-12-10-r1.md`. 2 serious, 11 minor.
+- All hashes pass. The Title 6 noise table matches on the page image.
+- Every quote and figure matches, and 14 near misses were absent.
+
+Applied by Claude Code with the checker's script: 21 field edits on 10 rows and 2 citation lines. A diff confirmed only Pitkin County rows changed.
+
+**Serious:**
+- **Dogs:** the penalty is tested against C.R.S. 30-15-102 (dog control), not 30-15-402: a petty offense, or a class 2 misdemeanor for bodily injury, as in the VERIFIED La Plata, Montrose and Adams rows. Read by Claude Code in title 30.
+- **Deed-restricted rentals:** the rent-control paragraph adds 38-12-301(5), which isn't meant to impair a county's right to manage property "through a housing authority or similar agency". Read by Claude Code in title 38.
+  - **Lead:** the VERIFIED Summit deed-restricted row has the same gap (targeted fix).
+
+**Minor:**
+- **Code currency:** LUC chapters 7 and 11 already include Ordinances 033-2026 and 034-2026. Ordinances 020-034-2026 are unread leads. The drafting section's "current through 019-2026" is superseded.
+- **Short-term rentals:** the August 2026 Impact Study, the RR ban in 3-40-20(e), "provide", and 6.50.055.
+- **CO detectors:** the hard-wiring condition is corrected.
+- **Heating:** the penalty sentence, and the 6.12.030(B) repair allowance.
+- **Noise:** 80 dB(A) applies only to permitted construction.
+- **Trash:** the dumping exceptions.
+- **Septic:** L.9 and L.3.
+- **Dogs:** the vicious-dog definition whole, and the working-dog exception.
+- **Household:** the care or therapy exception.
+- **Caretaker notes:** Norrie.
+
+**Flags:**
+- The recycling flag on `edu-no-recycling-notice-rule-co` fits. Wording, in the "Affects:" form, is in the report; not applied.
+- No other flag.
+
+**Log slip:** the drafting section's judgment call (4) "V.B.1" is IV.5.B.1.
