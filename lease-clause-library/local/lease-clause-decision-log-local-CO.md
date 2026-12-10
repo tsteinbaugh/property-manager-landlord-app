@@ -5822,3 +5822,32 @@ Report: `check-montezuma-county-2026-12-10-r3.md`. 0 serious, 2 minor, applied w
 - **Leads:** on Municode: title 1 (1-2-3 general penalty, as amended by Ordinance 2705; 1-14), 3-1 (trash; 3-1-9), 3-5 (water and sewer billing, deposits, shut-off, liens) and Regulations Manual 3-1-8 (fees), chapter 4-9 (Housing Code: occupancy, heat, upkeep), title V (sales and lodging tax: whether long-term rent is taxed; STR licensing and penalties), 6-1-21 (noise), 6-1-28 (graffiti), 6-1-29 (RVs), 6-2 (animals), 6-3 (litter and junk), 6-4 (nuisances and abatement), 6-5 (weeds, current text), 9-4-1 (current text), Title 11 chapters not on the project site; the texts of Ordinances 2705, 2706, 2707, 2725 and 2737 (and 2737's second reading); 2025 ordinances 2678 to 2699; the three Laserfiche forms.
 - **Overlap with Montrose County:** the county's VERIFIED rows cover unincorporated land (its Zoning Regulations, I.A.7, name Montrose as having its own rules), except its septic row, whose regulations apply county-wide; that row is the one to read for a Montrose rental on a septic system.
 - **Queue:** `places-CO.csv` line 53 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). `needs-taylor.md` item 47 (the Official Code and Regulations Manual on Municode, folded into item 38). Next: check rounds (at most 3), rule 80 reads and the place spot-check.
+
+### Montrose (city): round 1 applied (2026-12-10)
+Report: `check-montrose-2026-12-10-r1.md`. 2 serious, 11 minor.
+- Hashes and quotes pass. The court of record is confirmed (Ordinance 2703, of record since March 12, 2026).
+- Applied by Claude Code with the checker's script: 25 field edits on 9 rows, 11 citation lines edited and 2 inserted. A diff confirmed only Montrose city rows changed.
+
+**Serious:**
+- **Penalty paragraph** (snow, weeds, pets, junk vehicles, noise): the city's sentencing rules aren't held "within" 13-10-113(1)'s cap. Claude Code read C.R.S. 13-10-103: article 10 "may be superseded by charter or ordinance enacted by a home rule city", except, among others, "the sentencing limitation in section 13-10-113 (1.5)". The rows now cite 13-10-103.
+- **Lodging tax:** the long-term rent paragraph now follows 39-26-704(3)(a)-(b) as written: any local tax based on the state sales tax, and the permanent-resident condition. A READ line is added.
+
+**Minor:**
+- **Snow and junk vehicles:** 9-4-1(E) and (F)(3) whole.
+- **Junk vehicles:** the consent clause covers commercial and recreational vehicles, trailers and oversized vehicles.
+- **Weeds:** the exceptions in Exhibit B.
+- **Pets:** the assistance-animal sentence.
+- **Utility:** Tri-County Water serves the Bear Creek Subdivision.
+- **ADU:** the $300 fee's same-lot condition.
+- **Trash:** "designated collection location".
+- **Citation lines:** Ordinance 2705's titles, and "adopted chapters".
+
+**Parent lead confirmed:** Claude Code read C.R.S. 38-12-103(1)(b). A landlord may retain for "(II) Nonpayment of utility charges" with no lease condition; "listed in the lease" qualifies only "(III) Nonpayment of other lawful charges". So `edu-municipal-utility-lien-co`'s wording (and Brighton's rows that repeat it) needs a targeted fix, proposed in the report. Not applied; for wrap-up.
+
+**Which rows can close:**
+- After the rounds: lodging tax, snow, weeds, utility, trash, short-term rental, ADU and household. The 2025 ordinances (2678-2699) weren't found.
+- Waiting on needs-taylor item 47 (Municode): pets, junk vehicles and noise.
+
+**Log correction:** the drafting section calls the dropped recycling opt-out sentence unsupported; the Recycling Services page supports it. Leaving it out changes nothing.
+
+Round 2 follows.
