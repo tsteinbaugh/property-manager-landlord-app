@@ -6230,6 +6230,25 @@ Applied by Claude Code from the checker's copy, after a diff confirmed the chang
 
 Leads: C.R.C.P. 377 ("deemed always open") could join the "for the courts" sentence of units that close on Fridays (Hinsdale's row has it). Round 1's leads stand.
 
+### Jackson: round 3, rule 80 read, spot-check, merge (2026-12-09/10)
+- **Round 3** (`check-jackson-2026-12-09-r3.md`): clean, 0 findings. All 9 rows and 6 contacts are OK, and round 2's edit is in place word for word. All 28 hashes match. All 183 quote pieces are present, and 45 of 45 planted near misses were caught. Every date and tally matches the checker's own model.
+- **Rule 80 read** (Claude Code, 2026-12-10): the last edited text, the closures row's Friday count-back, read against C.R.C.P. 306(a)(1) ("continuing to count ... backward when measured before an event"). The weekdays of both examples check out: Friday, December 3, 2027 goes back to Wednesday, November 24 past Thanksgiving, November 25; Friday, January 8, 2027 goes back to Wednesday, December 30, 2026 past New Year's Day and the December 31 noon closing.
+- **Spot-check:** all match the saved official text:
+  - the location page's hours;
+  - the 8th JD noon closings on the closures page;
+  - the collections page's lunch closing, Monday to Friday;
+  - C.R.S. 13-40-111(1), 7 to 14 days;
+  - C.R.S. 24-11-101(1) (Thanksgiving) and 24-11-110.
+- **Merged:** 9 rows VERIFIED into `court-rules-CO.csv` (958 rows), each row's notes recording the rounds, the rule 80 read and the spot-check. The 6 contacts were appended (399), and the existing 8th JD clerk contact's "Jackson ... is a later unit" now points to Jackson County Court. `staging/court-jackson.csv` is removed. Jackson County Court and its Small Claims Division are RESEARCHED, and the 8th JD line is updated: every 8th JD county court is researched.
+- **Leads:**
+  - The Jackson County Sheriff (Chrome).
+  - The Rengel/Ryan judge-name question.
+  - Order 2019-2's blank date line.
+  - C.R.C.P. 377 ("deemed always open") for the units that close on Fridays.
+  - 13-40-110(1)(b)'s mediation waiver, which none of the affidavit's grounds names (statewide).
+  - Recheck the 2027 County Court dates and hours.
+  - The contacts' source-field gaps.
+
 ### Saved (`~/court-corpus-build/CO/courts/jackson/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
 - 28 requests through `tools/fetch-jackson.sh`, one at a time, at least 5 s apart, 2026-12-09 07:36-07:42 UTC, all to www.coloradojudicial.gov; every one 200, no bot page, block, CAPTCHA or redirect. No site search was run.
 - `jackson-county.html` (topic 36), `location-jackson.html`, `judges-staff.html`, `virtual-courtrooms.html` (Jackson's own room only), `cases-interest.html` (empty), `cjo-list-p0.html` to `-p7.html`, `collections-d08.html`, `holidays.html` (2027 list), `closures-christmas-new-year.html`, `transcript-request.html`, `media-20156.pdf` (8th JD FY2026 overview), the orders `media-6418` (2019-16), `6443` (2016-7), `21066` (2023-1 amended May 26, 2026), `19451` (2025-06), `6431` (2019-2), `17936` (2025-02), `6385` (2022-7), `6422` (amended 2019-12), `6439` (2017-7) and the county page's "Larimer County Access to Justice Resources" sheet (2016).
