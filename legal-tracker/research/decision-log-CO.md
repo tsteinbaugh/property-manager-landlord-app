@@ -6337,3 +6337,17 @@ Quotes machine-checked twice: by the builder (`~/court-corpus-build/CO/tools/bui
 - Whether 2011-04's 2nd- and 4th-Friday days still govern, or the county page's Monday-to-Friday hours; recheck the location page's hours.
 - Whether the 12th JD closes the Friday after Thanksgiving (no page lists it).
 - After merge, notes-only updates: the 12th JD line in `courts-CO.csv` (line 13: "Mineral ... later units") and the 12th JD district contacts that call Mineral a later unit (Alamosa clerk, Rio Grande, Saguache, Conejos and Costilla courthouses).
+
+### Mineral: round 1 applied (2026-12-09)
+Report: `check-mineral-2026-12-09-r1.md`. Of 9 rows, 5 are OK and 4 have minor findings; the 5 contacts are OK; 0 serious. All 32 hashes match. The checker read AO 2011-04's "2nd and 4th Friday" from the page image itself. 209 quote pieces were found and 164 planted near misses caught. Every date and tally matches the checker's own calendar model.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed the changes are only in the `rule` fields of 4 rows:
+- **Clerk-filing and closures:** "every source shares a Friday" now allows for AO 2011-04's 2nd- and 4th-Friday schedule.
+- **Closures, continuance step 1:** if the next weekday also turns out closed, go on to the next open weekday. This closes the gap on Thanksgiving returns, such as Monday, November 29, 2027. The drafter's test had used "next open weekday", not the row's words.
+- **Closures and sc-not-published, count-back list:** now includes the Friday before a Saturday holiday (Friday, November 10, 2028).
+- **Civil-returns:** the 509 figure is moved so it includes the two exception weeks (499 days from the pattern alone); the Monday-to-Thursday counts note the weeks of December 28-31, 2026 and November 6-9, 2028; and the "Mineral Combined Court" virtual room wording is corrected, since four rooms carry that label.
+
+Leads:
+- The drafting section's "509 ... plus June 7-11" has the same slip as the civil-returns figure.
+- The VERIFIED `crt-co-saguache-sc-not-published` (and maybe the Conejos, Costilla and Rio Grande small claims rows) leave the Friday before a Saturday holiday out of the count-back list; that needs a targeted fix later.
+- In a month with five Fridays, the "last Friday" is a 5th Friday, which 2011-04 doesn't name; the row's fallback covers it.
