@@ -6584,3 +6584,35 @@ Report: `check-chaffee-county-2026-12-10-r3.md`. 0 serious, 4 minor, 4 notes-onl
 - **Leads:** on Municode: the general penalty section and whether the municipal court is a court of record; chapter 7 (nuisances; articles 2, 4, 5, 6, 7, 8; abatement, notice and lien procedure); chapter 8, article 3 (permit parking) and the inoperable vehicle and RV sections; chapter 9, article 18 (fireworks); chapter 11, article 1 (snow); chapter 16 (Land Development Code: the STR sections, the household or family definition behind "three unrelated persons", ADUs, 16-21-2, 16-24-40); the sales, use, lodging and occupational privilege tax chapter. The two August 3, 2026 emergency parking ordinances and the October 19, 2026 vote; Ordinances 1 to 11, Series 2026 and the 2025 ordinances (CivicClerk). The 2018 Comprehensive Plan (not saved; a plan, not law).
 - **Overlap:** Arapahoe County's rows (08005) cover unincorporated land only. Many Greenwood Village homes use Englewood mailing addresses (Sales Tax page), and the rows point to the Street Boundary Guide for the city limits. Englewood's and Centennial's VERIFIED rows don't apply inside Greenwood Village.
 - **Queue:** `places-CO.csv` line 60 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+**Gunnison follow-up (2026-12-10, Claude Code):** the 2025-16 OCR finished, and `MANIFEST.sha256` is rewritten (246 files, `sha256sum -c` clean). The three PDFs' hashes match SOURCES.txt.
+- The checker's `sardiff.py` compared the posted Crested Butte South Special Area Regulations (`txt/cb-south-sar-16134.txt`, dated "March 2025") with the exhibit to Resolution 2025-16 (OCR, dated "January 2025"). It found 19 differences:
+  - Most are OCR noise from tables of contents, figures and map labels.
+  - The exhibit has one sentence the posted copy lacks: average slope may be used where topography is non-natural or highly irregular from man-made impacts.
+  - The posted copy names the Land Use Resolution's January 8, 2001 adoption, which the OCR shortens.
+- None touches what the short-term rental row says: Crested Butte South development is exempt from the Land Use Resolution and follows its own regulations. That row stays as VERIFIED.
+
+### Greenwood Village city: round 1 applied (2026-12-10)
+Report: `check-greenwood-village-2026-12-10-r1.md`. 0 serious, 13 minor.
+
+Applied by Claude Code with `apply-greenwood-village-r1.py`, dry run first: 29 field edits in 8 rows (the pets row is unchanged), 2 citation lines edited, 1 removed (the short-term rental row's unused 31-15-401(1)(c) line) and 4 added. `check-local.py` passes, and the id diff shows only the 8 rows.
+
+What changed:
+- **Short-term rentals:**
+  - The bar now covers a home leased out and not lived in, with the FAQ's "habitable accessory structure" kept.
+  - A tenant's short-term rental is "not barred", not "allowed".
+  - 29-20-111(3) is quoted whole and (4) added; "for the courts" now covers only whether short-term guests "live together".
+- **Lodging:** the occupational privilege tax course follows the Business Tax Licensing page ($10 one-time fee).
+- **Penalty paragraphs:** abatement is "mainly" for risks.
+- **Noise:** complaints go to the officer "or" the police.
+- **Court of record:** read from the court's pages ($2,650 and/or 180 days), so $499 holds under 13-10-113(1)(a).
+- **Snow:** a course for other property.
+- **Trash:** the 7 a.m. time is a service request.
+- **Vehicles:** "without a valid license plate"; the street ban isn't limited to the two emergency districts.
+- **Fireworks:** permissible fireworks only (24-33.5-2001(11), 2002(5)).
+
+Left for the drafter before round 2:
+- m12: a contractor licensing and building permit row.
+- m13: /1323 was tried three times, not twice.
+
+No row can be VERIFIED until its Municode sections are read (item 50).
