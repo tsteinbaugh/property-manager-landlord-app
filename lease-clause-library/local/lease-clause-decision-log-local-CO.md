@@ -7174,3 +7174,27 @@ Applied by Claude Code with `apply-fh-r3.py`, dry run first:
 **Rule 80 read by Claude Code:** the Stormwater Utility Fee page's table. It also lists "Common Area of Mobile Home Parks $0.00162 per sq. ft. impervious area", which Claude Code added. The 2026 Fee Schedule's Drainage lines agree.
 
 **Closing notes pass:** each of the 6 rows' notes says the check rounds are closed and the row stays NEEDS_REVIEW and inactive until the Municode sections in the round 3 report's table are read (item 53).
+
+### Cañon City city: round 2 applied (2026-12-10)
+Report: `check-canon-city-2026-12-10-r2.md`. 1 serious, 4 minor. Round 1's edits hold.
+
+Applied by Claude Code with `apply-canon-city-r2.py`, dry run first: 10 field edits in 4 rows, 2 citation-line notes extended, 2 lines inserted. `check-local.py` passes; the row count is unchanged and only those 4 rows changed.
+- **s1 (serious), marijuana row:** the handout's twelve-plant limit per residence where several adults grow is added, with 18-18-406(3)(a)(II)'s ban on knowingly growing, or knowingly allowing, more than 12 plants on residential property. The local-law exception is stated, and the advice names the twelve-plant limit.
+- **Marijuana firewall:** "green board" and entry-resistant material are restored.
+- **Storage:** the container size and siting limits from 17.05.150.F are added.
+- **Property maintenance code:** the dated contractor application (April 21, 2026) lists the IPMC among "the current adopted codes".
+- **Water:** "or the following business day".
+
+**Rule 80 read by Claude Code, matching:** 18-18-406(3)(a)(II)(A)-(B), read whole in the saved 2026 title 18, against the marijuana row's new state-law sentence.
+
+**The checker's closing test (Montrose's):** a row closes when every rule in it rests on code printed whole in a dated city document, or on the city's own dated ordinance, form or minutes.
+- **Can be VERIFIED** once this round holds: water, marijuana, contractor, property maintenance code.
+- **Wait on item 54:**
+  - household and ADU (current 17.13, 17.05.070.B, 17.05.140.B);
+  - snow (Title 12, 12.16.020);
+  - weeds (Title 8);
+  - storage (8.16.040, 8.18.010, 8.30, 8.34.010, current 17.05.150.F);
+  - vehicles (8.30, 12.26, 17.05.140.B.8.b);
+  - dogs (6.08, 17.05.140.B.7).
+
+Round 3 is next.
