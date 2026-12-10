@@ -7124,3 +7124,32 @@ Applied by Claude Code (`apply_r1.py` on a copy first, "ok 8"; rule and notes on
 - Custer's rows still say the clerk's office is closed Fridays; fix them together.
 - Kit Carson's undated county-fair notice will match its weekdays again in 2030.
 - Gunnison's step doesn't name the 7th JD's December 24, 2026 closure (with the 10-county lead).
+
+### Targeted fix: year-end closures (2026-12-10)
+Fix report: `fix-year-end-closures-2026-12-10.md`. It adds the posted closures of Thursday, December 24 and Thursday, December 31, 2026 to 10 VERIFIED rows; 33 counties were inventoried.
+- **Gunnison:** the 7th JD is closed all day December 24.
+- **Rio Grande:** closed December 24.
+- **Teller:** closed all day December 24 and from noon December 31. Order 2022-7 resets cases only when the courthouse is "closed for the entire day", subject to its remote-hearing exception. A December 31 afternoon is treated as continued under C.R.S. 24-11-110 to Monday, January 4, 2027, as the cautious course.
+- **Huerfano and Las Animas:** the 3:00 p.m. closings on both days.
+- **Custer:** four rows now say the clerk's office is closed Wednesdays and the pages post no Friday hours, instead of closed Fridays. The steps are unchanged.
+
+**Check round 1:** `check-year-end-closures-2026-12-10-r1.md`. 0 serious, 3 minor. The checker's own simulator found no misses (1.6 to 3.2 million cases a court), and narrowed steps miss; all 86 dates are right.
+- Order 2022-7's remote-hearing exception was added.
+- Whether an afternoon after a noon or 3:00 p.m. closing is a day the office "is closed" is for the courts; the continuance is the cautious course.
+- The notes describe the test runs accurately.
+
+**Applied by Claude Code:** `apply_r1.py` with `edits-ye-r1.json`, on a copy first ("ok 44"). 10 rows changed, only in rule, notes, quote and citation. Contacts are byte-identical, and both check scripts pass.
+
+**Rule 80 reads by Claude Code, matching:**
+- Order 2022-7's closures paragraph and exception ("no later than 4 p.m. on the business day before the anticipated closure").
+- The Judicial Branch announcement: the 3rd JD "will close at 3 p.m." both days; Teller County Courthouse closed December 24 and "will close at noon" December 31; the 7th JD "closed all day" December 24.
+- Custer's "Clerk's Office will be closed Wednesdays" and its hours "Monday, Tuesday & Thu[rsday]".
+
+**The fix is closed.** The rows stay VERIFIED.
+
+**Leads:**
+- Montrose, Delta (noon December 24), Larimer, Alamosa, Boulder, La Plata and Fremont have no closures step.
+- Las Animas needs a general continuance step.
+- Custer's contact rows still say Fridays.
+- The small claims count-backs in these counties: for a trial on January 8, 2027, the fifteenth day back is December 24, so serve by December 23.
+- Teller's general Order 2022-7 step comes back only once.
