@@ -8105,3 +8105,34 @@ Applied by Claude Code with `apply-glenwood-springs-r3.py`, dry run first: 15 fi
   - On Municode: 1-3-20; 4-1-90; chapter 4's landscape fee; 6-5-70; chapter 6, Article X; chapter 7 (animals); chapter 10; chapter 18; 16-6-160; the contractor license section.
   - Off Municode: retry the 503 documents; the 2026 council minutes (CivicClerk); DOLA's ADU subject-jurisdiction list; the state's rate lookup for the Jefferson County part.
 - **Queue:** `places-CO.csv` line 72 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+### Fort Morgan city: round 1 applied (2026-12-10)
+Report: `check-fort-morgan-2026-12-10-r1.md`. 3 serious, 12 minor.
+
+Applied by Claude Code with `apply-fort-morgan-r1.py`, dry run first: 32 field edits in 9 rows, 1 citation line edited, 6 inserted. `check-local.py` passes; only Fort Morgan rows changed.
+- **S1, building maintenance:** Ordinance No. 1337 (signed; second reading June 16, 2026), read whole by the checker, adopts:
+  - the building code for "the conditions and maintenance of all property, buildings and structures" and for condemning buildings unfit for human occupancy (21-2-10);
+  - the fire code for "conditions hazardous to life or property in the occupancy of buildings and premises" (21-7-10).
+
+  The row no longer says the city's standards for a rental's inside are only the exterior sections and permitted work.
+- **S2, weeds, nuisances, vehicles, building maintenance:** 6-2-30(a)'s notice to abate goes to the owner and the occupant, "or to the person causing, permitting or maintaining" the nuisance.
+- **S3, six rows:** the 2027 Schedule of Fees, adopted November 3, 2026 and effective January 1, 2027, changes Building Department fees. It reaches the contractor figures and the abatement fees. Those rows now say to check the current figures and cite those minutes. The 2027 schedule itself is unfetched.
+- **Minor fixes (12):**
+  - the vehicle repair exception;
+  - the sidewalk obstruction permit exception and the program's yearly limit;
+  - the city dumpster exception;
+  - the pet license age and timing;
+  - utility attributions and the deposit note;
+  - the FAQ no longer called "older";
+  - the pet notes' Ordinance 1328;
+  - the deleted-files hash record.
+
+**Rule 80 read by Claude Code, matching.** Page images of Ordinance 1337: the corpus has no text of it, so the rendered pages were read.
+- **Page 2, 21-2-10:** "regulating and governing the conditions and maintenance of all property, buildings and structures; by providing the standards for supplied utilities and facilities ... and the condemnation of buildings and structures unfit for human occupancy and use".
+- **Page 8, 21-7-10:** "safeguarding of life and property from fire and explosion hazards ... and from conditions hazardous to life or property in the occupancy of buildings and premises".
+
+The row's paraphrase holds.
+
+**The checker's view:** these could close after this round: weeds, nuisances, vehicles, building maintenance, trash, and utilities (if the forms' PDF dates count). Snow, pets and contractor wait on item 60, and the contractor row also needs the 2027 fee schedule.
+
+Round 2 is next.
