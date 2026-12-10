@@ -5744,3 +5744,18 @@ Round 2 follows.
 - **August 31:** HR software, not purchased.
 
 The four zoning rows therefore don't wait on currency. Resolution 12-2026 (written comments at land use hearings) is procedural and touches no row.
+
+### Montezuma County: round 2 applied (2026-12-10)
+Report: `check-montezuma-county-2026-12-10-r2.md`. 0 serious, 4 minor.
+- Round 1's 21 edits are live: 18 hold, and 3 had dropped a word.
+- The special-meeting minutes are confirmed to hold no Land Use Code amendment.
+
+Applied by Claude Code with the checker's script: 9 field edits on 6 rows and 1 citation notes field. A diff confirmed only Montezuma County rows changed.
+- **Dogs:** "physically restrained to prevent its freedom of action". Claude Code read Ordinance 1-2010's 2(b)(I): "physically restrained to prevent freedom of action".
+- **Fire title:** "Residential Charcoal and Gas Grills".
+- **Septic:** "minimum standards", read in the regulations' purpose clause.
+- **Currency notes:** on the guest unit, household and short-term rental rows (41 minutes read), and on the short-term rental minutes citation line.
+
+**Log correction:** three rows rest on the Land Use Code (guest unit, household, short-term rental), not four as the round 1 entry says.
+
+Round 3 follows.
