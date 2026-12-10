@@ -6161,3 +6161,26 @@ Round 3 follows.
 - **Leads:** the Zoning Resolution's amendments from August 2019 to January 2026 (no resolution index; Agenda Center only 2026); the adopting resolution for the 2006 International Codes; the 2% lodging tax adopting resolution or ballot question; Ordinance 08-01's signed and dated copy; any 2026 or later fire ordinance or stage resolution; any later action on Resolution 99-50 (paragraph J); NCHD's adopting action and effective date for the 2026 OWTS Regulations; `subjects-CO.csv` animals pattern (add "at large", "under control").
 - **Overlap with the city and towns:** rows 1, 2, 3, 5, 6 and 7 cover only unincorporated Logan County (the dog and fire ordinances also reach a town that elects to adopt them; the June 16, 2026 work session mentions an agreement with Peetz and Crook adopting the dog ordinance). The OWTS Regulations reach every municipality in the six counties (1.2.C), so row 8 is also true inside Sterling and the towns; the DR 1003 lodging list omits only Sterling. Sterling, Crook, Fleming, Iliff, Merino and Peetz are their own units.
 - **Queue:** `places-CO.csv`'s Logan County line set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing for `needs-taylor.md`.
+
+### Routt County: round 3 applied, VERIFIED (2026-12-10)
+Report: `check-routt-county-2026-12-10-r3.md`. 0 serious, 1 minor. Every round 2 edit is correct.
+
+- **The fix:** the offenders row's cautious course treats the family exception as met only where every registrant is related to all other occupants, matching its title. Applied with the checker's script: 2 field edits in 1 row.
+- **Rule 80 read by Claude Code:** the new clause, against UDC 9.3 definition 51(b): "A family shall not include more than one registered sex offender over the age of 18, unless related by blood, marriage, or legal adoption to all other occupants."
+- **Spot-check by Claude Code**, five rules against the saved text, all matching:
+  - UDC 3.12.A, "no more than two persons per bedroom, plus an additional two persons";
+  - 9.3 definition 51(b);
+  - Ordinance 2024-001, short-term rental "less than thirty (30) days";
+  - Resolution 2025-070, "a six percent (6%) Lodging Tax";
+  - Ordinance 2026-001's fines of $100, $500 and $1,000.
+
+All 14 rows are VERIFIED and their 48 READ citation lines VERIFIED; the 2 LEAD lines stay LEAD. The rows stay inactive.
+
+**The proposed offender flag** on `edu-no-sex-offender-occupancy-rule-co` waits for wrap-up, with the other flags.
+
+**Leads:**
+- Section 2.34.B.1 points to 2.32.B.
+- The Housing Guidelines' adoption.
+- The Milner and Phippsburg utility rules.
+- Resolution 91-032.
+- The Wildfire Resiliency Code.
