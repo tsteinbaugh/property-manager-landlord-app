@@ -7566,3 +7566,23 @@ Applied by Claude Code with `apply_teller_county_r1.py`, dry run first: 31 field
 **The checker's view:** lodging tax may close now; short-term rentals, septic, junk and contractors once round 2 reads the edits. Fire, camping, ADU and dogs wait on item 57, which now names the dogs row and the 2023 burn regulations.
 
 Round 2 is next.
+
+### Teller County: round 2 applied (2026-12-10)
+Report: `check-teller-county-2026-12-10-r2.md`. 0 serious, 5 minor. Round 1's edits hold, apart from the vicious-dog wording fixed here.
+
+Applied by Claude Code with `apply_teller_county_r2.py`, dry run first: 7 field edits on 4 rows. `check-local.py` passes; only Teller County rows changed.
+- **Dogs:**
+  - the exception now reads "Except for a rabid dog", keeps "qualified instructors", and excludes provoked episodes (2.34.6, 2.34.7);
+  - 10.5 (each lot, and each unit in a multi-family development, is a separate property for the kennel offense).
+- **Short-term rentals:** 4(2)(l)'s exemption from the 365-day septic inspection.
+- **Notes:**
+  - septic: the October 6, 2026 Board of Health meeting is unposted, and any amendment needs state review and a hearing;
+  - contractor: the Building Code's currency waits like the Land Use Regulations'.
+
+**Rule 80 read by Claude Code, matching:** Ordinance #14 2.34.5 to 2.34.7 and 10.5, read in the saved text.
+
+**Other changes:** needs-taylor item 57 adds the Building Code amendments after November 9, 2023.
+
+**The checker's view:** short-term rentals, lodging tax, septic and junk can be VERIFIED once round 3 holds. Dogs, fire, camping, ADU and contractor wait on item 57.
+
+Round 3 is next.
