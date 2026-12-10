@@ -4443,3 +4443,26 @@ Applied by Claude Code with the checker's script (11 edits on 8 rows, 1 citation
 Also fixed by Claude Code (the checker's lead): `citations-local-CO.csv` line 2137 (`edu-dogs-cats-montrose-county`) had an unquoted comma in its notes ("pp. 4, 7-8"), which made it parse to 11 fields. The notes field is now quoted, with no text changed, and every line parses to 10 fields. `check-local.py` doesn't count fields, so this is a gap in the guard (backlog at wrap-up).
 
 Leads: the 2021 IPMC 401.2; the short-term rental page's own 30-day mismatch; the home-grow handout's permit line; zone names after the 2026 rezoning; needs-taylor item 39.
+
+### Adams County: round 3, rule 80 reads, 10 rows VERIFIED (2026-12-10)
+- **Round 3** (`check-adams-county-2026-12-10-r3.md`): 0 serious, 4 minor. Round 2's edits are in place word for word. All 7 hashes match, all 12 body quotes were found, 16 planted near misses were absent, and no figure is wrong.
+  - Applied by Claude Code with the checker's script (10 fields in 5 rows, 4 edits on 2 citation lines; `check-local` OK).
+  - The fixes:
+    - grill exceptions narrowed to the code's words (natural gas appliances on balconies; the extra cylinders "may be stored");
+    - the stormwater access duty "when the county asks, and not put it back";
+    - C.R.S. 30-28-124(3)'s civil infraction route (up to $3,000 under a county fine schedule) added to the short-term rental and ADU rows, as the VERIFIED county rows state it;
+    - the parking title limited to permit districts.
+- **Rule 80 reads** (Claude Code): 30-28-124(3)(a); Ordinance No. 11 section 8; IFC 4104.2 as amended; Ordinance No. 16(j). All match.
+- **Spot-check:** all match.
+  - DSR short-term rental occupancy (2 per bedroom plus 4, or 1 per 200 square feet).
+  - DSR 11-02-211, "need not be so related".
+  - IPMC 302.4: 6 inches.
+  - IPMC 602.3: 68°F, season struck.
+  - Ordinance No. 3: 14 days.
+- **Result:** all 10 rows VERIFIED (inactive), last_checked 2026-12-10; 29 READ citation lines VERIFIED (7 LEAD unchanged; commit 732d32e); places-CO.csv marked done in the next commit. The proposed heat flag on `edu-heating-duty-co` is in the drafting section.
+- **Leads:**
+  - Whether the county has adopted a 30-28-124(3) fine schedule.
+  - C.R.S. 12-28-101(8).
+  - The census places' 2020 populations.
+  - The rest of the DSR; IPMC chapter 1.
+  - Which parking districts are in force.
