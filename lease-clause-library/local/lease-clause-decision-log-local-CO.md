@@ -7144,3 +7144,22 @@ Applied by Claude Code with `apply-canon-city-r1.py`, dry run first: 25 row fiel
 - Household and ADU need the current 17.13 and 17.05.070.B and 17.05.140.B, from Municode or the 2022-2025 council packets.
 
 Round 2 decides.
+
+### Federal Heights city: round 2 applied (2026-12-10)
+Report: `check-federal-heights-2026-12-10-r2.md`. 0 serious, 4 minor. Round 1's edits, the repair-notice paragraph and the m11 edits all hold.
+
+Applied by Claude Code with `apply-fh-r2.py`, dry run first: 8 field edits in 5 rows (1 bodyText, 7 notes) and 1 citation-line note. `check-local.py` passes; the row count is unchanged and only Federal Heights rows changed.
+- **Standards body:** 10-17 "replaces or adds" IPMC sections (10-17(e) enacts 104.2).
+- **Notes:** reused wording is no longer called VERIFIED where its source row is in review. Alamosa city's habitability and contractor paragraphs, Greenwood Village's nuisance sentence and Alamosa's utility paragraphs are all NEEDS_REVIEW. The checker read the contractor paragraphs against the statutes, and they hold.
+- **Pets notes:** "signed authorization".
+- **Citations:** the 25-01/25-08 LEAD line no longer says 23-02 is to be fetched.
+
+**Corrections to earlier sections of this log:**
+- The drafting section's "Wording reused from VERIFIED rows" is wrong where the source rows are in review (above).
+- The round 1 applied section said the standards row's note "no longer calls Alamosa's wording VERIFIED". The new sentence said so, but the older note sentence stayed until this round.
+
+**Questions answered:**
+- Sec. 1-15(c)'s cost recovery isn't stated, since it is known only from 23-02's 2023 printing.
+- Whether replacing IPMC 107-109 changes notices or orders stays a lead for the code read.
+
+None of the 6 rows can be VERIFIED until the Municode sections are read (item 53). Round 3 is next.
