@@ -264,6 +264,13 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - **Recommendation:** fold Durango into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
 - **Depends on it:** checking the page-based rows (trash, recycling, snow, noise, watering penalties, utilities) against code text, and whether a long-term landlord needs a city business license or collects sales tax on rent.
 
+## 44. [Local law] Golden's code is on Municode too (2026-12-10)
+- Golden's Municipal Code is only on Municode; the shell got HTTP 403 (one request, logged, not worked around), and Chrome wasn't tried (Municode has been refusing it, items 36 and 38).
+- 8 rows are drafted from the city's own pages and the adopted ordinances the city posts on its agenda site, which print the current text of the sections they change (decision log, "Golden: drafting"): short-term rentals, lodging and sales tax, occupancy standards, ADUs, watering limits, lead service lines, the pet limit and small animal license, and fire restrictions.
+- What can't be read: the general penalty's current text (1.01.110, read only as a 2025 ordinance reprints it), the lodging tax (Ordinance 2170), nuisances, trash containers, weeds and noise (title 5), animals (title 7), parking, the water chapter's billing and lien sections (13.04), the short-term rental licensing procedure (18.22) and urban agriculture (18.26).
+- **Recommendation:** fold Golden into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
+- **Depends on it:** checking the rows against current code text, and possible weeds, trash, noise, snow and water-bill rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
