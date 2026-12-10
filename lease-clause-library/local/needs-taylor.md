@@ -271,6 +271,19 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 - **Recommendation:** fold Golden into the item 38 ask. Once Chrome can read Municode, the next session reads those chapters; otherwise the ask is a Municode download of them.
 - **Depends on it:** checking the rows against current code text, and possible weeds, trash, noise, snow and water-bill rows.
 
+## 45. [Local law] OK to download Delta County's current Land Use Code as a PDF? (2026-12-10)
+Delta County's Land Use Code page calls its 2024 PDF "Historical" and the online code (hosting.civiclinq.com) "the primary source". The 9 Delta County rows were drafted from the 2024 PDF.
+
+I read the online code in Chrome. Its ordinance history lists three later resolutions:
+- 2026-R-22 and 2026-R-23 (both September 15, 2026)
+- 2026-R-30 (November 3, 2026)
+
+The section history lines don't reliably show what changed. Section 8.1 already carries 2026-R-30's site-plan wording, yet lists only 2024-R-03. So the rows can't be compared section by section without the current text.
+
+The site has a "Download book to PDF" button, the county's own official copy. **Ask:** may I click it to download the current code (one PDF from hosting.civiclinq.com, size shown on download) into `~/local-corpus-build/CO/delta-county/raw/`? Or you can download it yourself and put it there.
+
+Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).

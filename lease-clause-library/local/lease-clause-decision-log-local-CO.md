@@ -5265,3 +5265,12 @@ Applied by Claude Code with the checker's script: 25 field edits on 8 rows and 1
 - **Home grow:** the business-ban heading is narrowed to the ordinance's four kinds.
 - **Fire:** "all or portions" of the county; Stage I's smoking exceptions and the spark arrester restored.
 - **Lodging notes:** the DR 1003 transcript can't show that no town has its own lodging tax.
+
+**Chrome read of Delta County's online Land Use Code (Claude Code, 2026-12-10).** The code is at hosting.civiclinq.com/deltacountyco/books/land-use-code. Its ordinance history lists:
+- 2024-R-03 (2024 Land Use Code update)
+- 2026-R-23 and 2026-R-22 (09/15/2026)
+- 2026-R-30 ("Section Text Amendments", 11/03/2026)
+
+The section history lines for 2.2, 4.3, 8.1, 8.2, 13.3, 14.2 and A.8 show only 2021-R-001 and 2024-R-03. But 8.1 already reads "Administrative Site Plan Review for Allowed Uses is strictly limited to staff-level verification of objective setbacks, easements, restrictions, access, and environmental standards, and shall not involve public notice or discretionary public hearings", which is 2026-R-30's change. So the history lines don't record every amendment, and 2026-R-22 and R-23 are unread.
+
+The rows can't rest on the 2024 PDF until the current text is compared. The site's "Download book to PDF" is the way to get it, and a download needs Taylor's OK (needs-taylor item 45). The rows stay NEEDS_REVIEW after their check rounds until then. A transcript note is in `~/local-corpus-build/CO/delta-county/derived/chrome-online-code-2026-12-10.txt`.
