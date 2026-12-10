@@ -7418,3 +7418,21 @@ Applied by Claude Code with `apply-sterling-r2.py`, dry run first: 12 field edit
 - The checker's view: the short-term rental row can be VERIFIED once round 3 holds; the other nine wait on item 56.
 
 Round 3 is next.
+
+### Evans city: round 3 applied, check rounds closed, 5 rows VERIFIED (2026-12-10)
+Report: `check-evans-2026-12-10-r3.md`. Clean: 0 serious, 1 minor (notes only). Round 2's edits hold.
+
+Applied by Claude Code with `apply-evans-r3.py`, dry run first: 11 notes edits (the property maintenance code row's stale NEC note, and a round 3 note on each row). No landlord-facing text changed, so the rule 80 read is only the notes phrase, against the body's NEC sentence.
+
+**Spot-check (the checker's five, all matching):**
+- 9.29.030(A) with 9.29.020 (300 feet, six kinds of place);
+- 9.29.030(B) and the three exceptions in 9.29.040(B);
+- the owner's primary-residence rule with 12-115-116(2), (4);
+- the shut-off on the 16th and the balance moving to the owner;
+- the 3% accommodations tax and DR 1003.
+
+**Closed:**
+- **VERIFIED (inactive):** registered offenders, property maintenance code (an edition fact only), contractors, utility billing, lodging tax.
+- **NEEDS_REVIEW, waiting on item 55:** watering, trash/weeds, snow, vehicles, pets. Each row's notes say so.
+
+**Proposed flag:** on `edu-no-sex-offender-occupancy-rule-co`, the silence sentence only, in Greeley's form; it holds word for word. It stays a proposal in the row's notes until the local rows go live.
