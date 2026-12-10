@@ -6467,3 +6467,24 @@ Applied by Claude Code with the checker's script: 20 field edits in 6 rows and 3
 **Wait on currency:** short-term rentals, ADUs, camping and trash wait on the Board's agendas and minutes since September 16, 2025, on the CivicClerk portal (JavaScript only, not blocked). Next pass: read them in Chrome. If nothing amends the code, the rows close on the September 16, 2025 text.
 
 Round 2 follows.
+
+### Chaffee County: round 2 applied (2026-12-10)
+Report: `check-chaffee-county-2026-12-10-r2.md`. 0 serious, 8 minor, 7 notes-only. Round 1's edits hold apart from four left unfinished.
+
+Applied by Claude Code with the checker's script: 14 field edits in 5 rows, plus 1 citation line changed and 1 added. A diff confirmed only Chaffee County rows changed; `check-local.py` OK.
+
+**Fixes:**
+- **Fire row:**
+  - 30-15-201(1)(a)'s elements: knowingly or recklessly failing to attend a campfire or put it out.
+  - 12.B's daylight rule and its snow-cover exception.
+- **Short-term rental row:** section 2's list as its own three items; "use standards".
+- **Camping row:**
+  - The title: tiny homes not installed to state requirements.
+  - Paid camping falls under commercial camping, not short-term rental licensing, since a short-term rental is the rental of a residential structure.
+  - The other standards in 2.3.5.1.
+- **ADU row:** 2.3.3.1.B's closed list in full, with a citation line for Resolution 2024-79 section 5.
+- **Dogs:** notes only.
+
+**Currency, still waiting:** short-term rentals, ADUs, camping and trash. The Board's agendas and minutes from September 16, 2025 must show no Land Use Code amendment to Appendix L, 2.3.3, 2.3.4, 2.3.5.1, 2.3.7.2, 5.2.9.4, 2.6.1.3, 5.1.3.1 or 5.3, and no resolution changing the 310 cap. If Chrome can't render the CivicClerk portal, the rows close on the county's posted code under the published-record rule.
+
+Round 3 follows.
