@@ -6779,3 +6779,14 @@ Report: `check-cheyenne-2026-12-10-r2.md`: 9 rows OK, contacts OK, 0 findings, s
 - **Recheck the 2027 announcement:** the real 2027 noon closings may be Thursday, December 23 and 30, 2027, which affects small claims trials set weeks ahead. If so, fix this unit's assumed closings and Kiowa's.
 - **Notes-only update:** `crt-co-15jd-which-orders-govern` and the 15th JD line should name the empty Cheyenne and Baca order pages.
 - **Kiowa:** the last 15th JD unit. Its window is Monday-Thursday.
+
+### Phillips: round 1 applied (2026-12-10); Cheyenne closures, targeted fix
+Report: `check-phillips-2026-12-10-r1.md`. 0 serious, 4 minor; 5 rows OK; contacts and the proposed notes-only tidy OK. Every hash matches, all 178 quote pieces were found and 61 planted near misses caught, every count matches the checker's own model, and the continuance rule passed 22,028,544 cases (plus 1,087,488 with a second unposted closure) with no miss.
+
+Applied by Claude Code from the checker's copy, after a diff confirmed only the 4 named fields changed:
+- **Closures:** the continuance rule's "a day no closure is posted for is such a weekday:" contradicted its own legal-holiday test for years with nothing posted. It now reads "each of these days is such a weekday unless a closure is posted for it:".
+- **Remote:** "to appear remotely, ask the court before the proceeding" (it no longer reads as telling every landlord to ask).
+- **Self-help:** the Yuma clinics pointer says their listed 2026 dates have passed.
+- **Clerk-filing notes:** 970-762-7010 "is given five times on three pages".
+
+**Targeted fix to the VERIFIED, merged `crt-co-cheyenne-closures`:** the same clause had the same contradiction, so the same wording is applied (rule and a notes sentence). The days listed and the course are unchanged. The Kiowa drafter is told to use the fixed wording.
