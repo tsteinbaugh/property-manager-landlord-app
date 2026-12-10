@@ -5632,3 +5632,22 @@ Applied by Claude Code with the checker's script: 18 fields on 9 rows, 8 citatio
 - Short-term rental, snow and fire wait on needs-taylor item 46: they rest on the city's page summaries of unread code sections.
 
 Round 2 follows.
+
+### Lone Tree: round 2 applied (2026-12-10)
+Report: `check-lone-tree-2026-12-10-r2.md`. 1 serious, 6 minor. Applied by Claude Code with the checker's script: 14 fields on 9 rows and 13 citation lines. A diff confirmed only Lone Tree rows changed.
+
+**Serious, fire: Claude Code's correction in round 1 was wrong, and it is reverted.**
+- The row's sentence describes *permissible* fireworks. That is 24-33.5-2001(11)(a)-(b), as the checker first cited, and the city's fireworks page cites (11) too.
+- Claude Code's listing of the section's definitions had been cut off before (11), so the "Correction by Claude Code" paragraph in the round 1 section above is withdrawn.
+- Re-read in the saved title 24: "(11) (a) 'Permissible fireworks' means the following small fireworks devices designed to produce audible or visual effects by combustion".
+- The script also corrects "(I) to (IX)" to "(I) to (X)".
+
+**Minor:**
+- **Nuisance:** 7-1-50(8)(c) whole.
+- **Yards:** 16-3-20(4)'s second replacement trigger and its standard.
+- **Wildfire:** the older-structures bullet includes 16-20-30(b) (setback decks existing on April 15, 2025) and keeps "applicable"; its title no longer says more than the code.
+- **ADU:** 29-35-401(1)(b) declares "increasing the housing supply through the construction or conversion of accessory dwelling units" a mixed statewide and local concern. Claude Code read it in the saved title 29.
+- **Notes:** stale notes contradicting round 1's bodies are fixed.
+- **Addressing lines:** they say 80134 includes unincorporated Douglas County.
+
+Round 3 follows.
