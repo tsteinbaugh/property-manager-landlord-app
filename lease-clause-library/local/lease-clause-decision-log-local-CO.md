@@ -8442,3 +8442,22 @@ Round 1's entry above ("submitted to the voters ...") is superseded by this.
 - the short-term rental and APCHA rows may close without the code.
 
 **The checker's view:** short-term rentals and deed-restricted homes can be VERIFIED after round 3. The other seven wait on item 62.
+
+### Aspen city: round 3 clean, check rounds closed, 2 rows VERIFIED (2026-12-10)
+Report: `check-aspen-2026-12-10-r3.md`. 0 serious, 0 minor; no apply script. Round 2's edits hold.
+
+**Rule 80 read by Claude Code, matching:**
+- Ordinance No. 9, Series of 2022, 26.530.040(D)(8): "Permits with one year of zero tax filings from the date of permit issuance or renewal will be considered abandoned".
+- APCHA's 2026 Regulations: "If there is a conflict between the Regulations and the deed restriction on the rental property, the most restrictive document will prevail."
+- The clerk's certificate, read in round 2.
+
+**Spot-check (the checker's five, all matching):**
+- the permit requirement;
+- abandonment, and stays of 30 days or more not counting;
+- a natural-person holder;
+- APCHA's approval and lease copy for an ADU tenant;
+- no short-term rental of deed-restricted units, the 2027 caps, and the stricter document governing.
+
+**Closed:**
+- **VERIFIED (inactive):** short-term rentals, deed-restricted homes.
+- **NEEDS_REVIEW, waiting on item 62:** lodging taxes, trash, snow, watering, discrimination, contractors, benchmarking. Resolution #061 of 2026 is added to item 62.

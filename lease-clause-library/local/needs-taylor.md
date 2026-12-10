@@ -577,7 +577,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
     - the 2024 non-discrimination ordinance;
     - Ord. 04-2023 (organics) and Ord. 05-2022 (Building IQ);
     - the action (ordinance or resolution) behind the short-term rental temporary permit;
-    - the May 12, 2026 water action.
+    - the May 12, 2026 water action, and Resolution #061, Series of 2026 (the temporary water rates).
 - **Recommendation:** fold Aspen's Municode sections into the item 38 ask. Retry records.aspen.gov from the shell at a quiet hour first; it may be a passing outage.
 - **Depends on it:** closing every Aspen row but the short-term rental and APCHA ones.
 
