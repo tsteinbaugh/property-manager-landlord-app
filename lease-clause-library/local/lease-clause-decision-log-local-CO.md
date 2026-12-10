@@ -5737,3 +5737,10 @@ Applied by Claude Code with the checker's script: 21 field edits on 6 rows. A di
 "Cortez omitted" is a quote of the state lodging list, kept.
 
 Round 2 follows.
+
+**Code currency, M9 answered by Claude Code (2026-12-10):** the three 2026 special-meeting minutes were read, fetched by plain requests at 13:18 UTC and added to the corpus (SOURCES.txt, manifest rewritten). None adopts or hears a Land Use Code amendment:
+- **June 4:** executive session on the Ironwood litigation's contempt hearing.
+- **July 6:** executive session on the commissioners acting as interim administrators.
+- **August 31:** HR software, not purchased.
+
+The four zoning rows therefore don't wait on currency. Resolution 12-2026 (written comments at land use hearings) is procedural and touches no row.
