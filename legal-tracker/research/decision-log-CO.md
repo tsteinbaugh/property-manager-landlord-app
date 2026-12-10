@@ -6913,3 +6913,20 @@ Applied by Claude Code from the checker's copy, after a diff confirmed only the 
 The drafting section's continuance bullet ("a Friday is never such a day", "at most two days") and its "3 on 52" phrase are superseded by this round.
 
 **Lead:** the same question applies to any unit whose pages leave out a weekday without saying "closed". Jackson's pages do say closed.
+
+### Kiowa: round 2 applied (2026-12-10)
+Report: `check-kiowa-2026-12-10-r2.md`. 2 serious, 1 minor; 5 rows OK.
+- Round 1's edits are in place word for word.
+- All hashes match. All 182 quote pieces were found, and 55 planted near misses were caught.
+- Every tally matches the checker's own calendar model.
+
+Applied by Claude Code from the checker's copies, after a diff confirmed only the named fields changed (staging rows, and the `hours` of 5 contacts in the corpus's `CONTACTS-PROPOSED.csv`):
+- **Serious (closures):** round 1's parenthesis "in this step a Friday counts too" read as "counts as closed", the opposite of the fix. Under the Friday-is-a-business-day reading, the checker's test found 1,258,560 misses in 8,496,000 cases.
+  - It now says a Friday is such a weekday unless it is a legal holiday or a posted closure, and to attend it though no Friday hours are posted.
+  - "every Friday," heads the list of days attended. The test now finds 0 misses under every reading, with at most 3 days attended.
+- **Serious (returns and small claims):** the day-of-prayer parenthesis inherited from Cheyenne ("the next day the court is open") would skip the Friday. It now names the Friday, then the continuance step.
+- **Minor:** the notes of 4 rows and the hours of 5 contacts now say Fridays are closed for filing and counting back, and attended when a closure continues a matter.
+
+**Leads:**
+- Dolores's same phrase is right, because its page says closed on Fridays. It would need a second look at any court whose pages omit a weekday without saying "closed".
+- The returns notes' "one week before Columbus Day" matches no filing day (notes only).
