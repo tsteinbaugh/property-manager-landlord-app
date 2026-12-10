@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AddressBoxes, recordParts, columnsOf } from "../components/AddressFields";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import BackLink from "../components/BackLink";
@@ -22,11 +23,9 @@ const ENTITY_TYPES = [
 const EDITABLE_FIELDS = [
   "contactEmail",
   "contactPhone",
-  "mailingAddress",
   "stateOfFormation",
   "ein",
   "registeredAgent",
-  "registeredAgentAddress",
   "bankAccount",
   "formationDate",
   "annualReportDueDate",
@@ -38,6 +37,9 @@ function emptyForm(entity) {
     const value = entity[field];
     form[field] = value && (field === "formationDate" || field === "annualReportDueDate") ? value.slice(0, 10) : value || "";
   }
+  // Addresses in parts (2026-12-09).
+  form.mailingParts = recordParts(entity, "mailing", "mailingAddress");
+  form.registeredAgentParts = recordParts(entity, "registeredAgent", "registeredAgentAddress");
   form.contactPhoneTexts = entity.contactPhoneTexts ?? null;
   return form;
 }
@@ -95,10 +97,13 @@ export default function EntityDetailPage() {
     setSubmitting(true);
     setError(null);
 
-    const body = entity.isDefault ? { ...form } : { ...nameForm, ...form };
+    const { mailingParts, registeredAgentParts, ...rest } = form;
+    const body = entity.isDefault ? { ...rest } : { ...nameForm, ...rest };
     for (const key of Object.keys(body)) {
       if (body[key] === "") delete body[key];
     }
+    Object.assign(body, columnsOf(mailingParts, "mailing"));
+    if (!isPerson) Object.assign(body, columnsOf(registeredAgentParts, "registeredAgent"));
 
     try {
       const updated = await api.put(`/api/entities/${id}`, body);
@@ -178,7 +183,9 @@ export default function EntityDetailPage() {
             {field("contactPhone", "Contact phone")}
             <TextsQuestion value={form.contactPhoneTexts} onChange={(v) => setForm({ ...form, contactPhoneTexts: v })} />
           </div>
-          {field("mailingAddress", "Mailing address (can differ from any property's address)", { span: "sm:col-span-2" })}
+          <div className="sm:col-span-2">
+            <AddressBoxes label="Mailing address (can differ from any property's address)" value={form.mailingParts} onChange={(p) => setForm({ ...form, mailingParts: p })} />
+          </div>
         </div>
       ),
     },
@@ -203,7 +210,9 @@ export default function EntityDetailPage() {
               <p className="text-xs text-stone-500">{REGISTERED_AGENT_HELP}</p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {field("registeredAgent", "Name")}
-                {field("registeredAgentAddress", "Address (street, city, state and ZIP)")}
+                <div className="sm:col-span-2">
+                  <AddressBoxes label="Address" value={form.registeredAgentParts} onChange={(p) => setForm({ ...form, registeredAgentParts: p })} />
+                </div>
               </div>
             </div>
           )}

@@ -5,7 +5,7 @@ import PortalLayout from "./PortalLayout";
 import YesNo from "../components/YesNo";
 import { formatDay } from "../lib/dates";
 import { JURISDICTION_NAMES } from "../lib/jurisdictions";
-import AddressFields, { partsOf, partsBody } from "../components/AddressFields";
+import AddressFields, { AddressBoxes, partsOf, partsBody, recordParts, columnsOf, lineOf } from "../components/AddressFields";
 
 const input = "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm";
 const primary = "rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50";
@@ -23,7 +23,7 @@ const EMERGENCY = [
   { key: "emergencyContactRelation", label: "How they're related to you" },
   { key: "emergencyContactPhone", label: "Phone", type: "tel" },
   { key: "emergencyContactPhoneTexts", label: "Can that phone receive text messages?", type: "yesno" },
-  { key: "emergencyContactAddress", label: "Address" },
+  { key: "emergencyContactAddress", label: "Address", type: "address", prefix: "emergencyContact" },
 ];
 const INSURANCE = [
   { key: "rentersInsuranceInsurer", label: "Insurance company" },
@@ -60,6 +60,7 @@ function Card({ title, note, children }) {
 }
 
 function Field({ f, value, onChange }) {
+  if (f.type === "address") return <AddressBoxes label={f.label} value={value} onChange={onChange} />;
   if (f.type === "yesno")
     return (
       <div className="space-y-1">
@@ -101,7 +102,11 @@ function FieldsCard({ title, note, fields, values, onSave }) {
   async function save(e) {
     e.preventDefault();
     const patch = {};
-    for (const f of fields) if (form[f.key] !== values[f.key]) patch[f.key] = form[f.key] === "" ? null : form[f.key];
+    for (const f of fields) {
+      if (f.type === "address") {
+        if (lineOf(form[f.key]) !== (values[f.key] || null)) Object.assign(patch, columnsOf(form[f.key], f.prefix));
+      } else if (form[f.key] !== values[f.key]) patch[f.key] = form[f.key] === "" ? null : form[f.key];
+    }
     if (await onSave(patch)) setForm(null);
   }
   return (
@@ -133,7 +138,7 @@ function FieldsCard({ title, note, fields, values, onSave }) {
           ) : (
             <p className="text-stone-500">Nothing entered yet.</p>
           )}
-          <button type="button" onClick={() => setForm({ ...values })} className={secondary}>
+          <button type="button" onClick={() => setForm({ ...values, ...Object.fromEntries(fields.filter((f) => f.type === "address").map((f) => [f.key, recordParts(values, f.prefix, f.key)])) })} className={secondary}>
             Edit
           </button>
         </>

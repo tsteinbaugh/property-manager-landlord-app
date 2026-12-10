@@ -7,7 +7,7 @@ import YesNo from "../components/YesNo";
 import { formatDay } from "../lib/dates";
 import TextsQuestion, { withTexts } from "../components/TextsQuestion";
 import TenantPortalStatus from "../components/TenantPortalStatus";
-import AddressFields, { partsOf } from "../components/AddressFields";
+import AddressFields, { AddressBoxes, partsOf, recordParts, columnsOf } from "../components/AddressFields";
 import { CardFrame, SectionedLayout, StatusChip, editButton, primaryButton, secondaryButton, scrollToId } from "../components/PageSections";
 
 const APPLICATION_STATUSES = ["PENDING", "APPROVED", "REJECTED"];
@@ -23,7 +23,6 @@ const TEXT_FIELDS = [
   "emergencyContactName",
   "emergencyContactPhone",
   "emergencyContactRelation",
-  "emergencyContactAddress",
   "deathContact",
   "currentState",
   "petCaretaker",
@@ -83,6 +82,7 @@ function toForm(tenant) {
   };
   for (const f of TEXT_FIELDS) form[f] = tenant[f] || "";
   Object.assign(form, partsOf(tenant), partsOf(tenant, "mailing"));
+  form.emergencyContactParts = recordParts(tenant, "emergencyContact", "emergencyContactAddress");
   for (const f of DATE_FIELDS) form[f] = tenant[f] ? tenant[f].slice(0, 10) : "";
   for (const f of NUMBER_FIELDS) form[f] = tenant[f] ?? "";
   for (const f of BOOL_FIELDS) form[f] = !!tenant[f];
@@ -185,7 +185,8 @@ export default function TenantDetailPage() {
     setSubmitting(true);
     setError(null);
 
-    const body = { ...form };
+    const { emergencyContactParts, ...rest } = form;
+    const body = { ...rest, ...columnsOf(emergencyContactParts, "emergencyContact") };
     for (const key of [...TEXT_FIELDS, ...DATE_FIELDS, ...NUMBER_FIELDS]) {
       if (body[key] === "") delete body[key];
     }
@@ -449,7 +450,9 @@ export default function TenantDetailPage() {
             <TextsQuestion value={form.emergencyContactPhoneTexts} onChange={(v) => setForm({ ...form, emergencyContactPhoneTexts: v })} />
           </div>
           {field("emergencyContactRelation", "Relation")}
-          {field("emergencyContactAddress", "Address", { span: "sm:col-span-3" })}
+          <div className="sm:col-span-3">
+            <AddressBoxes label="Address" value={form.emergencyContactParts} onChange={(p) => setForm({ ...form, emergencyContactParts: p })} />
+          </div>
           {yesNo("emergencyContactIsDeathContact", "Is this also who to contact if the tenant dies or can't act for themselves?", {
             span: "sm:col-span-3",
             help: "The tenant's choice. In some states this person can also receive the deposit refund and remove the tenant's belongings.",

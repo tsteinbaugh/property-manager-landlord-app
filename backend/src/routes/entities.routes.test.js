@@ -52,9 +52,12 @@ describe("entities routes", () => {
       });
       const res = await request(app)
         .put(`/api/entities/${owner.id}/facts`)
-        .send({ facts: { homeAddress: "12 Ocean Rd, Hilo, HI", homeState: "HI", homeIsland: "Hawaiʻi" } });
+        .send({ facts: { homeAddress: { street: "12 Ocean Rd", city: "Hilo", state: "HI" }, homeIsland: "Hawaiʻi" } });
       expect(res.status).toBe(200);
       expect(res.body.facts.homeIsland).toBe("Hawaiʻi");
+      // The address's state answers the state question (asked once, 2026-12-09).
+      expect(res.body.facts.homeState).toBe("HI");
+      expect(res.body.facts.homeAddress).toBe("12 Ocean Rd, Hilo, HI");
 
       const got = await request(app).get(`/api/entities/${owner.id}/facts`);
       expect(got.body).toEqual({ facts: res.body.facts, propertyStates: ["HI"] });

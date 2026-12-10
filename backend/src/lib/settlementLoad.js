@@ -1,6 +1,7 @@
 // Loading a lease for its move-out settlement and deposit return (2026-12-04),
 // shared by the lease routes and the Dashboard.
 const prisma = require("./prisma");
+const { partColumns } = require("./address");
 const { parties } = require("./leaseParties");
 const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
 const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
@@ -37,7 +38,7 @@ const SETTLEMENT_INCLUDE = {
 const SETTLEMENT_LEASE_INCLUDE = {
   ...RENT_TRACKER_INCLUDE,
   property: { select: { id: true, name: true, address1: true, address2: true, city: true, state: true, zip: true, facts: true, entityId: true, entity: { select: { legalName: true, mailingAddress: true, contactEmail: true, contactPhone: true } } } },
-  leaseTenants: { include: { tenant: { select: { id: true, firstName: true, lastName: true, email: true, forwardingAddress: true, mailingAddress: true, depositReturnMethod: true, depositReturnDetails: true } } } },
+  leaseTenants: { include: { tenant: { select: { id: true, firstName: true, lastName: true, email: true, forwardingAddress: true, mailingAddress: true, forwardingStreet: true, forwardingUnit: true, forwardingCity: true, forwardingState: true, forwardingZip: true, mailingStreet: true, mailingUnit: true, mailingCity: true, mailingState: true, mailingZip: true, depositReturnMethod: true, depositReturnDetails: true } } } },
   settlement: { include: SETTLEMENT_INCLUDE },
 };
 
@@ -115,7 +116,7 @@ function depositReturnView(lease, figures) {
     deadline,
     guide,
     status: depositReturnStatus({ deadline, settlement: s }),
-    tenants: tenants.map((t) => ({ id: t.id, name: fullName(t), forwardingAddress: t.forwardingAddress || null, mailingAddress: t.mailingAddress || null, email: t.email || null, addressConfidential: confidentialTenants(lease.addenda || []).includes(t.id) })),
+    tenants: tenants.map((t) => ({ id: t.id, name: fullName(t), forwardingAddress: t.forwardingAddress || null, mailingAddress: t.mailingAddress || null, ...Object.fromEntries(partColumns("tenant").filter((k) => !k.startsWith("emergency")).map((k) => [k, t[k] || null])), email: t.email || null, addressConfidential: confidentialTenants(lease.addenda || []).includes(t.id) })),
     // A signed "How the deposit refund is split" addendum is the tenants'
     // written agreement: the refund goes to each by share (2026-12-04).
     refundSplit: split,
@@ -128,6 +129,7 @@ function depositReturnView(lease, figures) {
       what: d.what,
       method: d.method,
       address: d.address,
+      ...Object.fromEntries(partColumns("settlementDelivery").map((k) => [k, d[k] || null])),
       email: d.email,
       sentOn: day(d.sentOn),
       mailService: d.mailService,

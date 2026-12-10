@@ -4,6 +4,7 @@ import { CardFrame } from "./PageSections";
 import YesNo from "./YesNo";
 import { EducationText } from "./AboutClause";
 import { formatDay } from "../lib/dates";
+import { AddressBoxes, recordParts, columnsOf, lineOf } from "./AddressFields";
 
 // The property sold with the tenants in place (Taylor, 2026-12-05): the lease
 // goes to the buyer. A record beside the lease: the sale date, the buyer, the
@@ -17,7 +18,7 @@ const LEFT = { soldOn: "the sale date", buyerName: "the buyer", depositsTransfer
 export default function SaleCard({ lease, onSaved }) {
   const api = useApi();
   const s = lease.sale;
-  const [form, setForm] = useState(() => ({ ...s }));
+  const [form, setForm] = useState(() => ({ ...s, buyerParts: recordParts(s, "buyer", "buyerAddress") }));
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -89,7 +90,11 @@ export default function SaleCard({ lease, onSaved }) {
         <p className="text-xs text-stone-500 sm:col-span-2">Leave the last day blank to use the day before the sale. Set it if the closing statement splits the month's rent another way.</p>
         {text("buyerName", "Buyer")}
         {text("buyerContact", "Buyer's phone or email")}
-        <div className="sm:col-span-2">{text("buyerAddress", "Buyer's address", "Where the buyer gets notices, for the tenants and for your records.")}</div>
+        {/* In parts (2026-12-09); saved when focus leaves the address. */}
+        <div className="sm:col-span-2" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && lineOf(form.buyerParts) !== (s.buyerAddress || null) && save(columnsOf(form.buyerParts, "buyer"))}>
+          <AddressBoxes label="Buyer's address" value={form.buyerParts} onChange={(p) => set("buyerParts", p)} />
+          <span className="mt-1 block text-xs text-stone-500">Where the buyer gets notices, for the tenants and for your records.</span>
+        </div>
       </div>
 
       {held.length > 0 && (

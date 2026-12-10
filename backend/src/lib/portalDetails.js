@@ -10,7 +10,7 @@
 // Nothing here reaches a locked or signed lease (its text keeps what was signed).
 const prisma = require("./prisma");
 const { STATE_CODES } = require("./factCatalog");
-const { FORWARDING_PARTS, MAILING_PARTS, applyForwardingParts } = require("./address");
+const { FORWARDING_PARTS, MAILING_PARTS, applyForwardingParts, partsFor } = require("./address");
 
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(v).getTime());
@@ -26,7 +26,7 @@ const SAVED_FIELDS = {
   emergencyContactPhone: "text",
   emergencyContactPhoneTexts: "yesno",
   emergencyContactRelation: "text",
-  emergencyContactAddress: "text",
+  ...Object.fromEntries(partsFor("emergencyContact").map((k) => [k, "text"])),
   rentersInsuranceInsurer: "text",
   rentersInsurancePolicyNumber: "text",
   rentersInsuranceCoverageAmount: "money",
@@ -107,7 +107,7 @@ async function detailsView(access) {
     },
   });
   const fields = {};
-  for (const k of [...Object.keys(SAVED_FIELDS), ...FORWARDING_PARTS, "forwardingAddress", "mailingAddress", "currentState"]) fields[k] = shown(t[k]);
+  for (const k of [...Object.keys(SAVED_FIELDS), ...FORWARDING_PARTS, "forwardingAddress", "mailingAddress", "emergencyContactAddress", "currentState"]) fields[k] = shown(t[k]);
   const plan = t.portalChanges.find((c) => c.kind === "MOVE_OUT_PLAN");
   return {
     firstName: t.firstName,

@@ -6,7 +6,8 @@
 // agreement instead is the existing termination addendum. Everything warns;
 // nothing blocks. What the law requires of a sale is the landlord's to follow.
 
-const SALE_FIELDS = ["soldOn", "rentThrough", "buyerName", "buyerAddress", "buyerContact", "depositsTransferred", "depositsTransferredOn", "tenantNotified", "tenantNotifiedOn", "tenantNotifiedHow", "notes"];
+const { applyAddressParts } = require("./address");
+const SALE_FIELDS = ["soldOn", "rentThrough", "buyerName", "buyerAddress", "buyerStreet", "buyerUnit", "buyerCity", "buyerState", "buyerZip", "buyerContact", "depositsTransferred", "depositsTransferredOn", "tenantNotified", "tenantNotifiedOn", "tenantNotifiedHow", "notes"];
 const SALE_DATES = ["soldOn", "rentThrough", "depositsTransferredOn", "tenantNotifiedOn"];
 const SALE_YES_NO = ["depositsTransferred", "tenantNotified"];
 const SALE_TOPICS = ["security-deposit-on-sale", "sale-or-management-change"];
@@ -23,6 +24,9 @@ function saleRentThrough(sale) {
 
 // Parse and check a save; returns { data } or { error }.
 function normalizeSale(body, current = {}) {
+  // The buyer's address in parts (2026-12-09), and its one line.
+  const addressError = applyAddressParts(body, current, "leaseSale");
+  if (addressError) return { error: addressError };
   const data = {};
   for (const f of SALE_FIELDS) {
     if (body[f] === undefined) continue;
@@ -66,6 +70,11 @@ function saleView(sale, { depositsHeld = 0 } = {}) {
     rentThroughUsed: day(saleRentThrough(sale)),
     buyerName: sale.buyerName,
     buyerAddress: sale.buyerAddress,
+    buyerStreet: sale.buyerStreet,
+    buyerUnit: sale.buyerUnit,
+    buyerCity: sale.buyerCity,
+    buyerState: sale.buyerState,
+    buyerZip: sale.buyerZip,
     buyerContact: sale.buyerContact,
     depositsTransferred: sale.depositsTransferred,
     depositsTransferredOn: day(sale.depositsTransferredOn),

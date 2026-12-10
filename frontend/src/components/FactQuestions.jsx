@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AddressBoxes, parseLine, lineOf } from "./AddressFields";
 import { useApi } from "../hooks/useApi";
 import { formatDay } from "../lib/dates";
 import { JURISDICTION_NAMES as STATE_NAMES } from "../lib/jurisdictions";
@@ -52,6 +53,9 @@ export function isVisible(question, states, answers, ownerKind = null) {
   if (question.alsoIf && !isVisible({ showIf: question.alsoIf }, states, answers, ownerKind)) return false;
   if (question.builderOnly || question.ownSection) return false;
   if (question.kind && question.kind !== ownerKind) return false;
+  // A state the address boxes above already answer (2026-12-09).
+  // While editing, the address is its parts ({ street, ..., state }).
+  if (question.stateOf && (answers?.[`${question.stateOf}Parts`]?.state || answers?.[question.stateOf]?.state)) return false;
   if (question.states && !question.states.some((s) => states.includes(s))) return false;
   if (question.showIf && (!question.showIf.states || question.showIf.states.some((s) => states.includes(s)))) {
     if (question.showIf.isSet) {
@@ -202,6 +206,10 @@ export function Question({ question, value, onChange, catalog }) {
       return <input type="text" value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} className={inputClass} />;
     case "longtext":
       return <textarea rows={2} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} className={inputClass} />;
+    // Street, unit, city, state, ZIP (2026-12-09): a saved answer is its one
+    // line, read back into the boxes; an edit sends the parts.
+    case "address":
+      return <AddressBoxes value={value && typeof value === "object" ? value : parseLine(value)} onChange={(p) => onChange(lineOf(p) ? p : null)} />;
     case "utilities": {
       const current = value || {};
       const set = (kind, patch) => {
@@ -312,6 +320,8 @@ function RentScheduleEditor({ value, onChange }) {
 export function displayValue(q, value, catalog) {
   if (value === undefined || value === null || value === "") return null;
   switch (q.type) {
+    case "address":
+      return typeof value === "object" ? lineOf(value) : value;
     case "yesno":
       return value ? "Yes" : q.label.startsWith("To your best knowledge") ? "No, not to my knowledge" : "No";
     case "checkbox":

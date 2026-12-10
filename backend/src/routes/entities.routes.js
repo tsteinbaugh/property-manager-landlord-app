@@ -3,6 +3,7 @@ const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const { encrypt, decrypt } = require("../lib/crypto");
 const { validateFacts, mergeFacts } = require("../lib/factCatalog");
+const { applyAddressParts, partColumns } = require("../lib/address");
 
 const FIELDS = [
   "legalName",
@@ -18,6 +19,8 @@ const FIELDS = [
   "formationDate",
   "annualReportDueDate",
   "bankAccount",
+  // The mailing and registered agent addresses in parts (2026-12-09).
+  ...partColumns("entity"),
 ];
 const LOCKED_FIELDS_ON_DEFAULT = ["legalName", "entityType"];
 const DATE_FIELDS = ["formationDate", "annualReportDueDate"];
@@ -30,6 +33,8 @@ function serialize(entity) {
 const router = express.Router();
 
 router.post("/", async (req, res) => {
+  const addressError = applyAddressParts(req.body, {}, "entity");
+  if (addressError) return res.status(400).json({ error: addressError });
   if (!req.body.legalName) {
     return res.status(400).json({ error: "Missing required field: legalName" });
   }
@@ -111,6 +116,8 @@ router.put("/:id", async (req, res) => {
     return res.status(400).json({ error: `entityType must be one of: ${ENTITY_TYPES.join(", ")}` });
   }
 
+  const addressError = applyAddressParts(req.body, existing, "entity");
+  if (addressError) return res.status(400).json({ error: addressError });
   const data = pickFields(req.body, FIELDS, DATE_FIELDS);
   if (data.ein) data.ein = encrypt(data.ein);
 

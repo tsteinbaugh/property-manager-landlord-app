@@ -60,12 +60,22 @@ model Entity {
   // Whether the phone can receive text messages; null = not known yet (Taylor, 2026-11-27).
   contactPhoneTexts      Boolean?
   mailingAddress         String?
+  mailingStreet           String?
+  mailingUnit             String?
+  mailingCity             String?
+  mailingState            String?
+  mailingZip              String?
   stateOfFormation       String?
   ein                    String? // encrypted at rest at the app layer
   // The registered agent's name (a person or a registered-agent service) and
   // address: who accepts lawsuits and official mail for a business owner.
   registeredAgent        String?
   registeredAgentAddress String?
+  registeredAgentStreet   String?
+  registeredAgentUnit     String?
+  registeredAgentCity     String?
+  registeredAgentState    String?
+  registeredAgentZip      String?
   // Owner-level applicability answers (factCatalog.js OWNER): where a person
   // owner lives, or a business owner's principal office, and unit counts.
   facts                  Json       @default("{}")
@@ -259,6 +269,11 @@ model Tenant {
   emergencyContactPhoneTexts     Boolean? // can receive text messages; null = not known yet
   emergencyContactRelation       String?
   emergencyContactAddress        String?
+  emergencyContactStreet          String?
+  emergencyContactUnit            String?
+  emergencyContactCity            String?
+  emergencyContactState           String?
+  emergencyContactZip             String?
   // Is the emergency contact also who to contact if the tenant dies or can't
   // act for themselves? Yes/No that starts blank; on No, deathContact names
   // that person (Taylor, 2026-11-28).
@@ -1693,6 +1708,11 @@ model SettlementDelivery {
   // MAIL, HAND or EMAIL
   method         String
   address        String?
+  addressStreet   String?
+  addressUnit     String?
+  addressCity     String?
+  addressState    String?
+  addressZip      String?
   email          String?
   // The day it was mailed, e-mailed or handed over.
   sentOn         DateTime?
@@ -1950,6 +1970,11 @@ model LeaseSale {
   rentThrough           DateTime?
   buyerName             String?
   buyerAddress          String?
+  buyerStreet            String?
+  buyerUnit              String?
+  buyerCity              String?
+  buyerState             String?
+  buyerZip               String?
   buyerContact          String?
   depositsTransferred   Boolean?
   depositsTransferredOn DateTime?

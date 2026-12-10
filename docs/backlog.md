@@ -514,5 +514,5 @@ Also worth surfacing (education only): recommend registering every written lease
 
 ## Addresses in parts (Taylor, 2026-12-09)
 
-- **The 21 plain address fields still one box** (next, Taylor said yes): owners (mailing, registered agent, home, principal office), the tenant's emergency contact, the property's manager, agent for legal papers and water billing and leak addresses, the lease's rent payment, notices, deposit bank and surety, guarantor, legal-papers person, belongings-left notices and Alaska's nonresident tenant addresses, a settlement delivery's address and a sale's buyer address. The lease's "tenant's mailing address for notices" and "emergency contact's address" should fill from the tenant's page instead of being asked again.
+- **Still one box on purpose:** Alaska's nonresident alien statement address (AS 09.25.010(b) wants the alien's address, often outside the U.S., which the U.S.-only state list and 5-digit ZIP can't take; one answer also covers more than one such tenant).
 - **Name, address and phone in one box** (about 12, mostly state-required lease questions: foreclosure contact, authorized contact, building manager, island agent, towing company, county sealer...): later, separate name, address and phone boxes.

@@ -20,6 +20,9 @@
 //   text      free text.
 //   utilities who pays each utility, and how a charge-back works.
 //   appliances which appliances the rental provides, and on what terms.
+//   address   street, unit, city, state, ZIP (Taylor, 2026-12-09). The answer
+//             is stored as its one line (what clauses print), with the parts
+//             beside it under "<id>Parts".
 //
 // `states`: the question shows only for those states (null = everyone). When a
 // rule reads a question, its states must be covered here.
@@ -456,7 +459,7 @@ const PROPERTY = [
   { id: "managerPhone", section: "Property manager", type: "text", label: "Phone", counts: false },
   { id: "managerPhoneTexts", section: "Property manager", type: "yesno", label: "Can that phone receive text messages?", counts: false, showIf: { id: "managerPhone", isSet: true } },
   { id: "managerEmail", section: "Property manager", type: "text", label: "Email", counts: false },
-  { id: "managerAddress", section: "Property manager", type: "text", label: "Address", counts: false },
+  { id: "managerAddress", section: "Property manager", type: "address", label: "Address", counts: false },
   {
     id: "emergencyPhone",
     section: "Property manager",
@@ -687,12 +690,12 @@ const LEASE = [
   // The lease page's Rent payment section (ownSection); a blank field uses the
   // default the section shows (the entity's name and phone, the notice address).
   { id: "rentPayeeName", section: "This lease", type: "text", label: "Rent is paid to", counts: false, ownSection: true },
-  { id: "rentPaymentAddress", section: "This lease", type: "text", label: "Where rent is paid", counts: false, ownSection: true },
+  { id: "rentPaymentAddress", section: "This lease", type: "address", label: "Where rent is paid", counts: false, ownSection: true },
   { id: "rentPayeePhone", section: "This lease", type: "text", label: "Phone for rent", counts: false, ownSection: true },
   { id: "rentPaymentForms", section: "This lease", type: "text", label: "Forms of payment accepted", counts: false, ownSection: true, helpByState: { CA: "Include at least one way that is neither cash nor an electronic transfer, such as a check or money order.", NV: "Include at least one way to pay that costs the tenant no fee and needs no bank account information, such as a personal check delivered in person or by mail.", NY: "Include at least one way that is not electronic, such as check or money order.", TX: "If you will not accept cash, list only check, money order or another traceable or negotiable instrument. Otherwise Texas requires you to accept timely cash rent.", VI: "If your rental business takes in $50,000 or more a year, include cash and a credit or debit card." } },
   { id: "rentPaymentDaysHours", section: "This lease", type: "text", label: "Days and hours rent can be paid in person", counts: false, ownSection: true },
   // Shown in the lease page's Notices section, not the Lease questions card (ownSection).
-  { id: "noticeAddress", section: "This lease", type: "text", label: "Address for lease notices", counts: false, ownSection: true },
+  { id: "noticeAddress", section: "This lease", type: "address", label: "Address for lease notices", counts: false, ownSection: true },
   // Added with the second rule batch (2026-11-22).
   {"id": "prRentSubsidy", "section": "This lease", "type": "yesno", "label": "Does the tenant receive a rent subsidy from Puerto Rico's Rent Subsidy Program for Low-Income Older Adults or the Veterans' Rent Matching Program?", "help": "These are Puerto Rico Department of Housing and Veterans Advocate programs (Ley 173-1996), not federal Section 8.", "states": ["PR"]},
   {"id": "brokerInvolved", "section": "This lease", "type": "yesno", "label": "Is a real estate broker or agent providing brokerage services to you or the tenant for this lease (for example, finding the tenant, showing the property or negotiating the terms)?", "states": ["OK"]},
@@ -748,11 +751,12 @@ const OWNER = [
     id: "homeAddress",
     section: "Where this owner lives",
     kind: "person",
-    type: "text",
+    type: "address",
+    fillsState: "homeState",
     label: "Home address",
     help: "Where this person lives, which can differ from the owner's mailing address.",
   },
-  { id: "homeState", section: "Where this owner lives", kind: "person", type: "state", label: "State or territory where this owner lives" },
+  { id: "homeState", section: "Where this owner lives", kind: "person", type: "state", stateOf: "homeAddress", label: "State or territory where this owner lives" },
   {
     id: "homeIsland",
     section: "Where this owner lives",
@@ -766,11 +770,12 @@ const OWNER = [
     id: "officeAddress",
     section: "Principal office",
     kind: "business",
-    type: "text",
+    type: "address",
+    fillsState: "officeState",
     label: "Principal office address",
     help: "Where the business is actually run from, which can differ from its mailing address (a PO box, for example).",
   },
-  { id: "officeState", section: "Principal office", kind: "business", type: "state", label: "State or territory of this owner's principal office" },
+  { id: "officeState", section: "Principal office", kind: "business", type: "state", stateOf: "officeAddress", label: "State or territory of this owner's principal office" },
   {
     id: "officeIsland",
     section: "Principal office",
@@ -1092,6 +1097,7 @@ const CATALOG = { property: PROPERTY, lease: LEASE, account: ACCOUNT, owner: OWN
 // Whether `question` shows for these states and these answers.
 function isVisible(question, states, answers) {
   if (question.states && !question.states.some((s) => states.includes(s))) return false;
+  if (question.stateOf && answers?.[`${question.stateOf}Parts`]?.state) return false;
   // `alsoIf`: a second condition a whole card's questions share (the Condominium
   // card shows only for a condo unit), on top of a question's own `showIf`.
   if (question.alsoIf && !isVisible({ showIf: question.alsoIf }, states, answers)) return false;
@@ -1153,6 +1159,7 @@ function validateFacts(target, patch, state = null, context = {}) {
     if (!q) return { error: `Unknown question: ${id}` };
     if (value === null) {
       facts[id] = null;
+      if (q.type === "address") facts[`${id}Parts`] = null;
       continue;
     }
     const bad = () => ({ error: `Invalid answer for ${id}` });
@@ -1211,6 +1218,21 @@ function validateFacts(target, patch, state = null, context = {}) {
         }
         value = value.map((r) => ({ start: r.start, amount: Math.round(r.amount * 100) / 100 })).sort((a, b) => a.start.localeCompare(b.start));
         break;
+      case "address": {
+        const { parts, error } = require("./address").checkParts(value);
+        if (error) return { error };
+        const line = require("./address").lineOf(parts);
+        facts[`${id}Parts`] = line ? parts : null;
+        // `fillsState`: the address's state answers that state question too,
+        // which then hides (`stateOf`), so it isn't asked twice.
+        if (q.fillsState && parts.state && !(q.fillsState in patch)) facts[q.fillsState] = parts.state;
+        value = line;
+        if (value === null) {
+          facts[id] = null;
+          continue;
+        }
+        break;
+      }
       case "appliances":
         if (typeof value !== "object" || Array.isArray(value)) return bad();
         for (const [kind, term] of Object.entries(value)) {

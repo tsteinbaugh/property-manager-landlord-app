@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AddressBoxes, recordParts, columnsOf, lineOf, parseLine } from "./AddressFields";
 import { useApi } from "../hooks/useApi";
 import { formatDay } from "../lib/dates";
 
@@ -39,18 +40,23 @@ function DateField({ label, help, value, onSave, disabled }) {
   );
 }
 
+// A tenant's address to mail to: the forwarding address, else the mailing one.
+const tenantParts = (t) => (t?.forwardingAddress ? recordParts(t, "forwarding", "forwardingAddress") : recordParts(t, "mailing", "mailingAddress"));
+
 function DeliveryForm({ dr, initial, onSubmit, onCancel }) {
-  const [f, setF] = useState(initial);
+  // The address in parts (2026-12-09); `initial.address` may be an older one line.
+  const [f, setF] = useState(() => ({ ...initial, address: initial.addressParts || parseLine(initial.address) }));
   const set = (patch) => setF({ ...f, ...patch });
   const pickTenant = (id) => {
     const t = dr.tenants.find((x) => x.id === id);
-    set(t ? { tenantId: t.id, recipientName: t.name, address: f.address || t.forwardingAddress || t.mailingAddress || "", email: f.email || t.email || "", handedTo: f.handedTo || t.name } : { tenantId: "" });
+    set(t ? { tenantId: t.id, recipientName: t.name, address: lineOf(f.address) ? f.address : tenantParts(t), email: f.email || t.email || "", handedTo: f.handedTo || t.name } : { tenantId: "" });
   };
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(f);
+        const { address, addressParts, ...rest } = f;
+        onSubmit({ ...rest, ...columnsOf(address, "address") });
       }}
       className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3"
     >
@@ -99,10 +105,9 @@ function DeliveryForm({ dr, initial, onSubmit, onCancel }) {
         </label>
         {f.method === "MAIL" && (
           <>
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-medium text-stone-700">Address</span>
-              <input value={f.address} onChange={(e) => set({ address: e.target.value })} className={`${input} w-full`} />
-            </label>
+            <div className="text-xs sm:col-span-2">
+              <AddressBoxes label="Address" value={f.address} onChange={(p) => set({ address: p })} />
+            </div>
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-stone-700">Service</span>
               <select value={f.mailService} onChange={(e) => set({ mailService: e.target.value })} className={`${input} w-full`}>
@@ -171,7 +176,7 @@ function Delivery({ d, dr, base, run }) {
     return (
       <DeliveryForm
         dr={dr}
-        initial={{ tenantId: d.tenantId || "", recipientName: d.recipientName, what: d.what, method: d.method, sentOn: d.sentOn || "", address: d.address || "", mailService: d.mailService || "", trackingNumber: d.trackingNumber || "", handedTo: d.handedTo || "", email: d.email || "", notes: d.notes || "" }}
+        initial={{ tenantId: d.tenantId || "", recipientName: d.recipientName, what: d.what, method: d.method, sentOn: d.sentOn || "", address: d.address || "", addressParts: d.addressStreet || d.addressCity ? recordParts(d, "address", "address") : null, mailService: d.mailService || "", trackingNumber: d.trackingNumber || "", handedTo: d.handedTo || "", email: d.email || "", notes: d.notes || "" }}
         onCancel={() => setEditing(false)}
         onSubmit={async (f) => {
           if (await run(() => api.put(url, f))) setEditing(false);
@@ -365,7 +370,7 @@ export default function DepositReturnSection({ s, base, closed, run }) {
               what: dl?.second && !dr.noticeSentOn && f.totalOwed > 0 ? "NOTICE" : "STATEMENT",
               method: "MAIL",
               sentOn: new Date().toLocaleDateString("en-CA"),
-              address: firstTenant?.forwardingAddress || firstTenant?.mailingAddress || "",
+              addressParts: firstTenant ? tenantParts(firstTenant) : null,
               mailService: g?.requiredMail ? g.requiredMail[g.requiredMail.length - 1] : "",
               trackingNumber: "",
               handedTo: firstTenant?.name || "",

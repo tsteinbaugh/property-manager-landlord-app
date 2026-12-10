@@ -7,6 +7,7 @@ const { templateIdOf, versionsInUse, snapshotFor } = require("../lib/yourVersion
 const { tagIn } = require("../lib/stateScopedTags");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
+const { applyAddressParts } = require("../lib/address");
 const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
 const { buildLeasePdf, documentTimeParts } = require("../lib/generateLeasePdf");
@@ -2271,8 +2272,11 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   const DELIVERY_WHAT = ["STATEMENT", "NOTICE", "REFUND"];
   const DELIVERY_METHODS = ["MAIL", "HAND", "EMAIL"];
   const DELIVERY_FILE_KINDS = ["MAIL_RECEIPT", "RETURN_RECEIPT", "SIGNED_RECEIPT", "OTHER"];
-  const DELIVERY_FIELDS = ["tenantId", "recipientName", "what", "method", "address", "email", "sentOn", "mailService", "trackingNumber", "handedTo", "cameBackOn", "notes"];
-  function deliveryData(body, lease) {
+  const DELIVERY_FIELDS = ["tenantId", "recipientName", "what", "method", "address", "addressStreet", "addressUnit", "addressCity", "addressState", "addressZip", "email", "sentOn", "mailService", "trackingNumber", "handedTo", "cameBackOn", "notes"];
+  function deliveryData(body, lease, existing = {}) {
+    // The address in parts (2026-12-09); its one line is what the delivery shows.
+    const addressError = applyAddressParts(body, existing, "settlementDelivery");
+    if (addressError) return { error: addressError };
     const data = {};
     for (const f of DELIVERY_FIELDS) {
       if (!(f in body)) continue;
@@ -2308,7 +2312,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (!lease) return;
     const d = findDelivery(lease, req, res);
     if (!d) return;
-    const { data, error } = deliveryData(req.body || {}, lease);
+    const { data, error } = deliveryData(req.body || {}, lease, d);
     if (error) return res.status(400).json({ error });
     if ("recipientName" in data && !data.recipientName) return res.status(400).json({ error: "A delivery needs who it went to." });
     if ("method" in data && !data.method) return res.status(400).json({ error: "A delivery needs how it went." });
