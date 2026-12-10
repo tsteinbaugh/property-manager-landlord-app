@@ -6222,3 +6222,24 @@ Applied by Claude Code with the checker's script: 14 field edits on 5 rows, with
 - **Notes:** the open checker items are recorded with their answers.
 
 The right-to-farm row stays out of review; it will be dropped at wrap-up. Round 3 follows.
+
+### Logan County: round 3 applied, 8 rows VERIFIED (2026-12-10)
+Report: `check-logan-county-2026-12-10-r3.md`. 0 serious, 2 minor. Round 2's edits hold.
+
+- **Fixes**, applied with the checker's script (4 field edits on 2 rows):
+  - The household title now reads "Rooming Houses by Right Only in RM", since a 6.3 PUD may include "Lodging places, including motels, hotels, lodges, dormitories".
+  - The fire row's farm-burning sentence now says Ordinance 06-01 "excepts" ditch burning (9.3), apart from its general exception for a Sheriff's permit or written authorization (9.4).
+- **Rule 80 reads by Claude Code, matching:**
+  - 06-01 sections 9.3 and 9.4 in the saved OCR.
+  - Section 6.3's "Lodging places, including motels, hotels, lodges, dormitories".
+- **Spot-check by Claude Code**, five rules against the saved text, all matching:
+  - Definition 22 ("a group or more than three individuals not related by blood or marriage");
+  - section 7.5.H ("no accessory building shall be used for dwelling purposes except in those districts in which the use 'living quarters for hired personnel' is specifically stated");
+  - Ordinance 08-01's owner ("three (3) days or more") and premises ("real property owned, rented, leased, used, kept or occupied") definitions;
+  - DR 1003's "Logan County limits (Sterling omitted) | 2%".
+
+All 8 rows are VERIFIED, with their READ citation lines; LEAD lines stay LEAD. The rows stay inactive.
+
+**`edu-right-to-farm-disclosure-logan-county`** stays NEEDS_REVIEW and inactive until it is dropped at wrap-up.
+
+**Lead:** C.R.S. 29-22.5-105 (notice before a controlled burn), which no state fire row cites.
