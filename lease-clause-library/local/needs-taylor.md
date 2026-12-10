@@ -225,6 +225,11 @@ Recommendation: Taylor downloads the four before the next local day. Claude Code
 ## 37. [Both tracks] Push this week's commits? (2026-12-09 wrap-up, 95% cap)
 - 32 commits on main aren't pushed (court research units 48-54 merged and San Miguel's round 1; local law's Garfield County, Littleton, La Plata County, Northglenn and Eagle County VERIFIED, Parker's draft and round 1, Castle Rock's block; the wrap-up notes). Nothing reaches the app until pushed. **Recommendation:** push.
 
+## 38. [Local law] Municode still refuses Chrome; Castle Rock is on Municode too (2026-12-09, 10:45 PM)
+- Retried library.municode.com/co/parker in Taylor's Chrome: same page, "Access blocked. Your browser version can't access this site. Please update your browser to the latest version and try again." Nothing clicked or worked around. Chrome here is 158.0.8127.88.
+- Castle Rock's town site (crgov.com) opens in Chrome (the shell is refused). Its Municipal Code page says the code is "hosted by Municipal Code Corporation" (Municode), so Castle Rock hits the same block.
+- **Recommendation:** update Chrome and restart it, then say so; the next session retries Municode for Parker and Castle Rock. If it's still blocked, the ask is downloads: Parker's chapters (item 36) and Castle Rock's whole code. **Depends on it:** Parker's two unverifiable rows, and all of Castle Rock.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
