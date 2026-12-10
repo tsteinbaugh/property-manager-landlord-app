@@ -6533,3 +6533,98 @@ Leads:
 - The continuance follow-on over Thanksgiving week may be unstated in other VERIFIED Ouray-shape rows, Washington's included. This is a targeted fix, together with rounds 1 and 2's leads.
 - A simpler general follow-on wording for future units.
 - Recheck the 2027 Christmas-week announcement for a 13th JD closing on December 23 or 30, 2027.
+
+### Cheyenne County Court: drafting (2026-12-10)
+Phase 4, unit 55 (busiest first; "county only (district read)"): Cheyenne County Court (the Cheyenne County Courthouse, 51 S. 1st St., P.O. Box 696, Cheyenne Wells, CO 80810; 719-767-5649; fax 719-931-0022; Monday-Friday 8:00 a.m.-4:00 p.m.) and its Small Claims Division, 15th JD. No district rows: Cheyenne's order page (topic 17) is empty, like Prowers's and Baca's, its Judges and Staff page lists the same district judges, Court Executive and coordinator, and no Cheyenne page links a district document the VERIFIED `crt-co-15jd-*` rows don't cover. Nine rows in `staging/court-cheyenne.csv` (LF), all NEEDS_REVIEW, last checked 2026-12-10:
+- court layer, Cheyenne County Court: 8 (`crt-co-cheyenne-clerk-filing`, `-closures`, `-returns-not-published`, `-remote`, `-self-help`, `-mediation-not-published`, `-sheriff-service-not-published`, `-sheriff-writ-not-published`);
+- court layer, its Small Claims Division: 1 (`crt-co-cheyenne-sc-not-published`).
+
+Built from VERIFIED rows by asserted one-time replacements, with a script check that no Baca, Sedgwick, Prowers or other unit's court fact survives:
+- closures from `crt-co-sedgwick-closures` (its rounds 1-3 fixes: the National Day of Prayer and Columbus Day mailing step, the repeated follow-on), with the 15th JD's facts and the continuance step restated as one general rule (below);
+- returns-not-published from `crt-co-sedgwick-returns-not-published`, with the 15th JD facts of `crt-co-baca-returns-not-published` (no magistrate, so no 13-6-501(5) sentence; no 13th JD 2020-G assertion step);
+- clerk-filing, remote, self-help, mediation, both sheriff rows and small claims from the Baca rows (same district, same collections, holiday and transcript pages).
+
+### Saved (`~/court-corpus-build/CO/courts/cheyenne/`, URL, UTC time and SHA-256 in `SOURCES.txt`)
+- 11 requests through `tools/fetch-cheyenne.sh` (a copy of `fetch-sedgwick.sh` with only the folder changed), one at a time, at least 5 s apart, 2026-12-10 08:29-08:30 UTC, all to www.coloradojudicial.gov; every one 200, no bot page, block, CAPTCHA or redirect (no `FAILURES.txt`). No site search was run. Text in `txt/`.
+- `cheyenne-county.html` (topic 17), `location-cheyenne.html`, `judges-staff.html`, `virtual-courtrooms.html`, `cases-interest.html` (empty), `cjo-list-p0.html` (empty order view), `15jd-cheyenne.html` (meeting room number and the Saturday 4:00 p.m. bond hearing), `collections-d15.html`, `holidays.html` (2027 list), `closures-christmas-new-year.html`, `transcript-request.html`. The last three are byte-identical to the Sedgwick copies fetched the same day; `collections-d15.html` and `holidays.html` have Baca's text but for the alert banner.
+- Read from other units' copies (same statewide page or link): JDF 4 (`baca/jdf4.pdf`), the 15th JD transcript handout (`prowers/transcript-request-6588.pdf`; not linked from the Cheyenne page, but it lists the Cheyenne clerk), the Sherlocks page and the 2023 and 2024 self-help centers lists (`prowers/`), the statewide e-filing page (`eagle/txt/`); C.R.S. titles 13, 24, 30 and 38 (`local-corpus-build/CO/_state/statutes/`); `rules/lexis/`.
+- Not fetched: Jury, Probation, FAQs, Find a Mediator, interpreter, ADA, records, docket search, payments, livestream and Join links, CJD 23-02 (media/17; criminal livestreaming), the Spanish page. No sheriff or county site: no official page read links one; no domain guessed, no web search.
+
+### Findings
+- **The county page is bare:** its only Highlight is "Please contact the court at 719-767-5649 for instructions on proceeding with court business." (also on the location page); no hours, closures, return days, forms or clinic links of its own. Its banner links the Judicial Branch's Christmas-week announcement.
+- **Hours:** location page Monday-Friday 8:00 a.m.-4:00 p.m.; the D15 collections page gives the same window hours for Cheyenne with **no lunch closing** (Baca, Kiowa and Prowers close for lunch).
+- **Address:** the location page and the collections page's address block give 51 S. 1st St. with P.O. Box 696; the collections page's in-person line says "51 S. 1st St. E". The transcript handout gives "51 S. 1st Street, PO Box 696".
+- **Closures:** the 15th JD's courts "will close at noon" on **both** Thursday, December 24 and Thursday, December 31, 2026 (the 13th JD closed only on December 24); all courts are closed December 25, 2026 and January 1, 2027. The 2027 list is as in earlier units. No 15th JD page (Cheyenne today; Baca and Prowers on December 5) posted a Thanksgiving-week closing.
+- **Returns:** none published for any case type.
+- **Judges and staff:** County Court Judge Stacy Noe (Division A); District Chief Judge Tarryn L. Johnson (J) and District Judge Mike Davidson (D), both 719-336-7424; no magistrate; Clerk of Court, Probate Registrar and Jury Commissioner Colleen "Coky" Palmer (colleen.palmer@, 719-767-5649); coordinator Richard Chandler (719-336-8929); Court Executive Diane Crow.
+- **Remote:** the prior-approval sentence; Courtroom A, **Division A with no judge named**, meeting code 2598 064 5778 (Baca's page names its judge there).
+- **Self-help:** the 2024 (and 2023) self-help centers list gives Chandler for Cheyenne as "Cheyenne Combined Court" at the Lamar address with 719-336-7424, the district judges' number; both current pages give 719-336-8929.
+- **Mediation, small claims, sheriff:** nothing beyond Find a Mediator; no small claims page; no sheriff link or phone; Cases of Interest empty.
+
+### Where a practice and a rule above don't mesh (each row quotes both; the rule above controls)
+1. `-remote`: the virtual page's prior approval vs. C.R.S. 13-40-113.5(1)(a), (2), 113(4)(c) in residential county court evictions (as Baca).
+2. `-clerk-filing`: the statewide fee-waiver e-filing bar vs. 13-40-113.5(1)(b) (for the courts, as Baca).
+3. `-closures`: whether a noon closing is a day the court "is closed" (Rule 306(a)(2)) or the office "is closed" (24-11-110), and whether it is a "full business day", is for the courts; the course counts it as closed going back, never relies on it to extend a deadline, and attends at the set time when it may not count.
+4. `-sc-not-published`: JDF 4's $35 audio line and the handout's "will not be provided" vs. 13-6-410 (as Baca).
+5. Sheriff rows (no practice measured): the open questions of the VERIFIED Baca rows.
+- Differences, not called conflicts: "51 S. 1st St. E" vs. "51 S. 1st St."; the 2024 list's 719-336-7424 for the coordinator.
+
+### Judgment calls
+- **Assumed closings, counting back only:** December 24 and December 31 on a weekday the court would otherwise be open are counted as noon closings from 2027 (in range: Monday, December 24 and 31, 2029; Tuesday, December 24 and 31, 2030), because the district closed at noon on both in 2026; Friday, November 10, 2028 as closed (as in earlier units). **No Thanksgiving-week closing is assumed**, unlike Sedgwick, whose sibling pages had posted them; no 15th JD page has. They are never used to extend the landlord's own deadline.
+- **Continuance, one general rule** (the Sedgwick round 3 lead): after a closure, attend at the original time on each weekday from the next one on that isn't a 24-11-101 legal holiday (a Sunday holiday observed on the Monday) and isn't posted as closed at that time (a posted noon closing is closed for a time at noon or later), and keep coming back at the same time on each such weekday until the matter is heard or reset. Unposted days (the National Day of Prayer, Columbus Day, the Thanksgiving Wednesday and Friday, a later December 24 or 31, a Friday before a Saturday holiday) are named as such weekdays. Sedgwick's examples are kept (January 18, 2027; December 24, 2027; December 23-28, 2026; May 5-7, 2027; November 23-29, 2027; November 9-13, 2028), with December 30, 2026-January 4, 2027 added.
+- **Continuance test** (`tools/cheyenne-calendar.py`, `test_continuance()`): every weekday from December 7, 2026 through December 31, 2030 taken as closed, morning and afternoon. The statute's day is computed under every combination of readings: a posted noon closing is a full business day for a morning time or not (never for an afternoon time); the National Day of Prayer is a legal holiday or not; and each class of unposted day (Thanksgiving Wednesday/Friday; later December 24/31; the Friday before a later Saturday holiday) is open, closes at noon or is closed, and is posted or not. Result: 1,835,136 cases. The statute's day is among the days attended in every case, and the first day attended is never later than it. At most three days are attended, the statute's day included (after Tuesday, November 23, 2027: November 24, 26 and 29). A second unposted closure on a later day (weather) isn't modeled; the rule treats it the same way (come back the next such weekday).
+- **Window counts** (model B: posted and assumed noon closings counted as closed, a return on any full open day except the National Day of Prayer, Columbus Day allowed). 1,017 filing days; 3 to 6 return days in every 7-to-14-day window (3 on 6 filing days, in mid-December 2026, 2029 and 2030).
+  - With the latest return day, service is due 7 days after issue on 920 filing days, 6 on 39, 5 on 4, 4 on 52, and 3 on 2 (Tuesday, December 11 and 18, 2029).
+  - With the earliest, 0 days on 955. No countable day with a 7-day return on 11 filing days: the 4 Columbus Days, the 4 National Days of Prayer, and December 31 of 2026, 2029 and 2030.
+  - Money cases: 49 days to serve on 912 filing days, 45 to 48 on the rest.
+  - Model A (posted noon closings as open days): 4 to 6 return days; latest leaves 7/6/4 days on 933/35/49 filing days; 8 days with no countable day.
+- **Filing-day advice:** not on Columbus Day, the National Day of Prayer, December 24 or 31, 2026, the later December 24/31 noon closings, or Friday, November 10, 2028. A return the clerk sets on the morning of a noon closing, 7 days out, would leave no countable day.
+- **Mailing:** a filing on Wednesday, December 23 or 30, 2026 is mailed by Thursday, December 24 or 31 (noon closings, not legal holidays); one on Thursday, December 31, 2026, by Monday, January 4, 2027.
+- **Clerk:** filings at the counter at 51 S. 1st St.; mailed money and small claims cases to the address with P.O. Box 696 (the collections page's "mailing address shown below"). Palmer's email is stated as the handout's transcript route only.
+- **Remote:** the meeting code is tied to Division A and Courtroom A, not to a judge, since the virtual page names none.
+- **Self-help:** 719-336-8929 (both current pages); the list's 719-336-7424 noted, not relied on.
+- **Small claims:** the count-back now names the December 24/31 noon closings and the National Day of Prayer, with examples (May 21, 2027; January 8 and 15, 2027; January 8, 2030), and a trial on a closed day follows the closures row's continuance step.
+- No row sends the landlord to the clerk with questions or asks them to research the court.
+
+### Contacts (proposed in `cheyenne/CONTACTS-PROPOSED.csv`, not appended)
+6 rows, as Baca's unit:
+- Cheyenne County Court: clerk, self_help, courthouse;
+- its Small Claims Division: clerk;
+- the 15th JD district court: Cheyenne clerk and courthouse.
+
+No sheriff_civil row. `check-court-contacts.py CO` passes on a scratch copy with them appended (416 rows).
+
+### Checks
+Quotes were machine-checked twice:
+- **By the builder** (`~/court-corpus-build/CO/tools/build-cheyenne-staging.py`, Sedgwick's with only the paths, court names, rows file, id prefix and header changed): 181 pieces, 0 missing, none matched only without spaces. Its `--negative-test` caught 50 of 50 planted near misses (2 annotation-only, present in the raw statute files).
+- **By `tools/cheyenne-qcheck.py`** (Sedgwick's unchanged but for its first comment line; `python3 -I`, paths as arguments), against every Cheyenne HTML file, `baca/jdf4.pdf`, the Prowers handout, Sherlocks page and 2024 list, the Eagle e-filing text, `rules/lexis/` and C.R.S. titles 13, 24, 30 and 38: 181/181 found, 40/40 negatives caught, and all 57 single-quoted passages in `rule` fields are in their row's quote.
+
+The negatives include:
+- a transposed street number, P.O. Box, ZIP, phone and fax;
+- 4:30 or 5:00 p.m. hours, a Monday-Thursday week, and a lunch closing at the window;
+- the clerk without "Probate Registrar", and a "coky.palmer" email;
+- a 3 p.m. or all-day 15th JD closure, and a posted Thanksgiving-week or Columbus Day closure;
+- a Tuesday 9:00 a.m. return line, Division B, a Magistrate Noe, and a 9:00 a.m. bond hearing;
+- a judge named on Courtroom A, and a transposed meeting code;
+- the coordinator at 8928 or at the county number;
+- statute near misses (five days, 35 days, forty-five dollars, forty-five days, ten days, "without the payment of any fee", "Indigenous Peoples day").
+
+`check-court-research.py CO`: OK (151 courts, 985 rule rows, staging included). `courts-CO.csv`: Cheyenne's two lines set to CHECKING, 2026-12-10 (byte-exact round trip; only those two lines changed).
+
+Tools (all new; no existing tool changed): `fetch-cheyenne.sh`, `build-cheyenne-staging.py`, `cheyenne-rows.py`, `cheyenne-calendar.py` (output in `cheyenne/calc/`), `cheyenne-qcheck.py`, `cheyenne-qcheck-negatives.txt`.
+
+### Questions for the checkers
+1. `-closures`: is the general continuance rule (attend at the original time on each weekday that isn't a legal holiday or a posted closure at that time, until heard or reset) safe on every reading? Are its examples right, including December 30-31, 2026? Does the test above miss a reading?
+2. `-closures`, `-returns-not-published`: is assuming the later December 24/31 noon closings, but no Thanksgiving-week closings, the right cautious course for the 15th JD? Are the count-back examples right (January 7 and 14, 2027; January 7, 2030; the rest as Sedgwick)?
+3. `-returns-not-published`: are the window counts, and the filing-day list (with December 31 and the later December 24/31), right?
+4. `-clerk-filing`: is mailing to the street address with P.O. Box 696 the right course? Is the "51 S. 1st St. E" difference stated at the right width?
+5. `-remote`: is tying the code to Division A rather than to Judge Noe right?
+6. `-sc-not-published`: are the new examples right (May 21, 2027; January 8 and 15, 2027; January 8, 2030), and is the added continuance pointer right?
+
+### Leads for Claude Code (not done in this unit)
+- The Cheyenne County Sheriff's civil practice (no official page links or names it; Chrome).
+- Recheck the county page and the Judicial Branch's announcements in November and December 2027 onward for 15th JD closures. If a Thanksgiving-week or later December 24/31 closing is posted, or none is, the closures row's assumed-closing sentences change.
+- The general continuance wording could replace the enumerated steps in VERIFIED Ouray-shape rows (Sedgwick's round 1-3 leads): a targeted fix.
+- After merge: a notes-only fix to `crt-co-15jd-which-orders-govern` naming Cheyenne's (and Baca's) empty order page; the 15th JD line in `courts-CO.csv` (Kiowa remains; its window is Monday-Thursday). The 15th JD district clerk contact for Prowers that calls Cheyenne a later unit can be tidied in the Kiowa unit.
+- The 2023/2024 self-help lists' "Cheyenne Combined Court" line at the Lamar address with 719-336-7424 (a stale list, not ours).
+- Kiowa County Court is the last 15th JD unit. Its window is Monday-Thursday, and the handout lists lana.lawrence@ for it.
