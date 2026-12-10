@@ -6933,3 +6933,22 @@ Round 3 is next.
 - **Leads:** on Municode: Charter; Sec. 1-15 (penalties, Ordinance 26-03); chapter 6 (animals; Ordinance 26-07); chapter 10, articles II and V (Ordinances 13-02, 23-02, 25-01, 25-08); chapter 14, article X (fireworks, Ordinance 25-13); chapter 30 (nuisances, weeds, junked cars; Sec. 30-106.5, Ordinance 25-12); chapter 42 (Sec. 42-27(4), Ordinance 26-05); chapter 46, article VI (snow removal); chapter 58, article III (abandoned vehicles, Ordinance 25-10); chapter 62 (utilities; Sec. 62-4, Ordinance 26-02); chapter 70 (Sec. 70-4 family, Ordinance 24-12; article XVI ADUs, Ordinances 25-07 and 26-08; §§ 70-668, 70-669). The annual registration Google Form.
 - **Overlap:** Adams County's rows (08001) cover unincorporated land only; `edu-indoor-heat-adams-county` names Federal Heights among the cities with their own codes. No Westminster or Thornton row applies inside the city (the city buys water from Westminster, but bills its own customers).
 - **Queue:** `places-CO.csv` line 64 set to HAS_RULES (home rule; checked_date 2026-12-10; code_source, code_url, searched, next_step). Next: check rounds (at most 3), rule 80 reads and the place spot-check; the Municipal Code on Municode (for the caller's `needs-taylor.md`).
+
+### Louisville city: round 3 applied, check rounds closed (2026-12-10)
+Report: `check-louisville-2026-12-10-r3.md`. 0 serious, 4 minor, so the round isn't clean, but it was the last.
+
+Applied by Claude Code with a copy of the round 3 script without m1 (`apply-louisville-r3-no-m1.py`): 8 field edits and 3 citation-line notes, in the contractor and utility rows. `check-local.py` passes, and only those two rows changed.
+- **Contractor row:**
+  - The tenant's right to deny the entry time opens "Except in those two cases" (38-12-503(6)(b)(II)).
+  - Stale notes fragments updated.
+- **Utility row:**
+  - Reconnect fees carry the page's "8am-4pm".
+  - A rejected payment made to avoid shut-off adds "A reconnect charge will also be charged".
+
+m1 (the property maintenance code row's notice sentence) is held for the repair-notice fix (`fix-repair-notice-2026-12-10.md`), which gives that row and ten others one begin/finish wording.
+
+**Rule 80 reads by Claude Code, matching:**
+- The utility bills page ("8am-4pm"; "reconnect charge will also be charged").
+- 38-12-503(6)(b)(II), read earlier today.
+
+**Where it stands:** none of Louisville's 9 rows can be VERIFIED until the Municode sections and Laserfiche or CivicClerk records in the round 3 report's table are read (item 52). They stay NEEDS_REVIEW and inactive.
