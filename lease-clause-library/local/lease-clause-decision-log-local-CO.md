@@ -5051,3 +5051,18 @@ Leads:
 - 5-4-5-1 still gives renters 100% (moderate) and 80% (deep) AMI.
 
 So the online code has not yet taken in O-2026-0045, and it matches the September 2026 PDF. The row's figures (the Manual's 90% and 70%, under O-2026-0045) and its cautious course (the lower limit, certified before signing) stand. O-2026-0045 stays a LEAD until it is codified or the agenda pages answer.
+
+### Durango: round 2 applied (2026-12-10)
+Report: `check-durango-2026-12-10-r2.md`. 0 serious, 5 minor.
+- Round 1's twelve edits were re-read against their sources and hold.
+- 47 of 47 quotes found; 13 near-miss pairs caught; hashes pass.
+- Both proposed flags fit the flag rule.
+
+Applied by Claude Code with the checker's script: 8 field edits on 3 rows and 4 citation lines. A diff confirmed only those changed.
+- **Fair Share, rent level:** the level comes from the home's Fair Share Agreement or recorded instrument (5-4-4-1(G); Manual Parts 1 and 3).
+- **Fair Share, published code:** the body says the published code may still show 100% and 80%, and the cautious course is "the lowest limit that applies". The Chrome read is recorded on the LUDC citation line.
+- **Fair Share, 300-day rule:** Manual 9.3.4's proration for a tenancy under a year is restored.
+- **Watering:** 4-6-1-2(A)(1)'s "Incremental Compliance" reach is restored.
+- **Vehicles:** the label is "Parking areas of multifamily and mixed-use developments", and 4-5-4-1(E) is cited.
+
+Round 3 follows. Rule 80 reads at sync cover round 2's passages.
