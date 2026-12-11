@@ -1,4 +1,4 @@
-# Notifications: design (draft for Taylor's approval, 2026-12-10)
+# Notifications: design (approved by Taylor 2026-12-11)
 
 Scope from `docs/backlog.md` ("Notifications") and Taylor's answers of 2026-12-10, folded in. This file is the design to approve before building.
 
@@ -11,14 +11,15 @@ Scope from `docs/backlog.md` ("Notifications") and Taylor's answers of 2026-12-1
 2. **The app never claims a delivery the law doesn't count.** E-mail and text count as delivering a formal notice only where the law allows it for that notice and the tenant has agreed to electronic delivery (the portal's e-consent answer). Everywhere else the app says "deliver on paper" and gives the printable copy. Being sent in the portal or by e-mail is never presented as legal delivery where it isn't.
 3. **Everything sent is kept as proof.** What went out, to whom, how and when; it is never edited or deleted (see "The delivery log").
 4. **Nothing reaches a real tenant during development.** Until Taylor says it's ready, every e-mail and text goes to a development outbox, Taylor's own e-mail address and Taylor's own phone only.
-5. **One structure on both sides.** The landlord's Open items and the tenant's "What needs you" are the same component with the same sections; only what's in them differs.
+5. **One structure and one name on both sides.** "Needs attention" is the same component for the landlord and the tenant, with the same sections; only what's in them differs (Taylor, 2026-12-11; it replaces the names "Open items" and "What needs you").
 
 ## Where notifications show
 
 - **The bell.** An icon beside the user's avatar, on the landlord app and the tenant portal, with a count of unread notifications and a dropdown listing them (newest first, each linking to its page, "Mark all read"). Each notification is one row stored for that person, read or unread.
-- **Open items (landlord) and "What needs you" (tenant).** A banner at the top of a page, same structure on both sides:
-  - **Needs you:** things waiting on this person (a notice of intent to answer, a repair request to look at, a change request to approve; for the tenant, an inspection to review or a form to fill in). Stays until it's handled.
-  - **Recent:** things that came back to them in the last 14 days (an answer, a document given).
+- **Needs attention** (landlord and tenant). A banner at the top of a page, same structure on both sides. It keeps only what someone must act on, so it never fills up with low-priority news (Taylor, 2026-12-11):
+  - **To do:** everything waiting on this person, whatever its kind, stays until it's handled: an update to act on (a notice of intent to answer, a repair request to look at, a change request to approve, a question on a charge; for the tenant, an inspection to review or a form to fill in); a reminder, until it's done or no longer applies (a rent reminder goes once the rent is paid); and for the tenant, a formal notice received, until they open it (the opening is recorded).
+  - **New:** news that needs nothing from the person (a payment recorded, a document given, a repair marked done, an answer that came back, a clause that changed) shows on their next visit and leaves the banner once seen there or read in the bell; after that it's only in the bell.
+  - If routine reminders (maintenance coming due) pile up, they can be grouped into one line ("5 maintenance items due"); not built until it's needed.
   - Landlord: on the Dashboard (everything), and on each property, lease and tenant page (what's about that one). Tenant: at the top of each rental page (built 2026-12-10, to be rebuilt on the shared structure).
 - **E-mail.** Immediate, or in the daily summary (below).
 - **Text messages.** For now only to Taylor's own phone (Taylor, 2026-12-10), through a texting company's trial account (Taylor creates the account). Sending to tenants needs, later and outside the code: carrier registration of the business and what it sends (needs a real business name and website, so near deploy), and each tenant's written consent to texts. A tenant who replies STOP is off texts, whatever the landlord's setting (federal law and carrier rules); no texts between 9 p.m. and 8 a.m. in the recipient's time zone except emergencies.
@@ -34,7 +35,7 @@ Each kind of notification has a default timing; the landlord can change it in se
 
 ### The landlord
 
-- **Updates from the portal** (today's landing places, gathered into Open items): notices of intent to move out, questions on charges, repair requests, detail change requests, inspection answers, the move-in basics form, paper copy requests, a prospect connecting through the portal link.
+- **Updates from the portal** (today's landing places, gathered into Needs attention): notices of intent to move out, questions on charges, repair requests, detail change requests, inspection answers, the move-in basics form, paper copy requests, a prospect connecting through the portal link.
 - **Reminders (worked out daily):**
   - Leases: leases ending; the automatic renewal reminder window (`renewal.js` `REMINDERS`); the last safe day for a rent increase notice where the scheduled rent clause promises one (ME, VT, MD, OR, CA, DC); renewal and nonrenewal notice dates.
   - Money: rent overdue; late fees now chargeable; the deposit return deadline after a move-out.
@@ -114,7 +115,7 @@ Every formal notice and every message about money owed is logged with the exact 
 
 ## Build order (each part usable before the next)
 
-1. **The backbone:** the notifications store, the bell for landlord and tenant, Open items and "What needs you" on one structure, e-mail (immediate and the daily summary) to the development outbox and Taylor only, settings.
+1. **The backbone:** the notifications store, the bell for landlord and tenant, Needs attention on one structure for both (the tenant's "What needs you", built 2026-12-10, is rebuilt on it and renamed), e-mail (immediate and the daily summary) to the development outbox and Taylor only, settings.
 2. **Updates:** everything the portal sends the landlord, and everything the landlord does that the tenant should hear about; the portal invite e-mail; texts to Taylor's phone.
 3. **Reminders:** the daily check and the reminder list above.
 4. **Formal notices and the delivery log:** drafted, reviewed and sent, with what's owed itemized; starts with the deposit statement, the answer to a notice of intent and late rent; then rent increase and nonrenewal, as their research is done.
@@ -130,7 +131,7 @@ Every formal notice and every message about money owed is logged with the exact 
 
 ## How it's built (technical, Claude's calls)
 
-- A `Notification` table (recipient user, kind, title, link, read, created) for the bell, Open items and What needs you; a `Delivery` table for every e-mail or text (address, channel, status, provider id), and a `SentNotice` record (frozen text, PDF key, recipients, deliveries) for formal notices.
+- A `Notification` table (recipient user, kind, title, link, read, created) for the bell and Needs attention (whether an item stays until handled or leaves once seen); a `Delivery` table for every e-mail or text (address, channel, status, provider id), and a `SentNotice` record (frozen text, PDF key, recipients, deliveries) for formal notices.
 - E-mail through Resend (already used for legal watch alerts), sent "[Landlord's name] via Steinoak" with reply-to the landlord's e-mail; bounce reports come back by webhook once deployed.
 - The daily work (reminders, the summary e-mail) runs as one daily job; locally a timer in the backend, at deploy a scheduled job. This is the app's first scheduler: Rent Tracker and the rest stay compute-on-read, and the job only reads them.
 - Development outbox: a page listing every message that would have gone out, with its text, so nothing needs a real address to test.
