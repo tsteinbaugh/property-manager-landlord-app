@@ -581,6 +581,24 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Aspen's Municode sections into the item 38 ask. Retry records.aspen.gov from the shell at a quiet hour first; it may be a passing outage.
 - **Depends on it:** closing every Aspen row but the short-term rental and APCHA ones.
 
+## 63. [Local law] Gunnison city's code is on eCode360 (2026-12-10)
+- **The block:** the Gunnison Municipal Code is on eCode360 (ecode360.com/GU4469). One request got a Cloudflare challenge (HTTP 403). Nothing was worked around.
+- **What was drafted anyway:** 11 rows, from the city's ordinances (2022, 2025), the zoning code PDF (October 27, 2026), the snow plan, the fee resolution and its pages. See the decision log, "Gunnison city: drafting":
+  - short-term rentals, lodging tax, ADUs, household occupancy;
+  - trash and wildlife, business license, utility billing;
+  - street vehicles and camping, sidewalk snow;
+  - the property maintenance code, deed-restricted homes.
+- **What's needed:**
+  - 4.10 (judge qualification, for the court-of-record question);
+  - Title 8;
+  - 9.30.110 and 9.50.010;
+  - 12.40 and 12.60;
+  - 14.10.030 to 14.10.040;
+  - Title 15 as codified;
+  - the 2027 fee resolution, once it's adopted.
+- **Recommendation:** fold Gunnison into the item 38 ask, with Glendale (item 49), which is also on eCode360.
+- **Depends on it:** every Gunnison row. ADUs, household occupancy and deed-restricted homes may close if the codified Title 15 matches the 2026 zoning code PDF.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
