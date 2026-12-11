@@ -9160,3 +9160,34 @@ Applied by Claude Code with `apply-cortez-r3.py`, dry run first: 13 field edits 
 - **Why no row closes:** later amendments can't be ruled out (code pages missing at least the 2025 10-5 animal-fines ordinance and the 2026 Water Use Restriction Code; agendas only, no minutes or ordinance texts; nine agenda files 404). Also: the watering row rests on a page and an unread resolution and ordinance; the pet row on the unread 10-5 ordinance; the fee figures on an undated resolution; the Land Use Code rows on a 2023 code with notes through September 2024.
 - **For the checker:** 5-30(1)(f) cites "Section 5-14" for the IPMC and 5-59(3) cites "Subsection 5-53(2)"; 4-6(2) cites "Section 4-2" for licensing; Table 14-42 cites "Sec. 14.49.5"; 14-140(8)(a) cites "(b)(i) and (b)(ii)": all stale cross-references, not stated as rules. The Building Department page says the city follows the "2018 ICC code" while 5-1 to 5-8 adopt the 2024 editions (Ord. 4052). 20-3 prints "$2,6500.00" beside "Two Thousand Six Hundred and Fifty Dollars". Table 14-42's district columns for short-term rentals were read on the page image; the ADU row's zones weren't, so none are stated.
 - **Leads:** the 10-5 dog and cat fines ordinance (2025); the Water Use Restriction Code (July 2026) and the current Level 3 water resolution; the adoption date of Res. No. 1683 and any 2027 fee resolution; the December 15, 2026 rate and landfill ordinances; C.R.S. 29-2-106 (lodging tax administration) and 12-115-116, 12-155-118 (state electrical and plumbing licensing on rentals), not read for these rows; any posted minutes (none found).
+
+### Prowers County: round 1 applied (2026-12-10)
+Report: `check-prowers-county-2026-12-10-r1.md`. 2 serious, 10 minor.
+
+Applied by Claude Code with `apply-prowers-county-r1.py`, dry run first: 18 field edits in both rows, 6 citation-line edits. `check-local.py` passes; only Prowers rows changed.
+
+**Serious fixes:**
+- **S1, septic:** the county's own regulation governs and may be stricter than Regulation 43 (43.4.A; C.R.S. 25-10-105(1)). The May 26 minutes show no final adoption or effective date. Landlords are told to get the county's regulation from the health department. Research wording is removed.
+- **S2, septic:** the permit lets "the Landowner (if certified)" or a licensed contractor begin construction.
+
+**Rule 80 read by Claude Code, matching:**
+- **The application** (OCR of the county's OWTS packet): "This permit allows the Landowner (if certified) or Licensed OWTS Contractor to begin construction on the system."
+- **C.R.S. 25-10-105(1), read whole:** local boards' rules "govern all aspects of the location, design, construction, performance, alteration, installation, and use of on-site wastewater treatment systems and must include minimum standards established by the commission".
+
+**Minor fixes:**
+- **Lodging:** the Tourism Panel sentence is removed (undated form); the notes say DR 1003 omits no Prowers town.
+- **Septic:**
+  - the 2011 guide sentence is replaced by 43.4.O.2.a in Logan's verified wording;
+  - the June 23 approval of the minutes;
+  - the 43.4.D.1 access purposes;
+  - 43.4.B.8's second sentence;
+  - emergency permits;
+  - one system per dwelling (43.4.O.4);
+  - the fee sentence credited agenda by agenda;
+  - the 30-day appeal.
+
+**Unit status:** stays HAS_RULES. The checker found COULD_NOT_CHECK used only where no text was saved, as with Douglas County and Parker. The 404 on the Zoning Regulations is recorded in the place's next step, and is a lead to retry.
+
+**The checker's view:**
+- **Lodging:** can close after a clean round 2 (if closing on or after January 1, 2027, read the January editions first).
+- **Septic:** waits on the adopted county regulation (local choices, effective date, record of final adoption), the 2027 fee schedule, and a dated application form.
