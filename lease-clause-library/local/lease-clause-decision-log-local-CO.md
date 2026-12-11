@@ -9191,3 +9191,30 @@ Applied by Claude Code with `apply-prowers-county-r1.py`, dry run first: 18 fiel
 **The checker's view:**
 - **Lodging:** can close after a clean round 2 (if closing on or after January 1, 2027, read the January editions first).
 - **Septic:** waits on the adopted county regulation (local choices, effective date, record of final adoption), the 2027 fee schedule, and a dated application form.
+
+### Prowers County: round 2 applied, check rounds closed, lodging VERIFIED (2026-12-10)
+Report: `check-prowers-county-2026-12-10-r2.md`. 0 serious, 3 minor, all in the septic row: 43.4.A.3.e's "or" and partial objection, "may be extended for good cause shown", and the state fee line credited to the October and November agendas only. Round 1's edits hold; the June 23 date holds (the July 28 minutes print it).
+
+Applied by Claude Code with `apply-prowers-county-r2.py`, dry run first: 4 edits in the septic row. `check-local.py` passes.
+
+**Rule 80 read by Claude Code, matching Regulation 43 as saved (montrose-county corpus):**
+- **43.4.A.3.e:** local regulations "become effective 45 days after final adoption unless the Division notifies the local board of health before the forty-fifth day that the regulations or any portions ... are not as stringent as the OWTS Act or with this regulation", and portions found not to comply "will not take effect".
+- **43.4.B.7:** "Such an emergency use permit may be extended, for good cause shown".
+
+**Spot-check (the checker's five, all matching):**
+- DR 1003's Prowers line;
+- 30-11-107.5(1);
+- 39-26-704(3);
+- 43.14.A with 38-12-506;
+- 43.4.B.7.a with 25-10-113(2), (3).
+
+**Closing after two rounds:** round 2 found nothing in the lodging row. Its three minor fixes were wording in the septic row, which stays open in any case, so a third round would change nothing that closes.
+
+**Closed:**
+- **VERIFIED (inactive):** lodging tax. Read the January 2027 DR 1003 and workbook on the next pass.
+- **NEEDS_REVIEW, waiting:** septic. It needs the adopted county regulation (Appendix A choices, effective date, final adoption), the 2027 fees (the Board meets December 15) and a dated application.
+
+**Leads:**
+- the Zoning Regulations (the county's link answers 404; retry);
+- the commissioners' resolutions;
+- the use tax (Resolution 91-2).
