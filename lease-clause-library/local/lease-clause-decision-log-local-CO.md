@@ -9218,3 +9218,34 @@ Applied by Claude Code with `apply-prowers-county-r2.py`, dry run first: 4 edits
 - the Zoning Regulations (the county's link answers 404; retry);
 - the commissioners' resolutions;
 - the use tax (Resolution 91-2).
+
+### Trinidad city: round 1 applied (2026-12-10)
+Report: `check-trinidad-2026-12-10-r1.md`. 3 serious, 9 minor.
+
+Applied by Claude Code with `apply-trinidad-r1.py`, dry run first: 48 field edits in 13 rows, 2 citation lines replaced and 3 inserted. `check-local.py` passes; only Trinidad rows changed.
+
+**Serious fixes:**
+- **S1, contractors:** the state electrical and plumbing licensing paragraph, copied byte-exact from `edu-contractor-license-evans`. Tenant-occupied rentals fall outside the owner exemptions (12-115-116, 12-155-118).
+- **S2, trash:** the habitability trash duty, copied byte-exact from `edu-trash-junk-westminster`, replaces the draft's "the tenant can arrange collection".
+- **S3, nuisance:** 31-15-401(1)(c) for a home rule city is "for the courts", in the VERIFIED wording.
+
+**Rule 80 read by Claude Code, matching:** 38-12-505(1)(b)(IX), read in the 2026 statutes: "An adequate number of appropriate exterior receptacles for garbage, waste, and rubbish, in good repair and scheduled to be serviced and emptied at sufficient intervals". The two copied paragraphs were checked byte-exact against their VERIFIED sources by the script.
+
+**Minor fixes:**
+- Ord. 4052 reenacted Article 1 of chapter 5.
+- The Land Use Code's own "long-term rental" definition.
+- The owner exemption narrowed, with fees by resolution and workers' compensation.
+- The marijuana row's section numbers.
+- 1-8's condition in 11 rows.
+- Snow: "is for the courts", with 17-12 as the remedy.
+- The 12-69(5) water shut-off charge.
+- A trees paragraph (19-4 to 19-11).
+- The junk vehicle penalty (20-2(2)).
+
+**Checked and holding:**
+- the single court-of-record limit;
+- the habitability paragraph;
+- both proposed flags;
+- the heat row against the IPMC transcript.
+
+**The checker's view:** no row can close. Every row waits on currency: the 2025 10-5 fines ordinance and the 2026 Water Use Restriction Code aren't on the code pages. Some also wait on the December 15 rate ordinances, the December 1 Level 3 resolution, and Res. 1683's undated fees.
