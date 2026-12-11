@@ -8861,3 +8861,28 @@ Applied by Claude Code with `apply-gunnison-r3.py`, dry run first: 2 field edits
   2. Deed restrictions: is the 17-item fine schedule still current (it is to be reviewed every five years from 2021)? Is the for-cause eviction caution right for a tenant who loses qualification?
   3. Lodging tax: SMART's visitor benefit tax boundaries in the unincorporated county.
 - **Leads:** LUC Article 7 definitions (Primary Residence, household), 1-16, 1-301, 3-101, 5-407 A.X, 5-702, 5-714, 5-301A; the ADU Deed Restriction Covenant; Resolution 1993-60; SMART's VBT resolution; animal, unsafe building and rubbish ordinances on the recorder's portal; Rio Vista II and Pinion Park covenants; Board fee resolutions for the deed restriction administration and application fees; any 2027 OWTS or land use fee schedule.
+
+### Cortez city: round 1 applied (2026-12-10)
+Report: `check-cortez-2026-12-10-r1.md`. 2 serious, 20 minor.
+
+Applied by Claude Code with `apply-cortez-r1.py`, dry run first: 32 field edits in 8 rows (the pet row unchanged), 2 citation-line edits and 1 new line (38-12-505(1)(b)(IX)). `check-local.py` passes; only Cortez rows changed.
+
+**Serious fixes:**
+- **S1, short-term rentals:** the land use code's ADU owner-occupancy rule (3.06.3.B.2.a.i), Ordinance No. 1349's narrowing to "at the time of application for the ADU permit", and the state-law limit.
+- **S2, contractors:** the gas chapter's owner-liability sentence (13-9) quoted whole: the owner answers for unpermitted gas piping work, whoever did it.
+
+**Rule 80 read by Claude Code, matching:**
+- 3.06.3.B.2.a.i in the saved land use code (dc-4961): "Either the single-family dwelling or the ADU must be occupied by the property owner."
+- 29-35-403(2)(b)(I), read in the 2026 statutes: a subject jurisdiction may not require owner occupancy, "except that a subject jurisdiction may require a property owner to demonstrate that the property owner resides on the parcel when an application is submitted ... To construct or convert an accessory dwelling unit".
+- 13-9 as applied ("The mere fact that such work has been done will be considered sufficient to hold and render such property owner amenable to this rule"), which the checker read on the page image.
+
+**The drafter's 5 questions (checker's answers):**
+- keep both penalty limits, the Evans and Glenwood Springs form;
+- keep the 2008 snow penalty "as enacted";
+- the 1991 gas chapter "as printed" is enough;
+- the short-term rental caveat holds;
+- "appears to have failed" is enough, attributed.
+
+**The checker's view:**
+- **Could close after the fixes:** property maintenance, snow, trash, water, contractors, lodging. Before closing property maintenance, it recommends reading the city's 2018 to 2020 ordinance lists; they aren't saved, so that is a lead for the next fetch.
+- **Waits on item 64:** weeds (chapter 12), pets (the animal chapter), short-term rentals (the current land use code).
