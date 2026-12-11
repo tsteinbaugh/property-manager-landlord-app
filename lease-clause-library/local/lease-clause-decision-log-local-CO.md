@@ -9552,3 +9552,22 @@ Applied by Claude Code with `apply-erie-r1.py`, dry run first: 28 field edits in
 - the pets conditions and the Boneyard off-leash exception.
 
 **The checker's view:** no row can close yet. Each waits on item 67 (the code sections and ordinances listed in the report). The new state licensing paragraph rests on statutes read whole.
+
+### Erie town: round 2 applied (2026-12-10)
+Report: `check-erie-2026-12-10-r2.md`. 0 serious, 4 minor. Round 1's edits hold, including the Evans paragraph, the order's scope, the tenant route and the shut-off example.
+
+Applied by Claude Code with `apply-erie-r2.py`, dry run first: 6 field edits in the short-term rental, vehicles and contractor rows, plus 1 citation line inserted (31-15-401(1)(c) for the vehicles row). `check-local.py` passes; only those rows changed.
+
+**Fixes:**
+- **Contractors:** the page's "a general contractor will need to be listed on the permit".
+- **Vehicles:** the advice keeps the occupant or immediate family ownership and "completely enclosed structure".
+- **Short-term rentals:** the affidavit's notice promise is limited to restrictions that bar operating an STR.
+- **Vehicles:** the missing citation line.
+
+**Rule 80 read by Claude Code, matching:**
+- **The affidavit (dc-25152):** "if new private restrictions are imposed upon me (us) that restrict me (us) from operating an STR, then I (we) will notify the Town accordingly".
+- **The Apply for Building Permits page:** "If the property is not your primary residence, you will not be permitted to obtain a homeowner's permit, and a general contractor will need to be listed on the permit."
+
+**Spot-check (the checker's five, all matching):** 13-10-113(1); Administrative Order 01-2026; 12-115-116(4); 38-12-503(4)(a)(II); 31-15-401(1)(c).
+
+**The checker's view:** no row can close. Each waits on item 67, and the penalty paragraph also waits on 1-4-6. Round 2 wasn't clean, so round 3 runs.
