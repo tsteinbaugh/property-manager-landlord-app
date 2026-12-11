@@ -8886,3 +8886,43 @@ Applied by Claude Code with `apply-cortez-r1.py`, dry run first: 32 field edits 
 **The checker's view:**
 - **Could close after the fixes:** property maintenance, snow, trash, water, contractors, lodging. Before closing property maintenance, it recommends reading the city's 2018 to 2020 ordinance lists; they aren't saved, so that is a lead for the next fetch.
 - **Waits on item 64:** weeds (chapter 12), pets (the animal chapter), short-term rentals (the current land use code).
+
+### San Miguel County: round 1 applied (2026-12-10)
+Report: `check-san-miguel-county-2026-12-10-r1.md`. 1 serious, 12 minor.
+
+Applied by Claude Code with `apply_san_miguel_county_r1.py`, dry run first: 25 field edits in all 6 rows, 1 citation line replaced and 1 added (the ADU row's source for 5-1305 C.I.a, Resolution 2026-30). `check-local.py` passes; only San Miguel County rows changed.
+
+**Serious fix (S1, deed-restricted):** the remedies that can force a sale are now stated.
+- An occupant's violation is also the owner's (9.5).
+- An uncured violation means listing the home at no more than 90 percent of appraised value and taking the first complying offer (9.4). The cure period is 182 days under the 2023 form and one year under the 2016 and 2021 forms. The county may buy the home at 75 percent.
+- The prevailing party in a lawsuit recovers costs and attorney fees (9.7).
+- The Land Use Code's eviction and court-ordered sale remedies.
+
+**Rule 80 read by Claude Code, matching:**
+- **2023 master covenant:** 9.4 ("one hundred and eighty-two (182) days from the Violation Date") and 9.4.2 ("list the Subject Property for sale at a price not to exceed 90% of the Appraised Value and shall accept the first offer that complies with the Complying Offer Terms").
+- **2021 covenant:** 9.4 ("one year from the Violation Date"), its 75% county purchase option, and its fee clause ("reasonable attorney fees and expert witness fees").
+- **38-12-1302(1)(b), read whole:** the owner-occupied and owner-adjacent exemption, which applies only under its conditions. The row's "some homes where the owner lives in the home or next door" fits.
+
+**Minor fixes:**
+- **Short-term rental taxes:** the county sales tax added, and the regional taxes that may apply at the address.
+- **Deed-restricted rows:**
+  - the short-term rental bar narrowed to R-1 units (5-3001), with covenant homes ruled out by their minimum lease terms;
+  - the Land Use Code bullets marked as the March 2023 printing;
+  - what "one month's rent in advance" means at signing;
+  - the 7-day notice before offering a home for rent;
+  - the definition of "Qualifying Income";
+  - the fine schedule's five-year review;
+  - the for-cause caution's exemption and the fines that keep running.
+- **Septic:** the state surcharge applies per permit.
+- **Fire:** the rules are the posted text, the temporary-custody power is added, and the numbering note is corrected.
+- **ADU:** a source line for 5-1305 C.I.a.
+- **Lodging:** "where they're allowed at all".
+
+**The checker's view:**
+- **Could close after a clean round:** ADU, septic, lodging.
+- **Waits on item 65:**
+  - short-term rentals: the current 5-30 and a signed fee schedule;
+  - deed-restricted: the current 5-1305;
+  - fire: a record of second reading.
+
+**Outside this unit:** the checker notes that Grand County's VERIFIED septic row says Regulation 43.4.Q still calls these acts a class 1 petty offense, while the saved 2025 Regulation 43 says "civil infraction". This may be Grand's own older adoption. It is a targeted-fix lead for wrap-up; no change today.
