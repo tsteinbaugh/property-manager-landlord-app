@@ -9249,3 +9249,48 @@ Applied by Claude Code with `apply-trinidad-r1.py`, dry run first: 48 field edit
 - the heat row against the IPMC transcript.
 
 **The checker's view:** no row can close. Every row waits on currency: the 2025 10-5 fines ordinance and the 2026 Water Use Restriction Code aren't on the code pages. Some also wait on the December 15 rate ordinances, the December 1 Level 3 resolution, and Res. 1683's undated fees.
+
+### Trinidad city: round 2 applied (2026-12-10)
+Report: `check-trinidad-2026-12-10-r2.md`. 1 serious, 7 minor, and one coverage gap. Round 1's edits hold; the copied Evans, Westminster and Fort Morgan paragraphs match their VERIFIED rows and fit Trinidad.
+
+Applied by Claude Code with `apply-trinidad-r2.py`, dry run first: 21 field edits in 11 rows, 2 citation lines replaced and 4 inserted. `check-local.py` passes; only Trinidad rows changed.
+
+**Serious fix (S1, junk vehicles):** the Land Use Code's rules on parking and storing RVs, campers, trailers and boats (14-49.2(C)) are added, with the cautious lease advice and a wider title.
+
+**Rule 80 read by Claude Code, matching** 14-49.2(C)(1) to (5) in the saved Land Use Code (luc-rev-9-27-24):
+- hard surface;
+- nothing "directly in front of the principal building or within any portion of the front setback";
+- not used for dwelling "except that incidental overnight sleeping for periods not exceeding three (3) consecutive nights and not more than twenty-one (21) nights in any one (1) calendar year is permitted ... with permission of the property owner";
+- no permanent hookups beyond "temporary connection to electric service for charging batteries, maintenance, and similar purposes";
+- no storage of other goods.
+
+**Minor fixes:**
+- **Junk vehicles:** 20-12(5)'s definition, and the 20-17 note (Ord. 3020).
+- **Pets:** the judge's fine schedule, unread.
+- **Land Use Code rows:** waiting on the September to December 2024 agendas.
+- **Notes:**
+  - Res. 1683 (likely May 6, 2025, undated);
+  - the November 2025 sales tax vote;
+  - the currency items.
+- **ADU:** the penalty caveat.
+
+**Coverage gap:** City Code 8-2 adopts the 2024 wildland-urban interface code (effective 6-26-26), and no row covered it. A row is drafted separately before round 3, which checks it.
+
+**The checker's view:**
+- **Could close after the rule 80 reads:**
+  - business license;
+  - weeds;
+  - property maintenance;
+  - heat;
+  - vacant property;
+  - snow;
+  - nuisance;
+  - contractors;
+  - trash.
+- **Wait:**
+  - the Land Use Code rows (2024 agendas);
+  - junk vehicles;
+  - lodging (the 2025 vote);
+  - utility (December 15);
+  - watering (the ordinance and resolution texts);
+  - pets (10-5 and the fine schedule).
