@@ -619,6 +619,27 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Cortez into the item 38 ask.
 - **Depends on it:** every Cortez row.
 
+## 65. [Local law] San Miguel County's Land Use Code is on Municode (2026-12-10)
+- **What's blocked:** the current Land Use Code (marked effective June 3, 2025) is only on Municode. The drafter didn't request it, since Municode refuses the shell.
+- **Not requested either:**
+  - the county's CivicClerk portal (Board minutes);
+  - the recorder's portal (older ordinances on animals, unsafe buildings and rubbish).
+- **What was drafted:** 6 rows (decision log, "San Miguel County: drafting"):
+  - short-term rentals;
+  - deed-restricted rentals;
+  - ADUs;
+  - septic;
+  - fire restrictions;
+  - lodging tax.
+
+  ADUs, septic and lodging rest on signed, dated resolutions and statutes, so they may close without the code.
+- **What's needed:**
+  - LUC 5-30 and 5-1305 as current, and Article 7's definitions;
+  - a dated short-term rental fee schedule;
+  - proof that Ordinance 2024-04 passed second reading (the Board minutes).
+- **Recommendation:** fold this into the item 38 ask.
+- **Depends on it:** the short-term rental, deed-restricted and fire rows.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
