@@ -205,8 +205,12 @@ async function checkRequest(access, body) {
       if (!p || p.tenantId !== access.tenantId) return { error: "Pet not found" };
       return { changes: { petId: p.id, type: p.type, name: p.name } };
     }
+    // A paper copy of a lease, addendum or document (2026-12-10): the landlord marks it sent.
+    case "PAPER_COPY":
+      if (typeof body.what !== "string" || !body.what.trim() || body.what.length > 300) return { error: "Say which document" };
+      return { changes: { what: body.what.trim() } };
     default:
-      return { error: "kind must be NAME, BIRTH_DATE, OCCUPANT_ADD, OCCUPANT_REMOVE, PET_ADD or PET_REMOVE" };
+      return { error: "kind must be NAME, BIRTH_DATE, OCCUPANT_ADD, OCCUPANT_REMOVE, PET_ADD, PET_REMOVE or PAPER_COPY" };
   }
 }
 

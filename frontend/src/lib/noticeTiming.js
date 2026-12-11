@@ -1,6 +1,6 @@
 // Where a tenant's move-out day falls, the same test as the backend's
 // `timing` in backend/src/lib/tenantNotice.js (tested there; change both
-// together). `shown` is the notice guide: notStarted, termEnds, earliestEnd,
+// together; tenantNotice.test.js checks they agree). `shown` is the notice guide: notStarted, termEnds, earliestEnd,
 // leaseEarliest, late, autoRenews. Taylor, 2026-12-10.
 export function noticeTiming(moveOutOn, shown) {
   if (!shown || !moveOutOn) return "UNKNOWN";

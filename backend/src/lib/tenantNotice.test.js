@@ -80,13 +80,42 @@ describe("tenant notice rules", () => {
     expect(suggestedDay(g)).toBe("2027-01-08");
   });
 
+  it("answers for every place whether one tenant's notice ends a periodic tenancy for the others", () => {
+    for (const p of PLACES) {
+      const c = RULES[p].coTenant;
+      expect(["SILENT", "ONE_ENDS_ALL", "ONLY_GIVER", "ALL_MUST_JOIN", "COULD_NOT_READ"], p).toContain(c?.rule);
+      if (c.rule !== "COULD_NOT_READ") expect([c.text, c.tenantText].every((x) => typeof x === "string" && x.length > 20) && /\d/.test(c.cite), p).toBe(true);
+    }
+  });
+
   it("gives the tenant every law text in plain words, without the legal labels", () => {
     for (const p of PLACES)
-      for (const k of ["monthly", "weekly", "fixedTermEnd", "methods"]) {
+      for (const k of ["monthly", "weekly", "fixedTermEnd", "methods", "coTenant"]) {
         const e = RULES[p][k];
         if (!e?.text) continue;
         expect(e.tenantText, `${p} ${k}`).toEqual(expect.any(String));
         expect(e.tenantText, `${p} ${k}`).not.toMatch(/\b(statute|provision|sufferance|holdover|holding over|tenancy at will|the lease controls|for the courts|this row|library)\b/i);
       }
+  });
+
+  it("agrees with the portal's own copy of where a day falls (frontend/src/lib/noticeTiming.js)", async () => {
+    const { noticeTiming, isEarly: isEarlyFront } = await import("../../../frontend/src/lib/noticeTiming.js");
+    const days = ["2026-12-20", "2027-01-01", "2027-01-31", "2027-02-10", "2027-02-28", "2027-06-30", "2027-12-31", "2028-01-15", "2028-01-31"];
+    const shapes = [
+      {},
+      { earliestEnd: "2027-01-31" },
+      { leaseEarliest: "2027-02-10" },
+      { termEnds: "2027-12-31", earliestEnd: "2027-12-31" },
+      { termEnds: "2027-12-31", earliestEnd: "2027-12-31", notStarted: "2027-01-01" },
+      { termEnds: "2027-01-31", late: true, earliestEnd: "2027-02-28" },
+      { termEnds: "2027-01-31", late: true, earliestEnd: null },
+      { termEnds: "2027-12-31", late: true, autoRenews: true, earliestEnd: "2028-01-31" },
+    ];
+    for (const shown of shapes)
+      for (const d of days) {
+        expect(noticeTiming(d, shown), `${d} ${JSON.stringify(shown)}`).toBe(timing(d, shown));
+        expect(isEarlyFront(timing(d, shown))).toBe(isEarly(timing(d, shown)));
+      }
+    expect(noticeTiming(null, {})).toBe(timing(null, {}));
   });
 });

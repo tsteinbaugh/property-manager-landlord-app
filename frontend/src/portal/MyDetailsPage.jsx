@@ -47,6 +47,7 @@ const REQUEST_LABEL = {
   OCCUPANT_REMOVE: (c) => `Remove ${c.name} from the household`,
   PET_ADD: (c) => `Add a pet: ${[c.name, c.type, c.breed].filter(Boolean).join(", ")}`,
   PET_REMOVE: (c) => `Remove a pet: ${[c.name, c.type].filter(Boolean).join(", ")}`,
+  PAPER_COPY: (c) => `A paper copy of ${c.what}`,
 };
 
 function Card({ title, note, children }) {

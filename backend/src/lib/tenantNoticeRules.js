@@ -10,6 +10,10 @@
 // point, the statute on its official site; quote is the controlling text.
 // Read the statute before changing an entry. Data only; tenantNotice.js reads it.
 // tenantText: the same point in plain words for the tenant (the portal shows it; 2026-12-10).
+// coTenant (2026-12-10): whether one tenant's notice ends a month-to-month or
+// week-to-week tenancy for the others. No place's statute says (SILENT, with
+// the cautious course; AR, GA, MS, TN, VI and PA read in Chrome). COULD_NOT_READ
+// would show nothing.
 module.exports = {
   "AK": {
     "monthly": {
@@ -53,7 +57,15 @@ module.exports = {
       "rowId": "edu-electronic-records-ak"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "AS 34.03.290(a)-(c); AS 34.03.360 (chapter 34.03 searched)",
+      "quote": "",
+      "notes": "Read AS 34.03.010-.380 (print view, akleg.gov) 2026-12-10. 34.03.290: 'The landlord or the tenant may terminate a month to month tenancy by a written notice given to the other'. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: hits only on deposit accounting 'from each tenant', rules applying 'to all tenants', definitions. Nothing on co-tenants' notice or signature. SILENT."
+    }
   },
   "AL": {
     "monthly": {
@@ -97,7 +109,15 @@ module.exports = {
       "rowId": "edu-actual-notice-method-al"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Ala. Code § 35-9A-441(a)-(b); § 35-9A-141 (chapter 35-9A searched)",
+      "quote": "",
+      "notes": "Read chapter 35-9A (48 sections, incl. 35-9A-441 periodic tenancy, 35-9A-141 definitions) from the official Alabama code site's own copy saved 2026-11-20 (~/overnight-2026-11-20/gaps/AL/35-9A-all.json, fetched from alison.legislature.state.al.us); the live page renders only with JavaScript, so not re-read today. 35-9A-441: 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other'. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: only definitions ('two or more persons having a joint or common interest', 'owner means one or more persons, jointly or severally') and rules applying 'to all tenants in the premises'. Nothing on co-tenants' notice or who signs. SILENT. Re-read in Chrome on alaleg.gov by Claude Code 2026-12-10: § 35-9A-441(a), (b) match (\"The landlord or the tenant may terminate\"); no co-tenant wording."
+    }
   },
   "AR": {
     "monthly": {
@@ -152,6 +172,14 @@ module.exports = {
       "cite": "Ark. Code Ann. § 4-86-112(a)(1), (a)(3), (c)(1)(B)(ii), (d)(1)",
       "quote": "\"Automatic renewal\" means a plan, an arrangement, or a provision of a contract that contains a free-to-pay conversion or in which a paid subscription or purchasing agreement is automatically renewed at the end of a definite term for a subsequent term",
       "rowId": "edu-no-lease-auto-renewal-rule-ar"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Ark. Code Ann. § 18-17-704(a), (b)",
+      "quote": "The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty (30) days before the termination date specified in the notice.",
+      "notes": "Read in Chrome by Claude Code 2026-12-10 on Lexis (arcode): § 18-17-704 in full; no co-tenant wording."
     }
   },
   "AS": {
@@ -188,7 +216,15 @@ module.exports = {
       "rowId": "edu-electronic-signatures-as"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No American Samoa law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No American Samoa law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "A.S.C.A. §§ 43.1401, 43.1405(2)(A)-(B)",
+      "quote": "",
+      "notes": "Read 2026-12-10 (American Samoa Bar Association A.S.C.A. compilation, updated August 2021; the territory's code compilation used by the library). A.S.C.A. § 43.1405(2): summary recovery when a person holds over '(A) after termination of the lease, pursuant to a power to terminate provided in the lease or implied by law; or (B) after the term'; § 43.1401(c) lease includes a verbal lease. No American Samoa statute sets a tenant's periodic notice (A.S.C.A. § 12.0504 covers government housing only). Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of Title 43 (and Title 37 file): none on co-tenants and notice."
+    }
   },
   "AZ": {
     "monthly": {
@@ -243,6 +279,14 @@ module.exports = {
       "cite": "A.R.S. § 33-1314(A); § 33-1310(18); § 33-1375(B)",
       "quote": "The landlord and tenant may include in a rental agreement terms and conditions not prohibited by this chapter or any other law, including rent, term of the agreement and other provisions governing the rights and obligations of the parties.",
       "rowId": "edu-no-automatic-renewal-rule-az"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "A.R.S. § 33-1375(A)-(C); § 33-1310 (§§ 33-1301 to 33-1381 searched)",
+      "quote": "",
+      "notes": "Read A.R.S. 33-1301 to 33-1381 section pages on azleg.gov 2026-12-10 (50 sections; 1304.01, 1308.01-.03, 1309, 1314.02-.03, 1320 returned 404, i.e. not existing at those URLs). 33-1375(B): 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty days prior to the periodic rental date specified in the notice.' Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: hits only in 33-1314.01 (utility allocation 'to each tenant'), 33-1318 (victim release, separate topic) and 33-1364. SILENT."
     }
   },
   "CA": {
@@ -298,6 +342,14 @@ module.exports = {
       "cite": "Civ. Code § 1945.5",
       "quote": "shall be voidable by the party who did not prepare the lease unless such renewal or extension provision appears in at least eight-point boldface type, if the contract is printed, in the body of the lease agreement and a recital of the fact that such provision is contained in the body of the agreement appears in at least eight-point boldface type, if the contract is printed, immediately prior to the place where the lessee executes the agreement.",
       "rowId": "edu-auto-renewal-formatting-ca"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Cal. Civ. Code §§ 1946, 1946.1; §§ 1940-1954.605 searched",
+      "quote": "",
+      "notes": "leginfo.legislature.ca.gov returned 403 (Cloudflare) to curl 2026-12-10; read instead the Legislative Counsel's official pubinfo_2025 data (downloads.leginfo.legislature.ca.gov, table dated 2026-09-26) already extracted at ~/overnight-2026-11-20/gaps/CA/x: Civ. Code 1940-1954.605 (149 sections). 1946: 'unless one of the parties gives written notice to the other of that party's intention to terminate'. 1946.1(a) same pattern. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: hits only in 1946.2 (just cause: 'all of the tenants have continuously and lawfully occupied ... 12 months', which concerns the landlord's cause requirement, not a tenant's notice), 1950.5 (refund check 'payable to all adult tenants'), 1954.06 and unrelated sections. SILENT on a co-tenant's notice."
     }
   },
   "CO": {
@@ -369,6 +421,14 @@ module.exports = {
       "cite": "C.R.S. § 38-12-801(3)(a)(IV), (3)(b); § 6-1-732",
       "quote": "a provision that purports to affix any fee, damages, or penalty for a tenant's failure to provide notice of nonrenewal of a rental agreement prior to the end of the rental agreement, except for actual losses incurred by the landlord as a result of the tenant's failure to provide any such notice required pursuant to the rental agreement",
       "rowId": "automatic-renewal-co"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. The law does say a written notice to end a tenancy must describe the property and the end date and be signed by the person giving it, or that person's agent or attorney. To be safe, get a signed written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. A written notice must describe the rental and the date it ends and be signed by the person giving it. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "C.R.S. § 13-40-107(1)-(4); title 38 (art. 12) searched",
+      "quote": "",
+      "notes": "Read C.R.S. 2026 title 13 (official OLLS PDF saved 2026-11-24, ~/local-corpus-build/CO/_state/statutes/crs2026-title-13.pdf; the online crs2026-title-13 URLs 404 today) and title 38 (~/deposit-caps-2026-11-30/CO/crs2026-title-38.txt). 13-40-107(1): 'a tenant of any property or premises may terminate a periodic tenancy at the end of the tenancy period ... by serving written notice'; (3): the notice must '(a) Describe the property and the particular date when the tenancy will terminate; and (b) Be signed by the landlord or tenant, the party giving such notice, or the landlord's or tenant's agent or attorney.'; (4): 'No written notice ... is necessary from a tenant with a fixed-term tenancy that is, by agreement, to end at a time certain.' The signature rule names the party giving notice, not every co-tenant. Title 38 search for co-tenant terms: only 38-12 confidentiality ('including a co-tenant', victim provisions) and property-law cotenancy annotations. SILENT on co-tenants."
     }
   },
   "CT": {
@@ -409,6 +469,14 @@ module.exports = {
       "cite": "Conn. Gen. Stat. § 42-158ff; § 42-126b(c)(1); § 47a-4e",
       "quote": "at least fifteen days but not more than sixty days prior to: (A) The date upon which the contract will be renewed, or (B) the expiration of the time period for cancellation by the recipie",
       "rowId": "edu-automatic-renewal-ct"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Conn. Gen. Stat. ch. 830 (§§ 47a-1 to 47a-20f) and ch. 832 (§ 47a-23 ff.) searched",
+      "quote": "",
+      "notes": "Read the official chapter 830 pages (cga.ct.gov, current and 2026 supplement, saved 2026-11-30 at ~/rent-limits-2026-11-30) and chapter 832 (saved 2026-11-20). No statute sets a tenant's notice to end a periodic tenancy (tenantNoticeRules.js: the lease sets it). Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: hits only in 47a-11e (victim termination, separate topic), the exclusion provision (an excluded tenant 'remains liable under the rental agreement with any other tenant'), receivership and the 47a-14h entry-fee rule; a ch. 832 annotation concerns landlords' notices to quit served on two or more tenants (case-law annotation, landlord side). SILENT."
     }
   },
   "DC": {
@@ -455,6 +523,14 @@ module.exports = {
       "cite": "D.C. Code § 42-3505.53; § 42-3505.54(b); § 28A-203(a), (b)(2)(A), (d)",
       "quote": "no fewer than 30 days and no more than 60 days before the cancellation deadline",
       "rowId": "edu-automatic-renewal-dc"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "D.C. Code §§ 42-3202(b), 42-3505.53, 42-3505.54",
+      "quote": "",
+      "notes": "Read 42-3202, 42-3205, 42-3505.53, 42-3505.54 on code.dccouncil.gov 2026-12-10. 42-3505.54(a): 'A residential tenancy from month-to-month may be terminated by a 30-day notice in writing only from the tenant to the housing provider of the tenant's intention to quit.' No wording on co-tenants or who signs. Absence scoped to these sections; the tenant-notice sections are the ones that would speak. SILENT."
     }
   },
   "DE": {
@@ -511,6 +587,14 @@ module.exports = {
       "cite": "25 Del. C. § 5108(a); § 5107; § 5101(a); 6 Del. C. § 2734(d); § 2732(4)",
       "quote": "Where a rental agreement, other than for farm unit, is for 1 or more years, and 60 days or upward before the end of the term either the landlord does not give notice in writing to the tenant of landlord's intention to terminate the rental agreement and the tenant does not give 45 days' notice to the landlord of tenant's intention to terminate the rental agreement, the term shall be month-to-month, and all other terms of the rental agreement shall continue in full force and effect.",
       "rowId": "edu-automatic-renewal-de"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone. When more than one tenant is on the lease, the unit counts as returned to you only once every tenant has handed back the keys the way the lease says, or, if the lease and your written instructions give no clear way, by one of the ways the law allows.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice. When more than one tenant is on the lease, the rental counts as handed back only once every tenant has returned the keys the way the lease says, or, if there's no clear way, by one of the ways the law allows.",
+      "cite": "25 Del. C. §§ 5106(c)-(d), 5108(a), 5125(c); chapters 51-59, 70 searched",
+      "quote": "",
+      "notes": "Read 25 Del. C. ch. 51 subch. I-II, 53, 55, 57, 59, 70 on delcode.delaware.gov 2026-12-10. 5106(d): 'the landlord or tenant may terminate the rental agreement by giving the other party a minimum of 60 days' written notice'; 5106(c) end of term: 'A tenant may terminate a rental agreement by giving a minimum of 60 days' written notice prior to the expiration of the term'. Only co-tenant rule found, § 5125 (surrender of keys): '(c) If there is more than 1 tenant on the lease, possession is considered to have been returned to the landlord only when all tenants on the lease have complied with the key surrender procedure set forth in the lease, or as provided in subsection (d) of this section.' (d) applies 'If the lease does not provide a clear procedure for the surrender of keys, and the landlord has not provided written instructions'. This governs when possession is returned, not whether one tenant's notice ends the tenancy; rule stays SILENT. 5316 (victims) separate topic."
     }
   },
   "FL": {
@@ -566,6 +650,14 @@ module.exports = {
       "cite": "Fla. Stat. § 83.575(1); § 501.165",
       "quote": "the landlord provides written notice to the tenant specifying the tenant's obligations under the notification provision",
       "rowId": "edu-automatic-renewal-fl"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Fla. Stat. §§ 83.57, 83.575, 83.49(5); ch. 83 part II searched",
+      "quote": "",
+      "notes": "Read Fla. Stat. ch. 83 (whole chapter, leg.state.fl.us) 2026-12-10. 83.57: 'A tenancy without a specific duration ... may be terminated by either party giving written notice'. 83.575: lease may require 30-60 days' notice at the end of a specific term. 83.49(5): 'any tenant who vacates or abandons ... must give at least 7 days' written notice' to the landlord (for the deposit). Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: nothing on co-tenants' notice or who signs. SILENT."
     }
   },
   "GA": {
@@ -610,6 +702,14 @@ module.exports = {
       "cite": "O.C.G.A. § 13-12-1(4); § 13-12-2; § 13-12-3(a)",
       "quote": "\"Service contract\" means a written contract for the performance of services for a specified period of time.",
       "rowId": "edu-automatic-renewal-ga"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "O.C.G.A. § 44-7-7",
+      "quote": "Sixty days’ notice from the landlord or 30 days’ notice from the tenant is necessary to terminate a tenancy at will.",
+      "notes": "Read in Chrome by Claude Code 2026-12-10 on Lexis (gacode): § 44-7-7 and its annotations searched for co-tenant, joint and spouse wording; none."
     }
   },
   "GU": {
@@ -663,6 +763,14 @@ module.exports = {
       "cite": "18 GCA § 51105",
       "quote": "the parties are presumed to have renewed the hiring on the same terms and for the same time, not exceeding one month when the rent is payable monthly, not in any case one year",
       "rowId": "edu-automatic-renewal-gu"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Guam law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Guam law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "18 GCA §§ 51104, 51105, 51106; 21 GCA Chapter 48",
+      "quote": "",
+      "notes": "Read 2026-12-10 (Compiler of Laws PDFs). 18 GCA § 51106: a hiring for an unspecified term 'is deemed to be renewed ... unless one of the parties gives notice to the other of his intention to terminate the same, at least as long before the expiration thereof as the term of the hiring itself, not exceeding one month'; § 51104 monthly presumption. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of 18 GCA ch. 51 and 21 GCA ch. 48 (Residential Landlord and Tenant Act): only rules 'apply to all tenants' and a weatherhead repair deduction by 'each tenant'. No co-tenant notice rule."
     }
   },
   "HI": {
@@ -718,6 +826,14 @@ module.exports = {
       "cite": "HRS § 481-9.5(a)-(k); § 480-1",
       "quote": "sent to the consumer no less than thirty days and no more than sixty days before the date upon which the consumer shall respond",
       "rowId": "edu-automatic-renewal-hi"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "HRS § 521-71(a)-(e); chapter 521 searched",
+      "quote": "",
+      "notes": "Read HRS chapter 521 from the official capitol.hawaii.gov pages in the saved corpus ~/hawaii-corpus-saved/corpus-HI-20261017.zip (crawled 2026-10-17; the site refused shell requests in November). 521-71(b): 'When the tenancy is month-to-month the tenant may terminate the rental agreement by notifying the landlord, in writing, at least twenty-eight days in advance'. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: nothing on co-tenants' notice or who signs. SILENT."
     }
   },
   "IA": {
@@ -773,6 +889,14 @@ module.exports = {
       "cite": "Iowa Code § 562A.34(3); Iowa Code § 562A.11(1)(a)",
       "quote": "at least thirty days prior to the end of the first or subsequent term of the tenancy specified in the notice",
       "rowId": "edu-automatic-renewal-ia"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Iowa Code § 562A.34(1)-(3); ch. 562A and ch. 562 searched",
+      "quote": "",
+      "notes": "Read Iowa Code ch. 562A (2026) and 562 PDFs on legis.iowa.gov 2026-12-10. 562A.34(2): 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty days prior to the periodic rental date'; (3) same for a longer term, 30 days before its end. Only co-tenant wording: 562A.8 and 562A.29A, a landlord's notice delivered with a signed acknowledgment by a resident 18 or older 'shall be deemed to provide notice to all tenants of the dwelling unit' (landlord-to-tenant delivery only, not a tenant's notice). SILENT."
     }
   },
   "ID": {
@@ -820,6 +944,14 @@ module.exports = {
       "cite": "Idaho Code § 48-603G; § 55-208; § 55-304(2)",
       "quote": "at least thirty (30) days and no more than sixty (60) days in advance",
       "rowId": "edu-automatic-renewal-id"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Idaho Code § 55-208(2)",
+      "quote": "",
+      "notes": "Read 55-208 on legislature.idaho.gov 2026-12-10: a tenancy at will may be terminated '(2) By the tenant giving notice in writing to the landlord that the tenant will be vacating the premises'. No co-tenant wording. Absence scoped to 55-208 (the tenant-notice section) and the leads in the library. SILENT."
     }
   },
   "IL": {
@@ -862,6 +994,14 @@ module.exports = {
       "cite": "815 ILCS 601/5; 601/10(a), (b), (b-5); 601/15",
       "quote": "Written notice shall be provided to the consumer no less than 30 days and no more than 60 days before the cancellation deadline pursuant to the automatic renewal offer terms.",
       "rowId": "edu-automatic-renewal-il"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "735 ILCS 5/9-205, 5/9-207, 5/9-209 (art. IX saved copy searched)",
+      "quote": "",
+      "notes": "Read 9-205, 9-207, 9-209 on the General Assembly's file repository ftp.ilga.gov 2026-12-10 (cert chain completed with Sectigo's published intermediate, per repo notes). 9-207 sets only the landlord's notice ('the landlord may terminate the tenancy by 30 days' notice'); no statute sets the tenant's notice. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: nothing on co-tenants. SILENT."
     }
   },
   "IN": {
@@ -903,7 +1043,15 @@ module.exports = {
       "rowId": "edu-actual-notice-method-in"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Ind. Code §§ 32-31-1-1, 32-31-1-4; art. 32-31 searched",
+      "quote": "",
+      "notes": "Read IC title 32 article 31 (2026) from iga.in.gov 2026-12-10 by an in-page fetch in Chrome (the site is a JavaScript app; plain requests return only the shell). 32-31-1-4(b): 'Notice to the tenant equal to the interval between the periods is sufficient to determine a tenancy'; no statute sets a tenant's notice. Searched art. 31 for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: hits only 32-31-8.5 (services 'to all tenants on an equal basis') and 32-31-9-13 (victim release: deposit accounting 'after the tenancy of all tenants has terminated', separate topic). SILENT."
+    }
   },
   "KS": {
     "monthly": {
@@ -951,6 +1099,14 @@ module.exports = {
       "cite": "K.S.A. 58-2570(e)",
       "quote": "a tenant's signature on such document shall not bind the tenant to any additional terms that are not contained in the rental agreement.",
       "rowId": "edu-automatic-renewal-ks"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "K.S.A. 58-2570(a)-(b), (e); 58-2540 to 58-2573 searched",
+      "quote": "",
+      "notes": "Read K.S.A. 58-2540 to 58-2573 on ksrevisor.gov 2026-12-10. 58-2570(b): 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other party'. 58-2570(e) concerns a landlord-provided form that 'if signed by the landlord or tenant or both, would constitute the tenant's written notice' and contains extra terms (must carry the bold warning); not a co-tenant rule. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: only rules for 'all tenants' and a case annotation in 58-2555 on cotenant damage liability (case law, not on notice). SILENT."
     }
   },
   "KY": {
@@ -1006,6 +1162,14 @@ module.exports = {
       "cite": "KRS 365.400; KRS 365.402; KRS 365.404",
       "quote": "a paid subscription, membership, or purchase agreement",
       "rowId": "edu-automatic-renewal-ky"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "KRS 383.695(1)-(3); KRS ch. 383 searched",
+      "quote": "",
+      "notes": "Read KRS chapter 383 from the durable corpus ~/kentucky-corpus-build/corpus-KY-20261119 (official apps.legislature.ky.gov pages, built 2026-11-19). 383.695(2): 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other'. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: nothing on co-tenants' notice or who signs. SILENT."
     }
   },
   "LA": {
@@ -1061,6 +1225,14 @@ module.exports = {
       "cite": "La. R.S. 9:2716; 2026 La. Acts No. 830 (enacting R.S. 51:3301-3305, eff. Jan. 1, 2027)",
       "quote": "Any contract automatically renewed in violation of this Section shall revert to a thirty day renewal contract in accordance with the same terms.",
       "rowId": "edu-automatic-renewal-la"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "La. Civ. Code arts. 2720, 2721, 2727, 2728, 2729",
+      "quote": "",
+      "notes": "Read La. Civ. Code arts. 2712-2729 on legis.la.gov 2026-12-10. Art. 2727: a lease with an indeterminate term 'terminates by notice to that effect given to the other party by the party desiring to terminate the lease'; art. 2729: written notice for an immovable, and 'surrender of possession to the lessor at the time at which notice of termination shall be given under Article 2728 shall constitute notice of termination by the lessee.' Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: nothing on several lessees. SILENT."
     }
   },
   "MA": {
@@ -1117,6 +1289,14 @@ module.exports = {
       "cite": "940 Mass. Code Regs. 38.03, 38.05(2)-(4), (6), 38.09",
       "quote": "Product shall include memberships, subscriptions, and dwelling units available for rent or lease",
       "rowId": "edu-automatic-renewal-rules-ma"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "M.G.L. c. 186, § 12; c. 186 searched",
+      "quote": "",
+      "notes": "Read c. 186 § 12 on malegislature.gov 2026-12-10 (it answered): 'Estates at will may be determined by either party by three months' notice in writing ... or ... equal to the interval between the days of payment or thirty days, whichever is longer.' Searched c. 186 (copy saved 2026-11-20 from malegislature.gov) for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: co-tenant rules only in §§ 23-29 (victims of domestic violence, rape, sexual assault, stalking; § 24(d): 'No other tenant or co-tenant who is a party to the rental agreement shall be released'), a separate topic. SILENT for an ordinary notice."
     }
   },
   "MD": {
@@ -1162,6 +1342,14 @@ module.exports = {
       "cite": "Md. Code Ann., Real Prop. § 8-208(e); § 8-501",
       "quote": "shall have the provision distinctly set apart from any other provision of the lease and provide a space for the written acknowledgment of the tenant's agreement",
       "rowId": "automatic-renewal-md"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Md. Code Ann., Real Prop. § 8-402(c)-(d)",
+      "quote": "",
+      "notes": "Read Real Prop. 8-402 on mgaleg.maryland.gov 2026-12-10. 8-402(c)(3)(i): 'When the tenant shall give notice by parol to the landlord ... at least 30 days before the expiration of the lease or tenancy ... of the intention of the tenant to remove', the landlord need not give written notice (not in Baltimore City). Speaks of 'the tenant' only; no co-tenant or signature wording. SILENT."
     }
   },
   "ME": {
@@ -1206,7 +1394,15 @@ module.exports = {
       "rowId": "edu-electronic-records-me"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "14 M.R.S. § 6002(1); § 6001",
+      "quote": "",
+      "notes": "Read 14 M.R.S. 6001 and 6002 on legislature.maine.gov 2026-12-10. 6002: 'Tenancies at will must be terminated by either party by a minimum of 30 days' notice ... in writing'. No co-tenant wording. Absence scoped to these sections. SILENT."
+    }
   },
   "MI": {
     "monthly": {
@@ -1254,6 +1450,14 @@ module.exports = {
       "cite": "Mich. Comp. Laws § 554.633(1)(l), (3)",
       "quote": "Provides that a lessor may alter a provision of the rental agreement after its commencement without the written consent of the tenant",
       "rowId": "edu-no-automatic-renewal-rule-mi"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "MCL 554.134(1), (3)",
+      "quote": "",
+      "notes": "Read MCL 554.134 on legislature.mi.gov 2026-12-10: 'an estate at will or by sufferance may be terminated by either party by giving 1 month's notice to the other party.' No co-tenant wording. Absence scoped to 554.134. SILENT."
     }
   },
   "MN": {
@@ -1302,6 +1506,14 @@ module.exports = {
       "cite": "Minn. Stat. §§ 504B.145, 504B.144, 504B.147",
       "quote": "The notice must be served personally or mailed by certified mail at least 15 days, but not more than 30 days prior to the time that the tenant is required to furnish notice of an intention to quit.",
       "rowId": "edu-automatic-renewal-mn"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Minn. Stat. §§ 504B.135, 504B.145, 504B.147; ch. 504B searched",
+      "quote": "",
+      "notes": "Read Minn. Stat. ch. 504B (full chapter, revisor.mn.gov) 2026-12-10. 504B.135: 'A tenancy at will may be terminated by either party by giving notice in writing.' Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: co-tenant rules only for special grounds: 504B.206 (victim: lease ends for all remaining tenants, separate topic), 504B.265 (death: 'if there is more than one tenant, upon the death of all tenants'), 504B.266 (infirmity: 'if there is more than one tenant, one of the tenants has'). None governs an ordinary notice to end a periodic tenancy. SILENT."
     }
   },
   "MO": {
@@ -1351,7 +1563,15 @@ module.exports = {
       "quote": "unless the statutes expressly direct a different method of service, the delivery of a true copy of the notice to the person intended to be notified, or the leaving of a copy at his usual place of abode with some member of his family over the age of fifteen years, constitutes a valid and sufficient service of the notice",
       "rowId": "edu-notice-service-mo"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Mo. Rev. Stat. §§ 441.050, 441.060(3)-(4), 441.070",
+      "quote": "",
+      "notes": "Read 441.005, 441.040, 441.050, 441.060, 441.070 on revisor.mo.gov 2026-12-10. 441.060(4)(1): 'the landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other party'; (3) unwritten tenancies 'may be terminated by either party thereto, or the party's agent'. No co-tenant wording. SILENT."
+    }
   },
   "MP": {
     "monthly": {
@@ -1400,6 +1620,14 @@ module.exports = {
       "cite": "2 CMC § 4912; N.M.I. Const. art. XII, § 3; 4 CMC § 5142(c)",
       "quote": "leasehold interests of more than fifty-five years including renewal rights",
       "rowId": "edu-automatic-renewal-mp"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Northern Mariana Islands law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Northern Mariana Islands law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "2 CMC §§ 40202, 40203, 40204",
+      "quote": "",
+      "notes": "Read 2026-12-10 (cnmilaw.gov section PDFs 40202-40204). 2 CMC § 40203: 'Unless otherwise agreed, a tenancy may be terminated by either party giving written notice as follows: ... (c) When the tenancy is from month to month, by giving not less than 15 days' notice prior to the end of any monthly period; and (d) When the tenancy is from week to week, by giving not less than seven days' notice prior to the end of any weekly period.' 'Either party'; no co-tenant wording. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the three sections: none."
     }
   },
   "MS": {
@@ -1444,7 +1672,15 @@ module.exports = {
       "rowId": "edu-electronic-signatures-ms"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Miss. Code Ann. § 89-8-19(2), (3)",
+      "quote": "The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty (30) days prior to the termination date.",
+      "notes": "Read in Chrome by Claude Code 2026-12-10 on Lexis (mscode): § 89-8-19 in full; no co-tenant wording."
+    }
   },
   "MT": {
     "monthly": {
@@ -1500,6 +1736,14 @@ module.exports = {
       "cite": "Mont. Code Ann. § 70-24-205",
       "quote": "If the landlord and tenant fail to establish a default extension period for the lease in the rental agreement and neither party gives a 30-day written notice to the other to terminate the tenancy before the rental agreement's original termination date, the tenancy continues on a month-to-month basis.",
       "rowId": "lease-end-continuation-mt"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Mont. Code Ann. § 70-24-441(1)-(3)",
+      "quote": "",
+      "notes": "Read 70-24-441 (MCA 2025) on mca.legmt.gov 2026-12-10: 'The landlord or the tenant may terminate a month-to-month tenancy by giving to the other ... at least 30 days' notice in writing'. No co-tenant wording. Absence scoped to 70-24-441. SILENT."
     }
   },
   "NC": {
@@ -1546,6 +1790,14 @@ module.exports = {
       "cite": "N.C. Gen. Stat. § 75-41(a), (e)",
       "quote": "For any automatic renewal exceeding 60 days, provide written notice to the consumer by personal delivery, email, or first-class mail, at least 15 days but no earlier than 45 days before the date the contract is to be automatically renewed",
       "rowId": "edu-automatic-renewal-nc"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No North Carolina law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No North Carolina law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "N.C. Gen. Stat. § 42-14; § 42-45(a3); § 42-45.1(c)",
+      "quote": "",
+      "notes": "Read 2026-12-10, Chapter 42 whole (ncleg.gov). § 42-14: 'a tenancy from month to month by a like notice of seven days; a tenancy from week to week, of two days' (no party named, no co-tenant wording). Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of chapter 42: only special rules: § 42-45(a3) (death of a military member on active duty: termination 'shall also terminate the lease obligations of any cotenants who are immediate family members. If the member was a cotenant with a person who is not an immediate family member, then the termination shall relate only to the obligation of the member'); § 42-45.1(c) (DV release: 'if there are any remaining tenants residing in the dwelling unit, the tenancy shall continue for those tenants'). Neither governs an ordinary periodic notice. No statute on who signs a tenant's notice or on co-tenants at the end of a fixed term."
     }
   },
   "ND": {
@@ -1595,6 +1847,14 @@ module.exports = {
       "cite": "N.D.C.C. § 47-16-06.1",
       "quote": "the lessor may not enforce an automatic renewal clause of a lease unless the lessor has notified the lessee in writing, delivered personally or by first-class mail, of the automatic renewal provision, not less than thirty days prior to the expiration date of the current lease. If such notice has not been given, the lease expires, and the terms of the latest lease convert to a month-to-month tenancy.",
       "rowId": "edu-automatic-renewal-notice-nd"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No North Dakota law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No North Dakota law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "N.D.C.C. § 47-16-15; § 47-16-17.1(8)-(9)",
+      "quote": "",
+      "notes": "Read 2026-12-10, chapter 47-16 whole (ndlegis.gov PDF). § 47-16-15(2): 'In tenancies from month to month, and unless the parties have otherwise agreed in writing to a longer notice period or a different notice time, either party may terminate the tenancy by giving at least one calendar month's written notice at any time'; (5) converted month-to-month: either party, last day of a month, one calendar month's notice. 'Either party', no co-tenant wording. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the chapter: only § 47-16-17.1 (DV release; (9) 'Notwithstanding the release of a tenant from a lease agreement under this section, the tenancy continues for any remaining tenants'), limited to that section. No statute on who signs a tenant's notice or on co-tenants at the end of a fixed term."
     }
   },
   "NE": {
@@ -1644,7 +1904,15 @@ module.exports = {
       "quote": "In the case of the landlord, it is: (i) Delivered at the place of business of the landlord through which the rental agreement was made or at any place held out by the landlord as the place for receipt of the communication; or (ii) Delivered by electronic means",
       "rowId": "edu-actual-notice-method-ne"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Neb. Rev. Stat. § 76-1437(1)-(2); §§ 76-1401 to 76-1449 searched",
+      "quote": "",
+      "notes": "Read Neb. Rev. Stat. 76-1401 to 76-1449 on nebraskalegislature.gov 2026-12-10. 76-1437(2): 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other'. Searched for co-tenant/cotenant, joint(ly), one or more tenants, all/each/any tenant, more than one tenant, two or more, jointly and severally, co-lessee: co-tenant only in 76-1431.02 (domestic violence: removing a perpetrator cotenant from the rental agreement, separate topic) and 76-1431.03. SILENT for an ordinary notice."
+    }
   },
   "NH": {
     "monthly": {
@@ -1692,7 +1960,15 @@ module.exports = {
       "quote": "may be served upon the tenant personally or left at his or her last and usual place of abode",
       "rowId": "edu-notice-delivery-methods-nh"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No New Hampshire law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No New Hampshire law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "N.H. Rev. Stat. Ann. § 540:11, I-II; § 540:11-b",
+      "quote": "",
+      "notes": "Read 2026-12-10, RSA ch. 540 and 540-A (merged chapter pages, gc.nh.gov). § 540:11, I: 'A lessee may terminate his or her lease by notice in writing, in the same manner as the lessor'; II: month-to-month 'may be terminated by the lessee upon 30 days notice' (rent through the next rent due date if the dates don't coincide, unless the lease provides otherwise). Singular 'lessee'; nothing on co-lessees. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of both chapters: only § 540:11-b (DV termination; the deposit 'shall remain applied to the rental of the premises until all tenants have vacated', which presupposes others stay but is limited to that section) and 540-A:3 abandonment ('all tenants have physically vacated'; written abandonment notice to 'all tenants'). No statute on who signs a tenant's notice or on co-tenants at the end of a fixed term."
+    }
   },
   "NJ": {
     "monthly": {
@@ -1731,7 +2007,15 @@ module.exports = {
       "rowId": "edu-electronic-notices-nj"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No New Jersey law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No New Jersey law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "N.J.S.A. 2A:18-56; N.J.S.A. 2A:42-5; N.J.S.A. 46:8-9 to 46:8-9.7",
+      "quote": "",
+      "notes": "Read 2026-12-10 from the Legislature's statutes text file (STATUTES-TEXT.zip, last-modified 2026-12-10, SHA-256 a47530154f87d25d602915187d251417ace51bf626e4891b88fd889027b143d9). No statute sets a residential tenant's periodic notice: 2A:18-56(b) is the landlord's one month's notice to quit as a prerequisite to judgment; 2A:42-5 (a tenant who gives 'notice of his intention to quit' and does not deliver possession owes double rent) uses the singular tenant. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of 2A:18-53 to 2A:18-84 and 2A:42 and 46:8: the only co-tenant rules are special: 46:8-9.7(c) (a domestic violence victim's termination: 'those co-tenants' lease also terminates', notwithstanding the Anti-Eviction Act; co-tenants may get a new lease at the landlord's option or hold over if permitted) and 46:8-9.1 (death termination by 'the surviving spouse in the event that such lease was executed jointly by husband and wife'). Neither governs an ordinary periodic notice. No statute on who signs a tenant's notice or on co-tenants at a fixed term's end."
+    }
   },
   "NM": {
     "monthly": {
@@ -1781,7 +2065,15 @@ module.exports = {
       "quote": "when it is mailed or otherwise delivered at the place of business of the owner through which the rental agreement was made or at any place held out by him as the place for receipt of the communication",
       "rowId": "edu-notice-service-nm"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No New Mexico law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No New Mexico law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "NMSA 1978, § 47-8-37(A)-(B); § 47-8-3(R)",
+      "quote": "",
+      "notes": "nmonesource.com refuses the shell (403), so read from the official 2026 NMSA chapter 47 PDF already saved from nmonesource on 2026-11-30 (the copy an earlier brief designated as the official compilation). § 47-8-37(A)-(B): 'The owner or the resident may terminate a month-to-month residency by a written notice given to the other at least thirty days prior to the periodic rental date specified in the notice' (week-to-week, seven days). § 47-8-3(R): 'resident' means a person entitled pursuant to a rental agreement to occupy a dwelling unit. Annotations to 47-8-37 (Baker v. Storie; T.W.I.W., Inc. v. Rhudy; Bruce v. Attaway) do not address co-tenants. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) (cotenant, resident variants) of chapter 47 whole: no co-tenant or multiple-resident notice rule in article 8 (hits are co-ownership, condominium and A.L.R. references, incl. 'Lease to two or more as creating a tenancy in common or a joint tenancy, 113 A.L.R. 573', secondary). Not re-read live today; if the caller wants a live read, it is nmonesource in Chrome."
+    }
   },
   "NV": {
     "monthly": {
@@ -1828,7 +2120,15 @@ module.exports = {
       "quote": "may be delivered or mailed to the place of business of the landlord designated in the rental agreement or to any place held out by the landlord as the place for the receipt of rental payments from the tenant and are effective from the date of delivery or mailing",
       "rowId": "edu-actual-notice-method-nv"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Nevada law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Nevada law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "NRS 40.251(1)(a)-(b); NRS 118A.170; NRS 118A.340; NRS 118A.345",
+      "quote": "",
+      "notes": "Read 2026-12-10 from leg.state.nv.us: NRS 40.251 (periodic notice: 7 days week-to-week, 30 days other periodic; framed as the tenant's unlawful detainer after notice, no co-tenant wording); NRS 118A.170 ('Tenant' means a person entitled under a rental agreement to occupy a dwelling unit to the exclusion of others). Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of NRS ch. 118A and ch. 40 whole: the only cotenant provisions are special early-termination rights: NRS 118A.340 (a tenant needing relocation for a physical or mental condition 'may terminate the lease' on 30 days' written notice within 60 days after relocating, and a cotenant may also terminate if the cotenant became a tenant before the relocating tenant signed and is 60 or older or disabled, or became a tenant on or after that date; 118A.340(4): no landlord right to terminate solely because one tenant dies) and NRS 118A.345 (DV etc.: 'the tenant or any cotenant may terminate the rental agreement'; (5) the terminating tenant liable only through termination, 'if solely or jointly liable'). Neither says whether the agreement ends for the other tenants (for the courts); neither addresses an ordinary periodic notice. No statute on who signs a tenant's notice or on co-tenants at the end of a fixed term."
+    }
   },
   "NY": {
     "monthly": {
@@ -1873,6 +2173,14 @@ module.exports = {
       "cite": "N.Y. Gen. Oblig. Law § 5-905",
       "quote": "No provision of a lease of any real property or premises which states that the term thereof shall be deemed renewed for a specified additional period of time unless the tenant gives notice to the lessor of his intention to quit the premises at the expiration of such term shall be operative unless the lessor, at least fifteen days and not more than thirty days previous to the time specified for the furnishing of such notice to him, shall give to the tenant written notice, served personally or by registered or certified mail, calling the attention of the tenant to the existence of such provision in the lease.",
       "rowId": "auto-renewal-ny"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No New York law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No New York law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "N.Y. Real Prop. Law § 232-b; § 232-a; § 236-a; § 235-f",
+      "quote": "",
+      "notes": "nysenate.gov served the text to a plain request 2026-12-10 (no workaround). § 232-b (outside New York City): a monthly tenancy 'may be terminated by the tenant or for a tenancy other than a residential tenancy the landlord, upon the tenant's or non-residential landlord's notifying the landlord or non-residential tenant at least one month before the expiration of the term of the tenant's election to terminate; provided, however, that no notification shall be necessary to terminate a tenancy for a definite term.' Singular 'the tenant'; nothing on co-tenants. § 232-a (New York City) addresses only the landlord's notice; no statute read sets a NYC tenant's notice. § 236-a (estate of a deceased tenant may terminate): 'Such termination option shall be accompanied by the written consent thereto of any co-tenant or guarantor of such lease' (death only; § 236 the same for an estate's request to assign or sublet). § 235-f (roommate law) covers occupancy, not notice. RPL § 227-c (DV) keeps co-tenants unless they consent (library rows, read in Chrome 2026-12-05). Not searched: the whole RPL and GOL by keyword (no bulk text reachable by plain request). No statute found on who signs an ordinary tenant's notice or on co-tenants at the end of a fixed term."
     }
   },
   "OH": {
@@ -1913,7 +2221,15 @@ module.exports = {
       "rowId": "edu-electronic-notice-regime-oh"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Ohio law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Ohio law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "Ohio Rev. Code § 5321.17(A)-(B)",
+      "quote": "",
+      "notes": "Read 2026-12-10, chapter 5321 whole (codes.ohio.gov). § 5321.17(B): 'the landlord or the tenant may terminate or fail to renew a month-to-month tenancy by notice given the other at least thirty days prior to the periodic rental date'; (A) week-to-week seven days. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of chapter 5321: none. No statute on co-tenants and notice, who signs, or a fixed term's end."
+    }
   },
   "OK": {
     "monthly": {
@@ -1963,7 +2279,15 @@ module.exports = {
       "quote": "The written notice, required by the Oklahoma Residential Landlord and Tenant Act, to terminate any tenancy shall be served on the tenant or landlord personally unless otherwise specified by law.",
       "rowId": "edu-notice-service-ok"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Oklahoma law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Oklahoma law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "Okla. Stat. tit. 41, § 111(A)-(C), (E); § 102",
+      "quote": "",
+      "notes": "OSCN (oscn.net DeliverDocument) returned a Cloudflare Turnstile human check 2026-12-10, so not used. Read instead from the Legislature's own complete Title 41 file (oklegislature.gov, os41.rtf, fetched 2026-12-10). § 111(A): 'when the tenancy is month-to-month or tenancy at will, the landlord or tenant may terminate the tenancy provided the landlord or tenant gives a written notice to the other at least thirty (30) days before the date upon which the termination is to become effective'; (B) less than month-to-month, seven days; (C) 'a tenancy for a definite term expires on the ending date thereof without notice'; (E) service 'on the tenant or landlord personally unless otherwise specified by law'. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of Title 41 whole: hits only §§ 20-21 (co-owners' contribution and rents) and § 102 'Owner' (jointly or severally). No co-tenant notice rule."
+    }
   },
   "OR": {
     "monthly": {
@@ -2019,6 +2343,14 @@ module.exports = {
       "cite": "ORS 90.427(4)(c); ORS 90.245(1)(a)",
       "quote": "the fixed term tenancy becomes a month-to-month tenancy upon the expiration of the fixed term, unless",
       "rowId": "edu-automatic-renewal-or"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Oregon law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Oregon law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "ORS 90.427(1)(a), (2), (3)(a); ORS 90.456",
+      "quote": "",
+      "notes": "Read 2026-12-10, ORS chapter 90 whole (oregonlegislature.gov). ORS 90.427(3)(a): 'At any time during the tenancy, the tenant may terminate the tenancy by giving the landlord notice in writing not less than 30 days prior to the date designated in the notice'; (2) week-to-week 10 days' written notice. 90.427(1)(a) defines first year of occupancy by 'any of the tenants' (landlord-side timing only). Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) plus 'remaining tenants' of chapter 90: only DV rules: 90.445 (perpetrator removed; protection for remaining tenants) and 90.456 ('if there are any remaining tenants of the dwelling unit, the tenancy shall continue for those tenants' after a victim's release under 90.453 or a perpetrator's exclusion). Neither governs an ordinary periodic notice. No statute on who signs a tenant's notice or co-tenants at a fixed term's end."
     }
   },
   "PA": {
@@ -2055,7 +2387,15 @@ module.exports = {
       "rowId": "edu-electronic-transactions-pa"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "68 P.S. § 250.501 (Landlord and Tenant Act of 1951 § 501)",
+      "quote": "A landlord desirous of repossessing real property from a tenant ... may notify, in writing, the tenant to remove from the same at the expiration of the time specified in the notice",
+      "notes": "Read in Chrome by Claude Code 2026-12-10 on palegis.us (1951 Act 20, whole act searched for co-tenant, joint, all tenants, each tenant, more than one, two or more, tenants): § 501 sets only the landlord's notice to quit; no co-tenant wording anywhere in the act."
+    }
   },
   "PR": {
     "monthly": {
@@ -2107,6 +2447,14 @@ module.exports = {
       "cite": "P.R. Civ. Code art. 1249(f) (31 L.P.R.A. § 9803); art. 1335",
       "quote": "(f) la que, ante el silencio del adherente, prorroga o renueva un contrato de duración determinada",
       "rowId": "edu-automatic-renewal-pr"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Puerto Rico law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Puerto Rico law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "P.R. Civ. Code arts. 1333, 1335, 1337 (31 L.P.R.A. §§ 10103, 10105, 10107)",
+      "quote": "",
+      "notes": "Read 2026-12-10 from the signed text of Ley 55-2020 (Código Civil de Puerto Rico 2020) on the Legislature's SUTRA system; OGP's consolidation (bvirtualogp.pr.gov) not used (unreachable in earlier passes), so later amendments are not reflected. Art. 1335: 'Llegado el plazo convenido en el arrendamiento, este continúa en los mismos términos contratados hasta que cualquiera de las partes notifique a la otra su voluntad de resolver el contrato' ['When the agreed term arrives, the lease continues on the same terms until either of the parties notifies the other of its will to end the contract']. 'Parte' is a side of the contract; the article doesn't say whether one of several co-tenants is a 'party' who can end it for the others (for the courts). Art. 1337 ('Concurrencia de arrendatarios') is about a property leased separately to competing lessees, not co-tenants. Searched the lease chapter (arts. 1331-1350) and the whole text for coarrendatario, varios arrendatarios, más de un arrendatario, todos los arrendatarios, cada arrendatario: none. Art. 1093 presumes a joint debt divided unless solidarity is express (liability, not notice)."
     }
   },
   "RI": {
@@ -2157,7 +2505,15 @@ module.exports = {
       "quote": "It is delivered in hand or sent by first class mail to him or her at a place held out by him or her as the place for receipt of the communication, or in the absence of such designation, to his or her last known place of residence",
       "rowId": "edu-notice-delivery-methods-ri"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Rhode Island law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Rhode Island law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "R.I. Gen. Laws § 34-18-37(a)-(c)",
+      "quote": "",
+      "notes": "Read 2026-12-10 (webserver.rilegislature.gov). § 34-18-37(b): 'The landlord or the tenant may terminate a month-to-month tenancy or any periodic tenancy for more than a month or less than a year by a written notice, in a form substantially similar to that provided in § 34-18-56(c), delivered to the other at least thirty (30) days before the date specified in the notice'; (a) week-to-week ten days; (c) year-to-year three months. No co-tenant wording. Scope: the section itself and the chapter index (headings) read; the chapter's 60-odd section pages were not keyword-searched one by one; library rows (VERIFIED) record no co-tenant notice rule."
+    }
   },
   "SC": {
     "monthly": {
@@ -2207,7 +2563,15 @@ module.exports = {
       "quote": "in the case of the landlord, it is delivered at the place of business of the landlord through which the rental agreement was made or at any place held out by the landlord as the place for receipt of the communication",
       "rowId": "edu-written-notice-required-sc"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No South Carolina law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No South Carolina law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "S.C. Code Ann. § 27-40-770(a)-(b); § 27-40-350(C)",
+      "quote": "",
+      "notes": "Read 2026-12-10, chapter 27-40 whole (scstatehouse.gov). § 27-40-770(b): 'The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty days before the termination date specified in the notice'; (a) week-to-week seven days. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the chapter: only § 27-40-350(C) (DV protected tenant: 'Any cotenants on the lease with the protected tenant shall remain responsible for the full rent for the balance of the term'), limited to that section. No statute on who signs a tenant's notice or co-tenants at a fixed term's end."
+    }
   },
   "SD": {
     "monthly": {
@@ -2250,7 +2614,15 @@ module.exports = {
       "rowId": "edu-electronic-notices-sd"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No South Dakota law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No South Dakota law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "SDCL 43-32-4; SDCL 43-32-13; SDCL 43-32-15",
+      "quote": "",
+      "notes": "Read 2026-12-10 (sdlegislature.gov section pages 43-32-4, -13, -14, -15, -19.2 and the chapter 43-32 heading index). § 43-32-15: a hiring for an unspecified term 'is deemed to be renewed ... unless one of the parties gives notice to the other of his intention to terminate the same at least as long before the expiration thereof as the term of the hiring itself, not exceeding one month'; § 43-32-13: tenant may terminate on a landlord's modification notice. 'One of the parties': no co-tenant wording. Heading index of 43-32 shows no co-tenant section (43-32-19.1 DV, 43-32-23 termination at pleasure on death or incapacity of a party). The chapter's sections were not all opened one by one; library rows record no co-tenant notice rule."
+    }
   },
   "TN": {
     "monthly": {
@@ -2302,6 +2674,14 @@ module.exports = {
       "cite": "Tenn. Code Ann. § 47-18-133(a), (b), (d), (f)(2)",
       "quote": "A business that makes an automatic renewal offer or continuous service offer to a consumer in this state shall",
       "rowId": "edu-automatic-renewal-tn"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "Tenn. Code Ann. § 66-28-512(a), (b); § 66-7-109",
+      "quote": "The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty (30) days prior to the periodic rental date specified in the notice.",
+      "notes": "Read in Chrome by Claude Code 2026-12-10 on Lexis (tncode): § 66-28-512 and § 66-7-109 (the landlord's notices) in full; no co-tenant wording."
     }
   },
   "TX": {
@@ -2345,7 +2725,15 @@ module.exports = {
       "rowId": "edu-electronic-notices-tx"
     },
     "methods": null,
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Texas law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Texas law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "Tex. Prop. Code § 91.001(a)-(e); § 92.012(d)",
+      "quote": "",
+      "notes": "statutes.capitol.texas.gov served only its app shell to a plain request; the same official Texas Legislature statute files are served from tcss.legis.texas.gov (linked by the site), read 2026-12-10, chapters 91 and 92 whole. § 91.001(a): 'A monthly tenancy or a tenancy from month to month may be terminated by the tenant or the landlord giving notice of termination to the other'; (b) later of the day in the notice or one month after it's given; (e) not if the parties agreed in a signed instrument on a different period or no notice. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of chapters 91-92: § 92.001(1) dwelling rented 'under a single lease to one or more tenants'; § 92.012(d) ('If there is more than one tenant on a lease, the landlord is not required under this section to send notices to the primary residence of more than one tenant', the landlord's notices only); § 92.016(c-1) DV by a cotenant; § 92.024 lease copies when more than one tenant. None says whether one tenant's notice ends the tenancy for the others."
+    }
   },
   "UT": {
     "monthly": {
@@ -2389,6 +2777,14 @@ module.exports = {
       "cite": "Utah Code Ann. §§ 13-70-201(3)(f), 13-70-101(4); § 15-10-102(5)(b)(ii)",
       "quote": "'Rental agreement' means any agreement, written or oral, which establishes or modifies the terms, conditions, rules, or any other provisions regarding the use or occupancy of real property for residential or commercial purposes.",
       "rowId": "edu-no-automatic-renewal-rule-ut"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Utah law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Utah law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "Utah Code Ann. § 78B-6-802(1)(a)-(b); Title 57, Chapter 22",
+      "quote": "",
+      "notes": "Read 2026-12-10 (le.utah.gov): § 78B-6-802 (effective 5/6/2026) is the landlord's side: a periodic tenant is in unlawful detainer after the owner serves notice 15 calendar days or more before the end of a period; (1)(a) a specified term ends 'without notice'. No Utah statute sets a tenant's periodic notice. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the Utah Fit Premises Act (ch. 57-22 PDF) and chapter 78B-6 PDF: no co-tenant rule on notice (78B-6 hits are partition and co-owners)."
     }
   },
   "VA": {
@@ -2444,6 +2840,14 @@ module.exports = {
       "cite": "Va. Code Ann. § 55.1-1204(A), (K); § 59.1-207.46(E)",
       "quote": "Such notices shall be provided to the tenant no less than 60 days prior to the end of the rental agreement term.",
       "rowId": "edu-automatic-renewal-va"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Virginia law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Virginia law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "Va. Code Ann. § 55.1-1253(A); § 55.1-1236(E); § 55.1-1226(B)",
+      "quote": "",
+      "notes": "Read 2026-12-10, VRLTA chapter 12 whole (law.lis.virginia.gov). § 55.1-1253(A): 'The landlord or the tenant may terminate a month-to-month tenancy by serving a written notice on the other at least 30 days prior to the next rent due date, unless the rental agreement provides for a different notice period'; week-to-week seven days before the next rent due date. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the chapter: § 55.1-1226(B) (more than one tenant: one deposit check payable to all, unless each agrees otherwise in writing); § 55.1-1236(E) (DV early termination: 'Any co-tenants on the lease with the victim shall remain responsible for the rent for the balance of the term'); lock-change sections. None governs an ordinary periodic notice by one co-tenant."
     }
   },
   "VI": {
@@ -2491,6 +2895,14 @@ module.exports = {
       "cite": "12A V.I.C. §§ 252, 258(b), 259(c); 28 V.I.C. § 242",
       "quote": "Real estate transactions, including title insurance policies, are excluded from this chapter, except that real estate leases for residential purposes are included.",
       "rowId": "edu-no-automatic-renewal-rule-vi"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No law here says whether one tenant's notice ends a month-to-month or week-to-week tenancy for the other tenants on the lease. To be safe, get written notice from every tenant, or each tenant's written agreement, before you treat the tenancy as ended for everyone.",
+      "tenantText": "No law here says whether your notice alone ends the rental for the other tenants on your lease. To be safe, have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord before you give notice.",
+      "cite": "28 V.I.C. § 752",
+      "quote": "All estates at will or by sufferance may be terminated by either party, by three months' notice in writing given by the other party.",
+      "notes": "Read in Chrome by Claude Code 2026-12-10 on Lexis (vicode, current through Act 9046, Oct. 25, 2025): § 752; no co-tenant wording."
     }
   },
   "VT": {
@@ -2544,6 +2956,14 @@ module.exports = {
       "cite": "9 V.S.A. § 2454a(a)-(c); § 2451a(2)",
       "quote": "A contract between a consumer and a seller or a lessor with an initial term of one year or longer that renews for a subsequent term that is longer than one month shall not renew automatically unless:",
       "rowId": "edu-automatic-renewal-vt"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Vermont law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Vermont law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "9 V.S.A. § 4456(d); § 4451(1); § 4467(e)",
+      "quote": "",
+      "notes": "Read 2026-12-10, 9 V.S.A. chapter 137 whole. § 4456(d): 'Unless inconsistent with a written rental agreement or otherwise provided by law, a tenant may terminate a tenancy by actual notice given to the landlord at least one rental payment period prior to the termination date specified in the notice'; § 4451(1) 'actual notice' = receipt of written notice hand-delivered or mailed. § 4467 is the landlord's notices. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the chapter: only § 4473 (DV lock change: a key to the new locks to each tenant except the perpetrator). No co-tenant notice rule."
     }
   },
   "WA": {
@@ -2594,6 +3014,14 @@ module.exports = {
       "cite": "RCW 59.18.650(1)(b)-(d), (1)(f)",
       "quote": "Upon the end date of the tenancy of a specified period, the tenancy becomes a month-to-month tenancy",
       "rowId": "lease-end-continuation-wa"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Washington law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Washington law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "RCW 59.18.200(1)(a)-(b); RCW 59.18.585(1)",
+      "quote": "",
+      "notes": "Read 2026-12-10, chapter 59.18 whole (app.leg.wa.gov). RCW 59.18.200(1)(a): a periodic tenancy 'shall end by written notice of 20 days or more, preceding the end of any of the months or periods of tenancy, given by the tenant to the landlord' (the page shows the version effective January 1, 2028 with the same tenant sentence); (1)(b) armed forces shorter notice. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the chapter: RCW 59.18.065 (executed copy to 'each tenant who signs'), 59.18.130 ('Each tenant shall pay the rental amount'), 59.18.585(1) (lock change on a court order excluding 'one or more cotenants'; 'This section does not release a cotenant, other than a household member who is the victim ... from liability'). None says whether one tenant's notice ends the tenancy for the others."
     }
   },
   "WI": {
@@ -2648,6 +3076,14 @@ module.exports = {
       "cite": "Wis. Stat. § 704.15; Wis. Admin. Code ATCP § 134.09(3)",
       "quote": "is not enforceable against the tenant unless the lessor, at least 15 days but not more than 30 days prior to the time specified for the giving of such notice to the lessor, gives to the tenant written notice in the same manner as specified in s. 704.21 calling the attention of the tenant to the existence of the provision",
       "rowId": "auto-renewal-wi"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Wisconsin law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement. A notice you give to one tenant counts as given to all of them, but the law doesn't say the same about a notice one tenant gives you.",
+      "tenantText": "No Wisconsin law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first. A notice your landlord gives to one tenant counts as given to all of you.",
+      "cite": "Wis. Stat. § 704.19(2); § 704.21(2), (4)",
+      "quote": "",
+      "notes": "Read 2026-12-10, chapter 704 whole (docs.legis.wisconsin.gov PDF). § 704.19(2)(a): a periodic tenancy 'can be terminated by either the landlord or the tenant only by giving to the other party written notice complying with this section' unless another method was expressly agreed and proved, surrender, or sub. (6). § 704.21(4) 'NOTICE TO ONE OF SEVERAL PARTIES. If there are 2 or more landlords or 2 or more cotenants of the same premises, notice given to one is deemed to be given to the others also.' That rule settles RECEIPT (a notice given to one cotenant, or by a tenant to one of several landlords, counts as given to all); it does not say whether a notice given BY one cotenant binds or ends the tenancy of the others, so the giving question stays SILENT (for the courts). Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of the chapter: also § 704.16 (DV: 'his or her tenancy' ends; co-tenants not addressed)."
     }
   },
   "WV": {
@@ -2697,7 +3133,15 @@ module.exports = {
       "quote": "When it is by the tenant, it may be served upon anyone who at the time owns the premises in whole or in part, or the agent of such owner, or according to the common law.",
       "rowId": "edu-notice-delivery-wv"
     },
-    "autoRenewal": null
+    "autoRenewal": null,
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No West Virginia law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No West Virginia law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "W. Va. Code § 37-6-5",
+      "quote": "",
+      "notes": "Read from the durable official corpus built from code.wvlegislature.gov 2026-11-20 (chapters 37 and 55). § 37-6-5: 'A periodic tenancy, in which the period is less than one year, may be terminated by like notice [in writing], or by notice for one full period before the end of any period ... When it is by the tenant, it may be served upon anyone who at the time owns the premises in whole or in part, or the agent of such owner'; not applicable where a special agreement fixes another period or no notice, 'nor shall notice be necessary from or to a tenant whose term is to end at a certain time.' Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of chapters 37 and 55: co-owner (tenant in common, joint tenant) rules only. No co-tenant notice rule."
+    }
   },
   "WY": {
     "monthly": {
@@ -2738,6 +3182,14 @@ module.exports = {
       "cite": "Wyo. Stat. Ann. §§ 34-2-128, 34-2-129",
       "quote": "No lease which shall have expired by its own limitation shall be again renewed except by express contract in writing, signed by the parties thereto",
       "rowId": "edu-automatic-renewal-wy"
+    },
+    "coTenant": {
+      "rule": "SILENT",
+      "text": "No Wyoming law says whether one tenant's notice to end a month-to-month or week-to-week tenancy ends it for the other tenants too. Before treating the tenancy as ended for everyone, get written notice from every tenant, or each tenant's written agreement.",
+      "tenantText": "No Wyoming law says whether your notice alone ends the tenancy for the other tenants on your lease. Have every tenant who is moving out sign the notice. If a tenant is staying, talk with your landlord first.",
+      "cite": "Wyo. Stat. Ann. §§ 1-21-1001 to 1-21-1003, 1-21-1201 to 1-21-1211; Title 34",
+      "quote": "",
+      "notes": "Read 2026-12-10 (wyoleg.gov Title 1 and Title 34 PDFs). Wyoming has no statute setting a periodic tenancy notice for either side (searches 'month to month', 'periodic tenanc', 'tenancy at will' in both titles: no hits); 1-21-1003 is the 3-day notice to quit before forcible entry and detainer; 1-21-1201(a)(iii) 'Renter' means any person entitled under a rental agreement to occupy a residential rental unit; (a)(v) termination includes 'voluntary termination by mutual agreement of the parties'. Keyword search (co-tenant, cotenant, one or more tenants, each tenant, more than one tenant, remaining tenants, all tenants, jointly) of both titles: co-owner partition rules only. No co-tenant notice rule."
     }
   }
 };

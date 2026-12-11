@@ -64,6 +64,8 @@ function describe(c) {
       return `Add a pet: ${[x.name, x.type, x.breed].filter(Boolean).join(", ")}`;
     case "PET_REMOVE":
       return `Remove a pet: ${[x.name, x.type].filter(Boolean).join(", ")}`;
+    case "PAPER_COPY":
+      return `Get a paper copy of ${x.what}`;
     default:
       return c.kind;
   }
@@ -174,7 +176,7 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
                 </p>
                 <div className="flex gap-3">
                   <button onClick={() => decide(c.id, true)} className="text-sm font-medium text-emerald-800 hover:underline">
-                    Approve
+                    {c.kind === "PAPER_COPY" ? "Mark sent" : "Approve"}
                   </button>
                   <button onClick={() => decide(c.id, false)} className="text-sm text-stone-700 hover:underline">
                     Decline
@@ -183,7 +185,7 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
               </li>
             ))}
           </ul>
-          <p className="text-xs text-stone-600">Approving updates this tenant's record. A locked or signed lease keeps what was signed; a later lease or renewal picks up the change.</p>
+          {pending.some((c) => c.kind !== "PAPER_COPY") && <p className="text-xs text-stone-600">Approving updates this tenant's record. A locked or signed lease keeps what was signed; a later lease or renewal picks up the change.</p>}
         </div>
       )}
       {history.length > 0 && (
@@ -193,7 +195,7 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
             {history.map((c) => (
               <li key={c.id}>
                 {describe(c)}
-                {DECIDED[c.status] ? `: you ${DECIDED[c.status]} it` : ""} <span className="text-xs text-stone-500">({day(c.createdAt)})</span>
+                {DECIDED[c.status] ? `: you ${c.kind === "PAPER_COPY" && c.status === "APPROVED" ? "sent" : DECIDED[c.status]} it` : ""} <span className="text-xs text-stone-500">({day(c.createdAt)})</span>
               </li>
             ))}
           </ul>

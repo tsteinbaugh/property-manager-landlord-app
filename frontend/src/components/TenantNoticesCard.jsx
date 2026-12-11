@@ -179,7 +179,7 @@ function Notice({ lease, n, onChange }) {
               </li>
             ))}
           </ul>
-          {!n.household.every((h) => h.movingOut === true) && <p className="text-xs">Not everyone has confirmed. Whether one tenant's notice ends the lease for the others depends on the law here and the lease: talk to them before you answer.</p>}
+          {!n.household.every((h) => h.movingOut === true) && <p className="text-xs">Not everyone has confirmed. {n.coTenant || "Whether one tenant's notice ends the lease for the others depends on the law here and the lease: talk to them before you answer."}</p>}
         </div>
       )}
       <p className="text-stone-600">

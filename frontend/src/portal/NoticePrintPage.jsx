@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PortalLayout from "./PortalLayout";
-import { formatDay } from "../lib/dates";
 
 // The tenant's written notice of intent to move out, and a receipt the
 // landlord signs when it's handed over, printed from the portal (Taylor,
@@ -50,7 +49,7 @@ export default function NoticePrintPage() {
   if (!n) return <PortalLayout>Loading…</PortalLayout>;
 
   const p = r.property;
-  const home = [[p.address1, p.address2].filter(Boolean).join(" "), [p.city, [p.state, p.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
+  const home = [[p.address1, p.address2].filter(Boolean).join(", "), [p.city, [p.state, p.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
   // Everyone moving out signs; "only me" is the sender's alone (Taylor, 2026-12-10).
   const tenants = n.everyone ? (lease.tenants || []).filter((t) => t.role !== "GUARANTOR").map((t) => t.name) : [n.givenBy].filter(Boolean);
   const names = tenants.join(", ").replace(/, ([^,]*)$/, " and $1");
@@ -59,7 +58,8 @@ export default function NoticePrintPage() {
   const manager = c.manager ? c.manager.company || c.manager.name : null;
   const landlord = c.owner?.name || null;
   const address = c.notices?.address || c.manager?.address || null;
-  const day = formatDay(n.moveOutOn);
+  // Spelled out on a notice, so the day can't be misread.
+  const day = new Date(`${String(n.moveOutOn).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
   return (
     <PortalLayout>

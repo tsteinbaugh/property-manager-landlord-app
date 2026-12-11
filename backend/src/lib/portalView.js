@@ -14,6 +14,7 @@ const { loadSettlementLease, liveSettlementFigures } = require("./settlementLoad
 const { questionsFor } = require("./chargeQuestions");
 const { noticesFor, guideFor } = require("./tenantNotices");
 const { TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
+const { tenantFormRequired } = require("./inspectionResponses");
 
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const num = (d) => (d == null ? null : Number(d));
@@ -266,6 +267,9 @@ async function rentalView(access) {
   for (const l of leases) views.push(await leaseView(l, tenant.id));
   return {
     ...base,
+    needsYou: await needsYou(views, property.state),
+    // The tenant's own requests for paper copies (2026-12-10).
+    paperCopies: (await prisma.portalChange.findMany({ where: { tenantId: tenant.id, kind: "PAPER_COPY" }, orderBy: { createdAt: "desc" } })).map((c) => ({ what: c.changes?.what, status: c.status, at: c.createdAt, decidedAt: c.decidedAt })),
     landlordName: property.entity?.legalName || null,
     currentLeaseId: current?.id || null,
     leases: views,
@@ -274,6 +278,45 @@ async function rentalView(access) {
     // Entry codes the landlord shares, only while this tenant's lease is current.
     entryCodes: current ? await sharedCodes(property.id) : [],
   };
+}
+
+// "What needs you" at the top of the rental page (tenant portal design,
+// built 2026-12-10): what's waiting on this tenant (an inspection to review or
+// a move-in form to fill in, a co-tenant's notice to answer) and what came
+// back to them in the last 14 days (an answer, a document given). Nothing is
+// marked read, so recent items simply age out.
+const RECENT_DAYS = 14;
+const longDay = (d) => new Date(`${String(d).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+async function needsYou(views, state) {
+  const recent = (d) => d && Date.now() - new Date(d).getTime() <= RECENT_DAYS * 86400000;
+  const signed = views.filter((v) => v.signed);
+  if (!signed.length) return [];
+  const ids = signed.map((v) => v.id);
+  const [inspections, basics] = await Promise.all([
+    prisma.inspection.findMany({ where: { leaseId: { in: ids }, frozenAt: null } }),
+    prisma.moveInBasicsForm.findMany({ where: { leaseId: { in: ids }, givenOn: { not: null }, returnedOn: null } }),
+  ]);
+  const out = [];
+  const what = { MOVE_IN: "move-in inspection", MOVE_OUT: "move-out inspection" };
+  for (const i of inspections) {
+    if (i.kind === "TENANT_FORM") {
+      if (!i.givenForReviewOn) out.push({ kind: "INSPECTION", leaseId: i.leaseId, text: "Fill in your move-in inspection form and return it to your landlord." });
+      else if (i.responseSubmittedAt && !i.replySubmittedAt) out.push({ kind: "INSPECTION", leaseId: i.leaseId, text: "Your landlord answered your move-in inspection form: see what they added." });
+    } else if (what[i.kind] && i.givenForReviewOn && !i.responseSubmittedAt && !(i.kind === "MOVE_IN" && tenantFormRequired(state))) {
+      out.push({ kind: "INSPECTION", leaseId: i.leaseId, text: `Review your ${what[i.kind]}: mark each item true and accurate, or say what's wrong.` });
+    }
+  }
+  for (const b of basics) out.push({ kind: "INSPECTION", leaseId: b.leaseId, text: "Fill in the move-in basics form: whether the water, power, heat and the rest work." });
+  for (const v of signed) {
+    for (const n of v.notices || []) {
+      if (n.revokedAt || (n.response === "DECLINED" && !n.mine)) continue;
+      if (!n.mine && n.everyone && n.myReply == null) out.push({ kind: "NOTICE", leaseId: v.id, text: `${n.givenBy || "A tenant on your lease"} says everyone is moving out ${longDay(n.moveOutOn)}: are you moving out too?` });
+      if (n.mine && n.response && recent(n.respondedAt)) out.push({ kind: "NOTICE", leaseId: v.id, text: `Your landlord ${{ ACKNOWLEDGED: "acknowledged", ACCEPTED: "accepted", DECLINED: "declined" }[n.response]} your notice to move out.` });
+    }
+    for (const q of v.questions || []) if (q.answeredAt && recent(q.answeredAt)) out.push({ kind: "QUESTION", leaseId: v.id, text: `Your landlord answered the question about ${q.label}.` });
+    for (const d of v.documents || []) if (recent(d.givenOn)) out.push({ kind: "DOCUMENT", leaseId: v.id, text: `New from your landlord: ${d.title}.` });
+  }
+  return out;
 }
 
 // The R2 key behind a file the tenant asks for, or null when it isn't theirs.

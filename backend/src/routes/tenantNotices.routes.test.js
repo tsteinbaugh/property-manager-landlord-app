@@ -35,6 +35,7 @@ async function resetDatabase() {
   await prisma.maintenanceStatusChange.deleteMany();
   await prisma.maintenanceRequest.deleteMany();
   await prisma.tenantNotice.deleteMany();
+  await prisma.portalChange.deleteMany();
   await prisma.leaseAddendum.deleteMany();
   await prisma.leaseMoveOut.deleteMany();
   await prisma.leaseTenant.deleteMany();
@@ -84,6 +85,8 @@ describe("notice to move out", () => {
     expect(guide).toMatchObject({ state: "OK", writingRequired: true, electronic: "NOT_ALLOWED", inTerm: false });
     expect(guide.earliestEnd).toBe(later(30)); // Oklahoma: 30 days from the notice
     expect(guide.followUp).toMatch(/It doesn't end your lease.*only the written notice is the true notice/);
+    // Whether one tenant's notice ends it for the others: Oklahoma's statute doesn't say.
+    expect(guide.coTenant).toMatch(/^No Oklahoma law says whether your notice alone ends/);
 
     expect((await as("clerk_ana").post(`${base(ana)}/notices`).send({ everyone: true, givenOn: today })).status).toBe(400);
     // A date earlier than the law's is taken, never refused, and marked early.
@@ -230,5 +233,26 @@ describe("notice to move out", () => {
     const ok = (await as("clerk_landlord").put(mine(`/${n.id}/response`)).send({ response: "ACCEPTED" })).body.notices[0];
     // No victim record here: Ben stays, so it's a departing tenant addendum.
     expect(ok.filled).toBe("RELEASE_TENANT");
+  });
+
+  it("lists what needs the tenant at the top of the rental page, and takes a paper copy request", async () => {
+    await as("clerk_ana").post(`${base(ana)}/notices`).send({ everyone: true, givenOn: today, moveOutOn: later(40) });
+    const needs = () => as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`).then((r) => r.body.needsYou);
+    expect(await needs()).toEqual([expect.objectContaining({ kind: "NOTICE", text: expect.stringMatching(/^Ana Lopez says everyone is moving out .*: are you moving out too\?$/) })]);
+    expect((await as("clerk_landlord").get(mine())).body.notices[0].coTenant).toMatch(/^No Oklahoma law says whether one tenant's notice.*get written notice from every tenant/);
+    const n = (await as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`)).body.leases[0].notices[0];
+    await as("clerk_ben").post(`${base(ben)}/notices/${n.id}/reply`).send({ movingOut: true });
+    expect(await needs()).toEqual([]);
+    // Ana hears back once the landlord answers.
+    await as("clerk_landlord").put(mine(`/${n.id}/response`)).send({ response: "ACKNOWLEDGED" });
+    expect((await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body.needsYou).toEqual([expect.objectContaining({ kind: "NOTICE", text: "Your landlord acknowledged your notice to move out." })]);
+
+    expect((await as("clerk_ben").post(`/api/portal/rentals/${ben.accessId}/requests`).send({ kind: "PAPER_COPY", what: "" })).status).toBe(400);
+    expect((await as("clerk_ben").post(`/api/portal/rentals/${ben.accessId}/requests`).send({ kind: "PAPER_COPY", what: "The signed lease (January 1, 2026)" })).status).toBeLessThan(300);
+    const asked = (await as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`)).body.paperCopies;
+    expect(asked).toEqual([expect.objectContaining({ what: "The signed lease (January 1, 2026)", status: "PENDING" })]);
+    const change = await prisma.portalChange.findFirst({ where: { kind: "PAPER_COPY" } });
+    expect((await as("clerk_landlord").post(`/api/tenants/${ben.tenantId}/portal-requests/${change.id}/approve`)).status).toBeLessThan(300);
+    expect((await as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`)).body.paperCopies[0].status).toBe("APPROVED");
   });
 });

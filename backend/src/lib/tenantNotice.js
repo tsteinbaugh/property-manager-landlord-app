@@ -197,7 +197,8 @@ function followUp(guide) {
 //   AFTER_END     after the term ends with nothing carrying the tenancy on:
 //                 staying needs the landlord's agreement (holdover)
 //   UNKNOWN       a periodic tenancy where neither law nor lease sets notice
-// Everything but ON_TIME the landlord accepts or declines.
+// Everything but ON_TIME the landlord accepts or declines. The portal's form
+// has its own copy (frontend/src/lib/noticeTiming.js); a test checks they agree.
 function timing(moveOutOn, shown) {
   if (!shown || !moveOutOn) return "UNKNOWN";
   if (shown.notStarted && moveOutOn < shown.notStarted) return "BEFORE_START";

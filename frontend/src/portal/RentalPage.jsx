@@ -15,14 +15,44 @@ const DEPOSIT = { SECURITY: "Security deposit", PET: "Pet deposit" };
 const link = "font-medium text-emerald-800 hover:underline";
 const wrap = "[overflow-wrap:anywhere]";
 
-function Card({ title, children }) {
+function Card({ title, id, children }) {
   return (
-    <section className="space-y-3 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
+    <section id={id} className="scroll-mt-4 space-y-3 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
       <h2 className="text-base font-semibold text-stone-900">{title}</h2>
       {children}
     </section>
   );
 }
+// "What needs you" (tenant portal design, 2026-12-10): what's waiting on the
+// tenant, and what came back in the last two weeks, each with a way there.
+function NeedsYou({ items, accessId }) {
+  const where = { INSPECTION: { to: `/portal/rentals/${accessId}/inspections`, label: "Open inspections" }, NOTICE: { href: "#moving-out", label: "Go to Moving out" }, QUESTION: { href: "#rent", label: "Go to Rent and charges" }, DOCUMENT: { href: "#documents", label: "Go to Documents" } };
+  return (
+    <section className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm shadow-sm">
+      <h2 className="text-base font-semibold text-stone-900">What needs you</h2>
+      <ul className="space-y-2">
+        {items.map((it, i) => {
+          const w = where[it.kind];
+          return (
+            <li key={i} className="text-stone-800">
+              {it.text}{" "}
+              {w?.to ? (
+                <Link to={w.to} className={link}>
+                  {w.label}
+                </Link>
+              ) : w ? (
+                <a href={w.href} className={link}>
+                  {w.label}
+                </a>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 // "Question this charge" (part 6, 2026-12-09): the questions already asked
 // about this item, each with its answer, and a box to ask one. The household
 // sees every question with the name of who asked.
@@ -131,6 +161,26 @@ export default function RentalPage() {
       {children}
     </button>
   );
+  // "Ask for a paper copy" (tenant portal design, 2026-12-10): a request the
+  // landlord marks sent on the tenant's page.
+  async function askPaper(what) {
+    setError(null);
+    try {
+      await api.post(`/api/portal/rentals/${accessId}/requests`, { kind: "PAPER_COPY", what });
+      setR(await api.get(`/api/portal/rentals/${accessId}`));
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  const PaperCopy = ({ what }) => {
+    const asked = (r?.paperCopies || []).find((p) => p.what === what && p.status !== "DECLINED");
+    if (asked) return <span className="text-xs text-stone-500">{asked.status === "APPROVED" ? `Paper copy sent ${formatLocalDay(asked.decidedAt)}` : `Paper copy asked for ${formatLocalDay(asked.at)}`}</span>;
+    return (
+      <button type="button" onClick={() => askPaper(what)} className="text-xs text-stone-600 hover:underline">
+        Ask for a paper copy
+      </button>
+    );
+  };
 
   if (!r) return <PortalLayout isLandlord={isLandlord}>{error ? <p className="text-sm text-red-700">{error}</p> : <p className="text-sm text-stone-500">Loading...</p>}</PortalLayout>;
 
@@ -164,9 +214,11 @@ export default function RentalPage() {
         </Card>
       )}
 
+      {r.needsYou?.length > 0 && <NeedsYou items={r.needsYou} accessId={accessId} />}
+
       <Link to={`/portal/rentals/${accessId}/details`} className="block space-y-1 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm hover:border-emerald-300">
         <h2 className="text-base font-semibold text-stone-900">My details</h2>
-        <p className="text-stone-600">Your phone, e-mail, emergency contact, renter's insurance, vehicles and household, and your plans for moving out.</p>
+        <p className="text-stone-600">Your phone, e-mail, emergency contact, renter's insurance, vehicles and household, and and your forwarding address.</p>
       </Link>
       {r.leases.length > 0 && (
         <Link to={`/portal/rentals/${accessId}/repairs`} className="block space-y-1 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm hover:border-emerald-300">
@@ -180,18 +232,18 @@ export default function RentalPage() {
           <p className="text-stone-600">The move-in basics form, the move-in and move-out inspections your landlord gives you to review, and your own move-in inspection form where your state has one.</p>
         </Link>
       )}
-      {current && <LeaseCard lease={current} current FileButton={FileButton} />}
+      {current && <LeaseCard lease={current} current FileButton={FileButton} PaperCopy={PaperCopy} />}
       {noticeLease && <NoticeCard lease={noticeLease} accessId={accessId} onNotices={(notices) => setR((prev) => ({ ...prev, leases: prev.leases.map((l) => (l.id === noticeLease.id ? { ...l, notices } : l)) }))} />}
       {shown && <RentCard lease={shown} ask={ask} />}
       {shown && <DepositCard lease={shown} FileButton={FileButton} ask={ask} />}
-      {shown && <DocumentsCard lease={shown} FileButton={FileButton} />}
+      {shown && <DocumentsCard lease={shown} FileButton={FileButton} PaperCopy={PaperCopy} />}
       {r.contacts && <ContactsCard c={r.contacts} />}
       {r.propertyInfo && <PropertyCard info={r.propertyInfo} codes={r.entryCodes} />}
       {others.length > 0 && (
         <>
           <h2 className="pt-2 text-base font-semibold text-stone-900">{current ? "Earlier leases" : "Your leases"}</h2>
           {others.map((l) => (
-            <LeaseCard key={l.id} lease={l} FileButton={FileButton} />
+            <LeaseCard key={l.id} lease={l} FileButton={FileButton} PaperCopy={PaperCopy} />
           ))}
         </>
       )}
@@ -239,7 +291,7 @@ function ConsentCard({ accessId, consent, onChange }) {
   );
 }
 
-function LeaseCard({ lease: l, current, FileButton }) {
+function LeaseCard({ lease: l, current, FileButton, PaperCopy }) {
   const term = `${formatDay(l.startDate)} to ${l.endDate ? formatDay(l.endDate) : "no end date"}${l.status === "MONTH_TO_MONTH" ? ", now month to month" : ""}`;
   return (
     <Card title={current ? "Your lease" : `Lease, ${formatDay(l.startDate)}`}>
@@ -277,6 +329,7 @@ function LeaseCard({ lease: l, current, FileButton }) {
             The lease
           </FileButton>
         )}
+        {(l.files.signedCopy || l.files.copyForSignature) && <PaperCopy what={`${l.files.signedCopy ? "The signed lease" : "The lease"} (${formatDay(l.startDate)})`} />}
       </div>
       {l.addenda.length > 0 && (
         <div>
@@ -298,6 +351,7 @@ function LeaseCard({ lease: l, current, FileButton }) {
                     Open
                   </FileButton>
                 )}
+                {(a.signedCopy || a.copyForSignature) && <PaperCopy what={`${a.title} (lease of ${formatDay(l.startDate)})`} />}
               </li>
             ))}
           </ul>
@@ -444,7 +498,7 @@ function NoticeCard({ lease: l, accessId, onNotices }) {
   const ready = form?.moveOutOn && (!asksWhy || (form.reason && (form.reason !== "LEGAL_RIGHT" || form.legalRight))) && (victim || !cotenants.length || form.everyone != null);
   const start = g?.suggested && g.suggested >= today ? g.suggested : "";
   return (
-    <Card title={noRenewal ? "Moving out or not renewing" : "Moving out"}>
+    <Card id="moving-out" title={noRenewal ? "Moving out or not renewing" : "Moving out"}>
       {g && (
         <div className="space-y-1 text-stone-700">
           {g.notStarted && <p>Your lease starts {formatDay(g.notStarted)}.</p>}
@@ -582,6 +636,7 @@ function NoticeCard({ lease: l, accessId, onNotices }) {
                   ))}
                 </select>
               )}
+              {form.reason === "LEGAL_RIGHT" && (g.legalRights || []).find((r) => r.key === form.legalRight)?.note && <p className="text-xs text-stone-600">{g.legalRights.find((r) => r.key === form.legalRight).note}</p>}
             </fieldset>
           )}
           {cotenants.length > 0 && !victim && (
@@ -598,6 +653,7 @@ function NoticeCard({ lease: l, accessId, onNotices }) {
               ))}
               {form.everyone === true && <p className="text-xs text-stone-600">The others are asked to confirm they're moving out too.</p>}
               {form.everyone === false && <p className="text-xs text-stone-600">You're asking your landlord to let you leave while the others stay. Until your landlord releases you, you may still be responsible under the lease.</p>}
+              {form.everyone != null && g.coTenant && <p className="text-xs text-stone-600">{g.coTenant}</p>}
             </fieldset>
           )}
           {cotenants.length > 0 && (
@@ -642,7 +698,7 @@ function RentCard({ lease: l, ask }) {
   if (!l.signed || !l.rent) return null;
   const owed = l.rent.filter((x) => x.status !== "UPCOMING").reduce((n, x) => n + Math.max(0, x.balance), 0) + l.charges.reduce((n, c) => n + c.unpaid, 0);
   return (
-    <Card title="Rent and charges">
+    <Card id="rent" title="Rent and charges">
       <p className="text-stone-700">
         As the landlord recorded it{owed > 0 ? `: ${money(owed)} unpaid.` : ": nothing unpaid."} If something looks wrong, ask about it under the charge. Paying in the portal is coming later.
       </p>
@@ -691,7 +747,7 @@ function DepositCard({ lease: l, FileButton, ask }) {
   if (!l.deposits.length && !l.settlement && !l.depositHeldAt) return null;
   const s = l.settlement;
   return (
-    <Card title="Deposit">
+    <Card id="deposit" title="Deposit">
       {l.deposits.map((d) => (
         <Row key={d.type} label={DEPOSIT[d.type] || d.type}>
           {money(d.amountHeld)} received {formatDay(d.dateReceived)}
@@ -731,10 +787,10 @@ function DepositCard({ lease: l, FileButton, ask }) {
   );
 }
 
-function DocumentsCard({ lease: l, FileButton }) {
+function DocumentsCard({ lease: l, FileButton, PaperCopy }) {
   if (!l.documents.length) return null;
   return (
-    <Card title="Documents the landlord gave you">
+    <Card id="documents" title="Documents the landlord gave you">
       <ul className="space-y-3">
         {l.documents.map((d) => (
           <li key={d.id} className="space-y-0.5">
@@ -766,6 +822,7 @@ function DocumentsCard({ lease: l, FileButton }) {
                   Official version
                 </a>
               )}
+              <PaperCopy what={d.title} />
             </div>
           </li>
         ))}

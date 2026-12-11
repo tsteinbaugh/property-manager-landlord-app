@@ -16,6 +16,7 @@ const { CLAUSE_RESEARCH_METADATA } = require("./clauseResearchMetadata");
 const { LEGAL_RIGHTS, validateMoveOut, hasEarlyTerminationClause } = require("./moveOut");
 const { KINDS: ADDENDUM_KINDS, victimOnMoveOut } = require("./addenda");
 const { victimRule, othersWhoStay, COURT_DECIDED } = require("./victimNotice");
+const NOTICE_RULES = require("./tenantNoticeRules");
 const { saveMoveOut: saveForwarding } = require("./portalDetails");
 
 // Why the tenant is moving out (Taylor, 2026-12-10): the Move-out card's own
@@ -32,7 +33,14 @@ const REASONS = {
 // The victim protection right wherever a law gives one: a built rule, or a
 // place where only a court decides (no record there; the Move-out card or a
 // departing tenant addendum instead).
-const legalRightsFor = (state) => Object.entries(LEGAL_RIGHTS).filter(([k]) => k !== "VICTIM" || victimRule(state) || COURT_DECIDED.includes(state)).map(([key, label]) => ({ key, label }));
+// In IL, MO and WY a victim's right to end the lease early comes from court
+// decisions, not a statute the app follows, so the tenant is told so
+// (Taylor, 2026-12-10; tracked with the Legal Tracker, docs/backlog.md).
+const COURT_NAMES = { IL: "Illinois", MO: "Missouri", WY: "Wyoming" };
+const legalRightsFor = (state) =>
+  Object.entries(LEGAL_RIGHTS)
+    .filter(([k]) => k !== "VICTIM" || victimRule(state) || COURT_DECIDED.includes(state))
+    .map(([key, label]) => ({ key, label, ...(key === "VICTIM" && !victimRule(state) && COURT_DECIDED.includes(state) ? { note: `In ${COURT_NAMES[state]} this right comes from court decisions, not a set law, so your landlord will work out the details with you.` } : {}) }));
 const clauseTopic = (c) => CLAUSE_RESEARCH_METADATA[c.sourceTemplateId ?? c.standsInFor]?.topicKey;
 
 const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(v).getTime());
@@ -51,6 +59,18 @@ function earlyClauses(leaseClauses) {
 }
 
 // The guide for a notice given on `given` under this lease (a signed lease, current).
+// The place's answer to "does one tenant's notice end it for the others?"
+// (tenantNoticeRules.js coTenant), for a month-to-month or week-to-week
+// tenancy only; nothing where the statute couldn't be read yet.
+function coTenantFor(state, which) {
+  const c = NOTICE_RULES[state]?.coTenant;
+  return c && c.rule !== "COULD_NOT_READ" ? c[which] || null : null;
+}
+const isoDay = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
+// A tenancy that's periodic on the move-out day: month to month, no end date,
+// or past the end of the term.
+const periodicAt = (lease, day) => !!lease && (lease.status === "MONTH_TO_MONTH" || !lease.endDate || (day && isoDay(day) > isoDay(lease.endDate)));
+
 async function guideFor(leaseId, given = serverToday()) {
   const raw = await prisma.lease.findUnique({
     where: { id: leaseId },
@@ -77,6 +97,7 @@ async function guideFor(leaseId, given = serverToday()) {
     followUp: followUp(g),
     earlyClauses: earlyClauses(raw.leaseClauses),
     legalRights: legalRightsFor(raw.property.state),
+    coTenant: g.inTerm && raw.status !== "MONTH_TO_MONTH" ? null : coTenantFor(raw.property.state, "tenantText"),
   };
   out.suggested = suggestedDay(out);
   return out;
@@ -95,6 +116,7 @@ async function noticesFor(leaseId, viewer = null) {
     }),
     prisma.leaseClause.findMany({ where: { leaseId } }),
   ]);
+  const lease = await prisma.lease.findUnique({ where: { id: leaseId }, select: { status: true, endDate: true, property: { select: { state: true } } } });
   const names = new Map(lts.map((lt) => [lt.tenantId, `${lt.tenant.firstName} ${lt.tenant.lastName}`.trim()]));
   const early = earlyClauses(clauses);
   // The tenants who'd stay, asked "Are you moving out too?".
@@ -136,6 +158,8 @@ async function noticesFor(leaseId, viewer = null) {
       legalRightLabel: LEGAL_RIGHTS[n.legalRight] || null,
       everyone: n.everyone,
       private: n.private,
+      // Whether one tenant's notice ends a periodic tenancy for the others (2026-12-10).
+      coTenant: periodicAt(lease, n.moveOutOn) ? coTenantFor(lease?.property?.state, viewer ? "tenantText" : "text") : null,
       // Everyone moving out: each other tenant's answer (null: not yet).
       household: n.everyone
         ? living
@@ -343,4 +367,4 @@ async function fill(n, lease, agreed, acceptedAs) {
   return moveOut({ reason: "TERM_ENDED", noticeGivenBy: "TENANT", ...notice });
 }
 
-module.exports = { REASONS, guideFor, noticesFor, give, reply, revoke, respond, isDay };
+module.exports = { REASONS, legalRightsFor, guideFor, noticesFor, give, reply, revoke, respond, isDay };
