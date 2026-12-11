@@ -9033,3 +9033,31 @@ Applied by Claude Code with `apply-cortez-r3.py`, dry run first: 13 field edits 
   - the 2021 ordinance titles;
   - the 2027 fee schedule;
   - the certified lodger's tax result.
+
+### Edgewater city: drafting (2026-12-10)
+- **Unit:** Edgewater city (GEOID 0823135, Jefferson County; `places-CO.csv` line 82, 1,364 renter homes). **Home rule or statutory:** not read from city text, since none could be read, so `home_rule` is left blank. **Court of record:** not read. With no rows drafted, no penalty paragraph was needed (for a future draft: if the city's papers don't settle the court's status, give both 13-10-113 limits, the Evans, Glenwood Springs and Cortez form).
+- **Source: none saved.** The shell sent plain requests with the default user agent, one at a time, 2026-12-11T01:48Z to 01:50Z UTC (2026-12-10 local):
+  - www.edgewaterco.com and edgewaterco.com answered HTTP 301 to https://www.edgewaterco.gov/ (HEAD requests);
+  - the home page and /sitemap got HTTP 403 "Access Denied" from Akamai (`server: AkamaiGHost`, an edge refusal, not a page of the city's);
+  - one more request to the home page saved the refusal page and headers to record the block (`raw/home-403.html`, `.headers`).
+
+  Then I stopped: three GET requests to the city's host, no other path, no changed user agent, no data endpoint, no mirror or cache. This is "refuses the shell". Chrome wasn't tried (the brief allowed plain requests only).
+- **Code publisher:** not learned from the city. One request to library.municode.com/co/edgewater, a guessed address, got a Cloudflare challenge (HTTP 403, "Just a moment...", `raw/municode-403.html`); the refusal doesn't show the city's code is there.
+- **State sources:** probes of dola.colorado.gov/lgis/ (404), dola.colorado.gov/lgis/municipalities.jsf (404, a guessed path) and dlg.colorado.gov (403) gave nothing; not kept. The Department of Revenue's jurisdiction codes and rates workbook for July to December 2026, saved by an earlier unit (`~/local-corpus-build/CO/county-lodging-2026-12-02/`), lists "EDGEWATER" (code 110032, Jefferson) with "Self Collected Home Rule" blank, city 3.5 percent and a total of 8 percent (state 2.9, county 0.5, RTD 1, CD 0.1). That is a lead only: a city rate isn't a rental rule, a blank self-collection column doesn't settle home rule, and a sales or lodging row would need the city's own text on what it taxes.
+- **Corpus:** `~/local-corpus-build/CO/edgewater/` holds `fetch-log.tsv` (9 lines, the state probes included), `SOURCES.txt` with SHA-256, `MANIFEST.sha256` (built in scratch, moved in last, doesn't list itself), `tools/` and `raw/` with only the two refusal pages and headers (48 KB in all). No `txt/` (no text to extract).
+- **Code currency:** not established. The newest ordinances, the 2026 council agendas and minutes, and any fee schedule taking effect January 1, 2027 could not be read.
+- **Search:** not run. With no city text saved, none of the 16 `subjects-CO.csv` patterns, the extra pattern ("vicious dog|at large|dogs|household|rental license|registration|inspection|contractor|snow|short-term|vacation rental|recycl|trash|lodging|occupation tax|use tax|water|sewer|weeds|nuisance|camping|recreational vehicle|marijuana|cannabis|smok"), the zzqqxx control or an own-text positive could be run. No quote check, since there are no bodies.
+- **Rows:** none drafted; nothing appended to `local-clauses-CO.csv` or `citations-local-CO.csv`. No row comes from memory, a search snippet, a third-party copy or state law alone (rule 11). State rows are unchanged, and no flag is proposed.
+- **Overlap:** Jefferson County's rows say they reach unincorporated land only, except `edu-septic-permits-upkeep-jefferson-county` (VERIFIED), whose Onsite Wastewater Regulations apply "in any city or town in the county that doesn't have its own public health agency" (sections 2.1 and 2.4). Whether Edgewater has its own wasn't read; nearly all of the city is likely on public sewer, but that wasn't read either. Not touched.
+- **Queue:** `places-CO.csv` line 82 is set to COULD_NOT_CHECK under Procedure item 2 (checked_date 2026-12-10; code_source, code_url, searched and next_step record the refusals). It is the only line changed.
+- **Needs Taylor (for the caller to add to `needs-taylor.md`):** read www.edgewaterco.gov in Taylor's Chrome, one page at a time, or have Taylor download the files into `~/local-corpus-build/CO/edgewater/raw/`. If the code is on Municode, it joins item 38's ask (Municode has refused Chrome since 2026-12-09). This is a new kind of block (Akamai, not Cloudflare or CloudFront), so whether Chrome gets through is untested.
+- **Leads (no row):**
+  - the Home Rule Charter, if any (home rule status; whether the municipal court is a court of record, for 13-10-113(1) or (1.5), with 13-10-103);
+  - the building and property maintenance code adoptions, with local amendments and owner exemptions in contractor and permit rules (the repair-notice paragraph goes only in a property maintenance or housing code row);
+  - rental licensing, registration or inspections; short-term rentals and any license; lodging, sales and use taxes, and any occupation tax, with the 30-day exemption and its definition;
+  - ADUs and owner occupancy (29-35-403), and the family definition under 29-20-111(3);
+  - nuisances, weeds, sidewalk snow, trash and recycling;
+  - water and sewer billing, deposits, shut-off, owner responsibility and liens, with 38-12-103(1)(b)(II) and 38-12-510(1);
+  - dogs and animals, parking, camping and RVs, marijuana and smoking;
+  - the general penalty;
+  - ordinances since the code's date (checked for repeals of every chapter stated), the 2026 agendas and minutes, and any January 1, 2027 fee schedule.

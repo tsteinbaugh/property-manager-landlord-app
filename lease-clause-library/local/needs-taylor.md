@@ -640,6 +640,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold this into the item 38 ask.
 - **Depends on it:** the short-term rental, deed-restricted and fire rows.
 
+## 66. [Local law] Edgewater's site refuses the shell (Akamai), 2026-12-10
+- **The block:** www.edgewaterco.gov answered every request (3 GETs) with an Akamai "Access Denied" (HTTP 403). Nothing was worked around. This is the first Akamai block. Earlier blocks were Cloudflare (item 38) or CloudFront (item 48), so it isn't known whether Chrome gets through.
+- **Municode:** a guessed Municode address for Edgewater got the Cloudflare challenge. That doesn't show the code is there.
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK).
+- **Asks, either of:**
+  - Let Claude read www.edgewaterco.gov in your Chrome, one page at a time (`/chrome`). Start with the charter or home rule status, the municipal code's host, ordinances since the code's date, rental licensing, taxes and the 2027 fees.
+  - Download those files into `~/local-corpus-build/CO/edgewater/raw/`.
+- **Recommendation:** try Chrome on one page first. If Akamai lets it through, read the rest the same way.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
