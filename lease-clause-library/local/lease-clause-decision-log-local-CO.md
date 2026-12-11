@@ -8926,3 +8926,20 @@ Applied by Claude Code with `apply_san_miguel_county_r1.py`, dry run first: 25 f
   - fire: a record of second reading.
 
 **Outside this unit:** the checker notes that Grand County's VERIFIED septic row says Regulation 43.4.Q still calls these acts a class 1 petty offense, while the saved 2025 Regulation 43 says "civil infraction". This may be Grand's own older adoption. It is a targeted-fix lead for wrap-up; no change today.
+
+### San Miguel County: round 2 applied (2026-12-10)
+Report: `check-san-miguel-county-2026-12-10-r2.md`. 0 serious, 2 minor. Every round 1 edit holds.
+
+Applied by Claude Code with `apply_san_miguel_county_r2.py`, dry run first: 5 field edits in the lodging and ADU rows, no citation edits. `check-local.py` passes; only those two rows changed.
+
+**Fixes:**
+- **Lodging (m1):** the short-stays bullet now opens with the cautious course (treat stays under 30 days as lodging) and points to the county's short-term rental entry, instead of stating rules from the undated 5-30 excerpt.
+- **ADU (m2):** the short-stay conclusion now rests on the dated six-month rule, not on the undated 5-3001 excerpt.
+
+**Rule 80 read by Claude Code, matching:** Resolution 2026-23 on the page 2 image (recorded 06-04-2026, "DONE AND APPROVED ... on June 3, 2026"), 5-1302B.I: "An accessory dwelling unit shall not be: a. Rented for a term less than six (6) months", unmarked, so unchanged text.
+
+**The checker's view:**
+- **Can be VERIFIED:** ADU, septic, lodging.
+- **Wait on item 65:** short-term rentals, deed-restricted, fire.
+
+The round wasn't clean, so round 3 runs.
