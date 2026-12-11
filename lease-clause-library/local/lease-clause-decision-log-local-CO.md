@@ -8598,3 +8598,56 @@ The row no longer reads as if only a fourth violation could cost the permit.
 - After October 6, the agendas settle that fire restrictions are off.
 
 Round 2 is next.
+
+### Gunnison city: round 1 applied (2026-12-10)
+Report: `check-gunnison-2026-12-10-r1.md`. 2 serious, 12 minor.
+
+Applied by Claude Code with `apply-gunnison-r1.py`, dry run first: 59 field edits in 11 rows, 8 citation lines edited, 3 added. `check-local.py` passes; only Gunnison city rows changed.
+
+**Serious**
+- **S1, property maintenance:** Ordinance 4/2025 amends 14.10.030 "to read as follows" and gives only the building code's appeals section. Read literally, the 2022 IPMC amendments (heat and screen dates, the bathroom fan, fees) may be gone. The row is:
+  - retitled (no longer "Heat Required All Year");
+  - its heat and screen bullets reworded, with a course that holds either way;
+  - the appeal running from receipt of the notice.
+- **S2, utility:**
+  - the cautious course now covers sewer shutoff too, since 31-35-614 says part 6 only adds powers and whether it binds a home rule city's utility is for the courts;
+  - it warns that willfully terminating a tenant's utilities is unlawful removal (38-12-510(1));
+  - it adds the deposit rule for unpaid utilities (38-12-103(1)(a), (b)(II)).
+
+**Minor**
+- **Trash:**
+  - "4 or more residential users";
+  - Master Account Holder only where a dumpster is required;
+  - the hauler alternative and exceptions.
+- **Lodging:** title narrowed.
+- **Short-term rentals:** the use table and the unlisted-use standard.
+- **Street vehicles:** "under 18 feet", the camping exceptions, the mailbox rule.
+- **Deed-restricted:** the City Manager's statement attributed as such.
+- **Property maintenance fees:** "whichever is greatest".
+- **Snow:** title "Generally".
+- **Ord 8/2025:** second reading November 4, 2025.
+- **Penalty paragraph:** "unless the code provides otherwise".
+- **Utility:**
+  - the pamphlet's timeline;
+  - Ordinance 3/2024 (the Equal Pay Program);
+  - termination hearings under 12.40.030(E)(4).
+- **Notes:** 13 deleted PDFs; the handout's file stamp is not a printed date.
+
+**Corrections to the drafting section above:**
+- Ordinance 3/2024 is the utility Equal Pay Program, not employment.
+- Thirteen large PDFs were deleted, not eleven; 237 files were kept, not 239.
+
+**Rule 80 read by Claude Code, matching:**
+- 38-12-510(1): "Unlawful removal or exclusion includes the willful termination of utilities".
+- 31-35-614: "Nothing in this part 6 shall be considered as amending or repealing any other power the municipalities may have, but this part 6 confers additional powers".
+
+**Open:**
+- Ordinance 3/2025, which rewrites chapter 8.40 on a subject not yet known, wasn't saved. The city's ordinance links redirect to its web host (cms8.revize.com), which the drafter logged as off-site. Whether that host counts as the city's own is a question for wrap-up. The short-term rental row stays open until the ordinance is read.
+
+**The checker's view:**
+- **Can close after round 2:** ADU, household, snow, street vehicles, deed-restricted.
+- **Waits on DR 1003's cities table:** lodging.
+- **Waits on the 2027 fees:** trash, business license.
+- **Waits on item 63:** utility (and the 2027 fees), property maintenance.
+
+Round 2 is next.
