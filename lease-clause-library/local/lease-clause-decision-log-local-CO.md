@@ -8999,3 +8999,37 @@ Applied by Claude Code with `apply_san_miguel_county_r3.py`, dry run first: 2 fi
   - fire restrictions (second reading of Ordinance 2024-04).
 
 **Lead for wrap-up:** Grand County's VERIFIED septic row has the same narrow penalty wording ("permit" only, "false" records), and may name the older petty-offense class (round 1). Both are targeted fixes for Grand's row; no change today.
+
+### Cortez city: round 3 applied, check rounds closed, 1 row VERIFIED (2026-12-10)
+Report: `check-cortez-2026-12-10-r3.md`. 0 serious, 3 minor. Round 2's edits hold, including the 2018 repeal of chapter 13 (the 1991 printing's "CHAPTER 13. GAS.").
+
+Applied by Claude Code with `apply-cortez-r3.py`, dry run first: 13 field edits in the 9 rows.
+- **Lodging:** the 1979 and 1981 history and the "since 1981" quote are now credited to Ordinance No. 1375's recitals.
+- **Property maintenance notes:** No. 1317 is in the 2023 list.
+- **All notes:** No. 1378 is "Budget Adoption", probably for 2027.
+
+**Rule 80 read by Claude Code, matching:** Ordinance No. 1375's recitals (dc-6460): "in 1979, pursuant to Ordinance No. 537, Series 1979, the City imposed a lodger's tax applicable to persons using commercial lodging accommodations in the City of Cortez"; "increased the Lodger's Tax from one percent (1%) to two percent (2%)"; "since 1981, the City has continued to impose the 2% Lodger's Tax on gross taxable rent for lodging".
+
+**Spot-check (the checker's five, all matching):**
+- 18-60(a) and (c);
+- Land Use Code 1.06.1.A and E;
+- 3.06.3.B.2.a.i and iv with 29-35-402(21)(a);
+- 38-12-503;
+- 12-115-116(2) and 12-155-118(2).
+
+**Closed:**
+- **VERIFIED (inactive):** lodging tax. Recheck the certified November 3 result next pass.
+- **NEEDS_REVIEW, waiting:**
+  - **Property maintenance:** the 2018 to 2020 ordinance lists and 2021 titles (city site), or 6-1(d) (item 64).
+  - **Snow:** 24-20 (item 64).
+  - **Trash:** 18-60 (item 64) and the 2027 fees.
+  - **Water:** chapters 27 and 21A (item 64) and the 2027 fees.
+  - **Contractors:** the 2027 fees.
+  - **Weeds:** chapter 12 (item 64).
+  - **Pets:** chapter 5 (item 64).
+  - **Short-term rentals:** the current Land Use Code or the 1349 and 1374 redlines (item 64).
+- **Leads for the next pass (plain fetches from the city's site, not Taylor items):**
+  - DocumentCenter/View/2266 to 2268;
+  - the 2021 ordinance titles;
+  - the 2027 fee schedule;
+  - the certified lodger's tax result.
