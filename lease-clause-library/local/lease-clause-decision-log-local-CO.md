@@ -9571,3 +9571,19 @@ Applied by Claude Code with `apply-erie-r2.py`, dry run first: 6 field edits in 
 **Spot-check (the checker's five, all matching):** 13-10-113(1); Administrative Order 01-2026; 12-115-116(4); 38-12-503(4)(a)(II); 31-15-401(1)(c).
 
 **The checker's view:** no row can close. Each waits on item 67, and the penalty paragraph also waits on 1-4-6. Round 2 wasn't clean, so round 3 runs.
+
+### Erie town: round 3 applied, check rounds closed, all 9 rows wait (2026-12-10)
+Report: `check-erie-2026-12-10-r3.md`. 0 serious, 1 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply-erie-r3.py`, dry run first:
+- the utility row's "trash isn't on the town's bill" now rests on the Utility Providers page;
+- a READ line added;
+- a round 3 note.
+
+**Rule 80 read by Claude Code, matching:** the Utility Providers page: "The Town of Erie does not manage any residential waste collection services".
+
+**Spot-check (the checker's five, all matching):** 12-155-118(2); 38-12-503(3)(a)(II); 38-12-503(3)(e)(I) with (2)(b)(I); 38-12-103(1)(b)(II); the town's 24-hour snow rule on both pages.
+
+**Closed:** all 9 rows stay NEEDS_REVIEW and inactive. Each row's notes name the sections it waits on (item 67: Municode, Laserfiche, and 1-4-6 for every penalty paragraph).
+
+**For wrap-up, on item 67:** add section 8-1-18, and say "the fee resolution in force" rather than only the 2027 one. The 2026 Election page's "Home Rule Charter: Article 2.01(5)" is one more dated proof the charter is in operation.
