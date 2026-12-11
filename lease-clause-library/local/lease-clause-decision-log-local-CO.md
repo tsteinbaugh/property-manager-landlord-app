@@ -8671,3 +8671,31 @@ Applied by Claude Code with `apply_grand_county_r2.py`, dry run first: 8 field e
 **The checker's view:**
 - All 8 rows can be VERIFIED. The lodging row's 2% rests on DR 1003 (July 2026), as Logan's and Teller's VERIFIED lodging rows do.
 - Round 3 runs because this round wasn't clean.
+
+### Grand County: round 3 clean, check rounds closed, all 8 rows VERIFIED (2026-12-10)
+Report: `check-grand-county-2026-12-10-r3.md`. 0 serious, 0 minor; no apply script. Round 2's edits hold.
+
+The left-out "audible upon private premises" needs no body change: the row bars slightly more than the source, never less. This is recorded in the short-term rental row's notes.
+
+**Rule 80 read by Claude Code, matching:**
+- Ordinance No. 6 III.A (OCR, page 3): the Director "may apply to the County Court for an administrative warrant for the removal and disposal of the cause(s) of blight".
+- 14.7.10 and 14.7.15.a, read in rounds 1 and 2.
+
+**Spot-check (the checker's five, all matching):**
+- the permit requirement (14.7.1, 19.1.2);
+- 16 occupants or the septic design plus 2 (14.7.7.b);
+- no renting an accessory unit on a household-use-only or commercial well (13.1.2.f.iii);
+- blight liability and the $1,000 a day;
+- septic upkeep under OWTS 43.14.A with 38-12-506.
+
+**Closed:** all 8 rows are VERIFIED and inactive:
+- short-term rentals;
+- registered offenders;
+- accessory dwellings;
+- camping and RVs;
+- septic;
+- fire restrictions;
+- blight;
+- lodging tax.
+
+**Proposed flag:** on `edu-no-sex-offender-occupancy-rule-co`. It stays in the registrant row's notes until the local rows go live.
