@@ -9470,3 +9470,59 @@ Drafted by Claude Code after round 2's coverage gap (`check-trinidad-2026-12-10-
   - On Municode: 1-4-6; 4-5; 5-1-4; 6-7; 6-10-7; 6-11-1; 6-11-17; 6-12-1; 6-12-7; 6-13-3; the utility chapter; Title 9, chapter 1; Title 10's STR and chicken provisions.
   - On Laserfiche: Ordinances 035-2026 and 12-2026, the lodging tax ordinance and the fee schedule resolution.
   - The 2026 council minutes (CivicClerk), Ordinances 17-2014 and 19-2014 (marijuana cultivation) and the 2023 election certification.
+
+### Trinidad city: round 3 applied, check rounds closed, 10 rows VERIFIED (2026-12-10)
+Report: `check-trinidad-2026-12-10-r3.md`. 0 serious, 8 minor. Seven were in the new wildland-urban interface row:
+- W1: 8-6's "liable to interfere" limit.
+- W2: charter 12.8's "and published".
+- W3: the junipers prohibition reached by 1-8, with the "shall" rules for the courts.
+- W4: 24-33.5-1237(2)(b)'s cooperative agreement.
+- W5: the owner reason widened, plus a five-foot-zone lease sentence.
+- W6: 506.6.1's mesh.
+- W7: 8-1's own penalty.
+
+The eighth (m1) was 5-61(2) in property maintenance. Round 2's edits hold.
+
+Applied by Claude Code with `apply-trinidad-r3.py`, dry run first: 21 field edits in 10 rows, 1 citation note. `check-local.py` passes; only Trinidad rows changed.
+
+**Rule 80 read by Claude Code, matching the saved code:**
+- 8-6 ("liable to interfere with the operations of the Fire Department, or egress of occupants, in case of fire").
+- 8-2's 603.2.6 ("No species of Junipers (Juniperus spp) shall be planted").
+- 8-2's 506.6.1 ("noncombustible corrosion-resistant mesh with openings not to exceed 1/8 inch").
+- Charter 12.8 ("may be adopted only if set forth in full and published in the adopting ordinance").
+- **Round 1's still-owed passages:**
+  - 1-8's condition ("any act or failure to do a required act is prohibited or is made or declared to be unlawful ... and no specific penalty is provided");
+  - 5-10(1)'s resident homeowner exemption, quoted whole in the contractor row;
+  - 5-61(1), (2) (five business days, filed with the City Clerk);
+  - 17-12 (city removal, cost plus 5 percent, the lien).
+- The copied Evans, Westminster and Fort Morgan paragraphs were checked byte-exact against their VERIFIED rows by the round 1 script and again by round 2.
+
+**Spot-check (the checker's five, all matching):**
+- 5-67(5), (6), (8);
+- 5-28(1) and 5-29;
+- 19-15(1), 19-21, 19-22;
+- 17-10 and 17-12;
+- 16-65(1), (3), (4).
+
+**Closed:**
+- **VERIFIED (inactive):**
+  - property maintenance code;
+  - indoor heat all year;
+  - vacant property registration;
+  - business license;
+  - weeds;
+  - sidewalk snow;
+  - trash;
+  - nuisance;
+  - contractor licensing;
+  - wildland-urban interface.
+
+  No pending or adopted-but-uncodified action touches these sections. Ord. 4058 and 4059 are codified, and the December 15 landfill ordinance changes only 11-12's fees, which no row states.
+- **NEEDS_REVIEW, waiting:**
+  - **The Land Use Code's 2024 to 2026 amendments:** household, offenders, ADUs, home marijuana grows, junk vehicles and RVs, and short-term rentals (also Res. 1683's date).
+  - **The 2025 sales tax result:** lodging.
+  - **The December 15 rate ordinances:** utility.
+  - **The 2026 Water Use Restriction Code and Level 3 resolution:** watering.
+  - **The 2025 10-5 ordinance, the judge's fine schedule and Res. 1683:** pets.
+
+**State-row lead for wrap-up:** `edu-fire-code-standard-co` (VERIFIED 2026-10-24) still says local bodies adopt "within three months". The checker read C.R.S. 24-33.5-1237(2) as amended by SB 25-142 (effective June 3, 2025): (2)(a) gives nine months, and three months is (2)(b)'s compliance period for owners. This is a targeted fix after reading (1) and (2) whole; no change today.
