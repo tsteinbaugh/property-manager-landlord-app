@@ -11,6 +11,8 @@ const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
 const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
 const { chargesForLeases } = require("./tenantCharges");
 const { loadSettlementLease, liveSettlementFigures } = require("./settlementLoad");
+const { questionsFor } = require("./chargeQuestions");
+const { noticesFor, guideFor } = require("./tenantNotices");
 const { TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
 
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
@@ -33,6 +35,15 @@ async function tenantLeases(tenantId) {
     .filter((lt) => shownToTenant(lt.lease))
     .map((lt) => ({ ...lt.lease, myRole: lt.role, leftOn: lt.leftOn }))
     .sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+}
+
+// Notice of intent to move out (part 6): on the current lease, or a signed one
+// that hasn't started yet (Taylor, 2026-12-10: backing out before moving in,
+// always early).
+function noticeOpen(lease, today = new Date()) {
+  if (isCurrent(lease, today)) return true;
+  if (!signedOrOlder(lease) || !["ACTIVE", "MONTH_TO_MONTH"].includes(lease.status) || lease.leftOn) return false;
+  return new Date(lease.startDate) > today;
 }
 
 // Current: signed, begun, not ended, and this tenant hasn't left it.
@@ -205,7 +216,7 @@ async function leaseView(lease, tenantId) {
       balance: r.balance,
       status: r.status,
     }));
-    view.charges = (await chargesForLeases([full.id])).map((c) => ({ title: c.title, chargedOn: c.chargedOn, amount: c.amount, paid: c.paid, unpaid: c.unpaid }));
+    view.charges = (await chargesForLeases([full.id])).map((c) => ({ ref: c.requestId, title: c.title, chargedOn: c.chargedOn, amount: c.amount, paid: c.paid, unpaid: c.unpaid }));
 
     // The deposit statement, once the landlord has sent it or closed the settlement.
     const sl = await loadSettlementLease(full.id);
@@ -218,7 +229,7 @@ async function leaseView(lease, tenantId) {
         statement: Boolean(s.statementPdfKey),
         rentOwed: fig.rentOwed,
         lateFeesOwed: fig.lateFeesOwed,
-        charges: (fig.charges || []).map((c) => ({ description: c.description || c.title, amount: c.amount })),
+        charges: (fig.charges || []).map((c, i) => ({ ref: String(c.id || "line-" + i), description: c.description || c.title, amount: c.amount })),
         depositsHeld: fig.depositsHeld,
         interest: fig.interest,
         paymentsTotal: fig.paymentsTotal,
@@ -227,6 +238,12 @@ async function leaseView(lease, tenantId) {
         refundPaidOn: day(s.refundPaidOn),
       };
     }
+    // "Question this charge" (part 6): every question on this lease, with who asked.
+    view.questions = await questionsFor(full.id);
+    // Notice to move out (part 6): the household's notices, and on the current
+    // lease what the law asks (guide) for a notice given today.
+    view.notices = await noticesFor(full.id, tenantId);
+    if (noticeOpen(lease)) view.noticeGuide = await guideFor(full.id);
   }
   return view;
 }
@@ -292,4 +309,4 @@ async function fileFor(access, kind, id) {
   return null;
 }
 
-module.exports = { rentalView, fileFor, isCurrent, tenantLeases, shownToTenant };
+module.exports = { rentalView, leaseView, fileFor, isCurrent, noticeOpen, tenantLeases, shownToTenant };

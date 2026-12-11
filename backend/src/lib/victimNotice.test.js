@@ -1,4 +1,4 @@
-const { RULES, throughDate, victimOutcome, victimRule, periodEnd } = require("./victimNotice");
+const { COURT_DECIDED, RULES, throughDate, victimOutcome, victimRule, periodEnd } = require("./victimNotice");
 
 // Each place's victim protection rule (2026-12-06): read from its statute; this
 // checks the table is well formed, not the law.
@@ -6,6 +6,7 @@ describe("victim protection rules", () => {
   it("accounts for every place: a rule, or a decision that there's none", () => {
     // Only a court decides (no notice to record), or no right at all (2026-12-06).
     const COURT = ["IL", "MO", "WY"];
+    expect(COURT_DECIDED).toEqual(COURT);
     const NONE = ["AK", "AL", "AR", "FL", "IA", "ID", "MS", "MT", "NM", "OH", "PA", "WV", "PR", "AS", "MP"];
     const ALL = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR GU VI AS MP".split(" ");
     for (const st of ALL) expect(Boolean(RULES[st]), st).toBe(!COURT.includes(st) && !NONE.includes(st));

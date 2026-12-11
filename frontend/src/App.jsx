@@ -26,6 +26,7 @@ import RentalPage from "./portal/RentalPage";
 import MyDetailsPage from "./portal/MyDetailsPage";
 import RepairsPage from "./portal/RepairsPage";
 import InspectionsPage from "./portal/InspectionsPage";
+import NoticePrintPage from "./portal/NoticePrintPage";
 
 export default function App() {
   return (
@@ -63,6 +64,14 @@ export default function App() {
         element={
           <RequireAuth>
             <RepairsPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/portal/rentals/:accessId/notices/:noticeId/print"
+        element={
+          <RequireAuth>
+            <NoticePrintPage />
           </RequireAuth>
         }
       />

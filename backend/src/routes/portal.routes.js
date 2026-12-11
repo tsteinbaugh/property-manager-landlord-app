@@ -3,7 +3,10 @@
 // rows: a tenant never reaches another tenant's or another landlord's records.
 const express = require("express");
 const prisma = require("../lib/prisma");
-const { rentalView, fileFor } = require("../lib/portalView");
+const { rentalView, leaseView, fileFor, tenantLeases } = require("../lib/portalView");
+const chargeQuestions = require("../lib/chargeQuestions");
+const tenantNotices = require("../lib/tenantNotices");
+const { noticeOpen } = require("../lib/portalView");
 const { repairsView, createRepair, photoUploadUrl, confirmPhoto, photoFile } = require("../lib/portalRepairs");
 const details = require("../lib/portalDetails");
 const { openLink, publicProperty, verifiedEmail, latestConsent } = require("../lib/portal");
@@ -232,6 +235,55 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     const file = await photoFile(access, req.params.repairId, req.params.photoId);
     if (!file) return res.status(404).json({ error: "Photo not found" });
     res.json({ url: await r2.getDownloadUrl(file.key, file.name) });
+  });
+
+  // "Question this charge" (part 6, 2026-12-09): about a rent period, a repair
+  // charge or a deposit statement line on one of this tenant's signed leases.
+  router.post("/rentals/:accessId/leases/:leaseId/questions", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const lease = (await tenantLeases(access.tenantId)).find((l) => l.id === req.params.leaseId);
+    if (!lease) return res.status(404).json({ error: "Lease not found" });
+    const view = await leaseView(lease, access.tenantId);
+    if (!view.signed) return res.status(409).json({ error: "Questions are about the charges on a signed lease." });
+    send(res, await chargeQuestions.ask(view, access.tenantId, req.body), 201);
+  });
+
+  // Notice of intent to move out (part 6, Taylor 2026-12-09/10): never disabled
+  // on a current lease; intent the landlord answers, with what the law asks
+  // shown beside it (lib/tenantNotice.js).
+  async function currentLease(req, res) {
+    const access = await ownAccess(req, res);
+    if (!access) return null;
+    const lease = (await tenantLeases(access.tenantId)).find((l) => l.id === req.params.leaseId);
+    if (!lease) {
+      res.status(404).json({ error: "Lease not found" });
+      return null;
+    }
+    if (!noticeOpen(lease)) {
+      res.status(409).json({ error: "Notice to move out is given on your current lease, or a signed one that hasn't started." });
+      return null;
+    }
+    return { access, lease };
+  }
+  router.get("/rentals/:accessId/leases/:leaseId/notice-guide", async (req, res) => {
+    const found = await currentLease(req, res);
+    if (!found) return;
+    const given = tenantNotices.isDay(req.query.given) ? req.query.given : undefined;
+    res.json(await tenantNotices.guideFor(found.lease.id, given));
+  });
+  router.post("/rentals/:accessId/leases/:leaseId/notices", async (req, res) => {
+    const found = await currentLease(req, res);
+    if (found) send(res, await tenantNotices.give(found.lease.id, found.access.tenantId, req.body, found.access), 201);
+  });
+  // Another tenant on the lease: "Are you moving out too?" { movingOut }.
+  router.post("/rentals/:accessId/leases/:leaseId/notices/:noticeId/reply", async (req, res) => {
+    const found = await currentLease(req, res);
+    if (found) send(res, await tenantNotices.reply(found.lease.id, found.access.tenantId, req.params.noticeId, req.body?.movingOut));
+  });
+  router.post("/rentals/:accessId/leases/:leaseId/notices/:noticeId/revoke", async (req, res) => {
+    const found = await currentLease(req, res);
+    if (found) send(res, await tenantNotices.revoke(found.lease.id, found.access.tenantId, req.params.noticeId));
   });
 
   router.delete("/rentals/:accessId/requests/:changeId", async (req, res) => {

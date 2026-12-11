@@ -10,6 +10,8 @@ const createTenantsRoutes = require("./routes/tenants.routes");
 const createLeasesRoutes = require("./routes/leases.routes");
 const createInspectionsRoutes = require("./routes/inspections.routes");
 const createBasicsRoutes = require("./routes/basics.routes");
+const createChargeQuestionsRoutes = require("./routes/chargeQuestions.routes");
+const createTenantNoticesRoutes = require("./routes/tenantNotices.routes");
 const createAddendaRoutes = require("./routes/addenda.routes");
 const createPropertyDocumentsRoutes = require("./routes/propertyDocuments.routes");
 const createIncomeRoutes = require("./routes/income.routes");
@@ -74,6 +76,8 @@ function createApp(overrides = {}) {
   app.use("/api/tenants", createTenantsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/inspections", createInspectionsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/basics", createBasicsRoutes({ r2: overrides.r2 }));
+  app.use("/api/leases/:leaseId/charge-questions", createChargeQuestionsRoutes());
+  app.use("/api/leases/:leaseId/tenant-notices", createTenantNoticesRoutes());
   app.use("/api/leases/:leaseId/addenda", createAddendaRoutes({ r2: overrides.r2 }));
   app.use("/api/leases", createLeasesRoutes({ r2: overrides.r2 }));
   app.use("/api/income", createIncomeRoutes({ r2: overrides.r2 }));

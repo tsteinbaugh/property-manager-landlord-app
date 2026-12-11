@@ -489,6 +489,8 @@ model Lease {
   // makes it a yes.
   basicsFormOff      Boolean               @default(false)
   basicsForm         MoveInBasicsForm?
+  chargeQuestions    ChargeQuestion[]
+  tenantNotices      TenantNotice[]
   settlement         LeaseSettlement?
   addenda            LeaseAddendum[]
   sale               LeaseSale?
@@ -2208,4 +2210,94 @@ enum BasicsStatus {
   WORKING
   NOT_WORKING
   NOT_APPLICABLE
+}
+
+// "Question this charge" (tenant portal part 6, 2026-12-09; lib/chargeQuestions.js):
+// a tenant's question about a rent period (its rent and late fee), a repair
+// charge or a line of the deposit statement, and the landlord's answer. The
+// household sees it with the asker's name. It changes nothing in the books.
+model ChargeQuestion {
+  id         String             @id @default(cuid())
+  leaseId    String
+  kind       ChargeQuestionKind
+  // The rent period's start (YYYY-MM-DD), the repair's maintenance request id,
+  // or the statement line ("statement" for the statement as a whole).
+  ref        String
+  // What the tenant saw when asking, kept as it was.
+  label      String
+  question   String
+  tenantId   String
+  askedAt    DateTime           @default(now())
+  answer     String?
+  answeredAt DateTime?
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  @@index([leaseId])
+}
+
+enum ChargeQuestionKind {
+  RENT
+  REPAIR
+  SETTLEMENT
+}
+
+// A tenant's notice of intent to move out, or not to renew a lease that renews
+// itself, given in the tenant portal (part 6, Taylor 2026-12-09/10;
+// lib/tenantNotices.js). It is intent, not the tenancy's end: the landlord
+// accepts or declines it, and may accept a date outside the lease or the law
+// at their discretion. Once accepted it is final; the tenant can revoke it only
+// before the landlord answers. Where the law requires writing, the landlord
+// also records the written notice. It never changes the lease, its status or
+// Rent Tracker by itself.
+model TenantNotice {
+  id              String                @id @default(cuid())
+  leaseId         String
+  tenantId        String
+  // The tenant's own day when they gave it (YYYY-MM-DD) and the day they plan to leave.
+  givenOn         String
+  moveOutOn       String
+  // True when it was given on a lease that renews itself, before its term ended.
+  noRenewal       Boolean               @default(false)
+  // What the app showed then: the earliest end it read from the law, and why.
+  earliestEnd     String?
+  shown           Json?
+  note            String?
+  createdAt       DateTime              @default(now())
+  revokedAt       DateTime?
+  // The landlord's answer, the move-out day agreed and a message to the tenant.
+  response        TenantNoticeResponse?
+  respondedAt     DateTime?
+  agreedMoveOutOn String?
+  landlordMessage String?
+  // The landlord's record of the written notice.
+  writtenOn       String?
+  // Why (Taylor, 2026-12-10; tenantNotices.js REASONS): TERM_END, MONTH_TO_MONTH,
+  // EARLY or LEGAL_RIGHT, with which right (moveOut.js LEGAL_RIGHTS).
+  reason          String?
+  legalRight      String?
+  // Everyone on the lease moving out (true), or only the tenant giving it.
+  everyone        Boolean               @default(true)
+  // Never shown to the other tenants (a victim protection reason).
+  private         Boolean               @default(false)
+  // The other tenants' answers to "Are you moving out too?": [{ tenantId, movingOut, at }].
+  replies         Json?
+  // How the landlord accepted an early one: CLAUSE (the lease's early
+  // termination clause) or AGREEMENT; and what the answer filled in:
+  // MOVE_OUT, or the addendum it started.
+  acceptedAs      String?
+  filled          String?
+  addendumId      String?
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  @@index([leaseId])
+}
+
+// ACKNOWLEDGED: a notice on time under the law or the lease, which the landlord
+// can't refuse; ACCEPTED or DECLINED: an early one, the landlord's call (Taylor, 2026-12-10).
+enum TenantNoticeResponse {
+  ACKNOWLEDGED
+  ACCEPTED
+  DECLINED
 }

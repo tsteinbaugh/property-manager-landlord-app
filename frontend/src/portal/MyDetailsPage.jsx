@@ -434,22 +434,20 @@ function HouseholdCard({ d, ask }) {
   );
 }
 
+// Where to reach the tenant after they move out (Taylor, 2026-12-10: the
+// planned date went into the notice of intent on the rental page).
 function MoveOutCard({ d, onSave }) {
   const [form, setForm] = useState(null);
   return (
-    <Card
-      title="Moving out"
-      note="When you plan to leave and where to reach you after, for your deposit and anything else the landlord needs to send you. This isn't notice to move out: give notice the way your lease says."
-    >
+    <Card title="Forwarding address" note="Where to reach you after you move out, for your deposit and anything else the landlord needs to send you. To tell your landlord you're moving out, use your rental page.">
       {form ? (
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await onSave({ plannedOn: form.plannedOn || null, ...partsBody(form) })) setForm(null);
+            if (await onSave(partsBody(form))) setForm(null);
           }}
           className="space-y-3"
         >
-          <Field f={{ label: "When you plan to move out", type: "date" }} value={form.plannedOn} onChange={(v) => setForm({ ...form, plannedOn: v })} />
           <AddressFields label="Your new address" value={form} onChange={setForm} />
           <div className="flex gap-2">
             <button type="submit" className={primary}>
@@ -462,10 +460,9 @@ function MoveOutCard({ d, onSave }) {
         </form>
       ) : (
         <>
-          {d.plannedMoveOut?.on && <p className="text-stone-700">Planned move-out: {formatDay(d.plannedMoveOut.on)}</p>}
           {d.fields.forwardingAddress && <p className="text-stone-700 [overflow-wrap:anywhere]">New address: {d.fields.forwardingAddress}</p>}
-          <button type="button" onClick={() => setForm({ plannedOn: d.plannedMoveOut?.on || "", ...partsOf(d.fields) })} className={secondary}>
-            {d.plannedMoveOut?.on || d.fields.forwardingAddress ? "Change" : "Enter"}
+          <button type="button" onClick={() => setForm(partsOf(d.fields))} className={secondary}>
+            {d.fields.forwardingAddress ? "Change" : "Enter"}
           </button>
         </>
       )}

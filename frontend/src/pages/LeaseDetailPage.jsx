@@ -13,6 +13,8 @@ import SaleCard from "../components/SaleCard";
 import { DepositReturnLine } from "../components/DepositReturnSection";
 import InspectionCard from "../components/InspectionCard";
 import BasicsCard from "../components/BasicsCard";
+import ChargeQuestionsCard from "../components/ChargeQuestionsCard";
+import TenantNoticesCard, { noticeLeft } from "../components/TenantNoticesCard";
 import AddendaCard from "../components/AddendaCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
@@ -80,6 +82,8 @@ export default function LeaseDetailPage() {
   const [vehicles, setVehicles] = useState([]);
   const [inspections, setInspections] = useState([]);
   const [basics, setBasics] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [notices, setNotices] = useState([]);
   const [addenda, setAddenda] = useState(null);
   // The Move-out card shows once a move-out is recorded, or once "Lease end" →
   // Move out is picked (Taylor, 2026-12-05).
@@ -91,7 +95,7 @@ export default function LeaseDetailPage() {
     setLoading(true);
     try {
       const data = await api.get(`/api/leases/${id}`);
-      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData, addendaData, basicsData] = await Promise.all([
+      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData, addendaData, basicsData, questionData, noticeData] = await Promise.all([
         api.get(`/api/tenants?propertyId=${data.propertyId}`),
         api.get(`/api/deposits?leaseId=${id}`),
         api.get(`/api/occupants?leaseId=${id}`),
@@ -101,6 +105,8 @@ export default function LeaseDetailPage() {
         api.get(`/api/leases/${id}/inspections`).catch(() => []),
         api.get(`/api/leases/${id}/addenda`).catch(() => null),
         api.get(`/api/leases/${id}/basics`).catch(() => null),
+        api.get(`/api/leases/${id}/charge-questions`).catch(() => []),
+        api.get(`/api/leases/${id}/tenant-notices`).catch(() => ({ notices: [] })),
       ]);
       setLease(data);
       setApplicability(applies);
@@ -112,6 +118,8 @@ export default function LeaseDetailPage() {
       setInspections(inspectionData);
       setAddenda(addendaData);
       setBasics(basicsData);
+      setQuestions(questionData);
+      setNotices(noticeData.notices);
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -303,12 +311,15 @@ export default function LeaseDetailPage() {
     if (s.key === "sale") return lease.sale?.left?.length || 0;
     if (s.key === "addenda") return (addenda?.addenda || []).filter((a) => a.stage === "DRAFT").reduce((n, a) => n + a.left.length, 0);
     if (s.key === "inspections") return inspections.filter((i) => !i.frozen && !(i.kind === "MOVE_OUT" && lease.settlement?.closedAs)).reduce((n, i) => n + i.left, 0) + (basics?.use && !basics.given ? 1 : 0);
-    if (frozen) return 0;
+    // The tenants' questions on charges (portal part 6) wait on the landlord, signed lease or not.
+    const unanswered =
+      s.key === "money" ? questions.filter((q) => !q.answer).length : s.key === "basics" ? notices.reduce((n, x) => n + noticeLeft(x), 0) : 0;
+    if (frozen) return unanswered;
     if (s.key === "clauses")
       return blanks.filter((b) => !blankOn(b, pageIds, pageCore, PLACED_BLANKS)).length + blocking + missingRequired + toReview;
     let n = s.cards.reduce((sum, c) => sum + ((c.kind !== "fields" || cardShows(catalog, lease, c)) ? cardLeft(lease, c) : 0), 0);
     if (s.key === "money" && lease.facts?.chargesFees == null && !(lease.fees || []).length) n += 1;
-    return n;
+    return n + unanswered;
   };
 
   const tenantNames = lease.leaseTenants.filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`);
@@ -329,6 +340,10 @@ export default function LeaseDetailPage() {
         return <RenewalCard key="renewal-plan" lease={lease} />;
       case "addenda":
         return <AddendaCard key="addenda" lease={lease} data={addenda} onChange={setAddenda} onLeaseChanged={load} />;
+      case "tenantNotices":
+        return notices.length ? <TenantNoticesCard key="tenant-notices" lease={lease} notices={notices} onChange={(next, answered) => (answered ? load() : setNotices(next))} /> : null;
+      case "chargeQuestions":
+        return questions.length ? <ChargeQuestionsCard key="charge-questions" lease={lease} questions={questions} onChange={setQuestions} /> : null;
       case "basics":
         return basics ? <BasicsCard key="basics" lease={lease} view={basics} onChange={setBasics} /> : null;
       case "inspection": {

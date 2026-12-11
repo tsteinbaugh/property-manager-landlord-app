@@ -78,7 +78,12 @@ Never shown: landlord notes, the clause library's research and education text, "
 3. **My details and moving out.**
 4. **Repairs and maintenance requests.**
 5. **Inspections** (accept, dispute, add, the tenant's own move-in form), retiring the holdover where the landlord typed the tenant's part.
-6. **Questions on charges, renewal cancellation and notice to move out.**
+6. **Questions on charges, renewal cancellation and notice to move out** (built 2026-12-10; decisions in `docs/history.md`, 2026-12-10):
+   - A question on a charge is a note both sides see; the landlord answers or corrects it on the lease page.
+   - Notice to move out is intent: the landlord acknowledges one the law or the lease gives the tenant, and accepts or declines anything else. The tenant picks the day first (the lease's last day to start), sees what that day means, and is asked why only for an early or short-notice day. Not renewing a self-renewing lease is the same notice.
+   - With other tenants, "Is everyone on your lease moving out?"; the others see it and answer "Are you moving out too?", except a victim protection reason, which only the tenant and landlord see.
+   - The landlord's answer fills in the Move-out card, or starts the termination, departing tenant or victim protection addendum.
+   - A printable written notice and an in-person receipt, everywhere; where the law requires writing, only the written notice counts.
 
 ## How it's built (technical, Claude's calls)
 

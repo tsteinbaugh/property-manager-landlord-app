@@ -38,6 +38,8 @@ export const SECTIONS = [
     title: "Basics",
     cards: [
       { kind: "fields", anchor: "term", title: "Term", core: ["startDate", "endDate", "leaseType", "status"], blanks: ["Start date", "End date"], ids: ["seasonal", "seasonalDescription", "tenantOtherResidence", "holdoverDailyRate"] },
+      // A tenant's notice to move out from the portal (part 6, 2026-12-09); shows only when there is one.
+      { kind: "tenantNotices" },
       // Lease end and renewal (Taylor, 2026-12-04): RenewalCard.jsx.
       { kind: "renewalPlan" },
       // "Does the lease renew automatically?" picks the automatic renewal clause, and
@@ -61,6 +63,8 @@ export const SECTIONS = [
     title: "Money",
     links: [["rent", "Rent"], ["fees", "Fees"], ["late", "Late fees and payment charges"], ["deposits", "Deposits"]],
     cards: [
+      // The tenants' questions on charges (portal part 6, 2026-12-09); shows only when there are some.
+      { kind: "chargeQuestions" },
       {
         kind: "fields",
         anchor: "rent",

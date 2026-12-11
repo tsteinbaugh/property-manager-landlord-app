@@ -1647,4 +1647,8 @@ function victimOutcome(addendum, lease) {
 // law bars telling anyone, other tenants included): ids from a lease's signed addenda.
 const confidentialTenants = (addenda = []) => [...new Set(addenda.filter((a) => a.kind === "VICTIM_NOTICE" && a.stage === "SIGNED" && a.terms?.tenantId).map((a) => a.terms.tenantId))];
 
-module.exports = { RULES, victimRule, victimOutcome, othersWhoStay, addDays, throughDate, periodEnd, confidentialTenants };
+// Places where only a court decides (no notice to record; 2026-12-06): the
+// right exists, so the portal still offers it (Taylor, 2026-12-10).
+const COURT_DECIDED = ["IL", "MO", "WY"];
+
+module.exports = { COURT_DECIDED, RULES, victimRule, victimOutcome, othersWhoStay, addDays, throughDate, periodEnd, confidentialTenants };

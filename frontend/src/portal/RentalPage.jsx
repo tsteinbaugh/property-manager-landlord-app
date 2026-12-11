@@ -5,6 +5,8 @@ import PortalLayout from "./PortalLayout";
 import ConsentQuestion from "./ConsentQuestion";
 import { formatDay, formatLocalDay } from "../lib/dates";
 import { PERIOD_STATUS, monthLabel } from "../lib/rentTrackerStatus";
+import { noticeTiming } from "../lib/noticeTiming";
+import AddressFields, { partsOf, partsBody } from "../components/AddressFields";
 
 const money = (n) => (n == null ? "" : `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const ordinal = (n) => `${n}${["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]}`;
@@ -21,6 +23,61 @@ function Card({ title, children }) {
     </section>
   );
 }
+// "Question this charge" (part 6, 2026-12-09): the questions already asked
+// about this item, each with its answer, and a box to ask one. The household
+// sees every question with the name of who asked.
+function Questions({ lease, kind, refKey, ask, label = "Ask about this" }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const asked = (lease.questions || []).filter((q) => q.kind === kind && q.ref === refKey);
+  async function send() {
+    setBusy(true);
+    setError(null);
+    try {
+      await ask(lease.id, { kind, ref: refKey, question: text });
+      setText("");
+      setOpen(false);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-1">
+      {asked.map((q) => (
+        <div key={q.id} className={`rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-700 ${wrap}`}>
+          <p>
+            <span className="font-medium">{q.askedBy || "Your household"} asked {formatLocalDay(q.askedAt)}:</span> {q.question}
+          </p>
+          <p className={q.answer ? "text-emerald-900" : "text-stone-500"}>{q.answer ? <><span className="font-medium">Landlord's answer, {formatLocalDay(q.answeredAt)}:</span> {q.answer}</> : "Not answered yet."}</p>
+        </div>
+      ))}
+      {!open && (
+        <button type="button" onClick={() => setOpen(true)} className="text-xs font-medium text-emerald-800 hover:underline">
+          {label}
+        </button>
+      )}
+      {open && (
+        <div className="space-y-2">
+          <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} aria-label="Your question" className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+          <div className="flex gap-2">
+            <button type="button" disabled={busy || !text.trim()} onClick={send} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+              Send to the landlord
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="text-sm text-stone-500 hover:underline">
+              Cancel
+            </button>
+          </div>
+          {error && <p className="text-xs text-red-700">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const Row = ({ label, children }) =>
   children ? (
     <p className={`text-stone-700 ${wrap}`}>
@@ -52,6 +109,12 @@ export default function RentalPage() {
   }, [accessId]);
 
   // A file opens in a new tab; the tab opens first so the browser allows it.
+  // A question about a charge; the lease's questions come back updated.
+  async function ask(leaseId, body) {
+    const { questions } = await api.post(`/api/portal/rentals/${accessId}/leases/${leaseId}/questions`, body);
+    setR((prev) => ({ ...prev, leases: prev.leases.map((l) => (l.id === leaseId ? { ...l, questions } : l)) }));
+  }
+
   async function open(kind, id) {
     const w = window.open("", "_blank");
     try {
@@ -75,6 +138,8 @@ export default function RentalPage() {
   const current = r.leases.find((l) => l.id === r.currentLeaseId);
   const others = r.leases.filter((l) => l.id !== r.currentLeaseId);
   const shown = current || others[0];
+  // Notice of intent: the current lease, or a signed one not started yet (Taylor, 2026-12-10).
+  const noticeLease = r.leases.find((l) => l.noticeGuide);
 
   return (
     <PortalLayout isLandlord={isLandlord}>
@@ -116,8 +181,9 @@ export default function RentalPage() {
         </Link>
       )}
       {current && <LeaseCard lease={current} current FileButton={FileButton} />}
-      {shown && <RentCard lease={shown} />}
-      {shown && <DepositCard lease={shown} FileButton={FileButton} />}
+      {noticeLease && <NoticeCard lease={noticeLease} accessId={accessId} onNotices={(notices) => setR((prev) => ({ ...prev, leases: prev.leases.map((l) => (l.id === noticeLease.id ? { ...l, notices } : l)) }))} />}
+      {shown && <RentCard lease={shown} ask={ask} />}
+      {shown && <DepositCard lease={shown} FileButton={FileButton} ask={ask} />}
       {shown && <DocumentsCard lease={shown} FileButton={FileButton} />}
       {r.contacts && <ContactsCard c={r.contacts} />}
       {r.propertyInfo && <PropertyCard info={r.propertyInfo} codes={r.entryCodes} />}
@@ -241,28 +307,362 @@ function LeaseCard({ lease: l, current, FileButton }) {
   );
 }
 
-function RentCard({ lease: l }) {
+// The lease's own words on ending it early (Taylor, 2026-12-10).
+function EarlyClauses({ clauses, backingOut }) {
+  return (
+    <>
+      <p>{clauses.length ? "Your lease says this about ending it early:" : backingOut ? "Backing out is up to your landlord, and you may still owe rent or charges under your lease." : "Your lease has no section on ending it early. Leaving early is up to your landlord, and you may still owe rent or charges under your lease."}</p>
+      {clauses.map((c, i) => (
+        <div key={i} className="text-xs">
+          <p className="font-medium">{c.title}</p>
+          <p className={`whitespace-pre-line ${wrap}`}>{c.text}</p>
+        </div>
+      ))}
+      {clauses.length > 0 && <p className="text-xs">Your landlord decides whether to hold you to it.</p>}
+    </>
+  );
+}
+
+// What the chosen move-out day means (Taylor, 2026-12-10): no warning for the
+// day the tenant may leave, one box for each other case. `g` is the guide (or
+// a sent notice, which carries the same fields); `sent` drops "by sending".
+function DayNote({ t, g, day, sent, noRenewal }) {
+  const lawOrLease = g.leaseEarliest ? "your lease" : "the law";
+  const due = g.noticeBy ? `notice was due by ${formatDay(g.noticeBy)}${g.noticeDays ? ` (${g.noticeDays} days before your lease ends)` : ""}` : "";
+  // On time: the box above the button already says what sending does
+  // (Taylor, 2026-12-10), so only a day that needs its own word gets one.
+  if (t === "ON_TIME") {
+    if (sent) return null;
+    if (g.termEnds && day === g.termEnds) return null;
+    const line = g.termEnds
+      ? `That's after your lease ends (${formatDay(g.termEnds)}). Because ${due}, the law here continues your tenancy after the lease ends, and this is the earliest it can end; you owe rent until then.`
+      : `That day gives the notice ${lawOrLease} requires.`;
+    return <p className="rounded-lg bg-stone-50 px-3 py-2 text-stone-700">{line}</p>;
+  }
+  const box = (children) => <div className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">{children}</div>;
+  if (t === "BEFORE_START")
+    return box(
+      <>
+        <p className="font-medium">
+          {sent ? "That day" : "You chose a day that"} is before your lease starts ({formatDay(g.notStarted)}). {sent ? "It tells" : "If you send this, it tells"} your landlord you don't intend to move in and keep a lease you signed.
+        </p>
+        <EarlyClauses clauses={g.earlyClauses || []} backingOut />
+      </>,
+    );
+  if (t === "BEFORE_END")
+    return box(
+      <>
+        <p className="font-medium">That day is before your lease ends ({formatDay(g.termEnds)}), so moving out then may come with penalties.</p>
+        <EarlyClauses clauses={g.earlyClauses || []} />
+      </>,
+    );
+  if (t === "SHORT_NOTICE")
+    return box(
+      <p className="font-medium">
+        {g.termEnds
+          ? `${sent ? "" : `By sending this you tell your landlord you intend to move out ${day === g.termEnds ? "when your lease ends" : `on ${formatDay(day)}`}. `}That isn't enough notice: ${due}. ${g.autoRenews ? "Your lease renews itself unless notice is given in time. " : g.earliestEnd ? `Because notice is late, the law here continues your tenancy after the lease ends: the earliest it can end is ${formatDay(g.earliestEnd)}. ` : ""}`
+          : `That's less notice than ${lawOrLease} requires: with notice given ${sent ? "that day" : "today"}, the earliest is ${formatDay(g.earliestEnd || g.leaseEarliest)}. `}
+        Moving out then may come with penalties, and accepting it is up to your landlord.
+      </p>,
+    );
+  if (t === "AFTER_END")
+    return box(
+      <p className="font-medium">
+        That day is after your lease ends ({formatDay(g.termEnds)}).{" "}
+        {g.late && g.autoRenews
+          ? `Because ${due}, your lease renews itself, so ending it then is up to your landlord and may come with penalties.`
+          : "Staying past the end needs your landlord's agreement, for example going month to month until then. Without it you could be a holdover tenant, which may come with penalties."}
+      </p>,
+    );
+  return <p className="text-stone-700">Neither the law here nor your lease sets how much notice you give, so your landlord decides.</p>;
+}
+
+// What the law here says about the tenant's notice, in plain words, folded
+// away above the date box (Taylor, 2026-12-10).
+function LawDetails({ g }) {
+  const p = g?.rule?.period;
+  if (!p?.text) return null;
+  return (
+    <details className="text-sm text-stone-700">
+      <summary className="cursor-pointer font-medium text-emerald-800">What the law here says about your notice</summary>
+      <p className="mt-1">{p.tenantText || p.text}</p>
+      {p.cite && <p className="mt-1 text-stone-500">{p.cite}</p>}
+    </details>
+  );
+}
+
+// The written notice and the receipt for handing it in, printed (Taylor, 2026-12-10).
+function PrintLinks({ accessId, n }) {
+  const cls = "rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-50";
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Link to={`/portal/rentals/${accessId}/notices/${n.id}/print`} className={cls}>
+        Print the written notice
+      </Link>
+      <Link to={`/portal/rentals/${accessId}/notices/${n.id}/print?doc=receipt`} className={cls}>
+        Print a receipt for handing it in
+      </Link>
+    </div>
+  );
+}
+
+// Notice of intent to move out (part 6, Taylor 2026-12-09/10): never disabled,
+// and never the end of the lease: the landlord accepts or declines it. What
+// the law of the place asks is shown first; where it requires writing, only
+// the written notice is the true notice.
+function NoticeCard({ lease: l, accessId, onNotices }) {
+  const api = useApi();
+  const g = l.noticeGuide;
+  const today = new Date().toLocaleDateString("en-CA");
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const notices = (l.notices || []).filter((n) => !n.revokedAt);
+  const mine = notices.find((n) => n.mine);
+  const open = mine && mine.response !== "DECLINED" ? mine : null;
+  const others = notices.filter((n) => !n.mine && n.response !== "DECLINED");
+  const noRenewal = g?.autoRenews;
+  async function post(path, body) {
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await api.post(`/api/portal/rentals/${accessId}/leases/${l.id}/${path}`, body);
+      onNotices(out.notices);
+      setForm(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const t = form?.moveOutOn && g ? noticeTiming(form.moveOutOn, g) : null;
+  // The day first, then why only when the day needs it (Taylor, 2026-12-10):
+  // leaving early or on short notice is either a request or a legal right.
+  const asksWhy = ["BEFORE_START", "BEFORE_END", "SHORT_NOTICE"].includes(t);
+  const cotenants = (l.tenants || []).filter((x) => !x.you && x.role !== "GUARANTOR").map((x) => x.name);
+  const victim = asksWhy && form?.reason === "LEGAL_RIGHT" && form.legalRight === "VICTIM";
+  const ready = form?.moveOutOn && (!asksWhy || (form.reason && (form.reason !== "LEGAL_RIGHT" || form.legalRight))) && (victim || !cotenants.length || form.everyone != null);
+  const start = g?.suggested && g.suggested >= today ? g.suggested : "";
+  return (
+    <Card title={noRenewal ? "Moving out or not renewing" : "Moving out"}>
+      {g && (
+        <div className="space-y-1 text-stone-700">
+          {g.notStarted && <p>Your lease starts {formatDay(g.notStarted)}.</p>}
+          {g.inTerm && <p>Your lease ends {formatDay(g.termEnds)}.{noRenewal ? " It renews itself unless notice is given." : ""}</p>}
+          {g.noticeBy && !g.late && <p>Notice is due by {formatDay(g.noticeBy)}.</p>}
+          {g.late && (
+            <p>
+              The last day for notice before the lease ends ({formatDay(g.noticeBy)}) has passed, so {g.autoRenews ? "your lease renews itself unless your landlord agrees otherwise" : "the law here continues your tenancy after the lease ends, and it needs its own notice"}.
+            </p>
+          )}
+          {g.earliestEnd && g.earliestEnd === g.termEnds ? null : g.earliestEnd ? (
+            g.autoRenews ? null : (
+            <p>
+              <span className="font-medium text-stone-800">With notice given today, the earliest your tenancy can end:</span> {formatDay(g.earliestEnd)}.
+            </p>
+            )
+          ) : (
+            !g.inTerm && <p>No law here sets how much notice you give; your lease does.</p>
+          )}
+          {g.leaseDays ? (
+            <p>
+              Your lease asks for {g.leaseDays} days' notice{g.leaseEarliest ? `: with notice given today, the earliest is ${formatDay(g.leaseEarliest)}` : ""}.
+            </p>
+          ) : null}
+        </div>
+      )}
+      {others.map((n) => (
+        <div key={n.id} className="space-y-2 rounded-lg bg-stone-50 px-3 py-2 text-stone-700">
+          <p>
+            {n.givenBy || "Someone in your household"} told the landlord on {formatDay(n.givenOn)} that {n.everyone ? "everyone on the lease is" : "they are"} moving out {formatDay(n.moveOutOn)}
+            {n.response === "ACKNOWLEDGED" ? "; the landlord acknowledged it." : n.response === "ACCEPTED" ? `; the landlord accepted${n.agreedMoveOutOn ? `, moving out ${formatDay(n.agreedMoveOutOn)}` : ""}.` : "."}
+          </p>
+          {n.everyone && (
+            <div className="space-y-1">
+              <p className="font-medium text-stone-800">Are you moving out too?{n.myReply != null ? ` You said: ${n.myReply ? "yes" : "no, you're staying"}.` : ""}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={busy || n.myReply === true} onClick={() => post(`notices/${n.id}/reply`, { movingOut: true })} className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">
+                  Yes, I'm moving out too
+                </button>
+                <button type="button" disabled={busy || n.myReply === false} onClick={() => post(`notices/${n.id}/reply`, { movingOut: false })} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-50">
+                  No, I'm staying
+                </button>
+              </div>
+              {n.myReply === true && <p className="text-xs text-stone-600">Your landlord answers the notice for everyone. You can print the written notice from here and sign it too.</p>}
+            </div>
+          )}
+          {n.everyone && n.myReply === true && <PrintLinks accessId={accessId} n={n} />}
+        </div>
+      ))}
+      {mine?.response === "DECLINED" && (
+        <div className="space-y-1 rounded-lg bg-stone-50 px-3 py-2 text-stone-700">
+          <p>
+            Your landlord declined your notice of {formatDay(mine.givenOn)} (moving out {formatDay(mine.moveOutOn)}).
+          </p>
+          {mine.landlordMessage && <p className={wrap}>"{mine.landlordMessage}"</p>}
+        </div>
+      )}
+      {open ? (
+        <div className="space-y-2 rounded-lg bg-stone-50 px-3 py-2">
+          <p className="font-medium text-stone-800">
+            You told your landlord on {formatDay(open.givenOn)} that {open.everyone && open.household?.length ? "everyone on your lease intends" : "you intend"} to move out {formatDay(open.moveOutOn)}
+            {open.noRenewal ? " and not renew" : ""}.
+          </p>
+          <p className="text-stone-700">
+            Why: {open.reasonLabel?.toLowerCase()}
+            {open.legalRightLabel ? ` (${open.legalRightLabel.toLowerCase()})` : ""}.
+            {open.private ? " The other tenants on your lease don't see this." : ""}
+          </p>
+          {open.household?.length > 0 && (
+            <ul className="text-stone-700">
+              {open.household.map((h) => (
+                <li key={h.tenantId}>
+                  {h.name}: {h.movingOut === true ? "moving out too" : h.movingOut === false ? "staying" : "hasn't answered yet"}
+                </li>
+              ))}
+            </ul>
+          )}
+          {open.response === "ACKNOWLEDGED" ? (
+            <p className="text-emerald-900">
+              Your landlord acknowledged it {formatLocalDay(open.respondedAt)}.
+              {open.landlordMessage ? <span className={`block ${wrap}`}>"{open.landlordMessage}"</span> : null}
+            </p>
+          ) : open.response === "ACCEPTED" ? (
+            <p className="text-emerald-900">
+              Your landlord accepted it {formatLocalDay(open.respondedAt)}: moving out {formatDay(open.agreedMoveOutOn || open.moveOutOn)}.
+              {open.landlordMessage ? <span className={`block ${wrap}`}>"{open.landlordMessage}"</span> : null}
+            </p>
+          ) : (
+            <p className="text-stone-700">Waiting for your landlord's answer. Until they accept it, nothing has changed.</p>
+          )}
+          {open.response !== "ACCEPTED" && <DayNote t={open.timing} g={open} day={open.moveOutOn} sent />}
+          {open.writtenOn ? (
+            <p className="text-stone-700">Your landlord recorded your written notice on {formatDay(open.writtenOn)}.</p>
+          ) : (
+            <>
+              <p className="text-amber-900">{g?.followUp}</p>
+              {g?.writingRequired && g.rule?.methods?.text && <p className="text-xs text-stone-600">{g.rule.methods.tenantText || g.rule.methods.text}</p>}
+            </>
+          )}
+          <PrintLinks accessId={accessId} n={open} />
+          {!open.response && (
+            <button type="button" disabled={busy} onClick={() => post(`notices/${open.id}/revoke`)} className="text-sm text-stone-500 hover:underline">
+              Revoke it
+            </button>
+          )}
+        </div>
+      ) : form ? (
+        <div className="space-y-3">
+          <LawDetails g={g} />
+          <label className="block space-y-1">
+            <span className="font-medium text-stone-800">The day you intend to move out</span>
+            <input type="date" min={today} value={form.moveOutOn} onChange={(e) => setForm({ ...form, moveOutOn: e.target.value })} className="block rounded-lg border border-stone-300 px-3 py-2" />
+          </label>
+          <p className="text-xs text-stone-600">Moving out on this day means that by the end of it you've removed all your belongings, left the home in the condition your lease requires (as it was when you moved in, apart from normal wear and tear), returned every key, fob and remote, and handed the home back to your landlord.</p>
+          {t && <DayNote t={t} g={g} day={form.moveOutOn} noRenewal={noRenewal} />}
+          {asksWhy && (
+            <fieldset className="space-y-1">
+              <legend className="font-medium text-stone-800">Why are you leaving {t === "SHORT_NOTICE" ? "sooner" : "early"}?</legend>
+              {[
+                ["EARLY", `I'd like to leave ${t === "SHORT_NOTICE" ? "sooner" : "early"}, if my landlord agrees`],
+                ["LEGAL_RIGHT", "A law lets me end my lease early"],
+              ].map(([key, label]) => (
+                <label key={key} className="flex items-start gap-2 text-stone-700">
+                  <input type="radio" name="notice-reason" checked={form.reason === key} onChange={() => setForm({ ...form, reason: key })} className="mt-1" />
+                  <span>{label}</span>
+                </label>
+              ))}
+              {form.reason === "LEGAL_RIGHT" && (
+                <select aria-label="Which law" value={form.legalRight} onChange={(e) => setForm({ ...form, legalRight: e.target.value })} className="block w-full rounded-lg border border-stone-300 px-3 py-2">
+                  <option value="">Which one?</option>
+                  {(g.legalRights || []).map((r) => (
+                    <option key={r.key} value={r.key}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </fieldset>
+          )}
+          {cotenants.length > 0 && !victim && (
+            <fieldset className="space-y-1">
+              <legend className="font-medium text-stone-800">Is everyone on your lease moving out?</legend>
+              {[
+                [true, `Yes, all of us (${["you", ...cotenants].join(", ").replace(/, ([^,]*)$/, " and $1")})`],
+                [false, "No, only me"],
+              ].map(([v, label]) => (
+                <label key={String(v)} className="flex items-start gap-2 text-stone-700">
+                  <input type="radio" name="notice-everyone" checked={form.everyone === v} onChange={() => setForm({ ...form, everyone: v })} className="mt-1" />
+                  <span>{label}</span>
+                </label>
+              ))}
+              {form.everyone === true && <p className="text-xs text-stone-600">The others are asked to confirm they're moving out too.</p>}
+              {form.everyone === false && <p className="text-xs text-stone-600">You're asking your landlord to let you leave while the others stay. Until your landlord releases you, you may still be responsible under the lease.</p>}
+            </fieldset>
+          )}
+          {cotenants.length > 0 && (
+            <p className={`rounded-lg px-3 py-2 ${victim ? "bg-stone-50 text-stone-700" : "bg-amber-50 text-amber-900"}`}>
+              {victim
+                ? "Because of the reason you picked, the other tenants on your lease won't see this: only you and your landlord do. If you're in danger, call 911."
+                : "The other tenants on your lease will see this in their portal. If you don't want them to know, don't send it here: contact your landlord directly."}
+            </p>
+          )}
+          <div className="space-y-1">
+            <AddressFields label="Where to reach you after you move out" value={form} onChange={setForm} />
+            <p className="text-xs text-stone-600">For your deposit and anything else your landlord needs to send you. You can change it later in My details.</p>
+          </div>
+          <label className="block space-y-1">
+            <span className="font-medium text-stone-800">Anything to add (optional)</span>
+            <textarea rows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-2" />
+          </label>
+          <div className={`space-y-1 rounded-lg px-3 py-2 ${g?.writingRequired ? "bg-amber-50 text-amber-900" : "bg-stone-50 text-stone-700"}`}>
+            <p>{g?.followUp}</p>
+            {g?.writingRequired && g.rule?.methods?.text && <p className="text-xs">{g.rule.methods.tenantText || g.rule.methods.text}</p>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy || !ready} onClick={() => post("notices", { givenOn: today, moveOutOn: form.moveOutOn, note: form.note, reason: asksWhy && form.reason === "LEGAL_RIGHT" ? "LEGAL_RIGHT" : null, legalRight: asksWhy && form.reason === "LEGAL_RIGHT" ? form.legalRight : null, everyone: victim ? false : form.everyone, forwarding: Object.values(partsBody(form)).some(Boolean) ? partsBody(form) : null })} className="rounded-lg bg-emerald-700 px-3 py-1.5 font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+              {noRenewal ? "Tell my landlord I don't intend to renew" : "Tell my landlord I intend to move out"}
+            </button>
+            <button type="button" onClick={() => setForm(null)} className="text-stone-500 hover:underline">
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setForm({ reason: null, legalRight: "", everyone: cotenants.length ? null : true, moveOutOn: start, note: "", ...partsOf({}) })} className="rounded-lg border border-emerald-700 px-3 py-1.5 font-medium text-emerald-800 hover:bg-emerald-50">
+          {noRenewal ? "Not renewing or moving out" : "I intend to move out"}
+        </button>
+      )}
+      {error && <p className="text-red-700">{error}</p>}
+    </Card>
+  );
+}
+
+function RentCard({ lease: l, ask }) {
   if (!l.signed || !l.rent) return null;
   const owed = l.rent.filter((x) => x.status !== "UPCOMING").reduce((n, x) => n + Math.max(0, x.balance), 0) + l.charges.reduce((n, c) => n + c.unpaid, 0);
   return (
     <Card title="Rent and charges">
       <p className="text-stone-700">
-        As the landlord recorded it{owed > 0 ? `: ${money(owed)} unpaid.` : ": nothing unpaid."} If something looks wrong, contact the landlord. Paying in the portal is coming later.
+        As the landlord recorded it{owed > 0 ? `: ${money(owed)} unpaid.` : ": nothing unpaid."} If something looks wrong, ask about it under the charge. Paying in the portal is coming later.
       </p>
       <ul className="divide-y divide-stone-100">
         {l.rent.map((x) => {
           const s = PERIOD_STATUS[x.status] || { label: x.status, className: "bg-stone-100 text-stone-600" };
           return (
-            <li key={x.period} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <div>
-                <p className="font-medium text-stone-800">{monthLabel(x.period)}</p>
-                <p className="text-xs text-stone-500">
-                  Due {formatDay(x.dueDate)} · {money(x.expected)}
-                  {x.lateFee ? ` incl. ${money(x.lateFee)} late fee` : ""}
-                  {x.lateFeeWaived ? " (late fee waived)" : ""} · paid {money(x.paid)}
-                </p>
+            <li key={x.period} className="space-y-1 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium text-stone-800">{monthLabel(x.period)}</p>
+                  <p className="text-xs text-stone-500">
+                    Due {formatDay(x.dueDate)} · {money(x.expected)}
+                    {x.lateFee ? ` incl. ${money(x.lateFee)} late fee` : ""}
+                    {x.lateFeeWaived ? " (late fee waived)" : ""} · paid {money(x.paid)}
+                  </p>
+                </div>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.className}`}>{s.label}</span>
               </div>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.className}`}>{s.label}</span>
+              {x.status !== "UPCOMING" && <Questions lease={l} kind="RENT" refKey={x.period} ask={ask} />}
             </li>
           );
         })}
@@ -272,9 +672,12 @@ function RentCard({ lease: l }) {
           <p className="font-medium text-stone-800">Other charges</p>
           <ul className="space-y-1 text-stone-700">
             {l.charges.map((c, i) => (
-              <li key={i}>
-                {c.title}, {formatDay(c.chargedOn)}: {money(c.amount)}
-                {c.unpaid > 0 ? `, ${money(c.unpaid)} unpaid` : ", paid"}
+              <li key={i} className="space-y-1">
+                <p>
+                  {c.title}, {formatDay(c.chargedOn)}: {money(c.amount)}
+                  {c.unpaid > 0 ? `, ${money(c.unpaid)} unpaid` : ", paid"}
+                </p>
+                <Questions lease={l} kind="REPAIR" refKey={c.ref} ask={ask} />
               </li>
             ))}
           </ul>
@@ -284,7 +687,7 @@ function RentCard({ lease: l }) {
   );
 }
 
-function DepositCard({ lease: l, FileButton }) {
+function DepositCard({ lease: l, FileButton, ask }) {
   if (!l.deposits.length && !l.settlement && !l.depositHeldAt) return null;
   const s = l.settlement;
   return (
@@ -303,9 +706,12 @@ function DepositCard({ lease: l, FileButton }) {
           {s.rentOwed > 0 && <p>Rent owed: {money(s.rentOwed)}</p>}
           {s.lateFeesOwed > 0 && <p>Late fees owed: {money(s.lateFeesOwed)}</p>}
           {s.charges.map((c, i) => (
-            <p key={i}>
-              {c.description}: {money(c.amount)}
-            </p>
+            <div key={i} className="space-y-1">
+              <p>
+                {c.description}: {money(c.amount)}
+              </p>
+              <Questions lease={l} kind="SETTLEMENT" refKey={c.ref} ask={ask} />
+            </div>
           ))}
           <p>Deposits held: {money(s.depositsHeld)}</p>
           {s.interest > 0 && <p>Interest: {money(s.interest)}</p>}
@@ -318,6 +724,7 @@ function DepositCard({ lease: l, FileButton }) {
               The statement
             </FileButton>
           )}
+          <Questions lease={l} kind="SETTLEMENT" refKey="statement" ask={ask} label="Ask about the statement" />
         </div>
       )}
     </Card>
