@@ -599,6 +599,26 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold Gunnison into the item 38 ask, with Glendale (item 49), which is also on eCode360.
 - **Depends on it:** every Gunnison row. ADUs, household occupancy and deed-restricted homes may close if the codified Title 15 matches the 2026 zoning code PDF.
 
+## 64. [Local law] Cortez's code and charter are on Municode (2026-12-10)
+- **The block:** the Cortez City Code and Charter are only on Municode. One request got a Cloudflare challenge (HTTP 403). Nothing was worked around.
+- **Drafted anyway:** 9 rows from the city's ordinances, fee resolutions, brochures and pages (decision log, "Cortez city: drafting"):
+  - property maintenance code;
+  - weeds;
+  - sidewalk snow;
+  - trash;
+  - water service;
+  - contractors;
+  - pet licenses;
+  - short-term rentals;
+  - lodging tax.
+- **Needed from Municode:** the Charter (whether the court is of record), section 17-16A, and chapters 5, 6, 12, 13, 14A (with the sales tax chapter), 16, 18, 21, 21A, 24 and 27.
+- **Needed from the city's own site:**
+  - Ordinance No. 742 (1991 refuse);
+  - the redlines of Ordinances No. 1349 and No. 1374;
+  - the certified November 3, 2026 lodger's tax result.
+- **Recommendation:** fold Cortez into the item 38 ask.
+- **Depends on it:** every Cortez row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
