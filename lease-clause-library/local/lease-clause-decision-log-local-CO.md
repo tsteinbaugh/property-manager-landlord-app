@@ -9322,3 +9322,151 @@ Drafted by Claude Code after round 2's coverage gap (`check-trinidad-2026-12-10-
 - The parent `edu-fire-code-standard-co` says local bodies must adopt "within three months of the board adopting them"; the 2026 statute (SB 25-142) says nine months for adoption ((2)(a)), and three months is the compliance period ((2)(b)). Not a local-row issue; the state row isn't edited. Worth a targeted state-row fix.
 - The chapter 8 Article 1 heading still reads "Ord. 2061 ... eff. 7-13-18" though 8-1 adopts the 2024 IFC (not stated).
 - Whether 8-6's removal orders belong in this row or the nuisance row.
+
+### Erie town: drafting (2026-12-10)
+- **Unit:** Erie town (GEOID 0824950, Boulder County and Weld County; `places-CO.csv` line 84, 1,346 renter homes). **Home rule.** The Home Rule Charter page says the charter "was approved by voters on Nov. 7, 2023". The posted charter (`dc-18769`, 45 pages, read whole) carries the Charter Commission's certificate of final adoption of April 20, 2023, and its section 16.01 makes it effective on certification of the election. Resolution No. 23-01 (scanned, 4 pages) was read on the page images. Charter sections used:
+  - 6.08: penalties are set by ordinance;
+  - 9.01(3): enforcement "by fine or imprisonment";
+  - 9.02(1): the Municipal Court "shall be a qualified Municipal Court of record".
+
+  The certification itself is unread. The Sales & Use Taxes page's "As a statutory Town" predates the charter and was not followed.
+- **Sources:** the town's own site, www.erieco.gov (CivicPlus), fetched by the shell 2026-12-11 02:38Z to 03:12Z UTC (2026-12-10 evening, Mountain time), one plain request at a time, a pause of 3 to 4 seconds, default curl user agent, no cookies (`~/local-corpus-build/CO/erie/`, `tools/fetch.sh`). The 319 fetch-log lines:
+  - 174 HTTP 200;
+  - 131 redirects, followed by the script only to the town's own host;
+  - 11 off-site or sign-in links, logged and not requested;
+  - 2 HTTP 404;
+  - one 403 (Municode).
+
+  Text is in `txt/` (176 files) and `ocr/` (Resolution No. 23-01). For disk, 16 large or scanned files and 48 byte-identical duplicate pages were deleted after hashing (`derived/deleted-raw-files.sha256`), with their text kept. SHA-256 hashes are in `SOURCES.txt` and `MANIFEST.sha256`. The state statutes came from the saved 2026 C.R.S. in `~/local-corpus-build/CO/_state/statutes/`.
+- **Blocks:**
+  - **Municode (refuses the shell; Chrome not tried).** The Erie Municipal Code is only on library.municode.com/co/erie, and every code link on the town's pages goes there. One request (logged 02:42:54Z) got a Cloudflare challenge (HTTP 403). I didn't work around it.
+  - **Sign-in pages.** Four town pages redirect to a CivicPlus sign-in, so they were not requested: Planning Code - Title 10 (2404), Building Code (2405), Public Health, Safety, Vehicle Code Enforcement (2406) and Code Inspection (2645).
+  - **Off-site, not requested:**
+    - adopted ordinances (the Adopted Ordinances page is a Laserfiche portal frame);
+    - the fee schedule resolution (Laserfiche);
+    - council agendas and minutes (CivicClerk and Granicus);
+    - the court payment portal.
+  - **HTTP 404:** /AgendaCenter and /1883/Radon-Mitigation-System.
+- **Code currency:** the code itself is unread. The newest town documents read are:
+  - the December 2026 ErieEdition newsletter;
+  - the Public Notices page, which lists Ordinances 26-036 and 26-037 (approved November 10, 2026) and 26-039 and 26-040 (approved December 8, 2026; easement, Coal Creek zoning, a lot-line deed and Title 3 boards), with no 038 listed and none on the subjects here;
+  - the 2026 Election Results page (official as of November 25, 2026);
+  - the STR affidavits (Word files; document properties October 28, 2026, no printed date);
+  - the court's Administrative Order 01-2026 (updated February 25, 2026);
+  - the Building Codes page's Ordinance No. 12-2026 paragraph (April 14, 2026, effective April 24, 2026).
+
+  Ordinance No. 035-2026 (STRs, approved in October per the newsletter) isn't posted on the pages read; the Public Notices page keeps adopted ordinances for 45 days. The lodging tax starts January 1, 2027, but its ordinance and remittance procedure aren't posted. No 2027 fee schedule was found (the resolution is on Laserfiche). Issue 3F (a sales tax for the Community Center) failed, so the 3.5% town sales tax stands. A later amendment to any rule here can't be ruled out until the code, the newer ordinances and the 2026 minutes are read.
+- **Search:** the 16 `subjects-CO.csv` patterns plus "vicious dog|at large|dogs|household|rental license|registration|inspection|contractor|snow|short-term|vacation rental|recycl|trash|lodging|occupation tax|use tax|water|sewer|weeds|nuisance|camping|recreational vehicle|marijuana|cannabis|smok|accessory dwelling|oil and gas|radon" (case-insensitive), over 177 text files (`tools/search.py`; `derived/search-2026-12-10.csv`).
+  - Hit lines: rent-control 6, rental-licensing 33, short-term-rental 117, occupancy-zoning 13, housing-code 11, pests-health 151, nuisance-crime 27, property-upkeep 842, animals 47, parking-towing 25, discrimination 0, tenant-protection 43, fees-taxes 173, smoking-cannabis 73, building-energy 69, other 28; extra pattern 3,206.
+  - The control `zzqqxx` matched 0, and every known positive matches its own pattern.
+  - Own-text positives:
+    - short-term-rental and occupancy-zoning: the Short-Term Rentals page;
+    - property-upkeep: the Snow Removal Procedures page;
+    - housing-code: the Building Codes page;
+    - tenant-protection: the Landlord & Tenant Accounts page;
+    - animals: the Animal Services page;
+    - parking-towing: the code enforcement page;
+    - fees-taxes: the Sales & Use Taxes page.
+  - Not found on the town's pages: a rent rule, rental license, landlord registration, source-of-income rule or multifamily recycling mandate. The rent-control hits are the Housing Needs Assessment and a resources list. The search found the Apply for Building Permits page's homeowner-permit rule, now in the contractor row.
+- **Rows drafted (9, all LANDLORD_EDUCATION, NEEDS_REVIEW, inactive, ADDS, jurisdiction 0824950; 84 citation lines, 67 READ and 17 LEAD, all NEEDS_REVIEW):**
+  1. `edu-short-term-rental-erie` (sublet-assign; parent `no-sublet-assign`; CONSTRAINED; 11 lines). It covers:
+     - the page's definition, given whole (less than 30 consecutive days; month-to-month leases excluded), and the permit requirement;
+     - the standard permit: owner only, confined to the dwelling or ADU, one per parcel, occupancy of 2 per bedroom plus 2, a responsible agent (24/7 by phone, within one hour in person when law enforcement asks), the posted information, one per applicant;
+     - the two-calendar-year term, the 30-day grace period, the Old Town 250-foot Special Review Use rule;
+     - the application and the three affidavits (each owner affirmation, including the CO detector and smoke alarm wording, and the private-restriction affidavit);
+     - special event permits: Council periods by resolution (Sundance, January 11 to February 9, 2027), renters with the owner's notarized affidavit, revocation on the first conviction;
+     - the subletting course and the penalty paragraph.
+  2. `edu-lodging-tax-erie` (rent-tax; parent `edu-rent-tax-co`; REQUIRED/CONDITIONAL; 8 lines). It covers:
+     - the vote (the results page's totals);
+     - the draft ballot language quoted ("THIRTY DAYS OR LESS", from January 1, 2027) and the newsletter's "less than 30 days" and direct remittance;
+     - the town, state, RTD, Boulder County and Cultural District sales taxes with both combined rates, as the page gives them;
+     - the course: a 30-day stay treated as taxed, leases of more than 30 days, the permit, remitting as the town directs, the Department of Revenue and platform course.
+
+     No penalty paragraph.
+  3. `edu-utility-billing-erie` (municipal-utility-lien; parent `edu-municipal-utility-lien-co`; REQUIRED; 8 lines). It covers:
+     - accounts in the owner's name since January 2018 ("Water is a lienable asset"), with tenants as contacts;
+     - changes in 1 to 2 business days, arrears billing, no proration, no payment arrangements for tenants without the owner;
+     - the 1% late fee, the shut-off steps and the $40 fee;
+     - the 2026 water, wastewater and storm drainage service charges;
+     - trash not on the town bill (no hauling contract awarded);
+     - the Montrose course and the 38-12-103(1)(b)(II) sentence.
+
+     No penalty paragraph.
+  4. `edu-property-maintenance-code-erie` (landlord-maintenance; parent `edu-habitability-operational-duties-co`; REQUIRED; 10 lines). The Building Codes page lists the 2021 IPMC with the other I-Codes and Ordinance No. 12-2026. The row says only that the town "lists" the code, because Title 9 is unread. It also covers the notice of violation to "the owner and/or occupant", abatement and the lien, the applied repair-notice paragraph and the penalty paragraph.
+  5. `edu-sidewalk-snow-erie` (snow-removal; parent `snow-removal`; REQUIRED; 11 lines). It covers both pages' 24-hour wording (owners; snow and ice), 6-10-7 as named, the newsletter's owner sentence, the snow clause paragraph, 31-15-401(1)(c) and the penalty paragraph.
+  6. `edu-weeds-waste-erie` (landscaping-irrigation; parent `landscaping-irrigation`; REQUIRED; 8 lines). It covers:
+     - the page's 6-13-3 text ("every person owning any lot or parcel"; weeds 12 inches, grass 6 inches, to the middle of the alley and the sidewalk edge);
+     - accumulation of waste (6-12-1) and street roll-off permits (6-12-7);
+     - the courtesy notice, notice of violation, extension, abatement, lien and summons;
+     - the landscaping clause course, 31-15-401(1)(c) and the penalty paragraph.
+  7. `edu-inoperable-vehicles-erie` (parking-vehicle-rules; parent `parking-vehicle-rules`; PROHIBITED; 7 lines). It covers the page's 6-11-17 text (only in a completely enclosed structure or at a zoned repair business, owned by the occupant or family) and 6-11-1 (no semi-trailer, truck-tractor or commercial vehicle at a home except while loading), the parking clause course, 31-15-401(1)(c) and the penalty paragraph.
+  8. `edu-pets-erie` (pet-policy; parent `pet-policy`; CONSTRAINED; 10 lines). It covers:
+     - the dog license (over six months, within 30 days, expiring with the rabies vaccination);
+     - 6-7-3(c)'s leash rule (15 feet);
+     - impound at the Humane Society of Boulder Valley;
+     - chickens (single-family detached, lots over 5,000 square feet, license first, $25);
+     - the lease course and the penalty paragraph.
+  9. `edu-contractor-license-erie` (landlord-maintenance; parent `landlord-maintenance`; CONDITIONAL/REQUIRED; 11 lines). It covers:
+     - the page's scope sentence and the full license table with every class and fee;
+     - the ICC exam from January 1, 2025, the insurance certificate, and no business license without an Erie address;
+     - the radon system permit;
+     - the homeowner's permit: owner-occupied primary residence only, so not a rental the owner doesn't live in; ADU permits excluded; licensed subcontractors;
+     - the course and the penalty paragraph.
+- **Penalty paragraph** (rows 1 and 4 to 9): home rule (the vote and 16.01), charter 6.08 and 9.02(1), and the court's Administrative Order 01-2026:
+  - 1-4-6(B) states which violations are jailable;
+  - the comparable state offense limit;
+  - "up to 364 days in the county jail and/or a fine not to exceed $2,650" where there is no comparable state offense.
+
+  It then gives 13-10-113(1)'s court-of-record limits with the inflation adjustment and 13-10-103's supersession, so "the town's own penalty sections set the penalty". Both statutes were read whole. The (1.5) limit for courts not of record isn't given, because the charter makes the court one of record.
+- **Wording reused:**
+  - from VERIFIED rows: the 31-15-401(1)(c) sentences and the snow clause sentences (Montrose, as Superior used them); the 38-12-103 and utility-transfer sentences (Montrose); the subletting sentence (Denver, Boulder County); the parking clause and assistance animal sentences (Evans);
+  - from rows still in review: the repair-notice paragraph (the applied 2026-12-10 fix, as Superior carries it); the platform and Department of Revenue course (Superior).
+- **Statutes read whole in the saved 2026 C.R.S.:** 13-10-103; 13-10-113; 31-15-401(1)(c), (d); 38-12-103(1)(b); 38-12-503(2), (3), (4)(a); 38-12-505(4)(l).
+- **Judgment calls:**
+  1. **Home rule and court of record.** I followed the charter and the Home Rule Charter page. The court's 2026 order uses $2,650 and 364 days, which fits a court of record. Certification of the election is unread.
+  2. **Thirty days.** The draft ballot says "THIRTY DAYS OR LESS" and the newsletter says "less than 30 days". The cautious course treats exactly 30 days as taxed. The STR definition (less than 30 consecutive days) is given separately as the page's.
+  3. **Renter special event permits.** The FAQ and the Special Event page let a renter host only during designated periods with the owner's notarized affidavit. The row tells the landlord to decide in writing and use an addendum. The library's subletting clause still bars it unless the landlord agrees.
+  4. **Snow wording.** The pages say "following each snowstorm" and "snowfall cessation". The title follows the second, and the course holds whoever 6-10-7 names.
+  5. **Property maintenance row kept** on the undated Building Codes page's list, with no adoption date given.
+  6. **No penalty paragraph** in the lodging and utility rows. The lodging tax's penalties are unread, and the utility pages give fees, not penalties.
+- **Considered, no row:**
+  - business license (physical location only; no rental mention);
+  - watering (Stage 2 voluntary);
+  - fire bans (none active);
+  - marijuana: the Marijuana page says medical marijuana may be cultivated in town only by a patient registered with the state and the town, and that Ordinance 17-2014 limits a primary caregiver to six medical plants in a residential zone; Ordinance 19-2014 addressed recreational cultivation. The ordinances (27-2012 and 17-2014 scanned, not read whole; 19-2014 not posted) are leads only;
+  - pay-as-you-throw (binds haulers);
+  - radon beyond the permit (education pages);
+  - oil and gas (operator rules).
+- **Overlap:**
+  - Erie has no public health agency of its own on its pages (food businesses go to the county health departments). So Boulder County's VERIFIED `edu-meth-affected-property-boulder-county` and `edu-septic-permit-maintenance-boulder-county` likely reach the Boulder County part.
+  - Weld County's `edu-sewage-system-weld`, `edu-septic-maintenance-weld` and `edu-unpermitted-septic-vaults-weld` reach the Weld County part under Weld County Code 30-1-20.
+  - None was touched.
+- **Proposed flags:** none. No rule found makes a state row's sentence untrue for Erie.
+- **Quote check:** `tools/quotecheck.py` (`python3 -I`; lowercase alphanumerics) checked every double-quoted passage of 12 characters or more in the 9 titles and bodies against `txt/`, `ocr/` and the saved C.R.S. Result: 47 quotes, 46 found (`derived/quotecheck-2026-12-10.out`). The one miss is the Snow Removal Procedures sentence, whose saved text carries the Municode link inside it ("By [LINK ...] Town Ordinance, property owners..."). It was read in place and matches word for word.
+  - 12 planted near-miss negatives were all absent: 48 hours; 10 inches; 8 inches; 10 feet; four months; 10,000 square feet; $50; "not of record"; 180 days; 4.5%; one calendar year; 1.5%.
+  - 4 planted positives were found.
+  - The bodies have no research words. Before writing, each figure was re-read in its source. Fixes made then: the special event rules list, the waste sentence (the page's own words), the election totals (the page's TOTAL column) (adding the 2026 Election page and the failed sales tax), the homeowner-permit rule and the time range.
+- **Checks:** `check-local.py` OK. The appends were byte-exact, one append-mode write per file (local-clauses 20 fields LF, citations 10 fields CRLF; earlier bytes checked by SHA-256 right before writing). `places-CO.csv` line 84 is the only line changed there.
+- **Process note:** the OCR of the three scanned files was moved to the background by the tool's timeout, against the foreground-only rule. It ran one page at a time. I stopped it after Resolution No. 23-01, so the two marijuana ordinances were not OCR'd; they are leads only.
+- **Questions for the checkers:**
+  1. Is the charter plus the Home Rule Charter page enough for "home rule" without the certification, given the tax page's contrary line?
+  2. STR row: is it right to state the page's rules while Ordinance No. 035-2026 is unread, and is the renter route (special event periods only) stated with every condition?
+  3. Lodging row: is treating a 30-day stay as taxed the right cautious course while the ordinance is unread?
+  4. Utility row: does the shut-off summary keep every step, and is "Water is a lienable asset" given only as the page's statement?
+  5. Property maintenance row: is the undated list enough to keep the row?
+  6. Any "may"/"must" placement that flips meaning, any "and"/"or" changed, any exception attached to the wrong item, any page's advice stated as a rule.
+- **Code currency, rows that can't be closed and why.** Every row rests on undated town pages or unread code. A later round can close:
+  - the STR row once Ordinance No. 035-2026 or its codified sections are read;
+  - the lodging row once the lodging tax ordinance or remittance procedure is read;
+  - the utility row once the code's utility chapter is read;
+  - the property maintenance row once Title 9, chapter 1 and Ordinance No. 12-2026 are read;
+  - the snow row once 6-10-7 is read;
+  - the weeds row once 6-13-3, 6-12-1, 6-12-7 and 5-1-4 are read;
+  - the vehicles row once 6-11-17 and 6-11-1 are read;
+  - the pets row once chapter 6-7 and the UDC chicken provision are read;
+  - the contractor row once chapter 4-5 is read;
+  - every penalty paragraph once 1-4-6 is read and the certification confirms the charter's effective date.
+- **Leads:**
+  - On Municode: 1-4-6; 4-5; 5-1-4; 6-7; 6-10-7; 6-11-1; 6-11-17; 6-12-1; 6-12-7; 6-13-3; the utility chapter; Title 9, chapter 1; Title 10's STR and chicken provisions.
+  - On Laserfiche: Ordinances 035-2026 and 12-2026, the lodging tax ordinance and the fee schedule resolution.
+  - The 2026 council minutes (CivicClerk), Ordinances 17-2014 and 19-2014 (marijuana cultivation) and the 2023 election certification.

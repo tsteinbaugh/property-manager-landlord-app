@@ -649,6 +649,26 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - Download those files into `~/local-corpus-build/CO/edgewater/raw/`.
 - **Recommendation:** try Chrome on one page first. If Akamai lets it through, read the rest the same way.
 
+## 67. [Local law] Erie's code is on Municode; some town pages need a sign-in (2026-12-10)
+- **Blocked:**
+  - The Erie Municipal Code is only on Municode. One request got the Cloudflare challenge (HTTP 403). Nothing was worked around.
+  - Four town pages redirect to a CivicPlus sign-in: Planning Code Title 10, Building Code, Public Health Safety Vehicle Code Enforcement, and Code Inspection.
+  - Adopted ordinances and the fee resolution are on the town's Laserfiche, which wasn't requested.
+- **Drafted anyway:** 9 rows from the charter, the court's order and the town's pages (decision log, "Erie town: drafting"):
+  - short-term rentals
+  - lodging tax
+  - utility billing
+  - property maintenance
+  - snow
+  - weeds and waste
+  - inoperable vehicles
+  - pets
+  - contractors
+- **Needed from Municode:** 1-4-6, 4-5, 5-1-4, 6-7, 6-10-7, 6-11-1, 6-11-17, 6-12-1, 6-12-7, 6-13-3, the utility chapter, Title 9 chapter 1, and Title 10's short-term rental and chicken rules.
+- **Needed from Laserfiche:** Ordinances 035-2026 (short-term rentals) and 12-2026 (building codes), the lodging tax ordinance, and the 2027 fee resolution.
+- **Recommendation:** fold the Municode part into the item 38 ask. For Laserfiche, let Claude try the town's public Laserfiche portal in your Chrome, one document at a time.
+- **Depends on it:** every Erie row.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
