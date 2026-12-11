@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LandlordNeedsAttention } from "../components/NeedsAttention";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PropertyDocuments from "../components/PropertyDocuments";
@@ -626,6 +627,7 @@ export default function PropertyDetailPage() {
       <BackLink fallback="/properties" />
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      <LandlordNeedsAttention scope={{ propertyId: id }} />
 
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         {property.archived && (

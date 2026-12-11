@@ -15,6 +15,7 @@ const { questionsFor } = require("./chargeQuestions");
 const { noticesFor, guideFor } = require("./tenantNotices");
 const { TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
 const { tenantFormRequired } = require("./inspectionResponses");
+const { newsFor } = require("./notifications");
 
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const num = (d) => (d == null ? null : Number(d));
@@ -267,7 +268,11 @@ async function rentalView(access) {
   for (const l of leases) views.push(await leaseView(l, tenant.id));
   return {
     ...base,
-    needsYou: await needsYou(views, property.state),
+    // Needs attention (docs/notifications.md, 2026-12-11; "What needs you" before).
+    needsAttention: {
+      todo: await tenantTodo(views, property.state),
+      news: await newsFor(access.userId, { leaseIds: views.map((v) => v.id) }),
+    },
     // The tenant's own requests for paper copies (2026-12-10).
     paperCopies: (await prisma.portalChange.findMany({ where: { tenantId: tenant.id, kind: "PAPER_COPY" }, orderBy: { createdAt: "desc" } })).map((c) => ({ what: c.changes?.what, status: c.status, at: c.createdAt, decidedAt: c.decidedAt })),
     landlordName: property.entity?.legalName || null,
@@ -280,15 +285,14 @@ async function rentalView(access) {
   };
 }
 
-// "What needs you" at the top of the rental page (tenant portal design,
-// built 2026-12-10): what's waiting on this tenant (an inspection to review or
-// a move-in form to fill in, a co-tenant's notice to answer) and what came
-// back to them in the last 14 days (an answer, a document given). Nothing is
-// marked read, so recent items simply age out.
-const RECENT_DAYS = 14;
+// Needs attention's "To do" on the rental page (docs/notifications.md; the
+// tenant's "What needs you" of 2026-12-10, rebuilt on the shared structure
+// 2026-12-11): what's waiting on this tenant (an inspection to review or a
+// move-in form to fill in, a co-tenant's notice to answer). Each item leaves
+// once it's done. News (an answer, a document given) is a notification
+// instead: "New" once, then in the bell.
 const longDay = (d) => new Date(`${String(d).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-async function needsYou(views, state) {
-  const recent = (d) => d && Date.now() - new Date(d).getTime() <= RECENT_DAYS * 86400000;
+async function tenantTodo(views, state) {
   const signed = views.filter((v) => v.signed);
   if (!signed.length) return [];
   const ids = signed.map((v) => v.id);
@@ -299,22 +303,20 @@ async function needsYou(views, state) {
   const out = [];
   const what = { MOVE_IN: "move-in inspection", MOVE_OUT: "move-out inspection" };
   for (const i of inspections) {
+    const key = `inspection:${i.id}`;
     if (i.kind === "TENANT_FORM") {
-      if (!i.givenForReviewOn) out.push({ kind: "INSPECTION", leaseId: i.leaseId, text: "Fill in your move-in inspection form and return it to your landlord." });
-      else if (i.responseSubmittedAt && !i.replySubmittedAt) out.push({ kind: "INSPECTION", leaseId: i.leaseId, text: "Your landlord answered your move-in inspection form: see what they added." });
+      if (!i.givenForReviewOn) out.push({ key, kind: "INSPECTION", leaseId: i.leaseId, text: "Fill in your move-in inspection form and return it to your landlord." });
+      else if (i.responseSubmittedAt && !i.replySubmittedAt) out.push({ key, kind: "INSPECTION", leaseId: i.leaseId, text: "Your landlord answered your move-in inspection form: see what they added." });
     } else if (what[i.kind] && i.givenForReviewOn && !i.responseSubmittedAt && !(i.kind === "MOVE_IN" && tenantFormRequired(state))) {
-      out.push({ kind: "INSPECTION", leaseId: i.leaseId, text: `Review your ${what[i.kind]}: mark each item true and accurate, or say what's wrong.` });
+      out.push({ key, kind: "INSPECTION", leaseId: i.leaseId, text: `Review your ${what[i.kind]}: mark each item true and accurate, or say what's wrong.` });
     }
   }
-  for (const b of basics) out.push({ kind: "INSPECTION", leaseId: b.leaseId, text: "Fill in the move-in basics form: whether the water, power, heat and the rest work." });
+  for (const b of basics) out.push({ key: `basics:${b.id}`, kind: "INSPECTION", leaseId: b.leaseId, text: "Fill in the move-in basics form: whether the water, power, heat and the rest work." });
   for (const v of signed) {
     for (const n of v.notices || []) {
       if (n.revokedAt || (n.response === "DECLINED" && !n.mine)) continue;
-      if (!n.mine && n.everyone && n.myReply == null) out.push({ kind: "NOTICE", leaseId: v.id, text: `${n.givenBy || "A tenant on your lease"} says everyone is moving out ${longDay(n.moveOutOn)}: are you moving out too?` });
-      if (n.mine && n.response && recent(n.respondedAt)) out.push({ kind: "NOTICE", leaseId: v.id, text: `Your landlord ${{ ACKNOWLEDGED: "acknowledged", ACCEPTED: "accepted", DECLINED: "declined" }[n.response]} your notice to move out.` });
+      if (!n.mine && n.everyone && n.myReply == null) out.push({ key: `notice:${n.id}`, kind: "NOTICE", leaseId: v.id, text: `${n.givenBy || "A tenant on your lease"} says everyone is moving out ${longDay(n.moveOutOn)}: are you moving out too?` });
     }
-    for (const q of v.questions || []) if (q.answeredAt && recent(q.answeredAt)) out.push({ kind: "QUESTION", leaseId: v.id, text: `Your landlord answered the question about ${q.label}.` });
-    for (const d of v.documents || []) if (recent(d.givenOn)) out.push({ kind: "DOCUMENT", leaseId: v.id, text: `New from your landlord: ${d.title}.` });
   }
   return out;
 }

@@ -1,0 +1,62 @@
+// The kinds of notification (docs/notifications.md; part 1 built 2026-12-11).
+//
+// category: UPDATE ("something happened"), REMINDER ("a deadline is coming")
+//   or NOTICE (a formal notice, sent only when the landlord clicks Send).
+// audience: LANDLORD or TENANT.
+// email: the default timing, IMMEDIATE or SUMMARY (the daily summary), which a
+//   landlord can change per kind; a tenant turns e-mail on or off per group
+//   (TENANT_GROUPS), and "on" means each kind's own default.
+// action: true when the notification is about something waiting on the
+//   person. Its item in Needs attention is "To do", worked out from the
+//   records, so it stays until it's handled; the notification itself only
+//   lists in the bell (Taylor, 2026-12-11: the banner keeps only what needs
+//   acting on; news shows once, then lives in the bell).
+// part: the build part that starts sending it (docs/notifications.md, "Build order").
+const KINDS = {
+  // The landlord: what tenants send through the portal (built with part 1,
+  // 2026-12-11, so the landlord's bell and settings have something in them).
+  NOTICE_GIVEN: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: true, part: 1, label: "A tenant gives notice to move out" },
+  REPAIR_EMERGENCY: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: true, part: 1, label: "An emergency repair request" },
+  REPAIR_REQUESTED: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "Other repair requests" },
+  CHARGE_QUESTION: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant asks about a charge" },
+  DETAILS_REQUEST: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant asks to change their name, birth date, occupants or pets" },
+  PAPER_COPY_REQUEST: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant asks for a paper copy" },
+  INSPECTION_ANSWER: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant answers an inspection or returns a form" },
+  PROSPECT_JOINED: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "Someone new connects through a portal link" },
+  DETAILS_SAVED: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: false, part: 1, label: "A tenant updates their contact details or plans to move out" },
+
+  // The tenant: what the landlord does that they should hear about.
+  NOTICE_ANSWERED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 1, label: "Your landlord answers your notice to move out" },
+  QUESTION_ANSWERED: { audience: "TENANT", category: "UPDATE", email: "SUMMARY", action: false, part: 1, label: "Your landlord answers a question about a charge" },
+  DOCUMENT_GIVEN: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 1, label: "Your landlord gives you a document" },
+
+  // Development only: the outbox page's "Send me a test notification".
+  TEST: { audience: "ANY", category: "UPDATE", email: "IMMEDIATE", action: false, part: 1, label: "Test notification", hidden: true },
+};
+
+// A tenant's e-mail settings are on or off for each group (docs/notifications.md, "Settings").
+const TENANT_GROUPS = {
+  TENANT_UPDATES: { category: "UPDATE", label: "Updates from your landlord" },
+  TENANT_REMINDERS: { category: "REMINDER", label: "Reminders" },
+};
+
+const TIMINGS = ["IMMEDIATE", "SUMMARY", "OFF"];
+
+// The setting a kind is governed by: its own key for the landlord, its group for a tenant.
+function settingKey(kind) {
+  const k = KINDS[kind];
+  if (!k || k.audience !== "TENANT") return kind;
+  return Object.keys(TENANT_GROUPS).find((g) => TENANT_GROUPS[g].category === k.category) || kind;
+}
+
+// The kinds shown in a landlord's settings: those already being sent.
+function landlordSettingKinds(maxPart = CURRENT_PART) {
+  return Object.entries(KINDS)
+    .filter(([, k]) => k.audience === "LANDLORD" && !k.hidden && k.part <= maxPart)
+    .map(([kind, k]) => ({ kind, label: k.label, default: k.email }));
+}
+
+// The build part that's live; kinds from later parts aren't offered in settings yet.
+const CURRENT_PART = 1;
+
+module.exports = { KINDS, TENANT_GROUPS, TIMINGS, CURRENT_PART, settingKey, landlordSettingKinds };

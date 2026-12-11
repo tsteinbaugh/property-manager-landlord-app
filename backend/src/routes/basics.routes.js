@@ -168,6 +168,11 @@ function createBasicsRoutes({ r2 = defaultR2, portal = false } = {}) {
     if (new Date(on) < new Date(form.givenOn)) return res.status(400).json({ error: "It can't come back before it was given." });
     const comments = String(req.body?.comments ?? "").trim().slice(0, 4000) || null;
     await prisma.moveInBasicsForm.update({ where: { id: form.id }, data: { returnedOn: new Date(on), returnedByTenantId: req.portalTenant?.id || null, tenantComments: comments } });
+    // Returned in the portal: the landlord hears of it (2026-12-11).
+    if (req.portalTenant) {
+      const { notifyLandlordOfTenant } = require("../lib/notifications");
+      await notifyLandlordOfTenant(req.portalTenant.id, { kind: "INSPECTION_ANSWER", title: (name) => `${name} returned the move-in basics form.`, leaseId: lease.id, link: `/leases/${lease.id}#move-in-basics`, dedupeKey: `basics:${form.id}` });
+    }
     await send(req, res, lease);
   });
 

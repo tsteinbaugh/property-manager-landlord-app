@@ -237,7 +237,7 @@ describe("notice to move out", () => {
 
   it("lists what needs the tenant at the top of the rental page, and takes a paper copy request", async () => {
     await as("clerk_ana").post(`${base(ana)}/notices`).send({ everyone: true, givenOn: today, moveOutOn: later(40) });
-    const needs = () => as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`).then((r) => r.body.needsYou);
+    const needs = () => as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`).then((r) => r.body.needsAttention.todo);
     expect(await needs()).toEqual([expect.objectContaining({ kind: "NOTICE", text: expect.stringMatching(/^Ana Lopez says everyone is moving out .*: are you moving out too\?$/) })]);
     expect((await as("clerk_landlord").get(mine())).body.notices[0].coTenant).toMatch(/^No Oklahoma law says whether one tenant's notice.*get written notice from every tenant/);
     const n = (await as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`)).body.leases[0].notices[0];
@@ -245,7 +245,15 @@ describe("notice to move out", () => {
     expect(await needs()).toEqual([]);
     // Ana hears back once the landlord answers.
     await as("clerk_landlord").put(mine(`/${n.id}/response`)).send({ response: "ACKNOWLEDGED" });
-    expect((await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body.needsYou).toEqual([expect.objectContaining({ kind: "NOTICE", text: "Your landlord acknowledged your notice to move out." })]);
+    // News, not a to-do (2026-12-11): under "New" until seen, then only in the bell.
+    const anaNews = () => as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`).then((r) => r.body.needsAttention.news);
+    const news = await anaNews();
+    expect(news).toEqual([expect.objectContaining({ kind: "NOTICE_ANSWERED", title: "Your landlord acknowledged your notice to move out.", link: `/portal/rentals/${ana.accessId}#moving-out` })]);
+    await as("clerk_ana").post("/api/portal/notifications/seen").send({ ids: news.map((x) => x.id) });
+    expect(await anaNews()).toEqual([]);
+    expect((await as("clerk_ana").get("/api/portal/notifications")).body).toMatchObject({ unread: 1, items: [expect.objectContaining({ title: "Your landlord acknowledged your notice to move out." })] });
+    // Ben gave no notice, so he isn't told.
+    expect((await as("clerk_ben").get("/api/portal/notifications")).body.unread).toBe(0);
 
     expect((await as("clerk_ben").post(`/api/portal/rentals/${ben.accessId}/requests`).send({ kind: "PAPER_COPY", what: "" })).status).toBe(400);
     expect((await as("clerk_ben").post(`/api/portal/rentals/${ben.accessId}/requests`).send({ kind: "PAPER_COPY", what: "The signed lease (January 1, 2026)" })).status).toBeLessThan(300);

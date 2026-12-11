@@ -4,6 +4,7 @@ const { createRequireAuth, createResolveCurrentUser, requireLandlordOutsidePorta
 const { createPortalRoutes, publicPortalRoutes } = require("./routes/portal.routes");
 const portalLinksRoutes = require("./routes/portal-links.routes");
 const createMeRoutes = require("./routes/me.routes");
+const { createNotificationRoutes, createDevOutboxRoutes } = require("./routes/notifications.routes");
 const entitiesRoutes = require("./routes/entities.routes");
 const propertiesRoutes = require("./routes/properties.routes");
 const createTenantsRoutes = require("./routes/tenants.routes");
@@ -65,7 +66,12 @@ function createApp(overrides = {}) {
   // The tenant's part of their inspections (portal part 5, 2026-12-09).
   app.use("/api/portal/rentals/:accessId/leases/:leaseId/inspections", createInspectionsRoutes({ r2: overrides.r2, portal: true }));
   app.use("/api/portal/rentals/:accessId/leases/:leaseId/basics", createBasicsRoutes({ r2: overrides.r2, portal: true }));
+  // Notifications (docs/notifications.md, part 1, 2026-12-11): the tenant's bell and settings.
+  app.use("/api/portal/notifications", createNotificationRoutes({ audience: "TENANT" }));
   app.use("/api/portal", createPortalRoutes({ clerkClient, r2: overrides.r2 }));
+
+  app.use("/api/notifications", createNotificationRoutes({ audience: "LANDLORD" }));
+  app.use("/api/dev/outbox", createDevOutboxRoutes());
 
   app.use("/api/me", createMeRoutes({ clerkClient }));
   app.use("/api/entities", entitiesRoutes);

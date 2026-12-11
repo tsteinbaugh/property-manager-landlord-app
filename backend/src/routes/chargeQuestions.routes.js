@@ -5,6 +5,7 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
 const { questionsFor } = require("../lib/chargeQuestions");
+const { notifyLeaseTenants } = require("../lib/notifications");
 
 function createChargeQuestionsRoutes() {
   const router = express.Router({ mergeParams: true });
@@ -31,6 +32,8 @@ function createChargeQuestionsRoutes() {
     const answer = typeof req.body?.answer === "string" ? req.body.answer.trim().slice(0, 4000) : "";
     if (!answer) return res.status(400).json({ error: "Write your answer." });
     await prisma.chargeQuestion.update({ where: { id: q.id }, data: { answer, answeredAt: new Date() } });
+    // The household sees every question, so each of them hears the first answer (2026-12-11).
+    await notifyLeaseTenants(lease.id, { kind: "QUESTION_ANSWERED", title: `Your landlord answered the question about ${q.label}.`, dedupeKey: `question:${q.id}`, link: (a) => `/portal/rentals/${a.id}#rent` });
     res.json(await questionsFor(lease.id));
   });
 

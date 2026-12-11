@@ -1,10 +1,13 @@
 import { Link, Outlet } from "react-router-dom";
 import { UserButton } from "@clerk/clerk-react";
 import logo from "../assets/logo.svg";
+import NotificationBell from "../components/NotificationBell";
+import { useHashScroll } from "../hooks/useHashScroll";
 
 // The tenant portal's own frame (docs/tenant-portal.md, 2026-12-08): no
 // landlord menu, phone first. `isLandlord` adds the way back to the landlord app.
 export default function PortalLayout({ isLandlord, children }) {
+  useHashScroll();
   return (
     <div className="min-h-screen bg-stone-50 print:bg-white">
       <header className="flex items-center justify-between gap-2 border-b border-stone-200 bg-white px-3 py-3 md:px-6 print:hidden">
@@ -18,6 +21,7 @@ export default function PortalLayout({ isLandlord, children }) {
               Landlord app
             </Link>
           )}
+          <NotificationBell base="/api/portal/notifications" />
           <UserButton afterSignOutUrl="/sign-in" />
         </div>
       </header>

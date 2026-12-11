@@ -18,6 +18,8 @@ const { buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, bl
 const { formatFor, ruleKeyFor, separateFor, formatMissing, subjectRulesFor, ownFormatOf } = require("../lib/clauseFormatting");
 const { formatEducation } = require("../lib/clauseAbout");
 const { TENANT_DOCUMENTS } = require("../lib/tenantDocumentsData");
+const { notifyLeaseTenants } = require("../lib/notifications");
+const { shownToTenant } = require("../lib/portalView");
 const { orderAndLabelClauses } = require("../lib/leaseClauseOrdering");
 const { isWrongForCauseVariant, coForCauseExemption } = require("../lib/forCauseEvictionVariant");
 const { choiceGroupOf, findChoiceGroupConflict } = require("../lib/clauseChoiceGroups");
@@ -1364,7 +1366,12 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
         }
       }
     }
+    const before = await prisma.leaseTenantDocument.findUnique({ where: recordKey(lease, doc) });
     const row = await prisma.leaseTenantDocument.upsert({ where: recordKey(lease, doc), create: { leaseId: lease.id, documentId: doc.id, ...data }, update: data });
+    // Given now: the tenants who can see this lease in the portal hear of it (docs/notifications.md, 2026-12-11).
+    if (row.givenOn && !before?.givenOn && shownToTenant(lease)) {
+      await notifyLeaseTenants(lease.id, { kind: "DOCUMENT_GIVEN", title: `New from your landlord: ${doc.title}.`, dedupeKey: `document:${lease.id}:${doc.id}`, link: (a) => `/portal/rentals/${a.id}#documents` });
+    }
     res.json(row);
   });
 

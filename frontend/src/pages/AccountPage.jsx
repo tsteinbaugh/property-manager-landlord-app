@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
 import FactQuestionsCard, { factQuestionsLeft, useFactCatalog } from "../components/FactQuestions";
-import { StatusChip } from "../components/PageSections";
+import { CardFrame, StatusChip } from "../components/PageSections";
+import NotificationSettings from "../components/NotificationSettings";
 
 // The landlord's own answers that apply to every property, whichever owner
 // holds it: questions about the user personally (a real estate license, a
@@ -44,6 +45,9 @@ export default function AccountPage() {
           setData({ ...data, facts: updated.facts });
         }}
       />
+      <CardFrame id="notifications" title="Notifications" alwaysEditable>
+        <NotificationSettings audience="LANDLORD" />
+      </CardFrame>
     </div>
   );
 }

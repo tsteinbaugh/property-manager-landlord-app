@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import NeedsAttention from "../components/NeedsAttention";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PortalLayout from "./PortalLayout";
@@ -23,35 +24,11 @@ function Card({ title, id, children }) {
     </section>
   );
 }
-// "What needs you" (tenant portal design, 2026-12-10): what's waiting on the
-// tenant, and what came back in the last two weeks, each with a way there.
-function NeedsYou({ items, accessId }) {
-  const where = { INSPECTION: { to: `/portal/rentals/${accessId}/inspections`, label: "Open inspections" }, NOTICE: { href: "#moving-out", label: "Go to Moving out" }, QUESTION: { href: "#rent", label: "Go to Rent and charges" }, DOCUMENT: { href: "#documents", label: "Go to Documents" } };
-  return (
-    <section className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm shadow-sm">
-      <h2 className="text-base font-semibold text-stone-900">What needs you</h2>
-      <ul className="space-y-2">
-        {items.map((it, i) => {
-          const w = where[it.kind];
-          return (
-            <li key={i} className="text-stone-800">
-              {it.text}{" "}
-              {w?.to ? (
-                <Link to={w.to} className={link}>
-                  {w.label}
-                </Link>
-              ) : w ? (
-                <a href={w.href} className={link}>
-                  {w.label}
-                </a>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
+// Where each of the tenant's To do items opens (Needs attention, 2026-12-11).
+const TODO_LINK = {
+  INSPECTION: (accessId) => ({ link: `/portal/rentals/${accessId}/inspections`, linkLabel: "Open inspections" }),
+  NOTICE: (accessId) => ({ link: `/portal/rentals/${accessId}#moving-out`, linkLabel: "Go to Moving out" }),
+};
 
 // "Question this charge" (part 6, 2026-12-09): the questions already asked
 // about this item, each with its answer, and a box to ask one. The household
@@ -214,7 +191,11 @@ export default function RentalPage() {
         </Card>
       )}
 
-      {r.needsYou?.length > 0 && <NeedsYou items={r.needsYou} accessId={accessId} />}
+      <NeedsAttention
+        todo={(r.needsAttention?.todo || []).map((it) => ({ ...it, ...(TODO_LINK[it.kind]?.(accessId) || {}) }))}
+        news={r.needsAttention?.news || []}
+        seenPath="/api/portal/notifications/seen"
+      />
 
       <Link to={`/portal/rentals/${accessId}/details`} className="block space-y-1 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm hover:border-emerald-300">
         <h2 className="text-base font-semibold text-stone-900">My details</h2>

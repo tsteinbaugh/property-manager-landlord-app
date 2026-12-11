@@ -5,6 +5,7 @@ import { useApi } from "../hooks/useApi";
 import { CardFrame, PageHeader, StatusChip } from "../components/PageSections";
 import { rentSeverity, maintenanceSeverity, severityStyle, buildFlags } from "../lib/domainStatus";
 import { formatDay } from "../lib/dates";
+import { LandlordNeedsAttention } from "../components/NeedsAttention";
 
 const STATEMENT_TONE = { late: "text-red-700", soon: "text-amber-700", due: "text-stone-700", waiting: "text-stone-600" };
 
@@ -72,6 +73,9 @@ export default function DashboardPage() {
         subtitle={loading ? "Your portfolio at a glance." : `${properties.length} propert${properties.length === 1 ? "y" : "ies"} · ${entities.length} owner${entities.length === 1 ? "" : "s"}`}
         actions={!loading && properties.length > 0 && <StatusChip left={attention} leftText={`${attention} need${attention === 1 ? "s" : ""} attention`} doneText="All clear" />}
       />
+
+      {/* Everything waiting on you, across every property (docs/notifications.md, 2026-12-11). */}
+      <LandlordNeedsAttention />
 
       {loading ? (
         <p className="text-sm text-stone-500">Loading...</p>

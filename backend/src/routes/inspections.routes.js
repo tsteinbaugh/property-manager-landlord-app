@@ -47,6 +47,21 @@ const sanitizeFileName = (name) => String(name).replace(/[^A-Za-z0-9._-]+/g, "_"
 // The tenant's own part, in the portal (part 5, 2026-12-09): the same routes,
 // mounted at /api/portal/rentals/:accessId/leases/:leaseId/inspections, only
 // these, and only the tenant's side of each (`partyAllowed`).
+// The landlord hears when the tenant returns a form or submits an answer in the portal (2026-12-11).
+async function tellLandlord(req, inspection, what) {
+  if (!req.portalTenant) return;
+  const { notifyLandlordOfTenant } = require("../lib/notifications");
+  const { INSPECTION_WHAT } = require("../lib/needsAttention");
+  const anchor = { MOVE_IN: "inspection-move-in", MOVE_OUT: "inspection-move-out", TENANT_FORM: "inspection-tenant-form" }[inspection.kind];
+  await notifyLandlordOfTenant(req.portalTenant.id, {
+    kind: "INSPECTION_ANSWER",
+    title: (name) => `${name} ${what} the ${INSPECTION_WHAT[inspection.kind] || "inspection"}.`,
+    leaseId: inspection.leaseId,
+    link: `/leases/${inspection.leaseId}#${anchor || "inspections"}`,
+    dedupeKey: `inspection:${inspection.id}:${what}`,
+  });
+}
+
 const PORTAL_ROUTES = [
   ["GET", /^\/$/],
   ["GET", /^\/(move-in|move-out|tenant-form)$/],
@@ -531,6 +546,7 @@ function createInspectionsRoutes({ r2 = defaultR2, portal = false } = {}) {
     if (on.getTime() > Date.now() + 24 * 60 * 60 * 1000) return res.status(400).json({ error: inspection.kind === "TENANT_FORM" ? "The day the tenant returned it can't be in the future." : "The day it was given can't be in the future." });
     await markPortal(req, inspection);
     await prisma.inspection.update({ where: { id: inspection.id }, data: { givenForReviewOn: on, ...(req.portalTenant ? { returnedByTenantId: req.portalTenant.id } : {}) } });
+    await tellLandlord(req, inspection, "returned");
     res.json(await reload(inspection));
   });
   // Take it back to change it, while no one has answered.
@@ -678,6 +694,7 @@ function createInspectionsRoutes({ r2 = defaultR2, portal = false } = {}) {
     } else {
       return res.status(409).json({ error: view.phase === "not-given" ? "Give the inspection for review first." : "Nothing is waiting for an answer." });
     }
+    await tellLandlord(req, inspection, view.phase === "response" ? "answered" : "replied on");
     res.json(await reload(inspection));
   });
 

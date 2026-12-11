@@ -10,6 +10,11 @@ const { noticeOpen } = require("../lib/portalView");
 const { repairsView, createRepair, photoUploadUrl, confirmPhoto, photoFile } = require("../lib/portalRepairs");
 const details = require("../lib/portalDetails");
 const { openLink, publicProperty, verifiedEmail, latestConsent } = require("../lib/portal");
+const { notifyLandlordOfTenant } = require("../lib/notifications");
+const { REQUEST_WHAT } = require("../lib/needsAttention");
+
+// The day, for one "updated their details" notification per tenant per day.
+const today = () => new Date().toISOString().slice(0, 10);
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const text = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -137,6 +142,10 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
         include: ACCESS_INCLUDE,
       });
     });
+    // Someone new: the landlord approves or rejects them (docs/notifications.md, 2026-12-11).
+    if (!match) {
+      await notifyLandlordOfTenant(access.tenantId, { kind: "PROSPECT_JOINED", title: (name) => `${name} connected through the portal link for ${property.address1}.`, dedupeKey: `prospect:${access.tenantId}` });
+    }
     res.status(201).json(rental(access));
   });
 
@@ -189,7 +198,10 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
   });
   router.put("/rentals/:accessId/details", async (req, res) => {
     const access = await ownAccess(req, res);
-    if (access) await answer(res, access)(await details.saveFields(access, req.body));
+    if (!access) return;
+    const r = await details.saveFields(access, req.body);
+    if (!r.error) await notifyLandlordOfTenant(access.tenantId, { kind: "DETAILS_SAVED", title: (name) => `${name} updated their details in the portal.`, dedupeKey: `details:${access.tenantId}:${today()}` });
+    await answer(res, access)(r);
   });
   router.post("/rentals/:accessId/vehicles", async (req, res) => {
     const access = await ownAccess(req, res);
@@ -205,11 +217,28 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
   });
   router.put("/rentals/:accessId/move-out", async (req, res) => {
     const access = await ownAccess(req, res);
-    if (access) await answer(res, access)(await details.saveMoveOut(access, req.body));
+    if (!access) return;
+    const r = await details.saveMoveOut(access, req.body);
+    if (!r.error) await notifyLandlordOfTenant(access.tenantId, { kind: "DETAILS_SAVED", title: (name) => `${name} updated their moving-out plans in the portal.`, dedupeKey: `move-out-plan:${access.tenantId}:${today()}` });
+    await answer(res, access)(r);
   });
   router.post("/rentals/:accessId/requests", async (req, res) => {
     const access = await ownAccess(req, res);
-    if (access) await answer(res, access)(await details.requestChange(access, req.body));
+    if (!access) return;
+    const r = await details.requestChange(access, req.body);
+    if (!r.error) {
+      const c = await prisma.portalChange.findFirst({ where: { tenantId: access.tenantId, status: "PENDING", kind: req.body.kind }, orderBy: { createdAt: "desc" } });
+      if (c) {
+        await notifyLandlordOfTenant(access.tenantId, {
+          kind: c.kind === "PAPER_COPY" ? "PAPER_COPY_REQUEST" : "DETAILS_REQUEST",
+          title: (name) => `${name} asked for ${REQUEST_WHAT[c.kind] || "a change"}.`,
+          body: c.kind === "PAPER_COPY" ? c.changes?.what || null : null,
+          link: `/tenants/${access.tenantId}#tenant-portal`,
+          dedupeKey: `change:${c.id}`,
+        });
+      }
+    }
+    await answer(res, access)(r);
   });
   // Repair requests (part 4, 2026-12-09).
   const send = (res, out, status = 200) => (out.error ? res.status(out.status || 400).json({ error: out.error }) : res.status(status).json(out));
@@ -219,7 +248,20 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
   });
   router.post("/rentals/:accessId/repairs", async (req, res) => {
     const access = await ownAccess(req, res);
-    if (access) send(res, await createRepair(access, req.body), 201);
+    if (!access) return;
+    const out = await createRepair(access, req.body);
+    if (out.repair) {
+      const r = await prisma.maintenanceRequest.findUnique({ where: { id: out.repair.id } });
+      const emergency = r?.urgency === "EMERGENCY";
+      await notifyLandlordOfTenant(access.tenantId, {
+        kind: emergency ? "REPAIR_EMERGENCY" : "REPAIR_REQUESTED",
+        title: (name) => `${emergency ? "Emergency repair request" : "Repair request"} from ${name}: ${r?.title || "a repair"}.`,
+        body: r?.description || null,
+        link: `/maintenance?propertyId=${r?.propertyId || ""}`,
+        dedupeKey: `repair:${out.repair.id}`,
+      });
+    }
+    send(res, out, 201);
   });
   router.post("/rentals/:accessId/repairs/:repairId/photos/upload-url", async (req, res) => {
     const access = await ownAccess(req, res);
@@ -246,7 +288,12 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     if (!lease) return res.status(404).json({ error: "Lease not found" });
     const view = await leaseView(lease, access.tenantId);
     if (!view.signed) return res.status(409).json({ error: "Questions are about the charges on a signed lease." });
-    send(res, await chargeQuestions.ask(view, access.tenantId, req.body), 201);
+    const out = await chargeQuestions.ask(view, access.tenantId, req.body);
+    if (!out.error) {
+      const q = await prisma.chargeQuestion.findFirst({ where: { leaseId: lease.id, tenantId: access.tenantId }, orderBy: { askedAt: "desc" } });
+      if (q) await notifyLandlordOfTenant(access.tenantId, { kind: "CHARGE_QUESTION", title: (name) => `${name} asked about ${q.label}.`, body: q.question, leaseId: lease.id, link: `/leases/${lease.id}#charge-questions`, dedupeKey: `question:${q.id}` });
+    }
+    send(res, out, 201);
   });
 
   // Notice of intent to move out (part 6, Taylor 2026-12-09/10): never disabled
@@ -274,7 +321,13 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
   });
   router.post("/rentals/:accessId/leases/:leaseId/notices", async (req, res) => {
     const found = await currentLease(req, res);
-    if (found) send(res, await tenantNotices.give(found.lease.id, found.access.tenantId, req.body, found.access), 201);
+    if (!found) return;
+    const out = await tenantNotices.give(found.lease.id, found.access.tenantId, req.body, found.access);
+    if (!out.error) {
+      const n = await prisma.tenantNotice.findFirst({ where: { leaseId: found.lease.id, tenantId: found.access.tenantId }, orderBy: { createdAt: "desc" } });
+      if (n) await notifyLandlordOfTenant(found.access.tenantId, { kind: "NOTICE_GIVEN", title: (name) => `${name} gave notice to move out.`, leaseId: found.lease.id, link: `/leases/${found.lease.id}#tenant-notices`, dedupeKey: `notice:${n.id}` });
+    }
+    send(res, out, 201);
   });
   // Another tenant on the lease: "Are you moving out too?" { movingOut }.
   router.post("/rentals/:accessId/leases/:leaseId/notices/:noticeId/reply", async (req, res) => {

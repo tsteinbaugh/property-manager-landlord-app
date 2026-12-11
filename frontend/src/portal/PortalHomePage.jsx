@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PortalLayout from "./PortalLayout";
+import NotificationSettings from "../components/NotificationSettings";
 
 const STATUS = {
   PENDING: "Interested: the landlord hasn't approved you as a tenant yet",
@@ -36,6 +37,12 @@ export default function PortalHomePage() {
       {me?.rentals.map((r) => (
         <RentalCard key={r.accessId} rental={r} />
       ))}
+      {me?.rentals.length > 0 && (
+        <section className="space-y-2 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
+          <h2 className="text-base font-semibold text-stone-900">E-mail from Steinoak</h2>
+          <NotificationSettings audience="TENANT" />
+        </section>
+      )}
     </PortalLayout>
   );
 }

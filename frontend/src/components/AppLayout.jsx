@@ -4,6 +4,8 @@ import { UserButton } from "@clerk/clerk-react";
 import logo from "../assets/logo.svg";
 import { useApi } from "../hooks/useApi";
 import GlobalSearch from "./GlobalSearch";
+import NotificationBell from "./NotificationBell";
+import { useHashScroll } from "../hooks/useHashScroll";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard" },
@@ -31,6 +33,7 @@ export default function AppLayout() {
   const location = useLocation();
   useEffect(() => setMenuOpen(false), [location.pathname]);
   const navigate = useNavigate();
+  useHashScroll();
   // A tenant account opens only the tenant portal; a landlord who also rents
   // through it gets "My rentals" in the menu (2026-12-08).
   const [hasPortal, setHasPortal] = useState(false);
@@ -67,7 +70,10 @@ export default function AppLayout() {
           <span className="hidden text-lg font-semibold tracking-tight text-stone-900 sm:inline">Steinoak</span>
         </div>
         <GlobalSearch />
-        <UserButton afterSignOutUrl="/sign-in" />
+        <div className="flex shrink-0 items-center gap-2">
+          <NotificationBell base="/api/notifications" />
+          <UserButton afterSignOutUrl="/sign-in" />
+        </div>
       </header>
 
       {menuOpen && (

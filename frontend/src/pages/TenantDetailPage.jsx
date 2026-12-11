@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LandlordNeedsAttention } from "../components/NeedsAttention";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import SimpleRecordSection from "../components/SimpleRecordSection";
@@ -631,6 +632,7 @@ export default function TenantDetailPage() {
       <BackLink fallback={`/properties/${tenant.propertyId}`} />
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      <LandlordNeedsAttention scope={{ tenantId: id }} />
 
       <input ref={fileInputRef} type="file" accept="application/pdf,image/jpeg,image/png" onChange={handleFileSelected} className="hidden" />
 

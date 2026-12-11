@@ -12,6 +12,7 @@ import PropertyDetailPage from "./pages/PropertyDetailPage";
 import PropertySpecsPage from "./pages/PropertySpecsPage";
 import TenantDetailPage from "./pages/TenantDetailPage";
 import LeaseDetailPage from "./pages/LeaseDetailPage";
+import DevOutboxPage from "./pages/DevOutboxPage";
 import VendorDetailPage from "./pages/VendorDetailPage";
 import TenantsPage from "./pages/TenantsPage";
 import LeasesPage from "./pages/LeasesPage";
@@ -110,6 +111,8 @@ export default function App() {
         <Route path="finances/:id" element={<PropertyLedgerPage />} />
         <Route path="maintenance" element={<MaintenancePage />} />
         <Route path="vendors/:id" element={<VendorDetailPage />} />
+        {/* The notifications outbox, development only (2026-12-11). */}
+        {import.meta.env.DEV && <Route path="dev/outbox" element={<DevOutboxPage />} />}
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

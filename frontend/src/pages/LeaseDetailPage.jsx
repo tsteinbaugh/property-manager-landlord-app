@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LandlordNeedsAttention } from "../components/NeedsAttention";
 import PdfWarnings from "../components/PdfWarnings";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
@@ -603,6 +604,7 @@ export default function LeaseDetailPage() {
       <BackLink fallback={`/properties/${lease.propertyId}`} />
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      <LandlordNeedsAttention scope={{ leaseId: id }} />
       <PdfWarnings warnings={pdfWarnings} />
 
       {(lease.rentOverlaps || []).map((o) => (

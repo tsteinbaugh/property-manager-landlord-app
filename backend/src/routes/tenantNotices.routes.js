@@ -6,6 +6,7 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
 const { noticesFor, guideFor, respond, isDay } = require("../lib/tenantNotices");
+const { notifyLeaseTenants } = require("../lib/notifications");
 
 function createTenantNoticesRoutes() {
   const router = express.Router({ mergeParams: true });
@@ -32,6 +33,16 @@ function createTenantNoticesRoutes() {
     if (!lease) return;
     const out = await respond(lease.id, req.params.noticeId, req.body);
     if (out.error) return res.status(out.status || 400).json({ error: out.error });
+    // The tenant who gave it hears the answer (docs/notifications.md, 2026-12-11).
+    const n = await prisma.tenantNotice.findUnique({ where: { id: req.params.noticeId } });
+    if (n?.response) {
+      const word = { ACKNOWLEDGED: "acknowledged", ACCEPTED: "accepted", DECLINED: "declined" }[n.response];
+      await notifyLeaseTenants(
+        lease.id,
+        { kind: "NOTICE_ANSWERED", title: `Your landlord ${word} your notice to move out.`, body: n.landlordMessage || null, dedupeKey: `notice:${n.id}:${n.response}`, link: (a) => `/portal/rentals/${a.id}#moving-out` },
+        { tenantIds: [n.tenantId] },
+      );
+    }
     res.json(out);
   });
 
