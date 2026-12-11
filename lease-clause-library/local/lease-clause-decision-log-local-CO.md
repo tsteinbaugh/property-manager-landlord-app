@@ -8737,3 +8737,29 @@ Applied by Claude Code with `apply-gunnison-r2.py`, dry run first: 20 field edit
 - **Waits on the 2027 fees:** trash and business license.
 - **Waits on item 63:** utility (and the 2027 fees) and property maintenance.
 - **Waits on Ordinance 3/2025 and Title 8:** short-term rentals.
+
+### Gunnison city: round 3 applied, check rounds closed, 5 rows VERIFIED (2026-12-10)
+Report: `check-gunnison-2026-12-10-r3.md`. 0 serious, 1 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply-gunnison-r3.py`, dry run first: 2 field edits in the street vehicles row. The camping definition is now given whole from 5.10.010 (Ordinance 6/2025).
+
+**Rule 80 read by Claude Code, matching:**
+- **5.10.010 (Ordinance 6/2025, Section 1):** "to sleep, spend the night, reside or dwell temporarily with or without bedding or other camping gear and with or without shelter, or to conduct activities of daily living ... or to prepare to do the same".
+- **The snow plan:** "crews do not clear private roads or driveways. In extreme circumstances and only if an emergency situation arises that directly threatens individual life or property, a crew can be dispatched".
+- **The deed-restricted sentence:** against the June 23, 2026 minutes ("will continue to hold decision-making authority").
+
+**Spot-check (the checker's five, all matching):**
+- ADU size (15.60.20.A.1.c);
+- 29-20-111(3);
+- 9.30.110(A), (B);
+- MTC 1802(1)(c), 48 hours in seven days;
+- camping permits under 5.10.071.A.1.
+
+**Closed:**
+- **VERIFIED (inactive):** ADUs, household occupancy, sidewalk snow, street vehicles and camping, deed-restricted homes.
+- **NEEDS_REVIEW, waiting:**
+  - short-term rentals: Ordinance 3/2025 and Title 8 (item 63);
+  - lodging: DR 1003's cities table;
+  - trash and business license: the 2027 fee resolution;
+  - utility: item 63 and the 2027 fees;
+  - property maintenance: item 63.
