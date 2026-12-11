@@ -8561,3 +8561,40 @@ Report: `check-aspen-2026-12-10-r3.md`. 0 serious, 0 minor; no apply script. Rou
 - **Leads:** Resolution 2026-9-5; the Building Permit Fee Schedules Google Doc (off-site, not requested); the short-term rental fee resolution; a dog ordinance; the 2021 local amendments with strikethrough (scan of Resolution 2026-4-11); Resolution 2026-6-9 whole; the contractor registration amendments; State Engineer Guideline 2016-1; the canvass of ballot issue 1A; the towns' lodging taxes for their units.
 - **Overlap with the towns:** every row covers only unincorporated Grand County, except that the OWTS Regulations can reach the towns (as the septic row says).
 - **Queue:** `places-CO.csv`'s Grand County line set to HAS_RULES (checked_date 2026-12-10; code_source, code_url, searched, next_step). Nothing blocked.
+
+### Grand County: round 1 applied (2026-12-10)
+Report: `check-grand-county-2026-12-10-r1.md`. 1 serious, 7 minor.
+
+Applied by Claude Code with `apply_grand_county_r1.py`, dry run first: 21 edits in 13 cells of 6 rows, 3 citation lines replaced. `check-local.py` passes; only Grand County rows changed.
+
+**S1, short-term rentals.** Zoning 14.7.15 lets the county revoke a permit "at any time" for non-compliance or "confirmed violation(s) of any federal, state, or local law". Its terms:
+- the Board decides at a public hearing on at least 10 days' written notice;
+- the decision must rest on facts showing danger to the public health, safety or welfare, or repeated unresolved violations;
+- a suspension or revocation lasts one year (15.b).
+
+The row no longer reads as if only a fourth violation could cost the permit.
+
+**Minor fixes:**
+- **Fire:**
+  - the Sheriff recommended letting Stage 1 expire after October 8;
+  - the towns sentence is attributed to its page;
+  - "or undeveloped area";
+  - Ordinance 19's three dropped conditions are restored.
+- **Blight:** "unused tires" and two dropped phrases.
+- **Septic:**
+  - 43.4.B.8 excuses replacement, not the permit;
+  - the covenant's item 2 is added.
+- **ADU:**
+  - commercial wells too;
+  - 13.1.1.c's conditions.
+- **Camping:** the district notes, and 9.1 and 11.8.5 on the citation line.
+- **HB 26-1239:** amended only 30-15-402(1).
+
+**Rule 80 read by Claude Code, matching:** dc-27506, 14.7.15 and 15.a, 15.b, as quoted. For round 2 to weigh: the source's (a)(1) condition ends "and requires immediate revocation or suspension", which the row's summary leaves out.
+
+**The checker's view:**
+- Registered offenders and lodging tax can close as they stand; the other six after round 2.
+- The proposed flag on `edu-no-sex-offender-occupancy-rule-co` holds, framed as Evans' and Routt's are.
+- After October 6, the agendas settle that fire restrictions are off.
+
+Round 2 is next.
