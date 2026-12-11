@@ -8651,3 +8651,23 @@ Applied by Claude Code with `apply-gunnison-r1.py`, dry run first: 59 field edit
 - **Waits on item 63:** utility (and the 2027 fees), property maintenance.
 
 Round 2 is next.
+
+### Grand County: round 2 applied (2026-12-10)
+Report: `check-grand-county-2026-12-10-r2.md`. 0 serious, 4 minor. Round 1's edits hold.
+
+Applied by Claude Code with `apply_grand_county_r2.py`, dry run first: 8 field edits in 7 cells of 3 rows. No citation changes. `check-local.py` passes; only Grand County rows changed.
+
+**Fixes:**
+- **Short-term rentals:**
+  - 14.7.15.a(1)'s "and requires immediate revocation or suspension", and (2), the Board's other action;
+  - the noise clause narrowed to 14.7.10.
+- **Camping:** the title says "Private Camping"; paid camping is commercial camping, by special review.
+- **Blight:** the county "may apply to the County Court for" a warrant.
+
+**Rule 80 read by Claude Code, matching:**
+- 14.7.10: "no person shall make, cause or Permit unreasonable noise to be emitted from the Short-Term Rental that is audible upon private premises in excess of the limits set forth in Title 25, Article 12 ... or constitutes disorderly conduct under C.R.S. § 18-9-106". The row leaves out "audible upon private premises"; round 3 weighs it.
+- 14.7.15.a, read in round 1.
+
+**The checker's view:**
+- All 8 rows can be VERIFIED. The lodging row's 2% rests on DR 1003 (July 2026), as Logan's and Teller's VERIFIED lodging rows do.
+- Round 3 runs because this round wasn't clean.
