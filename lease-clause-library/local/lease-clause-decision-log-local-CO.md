@@ -8943,3 +8943,36 @@ Applied by Claude Code with `apply_san_miguel_county_r2.py`, dry run first: 5 fi
 - **Wait on item 65:** short-term rentals, deed-restricted, fire.
 
 The round wasn't clean, so round 3 runs.
+
+### Cortez city: round 2 applied (2026-12-10)
+Report: `check-cortez-2026-12-10-r2.md`. 1 serious, 5 minor.
+
+Applied by Claude Code with `apply-cortez-r2.py`, dry run first: 13 field edits in 6 rows, 4 edits on 3 citation lines and 1 new line (Ordinances No. 1246, 1249 and 1242). `check-local.py` passes; only Cortez rows changed.
+
+**Serious fix (S1, contractors):** the 1991 gas chapter the row stated as rules was repealed in 2018. Ordinances No. 1246 and No. 1249 each repeal "Chapter 13 of the Cortez City Code". The gas bullet now:
+- says the 1991 printing shouldn't be relied on;
+- quotes the Business Licenses page;
+- gives both codes pages' fuel gas editions;
+- gives a course: a licensed plumber or gas fitter, the permits, and checking with the Building Department.
+
+Round 1's owner-liability sentence (13-9) is gone with it.
+
+**Rule 80 read by Claude Code, matching:** Ordinance No. 1246 on the page 3 image: "and Chapter 13 of the Cortez City Code, and all other ordinances or parts of laws in conflict herewith are hereby repealed", "PASSED, ADOPTED AND APPROVED ON SECOND AND FINAL READING THIS 13th DAY OF MARCH, 2018", signed by the Mayor and attested by the City Clerk.
+
+**Minor fixes:**
+- **Snow:** the caveat moved to the sentence it qualifies; "send", not "mail" (24-20(c)).
+- **Property maintenance notes:** the later-adoption search narrowed (the 2021 list has no titles; six numbers missing from 2022 to 2026).
+- **Short-term rentals:** the caveat now covers Ordinance No. 1349's penalties changes.
+- **Water notes:** No. 1242 repealed chapter 21, not 21A.
+
+**The checker's view, a change from round 1:** a dated, signed source isn't enough if later amendments can't be ruled out (Louisville and Gunnison precedent).
+- **Can be VERIFIED:** lodging tax.
+- **Waits on the 2018 to 2020 ordinance lists and the 2021 titles (city site), or on item 64:** property maintenance.
+- **Wait on item 64:**
+  - snow (24-20);
+  - trash (18-60, plus the 2027 fees);
+  - water (chapter 27 and 21A, plus the 2027 fees);
+  - weeds, pets and short-term rentals.
+- **Waits on the 2027 fees:** contractors.
+
+**Observation:** Ordinance No. 1378 is more likely the 2027 budget than the 2026 one (not fetched).
