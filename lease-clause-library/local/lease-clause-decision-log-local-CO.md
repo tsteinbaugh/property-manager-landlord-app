@@ -8699,3 +8699,41 @@ The left-out "audible upon private premises" needs no body change: the row bars 
 - lodging tax.
 
 **Proposed flag:** on `edu-no-sex-offender-occupancy-rule-co`. It stays in the registrant row's notes until the local rows go live.
+
+### Gunnison city: round 2 applied (2026-12-10)
+Report: `check-gunnison-2026-12-10-r2.md`. 0 serious, 7 minor. Round 1's S1 and S2 hold. S1 is wider than round 1 said: 14.10.030 held every adopted code's amendments. The IPMC's adoption is in 14.10.020, which Ordinance 4/2025 doesn't touch.
+
+Applied by Claude Code with `apply-gunnison-r2.py`, dry run first: 20 field edits in 7 rows, 4 citation lines. `check-local.py` passes; only Gunnison city rows changed.
+
+**Fixes:**
+- **Property maintenance:**
+  - the title attributes the heat and screen dates to the 2022 amendments;
+  - the two readings are stated;
+  - "or a similar room" is restored.
+- **Short-term rentals:**
+  - RV parks are in the use table;
+  - campgrounds and time-shares aren't listed;
+  - "among other limits".
+- **Trash:**
+  - "Generally Must Use";
+  - the recycling condition (the space is restricted by driveways, sidewalks or buildings).
+- **Utility:**
+  - the Equal Pay Program's terms;
+  - "never have service stopped, or close an account in a way that stops service".
+- **Camping:** the definition given whole; "by right" only on U.S. 50.
+- **Snow:** the emergency exception to "no private plowing".
+- **Deed-restricted:** "whoever administers the restriction".
+
+**Rule 80 read by Claude Code, matching.** The page 1 image of Ordinance No. 3, Series 2024 (12.40.030.G):
+- customers "who do not have a pending notice of discontinuance of service and have had service for at least the twelve preceding months";
+- "If three equal pay billing obligations in any twelve-month period are late or not made, the customer will be removed";
+- on termination "the entire outstanding amount of the account for actual usage shall be due immediately or refunded".
+
+**Ordinance 3/2025 (chapter 8.40):** the short-term rental row says nothing unsafe without it, but it must wait. It also needs the codified Title 8 (item 63), unless 8.40 is itself the short-term rental chapter. This changes round 1's view.
+
+**The checker's view:**
+- **Can be VERIFIED after round 3:** ADU, household, snow, street vehicles and camping, deed-restricted.
+- **Waits on DR 1003's cities table:** lodging.
+- **Waits on the 2027 fees:** trash and business license.
+- **Waits on item 63:** utility (and the 2027 fees) and property maintenance.
+- **Waits on Ordinance 3/2025 and Title 8:** short-term rentals.
