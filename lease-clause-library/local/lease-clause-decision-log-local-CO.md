@@ -8976,3 +8976,26 @@ Round 1's owner-liability sentence (13-9) is gone with it.
 - **Waits on the 2027 fees:** contractors.
 
 **Observation:** Ordinance No. 1378 is more likely the 2027 budget than the 2026 one (not fetched).
+
+### San Miguel County: round 3 applied, check rounds closed, 3 rows VERIFIED (2026-12-10)
+Report: `check-san-miguel-county-2026-12-10-r3.md`. 0 serious, 1 minor. Round 2's edits hold.
+
+Applied by Claude Code with `apply_san_miguel_county_r3.py`, dry run first: 2 field edits in the septic row. The penalties sentence now covers a variation from the "application, permit or variance" and "false or improper records".
+
+**Rule 80 read by Claude Code, matching:** C.R.S. 25-10-113(1), read whole: (b) "a knowing and material variation from the terms or specifications contained in the application, permit, or variance"; (f) "Falsifies or maintains improper record keeping concerning system cleaning activities not performed or performed improperly"; both civil infractions.
+
+**Spot-check (the checker's five, all matching):**
+- 30-28-124(1)(d) and (3)(a);
+- 38-12-506(1) and (3);
+- Regulation 43.4.D.1;
+- 43-4-605(1)(i.5) with DR 1003's SMART 1.25%;
+- 39-26-704(3).
+
+**Closed:**
+- **VERIFIED (inactive):** accessory dwelling units, septic, lodging tax.
+- **NEEDS_REVIEW, waiting on item 65:**
+  - short-term rentals (5-30, Article 7, a signed fee schedule);
+  - deed-restricted rentals (the current 5-1305);
+  - fire restrictions (second reading of Ordinance 2024-04).
+
+**Lead for wrap-up:** Grand County's VERIFIED septic row has the same narrow penalty wording ("permit" only, "false" records), and may name the older petty-offense class (round 1). Both are targeted fixes for Grand's row; no change today.
