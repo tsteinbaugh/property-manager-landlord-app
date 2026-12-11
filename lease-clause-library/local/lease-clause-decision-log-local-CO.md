@@ -9294,3 +9294,31 @@ Applied by Claude Code with `apply-trinidad-r2.py`, dry run first: 21 field edit
   - utility (December 15);
   - watering (the ordinance and resolution texts);
   - pets (10-5 and the fine schedule).
+
+### Trinidad city: wildland-urban interface row (2026-12-10)
+Drafted by Claude Code after round 2's coverage gap (`check-trinidad-2026-12-10-r2.md`). One row, `edu-wildland-urban-interface-trinidad` (fire-code-standard; parent `edu-fire-code-standard-co`, as the Boulder, Lone Tree and Jefferson County rows; CONDITIONAL/REQUIRED; LANDLORD_EDUCATION, NEEDS_REVIEW, inactive, ADDS, jurisdiction 0878610), and 11 citation lines (10 READ, 1 LEAD, all NEEDS_REVIEW). No new fetch: every source the row needs that the city posts was already saved.
+
+**Read:**
+- City Code chapter 8 page, whole: 8-1 (2024 IFC; its 113.4 amendment ties penalties to 1-8, 1-9), 8-2 (2024 IWUIC with Appendices B and C and the 2025 Colorado Wildfire Resiliency Code Map "as may be amended in the future"; heading "enacted and eff. 6-26-26", no ordinance number), 8-6, 8-13 (fireworks only).
+- City Code 16-64, 1-8, 1-9, 10-1(1)(b); charter 12.8 (a penalty clause in a code adopted by reference "may be adopted only if set forth in full and published in the adopting ordinance") and 13.2.
+- C.R.S. 24-33.5-1237, whole; 13-10-102(3), 13-10-103, 13-10-113 as read for the other rows.
+- The Fire Department page: its "Fire Codes" link is the chapter 8 page; no map is posted anywhere on the saved city site.
+
+**What the row states:** each city amendment bearing on a rental, as printed: fences and gates within 8 feet noncombustible (508.1, in Boulder's VERIFIED wording, which is the same amendment text); no junipers (603.2.6); Class 1 and 2 plantings 5 to 30 feet out rated 7.5 to 10 by the Colorado State Forest Service (603.2.5); the defensible space definition (202); the noncombustible zone for new buildings and structures (202, 603.2.4); fuel modification to Table 603.2 or the lot line (603.2); construction class, decks and screening, roofs (503.1, 503.2.4.4, 504.2 to 506.2, 506.6, 506.6.1); the permit for new construction or remodeling (105.2). Then the state adoption duty, the Fire Department's 8-6 inspections and removal orders, who is responsible, the lease advice, and the penalty paragraph.
+
+**Judgment calls:**
+1. **Base text.** The 2024 IWUIC and the map aren't in the corpus and the city posts neither (a copy is on file with the City Clerk). No model-code text is stated; the body says the adopted code governs and sends the landlord to the Fire Department to learn whether the property is mapped. Not fetched from a state or ICC site (outside the city-site rule); a LEAD line records it.
+2. **Penalty.** 8-2 sets none (unlike 8-1's IFC 113.4 amendment), 8-13 is fireworks only, and charter 12.8 bars adopting a code's own penalty clause by reference. So the general penalty paragraph (copied from the property maintenance row) is given with 1-8's condition, plus a sentence that the amendments say "shall" and whether the adopted code makes a violation unlawful isn't in the posted text (the snow row's approach).
+3. **Responsibility.** 8-2 assigns none. The rules govern what is built, installed or planted, so the row says to treat compliance as the owner's; lease advice follows `edu-wildfire-code-lone-tree` (no planting, landscaping changes, fences or decks without written consent; no junipers even with consent).
+4. **Existing fences.** As in Boulder, 508.1's heading reaches installation and replacement; whether an existing fence must be replaced is for the courts (not stated).
+5. **"As may be amended in the future."** Whether a later state map revision applies without a new city ordinance is for the courts (notes); the body asks the landlord to check the current map with the city.
+6. **State statute.** C.R.S. 24-33.5-1237 binds the city, not the landlord; one sentence states the adoption duty without saying 8-2 meets the board's minimum.
+
+**Quote check:** 7 quoted passages in the title and body, all found in the saved city text after normalization; 8 planted near-misses ("within ten feet (10) of any structure", "Installation of new fences", "except the interiors of commercial buildings", "as may be amended in the past", a shortened defensible space definition, "hereafter constructed or relocated into the wildland-urban interface areas", "as a qualified municipal court of no record", "zzqqxx") all absent.
+
+**Currency:** 8-2 took effect June 26, 2026, the same day as Ord. 4052's chapter 5 Article 1 (likely adopted June 16, 2026, whose agenda 404s; not confirmed). Work sessions March 23 (WUI presentation), June 8 ("2024 Building and WUI Code Update") and October 12, 2026 (WUI grant). Every saved agenda after June 26 (regular meetings July 7 to December 1; work and special sessions through December 7) was searched for wildland, WUI, fire, International, Chapter 8, vegetation and juniper: nothing amends or repeals 8-2. The July 13, July 27, August 10, August 24 and September 21, 2026 work-session agendas 404 (two were also special meetings). The city posts agendas only, so a later amendment can't be ruled out beyond them; the row waits, like the other City Code rows, and on round 3.
+
+**For the checker:**
+- The parent `edu-fire-code-standard-co` says local bodies must adopt "within three months of the board adopting them"; the 2026 statute (SB 25-142) says nine months for adoption ((2)(a)), and three months is the compliance period ((2)(b)). Not a local-row issue; the state row isn't edited. Worth a targeted state-row fix.
+- The chapter 8 Article 1 heading still reads "Ord. 2061 ... eff. 7-13-18" though 8-1 adopts the 2024 IFC (not stated).
+- Whether 8-6's removal orders belong in this row or the nuisance row.
