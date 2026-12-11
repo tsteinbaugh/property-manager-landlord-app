@@ -9526,3 +9526,29 @@ Applied by Claude Code with `apply-trinidad-r3.py`, dry run first: 21 field edit
   - **The 2025 10-5 ordinance, the judge's fine schedule and Res. 1683:** pets.
 
 **State-row lead for wrap-up:** `edu-fire-code-standard-co` (VERIFIED 2026-10-24) still says local bodies adopt "within three months". The checker read C.R.S. 24-33.5-1237(2) as amended by SB 25-142 (effective June 3, 2025): (2)(a) gives nine months, and three months is (2)(b)'s compliance period for owners. This is a targeted fix after reading (1) and (2) whole; no change today.
+
+### Erie town: round 1 applied (2026-12-10)
+Report: `check-erie-2026-12-10-r1.md`. 1 serious, 11 minor.
+
+Applied by Claude Code with `apply-erie-r1.py`, dry run first: 28 field edits in the 9 rows, 8 citation lines replaced and 1 inserted. `check-local.py` passes; only Erie rows changed.
+
+**Serious fix (S1, contractors):** the state electrical and plumbing licensing paragraph is added. It is copied from `edu-contractor-license-evans` with "town's" for "city's"; the script checked the source still matches the VERIFIED row. A READ line is added for 12-115-116 and 12-155-118.
+
+**Rule 80 read by Claude Code, matching:**
+- Administrative Order 01-2026 (dc-24205): "The Court shall follow the following sentencing guidelines as it relates to maximum possible penalties for any person 18 years of age or older". The penalty paragraph now carries the order's scope (cases where jail is possible, 18 or older).
+- The Water Rates page's shut-off example: "A doorhanger would be posted at your residence on the Tuesday a month later ... by 10 a.m. on Thursday - our team will begin shut-off procedures on Thursday starting just after 10 a.m."
+
+**Minor fixes:**
+- the penalty paragraph's limits in 7 rows;
+- the home rule notes (the "Proposed" charter link, Resolution 23-01's alternative, the dated proof);
+- the short-term rental tenant's own permit and the owner's affidavits;
+- sales tax "may apply";
+- the Cultural District tax and the "statutory Town" question;
+- the utility title;
+- the shut-off example;
+- 8-1-18 on the utility LEAD line (add it to item 67's list at wrap-up);
+- the Code Enforcement page's scope;
+- the vehicles row's "immediate family" and loading exceptions;
+- the pets conditions and the Boneyard off-leash exception.
+
+**The checker's view:** no row can close yet. Each waits on item 67 (the code sections and ordinances listed in the report). The new state licensing paragraph rests on statutes read whole.
