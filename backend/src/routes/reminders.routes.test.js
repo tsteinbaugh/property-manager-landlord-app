@@ -63,6 +63,8 @@ describe("reminders (notifications part 3)", () => {
     const it = items.find((i) => i.leaseId === near.id);
     expect(it.text).toMatch(/^2 Oak St: the lease ends .+\. Renew, go month to month, or plan the move-out\./);
     expect(it.link).toBe(`/leases/${near.id}#lease-end`);
+    // A fixed term: "Send a notice of nonrenewal", opening the notice filled in.
+    expect(it.send).toEqual({ label: "Send a notice of nonrenewal", link: `/leases/${near.id}?notice=NONRENEWAL&endsOn=${day(45)}#notices-sent` });
     // Scoped to its lease page and property page; not another lease's.
     expect((await as().get(`/api/notifications/needs-attention?leaseId=${near.id}`)).body.todo.map((t) => t.kind)).toContain("LEASE_ENDING");
     expect((await as().get(`/api/notifications/needs-attention?leaseId=${far.id}`)).body.todo.some((t) => t.leaseId === near.id)).toBe(false);
@@ -121,6 +123,7 @@ describe("reminders (notifications part 3)", () => {
     await prisma.leaseClause.create({ data: { leaseId: l.id, title: "Scheduled rent", bodyText: "x", group: "RENT", order: 1, sourceTemplateId: "rent-escalation-or" } });
     const it = (await allReminders(landlord.id, today)).find((i) => i.kind === "RENT_INCREASE_NOTICE");
     expect(it).toMatchObject({ leaseId: l.id, doneable: true, at: day(10) });
+    expect(it.send).toEqual({ label: "Send the notice", link: `/leases/${l.id}?notice=RENT_INCREASE&newRent=1600&effectiveOn=${day(100)}#notices-sent` });
     expect(it.text).toMatch(/^5 Fir St: give the tenants written notice that the rent goes to \$1,600\.00 on .+, by .+ \(the lease promises 90 days' written notice\)\.$/);
     // Without the clause, nothing.
     await prisma.leaseClause.deleteMany({ where: { leaseId: l.id } });

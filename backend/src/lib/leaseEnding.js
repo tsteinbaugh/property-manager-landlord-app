@@ -33,6 +33,7 @@ async function endingLeases(userId, { today = new Date(), within = 200, leaseId 
       property: { select: { id: true, name: true, address1: true, state: true } },
       leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } },
       renewals: { where: { deleted: false }, select: { id: true, stage: true } },
+      moveOut: { select: { id: true } },
       leaseClauses: { select: { sourceTemplateId: true, standsInFor: true } },
     },
   });

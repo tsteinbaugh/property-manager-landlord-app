@@ -109,6 +109,7 @@ async function leaseEndingItems(userId, today) {
       kind: "LEASE_ENDING",
       at: from,
       text: parts.join(" "),
+      send: endingSend(lease, guide),
       notify: { kind: "LEASE_ENDING", title: `${place}: the lease ${ended ? "ended" : "ends"} ${longDay(guide.endsOn)}. Decide what's next.`, body: open[0] ? `Next: ${open[0].label} by ${longDay(open[0].by)}.` : null, dedupeKey: `lease-ending:${lease.id}:${guide.endsOn}` },
     });
     // Each notice deadline, a week out: e-mailed at once (it's in the item's text already).
@@ -124,6 +125,22 @@ async function leaseEndingItems(userId, today) {
     }
   }
   return out;
+}
+
+// "Send the notice" on a reminder (formal notices, part 4): opens the lease
+// page's Notices sent card with the notice picked and filled in from the lease.
+// Only a notice the card offers for this lease (`kindsFor`); sending stays a
+// click there, after the preview.
+function sendLink(lease, kind, params, label) {
+  const { kindsFor } = require("./formalNotices"); // formalNotices reads this file
+  if (!kindsFor(lease).includes(kind)) return null;
+  const q = new URLSearchParams({ notice: kind, ...params }).toString();
+  return { label, link: `/leases/${lease.id}?${q}#notices-sent` };
+}
+// A fixed term: the notice it won't be renewed; a lease already gone month to
+// month: the notice ending that tenancy.
+function endingSend(lease, guide) {
+  return sendLink(lease, "NONRENEWAL", { endsOn: guide.endsOn }, "Send a notice of nonrenewal") || sendLink(lease, "MTM_END", {}, "Send a notice ending the tenancy");
 }
 
 async function rentItems(userId, today) {
@@ -178,7 +195,7 @@ function increaseNoticeItems(lease, today, base) {
     if (addDays(by, -INCREASE_LEAD_DAYS) > today) continue;
     const place = placeOf(lease.property);
     const text = `${place}: give the tenants written notice that the rent goes to ${money(newRent)} on ${longDay(on)}, by ${longDay(by)} (the lease promises ${rule.rule}).${by < today ? " That day has passed: the increase may have to wait." : ""}`;
-    out.push({ ...base, link: `/leases/${lease.id}#rent-payment`, key: `rent-increase:${lease.id}:${on}`, kind: "RENT_INCREASE_NOTICE", at: by, doneable: true, text, notify: { kind: "RENT_INCREASE_NOTICE", title: `${place}: send the rent increase notice by ${longDay(by)}.`, dedupeKey: `rent-increase:${lease.id}:${on}` } });
+    out.push({ ...base, link: `/leases/${lease.id}#rent-payment`, key: `rent-increase:${lease.id}:${on}`, kind: "RENT_INCREASE_NOTICE", at: by, doneable: true, text, send: sendLink(lease, "RENT_INCREASE", { newRent: String(newRent), effectiveOn: on }, "Send the notice"), notify: { kind: "RENT_INCREASE_NOTICE", title: `${place}: send the rent increase notice by ${longDay(by)}.`, dedupeKey: `rent-increase:${lease.id}:${on}` } });
   }
   return out;
 }

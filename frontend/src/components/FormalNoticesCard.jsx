@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 
@@ -27,10 +28,26 @@ export default function FormalNoticesCard({ lease }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  const [params] = useSearchParams();
+  const asked = params.get("notice");
+
   useEffect(() => {
-    api.get(base).then(setData).catch((e) => setError(e.message));
+    api
+      .get(base)
+      .then((d) => {
+        setData(d);
+        // "Send the notice" on a reminder: open that notice, filled in.
+        if (asked && d.kinds.some((k) => k.key === asked)) {
+          setKind(asked);
+          const pick = (keys) => Object.fromEntries(keys.map((k) => [k, params.get(k) || ""]).filter(([, v]) => v));
+          if (asked === "RENT_INCREASE") setAnswers(pick(["newRent", "effectiveOn"]));
+          else if (asked === "NONRENEWAL") setAnswers({ endsOn: params.get("endsOn") || (lease.endDate ? String(lease.endDate).slice(0, 10) : "") });
+          else if (asked === "MTM_END") setAnswers({ endsOn: d.mtm?.earliest || "" });
+        }
+      })
+      .catch((e) => setError(e.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lease.id, lease.stage]);
+  }, [lease.id, lease.stage, asked]);
 
   async function run(fn) {
     setBusy(true);

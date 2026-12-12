@@ -38,6 +38,15 @@ export default function NeedsAttention({ todo = [], news = [], seenPath, onDone 
                     {it.linkLabel || "Open"}
                   </Link>
                 )}
+                {/* A notice the reminder calls for, opened filled in (formal notices). */}
+                {it.send && (
+                  <>
+                    {" · "}
+                    <Link to={it.send.link} className={link}>
+                      {it.send.label}
+                    </Link>
+                  </>
+                )}
                 {/* What's owed, itemized (a tenant's rent reminder). */}
                 {it.details?.length > 0 && (
                   <ul className="mt-1 space-y-0.5 pl-4 text-xs text-stone-700">
