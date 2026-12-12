@@ -25,6 +25,11 @@ const ATTRIBUTE_FIELDS = [
   "trashCanStorageLocation",
   "hoaContact",
   "insuranceNotes",
+  // Reminder dates (2026-12-11).
+  "insuranceRenewalDate",
+  "propertyTaxDueDate",
+  "hoaDuesDueDate",
+  "hoaDuesFrequency",
   // Utilities follow-up (2026-08-20) — provider + contact pairs, replacing the earlier
   // single freeform utilityProviders field. No telephone/cable — tenant-chosen, not tracked.
   "electricityProvider",
@@ -63,12 +68,34 @@ function validateForCauseEvictionExemption(body) {
   return null;
 }
 
+// Reminder dates (2026-12-11): a blank clears; anything else must be a day.
+const DATE_FIELDS = ["insuranceRenewalDate", "propertyTaxDueDate", "hoaDuesDueDate"];
+const HOA_DUES_FREQUENCIES = ["MONTHLY", "QUARTERLY", "TWICE_A_YEAR", "YEARLY"];
+
+function attributeData(body) {
+  const copy = { ...body };
+  for (const f of DATE_FIELDS) if (copy[f] === "") copy[f] = null;
+  if (copy.hoaDuesFrequency === "") copy.hoaDuesFrequency = null;
+  return pickFields(copy, ATTRIBUTE_FIELDS, DATE_FIELDS);
+}
+
+function validateReminderFields(body) {
+  for (const f of DATE_FIELDS) {
+    const v = body[f];
+    if (v === undefined || v === null || v === "") continue;
+    if (!/^\d{4}-\d{2}-\d{2}/.test(String(v)) || Number.isNaN(new Date(v).getTime())) return `${f} must be a date`;
+  }
+  const fq = body.hoaDuesFrequency;
+  if (fq !== undefined && fq !== null && fq !== "" && !HOA_DUES_FREQUENCIES.includes(fq)) return `hoaDuesFrequency must be one of: ${HOA_DUES_FREQUENCIES.join(", ")}`;
+  return null;
+}
+
 function validatePropertyBody(body) {
   const missing = REQUIRED_FIELDS.filter((field) => !body[field]);
   if (missing.length > 0) {
     return `Missing required field(s): ${missing.join(", ")}`;
   }
-  return validateForCauseEvictionExemption(body);
+  return validateForCauseEvictionExemption(body) || validateReminderFields(body);
 }
 
 const router = express.Router();
@@ -96,7 +123,7 @@ router.post("/", async (req, res) => {
       city,
       state,
       zip,
-      ...pickFields(req.body, ATTRIBUTE_FIELDS),
+      ...attributeData(req.body),
     },
   });
 
@@ -158,7 +185,7 @@ router.get("/:id", async (req, res) => {
 });
 
 router.put("/:id", async (req, res) => {
-  const exemptionError = validateForCauseEvictionExemption(req.body);
+  const exemptionError = validateForCauseEvictionExemption(req.body) || validateReminderFields(req.body);
   if (exemptionError) {
     return res.status(400).json({ error: exemptionError });
   }
@@ -178,7 +205,7 @@ router.put("/:id", async (req, res) => {
     return res.status(400).json({ error: "Property is archived — unarchive it before making changes" });
   }
 
-  const data = { name, address1, address2, city, state, zip, ...pickFields(req.body, ATTRIBUTE_FIELDS) };
+  const data = { name, address1, address2, city, state, zip, ...attributeData(req.body) };
 
   // Reassigning a property to a different entity (e.g. after forming an LLC)
   // — the target entity must belong to the same user, same check as on create.

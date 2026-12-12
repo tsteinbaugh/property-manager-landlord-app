@@ -17,6 +17,7 @@ import BasicsCard from "../components/BasicsCard";
 import ChargeQuestionsCard from "../components/ChargeQuestionsCard";
 import TenantNoticesCard, { noticeLeft } from "../components/TenantNoticesCard";
 import AddendaCard from "../components/AddendaCard";
+import RentRemindersCard from "../components/RentRemindersCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
@@ -364,7 +365,12 @@ export default function LeaseDetailPage() {
       case "firstMonth":
         return lockWrap(<FirstMonthSection key="first-month" lease={lease} onSaved={load} />, "first-month");
       case "rentPayment":
-        return lockWrap(<RentPaymentSection key="rent-payment" lease={lease} onSaved={load} />, "rent-payment");
+        return (
+          <div key="rent-payment" className="space-y-4">
+            {lockWrap(<RentPaymentSection lease={lease} onSaved={load} />, "rent-payment")}
+            {lease.stage !== "DRAFT" || lease.documentKey ? <RentRemindersCard lease={lease} onSaved={load} /> : null}
+          </div>
+        );
       case "fees":
         return lockWrap(<FeesSection key="fees" lease={lease} onSaved={load} />, "fees");
       case "depositsDue":

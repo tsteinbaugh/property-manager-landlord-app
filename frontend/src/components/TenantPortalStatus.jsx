@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CardFrame, secondaryButton } from "./PageSections";
+import YesNo from "./YesNo";
 
 const HOW = {
   EMAIL_MATCH: "connected by their verified e-mail",
@@ -66,6 +67,10 @@ function describe(c) {
       return `Remove a pet: ${[x.name, x.type].filter(Boolean).join(", ")}`;
     case "PAPER_COPY":
       return `Get a paper copy of ${x.what}`;
+    case "RENT_REMINDERS_STOP":
+      return "Stop sending them rent reminders";
+    case "RENT_REMINDERS_START":
+      return "Started rent reminders again";
     default:
       return c.kind;
   }
@@ -194,6 +199,24 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
               {intake.message && <p className="whitespace-pre-wrap">Message: {intake.message}</p>}
             </div>
           )}
+          {/* Rent reminders to this tenant (part 3): on unless turned off here or a request to stop is approved. */}
+          <div className="space-y-1">
+            <p className="font-medium text-stone-700">Send this tenant rent reminders?</p>
+            <YesNo
+              name="tenant-rent-reminders"
+              value={!tenant.rentRemindersOff}
+              onChange={async (on) => {
+                if (on == null) return;
+                setError(null);
+                try {
+                  await api.put(`/api/tenants/${tenant.id}/rent-reminders`, { on });
+                  onReload?.();
+                } catch (e) {
+                  setError(e.message);
+                }
+              }}
+            />
+          </div>
           <div className="flex flex-wrap gap-3">
             {a.disabledAt ? (
               <button onClick={() => act("portal-access/on")} className="text-sm text-emerald-800 hover:underline">
@@ -227,7 +250,7 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
               </li>
             ))}
           </ul>
-          {pending.some((c) => c.kind !== "PAPER_COPY") && <p className="text-xs text-stone-600">Approving updates this tenant's record. A locked or signed lease keeps what was signed; a later lease or renewal picks up the change.</p>}
+          {pending.some((c) => !["PAPER_COPY", "RENT_REMINDERS_STOP"].includes(c.kind)) && <p className="text-xs text-stone-600">Approving updates this tenant's record. A locked or signed lease keeps what was signed; a later lease or renewal picks up the change.</p>}
         </div>
       )}
       {history.length > 0 && (

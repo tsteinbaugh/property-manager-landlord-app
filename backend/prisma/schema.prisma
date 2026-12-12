@@ -163,6 +163,14 @@ model Property {
   // history, coverage adequacy); this field gets superseded by that when it's built,
   // not duplicated alongside it.
   insuranceNotes          String?
+  // Dates for the landlord's reminders (Taylor, 2026-12-11: "add fields for
+  // these"), the one exception to keeping insurance in insuranceNotes until the
+  // Insurance module: the policy's renewal date, the next property tax payment
+  // and the association dues (the next due date and how often).
+  insuranceRenewalDate    DateTime?
+  propertyTaxDueDate      DateTime?
+  hoaDuesDueDate          DateTime?
+  hoaDuesFrequency        String?
 
   // For-cause-eviction exemption status (2026-08-21), surfaced by the CO clause-library
   // verification pass — see lease-clause-decision-log-CO.md §8a Part 13. Unlike every other
@@ -350,6 +358,8 @@ model Tenant {
 
   @@index([userId])
   @@index([propertyId])
+  // Notifications part 3 (Taylor, 2026-12-10/11): rent reminders off for this tenant: the landlord's switch, or the tenant's request to stop, approved.
+  rentRemindersOff Boolean @default(false)
 }
 
 enum TenantDocumentCategory {
@@ -370,6 +380,9 @@ model TenantDocument {
   category    TenantDocumentCategory
   fileName    String
   documentKey String
+  // When the document stops being good (an ID's expiration date), for the
+  // landlord's reminder (notifications part 3, Taylor, 2026-12-11).
+  expiresOn   DateTime?
   createdAt   DateTime               @default(now())
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -505,6 +518,8 @@ model Lease {
   @@index([userId])
   @@index([propertyId])
   @@index([renewsLeaseId])
+  // Notifications part 3 (Taylor, 2026-12-10/11): the landlord turned rent reminders off for this lease.
+  rentRemindersOff Boolean @default(false)
 }
 
 // The landlord's personal clause library — scoped by userId only, not

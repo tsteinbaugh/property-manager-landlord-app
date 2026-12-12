@@ -1,7 +1,7 @@
 const request = require("supertest");
 const createApp = require("../app");
 const prisma = require("../lib/prisma");
-const { allReminders, notifyReminders } = require("../lib/reminders");
+const { allReminders, notifyReminders, duesOccurrence } = require("../lib/reminders");
 const { runDailyJob } = require("../lib/notifications");
 
 // Notifications, part 3 (docs/notifications.md, 2026-12-11): the landlord's
@@ -23,6 +23,7 @@ async function resetDatabase() {
   await prisma.delivery.deleteMany();
   await prisma.dailyJobRun.deleteMany();
   await prisma.reminderDone.deleteMany();
+  await prisma.tenantDocument.deleteMany();
   await prisma.flooringSpec.deleteMany();
   await prisma.maintenanceSchedule.deleteMany();
   await prisma.income.deleteMany();
@@ -124,6 +125,42 @@ describe("reminders (notifications part 3)", () => {
     // Without the clause, nothing.
     await prisma.leaseClause.deleteMany({ where: { leaseId: l.id } });
     expect((await allReminders(landlord.id, today)).some((i) => i.kind === "RENT_INCREASE_NOTICE")).toBe(false);
+  });
+
+  it("reminds of a tenant's ID, the property's insurance, property tax and association dues from the dates entered", async () => {
+    const p = await property("7 Cedar St");
+    const l = await lease(p, { monthlyRent: 0 });
+    const t = await prisma.tenant.create({ data: { userId: landlord.id, propertyId: p.id, firstName: "Ana", lastName: "Lopez", applicationStatus: "APPROVED" } });
+    await prisma.leaseTenant.create({ data: { leaseId: l.id, tenantId: t.id, role: "PRIMARY" } });
+    const doc = await prisma.tenantDocument.create({ data: { tenantId: t.id, category: "ID", fileName: "license.jpg", documentKey: `tenants/${t.id}/x` } });
+    expect(await kinds()).toEqual([]);
+
+    // The expiration date is set on the tenant's page.
+    expect((await as().patch(`/api/tenants/${t.id}/documents/${doc.id}`).send({ expiresOn: "nope" })).status).toBe(400);
+    expect((await as().patch(`/api/tenants/${t.id}/documents/${doc.id}`).send({ expiresOn: day(30) })).status).toBe(200);
+    // The property's dates on its page; a bad frequency is refused.
+    expect((await as().put(`/api/properties/${p.id}`).send({ hoaDuesFrequency: "WEEKLY" })).status).toBe(400);
+    const saved = await as().put(`/api/properties/${p.id}`).send({ insuranceRenewalDate: day(50), propertyTaxDueDate: day(20), hoaDuesDueDate: day(-28), hoaDuesFrequency: "MONTHLY" });
+    expect(saved.status).toBe(200);
+
+    expect(await kinds()).toEqual(["ASSOCIATION_DUES_DUE", "ID_EXPIRING", "PROPERTY_INSURANCE_RENEWAL", "PROPERTY_TAX_DUE"]);
+    const items = await allReminders(landlord.id, today);
+    expect(items.find((i) => i.kind === "ID_EXPIRING").text).toMatch(/^Ana Lopez's ID \(license\.jpg\) expires .+: ask for a current one\.$/);
+    expect(items.find((i) => i.kind === "ASSOCIATION_DUES_DUE").at).toBe(duesOccurrence(day(-28), "MONTHLY", today));
+
+    // A newer ID with no date, or a later one, settles it; a blank date clears a property date.
+    await prisma.tenantDocument.create({ data: { tenantId: t.id, category: "ID", fileName: "new.jpg", documentKey: `tenants/${t.id}/y` } });
+    await as().put(`/api/properties/${p.id}`).send({ propertyTaxDueDate: "" });
+    expect(await kinds()).toEqual(["ASSOCIATION_DUES_DUE", "PROPERTY_INSURANCE_RENEWAL"]);
+  });
+
+  it("counts association dues forward from the date entered by their frequency", () => {
+    expect(duesOccurrence("2026-01-31", "MONTHLY", "2026-03-20")).toBe("2026-03-31");
+    expect(duesOccurrence("2026-01-31", "MONTHLY", "2026-03-10")).toBe("2026-02-28");
+    expect(duesOccurrence("2026-01-15", "QUARTERLY", "2026-04-20")).toBe("2026-04-15");
+    expect(duesOccurrence("2026-01-15", "QUARTERLY", "2026-05-01")).toBe("2026-07-15");
+    expect(duesOccurrence("2026-01-15", "YEARLY", "2026-05-01")).toBe("2027-01-15");
+    expect(duesOccurrence("2026-01-15", null, "2026-05-01")).toBe("2026-01-15");
   });
 
   it("tells each reminder once through the daily job, in today's summary", async () => {

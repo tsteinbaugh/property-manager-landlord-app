@@ -237,7 +237,8 @@ describe("notice to move out", () => {
 
   it("lists what needs the tenant at the top of the rental page, and takes a paper copy request", async () => {
     await as("clerk_ana").post(`${base(ana)}/notices`).send({ everyone: true, givenOn: today, moveOutOn: later(40) });
-    const needs = () => as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`).then((r) => r.body.needsAttention.todo);
+    // (Rent reminders, part 3, are left out: this lease's rent is unpaid.)
+    const needs = () => as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`).then((r) => r.body.needsAttention.todo.filter((t) => t.kind !== "RENT_DUE"));
     expect(await needs()).toEqual([expect.objectContaining({ kind: "NOTICE", text: expect.stringMatching(/^Ana Lopez says everyone is moving out .*: are you moving out too\?$/) })]);
     expect((await as("clerk_landlord").get(mine())).body.notices[0].coTenant).toMatch(/^No Oklahoma law says whether one tenant's notice.*get written notice from every tenant/);
     const n = (await as("clerk_ben").get(`/api/portal/rentals/${ben.accessId}`)).body.leases[0].notices[0];

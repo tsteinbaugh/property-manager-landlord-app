@@ -16,6 +16,7 @@ const REQUEST_WHAT_TENANT = {
   OCCUPANT_REMOVE: "your request to remove someone from the household",
   PET_ADD: "your request to add a pet",
   PET_REMOVE: "your request to remove a pet",
+  RENT_REMINDERS_STOP: "your request to stop rent reminders",
 };
 
 const REQUIRED_FIELDS = ["firstName", "lastName", "propertyId"];
@@ -435,11 +436,36 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
       return res.status(400).json({ error: "Key does not belong to this tenant" });
     }
 
+    const expiresOn = req.body.expiresOn ? new Date(req.body.expiresOn) : null;
+    if (expiresOn && Number.isNaN(expiresOn.getTime())) return res.status(400).json({ error: "expiresOn must be a date" });
     const document = await prisma.tenantDocument.create({
-      data: { tenantId: tenant.id, category, fileName, documentKey: key },
+      data: { tenantId: tenant.id, category, fileName, documentKey: key, expiresOn },
     });
 
     res.status(201).json(document);
+  });
+
+  // Rent reminders to this tenant on or off (part 3, 2026-12-11): { on }.
+  router.put("/:id/rent-reminders", async (req, res) => {
+    const tenant = await findOwnedTenant(req.params.id, req.currentUser.id);
+    if (!tenant) return res.status(404).json({ error: "Tenant not found" });
+    if (typeof req.body?.on !== "boolean") return res.status(400).json({ error: "on must be true or false" });
+    await prisma.tenant.update({ where: { id: tenant.id }, data: { rentRemindersOff: !req.body.on } });
+    // Turning them off answers a waiting request to stop.
+    if (!req.body.on) await prisma.portalChange.updateMany({ where: { tenantId: tenant.id, kind: "RENT_REMINDERS_STOP", status: "PENDING" }, data: { status: "APPROVED", decidedAt: new Date() } });
+    res.json({ rentRemindersOff: !req.body.on });
+  });
+
+  // A document's expiration date (an ID's), for the reminder (2026-12-11): { expiresOn } or null.
+  router.patch("/:id/documents/:documentId", async (req, res) => {
+    const tenant = await findOwnedTenant(req.params.id, req.currentUser.id);
+    if (!tenant) return res.status(404).json({ error: "Tenant not found" });
+    const document = await prisma.tenantDocument.findUnique({ where: { id: req.params.documentId } });
+    if (!document || document.tenantId !== tenant.id) return res.status(404).json({ error: "Document not found" });
+    const v = req.body?.expiresOn;
+    const expiresOn = v ? new Date(v) : null;
+    if (v && (!/^\d{4}-\d{2}-\d{2}/.test(String(v)) || Number.isNaN(expiresOn.getTime()))) return res.status(400).json({ error: "expiresOn must be a date" });
+    res.json(await prisma.tenantDocument.update({ where: { id: document.id }, data: { expiresOn } }));
   });
 
   router.get("/:id/documents/:documentId/download-url", async (req, res) => {

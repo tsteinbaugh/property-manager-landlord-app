@@ -257,6 +257,19 @@ export default function TenantDetailPage() {
     }
   }
 
+  // An ID's expiration date, for the reminder (2026-12-11); saved when the field is left.
+  async function handleDocumentExpiry(doc, value) {
+    if ((doc.expiresOn ? String(doc.expiresOn).slice(0, 10) : "") === value) return;
+    if (value && !/^(19|20)\d\d-\d\d-\d\d$/.test(value)) return;
+    setError(null);
+    try {
+      await api.patch(`/api/tenants/${id}/documents/${doc.id}`, { expiresOn: value || null });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleDeleteDocument(documentId) {
     if (!confirm("Remove this document?")) return;
     setDocumentBusyId(documentId);
@@ -514,9 +527,23 @@ export default function TenantDetailPage() {
                 <div className="mt-1 space-y-1">
                   {docsForCategory.map((doc) => (
                     <div key={doc.id} className="flex items-center justify-between rounded-lg border border-stone-200 px-3 py-2">
-                      <button onClick={() => handleViewDocument(doc.id)} disabled={documentBusyId === doc.id} className="text-emerald-700 hover:underline disabled:opacity-50">
-                        {doc.fileName}
-                      </button>
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <button onClick={() => handleViewDocument(doc.id)} disabled={documentBusyId === doc.id} className="text-emerald-700 hover:underline disabled:opacity-50">
+                          {doc.fileName}
+                        </button>
+                        {value === "ID" && (
+                          <label className="flex items-center gap-1 text-xs text-stone-600">
+                            Expires
+                            <input
+                              type="date"
+                              defaultValue={doc.expiresOn ? String(doc.expiresOn).slice(0, 10) : ""}
+                              disabled={tenant.deleted}
+                              onBlur={(e) => handleDocumentExpiry(doc, e.target.value)}
+                              className="rounded border border-stone-300 px-1 py-0.5 text-xs focus:border-emerald-600 focus:outline-none"
+                            />
+                          </label>
+                        )}
+                      </span>
                       <button onClick={() => handleDeleteDocument(doc.id)} disabled={documentBusyId === doc.id} className="text-red-600 hover:underline disabled:opacity-50">
                         Remove
                       </button>

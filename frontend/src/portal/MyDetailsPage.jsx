@@ -48,6 +48,7 @@ const REQUEST_LABEL = {
   PET_ADD: (c) => `Add a pet: ${[c.name, c.type, c.breed].filter(Boolean).join(", ")}`,
   PET_REMOVE: (c) => `Remove a pet: ${[c.name, c.type].filter(Boolean).join(", ")}`,
   PAPER_COPY: (c) => `A paper copy of ${c.what}`,
+  RENT_REMINDERS_STOP: () => "Stop sending me rent reminders",
 };
 
 function Card({ title, note, children }) {
@@ -212,6 +213,22 @@ export default function MyDetailsPage() {
       <FieldsCard title="Renter's insurance" fields={INSURANCE} values={d.fields} onSave={saveFields} />
       <VehiclesCard d={d} api={api} base={base} run={run} />
       <HouseholdCard d={d} ask={ask} />
+      <Card title="Rent reminders" note="A reminder 3 days before rent is due, with what you owe listed line by line.">
+        {d.rentRemindersOff ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-stone-700">Rent reminders are off.</span>
+            <button type="button" onClick={() => run(() => api.post(`${base}/rent-reminders/start`), "Rent reminders are back on.")} className={link}>
+              Start them again
+            </button>
+          </div>
+        ) : d.requests.some((r) => r.kind === "RENT_REMINDERS_STOP") ? (
+          <p className="text-stone-700">You've asked your landlord to stop them. They keep coming until your landlord agrees.</p>
+        ) : (
+          <button type="button" onClick={() => ask({ kind: "RENT_REMINDERS_STOP" })} className={link}>
+            Ask my landlord to stop rent reminders
+          </button>
+        )}
+      </Card>
       <MoveOutCard d={d} onSave={(body) => run(() => api.put(`${base}/move-out`, body), "Saved. The landlord sees it.")} />
     </PortalLayout>
   );

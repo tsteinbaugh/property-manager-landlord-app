@@ -1880,6 +1880,16 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     }
     return lease;
   }
+  // Rent reminders to this lease's tenants on or off (part 3, 2026-12-11): { on }.
+  // Not a lease term, so a locked or signed lease takes it too.
+  router.put("/:id/rent-reminders", async (req, res) => {
+    const lease = await ownedLease(req, res);
+    if (!lease) return;
+    if (typeof req.body?.on !== "boolean") return res.status(400).json({ error: "on must be true or false" });
+    await prisma.lease.update({ where: { id: lease.id }, data: { rentRemindersOff: !req.body.on } });
+    res.json({ rentRemindersOff: !req.body.on });
+  });
+
   // The Move-out card (Taylor, 2026-12-01): a record kept beside the lease, so
   // it saves on a signed lease too. `setStatus: true` also marks the lease
   // Expired or Terminated for the reason, once the landlord has confirmed it.
@@ -2115,6 +2125,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     if (data.statementMethod != null && !STATEMENT_METHODS.includes(data.statementMethod)) return res.status(400).json({ error: `statementMethod must be one of: ${STATEMENT_METHODS.join(", ")}` });
     if (data.refundMethod != null && !MOVE_OUT_METHODS.includes(data.refundMethod)) return res.status(400).json({ error: `refundMethod must be one of: ${MOVE_OUT_METHODS.join(", ")}` });
     await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, ...data }, update: data });
+    // The tenants hear when the statement is first recorded as sent (part 3); the portal shows it from then.
+    if (data.statementSentOn && !lease.settlement?.statementSentOn) {
+      await notifyLeaseTenants(lease.id, { kind: "DEPOSIT_STATEMENT_SENT", title: "Your landlord sent the deposit statement: what was kept from the deposits, and why.", dedupeKey: `deposit-statement:${lease.id}`, link: (a) => `/portal/rentals/${a.id}#deposit` });
+    }
     await sendSettlement(res, lease.id);
   });
 

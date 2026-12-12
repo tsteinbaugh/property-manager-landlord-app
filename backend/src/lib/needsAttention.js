@@ -18,6 +18,7 @@ const REQUEST_WHAT = {
   PET_ADD: "a pet added",
   PET_REMOVE: "a pet removed",
   PAPER_COPY: "a paper copy",
+  RENT_REMINDERS_STOP: "rent reminders to stop",
 };
 const INSPECTION_WHAT = { MOVE_IN: "move-in inspection", MOVE_OUT: "move-out inspection", TENANT_FORM: "move-in inspection form" };
 const INSPECTION_ANCHOR = { MOVE_IN: "inspection-move-in", MOVE_OUT: "inspection-move-out", TENANT_FORM: "inspection-tenant-form" };

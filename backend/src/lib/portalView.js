@@ -270,7 +270,8 @@ async function rentalView(access) {
     ...base,
     // Needs attention (docs/notifications.md, 2026-12-11; "What needs you" before).
     needsAttention: {
-      todo: await tenantTodo(views, property.state),
+      // Reminders (part 3): rent, move-in, move-out, renter's insurance.
+      todo: [...(await tenantTodo(views, property.state)), ...(await require("./tenantReminders").tenantReminderTodo({ ...access, tenant }))],
       // This rental is one tenant record: its notifications, lease or not (part 2: a repair update has no lease).
       news: await newsFor(access.userId, { tenantId: access.tenantId, leaseIds: views.map((v) => v.id) }),
     },

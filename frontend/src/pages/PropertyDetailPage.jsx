@@ -10,6 +10,7 @@ import LeaseSection from "../components/LeaseSection";
 import FinancesSnapshotCard from "../components/FinancesSnapshotCard";
 import MaintenanceSnapshotCard from "../components/MaintenanceSnapshotCard";
 import BackLink from "../components/BackLink";
+import { formatDay } from "../lib/dates";
 import { coForCauseExemption } from "../lib/forCauseEvictionVariant";
 import { useFactCatalog } from "../components/FactQuestions";
 import { FactFieldsEdit, factViewRows, factPatch, questionsAt, unansweredCount } from "../components/FactFields";
@@ -103,6 +104,14 @@ const DETAIL_FACT_FIELDS = [
   ["insuranceNotes", "Insurance"],
 ];
 
+// Association dues, how often (2026-12-11): the reminder counts forward from the date entered.
+const DUES_FREQUENCIES = [
+  ["MONTHLY", "Monthly"],
+  ["QUARTERLY", "Every 3 months"],
+  ["TWICE_A_YEAR", "Twice a year"],
+  ["YEARLY", "Yearly"],
+];
+
 // Each utility is a provider + contact pair, collapsed into one display line —
 // "Electricity: Xcel Energy — 1-800-895-4999, acct #555" — rather than two
 // separate facts, since they're only ever meaningful together.
@@ -165,7 +174,12 @@ function propertyCards(property, catalog, entities) {
       group: "basics",
       title: "Association",
       places: ["property.association"],
-      items: [view("property.association"), lines(["hoaContact"])],
+      items: [
+        view("property.association"),
+        lines(["hoaContact"]),
+        property.hoaDuesDueDate &&
+          line("Dues due", [formatDay(property.hoaDuesDueDate), (DUES_FREQUENCIES.find(([v]) => v === property.hoaDuesFrequency) || [])[1]?.toLowerCase()].filter(Boolean).join(", then ")),
+      ],
       docCard: ["HOA", "CONDO", "COOP", "METRO_DISTRICT"].includes(property.facts?.associationType) ? "association" : null,
     },
     {
@@ -221,6 +235,8 @@ function propertyCards(property, catalog, entities) {
         view("property.legal"),
         line("Mortgage", utilityLine(property, "mortgageCompany", "mortgageContact")),
         lines(["insuranceNotes"]),
+        line("Insurance renews", formatDay(property.insuranceRenewalDate)),
+        line("Property tax due", formatDay(property.propertyTaxDueDate)),
         showExemptionFact && line("For-cause eviction", "Exempt: the owner lives here or next door, and it has three or fewer units"),
       ],
     },
@@ -480,6 +496,15 @@ export default function PropertyDetailPage() {
     </label>
   );
 
+  // A reminder date (2026-12-11): blank clears it.
+  const dateField = (key, label, help) => (
+    <label className="block text-sm">
+      <span className="mb-1 block font-medium text-stone-700">{label}</span>
+      <input type="date" value={form[key] ? String(form[key]).slice(0, 10) : ""} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={input} />
+      {help && <span className="mt-1 block text-xs text-stone-500">{help}</span>}
+    </label>
+  );
+
   // Each card's edit form. One card edits at a time (or all, from "Edit
   // everything"); Save saves the whole form, which differs only there.
   const cardEdits = {
@@ -562,12 +587,26 @@ export default function PropertyDetailPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FactFieldsEdit {...factProps("property.association")} flow />
         <TextField label="Association contact" value={form.hoaContact} onChange={(v) => setForm({ ...form, hoaContact: v })} />
+        {dateField("hoaDuesDueDate", "Dues due", "The next due date. You're reminded a week before each one.")}
+        <label className="block text-sm">
+          <span className="mb-1 block font-medium text-stone-700">How often dues are due</span>
+          <select value={form.hoaDuesFrequency ?? ""} onChange={(e) => setForm({ ...form, hoaDuesFrequency: e.target.value })} className={input}>
+            <option value="">Just that date</option>
+            {DUES_FREQUENCIES.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
     ),
     legal: (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FactFieldsEdit {...factProps("property.legal")} flow />
         <TextField label="Insurance notes" value={form.insuranceNotes} onChange={(v) => setForm({ ...form, insuranceNotes: v })} />
+        {dateField("insuranceRenewalDate", "Insurance renews on", "You're reminded 60 days before.")}
+        {dateField("propertyTaxDueDate", "Property tax due", "The next payment. You're reminded 30 days before; enter the next one once it's paid.")}
         <ContactPairField label="Mortgage" form={form} setForm={setForm} providerKey="mortgageCompany" contactKey="mortgageContact" providerPlaceholder="Lender name" />
       </div>
     ),

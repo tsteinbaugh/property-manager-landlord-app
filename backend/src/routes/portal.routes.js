@@ -357,6 +357,12 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     if (found) send(res, await tenantNotices.revoke(found.lease.id, found.access.tenantId, req.params.noticeId));
   });
 
+  // Rent reminders back on (part 3): the tenant's own choice, saved at once.
+  router.post("/rentals/:accessId/rent-reminders/start", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (access) await answer(res, access)(await details.restartRentReminders(access));
+  });
+
   router.delete("/rentals/:accessId/requests/:changeId", async (req, res) => {
     const access = await ownAccess(req, res);
     if (access) await answer(res, access)(await details.withdrawRequest(access, req.params.changeId));

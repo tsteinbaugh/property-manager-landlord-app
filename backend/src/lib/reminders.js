@@ -10,8 +10,8 @@
 //
 // Items: { key, kind, text, link, at, propertyId, leaseId, tenantIds, urgent,
 //   doneable, notify: { kind, title, body, dedupeKey } }
-// What isn't built: tenant ID documents (no expiry date is stored) and property
-// insurance, tax and association dues (no dates yet; the Insurance module).
+// Dates added for them 2026-12-11 (Taylor): a tenant document's expiration
+// (an ID's), the property's insurance renewal, property tax and association dues.
 const prisma = require("./prisma");
 const { endingLeases } = require("./leaseEnding");
 const { buildRentTracker, summarizeRentStatus, RENT_TRACKER_INCLUDE } = require("./rentTracker");
@@ -40,6 +40,32 @@ const INSURANCE_DAYS = 60;
 const ANNUAL_REPORT_DAYS = 60;
 const MAINTENANCE_DAYS = 7;
 const DEPOSIT_TONES = ["late", "soon"];
+const ID_DAYS = 60;
+const PROPERTY_INSURANCE_DAYS = 60;
+const PROPERTY_TAX_DAYS = 30;
+const DUES_DAYS = 7;
+// How far back a missed dues payment still shows (then the next one takes over).
+const DUES_BACK_DAYS = 14;
+const DUES_MONTHS = { MONTHLY: 1, QUARTERLY: 3, TWICE_A_YEAR: 6, YEARLY: 12 };
+
+// The month n months after a day, kept on its day (the 31st becomes the month's last day).
+function addMonths(dayStr, n) {
+  const [y, m, d] = dayStr.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return ymd(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))));
+}
+
+// The dues payment to remind about: the first one on or after DUES_BACK_DAYS
+// ago, counted from the date entered by its frequency (none: that date only).
+function duesOccurrence(start, frequency, today) {
+  const months = DUES_MONTHS[frequency];
+  if (!months) return start;
+  const from = addDays(today, -DUES_BACK_DAYS);
+  let on = start;
+  for (let i = 1; on < from && i < 1200; i += 1) on = addMonths(start, months * i);
+  return on;
+}
 
 // Rent increase notice where the scheduled rent clause promises one (ME, VT,
 // MD, OR, CA, DC), each period as its clause states it (clauseTemplates.js,
@@ -51,7 +77,9 @@ const INCREASE_NOTICE = {
   md: { days: () => 90, rule: "90 days' written notice" },
   or: { days: () => 90, rule: "90 days' written notice" },
   ca: { days: (n, p, y) => (y && n > y * 1.1 ? 90 : 30), rule: "30 days' written notice, 90 if increases total more than 10% in 12 months" },
-  dc: { days: () => 61, rule: "written notice more than 60 days before the rent day it takes effect" },
+  // DC's longer period (a lease requiring the tenant more than 30 days' notice to
+  // end it: that period plus 30) isn't modeled; the text says so.
+  dc: { days: () => 61, rule: "written notice more than 60 days before the rent day it takes effect, or longer if the lease requires the tenant to give more than 30 days' notice to end it" },
 };
 const INCREASE_LEAD_DAYS = 30;
 
@@ -202,6 +230,47 @@ async function recordItems(userId, today) {
     const text = `${fullName(t)}'s renter's insurance ${on < today ? "ended" : "ends"} ${longDay(on)}: ask for the renewed policy.`;
     out.push({ propertyId: t.propertyId, tenantIds: [t.id], link: `/tenants/${t.id}`, key: `insurance:${t.id}:${on}`, kind: "INSURANCE_EXPIRING", at: on, text, notify: { kind: "INSURANCE_EXPIRING", title: text, dedupeKey: `insurance:${t.id}:${on}` } });
   }
+  // A tenant's ID expiring, for tenants on a current lease.
+  const ids = await prisma.tenantDocument.findMany({
+    where: { category: "ID", expiresOn: { not: null, lte: soon(ID_DAYS) }, tenant: { userId, deleted: false, property: { archived: false } } },
+    include: { tenant: { include: { leaseTenants: { include: { lease: { select: { status: true, deleted: true } } } } } } },
+  });
+  for (const doc of ids) {
+    const t = doc.tenant;
+    if (!living(t.leaseTenants).some((lt) => lt.role !== "GUARANTOR" && !lt.lease.deleted && ["ACTIVE", "MONTH_TO_MONTH"].includes(lt.lease.status))) continue;
+    // A newer ID on file that runs longer settles it.
+    const newer = await prisma.tenantDocument.count({ where: { tenantId: t.id, category: "ID", id: { not: doc.id }, OR: [{ expiresOn: null, createdAt: { gt: doc.createdAt } }, { expiresOn: { gt: soon(ID_DAYS) } }] } });
+    if (newer) continue;
+    const on = ymd(doc.expiresOn);
+    const text = `${fullName(t)}'s ID (${doc.fileName}) ${on < today ? "expired" : "expires"} ${longDay(on)}: ask for a current one.`;
+    out.push({ propertyId: t.propertyId, tenantIds: [t.id], link: `/tenants/${t.id}#documents`, key: `id:${doc.id}:${on}`, kind: "ID_EXPIRING", at: on, doneable: true, text, notify: { kind: "ID_EXPIRING", title: text, dedupeKey: `id:${doc.id}:${on}` } });
+  }
+  // The property's own dates: insurance renewal, property tax, association dues.
+  const properties = await prisma.property.findMany({
+    where: { userId, archived: false, OR: [{ insuranceRenewalDate: { not: null } }, { propertyTaxDueDate: { not: null } }, { hoaDuesDueDate: { not: null } }] },
+  });
+  for (const p of properties) {
+    const place = placeOf(p);
+    const base = { propertyId: p.id, link: `/properties/${p.id}`, doneable: true };
+    const ins = ymd(p.insuranceRenewalDate);
+    if (ins && ins <= addDays(today, PROPERTY_INSURANCE_DAYS)) {
+      const text = `${place}: the insurance policy ${ins < today ? "renewed" : "renews"} ${longDay(ins)}. Check the coverage and premium${ins < today ? ", then enter the next renewal date" : ""}.`;
+      out.push({ ...base, link: `/properties/${p.id}#legal`, key: `property-insurance:${p.id}:${ins}`, kind: "PROPERTY_INSURANCE_RENEWAL", at: ins, text, notify: { kind: "PROPERTY_INSURANCE_RENEWAL", title: `${place}: the insurance policy renews ${longDay(ins)}.`, dedupeKey: `property-insurance:${p.id}:${ins}` } });
+    }
+    const tax = ymd(p.propertyTaxDueDate);
+    if (tax && tax <= addDays(today, PROPERTY_TAX_DAYS)) {
+      const text = `${place}: property tax ${tax < today ? "was" : "is"} due ${longDay(tax)}. Once it's paid, enter the next due date (or mark this done).`;
+      out.push({ ...base, link: `/properties/${p.id}#legal`, key: `property-tax:${p.id}:${tax}`, kind: "PROPERTY_TAX_DUE", at: tax, urgent: tax < today, text, notify: { kind: "PROPERTY_TAX_DUE", title: `${place}: property tax is due ${longDay(tax)}.`, dedupeKey: `property-tax:${p.id}:${tax}` } });
+    }
+    const start = ymd(p.hoaDuesDueDate);
+    if (start) {
+      const on = duesOccurrence(start, p.hoaDuesFrequency, today);
+      if (on <= addDays(today, DUES_DAYS) && on >= addDays(today, -DUES_BACK_DAYS)) {
+        const text = `${place}: association dues ${on < today ? "were" : "are"} due ${longDay(on)}.`;
+        out.push({ ...base, link: `/properties/${p.id}#association`, key: `dues:${p.id}:${on}`, kind: "ASSOCIATION_DUES_DUE", at: on, text, notify: { kind: "ASSOCIATION_DUES_DUE", title: text, dedupeKey: `dues:${p.id}:${on}` } });
+      }
+    }
+  }
   // The owner's annual report.
   const entities = await prisma.entity.findMany({ where: { userId, annualReportDueDate: { not: null, lte: soon(ANNUAL_REPORT_DAYS) } } });
   for (const e of entities) {
@@ -264,6 +333,8 @@ async function notifyReminders(today = ymd(new Date())) {
       sent += 1;
     }
   }
+  // The tenants' reminders (lib/tenantReminders.js), the same way.
+  sent += await require("./tenantReminders").notifyTenantReminders(today);
   return { reminders: sent };
 }
 
@@ -275,4 +346,4 @@ async function markDone(userId, key) {
   return {};
 }
 
-module.exports = { allReminders, reminderTodo, notifyReminders, markDone, INCREASE_NOTICE, LEASE_END_DAYS };
+module.exports = { allReminders, reminderTodo, notifyReminders, markDone, duesOccurrence, INCREASE_NOTICE, LEASE_END_DAYS };

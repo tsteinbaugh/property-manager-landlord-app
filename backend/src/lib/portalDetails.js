@@ -119,6 +119,7 @@ async function detailsView(access) {
     vehicles: t.vehicles.map((v) => ({ id: v.id, ...Object.fromEntries(Object.keys(VEHICLE_FIELDS).map((k) => [k, v[k] ?? null])) })),
     requests: t.portalChanges.filter((c) => c.status === "PENDING").map((c) => ({ id: c.id, kind: c.kind, changes: c.changes, at: c.createdAt })),
     plannedMoveOut: plan ? { on: plan.changes.plannedOn || null, at: plan.createdAt } : null,
+    rentRemindersOff: t.rentRemindersOff,
   };
 }
 
@@ -209,8 +210,16 @@ async function checkRequest(access, body) {
     case "PAPER_COPY":
       if (typeof body.what !== "string" || !body.what.trim() || body.what.length > 300) return { error: "Say which document" };
       return { changes: { what: body.what.trim() } };
+    // Stop rent reminders (Taylor, 2026-12-10): the landlord decides.
+    case "RENT_REMINDERS_STOP": {
+      const t = await prisma.tenant.findUnique({ where: { id: access.tenantId } });
+      if (t.rentRemindersOff) return { error: "Rent reminders are already off" };
+      const open = await prisma.portalChange.count({ where: { tenantId: access.tenantId, kind: "RENT_REMINDERS_STOP", status: "PENDING" } });
+      if (open) return { error: "You've already asked" };
+      return { changes: {} };
+    }
     default:
-      return { error: "kind must be NAME, BIRTH_DATE, OCCUPANT_ADD, OCCUPANT_REMOVE, PET_ADD, PET_REMOVE or PAPER_COPY" };
+      return { error: "kind must be NAME, BIRTH_DATE, OCCUPANT_ADD, OCCUPANT_REMOVE, PET_ADD, PET_REMOVE, PAPER_COPY or RENT_REMINDERS_STOP" };
   }
 }
 
@@ -218,6 +227,15 @@ async function requestChange(access, body) {
   const r = await checkRequest(access, body);
   if (r.error) return r;
   await log(access, body.kind, r.changes, "PENDING");
+  return {};
+}
+
+// Rent reminders back on, the tenant's own choice (no approval needed to hear more).
+async function restartRentReminders(access) {
+  const t = await prisma.tenant.findUnique({ where: { id: access.tenantId } });
+  if (!t.rentRemindersOff) return {};
+  await prisma.tenant.update({ where: { id: t.id }, data: { rentRemindersOff: false } });
+  await log(access, "RENT_REMINDERS_START", {});
   return {};
 }
 
@@ -241,9 +259,10 @@ async function decideRequest(tenant, changeId, approve) {
     if (c.kind === "PET_ADD") ops.push(prisma.pet.create({ data: { tenantId: tenant.id, type: x.type, breed: x.breed, name: x.name } }), prisma.tenant.update({ where: { id: tenant.id }, data: { hasPets: true } }));
     if (c.kind === "OCCUPANT_REMOVE") ops.push(prisma.occupant.deleteMany({ where: { id: x.occupantId, tenantId: tenant.id } }));
     if (c.kind === "PET_REMOVE") ops.push(prisma.pet.deleteMany({ where: { id: x.petId, tenantId: tenant.id } }));
+    if (c.kind === "RENT_REMINDERS_STOP") ops.push(prisma.tenant.update({ where: { id: tenant.id }, data: { rentRemindersOff: true } }));
   }
   await prisma.$transaction(ops);
   return {};
 }
 
-module.exports = { SAVED_FIELDS, VEHICLE_FIELDS, detailsView, saveFields, saveVehicle, removeVehicle, saveMoveOut, requestChange, withdrawRequest, decideRequest };
+module.exports = { SAVED_FIELDS, VEHICLE_FIELDS, detailsView, saveFields, saveVehicle, removeVehicle, saveMoveOut, requestChange, withdrawRequest, decideRequest, restartRentReminders };
