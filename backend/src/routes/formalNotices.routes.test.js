@@ -270,6 +270,9 @@ describe("formal notices", () => {
     // Sent: the lease-ending reminder no longer asks for it.
     const after = (await allReminders(landlord.id)).find((i) => i.kind === "LEASE_ENDING" && i.leaseId === l.id);
     expect(after.send.label).toBe("Send a notice of nonrenewal");
+    // The Renewal card shows it sent.
+    const card = (await as("clerk_landlord").get(`/api/leases/${l.id}`)).body.renewal.guide.deadlines.find((d) => d.key === "leaseReminder0");
+    expect(card).toMatchObject({ sentOn: day(0), passed: false });
     expect((await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENEWAL_REMINDER" })).body.warnings.join(" ")).toMatch(/already sent/);
   });
 

@@ -302,6 +302,14 @@ async function renewalView(leaseIn) {
   if (lease.endDate && lease.leaseType !== "MONTH_TO_MONTH" && !ended && !(renews && lease.stage !== "SIGNED")) {
     out.guide = renewalGuide({ state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart, newRent: renewals[0]?.monthlyRent ?? null, autoRenewalClause: lease.stage === "DRAFT" ? null : autoRenewalClauseOf(lease) });
   }
+  // An automatic renewal reminder sent from Notices sent: its date shows "Sent".
+  if (out.guide?.deadlines?.some((d) => d.key.startsWith("leaseReminder"))) {
+    const { renewalRemindersSent } = require("../lib/formalNotices");
+    for (const n of await renewalRemindersSent(lease.id, lease.endDate.toISOString().slice(0, 10))) {
+      const d = out.guide.deadlines.find((x) => x.key === n.fields?.reminderKey);
+      if (d) Object.assign(d, { sentOn: n.sentAt.toISOString().slice(0, 10), passed: false });
+    }
+  }
   // "Did it renew?": a further term as long as the current one, at the current rent.
   if (out.guide?.autoRenewal && !out.guide.autoRenewal.monthly && lease.startDate) {
     out.guide.autoRenewal.suggestedEnd = renewalDates(lease).endDate.toISOString().slice(0, 10);

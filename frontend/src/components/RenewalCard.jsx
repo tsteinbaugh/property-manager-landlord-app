@@ -144,7 +144,7 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
   const askRenewed = Boolean(auto && !lease.renewal?.renewals?.length && auto.renewsOn <= today() && lease.status !== "MONTH_TO_MONTH");
   const renewal = lease.renewal?.renewals?.[0] || null;
   const monthToMonth = lease.status === "MONTH_TO_MONTH" || lease.leaseType === "MONTH_TO_MONTH" || !lease.endDate;
-  const next = g?.deadlines.find((d) => !d.passed) || null;
+  const next = g?.deadlines.find((d) => !d.passed && !d.sentOn) || null;
   const passed = g?.deadlines.filter((d) => d.passed) || [];
   const endsOn = g?.endsOn || (lease.endDate && String(lease.endDate).slice(0, 10));
   const ended = endsOn && endsOn < today();
@@ -287,12 +287,12 @@ export function LeaseEnd({ lease, onSaved, onMoveOut, onSold }) {
           {!choice && g && !monthToMonth && (
             <div className="space-y-1 text-xs text-stone-600">
               {g.deadlines.map((d) => (
-                <p key={d.key} className={d.passed ? "text-red-800" : ""}>
+                <p key={d.key} className={d.passed ? "text-red-800" : d.sentOn ? "text-emerald-700" : ""}>
                   <span className="font-medium">
                     {d.label}: by {formatDay(d.by)}
                     {d.passed ? " (passed)" : ""}.
                   </span>{" "}
-                  {d.text}
+                  {d.sentOn ? `Sent ${formatDay(d.sentOn)} (Notices sent).` : d.text}
                 </p>
               ))}
               {[g.increase, g.nonrenewal].filter(Boolean).map((t) => (
