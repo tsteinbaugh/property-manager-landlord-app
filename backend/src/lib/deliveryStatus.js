@@ -60,26 +60,52 @@ async function checkDeliveries(now = new Date(), { lookup = resendEvent, pause =
     await prisma.delivery.update({ where: { id: d.id }, data: { checkedAt: now, ...(changed ? { lastEvent: event, eventAt: now } : {}) } });
     if (event === "bounced" || event === "complained") {
       bounced += 1;
-      await tellLandlord(d, event);
+      const notice = changed ? await noticeBounced(d, now) : null;
+      await tellLandlord(d, event, notice);
     }
     if (pause) await sleep(pause);
   }
   return { checked, bounced };
 }
 
-async function tellLandlord(delivery, event) {
+// A formal notice's e-mail that bounced (formal notices, part 4): even where
+// e-mail was the delivery, it didn't arrive, so the notice now needs paper
+// (`paperNeeded`), and the log and the landlord say so. A deposit statement
+// e-mailed from the Settlement card also marks its delivery row as come back.
+async function noticeBounced(delivery, now) {
+  try {
+    const nd = await prisma.noticeDelivery.findFirst({ where: { deliveryId: delivery.id }, include: { sentNotice: true } });
+    if (!nd) return null;
+    if (!nd.paperNeeded) await prisma.noticeDelivery.update({ where: { id: nd.id }, data: { paperNeeded: true } });
+    if (nd.sentNotice.kind === "DEPOSIT_STATEMENT") {
+      const row = await prisma.settlementDelivery.findFirst({
+        where: { settlement: { leaseId: nd.sentNotice.leaseId }, tenantId: nd.tenantId, method: "EMAIL", email: nd.emailTo, cameBackOn: null, sentOn: { lte: now } },
+        orderBy: { createdAt: "desc" },
+      });
+      if (row) await prisma.settlementDelivery.update({ where: { id: row.id }, data: { cameBackOn: now, notes: [row.notes, "The e-mail couldn't be delivered."].filter(Boolean).join(" ") } });
+    }
+    return nd.sentNotice;
+  } catch (e) {
+    console.error("checkDeliveries: marking the notice failed", e);
+    return null;
+  }
+}
+
+async function tellLandlord(delivery, event, notice) {
   try {
     const tenant = await tenantOf(delivery);
     if (!tenant) return;
     const { notifyLandlordOfTenant } = require("./notifications");
+    const what = notice ? `The ${notice.title} e-mailed to` : "An e-mail to";
     await notifyLandlordOfTenant(tenant.id, {
       kind: "EMAIL_BOUNCED",
       title: (name) =>
         event === "bounced"
-          ? `An e-mail to ${name} couldn't be delivered: give it to them on paper and check their e-mail address.`
-          : `${name} marked an e-mail as spam: give it to them on paper.`,
+          ? `${what} ${name} couldn't be delivered: give it to them on paper${notice ? ", record it on the lease page," : ""} and check their e-mail address.`
+          : `${name} marked ${notice ? `the ${notice.title} e-mail` : "an e-mail"} as spam: give it to them on paper${notice ? " and record it on the lease page" : ""}.`,
       body: `"${delivery.subject}" to ${delivery.toAddress}`,
       leaseId: delivery.leaseId || null,
+      ...(notice ? { link: `/leases/${notice.leaseId}#${notice.kind === "DEPOSIT_STATEMENT" ? "settlement" : "notices-sent"}` } : {}),
       dedupeKey: `bounce:${delivery.id}`,
     });
   } catch (e) {

@@ -241,7 +241,7 @@ async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, d
   const fromName = entity.legalName || null;
   const accesses = await prisma.portalAccess.findMany({ where: { tenantId: { in: deliveries.map((x) => x.tenantId) }, disabledAt: null } });
   for (const t of deliveries) {
-    const paperNeeded = t.paperNeeded !== false;
+    let paperNeeded = t.paperNeeded !== false;
     let deliveryId = null;
     if (t.email) {
       const body = [
@@ -256,6 +256,8 @@ async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, d
       ].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
       const del = await sendEmail({ userId: null, to: t.email, subject: text.title, text: body, fromName, replyTo: entity.contactEmail || undefined, kind: "FORMAL_NOTICE", tenantId: t.tenantId, leaseId: lease.id, attachments: [{ filename: `${text.title}.pdf`, content: pdfBuffer }] });
       deliveryId = del.id;
+      // The e-mail couldn't go out: paper, whatever the law here says about e-mail.
+      if (del.status === "FAILED") paperNeeded = true;
     }
     await prisma.noticeDelivery.create({ data: { sentNoticeId: notice.id, tenantId: t.tenantId, emailTo: t.email || null, emailCounts: Boolean(t.email) && Boolean(t.emailCounts), why: t.why || null, paperNeeded, deliveryId } });
     // In the tenant's portal: the bell, and To do until it's opened (no second e-mail).

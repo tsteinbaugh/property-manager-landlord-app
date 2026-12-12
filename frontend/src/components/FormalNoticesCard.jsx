@@ -285,6 +285,8 @@ function Delivery({ d, n, base, api, methods, onChange }) {
             On paper: {PAPER_LABELS[d.paper.method].toLowerCase()}, {day(d.paper.on)}
             {d.paper.note ? ` (${d.paper.note})` : ""}.
           </span>
+        ) : d.emailFailed ? (
+          <span className="text-red-700">The e-mail couldn't be delivered: deliver it on paper and record it here, and check the e-mail address.</span>
         ) : d.emailCounts || !d.paperNeeded ? null : (
           <span className="text-amber-700">Paper delivery not recorded yet.</span>
         )}{" "}

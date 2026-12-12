@@ -59,6 +59,8 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
       paperNeeded: d.paperNeeded,
       why: d.why,
       emailStatus: d.delivery ? d.delivery.lastEvent || d.delivery.status : null,
+      // The e-mail didn't arrive (bounced or marked as spam): deliver on paper.
+      emailFailed: ["bounced", "complained"].includes(d.delivery?.lastEvent) || d.delivery?.status === "FAILED",
       paper: d.paperMethod ? { method: d.paperMethod, on: d.paperOn, note: d.paperNote, at: d.paperAt } : null,
       openedAt: d.openedAt,
     })),

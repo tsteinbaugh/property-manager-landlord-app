@@ -160,6 +160,27 @@ describe("formal notices", () => {
     expect(rental.notices[0].title).toBe("Security Deposit Statement");
   });
 
+  it("a notice e-mail that bounced needs paper, even where e-mail was the delivery, and the landlord is told", async () => {
+    const l = await setup("CO", { startDate: new Date(day(-400)), endDate: new Date(day(-10)), status: "EXPIRED" });
+    await prisma.leaseMoveOut.create({ data: { leaseId: l.id, reason: "TERM_ENDED", movedOutOn: new Date(day(-10)) } });
+    await as("clerk_landlord").post(`/api/leases/${l.id}/settlement/send-statement`).send({ timeZone: "America/Denver" });
+    // As if Resend took it; then it reports a bounce.
+    await prisma.delivery.updateMany({ where: { kind: "FORMAL_NOTICE" }, data: { status: "SENT", providerId: "p-notice" } });
+    const { checkDeliveries } = require("../lib/deliveryStatus");
+    expect(await checkDeliveries(new Date(), { lookup: async () => "bounced", pause: 0 })).toMatchObject({ bounced: 1 });
+    const d = (await as("clerk_landlord").get(base(l))).body.sent[0].deliveries[0];
+    expect(d).toMatchObject({ emailCounts: true, paperNeeded: true, emailFailed: true, emailStatus: "bounced", paper: null });
+    const row = await prisma.settlementDelivery.findFirst({ where: { method: "EMAIL" } });
+    expect(row.cameBackOn).not.toBeNull();
+    expect(row.notes).toMatch(/The e-mail couldn't be delivered\./);
+    const n = await prisma.notification.findFirst({ where: { kind: "EMAIL_BOUNCED" } });
+    expect(n.title).toBe("The Security Deposit Statement e-mailed to Ana Lopez couldn't be delivered: give it to them on paper, record it on the lease page, and check their e-mail address.");
+    expect(n.link).toBe(`/leases/${l.id}#settlement`);
+    // The paper delivery records as usual.
+    const paper = await as("clerk_landlord").post(`${base(l)}/${(await prisma.sentNotice.findFirst()).id}/paper`).send({ tenantId: ana.tenantId, method: "HAND", on: day(0) });
+    expect(paper.status).toBe(200);
+  });
+
   it("sends the written answer to a tenant's notice once, with nothing on paper to record", async () => {
     const l = await setup("CO", { leaseType: "MONTH_TO_MONTH", endDate: null });
     const portal = `/api/portal/rentals/${ana.accessId}/leases/${l.id}`;
