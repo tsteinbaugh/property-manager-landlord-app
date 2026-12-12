@@ -60,6 +60,7 @@ const METHOD_LABELS = {
   POSTING: "posted on the door",
   POSTING_AND_MAIL: "posted on the door and mailed",
   LEFT_WITH_ADULT: "left with an adult at the home",
+  LEFT_AT_HOME: "left at the tenant's home",
 };
 const PAPER_METHODS = ["HAND", "FIRST_CLASS", "CERTIFIED", "POSTED", "OTHER"];
 
@@ -210,7 +211,6 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
       else if (!aligned(rule, endsOn, lease.rentDueDay || 1)) warnings.push(alignOf(rule) === "MONTH_END" ? "The law here has the tenancy end at the end of a calendar month." : "The law here has the tenancy end at the end of a rental period: the day before rent is due.");
       for (const c of rule.content || []) warnings.push(`The notice must include: ${c} Add it under "Your own words" if it isn't in the text.`);
       for (const l of rule.longer || []) warnings.push(`A longer notice applies in some cases: ${l}`);
-      if (rule.serve?.text) warnings.push(`Delivering it: ${rule.serve.text}`);
       warnings.push(`${rule.text} (${rule.cite})`);
     }
   }

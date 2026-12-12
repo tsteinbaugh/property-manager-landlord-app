@@ -3,8 +3,8 @@
 // from the statute's official text on the date in `read` (research in
 // ~/periodic-end-research/, from the renewal research of 2026-12-04/06); an entry
 // with `needsChrome` keeps its 2026-12-04/06 official read until it can be read
-// again (Lexis needs Taylor's CAPTCHA; New Jersey's and Puerto Rico's sites
-// refused). Fields:
+// again (Georgia's Lexis page failed
+// on 2026-12-12). Fields:
 //   noNotice     the landlord can't end it by notice alone (listed causes only)
 //   noStatute    no statute; the cautious common-law course
 //   days, months the notice period (both: the longer); tiers by months lived
@@ -33,7 +33,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "POSTING", "CERTIFIED"],
         mailAddsDays: 3,
-        text: "A notice to quit 'shall be in writing and shall be served upon the tenant ... by being (1) delivered to the tenant or person; (2) left at the premises in case of absence from the premises; or (3) sent by registered or certified mail' (AS 09.45.100(c)). Leaving it at the home is allowed only when the tenant is away. Plain first-class mail is not listed. If mailed, 3 days are added (AS 09.45.090(c)).",
+        text: "A notice to quit 'shall be in writing and shall be served upon the tenant... by being (1) delivered to the tenant or person; (2) left at the premises in case of absence from the premises; or (3) sent by registered or certified mail' (AS 09.45.100(c)). Leaving it at the home is allowed only when the tenant is away. Plain first-class mail is not listed. If mailed, 3 days are added (AS 09.45.090(c)).",
       },
       text: "Either side may end a month-to-month tenancy by written notice given at least 30 days before the rent due date named in the notice; the tenancy ends on that rent due date. No reason is needed to end it, though the notice to quit that precedes an eviction must state one (AS 09.45.105). A lease cannot waive this right (AS 34.03.040(a)(1)); it may give more notice. If the notice is mailed, add 3 days (AS 09.45.090(c)).",
       cite: "AS 34.03.290(b), (c); AS 09.45.090(a)(2)(F), (c); AS 09.45.100(c); AS 09.45.105; AS 34.03.040(a)(1)",
@@ -83,15 +83,14 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "CERTIFIED"],
         mailAddsDays: null,
-        text: "The tenant receives a notice when it comes to the tenant's attention, or when it is 'delivered in hand to the tenant or mailed by registered or certified mail' to the place the tenant named for notices or the last known residence (Ark. Code Ann. § 18-17-303(b), per VERIFIED rows edu-notice-delivery-ar and edu-actual-notice-ar). No posting or leave-with-someone route; no mailing days added.",
+        text: "The tenant receives a notice when it comes to the tenant's attention, or when it is 'delivered in hand to the tenant or mailed by registered or certified mail' to the place the tenant named for notices or the last known residence (Ark. Code Ann. § 18-17-303(b)). No posting or leave-with-someone route; no mailing days added.",
       },
       text: "Either side may end a month-to-month tenancy by written notice given at least 30 days before the end date named in the notice. The end date doesn't have to be a rent due date. No reason is needed. A lease can't waive this.",
       cite: "Ark. Code Ann. § 18-17-704(b); § 18-17-502",
       quote:
         "a written notice given to the other at least thirty (30) days before the termination date specified in the notice",
-      url: "Arkansas Code on Lexis public access (advance.lexis.com), read in Chrome",
-      read: "2026-12-04",
-      needsChrome: true,
+      url: "Arkansas Code on Lexis public access (advance.lexis.com), read in Chrome (Lexis public access, Chrome, 2026-12-12)",
+      read: "2026-12-12",
     },
   },
   AS: {
@@ -137,7 +136,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "CERTIFIED"],
         mailAddsDays: 5,
-        text: "The tenant receives a notice when it comes to the tenant's attention, or when it is 'delivered in hand to the tenant or mailed by registered or certified mail' to the place the tenant named for notices or the last known residence; a mailed notice is 'deemed to have received such notice on the date the notice is actually received ... or five days after the date the notice is mailed, whichever occurs first' (A.R.S. § 33-1313(B)). First-class mail and posting are not listed.",
+        text: "The tenant receives a notice when it comes to the tenant's attention, or when it is 'delivered in hand to the tenant or mailed by registered or certified mail' to the place the tenant named for notices or the last known residence; a mailed notice is 'deemed to have received such notice on the date the notice is actually received... or five days after the date the notice is mailed, whichever occurs first' (A.R.S. § 33-1313(B)). First-class mail and posting are not listed.",
       },
       text: "Either side may end a month-to-month tenancy by written notice given at least 30 days before the rent due date named in the notice; the tenancy ends on that rent due date. No reason is needed. A notice reaches the tenant when delivered in hand or by registered or certified mail; a mailed notice counts as received when it arrives or 5 days after mailing, whichever is first, so allow the 5 days when mailing.",
       cite: "A.R.S. § 33-1375(B); § 33-1313(B)",
@@ -183,7 +182,7 @@ module.exports = {
           "CERTIFIED",
         ],
         mailAddsDays: 5,
-        text: "Served as Code Civ. Proc. § 1162 allows: personally; if the tenant is away from home and work, left with a person of suitable age and discretion there and also mailed; if neither works, posted on the property, given to a resident if one is found, and mailed. § 1946.1 also allows certified or registered mail. Mail extends the notice period 5 calendar days within California (Code Civ. Proc. § 1013(a)). No fee may be charged for serving it. (VERIFIED row edu-notice-delivery-methods-ca; leginfo refused the shell today.)",
+        text: "Served as Code Civ. Proc. § 1162 allows: personally; if the tenant is away from home and work, left with a person of suitable age and discretion there and also mailed; if neither works, posted on the property, given to a resident if one is found, and mailed. § 1946.1 also allows certified or registered mail. Mail extends the notice period 5 calendar days within California (Code Civ. Proc. § 1013(a)). No fee may be charged for serving it.",
       },
       text: "The landlord must give at least 60 days' written notice, or 30 days if any tenant or resident has lived there less than a year. Read literally, one tenant or resident who moved in under a year ago allows 30 days for the whole household; whether that is right where others have lived there longer is for the courts, and the cautious course, used here, is 60 days once anyone in the household has lived there a year. A shorter 30-day notice is also allowed for a home sold to a buyer who will live there, under conditions the statute lists. The end date doesn't have to be a rent due date. A lease cannot shorten these periods for a home. Where the Tenant Protection Act applies, notice alone isn't enough after 12 months: a just cause is needed and must be stated. The 30-day notice applies if a tenant or resident has lived there less than a year (§ 1946.1(c)); with more than one, whether one newer resident allows 30 days for everyone is for the courts, so the app uses 60 days once the tenancy has lasted a year. A landlord may not charge a fee for serving the notice (§ 1946.1(i)).",
       cite: "Civ. Code §§ 1946.1, 1946.2",
@@ -262,7 +261,7 @@ module.exports = {
         text: "For these tenants the landlord may bring an eviction only for nonpayment, refusal of a fair and equitable rent increase, material noncompliance with the tenant's duties, the rental agreement or rules, permanent removal of the unit from the housing market, or the landlord's good-faith intent to live there (Conn. Gen. Stat. § 47a-23c(b)(1)).",
       },
       content: [
-        "The statutory form: 'I (or we) hereby give you notice that you are to quit possession or occupancy of the ... now occupied by you at [address] on or before [date] for the following reason [reason, in the statute's words or similar, e.g. lapse of time]', with the date and place of signing (§ 47a-23(b)).",
+        "The statutory form: 'I (or we) hereby give you notice that you are to quit possession or occupancy of the... now occupied by you at [address] on or before [date] for the following reason [reason, in the statute's words or similar, e.g. lapse of time]', with the date and place of signing (§ 47a-23(b)).",
       ],
       longer: [],
       serve: {
@@ -299,7 +298,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "LEFT_WITH_ADULT", "POSTING_AND_MAIL"],
         mailAddsDays: null,
-        text: "For the listed-ground notices (not a month-to-month notice, which the landlord can't give): a notice to quit is served in English and Spanish on the tenant personally if found, otherwise on a person of proper age on the premises, otherwise posted with first-class mail within 3 calendar days (D.C. Code § 42-3206); a posted notice needs a timestamped photo for the court (§ 42-3505.01(a)(2)). Read from VERIFIED rows edu-notice-delivery-methods-dc (Council XML 2026-10-20) and § 42-3505.01 today.",
+        text: "For the listed-ground notices (not a month-to-month notice, which the landlord can't give): a notice to quit is served in English and Spanish on the tenant personally if found, otherwise on a person of proper age on the premises, otherwise posted with first-class mail within 3 calendar days (D.C. Code § 42-3206); a posted notice needs a timestamped photo for the court (§ 42-3505.01(a)(2)).01 today.",
       },
       text: "A D.C. landlord can't end a month-to-month tenancy by notice. Only the tenant can end a residential tenancy by a 30-day notice; the landlord may end one only on a ground D.C. Code § 42-3505.01 lists, with the notice that ground requires. Don't offer this notice in D.C.",
       cite: "D.C. Code § 42-3202(b); § 42-3505.01(a)(1); § 42-3505.54(a); § 42-3206",
@@ -332,7 +331,7 @@ module.exports = {
           "POSTING_AND_MAIL",
         ],
         mailAddsDays: null,
-        text: "'served either personally upon the tenant ... or ... by leaving a copy thereof at the person's rental unit or usual place of abode with an adult person residing therein' (§ 5113(a)); or 'sent by registered or certified mail or first-class mail as evidenced by a certificate of mailing' to the rental unit, the receipt or certificate being prima facie proof (§ 5113(b)); or posting on the unit combined with a return receipt or certificate of mailing, or a court-appointed process server (§ 5113(c)). First-class mail counts only with a certificate of mailing. The 60 days run from the month after actual notice, so allow for delivery time.",
+        text: "'served either personally upon the tenant... or... by leaving a copy thereof at the person's rental unit or usual place of abode with an adult person residing therein' (§ 5113(a)); or 'sent by registered or certified mail or first-class mail as evidenced by a certificate of mailing' to the rental unit, the receipt or certificate being prima facie proof (§ 5113(b)); or posting on the unit combined with a return receipt or certificate of mailing, or a court-appointed process server (§ 5113(c)). First-class mail counts only with a certificate of mailing. The 60 days run from the month after actual notice, so allow for delivery time.",
       },
       text: "Either side may end a month-to-month tenancy by at least 60 days' written notice. The 60 days start on the first day of the month after the day the tenant actually gets the notice, not on the day it's given: a notice received January 15 starts counting February 1. An agreement with no stated term is month-to-month. For federally subsidized housing, federal rules control where they conflict.",
       cite: "25 Del. C. § 5106(b), (d), (e); § 5113; § 5112",
@@ -421,7 +420,7 @@ module.exports = {
           "POSTING_AND_MAIL",
         ],
         mailAddsDays: null,
-        text: "Under the Rental Act a tenant has received a notification when it is personally tendered or mailed by registered or certified mail to the tenant's known residence (21 GCA § 48103(b)(2)). § 5101's at-will notice is served \"in the manner prescribed by '21108\", which is now the verified-complaint section; the notice-service section is § 21105 (hand the tenant a copy; if absent from home and work, leave a copy with a person of suitable age and discretion and mail one; if neither place is known, affix a copy on the property, hand one to a resident if found, and mail one). Handing the tenant a copy satisfies both.",
+        text: "Under the Rental Act a tenant has received a notification when it is personally tendered or mailed by registered or certified mail to the tenant's known residence (21 GCA § 48103(b)(2)). § 5101's at-will notice is served as the code's notice-service section provides (§ 21105) (hand the tenant a copy; if absent from home and work, leave a copy with a person of suitable age and discretion and mail one; if neither place is known, affix a copy on the property, hand one to a resident if found, and mail one). Handing the tenant a copy satisfies both.",
       },
     },
   },
@@ -442,7 +441,7 @@ module.exports = {
       serve: {
         methods: [],
         mailAddsDays: null,
-        text: "Silent for this notice. A person 'notifies' another 'by taking such steps as may be reasonably required to inform the other in ordinary course' (HRS § 521-9); no method is named for a § 521-71 notice. Safe course: hand delivery or mail with proof (VERIFIED row edu-notice-delivery-hi).",
+        text: "Silent for this notice. A person 'notifies' another 'by taking such steps as may be reasonably required to inform the other in ordinary course' (HRS § 521-9); no method is named for a § 521-71 notice. Safe course: hand delivery or mail with proof.",
       },
       text: "The landlord ends a month-to-month tenancy by written notice at least 45 days before the end date. After it, the tenant may leave any time in the last 45 days, telling the landlord the date and paying prorated rent. A notice given to get around the 45-day rent-increase notice is void. The statute doesn't require the end date to be a rent due date.",
       cite: "HRS § 521-71(a), (c), (f)",
@@ -520,7 +519,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "LEFT_WITH_ADULT", "CERTIFIED", "POSTING"],
         mailAddsDays: null,
-        text: "'by delivering a written or printed ... copy thereof to the tenant, or by leaving the same with some person of the age of 13 years or upwards, residing on or in possession of the premises; or by sending a copy ... by certified or registered mail, with a returned receipt from the addressee; and in case no one is in the actual possession of the premises, then by posting the same on the premises' (735 ILCS 5/9-211). Posting only if no one lives there.",
+        text: "'by delivering a written or printed... copy thereof to the tenant, or by leaving the same with some person of the age of 13 years or upwards, residing on or in possession of the premises; or by sending a copy... by certified or registered mail, with a returned receipt from the addressee; and in case no one is in the actual possession of the premises, then by posting the same on the premises' (735 ILCS 5/9-211). Posting only if no one lives there.",
       },
       text: "The landlord ends a month-to-month tenancy by 30 days' written notice. The statute doesn't say the end date must be a rent due date or the end of a rental period; whether it must is for the courts, and the cautious course, used here, ends it at the end of a rental period at least 30 days away. Local ordinances may add rules (not covered here).",
       cite: "735 ILCS 5/9-207(b); 5/9-207.5; 5/9-211",
@@ -546,9 +545,9 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "LEFT_WITH_ADULT", "POSTING"],
         mailAddsDays: null,
-        text: "Notice under IC 32-31-1-1 to -7 'may be served on the tenant'; if the tenant can't be found, on a person living at the premises, who must have it explained; if no one is found, by 'affixing a copy of the notice to a conspicuous part of the premises' (IC 32-31-1-9). No mail route, no age rule (VERIFIED rows edu-notice-service-in, edu-actual-notice-method-in, iga.in.gov read 2026-09-30).",
+        text: "Notice under IC 32-31-1-1 to -7 'may be served on the tenant'; if the tenant can't be found, on a person living at the premises, who must have it explained; if no one is found, by 'affixing a copy of the notice to a conspicuous part of the premises' (IC 32-31-1-9). No mail route, no age rule.",
       },
-      text: "A tenancy at will ends on one month's written notice, and a period-to-period tenancy of three months or less on notice equal to the rental period, one month for month-to-month. The text read doesn't say the end date must fall at the end of a period; whether it must is for the courts, and the cautious course, used here, ends it at the end of a rental period at least one month away.",
+      text: "A tenancy at will ends on one month's written notice, and a period-to-period tenancy of three months or less on notice equal to the rental period, one month for month-to-month. The text doesn't say the end date must fall at the end of a period; whether it must is for the courts, and the cautious course, used here, ends it at the end of a rental period at least one month away.",
       cite: "Ind. Code § 32-31-1-1(a); § 32-31-1-4; § 32-31-1-9",
       quote: "may be determined by a one (1) month notice in writing",
       url: "https://iga.in.gov/ic/2026/Title_32.html",
@@ -570,7 +569,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "LEFT_WITH_ADULT", "POSTING", "CERTIFIED"],
         mailAddsDays: null,
-        text: "The Residential Landlord and Tenant Act names no method. The general article's service rule (K.S.A. 58-2510): 'served on the tenant, or, if the tenant cannot be found, by leaving a copy thereof at the tenant's usual place of residence, or by delivering a copy thereof to some person over 12 years of age residing on the premises, or, if no person is found upon the premises, by posting a copy ... or by registered mail ... or certified mail, return receipt requested'. Whether it reaches a 58-2570 notice is for the courts; it is the cautious course. Because the 30 days run from receipt, keep the return receipt or a signed record.",
+        text: "The Residential Landlord and Tenant Act names no method. The general article's service rule (K.S.A. 58-2510): 'served on the tenant, or, if the tenant cannot be found, by leaving a copy thereof at the tenant's usual place of residence, or by delivering a copy thereof to some person over 12 years of age residing on the premises, or, if no person is found upon the premises, by posting a copy... or by registered mail... or certified mail, return receipt requested'. Whether it reaches a 58-2570 notice is for the courts; it is the cautious course. Because the 30 days run from receipt, keep the return receipt or a signed record.",
       },
       text: "Either side may end a month-to-month tenancy by written notice saying it ends on a rent due date at least 30 days after the other side receives the notice. The 30 days count from receipt, so allow for delivery time. A lease for a definite term of more than 30 days isn't month-to-month just because rent is paid monthly.",
       cite: "K.S.A. 58-2570(b); 58-2510; 58-2504",
@@ -595,7 +594,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "CERTIFIED"],
         mailAddsDays: null,
-        text: "Act areas: the tenant receives a notice when it comes to the tenant's attention, is delivered in hand, or is mailed by registered or certified mail to the place the tenant named or the last known residence (KRS 383.560(3), per VERIFIED rows edu-actual-notice-method-ky, edu-notice-delivery-ky). Outside Act areas no statute names a method; in hand or certified mail is the safe course.",
+        text: "Act areas: the tenant receives a notice when it comes to the tenant's attention, is delivered in hand, or is mailed by registered or certified mail to the place the tenant named or the last known residence (KRS 383.560(3)). Outside Act areas no statute names a method; in hand or certified mail is the safe course.",
       },
       text: "Where the city or county has adopted Kentucky's Uniform Residential Landlord and Tenant Act, either side ends a month-to-month tenancy by written notice at least 30 days before the rent due date named in it (a tenancy that began when a written lease ended may be ended on 10 days' written notice). Elsewhere the landlord gives one month's written notice to leave. Since the app may not know which applies, the cautious course, used here, is the longer of one month and 30 days, ending on a rent due date.",
       cite: "KRS 383.695(2), (3); KRS 383.195",
@@ -648,7 +647,7 @@ module.exports = {
       serve: {
         methods: [],
         mailAddsDays: null,
-        text: "Silent: the notice must be in writing, but no statute says how it is delivered or by whom (VERIFIED row edu-notice-delivery-ma). Safe course: a method you can prove, such as hand delivery by a constable or sheriff, or certified and first-class mail.",
+        text: "Silent: the notice must be in writing, but no statute says how it is delivered or by whom. Safe course: a method you can prove, such as hand delivery by a constable or sheriff, or certified and first-class mail.",
       },
       text: "Either side ends a tenancy at will, such as month-to-month, by written notice at least as long as the time between rent days or 30 days, whichever is longer (three months if rent is paid every three months or less often). The statute doesn't say the end date must be the end of a rental period; whether it must is for the courts, and the cautious course, used here, ends it at the end of the first full rental period that is at least 30 days away. A lease can't waive this notice.",
       cite: "Mass. Gen. Laws ch. 186, §§ 12, 15A",
@@ -726,7 +725,7 @@ module.exports = {
       serve: {
         methods: [],
         mailAddsDays: null,
-        text: "Silent: MCL 554.134 names no method, and the methods in MCL 600.5718 are for a demand for possession or payment (Chrome read 2026-12-11). Safe course: in hand, or first-class mail, keeping proof; the court rule needs the notice attached to the complaint with proof of service.",
+        text: "Silent: MCL 554.134 names no method, and the methods in MCL 600.5718 are for a demand for possession or payment. Safe course: in hand, or first-class mail, keeping proof; the court rule needs the notice attached to the complaint with proof of service.",
       },
       text: "Either side ends a month-to-month tenancy by one month's notice (notice equal to the rent interval where rent is paid more often than every three months). The notice isn't void if its date isn't the start or end of a rental period: the tenancy ends one full rent interval after the notice. The statute doesn't require writing for this notice, but a written notice is needed to prove it in court.",
       cite: "MCL 554.134(1)",
@@ -780,7 +779,7 @@ module.exports = {
         text: "No method in § 441.060, so the general rule applies: 'the delivery of a true copy of the notice to the person intended to be notified, or the leaving of a copy at his usual place of abode with some member of his family over the age of fifteen years' (§ 1.190). Mail is not a listed method.",
       },
       text: "Either side ends a month-to-month tenancy by written notice saying it ends on a rent due date at least one month after the other side receives it. The month counts from receipt, so allow for delivery time.",
-      cite: "Mo. Rev. Stat. § 441.060.4(1), .1; § 1.190",
+      cite: "Mo. Rev. Stat. § 441.060.4(1),.1; § 1.190",
       quote:
         "stating that the tenancy shall terminate upon a periodic rent-paying date not less than one month after the receipt of the notice",
       url: "https://revisor.mo.gov/main/OneSection.aspx?section=441.060",
@@ -827,15 +826,14 @@ module.exports = {
       serve: {
         methods: [],
         mailAddsDays: null,
-        text: "Silent: the Act names no delivery method or mailing rule (VERIFIED rows edu-notice-delivery-ms, edu-notice-delivery-receipt-ms). Safe course: in hand with a witness or signed receipt, or certified mail; keep a copy, since an eviction complaint must attach it.",
+        text: "Silent: the Act names no delivery method or mailing rule. Safe course: in hand with a witness or signed receipt, or certified mail; keep a copy, since an eviction complaint must attach it.",
       },
       text: "Either side ends a month-to-month tenancy by written notice given at least 30 days before the end date. The end date needn't be a rent due date. No reason is needed. No notice is needed after a substantial violation that materially affects health or safety.",
       cite: "Miss. Code Ann. § 89-8-19(3), (4)",
       quote:
         "a written notice given to the other at least thirty (30) days prior to the termination date",
-      url: "Mississippi Code on Lexis public access (advance.lexis.com), read in Chrome",
-      read: "2026-12-04",
-      needsChrome: true,
+      url: "Mississippi Code on Lexis public access (advance.lexis.com), read in Chrome (Lexis public access, Chrome, 2026-12-12)",
+      read: "2026-12-12",
     },
   },
   MT: {
@@ -853,7 +851,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "FIRST_CLASS", "CERTIFIED"],
         mailAddsDays: 3,
-        text: "Notice is given if 'delivered in hand ... or mailed with a certificate of mailing or by certified mail' to the place the tenant named or the last known address; mailed notice 'is considered to have been made on the date 3 days after the date of mailing' (§ 70-24-108(1)(d), read 2026-12-11). First-class mail counts only with a certificate of mailing.",
+        text: "Notice is given if 'delivered in hand... or mailed with a certificate of mailing or by certified mail' to the place the tenant named or the last known address; mailed notice 'is considered to have been made on the date 3 days after the date of mailing' (§ 70-24-108(1)(d)). First-class mail counts only with a certificate of mailing.",
       },
       text: "Either side ends a month-to-month tenancy by written notice, given at any time, at least 30 days before the end date named in it. The tenancy ends on that date even if it isn't the end of a rental period; unless agreed otherwise, rent is split by the day. Notice mailed with a certificate of mailing or by certified mail counts as served 3 days after mailing.",
       cite: "Mont. Code Ann. § 70-24-441(2)-(3); § 70-24-108(1)(d)",
@@ -931,7 +929,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "FIRST_CLASS"],
         mailAddsDays: null,
-        text: "The tenant receives a notice when it comes to the tenant's attention or is '(i) Delivered in hand to the tenant; (ii) Mailed to the tenant at the place held out by the tenant as the place for receipt of the communication, or ... to the tenant's last-known place of residence; or (iii) Delivered by electronic means' (§ 76-1413(2), read 2026-12-11). No mailing days; posting is not listed.",
+        text: "The tenant receives a notice when it comes to the tenant's attention or is '(i) Delivered in hand to the tenant; (ii) Mailed to the tenant at the place held out by the tenant as the place for receipt of the communication, or... to the tenant's last-known place of residence; or (iii) Delivered by electronic means' (§ 76-1413(2)). No mailing days; posting is not listed.",
       },
       text: "Either side ends a month-to-month tenancy by written notice given at least 30 days before the rent due date named in it; it ends on that rent due date. A lease can't waive the tenant's rights under the Act.",
       cite: "Neb. Rev. Stat. § 76-1437(2); § 76-1413",
@@ -995,17 +993,16 @@ module.exports = {
       longer: [
         "Covered tenancies, by ground: 18 months to retire the building from residential use (not before the lease ends); three years for condominium or cooperative conversion; two months for an owner who will occupy a building of three or fewer units (not before a written lease ends); three months for removal ordered under a code violation (N.J.S.A. 2A:18-61.2).",
       ],
-      text: "For most New Jersey rentals the landlord cannot end a month-to-month tenancy by notice alone: the Anti-Eviction Act allows removal only on a listed ground, each with its own written notice that must state the cause in detail. The Act doesn't cover owner-occupied premises with no more than two rental units, transient or seasonal rentals, or units held for a family member with a developmental disability; there, a month-to-month tenancy ends on one month's notice to quit. The statutes as read don't say on which day that month must end; ending it at the end of a rental period, with the notice in writing, is the cautious course (for the courts).",
+      text: "For most New Jersey rentals the landlord cannot end a month-to-month tenancy by notice alone: the Anti-Eviction Act allows removal only on a listed ground, each with its own written notice that must state the cause in detail. The Act doesn't cover owner-occupied premises with no more than two rental units, transient or seasonal rentals, or units held for a family member with a developmental disability; there, a month-to-month tenancy ends on one month's notice to quit. The notice to quit must be written (2A:18-53(a)). The statutes don't say on which day that month must end; ending it at the end of a rental period is the cautious course (for the courts).",
       cite: "N.J.S.A. 2A:18-61.1, 2A:18-61.2; N.J.S.A. 2A:18-56",
       quote: "month to month by 1 month's notice",
-      url: "https://lis.njleg.state.nj.us/nxt/gateway.dll?f=templates&fn=default.htm&vid=Publish:10.1048/Enu",
-      read: "2026-12-06",
+      url: "https://lis.njleg.state.nj.us/nxt/gateway.dll?f=templates&fn=default.htm&vid=Publish:10.1048/Enu; lis.njleg.state.nj.us 2A:18-53, -54, -56 (Chrome, 2026-12-12)",
+      read: "2026-12-12",
       serve: {
-        methods: ["IN_HAND", "LEFT_WITH_ADULT", "CERTIFIED"],
+        methods: ["IN_HAND", "LEFT_WITH_ADULT", "POSTING"],
         mailAddsDays: null,
-        text: "Covered tenancies: the notice is served in person, or left at the tenant's usual place of abode with a member of the family over 14, or sent by certified mail (and by regular mail if the certified letter isn't claimed) (N.J.S.A. 2A:18-61.2, read 2026-12-06). The service rule for 2A:18-56's one-month notice wasn't read; read it in Chrome.",
+        text: "Rentals the Anti-Eviction Act covers: the notice is served in person, or left at the tenant's usual home with a family member over 14, or sent by certified mail (and by regular mail if the certified letter isn't claimed) (N.J.S.A. 2A:18-61.2). Rentals it doesn't cover: the written notice to quit is served on the tenant in person or left at the tenant's usual home with a family member over 14 (2A:18-53(a)); if that can't be done, it may be served on anyone living there, or, when no one is there or admission is refused, posted on the door or another conspicuous part of the home (2A:18-54).",
       },
-      needsChrome: true,
     },
   },
   NM: {
@@ -1091,11 +1088,11 @@ module.exports = {
         text: "A covered tenant may be removed only on a ground listed in § 216 (for example unpaid rent, an uncured substantial violation after a 10-day written notice, nuisance, the owner's or family's occupancy, or refusing reasonable lease changes noticed 30 to 90 days before a lease ends), even after the lease ends.",
       },
       content: [
-        "Until June 15, 2034, the § 226-c notice must also say whether the unit is subject to the Good Cause Eviction Law, why it is exempt if it is, and the reason for not renewing (§ 226-c, read 2026-12-04).",
+        "Until June 15, 2034, the § 226-c notice must also say whether the unit is subject to the Good Cause Eviction Law, why it is exempt if it is, and the reason for not renewing (§ 226-c).",
         "In New York City: that the landlord elects to end the tenancy and that, unless the tenant moves out on the day the notice names, the landlord will start summary proceedings to remove the tenant (RPP § 232-a).",
       ],
       longer: [],
-      text: "A residential landlord who ends a month-to-month tenancy gives written notice under Real Property Law § 226-c, by how long the tenant has lived there or the length of the lease, whichever is longer: 30 days if under one year (and no lease of a year or more), 60 days for one to two years (or a lease of one to two years), 90 days for two years or more (or a lease of two years or more). If the notice is late, the tenancy continues on its terms until the notice period has run from the day actual written notice was given. In New York City, § 232-a also asks for the notice at least 30 days before the end of a monthly term, served like a notice of petition; ending at the end of a rental period is the cautious course everywhere. In Good Cause areas (New York City and opt-in localities), a covered unit can't be ended without a listed ground. Read §§ 226-c, 232-a and RPAPL 735 again in Chrome before relying on this.",
+      text: "A residential landlord who ends a month-to-month tenancy gives written notice under Real Property Law § 226-c, by how long the tenant has lived there or the length of the lease, whichever is longer: 30 days if under one year (and no lease of a year or more), 60 days for one to two years (or a lease of one to two years), 90 days for two years or more (or a lease of two years or more). If the notice is late, the tenancy continues on its terms until the notice period has run from the day actual written notice was given. In New York City, § 232-a also asks for the notice at least 30 days before the end of a monthly term, served like a notice of petition; ending at the end of a rental period is the cautious course everywhere. In Good Cause areas (New York City and opt-in localities), a covered unit can't be ended without a listed ground.",
       cite: "N.Y. Real Prop. Law § 226-c; § 232-a (New York City); art. 6-A (§§ 211-216)",
       quote:
         "the landlord does not intend to renew the tenancy, the landlord shall provide written notice",
@@ -1236,14 +1233,13 @@ module.exports = {
       cite: "P.R. Civ. Code arts. 1333, 1335, 1813 (31 L.P.R.A. §§ 10103, 10105, 11718); 1930 P.R. Civ. Code arts. 1455, 1456, 1471",
       quote:
         "Llegado el plazo convenido en el arrendamiento, este continúa en los mismos términos contratados hasta que cualquiera de las partes notifique a la otra su voluntad de resolver el contrato.",
-      url: "https://bvirtualogp.pr.gov (Ley 55-2020; refused the connection 2026-12-12; the 2026-10-20 saved copy is no longer on disk)",
-      read: "2026-12-04",
+      url: "https://sutra.oslpr.org/SutraFilesGen/124126/Ley%2055-2020.pdf (Ley 55-2020 as signed, arts. 1331-1335)",
+      read: "2026-12-12",
       serve: {
         methods: [],
         mailAddsDays: null,
-        text: "Silent: art. 1335 names no method; the lease sets it. Where the landlord rents as a business, Ley 132-2015 lets an adhesion contract be ended the same way it began (library row; a tenant-side rule).",
+        text: "Silent: art. 1335 names no method; the lease sets it. Where the landlord rents as a business, Ley 132-2015 lets an adhesion contract be ended the same way it began.",
       },
-      needsChrome: true,
       noStatute: true,
     },
   },
@@ -1270,7 +1266,7 @@ module.exports = {
       serve: {
         methods: ["IN_HAND", "FIRST_CLASS"],
         mailAddsDays: null,
-        text: 'The notice is "delivered"; the Act treats a notice as received when handed over or sent by first-class mail to the place the tenant holds out for notices or, if none, the last known residence (§ 34-18-14(b), per the library row), and the statutory form ends with the landlord\'s certificate of first-class mailing (§ 34-18-56(c)).',
+        text: 'The notice is "delivered"; the Act treats a notice as received when handed over or sent by first-class mail to the place the tenant holds out for notices or, if none, the last known residence (§ 34-18-14(b)), and the statutory form ends with the landlord\'s certificate of first-class mailing (§ 34-18-56(c)).',
       },
       dateNamed: "DAY_AFTER_PERIOD_END",
     },
@@ -1339,18 +1335,17 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "In the counties the Uniform Residential Landlord and Tenant Act covers, either side ends a month-to-month tenancy by written notice at least 30 days before the rent date named in the notice; the tenancy ends on that rent date. Outside those counties no statute sets the period (§ 66-7-109 covers only notices for a tenant's default); the cautious course there is the same 30 days before a rent date, in writing (for the courts). The Act's counties are set by population (§ 66-28-102); check the county list in Chrome.",
+      text: "In the counties the Uniform Residential Landlord and Tenant Act covers, either side ends a month-to-month tenancy by written notice at least 30 days before the rent date named in the notice; the tenancy ends on that rent date. Outside those counties no statute sets the period (§ 66-7-109 covers only notices for a tenant's default); the cautious course there is the same 30 days before a rent date, in writing (for the courts). The Act's counties are set by population (§ 66-28-102); check whether the property's county is one of them.",
       cite: "Tenn. Code Ann. § 66-28-512(b); § 66-28-102; § 66-28-106; § 66-7-109",
       quote:
         "a written notice given to the other at least thirty (30) days prior to the periodic rental date specified in the notice",
-      url: "https://www.lexisnexis.com/hottopics/tncode/",
-      read: "2026-12-05",
+      url: "https://www.lexisnexis.com/hottopics/tncode/ (Lexis public access, Chrome, 2026-12-12)",
+      read: "2026-12-12",
       serve: {
         methods: [],
         mailAddsDays: null,
-        text: "In Act counties: written notice to the last known address or the address named in the lease (§ 66-28-106(b), per the library row; not re-read). Read in Chrome.",
+        text: "In Act counties: written notice to the last known address or the address named in the lease (§ 66-28-106(b)).",
       },
-      needsChrome: true,
     },
   },
   TX: {
@@ -1451,14 +1446,13 @@ module.exports = {
       cite: "28 V.I.C. §§ 752, 840, 843, 845, 846",
       quote:
         "All estates at will or by sufferance may be terminated by either party, by three months' notice in writing",
-      url: "https://www.lexisnexis.com/hottopics/vicode/",
-      read: "2026-12-06",
+      url: "https://www.lexisnexis.com/hottopics/vicode/ (Lexis public access, Chrome, 2026-12-12)",
+      read: "2026-12-12",
       serve: {
         methods: [],
         mailAddsDays: null,
-        text: 'Silent in the sections read (§§ 752, 843 say "served" without a method). Read in Chrome.',
+        text: 'Silent (§§ 752, 843 say "served" without a method).',
       },
-      needsChrome: true,
       alt: {
         ifRentControlEnded: {
           months: 3,
@@ -1616,7 +1610,7 @@ module.exports = {
       content: [],
       longer: [],
       text: "No Wyoming statute sets the notice a landlord must give to end a month-to-month tenancy; it is for the courts. The cautious course is written notice of one full rental period, ending at the end of a rental period. Before suing for possession the landlord must also serve a notice to quit at least 3 days before starting the action (§ 1-21-1003).",
-      cite: "Wyo. Stat. Ann. §§ 1-21-1002(a)(i), 1-21-1003 (Titles 1 and 34 searched; no periodic-tenancy notice)",
+      cite: "Wyo. Stat. Ann. §§ 1-21-1002(a)(i), 1-21-1003",
       quote:
         "The notice shall be served at least three (3) days before commencing the action, by leaving a written copy with the defendant or at his usual place of abode or business if he cannot be found.",
       url: "https://wyoleg.gov/statutes/compress/title01.pdf",
