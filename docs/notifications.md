@@ -72,6 +72,17 @@ The legal documents the landlord gives a tenant: the deposit statement, the answ
 - It goes by the methods the place allows for that notice and the tenant's e-consent: e-mail, text, the portal, and always a printable copy. Where e-mail doesn't count, the screen says so before sending ("E-mail is a courtesy copy here; deliver this on paper") and records the paper delivery when the landlord marks it done (how and when).
 - The PDF is attached to the e-mail and kept in the delivery log.
 
+## E-mail notice agreement (Taylor, 2026-12-11; draft for Taylor's read)
+
+In most places a formal notice by e-mail counts as delivered only if the landlord and tenant agreed to it, and what that agreement must be differs by place (`noticeDeliveryRules.js`, `email.agreement`). The app asks, like its other lease questions, and then knows per lease whether an e-mailed notice is delivered or only a courtesy copy.
+
+- **The question, on the lease page** (Notices card): "Will you and the tenants send notices to each other by e-mail?" (Yes/No, starting blank). A Yes picks the place's e-mail notice clause, the way the Smoking and Pets answers pick theirs (`ANSWER_PICKS`); a No leaves it off and every e-mailed notice is a courtesy copy. Shown only where e-mail can count for some notice (not in CA, DE, GU, NH, NV, NY, SC, VT, WI, where the screen says e-mail is a copy and paper is the notice).
+- **Where the law wants a separate signed agreement** (`SEPARATE_SIGNED`: FL's statutory addendum, OR's addendum signed after move-in with its required statement, and the separate consent AZ, PA, HI and MN ask for), a Yes starts an **E-mail notices addendum** on the Addenda card instead of a clause: drafted from the statute's form or required text, printed and signed like the other addenda, with a link to it from the question. E-mail counts once it's signed.
+- **Where the tenant's own consent is needed** (`TENANT_CONSENT`: MD's election, MI's written consent with a confirm-and-reply, NE's and WV's consent after disclosures, CT, DC, MP), each tenant answers in the portal ("Do you agree to receive notices by e-mail?"), with the place's disclosures shown first where the law has them; a tenant without the portal answers on paper the landlord attaches. The landlord is notified of each answer. E-mail counts only for the tenants who said yes; withdrawing is one click, and the landlord is notified.
+- **Where both sides must agree** (`LEASE_TERM` places where the tenant may later refuse or ask for paper: VA, GA, CO and others with `paperOnRequest`), the lease clause is the agreement, and the portal also offers the tenant "Send my notices on paper instead"; the landlord is notified and e-mail becomes a courtesy copy for that tenant.
+- **When sending a notice**, the screen shows, per tenant, whether e-mail delivers it here ("E-mail delivers this notice: Florida e-mail addendum signed March 3") or is a courtesy copy, and what paper method the place allows. The portal's e-consent (E-SIGN, part 1) stays its own question: it covers documents in the portal, not formal notices.
+- **Clause library gaps:** AL, AZ, CA, CO, ID, NJ, OR and WA have no e-mail notice clause, and several places have only a tenant portal clause whose wording may not cover notices (IL, KY, NC, OK, SC, SD, PA, MN, NE). Each needs a clause or addendum drafted from the statute read (`docs/notice-delivery-research.md`), verified as a library row, before its question goes live; until then the question shows only where a clause or addendum exists.
+
 ## Entry and visits
 
 Most places require advance notice before a landlord enters for anything that isn't an emergency (often 24 hours, sometimes in writing, sometimes only at reasonable times). A message saying "a plumber is coming Thursday at 10" is that notice.
@@ -106,7 +117,7 @@ Every formal notice and every message about money owed is logged with the exact 
 
 ## Research needed (place by place, read from the statute)
 
-1. Which formal notices may be delivered by e-mail or text, and with what consent (deposit statement and tenant notices are done; entry, rent increase, nonrenewal and late rent notices are not).
+1. Which formal notices may be delivered by e-mail or text, and with what consent (deposit statement and tenant notices are done). **Rent increase, nonrenewal and balance notices done 2026-12-11:** `docs/notice-delivery-research.md`, data in `backend/src/lib/noticeDeliveryRules.js` (all 56 places: delivery methods, e-mail status and the agreement it needs, each notice's COUNTS / COURTESY / NOT_APPLICABLE, late fee notice rules). Entry notices go with item 2.
 2. Entry rules in a form the app can calculate from (see "Entry and visits").
 3. Late fees: whether a notice is required before a late fee can be charged, and anything that limits what a balance notice may say.
 4. Receipts: which payments need one, when, and what it must say.
