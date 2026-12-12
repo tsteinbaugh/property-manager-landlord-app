@@ -1,0 +1,171 @@
+// Formal notices (Notifications part 4, Taylor, 2026-12-12; docs/notifications.md,
+// "Formal notices"): the app drafts the notice from the lease and the place's
+// rules, the landlord reviews it and clicks Send. Nothing is sent on its own.
+// Each tenant's delivery follows the place's rules (noticeDeliveryRules.js) and
+// the e-mail agreement (emailNotices.js): where e-mail delivers the notice it is
+// the notice; elsewhere it's a courtesy copy and the landlord delivers it on
+// paper, recording how and when. What was sent is kept, frozen (SentNotice).
+//
+// The kinds built first:
+//   BALANCE        a statement of what's owed, itemized from Rent Tracker; never
+//                  a demand to pay or move out (those start an eviction and
+//                  belong to the Legal Tracker);
+//   RENT_INCREASE  the new rent and the day it starts, checked against the
+//                  lease's rent schedule, a fixed term and the notice period;
+//   NONRENEWAL     a fixed-term lease won't be renewed, checked against the
+//                  place's notice deadline (renewal.js).
+// Everything warns; nothing blocks (the landlord decides).
+
+const prisma = require("./prisma");
+const RULES = require("./noticeDeliveryRules");
+const { emailDelivery } = require("./emailNotices");
+const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
+const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
+const { chargesForLeases } = require("./tenantCharges");
+const { owedLines } = require("./tenantReminders");
+const { rentOn } = require("./rentSchedule");
+const { living } = require("./leaseParties");
+const { INCREASE_NOTICE } = require("./reminders");
+
+const DAY = 86400000;
+const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : new Date(d).toISOString()).slice(0, 10));
+const addDays = (day, n) => ymd(new Date(new Date(`${ymd(day)}T00:00:00Z`).getTime() + n * DAY));
+const daysBetween = (a, b) => Math.round((new Date(`${ymd(b)}T00:00:00Z`) - new Date(`${ymd(a)}T00:00:00Z`)) / DAY);
+const longDay = (day) => new Date(`${ymd(day)}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const money = (n) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fullName = (t) => [t?.firstName, t?.lastName].filter(Boolean).join(" ");
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const KINDS = {
+  BALANCE: { label: "Statement of what's owed", title: "Statement of Amounts Owed" },
+  RENT_INCREASE: { label: "Rent increase notice", title: "Notice of Rent Increase" },
+  NONRENEWAL: { label: "Notice the lease won't be renewed", title: "Notice of Nonrenewal" },
+};
+
+// The paper methods, in words.
+const METHOD_LABELS = {
+  IN_HAND: "handed to the tenant",
+  FIRST_CLASS: "first-class mail",
+  CERTIFIED: "certified mail",
+  POSTING: "posted on the door",
+  POSTING_AND_MAIL: "posted on the door and mailed",
+  LEFT_WITH_ADULT: "left with an adult at the home",
+};
+const PAPER_METHODS = ["HAND", "FIRST_CLASS", "CERTIFIED", "POSTED", "OTHER"];
+
+const include = {
+  property: { include: { entity: true } },
+  leaseTenants: { include: { tenant: true } },
+  leaseClauses: { select: { sourceTemplateId: true, standsInFor: true } },
+  addenda: { select: { id: true, kind: true, stage: true, signedAt: true } },
+  emailNoticeAnswers: { orderBy: { at: "asc" } },
+};
+
+const tenantsOf = (lease) => living(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR" && lt.tenant && !lt.tenant.deleted);
+const fixedTerm = (lease) => Boolean(lease.endDate) && lease.leaseType !== "MONTH_TO_MONTH" && lease.status !== "MONTH_TO_MONTH";
+
+// The kinds offered on this lease: a place whose rules don't have the notice
+// (Wyoming's rent increase, D.C.'s nonrenewal) doesn't offer it; a nonrenewal
+// only on a fixed-term lease (ending a month-to-month tenancy is its own notice).
+function kindsFor(lease) {
+  const rules = RULES[lease.property?.state];
+  if (!rules || lease.stage !== "SIGNED") return [];
+  return Object.keys(KINDS).filter((k) => rules.notices[k]?.email !== "NOT_APPLICABLE" && (k !== "NONRENEWAL" || fixedTerm(lease)));
+}
+
+// What's owed today, itemized, from Rent Tracker and unpaid charges.
+async function owedNow(leaseId, today) {
+  const full = await prisma.lease.findUnique({ where: { id: leaseId }, include: RENT_TRACKER_INCLUDE });
+  const [incomes, waivers] = await Promise.all([loadRentTrackerIncomes(leaseId), prisma.lateFeeWaiver.findMany({ where: { leaseId } })]);
+  const rows = buildRentTracker({ lease: full, incomes, waivers, today: new Date(`${today}T12:00:00Z`) }).filter((r) => ymd(r.dueDate) <= today && r.rentBalance + r.feeBalance > 0);
+  const charges = (await chargesForLeases([leaseId])).filter((c) => c.unpaid > 0);
+  if (!rows.length && !charges.length) return { lines: [], total: 0 };
+  return owedLines({ rows, incomes, charges, lease: full });
+}
+
+// The notice period for a rent increase: computed where the lease's rent clause
+// promises one (reminders.js INCREASE_NOTICE), else the place's guidance only.
+function increasePeriod(state, lease, newRent, on) {
+  const rule = INCREASE_NOTICE[String(state).toLowerCase()];
+  if (!rule) return null;
+  const prior = Number(rentOn(lease, addDays(on, -1)) ?? lease.monthlyRent);
+  const yearBefore = rentOn(lease, addDays(on, -365));
+  return { days: rule.days(newRent, prior, yearBefore == null ? null : Number(yearBefore)), rule: rule.rule };
+}
+
+// Normalize the landlord's answers for a kind: { fields } or { error }.
+function normalizeFields(kind, body = {}, lease) {
+  if (kind === "BALANCE") return { fields: {} };
+  if (kind === "RENT_INCREASE") {
+    const newRent = Number(body.newRent);
+    if (!Number.isFinite(newRent) || newRent <= 0) return { error: "Enter the new monthly rent." };
+    if (!DATE_RE.test(String(body.effectiveOn || ""))) return { error: "Enter the day the new rent starts." };
+    return { fields: { newRent: Math.round(newRent * 100) / 100, effectiveOn: body.effectiveOn } };
+  }
+  if (kind === "NONRENEWAL") {
+    const endsOn = body.endsOn || ymd(lease.endDate);
+    if (!DATE_RE.test(String(endsOn || ""))) return { error: "Enter the day the lease ends." };
+    return { fields: { endsOn } };
+  }
+  return { error: `kind must be one of: ${Object.keys(KINDS).join(", ")}` };
+}
+
+// The draft: { title, paragraphs, lines, warnings, deliveries } for a lease and
+// answers. `ending` is the lease's renewal guide from leaseEnding.js (or null).
+async function draftNotice({ kind, lease, fields, today = ymd(new Date()), ending = null }) {
+  const state = lease.property?.state;
+  const rules = RULES[state];
+  const entity = lease.property?.entity || {};
+  const tenants = tenantsOf(lease);
+  const names = tenants.map((lt) => fullName(lt.tenant));
+  const address = [[lease.property.address1, lease.property.address2].filter(Boolean).join(", "), [lease.property.city, [lease.property.state, lease.property.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
+  const landlord = entity.legalName || "Landlord";
+  const to = `To: ${names.join(", ") || "Tenant"}, ${address}`;
+  const leaseLine = `This notice is given under the lease for ${address} that ${ymd(lease.startDate) > today ? "begins" : "began"} on ${longDay(lease.startDate)}.`;
+  const warnings = [];
+  const paragraphs = [];
+  let lines = [];
+
+  if (kind === "BALANCE") {
+    const owed = await owedNow(lease.id, today);
+    lines = owed.lines;
+    if (!owed.total) warnings.push("Rent Tracker shows nothing owed on this lease today.");
+    paragraphs.push(`As of ${longDay(today)}, Landlord's records show the following owed under the lease:`);
+    paragraphs.push("This is a statement of the account for your information. It is not a notice to move out. If you think something in it is wrong, please contact Landlord.");
+  } else if (kind === "RENT_INCREASE") {
+    const { newRent, effectiveOn } = fields;
+    const current = Number(rentOn(lease, addDays(effectiveOn, -1)) ?? lease.monthlyRent);
+    paragraphs.push(`Your monthly rent will change from ${money(current)} to ${money(newRent)}, starting with the rent due on or after ${longDay(effectiveOn)}.`);
+    paragraphs.push("All other terms of the lease stay the same.");
+    const scheduled = rentOn(lease, effectiveOn);
+    if (scheduled != null && Number(scheduled) === newRent && Number(scheduled) !== current) paragraphs.splice(1, 0, "This is the change the lease's rent schedule provides for.");
+    else if (fixedTerm(lease) && ymd(effectiveOn) <= ymd(lease.endDate)) warnings.push(`The new rent starts before this fixed-term lease ends (${longDay(lease.endDate)}), and the lease's rent schedule doesn't call for it. During the term, the rent changes only as the lease provides.`);
+    if (newRent <= current) warnings.push(`The new rent isn't higher than the current rent (${money(current)}).`);
+    const period = increasePeriod(state, lease, newRent, effectiveOn);
+    const days = daysBetween(today, effectiveOn);
+    if (period && days < period.days) warnings.push(`The lease promises ${period.rule}; sent today, this gives ${days} day${days === 1 ? "" : "s"}. Allow time for delivery too.`);
+    if (rules?.notices.RENT_INCREASE?.text) warnings.push(rules.notices.RENT_INCREASE.text);
+  } else if (kind === "NONRENEWAL") {
+    const { endsOn } = fields;
+    paragraphs.push(`Landlord will not renew the lease. The lease ends on ${longDay(endsOn)}, as its term provides.`);
+    paragraphs.push(`Please move out and return all keys and access devices by the end of that day. Landlord will handle the security deposit as the lease and the law provide after you move out, and asks that you give Landlord your forwarding address in writing.`);
+    if (lease.endDate && ymd(endsOn) !== ymd(lease.endDate)) warnings.push(`The lease's end date is ${longDay(lease.endDate)}, not ${longDay(endsOn)}.`);
+    for (const d of ending?.deadlines || []) {
+      if (d.key === "nonrenewal" && ymd(today) > d.by) warnings.push(`The last day for this notice was ${longDay(d.by)} (${d.days} days before the lease ends). ${d.text || ""}`.trim());
+    }
+    if (ending?.justCause) warnings.push("This place limits not renewing a lease to the reasons its law lists; check one applies before sending.");
+    if (rules?.notices.NONRENEWAL?.text) warnings.push(rules.notices.NONRENEWAL.text);
+  }
+
+  const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
+  const signoff = [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today)}`];
+  const deliveries = tenants.map((lt) => {
+    const d = emailDelivery(lease, lt.tenant, kind);
+    return { tenantId: lt.tenantId, name: fullName(lt.tenant), email: lt.tenant.email || null, emailCounts: d.delivers, why: d.why };
+  });
+  const paper = rules ? { methods: rules.methods.list.map((m) => METHOD_LABELS[m] || m), text: rules.methods.text, cite: rules.methods.cite } : null;
+  if (!tenants.length) warnings.push("No tenant is on this lease.");
+  return { kind, title: KINDS[kind].title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper };
+}
+
+module.exports = { KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };

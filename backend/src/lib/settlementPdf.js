@@ -204,4 +204,4 @@ function buildDeliveryReceiptPdf(d, opts) {
   }, opts);
 }
 
-module.exports = { localDay, buildStatementPdf, buildFloridaNoticePdf, buildDeliveryReceiptPdf, money, longDay };
+module.exports = { pdf, localDay, buildStatementPdf, buildFloridaNoticePdf, buildDeliveryReceiptPdf, money, longDay };

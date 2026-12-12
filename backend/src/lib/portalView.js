@@ -282,10 +282,12 @@ async function rentalView(access) {
     // Needs attention (docs/notifications.md, 2026-12-11; "What needs you" before).
     needsAttention: {
       // Reminders (part 3): rent, move-in, move-out, renter's insurance.
-      todo: [...(await tenantTodo(views, property.state)), ...(await require("./tenantReminders").tenantReminderTodo({ ...access, tenant })), ...emailTodo(emailAsk, emailLease)],
+      todo: [...(await tenantTodo(views, property.state)), ...(await unopenedNotices(tenant.id)), ...(await require("./tenantReminders").tenantReminderTodo({ ...access, tenant })), ...emailTodo(emailAsk, emailLease)],
       // This rental is one tenant record: its notifications, lease or not (part 2: a repair update has no lease).
       news: await newsFor(access.userId, { tenantId: access.tenantId, leaseIds: views.map((v) => v.id) }),
     },
+    // Notices from your landlord (part 4, 2026-12-12): this tenant's own copies, newest first.
+    notices: await tenantNotices(tenant.id),
     // Formal notices by e-mail (2026-12-11): the question, where the law needs the tenant's answer or lets them ask for paper.
     emailNotices: emailAsk && { ...emailAsk, leaseId: emailLease.id, email: tenant.email || null },
     // The tenant's own requests for paper copies (2026-12-10).
@@ -334,6 +336,18 @@ async function tenantTodo(views, state) {
     }
   }
   return out;
+}
+
+// The formal notices sent to this tenant (lib/formalNotices.js).
+async function tenantNotices(tenantId) {
+  const rows = await prisma.noticeDelivery.findMany({ where: { tenantId }, include: { sentNotice: true }, orderBy: { sentNotice: { sentAt: "desc" } } });
+  return rows.map((d) => ({ id: d.id, title: d.sentNotice.title, sentAt: d.sentNotice.sentAt, leaseId: d.sentNotice.leaseId, openedAt: d.openedAt, byEmail: d.emailCounts, paper: d.paperMethod ? { method: d.paperMethod, on: d.paperOn } : null }));
+}
+
+// To do until the tenant opens a notice.
+async function unopenedNotices(tenantId) {
+  const rows = await prisma.noticeDelivery.findMany({ where: { tenantId, openedAt: null }, include: { sentNotice: true } });
+  return rows.map((d) => ({ key: `notice-received:${d.id}`, kind: "NOTICE_RECEIVED", leaseId: d.sentNotice.leaseId, text: `Your landlord sent you a notice: ${d.sentNotice.title}. Open it under Notices from your landlord.` }));
 }
 
 // A To do item until the tenant answers, where their own consent is needed.

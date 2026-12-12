@@ -388,6 +388,16 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     res.json(await rentalView(access));
   });
 
+  // A notice from the landlord: its PDF; the first opening is recorded (part 4, 2026-12-12).
+  router.get("/rentals/:accessId/notices/:deliveryId/pdf-url", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const d = await prisma.noticeDelivery.findUnique({ where: { id: req.params.deliveryId }, include: { sentNotice: true } });
+    if (!d || d.tenantId !== access.tenantId || !d.sentNotice.pdfKey) return res.status(404).json({ error: "Notice not found" });
+    if (!d.openedAt) await prisma.noticeDelivery.update({ where: { id: d.id }, data: { openedAt: new Date() } });
+    res.json({ url: await r2.getDownloadUrl(d.sentNotice.pdfKey, `${d.sentNotice.title}.pdf`) });
+  });
+
   // The test notice: a PDF with the code the tenant enters to confirm they can open notices.
   router.get("/rentals/:accessId/email-notices/test-notice", async (req, res) => {
     const access = await ownAccess(req, res);

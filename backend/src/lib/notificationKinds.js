@@ -58,6 +58,8 @@ const KINDS = {
   MOVE_OUT_CHECKLIST: { audience: "TENANT", category: "REMINDER", email: "IMMEDIATE", action: true, part: 3, label: "Moving out: your checklist, two weeks before" },
   TENANT_INSURANCE_ENDING: { audience: "TENANT", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "Your renter's insurance ends within 30 days" },
   DEPOSIT_STATEMENT_SENT: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 3, label: "Your landlord sends the deposit statement" },
+  // Part 4 (2026-12-12): a formal notice from the landlord (lib/formalNotices.js); its PDF is e-mailed by itself.
+  NOTICE_RECEIVED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 3, label: "Your landlord sends you a notice" },
   REPAIR_UPDATED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Your repair request's status changes" },
   REQUEST_ANSWERED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Your landlord answers a request (a change to your details, a paper copy)" },
   INSPECTION_GIVEN: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 2, label: "Your landlord gives you an inspection or form to review or fill in" },

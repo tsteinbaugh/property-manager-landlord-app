@@ -29,6 +29,7 @@ const TODO_LINK = {
   INSPECTION: (accessId) => ({ link: `/portal/rentals/${accessId}/inspections`, linkLabel: "Open inspections" }),
   NOTICE: (accessId) => ({ link: `/portal/rentals/${accessId}#moving-out`, linkLabel: "Go to Moving out" }),
   EMAIL_NOTICES: (accessId) => ({ link: `/portal/rentals/${accessId}#email-notices`, linkLabel: "Answer" }),
+  NOTICE_RECEIVED: (accessId) => ({ link: `/portal/rentals/${accessId}#notices`, linkLabel: "Open it" }),
 };
 
 // "Question this charge" (part 6, 2026-12-09): the questions already asked
@@ -230,6 +231,7 @@ export default function RentalPage() {
         </>
       )}
       {consent !== undefined && <ConsentCard accessId={accessId} consent={consent} onChange={setConsent} />}
+      {r.notices?.length > 0 && <NoticesCard accessId={accessId} notices={r.notices} onOpened={(id) => setR((prev) => ({ ...prev, notices: prev.notices.map((x) => (x.id === id ? { ...x, openedAt: x.openedAt || new Date().toISOString() } : x)), needsAttention: { ...prev.needsAttention, todo: prev.needsAttention.todo.filter((t) => t.key !== `notice-received:${id}`) } }))} />}
       {r.emailNotices && <EmailNoticesCard accessId={accessId} ask={r.emailNotices} onChange={setR} />}
       {r.leases.length > 0 && (
         <p className="px-1 text-sm text-stone-600">
@@ -270,6 +272,40 @@ function ConsentCard({ accessId, consent, onChange }) {
           </button>
         </p>
       )}
+    </Card>
+  );
+}
+
+// Notices from your landlord (part 4, 2026-12-12): each one's PDF; opening it is recorded.
+function NoticesCard({ accessId, notices, onOpened }) {
+  const api = useApi();
+  const [error, setError] = useState(null);
+  async function open(n) {
+    setError(null);
+    try {
+      const { url } = await api.get(`/api/portal/rentals/${accessId}/notices/${n.id}/pdf-url`);
+      window.open(url, "_blank", "noopener,noreferrer");
+      onOpened(n.id);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  return (
+    <Card id="notices" title="Notices from your landlord">
+      {error && <p className="text-red-700">{error}</p>}
+      <ul className="space-y-2">
+        {notices.map((n) => (
+          <li key={n.id} className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-stone-700">
+              <span className="font-medium">{n.title}</span>, sent {formatLocalDay(n.sentAt)}
+              {!n.openedAt && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">New</span>}
+            </span>
+            <button type="button" onClick={() => open(n)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+              Open
+            </button>
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }

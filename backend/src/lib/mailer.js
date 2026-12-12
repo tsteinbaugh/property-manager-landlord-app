@@ -16,8 +16,9 @@ function canSend() {
 // A display name safe for a From header.
 const cleanName = (s) => String(s || "").replace(/[<>"\r\n]/g, "").trim().slice(0, 80);
 
-// { userId, to, subject, text, fromName, replyTo, notificationIds, summary, kind, tenantId, leaseId }
-async function sendEmail({ userId = null, to, subject, text, fromName, replyTo, notificationIds = [], summary = false, kind = null, tenantId = null, leaseId = null }) {
+// { userId, to, subject, text, fromName, replyTo, notificationIds, summary, kind, tenantId, leaseId, attachments }
+// attachments: [{ filename, content (a Buffer) }], sent through Resend as base64.
+async function sendEmail({ userId = null, to, subject, text, fromName, replyTo, notificationIds = [], summary = false, kind = null, tenantId = null, leaseId = null, attachments = [] }) {
   const delivery = await prisma.delivery.create({
     data: { userId, channel: "EMAIL", toAddress: to, subject, text, summary, notificationIds, status: "OUTBOX", kind: kind || (summary ? "SUMMARY" : "NOTIFICATION"), tenantId, leaseId },
   });
@@ -34,6 +35,7 @@ async function sendEmail({ userId = null, to, subject, text, fromName, replyTo, 
         subject: `[Development copy, for ${to}] ${subject}`,
         text,
         ...(replyTo ? { reply_to: replyTo } : {}),
+        ...(attachments.length ? { attachments: attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64") })) } : {}),
       }),
     });
     const body = await res.json().catch(() => ({}));

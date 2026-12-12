@@ -360,6 +360,8 @@ model Tenant {
   // Notifications part 3 (Taylor, 2026-12-10/11): rent reminders off for this tenant: the landlord's switch, or the tenant's request to stop, approved.
   rentRemindersOff   Boolean             @default(false)
 
+  noticeDeliveries NoticeDelivery[]
+
   @@index([userId])
   @@index([propertyId])
 }
@@ -522,8 +524,10 @@ model Lease {
   // Will the landlord and tenants send notices to each other by e-mail? (2026-12-11,
   // lib/emailNotices.js) A Yes/No that starts blank, kept off `facts` so it can
   // change on a signed lease (where it starts an e-mail notices addendum).
-  emailNotices Boolean?
+  emailNotices       Boolean?
   rentRemindersOff   Boolean             @default(false)
+
+  sentNotices SentNotice[]
 
   @@index([userId])
   @@index([propertyId])
@@ -2462,4 +2466,53 @@ model EmailNoticeAnswer {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([leaseId, tenantId])
+}
+
+// A formal notice the landlord sent (Notifications part 4, 2026-12-12;
+// lib/formalNotices.js): drafted by the app, reviewed, sent only on Send.
+// The text and PDF are frozen when sent and never edited or deleted (the
+// delivery log). `kind` BALANCE, RENT_INCREASE or NONRENEWAL.
+model SentNotice {
+  id      String   @id @default(cuid())
+  leaseId String
+  userId  String
+  kind    String
+  title   String
+  // { paragraphs: [...], lines: [...] } exactly as sent.
+  text    Json
+  // The answers it was drafted from (the new rent and date, the end date...).
+  fields  Json     @default("{}")
+  pdfKey  String?
+  sentAt  DateTime @default(now())
+
+  lease      Lease            @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  deliveries NoticeDelivery[]
+
+  @@index([leaseId])
+}
+
+// How a sent notice reached one tenant: the e-mail (and whether e-mail is the
+// legal delivery here or a courtesy copy, `counts`, with `why`), and the paper
+// delivery the landlord records (method and day). `openedAt`: when the tenant
+// first opened it in the portal.
+model NoticeDelivery {
+  id           String    @id @default(cuid())
+  sentNoticeId String
+  tenantId     String
+  emailTo      String?
+  emailCounts  Boolean   @default(false)
+  why          String?
+  deliveryId   String?
+  // Paper: HAND, FIRST_CLASS, CERTIFIED, POSTED, OTHER; null until recorded.
+  paperMethod  String?
+  paperOn      DateTime?
+  paperNote    String?
+  paperAt      DateTime?
+  openedAt     DateTime?
+
+  sentNotice SentNotice @relation(fields: [sentNoticeId], references: [id], onDelete: Cascade)
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([sentNoticeId])
+  @@index([tenantId])
 }

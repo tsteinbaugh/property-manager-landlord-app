@@ -1,0 +1,150 @@
+const request = require("supertest");
+const createApp = require("../app");
+const prisma = require("../lib/prisma");
+
+// Formal notices (Notifications part 4, 2026-12-12): drafted from the lease,
+// sent only on Send, e-mailed as the notice where e-mail delivers it and as a
+// courtesy copy elsewhere, paper delivery recorded, the tenant's portal copy
+// opened, and everything kept.
+const clerkUsers = { clerk_landlord: "landlord@example.com", clerk_ana: "ana@example.com" };
+let signedIn = "clerk_landlord";
+const puts = [];
+const app = createApp({
+  r2: {
+    getUploadUrl: (key) => Promise.resolve(`https://r2.example.com/upload/${key}`),
+    getDownloadUrl: (key) => Promise.resolve(`https://r2.example.com/download/${key}`),
+    deleteObject: () => Promise.resolve(),
+    putObject: (key, buf) => {
+      puts.push({ key, size: buf.length });
+      return Promise.resolve();
+    },
+  },
+  clerkMiddleware: () => (req, res, next) => next(),
+  getAuth: () => ({ userId: signedIn }),
+  clerkClient: {
+    users: {
+      getUser: async (id) => ({ id, primaryEmailAddressId: "e1", emailAddresses: [{ id: "e1", emailAddress: clerkUsers[id], verification: { status: "verified" } }], firstName: null, lastName: null }),
+    },
+  },
+});
+const as = (who) => {
+  signedIn = who;
+  return request(app);
+};
+const DAY = 86400000;
+const day = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
+
+async function resetDatabase() {
+  await prisma.noticeDelivery.deleteMany();
+  await prisma.sentNotice.deleteMany();
+  await prisma.delivery.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.reminderDone.deleteMany();
+  await prisma.emailNoticeAnswer.deleteMany();
+  await prisma.income.deleteMany();
+  await prisma.portalChange.deleteMany();
+  await prisma.portalConsent.deleteMany();
+  await prisma.portalAccess.deleteMany();
+  await prisma.portalLink.deleteMany();
+  await prisma.leaseClause.deleteMany();
+  await prisma.leaseTenant.deleteMany();
+  await prisma.lease.deleteMany();
+  await prisma.tenant.deleteMany();
+  await prisma.property.deleteMany();
+  await prisma.entity.deleteMany();
+  await prisma.user.deleteMany();
+}
+
+describe("formal notices", () => {
+  let landlord;
+  let entity;
+  let ana;
+  const setup = async (state, leaseData = {}) => {
+    const p = await prisma.property.create({ data: { userId: landlord.id, entityId: entity.id, address1: "123 Main St", city: "Town", state, zip: "80530" } });
+    const { body } = await as("clerk_landlord").post(`/api/properties/${p.id}/portal-link`);
+    ana = (await as("clerk_ana").post(`/api/portal/join/${body.link.token}`).send({ firstName: "Ana", lastName: "Lopez", consented: true })).body;
+    await prisma.tenant.update({ where: { id: ana.tenantId }, data: { applicationStatus: "APPROVED", email: "ana@example.com" } });
+    const l = await prisma.lease.create({ data: { userId: landlord.id, propertyId: p.id, startDate: new Date(day(-40)), endDate: new Date(day(80)), monthlyRent: 1500, rentDueDay: 1, stage: "SIGNED", status: "ACTIVE", documentKey: "leases/x/signed.pdf", ...leaseData } });
+    await prisma.leaseTenant.create({ data: { leaseId: l.id, tenantId: ana.tenantId, role: "PRIMARY" } });
+    return l;
+  };
+  const base = (l) => `/api/leases/${l.id}/formal-notices`;
+
+  beforeEach(async () => {
+    await resetDatabase();
+    puts.length = 0;
+    landlord = await prisma.user.create({ data: { clerkId: "clerk_landlord", email: "landlord@example.com", name: "Taylor" } });
+    entity = await prisma.entity.create({ data: { userId: landlord.id, legalName: "Steinbaugh Estates LLC", entityType: "LLC", contactEmail: "owner@example.com" } });
+  });
+  afterAll(resetDatabase);
+
+  it("offers the place's notices on a signed lease only", async () => {
+    const l = await setup("CO");
+    expect((await as("clerk_landlord").get(base(l))).body.kinds.map((k) => k.key)).toEqual(["BALANCE", "RENT_INCREASE", "NONRENEWAL"]);
+    await prisma.lease.update({ where: { id: l.id }, data: { stage: "DRAFT", documentKey: null } });
+    expect((await as("clerk_landlord").get(base(l))).body.kinds).toEqual([]);
+    expect((await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "BALANCE" })).status).toBe(409);
+  });
+
+  it("drafts a statement of what's owed, itemized from Rent Tracker, never a demand", async () => {
+    const l = await setup("CO");
+    const r = await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "BALANCE" });
+    expect(r.status).toBe(200);
+    expect(r.body.title).toBe("Statement of Amounts Owed");
+    expect(r.body.lines.some((x) => /^Rent for /.test(x))).toBe(true);
+    expect(r.body.lines.at(-1)).toMatch(/^Total due: \$|^If /);
+    expect(r.body.paragraphs.join(" ")).toMatch(/not a notice to move out/);
+  });
+
+  it("warns on a rent increase inside a fixed term the schedule doesn't call for, and on a short notice period", async () => {
+    const l = await setup("OR");
+    const r = await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENT_INCREASE", newRent: 1600, effectiveOn: day(30) });
+    expect(r.body.paragraphs[0]).toBe(`Your monthly rent will change from $1,500.00 to $1,600.00, starting with the rent due on or after ${new Date(`${day(30)}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.`);
+    const w = r.body.warnings.join(" ");
+    expect(w).toMatch(/before this fixed-term lease ends/);
+    expect(w).toMatch(/90 days' written notice; sent today, this gives 30 days/);
+    expect((await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENT_INCREASE", newRent: 0, effectiveOn: day(30) })).status).toBe(400);
+  });
+
+  it("sends: freezes the text and PDF, e-mails each tenant, shows it in the portal until opened, and records the paper delivery once", async () => {
+    const l = await setup("CO");
+    const sent = await as("clerk_landlord").post(base(l)).send({ kind: "NONRENEWAL", note: "Thank you for renting with us." });
+    expect(sent.status).toBe(201);
+    expect(puts).toHaveLength(1);
+    expect(puts[0].key).toBe(`leases/${l.id}/notices/${sent.body.id}.pdf`);
+    const n = sent.body.sent[0];
+    expect(n.text.paragraphs.at(-1)).toBe("Thank you for renting with us.");
+    // Colorado: a nonrenewal by e-mail is a courtesy copy; the paper delivery is the notice.
+    expect(n.deliveries[0].emailCounts).toBe(false);
+    const mail = await prisma.delivery.findFirst({ where: { kind: "FORMAL_NOTICE" } });
+    expect(mail.toAddress).toBe("ana@example.com");
+    expect(mail.text).toMatch(/This e-mail is a copy\. The notice is also being delivered to you on paper\./);
+
+    let rental = (await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body;
+    expect(rental.notices.map((x) => x.title)).toEqual(["Notice of Nonrenewal"]);
+    expect(rental.needsAttention.todo.map((t) => t.kind)).toContain("NOTICE_RECEIVED");
+    const pdf = await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}/notices/${rental.notices[0].id}/pdf-url`);
+    expect(pdf.body.url).toMatch(/notices/);
+    rental = (await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body;
+    expect(rental.needsAttention.todo.map((t) => t.kind)).not.toContain("NOTICE_RECEIVED");
+    expect(rental.notices[0].openedAt).toBeTruthy();
+
+    const paper = `${base(l)}/${sent.body.id}/paper`;
+    expect((await as("clerk_landlord").post(paper).send({ tenantId: ana.tenantId, method: "CARRIER_PIGEON", on: day(0) })).status).toBe(400);
+    expect((await as("clerk_landlord").post(paper).send({ tenantId: ana.tenantId, method: "HAND", on: day(1) })).status).toBe(400);
+    const ok = await as("clerk_landlord").post(paper).send({ tenantId: ana.tenantId, method: "HAND", on: day(0) });
+    expect(ok.body.sent[0].deliveries[0].paper.method).toBe("HAND");
+    expect(ok.body.sent[0].deliveries[0].openedAt).toBeTruthy();
+    expect((await as("clerk_landlord").post(paper).send({ tenantId: ana.tenantId, method: "FIRST_CLASS", on: day(0) })).status).toBe(409);
+  });
+
+  it("where the e-mail agreement is in place, the e-mail is the notice", async () => {
+    const l = await setup("CO", { stage: "DRAFT", documentKey: null });
+    await as("clerk_landlord").put(`/api/leases/${l.id}/email-notices`).send({ on: true });
+    await prisma.lease.update({ where: { id: l.id }, data: { stage: "SIGNED", documentKey: "leases/x/signed.pdf" } });
+    const sent = await as("clerk_landlord").post(base(l)).send({ kind: "RENT_INCREASE", newRent: 1600, effectiveOn: day(120) });
+    expect(sent.body.sent[0].deliveries[0].emailCounts).toBe(true);
+    const mail = await prisma.delivery.findFirst({ where: { kind: "FORMAL_NOTICE" } });
+    expect(mail.text).not.toMatch(/This e-mail is a copy/);
+  });
+});
