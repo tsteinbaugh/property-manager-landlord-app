@@ -627,7 +627,6 @@ export default function PropertyDetailPage() {
       <BackLink fallback="/properties" />
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-      <LandlordNeedsAttention scope={{ propertyId: id }} />
 
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         {property.archived && (
@@ -729,6 +728,8 @@ export default function PropertyDetailPage() {
           </form>
         )}
       </div>
+
+      <LandlordNeedsAttention scope={{ propertyId: id }} />
 
       <SectionedLayout sections={sections} />
     </div>

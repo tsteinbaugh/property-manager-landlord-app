@@ -72,7 +72,7 @@ export default function NotificationBell({ base = "/api/notifications" }) {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-stone-200 bg-white text-sm shadow-lg">
+        <div className="fixed inset-x-3 top-16 z-30 rounded-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem] border border-stone-200 bg-white text-sm shadow-lg">
           <div className="flex items-center justify-between border-b border-stone-100 px-4 py-2.5">
             <span className="font-semibold text-stone-900">Notifications</span>
             {bell.unread > 0 && (

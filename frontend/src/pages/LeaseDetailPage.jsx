@@ -604,7 +604,6 @@ export default function LeaseDetailPage() {
       <BackLink fallback={`/properties/${lease.propertyId}`} />
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-      <LandlordNeedsAttention scope={{ leaseId: id }} />
       <PdfWarnings warnings={pdfWarnings} />
 
       {(lease.rentOverlaps || []).map((o) => (
@@ -728,6 +727,8 @@ export default function LeaseDetailPage() {
           </div>
         </div>
       </div>
+
+      <LandlordNeedsAttention scope={{ leaseId: id }} />
 
       <ReadOnly when={frozen}>
         <SectionedLayout sections={sections.map((s) => ({ key: s.key, title: s.title, links: s.links, left: sectionLeft(s), body: s.cards.map(renderCard) }))} />
