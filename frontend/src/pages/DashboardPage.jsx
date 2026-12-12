@@ -71,7 +71,7 @@ export default function DashboardPage() {
       <PageHeader
         title={`Welcome${user?.firstName ? `, ${user.firstName}` : ""}`}
         subtitle={loading ? "Your portfolio at a glance." : `${properties.length} propert${properties.length === 1 ? "y" : "ies"} · ${entities.length} owner${entities.length === 1 ? "" : "s"}`}
-        actions={!loading && properties.length > 0 && <StatusChip left={attention} leftText={`${attention} need${attention === 1 ? "s" : ""} attention`} doneText="All clear" />}
+        actions={!loading && properties.length > 0 && <StatusChip left={attention} leftText={`${attention} to check`} doneText="All clear" />}
       />
 
       {/* Everything waiting on you, across every property (docs/notifications.md, 2026-12-11). */}
