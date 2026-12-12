@@ -2501,6 +2501,8 @@ model NoticeDelivery {
   tenantId     String
   emailTo      String?
   emailCounts  Boolean   @default(false)
+  // False where no law sets how it's delivered (the answer to a tenant's notice): no paper to record.
+  paperNeeded  Boolean   @default(true)
   why          String?
   deliveryId   String?
   // Paper: HAND, FIRST_CLASS, CERTIFIED, POSTED, OTHER; null until recorded.

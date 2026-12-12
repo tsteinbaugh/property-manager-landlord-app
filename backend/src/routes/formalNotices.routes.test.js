@@ -41,6 +41,11 @@ async function resetDatabase() {
   await prisma.notification.deleteMany();
   await prisma.reminderDone.deleteMany();
   await prisma.emailNoticeAnswer.deleteMany();
+  await prisma.tenantNotice.deleteMany();
+  await prisma.leaseAddendum.deleteMany();
+  await prisma.settlementDelivery.deleteMany();
+  await prisma.leaseSettlement.deleteMany();
+  await prisma.leaseMoveOut.deleteMany();
   await prisma.income.deleteMany();
   await prisma.portalChange.deleteMany();
   await prisma.portalConsent.deleteMany();
@@ -118,7 +123,7 @@ describe("formal notices", () => {
     expect(n.deliveries[0].emailCounts).toBe(false);
     const mail = await prisma.delivery.findFirst({ where: { kind: "FORMAL_NOTICE" } });
     expect(mail.toAddress).toBe("ana@example.com");
-    expect(mail.text).toMatch(/This e-mail is a copy\. The notice is also being delivered to you on paper\./);
+    expect(mail.text).toMatch(/This e-mail is a copy\. It is also being delivered to you on paper\./);
 
     let rental = (await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body;
     expect(rental.notices.map((x) => x.title)).toEqual(["Notice of Nonrenewal"]);
@@ -136,6 +141,42 @@ describe("formal notices", () => {
     expect(ok.body.sent[0].deliveries[0].paper.method).toBe("HAND");
     expect(ok.body.sent[0].deliveries[0].openedAt).toBeTruthy();
     expect((await as("clerk_landlord").post(paper).send({ tenantId: ana.tenantId, method: "FIRST_CLASS", on: day(0) })).status).toBe(409);
+  });
+
+  it("sends the deposit statement the same way: e-mailed, a delivery on the card, the sent day set, the portal's copy frozen", async () => {
+    const l = await setup("CO", { startDate: new Date(day(-400)), endDate: new Date(day(-10)), status: "EXPIRED" });
+    await prisma.leaseMoveOut.create({ data: { leaseId: l.id, reason: "TERM_ENDED", movedOutOn: new Date(day(-10)) } });
+    const r = await as("clerk_landlord").post(`/api/leases/${l.id}/settlement/send-statement`).send({ timeZone: "America/Denver" });
+    expect(r.status).toBe(201);
+    expect(r.body.depositReturn.deliveries).toHaveLength(1);
+    expect(r.body.depositReturn.deliveries[0]).toMatchObject({ method: "EMAIL", email: "ana@example.com" });
+    const log = (await as("clerk_landlord").get(base(l))).body.sent;
+    expect(log[0]).toMatchObject({ kind: "DEPOSIT_STATEMENT", kindLabel: "Deposit statement" });
+    // Colorado: e-mail counts as delivery of the statement.
+    expect(log[0].deliveries[0]).toMatchObject({ emailCounts: true, paperNeeded: true });
+    const s = await prisma.leaseSettlement.findUnique({ where: { leaseId: l.id } });
+    expect(s.statementSentOn.toISOString().slice(0, 10)).toBe(day(0));
+    const rental = (await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body;
+    expect(rental.notices[0].title).toBe("Security Deposit Statement");
+  });
+
+  it("sends the written answer to a tenant's notice once, with nothing on paper to record", async () => {
+    const l = await setup("CO", { leaseType: "MONTH_TO_MONTH", endDate: null });
+    const portal = `/api/portal/rentals/${ana.accessId}/leases/${l.id}`;
+    expect((await as("clerk_ana").post(`${portal}/notices`).send({ everyone: true, givenOn: day(0), moveOutOn: day(90) })).status).toBe(201);
+    const n = await prisma.tenantNotice.findFirst();
+    const url = `/api/leases/${l.id}/tenant-notices/${n.id}`;
+    expect((await as("clerk_landlord").post(`${url}/send-answer`)).status).toBe(409);
+    const answered = await as("clerk_landlord").put(`${url}/response`).send({ response: "ACKNOWLEDGED", message: "Thanks for the notice." });
+    if (answered.status >= 300) await as("clerk_landlord").put(`${url}/response`).send({ response: "ACCEPTED", message: "Thanks for the notice." });
+    const sent = await as("clerk_landlord").post(`${url}/send-answer`);
+    expect(sent.status).toBe(201);
+    expect(sent.body.notices[0].answerSentAt).toBeTruthy();
+    expect((await as("clerk_landlord").post(`${url}/send-answer`)).status).toBe(409);
+    const log = (await as("clerk_landlord").get(base(l))).body.sent;
+    expect(log[0].text.paragraphs.join(" ")).toMatch(/Thanks for the notice\./);
+    expect(log[0].deliveries[0]).toMatchObject({ emailCounts: false, paperNeeded: false });
+    expect((await as("clerk_landlord").post(`${base(l)}/${log[0].id}/paper`).send({ tenantId: ana.tenantId, method: "HAND", on: day(0) })).status).toBe(400);
   });
 
   it("where the e-mail agreement is in place, the e-mail is the notice", async () => {

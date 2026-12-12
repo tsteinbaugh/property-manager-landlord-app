@@ -268,6 +268,8 @@ export default function DepositReturnSection({ s, base, closed, run }) {
       window.open(downloadUrl, "_blank", "noopener,noreferrer");
       return api.get(base);
     });
+  // Send (2026-12-12): e-mailed to each tenant with the PDF, recorded below and under Notices sent.
+  const sendStatement = () => run(() => api.post(`${base}/send-statement`, { timeZone: TIME_ZONE }));
   const firstTenant = dr.tenants.find((t) => !dr.deliveries.some((d) => d.tenantId === t.id)) || dr.tenants[0];
 
   return (
@@ -344,6 +346,9 @@ export default function DepositReturnSection({ s, base, closed, run }) {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => makePdf("STATEMENT")} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800">
           {dr.statementPdfAt ? "Make the statement PDF again" : "Make the statement PDF"}
+        </button>
+        <button type="button" onClick={sendStatement} className={smallButton}>
+          Send it to the tenants by e-mail
         </button>
         {g?.noticeForm && f.totalOwed > 0 && (
           <button type="button" onClick={() => makePdf("FL_NOTICE")} className={smallButton}>

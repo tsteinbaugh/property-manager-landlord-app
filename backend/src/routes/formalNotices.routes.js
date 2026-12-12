@@ -7,7 +7,7 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
-const { KINDS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, ymd } = require("../lib/formalNotices");
+const { KINDS, kindLabel, sendNotice, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, ymd } = require("../lib/formalNotices");
 const { buildNoticePdf } = require("../lib/noticePdf");
 const { sendEmail } = require("../lib/mailer");
 const { endingLeases } = require("../lib/leaseEnding");
@@ -45,7 +45,7 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
   const logView = (n) => ({
     id: n.id,
     kind: n.kind,
-    kindLabel: KINDS[n.kind]?.label || n.kind,
+    kindLabel: kindLabel(n.kind),
     title: n.title,
     text: n.text,
     fields: n.fields,
@@ -56,6 +56,7 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
       name: [d.tenant?.firstName, d.tenant?.lastName].filter(Boolean).join(" "),
       emailTo: d.emailTo,
       emailCounts: d.emailCounts,
+      paperNeeded: d.paperNeeded,
       why: d.why,
       emailStatus: d.delivery ? d.delivery.lastEvent || d.delivery.status : null,
       paper: d.paperMethod ? { method: d.paperMethod, on: d.paperOn, note: d.paperNote, at: d.paperAt } : null,
@@ -94,37 +95,8 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
     const { draft } = d;
     if (!draft.deliveries.length) return res.status(409).json({ error: "No tenant is on this lease to send it to." });
     const text = { title: draft.title, to: draft.to, leaseLine: draft.leaseLine, paragraphs: draft.paragraphs, lines: draft.lines, signoff: draft.signoff };
-    const notice = await prisma.sentNotice.create({ data: { leaseId: lease.id, userId: req.currentUser.id, kind: d.kind, title: draft.title, text, fields: d.fields } });
-    const pdfBuffer = await buildNoticePdf(text, { generatedAt: notice.sentAt });
-    const pdfKey = `leases/${lease.id}/notices/${notice.id}.pdf`;
-    await r2.putObject(pdfKey, pdfBuffer, "application/pdf");
-    await prisma.sentNotice.update({ where: { id: notice.id }, data: { pdfKey } });
-
-    const entity = lease.property.entity || {};
-    const fromName = entity.legalName || null;
-    const accesses = await prisma.portalAccess.findMany({ where: { tenantId: { in: draft.deliveries.map((x) => x.tenantId) }, disabledAt: null } });
-    for (const t of draft.deliveries) {
-      let deliveryId = null;
-      if (t.email) {
-        const body = [
-          `${fromName || "Your landlord"} sent you a notice: ${draft.title}. It's attached as a PDF${accesses.some((a) => a.tenantId === t.tenantId) ? " and is in your tenant portal" : ""}.`,
-          t.emailCounts ? "" : "This e-mail is a copy. The notice is also being delivered to you on paper.",
-          "",
-          draft.to,
-          "",
-          ...draft.paragraphs.slice(0, 1),
-          ...draft.lines,
-          ...draft.paragraphs.slice(1),
-        ].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
-        const del = await sendEmail({ userId: null, to: t.email, subject: draft.title, text: body, fromName, replyTo: entity.contactEmail || undefined, kind: "FORMAL_NOTICE", tenantId: t.tenantId, leaseId: lease.id, attachments: [{ filename: `${draft.title}.pdf`, content: pdfBuffer }] });
-        deliveryId = del.id;
-      }
-      await prisma.noticeDelivery.create({ data: { sentNoticeId: notice.id, tenantId: t.tenantId, emailTo: t.email, emailCounts: Boolean(t.email) && t.emailCounts, why: t.why, deliveryId } });
-      // In the tenant's portal: the bell, and To do until it's opened (no second e-mail).
-      for (const a of accesses.filter((x) => x.tenantId === t.tenantId)) {
-        await prisma.notification.create({ data: { userId: a.userId, kind: "NOTICE_RECEIVED", title: `${fromName || "Your landlord"} sent you a notice: ${draft.title}.`, link: `/portal/rentals/${a.id}#notices`, leaseId: lease.id, tenantId: t.tenantId, dedupeKey: `notice:${notice.id}:${t.tenantId}` } });
-      }
-    }
+    const pdfBuffer = await buildNoticePdf(text);
+    const notice = await sendNotice({ lease, userId: req.currentUser.id, kind: d.kind, text, fields: d.fields, pdfBuffer, deliveries: draft.deliveries, r2, sendEmail });
     // The matching reminder is handled.
     if (d.kind === "RENT_INCREASE") await markDone(req.currentUser.id, `rent-increase:${lease.id}:${d.fields.effectiveOn}`).catch(() => null);
     res.status(201).json({ id: notice.id, sent: await sentFor(lease.id) });
@@ -139,6 +111,7 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
     const { tenantId, method, on, note = null } = req.body || {};
     const d = n.deliveries.find((x) => x.tenantId === tenantId);
     if (!d) return res.status(400).json({ error: "That tenant wasn't sent this notice." });
+    if (!d.paperNeeded) return res.status(400).json({ error: "This one has no paper delivery to record." });
     if (d.paperMethod) return res.status(409).json({ error: "This tenant's paper delivery is already recorded; it's kept as recorded." });
     if (!PAPER_METHODS.includes(method)) return res.status(400).json({ error: `method must be one of: ${PAPER_METHODS.join(", ")}` });
     if (!DATE_RE.test(String(on || "")) || on < ymd(n.sentAt) || on > ymd(new Date())) return res.status(400).json({ error: "Enter the day it was delivered: from the day it was sent to today." });

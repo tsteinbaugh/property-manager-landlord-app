@@ -229,7 +229,7 @@ async function leaseView(lease, tenantId) {
       view.settlement = {
         final: Boolean(s.closedAs),
         statementSentOn: day(s.statementSentOn),
-        statement: Boolean(s.statementPdfKey),
+        statement: Boolean(s.statementPdfKey) || (await prisma.sentNotice.count({ where: { leaseId: full.id, kind: "DEPOSIT_STATEMENT" } })) > 0,
         rentOwed: fig.rentOwed,
         lateFeesOwed: fig.lateFeesOwed,
         charges: (fig.charges || []).map((c, i) => ({ ref: String(c.id || "line-" + i), description: c.description || c.title, amount: c.amount })),
@@ -386,6 +386,9 @@ async function fileFor(access, kind, id) {
     const l = leases.find((x) => x.id === id);
     if (!l || !signedOrOlder(l)) return null;
     const s = await prisma.leaseSettlement.findUnique({ where: { leaseId: l.id } });
+    // The copy sent from the app wins (frozen); else the latest one the landlord made.
+    const sent = await prisma.sentNotice.findFirst({ where: { leaseId: l.id, kind: "DEPOSIT_STATEMENT", pdfKey: { not: null } }, orderBy: { sentAt: "desc" } });
+    if (sent) return { key: sent.pdfKey, name: "Deposit statement.pdf" };
     return s?.statementPdfKey && (s.closedAs || s.statementSentOn) ? { key: s.statementPdfKey, name: "Deposit statement.pdf" } : null;
   }
   return null;

@@ -41,6 +41,12 @@ const KINDS = {
   RENT_INCREASE: { label: "Rent increase notice", title: "Notice of Rent Increase" },
   NONRENEWAL: { label: "Notice the lease won't be renewed", title: "Notice of Nonrenewal" },
 };
+// Sent from their own cards through the same path (2026-12-12).
+const OTHER_KINDS = {
+  DEPOSIT_STATEMENT: { label: "Deposit statement", title: "Security Deposit Statement" },
+  NOTICE_ANSWER: { label: "Answer to a notice to move out", title: "Answer to Your Notice to Move Out" },
+};
+const kindLabel = (k) => (KINDS[k] || OTHER_KINDS[k])?.label || k;
 
 // The paper methods, in words.
 const METHOD_LABELS = {
@@ -168,4 +174,42 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
   return { kind, title: KINDS[kind].title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper };
 }
 
-module.exports = { KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };
+// Send a notice (the one path for every kind): freeze the text, store the PDF,
+// e-mail it to each tenant in `deliveries` ([{ tenantId, name, email,
+// emailCounts, why, paperNeeded }]), and put it in each tenant's portal.
+// Returns the SentNotice.
+async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, deliveries, r2, sendEmail }) {
+  const notice = await prisma.sentNotice.create({ data: { leaseId: lease.id, userId, kind, title: text.title, text, fields } });
+  const pdfKey = `leases/${lease.id}/notices/${notice.id}.pdf`;
+  await r2.putObject(pdfKey, pdfBuffer, "application/pdf");
+  await prisma.sentNotice.update({ where: { id: notice.id }, data: { pdfKey } });
+  const entity = lease.property?.entity || {};
+  const fromName = entity.legalName || null;
+  const accesses = await prisma.portalAccess.findMany({ where: { tenantId: { in: deliveries.map((x) => x.tenantId) }, disabledAt: null } });
+  for (const t of deliveries) {
+    const paperNeeded = t.paperNeeded !== false;
+    let deliveryId = null;
+    if (t.email) {
+      const body = [
+        `${fromName || "Your landlord"} sent you: ${text.title}. It's attached as a PDF${accesses.some((a) => a.tenantId === t.tenantId) ? " and is in your tenant portal" : ""}.`,
+        !t.emailCounts && paperNeeded ? "This e-mail is a copy. It is also being delivered to you on paper." : "",
+        "",
+        text.to,
+        "",
+        ...text.paragraphs.slice(0, 1),
+        ...(text.lines || []),
+        ...text.paragraphs.slice(1),
+      ].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
+      const del = await sendEmail({ userId: null, to: t.email, subject: text.title, text: body, fromName, replyTo: entity.contactEmail || undefined, kind: "FORMAL_NOTICE", tenantId: t.tenantId, leaseId: lease.id, attachments: [{ filename: `${text.title}.pdf`, content: pdfBuffer }] });
+      deliveryId = del.id;
+    }
+    await prisma.noticeDelivery.create({ data: { sentNoticeId: notice.id, tenantId: t.tenantId, emailTo: t.email || null, emailCounts: Boolean(t.email) && Boolean(t.emailCounts), why: t.why || null, paperNeeded, deliveryId } });
+    // In the tenant's portal: the bell, and To do until it's opened (no second e-mail).
+    for (const a of accesses.filter((x) => x.tenantId === t.tenantId)) {
+      await prisma.notification.create({ data: { userId: a.userId, kind: "NOTICE_RECEIVED", title: `${fromName || "Your landlord"} sent you: ${text.title}.`, link: `/portal/rentals/${a.id}#notices`, leaseId: lease.id, tenantId: t.tenantId, dedupeKey: `notice:${notice.id}:${t.tenantId}` } });
+    }
+  }
+  return notice;
+}
+
+module.exports = { OTHER_KINDS, kindLabel, sendNotice, fullName, money, KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };

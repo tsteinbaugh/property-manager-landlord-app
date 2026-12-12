@@ -101,6 +101,39 @@ function Answer({ lease, n, onChange, onDone }) {
   );
 }
 
+// The answer as a letter, e-mailed and kept in "Notices sent" (2026-12-12).
+function SendAnswer({ lease, n, onChange }) {
+  const api = useApi();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  if (n.answerSentAt)
+    return (
+      <p className="text-stone-600">
+        Written answer sent {formatLocalDay(n.answerSentAt)}; it's under <a href="#notices-sent" className="text-emerald-700 hover:underline">Notices sent</a>.
+      </p>
+    );
+  async function send() {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange((await api.post(`/api/leases/${lease.id}/tenant-notices/${n.id}/send-answer`, {})).notices, true);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-1">
+      <button type="button" disabled={busy} onClick={send} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50">
+        {busy ? "Sending..." : "Send the written answer"}
+      </button>
+      <p className="text-xs text-stone-500">Your answer as a letter, e-mailed to the tenant with a PDF and kept under Notices sent.</p>
+      {error && <p className="text-red-700">{error}</p>}
+    </div>
+  );
+}
+
 function Written({ lease, n, onChange }) {
   const api = useApi();
   const [editing, setEditing] = useState(false);
@@ -223,6 +256,7 @@ function Notice({ lease, n, onChange }) {
               You declined it {formatLocalDay(n.respondedAt)}.{n.landlordMessage ? ` "${n.landlordMessage}"` : ""}
             </p>
           )}
+          {n.response && !answering && <SendAnswer lease={lease} n={n} onChange={onChange} />}
           {!["ACCEPTED", "ACKNOWLEDGED"].includes(n.response) &&
             (answering ? (
               <Answer lease={lease} n={n} onChange={onChange} onDone={() => setAnswering(false)} />

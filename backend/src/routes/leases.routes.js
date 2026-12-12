@@ -52,6 +52,8 @@ const { closeError, depositUpdates, settlementView, STATEMENT_METHODS, CLOSE_AS,
 const { loadSettlementLease, liveSettlementFigures, depositReturnView, settlementTenants } = require("../lib/settlementLoad");
 const { buildStatementPdf, buildFloridaNoticePdf, buildDeliveryReceiptPdf, money: pdfMoney, localDay } = require("../lib/settlementPdf");
 const { MAIL: MAIL_SERVICES, depositReturnGuide } = require("../lib/depositReturn");
+const { sendNotice, ymd: formalYmd, longDay: formalLongDay } = require("../lib/formalNotices");
+const { sendEmail } = require("../lib/mailer");
 // An inspection item's Specs link, as a maintenance request field (2026-12-04).
 const SPEC_LINK_BY_TYPE = { paint: "paintSpecId", flooring: "flooringSpecId", countertop: "countertopSpecId", backsplash: "backsplashSpecId", fixture: "fixtureId", appliance: "applianceId", exterior: "exteriorFeatureId", water: "waterFeatureId" };
 
@@ -2396,6 +2398,80 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // The itemized statement (kind STATEMENT) or Florida's notice of intention
   // (kind FL_NOTICE). Made again whenever asked; the statement's latest copy
   // is kept on the settlement.
+  // The itemized statement PDF, with the repair's files and its expenses' receipts
+  // and the move-out photos of the inspection items charged for: images drawn in,
+  // other files listed.
+  async function statementPdf(lease, d, opts) {
+    // The repair's files and its expenses' receipts, and the move-out photos of the
+    // inspection items charged for: images drawn in, other files listed.
+    const images = [];
+    const enclosures = [];
+    for (const c of d.figures.charges) {
+      const charge = lease.settlement?.charges.find((x) => x.id === c.id);
+      const repairDocs = [...(charge?.maintenanceRequest?.documents || []), ...(charge?.maintenanceRequest?.expenses || []).flatMap((e) => e.documents)];
+      for (const doc of repairDocs) {
+        if (IMAGE_NAME.test(doc.fileName) && images.length < 30) {
+          try {
+            images.push({ caption: `For "${c.description}": ${doc.fileName}`, buffer: await shrink(await r2.getObject(doc.documentKey)) });
+            continue;
+          } catch {
+            /* listed below instead */
+          }
+        }
+        enclosures.push(`For "${c.description}": ${doc.fileName}`);
+      }
+      if (c.inspectionItemId) {
+        const media = await prisma.inspectionMedia.findMany({ where: { itemId: c.inspectionItemId, contentType: { startsWith: "image/" } }, orderBy: { uploadedAt: "asc" }, take: 3 });
+        for (const m of media) {
+          if (images.length >= 30) break;
+          try {
+            images.push({ caption: `Move-out photo for "${c.description}"`, buffer: await shrink(await r2.getObject(m.documentKey)) });
+          } catch {
+            enclosures.push(`Move-out photo for "${c.description}": ${m.fileName}`);
+          }
+        }
+      }
+    }
+    return buildStatementPdf({ ...d, images, enclosures }, opts);
+  }
+
+  // Send the statement (Notifications part 4, 2026-12-12; lib/formalNotices.js):
+  // the PDF frozen and e-mailed to each tenant, as the delivery where e-mail counts
+  // under the place's deposit law and a copy elsewhere; each e-mail is recorded as
+  // a delivery on the card, and the portal shows it. Allowed after the settlement
+  // closes (the statement often goes with it).
+  router.post("/:id/settlement/send-statement", async (req, res) => {
+    const lease = await settlementLease(req, res);
+    if (!lease) return;
+    const d = await statementData(lease);
+    const generatedAt = new Date();
+    d.dateText = localDay(generatedAt, req.body?.timeZone);
+    const pdfBuffer = await statementPdf(lease, d, { generatedAt, timeZone: req.body?.timeZone });
+    const guide = depositReturnGuide(lease.property.state, lease.property.facts?.county);
+    const counts = guide?.email === "counts";
+    const why = counts ? "E-mail counts as delivery of the statement here." : guide?.email ? `E-mail counts here only ${guide.email}; mail it or hand it over too unless that's so.` : "E-mail doesn't count as delivery of the statement here: mail it or hand it over too.";
+    const tenants = settlementTenants(lease);
+    if (!tenants.length) return res.status(409).json({ error: "No tenant is on this lease to send it to." });
+    const deliveries = tenants.map((t) => ({ tenantId: t.id, name: [t.firstName, t.lastName].filter(Boolean).join(" "), email: t.email || null, emailCounts: counts, why }));
+    const text = {
+      title: "Security Deposit Statement",
+      to: `To: ${d.tenants.join(", ")}, ${d.property}`,
+      leaseLine: `This statement is given under the lease for ${d.property}.`,
+      paragraphs: ["Landlord's itemized statement of the security deposit is attached: what was kept from the deposits, and why, and any refund or balance."],
+      lines: [],
+      signoff: [d.landlord, `Date: ${d.dateText || formalLongDay(generatedAt)}`],
+    };
+    const notice = await sendNotice({ lease, userId: req.currentUser.id, kind: "DEPOSIT_STATEMENT", text, pdfBuffer, deliveries, r2, sendEmail });
+    // Each e-mail on the card's deliveries; the statement's sent day if not set yet.
+    const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
+    const day = new Date(`${formalYmd(generatedAt)}T00:00:00Z`);
+    for (const t of deliveries.filter((x) => x.email)) {
+      await prisma.settlementDelivery.create({ data: { settlementId: s.id, tenantId: t.tenantId, recipientName: t.name, what: "STATEMENT", method: "EMAIL", email: t.email, sentOn: day, notes: `Sent from the app (${notice.title}).` } });
+    }
+    if (!s.statementSentOn) await prisma.leaseSettlement.update({ where: { id: s.id }, data: { statementSentOn: day, ...(s.statementMethod ? {} : { statementMethod: "EMAIL" }) } });
+    await sendSettlement(res, lease.id, 201);
+  });
+
   router.post("/:id/settlement/statement-pdf", async (req, res) => {
     const lease = await settlementLease(req, res);
     if (!lease) return;
@@ -2407,39 +2483,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const opts = { generatedAt, timeZone: req.body?.timeZone };
     let bytes;
     if (kind === "FL_NOTICE") bytes = await buildFloridaNoticePdf(d, opts);
-    else {
-      // The repair's files and its expenses' receipts, and the move-out photos of the
-      // inspection items charged for: images drawn in, other files listed.
-      const images = [];
-      const enclosures = [];
-      for (const c of d.figures.charges) {
-        const charge = lease.settlement?.charges.find((x) => x.id === c.id);
-        const repairDocs = [...(charge?.maintenanceRequest?.documents || []), ...(charge?.maintenanceRequest?.expenses || []).flatMap((e) => e.documents)];
-        for (const doc of repairDocs) {
-          if (IMAGE_NAME.test(doc.fileName) && images.length < 30) {
-            try {
-              images.push({ caption: `For "${c.description}": ${doc.fileName}`, buffer: await shrink(await r2.getObject(doc.documentKey)) });
-              continue;
-            } catch {
-              /* listed below instead */
-            }
-          }
-          enclosures.push(`For "${c.description}": ${doc.fileName}`);
-        }
-        if (c.inspectionItemId) {
-          const media = await prisma.inspectionMedia.findMany({ where: { itemId: c.inspectionItemId, contentType: { startsWith: "image/" } }, orderBy: { uploadedAt: "asc" }, take: 3 });
-          for (const m of media) {
-            if (images.length >= 30) break;
-            try {
-              images.push({ caption: `Move-out photo for "${c.description}"`, buffer: await shrink(await r2.getObject(m.documentKey)) });
-            } catch {
-              enclosures.push(`Move-out photo for "${c.description}": ${m.fileName}`);
-            }
-          }
-        }
-      }
-      bytes = await buildStatementPdf({ ...d, images, enclosures }, opts);
-    }
+    else bytes = await statementPdf(lease, d, opts);
     const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
     const key = `leases/${lease.id}/settlement/${kind === "FL_NOTICE" ? "notice" : "statement"}-${generatedAt.getTime()}.pdf`;
     await r2.putObject(key, bytes, "application/pdf");

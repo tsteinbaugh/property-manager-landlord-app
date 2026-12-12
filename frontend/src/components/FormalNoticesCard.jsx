@@ -254,17 +254,17 @@ function Delivery({ d, n, base, api, methods, onChange }) {
             On paper: {PAPER_LABELS[d.paper.method].toLowerCase()}, {day(d.paper.on)}
             {d.paper.note ? ` (${d.paper.note})` : ""}.
           </span>
-        ) : d.emailCounts ? null : (
+        ) : d.emailCounts || !d.paperNeeded ? null : (
           <span className="text-amber-700">Paper delivery not recorded yet.</span>
         )}{" "}
         {d.openedAt && <span className="text-stone-500">Opened in the portal {new Date(d.openedAt).toLocaleDateString()}.</span>}
       </p>
-      {!d.paper && !recording && (
+      {!d.paper && d.paperNeeded && !recording && (
         <button type="button" onClick={() => setRecording(true)} className={`${smallButton} mt-1`}>
           Record paper delivery
         </button>
       )}
-      {!d.paper && recording && (
+      {!d.paper && d.paperNeeded && recording && (
         <div className="mt-2 flex flex-wrap items-end gap-2">
           <select value={method} onChange={(e) => setMethod(e.target.value)} className={input} aria-label="How it was delivered">
             <option value="">How...</option>
