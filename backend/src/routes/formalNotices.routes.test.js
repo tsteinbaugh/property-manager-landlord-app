@@ -218,6 +218,33 @@ describe("formal notices", () => {
     expect(ok.body.warnings.join(" ")).not.toMatch(/earliest lawful end/);
   });
 
+  it("prints the wording a statute gives: Connecticut's and Rhode Island's forms, Nevada's and Maine's statements", async () => {
+    const mtm = { leaseType: "MONTH_TO_MONTH", endDate: null };
+    const preview = async (state) => {
+      const l = await setup(state, mtm);
+      return (await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "MTM_END", endsOn: day(60) })).body;
+    };
+    const ct = await preview("CT");
+    expect(ct.title).toBe("Notice to Quit Possession or Occupancy");
+    expect(ct.paragraphs[0]).toMatch(/^I \(or we\) hereby give you notice that you are to quit possession or occupancy of the dwelling unit now occupied by you at 123 Main St, Town, CT 80530, on or before .+ for the following reason: lapse of time\.$/);
+    expect(ct.signoff).toContain("Signature: ______________________________");
+    expect(ct.signoff.join(" ")).toMatch(/Signed on .+ at _+ \(town\)/);
+    expect(ct.warnings.join(" ")).toMatch(/right-to-counsel notice/);
+    expect(ct.warnings.join(" ")).not.toMatch(/The statutory form/);
+
+    const ri = await preview("RI");
+    expect(ri.title).toBe("Notice of Termination of Tenancy (R.I.G.L. 34-18-37)");
+    expect(ri.paragraphs[0]).toMatch(/^You are hereby directed to vacate .+ on the first day after the end of your current rental period, namely .+\.$/);
+    expect(ri.paragraphs[1]).toMatch(/^This notice is given for the purpose of terminating your tenancy\./);
+    expect(ri.signoff.join(" ")).toMatch(/I certify that I placed in regular U\.S\. mail/);
+    expect(ri.warnings.join(" ")).toMatch(/owner's mailing address/);
+
+    expect((await preview("NV")).paragraphs.join(" ")).toMatch(/60 years of age or older .+ 30 more days .+ government shutdown/);
+    const me = await preview("ME");
+    expect(me.paragraphs).toContain("You have the right to contest this termination in court.");
+    expect(me.warnings.join(" ")).not.toMatch(/The notice must include/);
+  });
+
   it("where the e-mail agreement is in place, the e-mail is the notice", async () => {
     const l = await setup("CO", { stage: "DRAFT", documentKey: null });
     await as("clerk_landlord").put(`/api/leases/${l.id}/email-notices`).send({ on: true });

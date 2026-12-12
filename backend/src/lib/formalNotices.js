@@ -198,9 +198,20 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
     const { endsOn, reason } = fields;
     const g = await periodicGuide(lease, today);
     const rule = g?.rule;
-    paragraphs.push(`Landlord is ending your month-to-month tenancy. Your tenancy ends on ${longDay(endsOn)}.`);
-    if (rule?.dateNamed === "DAY_AFTER_PERIOD_END") paragraphs.push(`You must hand over possession on ${longDay(addDays(endsOn, 1))}, the first day after the end of your current rental period.`);
-    if (reason) paragraphs.push(`The reason: ${reason}`);
+    if (rule?.form === "CT_47A_23") {
+      // The statute's notice to quit, filled in (C.G.S. § 47a-23(b)); its reason
+      // for a tenancy ended by the notice is "lapse of time" (§ 47a-23(a)(1)(A)).
+      paragraphs.push(`I (or we) hereby give you notice that you are to quit possession or occupancy of the dwelling unit now occupied by you at ${address}, on or before ${longDay(endsOn)} for the following reason: ${reason || "lapse of time"}.`);
+    } else if (rule?.form === "RI_34_18_56") {
+      // The statute's Notice of Termination of Tenancy (R.I.G.L. § 34-18-56(c)).
+      paragraphs.push(`You are hereby directed to vacate and remove your property and personal possessions from the premises located at ${address} and deliver control of the premises to the landlord/owner on the first day after the end of your current rental period, namely ${longDay(addDays(endsOn, 1))}.`);
+      paragraphs.push("This notice is given for the purpose of terminating your tenancy. You must continue to pay rent as it becomes due until the date indicated above. If you fail to pay that rent, a nonpayment eviction action may be instituted against you. If you fail to vacate the premises by the date specified, an eviction may be instituted against you without further notice. If you believe you have a defense to this termination, you will be able to raise that defense at the court hearing.");
+      if (reason) paragraphs.push(`The reason: ${reason}`);
+    } else {
+      paragraphs.push(`Landlord is ending your month-to-month tenancy. Your tenancy ends on ${longDay(endsOn)}.`);
+      if (rule?.dateNamed === "DAY_AFTER_PERIOD_END") paragraphs.push(`You must hand over possession on ${longDay(addDays(endsOn, 1))}, the first day after the end of your current rental period.`);
+      if (reason) paragraphs.push(`The reason: ${reason}`);
+    }
     for (const t of rule?.printText || []) paragraphs.push(t);
     paragraphs.push("Please move out and return all keys and access devices by the end of that day. Rent is due as usual until then. Landlord will handle the security deposit as the lease and the law provide after you move out, and asks that you give Landlord your forwarding address in writing.");
     if (!rule) warnings.push("The app has no rule for ending a month-to-month tenancy here yet.");
@@ -216,7 +227,18 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
   }
 
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
-  const signoff = [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today)}`];
+  let signoff = [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today)}`];
+  if (kind === "MTM_END") {
+    // Served on paper and signed (several places require the signature).
+    const form = PERIODIC[state]?.monthly?.form;
+    const mailing = [entity.mailingStreet, entity.mailingUnit, entity.mailingCity, [entity.mailingState, entity.mailingZip].filter(Boolean).join(" ")].filter(Boolean).join(", ") || entity.mailingAddress || "";
+    signoff = ["Signature: ______________________________", landlord + (mailing ? `, ${mailing}` : "") + (contact ? `, ${contact}` : "")];
+    if (form === "CT_47A_23") signoff.push(`Signed on ${longDay(today)} at ______________________ (town)`);
+    else if (form === "RI_34_18_56") {
+      if (!mailing) warnings.push("The form has the landlord's address under the signature: add the owner's mailing address on the Owners page.");
+      signoff.push("Date of mailing: ______________________", "I certify that I placed in regular U.S. mail, first class postage prepaid, a copy of this Notice, addressed to the tenant, on the _____ day of ____________, 20___.", "Landlord or owner signature: ______________________________");
+    } else signoff.push(`Date: ${longDay(today)}`);
+  }
   const deliveries = tenants.map((lt) => {
     // A notice ending the tenancy goes on paper, served as the law says; the e-mail is a copy.
     const d = kind === "MTM_END" ? { delivers: false, why: "A notice ending the tenancy is delivered on paper, as the law here says; the e-mail is a copy." } : emailDelivery(lease, lt.tenant, kind);
@@ -225,7 +247,10 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
   const serve = kind === "MTM_END" ? PERIODIC[state]?.monthly?.serve : null;
   const paper = serve ? { methods: (serve.methods || []).map((m) => METHOD_LABELS[m] || m), text: serve.text, cite: null } : rules ? { methods: rules.methods.list.map((m) => METHOD_LABELS[m] || m), text: rules.methods.text, cite: rules.methods.cite } : null;
   if (!tenants.length) warnings.push("No tenant is on this lease.");
-  return { kind, title: KINDS[kind].title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper };
+  // A statute's own form carries its own title.
+  const form = kind === "MTM_END" ? PERIODIC[state]?.monthly?.form : null;
+  const title = form === "RI_34_18_56" ? "Notice of Termination of Tenancy (R.I.G.L. 34-18-37)" : form === "CT_47A_23" ? "Notice to Quit Possession or Occupancy" : KINDS[kind].title;
+  return { kind, title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper };
 }
 
 // Send a notice (the one path for every kind): freeze the text, store the PDF,

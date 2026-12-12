@@ -11,7 +11,9 @@
 //   converted    a different rule for a fixed term that went month to month (ND)
 //   dateNamed    DAY_AFTER_PERIOD_END: the notice names the day after (RI)
 //   writing, justCause, content (what the notice must say), printText (wording
-//   printed as is), longer (longer periods in some cases), serve (how it's served).
+//   printed as is), form (the statute's own notice form, filled in by
+//   formalNotices.js: CT_47A_23, RI_34_18_56), longer (longer periods in some
+//   cases), serve (how it's served).
 module.exports = {
   AK: {
     monthly: {
@@ -258,7 +260,7 @@ module.exports = {
         text: "For these tenants the landlord may bring an eviction only for nonpayment, refusal of a fair and equitable rent increase, material noncompliance with the tenant's duties, the rental agreement or rules, permanent removal of the unit from the housing market, or the landlord's good-faith intent to live there (Conn. Gen. Stat. § 47a-23c(b)(1)).",
       },
       content: [
-        "The statutory form: 'I (or we) hereby give you notice that you are to quit possession or occupancy of the... now occupied by you at [address] on or before [date] for the following reason [reason, in the statute's words or similar, e.g. lapse of time]', with the date and place of signing (§ 47a-23(b)).",
+        "The Judicial Branch's right-to-counsel notice, attached to the notice to quit (§ 47a-75(f)(2)). Print it from the Judicial Branch's site and deliver it with the notice.",
       ],
       longer: [],
       serve: {
@@ -272,6 +274,7 @@ module.exports = {
         "at least three days before the termination of the rental agreement or lease, if any, or before the time specified in the notice for the lessee or occupant to quit possession or occupancy",
       url: "https://www.cga.ct.gov/2026/sup/chap_832.htm",
       read: "2026-12-12",
+      form: "CT_47A_23",
     },
   },
   DC: {
@@ -689,9 +692,7 @@ module.exports = {
       fromNextMonth: false,
       writing: true,
       justCause: null,
-      content: [
-        "Language advising the tenant of the right to contest the termination in court (14 M.R.S. § 6002(1)).",
-      ],
+      content: [],
       longer: [],
       serve: {
         methods: ["IN_HAND", "POSTING_AND_MAIL"],
@@ -704,6 +705,7 @@ module.exports = {
         "Tenancies at will must be terminated by either party by a minimum of 30 days' notice ... in writing for that purpose given to the other party",
       url: "https://legislature.maine.gov/statutes/14/title14sec6002.html",
       read: "2026-12-12",
+      printText: ["You have the right to contest this termination in court."],
     },
   },
   MI: {
@@ -1036,9 +1038,7 @@ module.exports = {
       fromNextMonth: false,
       writing: true,
       justCause: null,
-      content: [
-        "A statement telling the tenant about NRS 40.251(2)-(4): a tenant 60 or older or with a physical or mental disability may ask in writing, with proof, to stay 30 more days; a federal, tribal or state worker (or a member of the worker's household) may ask in writing, with proof, to stay through a government shutdown and until 30 days after it ends (NRS 40.251(5)).",
-      ],
+      content: [],
       longer: [
         "Tenant 60 or older or with a physical or mental disability: may ask in writing, with proof, to stay 30 more days; if the landlord refuses, the tenant may ask the court (NRS 40.251(2), (6)).",
         "Federal, tribal or state worker, or a member of the worker's household, during a government shutdown: may ask in writing, with proof, to stay until 30 days after the shutdown ends, and the landlord must allow it (NRS 40.251(3)-(4)).",
@@ -1053,6 +1053,9 @@ module.exports = {
         mailAddsDays: null,
         text: "The notice must be served by a sheriff, a constable, a licensed process server or an attorney's agent, not by the landlord personally: by handing a copy to the tenant; if the tenant is away from home and work, by leaving a copy with a person of suitable age and discretion at either place and mailing a copy to the tenant; if neither place can be found or no such person is there, by posting a copy in a conspicuous place on the property, handing a copy to someone living there if one can be found, and mailing a copy to the tenant at the property (NRS 40.280(1)).",
       },
+      printText: [
+        "If you are 60 years of age or older or have a physical or mental disability, you may ask to stay for 30 more days beyond the date above. To do so, give Landlord a written request with proof of your age or disability (NRS 40.251(2)). If you are a federal, tribal or state worker, or a member of such a worker's household, you may ask to stay while a government shutdown lasts and until 30 days after it ends. To do so, give Landlord a written request with proof that you are such a worker or household member during the shutdown; Landlord must then allow you to stay for that period, except as NRS 118A.315 provides (NRS 40.251(3), (4)).",
+      ],
     },
   },
   NY: {
@@ -1249,9 +1252,7 @@ module.exports = {
       fromNextMonth: false,
       writing: true,
       justCause: null,
-      content: [
-        "A written notice in a form substantially like the statute's Notice of Termination of Tenancy (§ 34-18-56(c)): date of mailing; tenant and premises address; directs the tenant to vacate and deliver control \"on the first day after the end of your current rental period, namely\" (the date); says rent stays due until then, that failing to pay may bring a nonpayment eviction, that failing to vacate may bring an eviction without further notice, and that a defense can be raised at the court hearing; landlord's signature, name and address; and a certificate of first-class mailing (§ 34-18-37(b); § 34-18-56(c)).",
-      ],
+      content: [],
       longer: [],
       text: "Either side ends a month-to-month tenancy by a written notice in a form substantially like the statutory Notice of Termination of Tenancy, delivered at least 30 days before the date named in it. The form names as that date the first day after the end of the current rental period, so the tenancy ends with a rental period and the notice names the next day as the day to hand over the unit. (A foreclosing owner of a residential building needs just cause, § 34-18-38.2.) The statute doesn't say whether a lease may change the period.",
       cite: "R.I. Gen. Laws § 34-18-37(b); § 34-18-56(c); § 34-18-14(b)",
@@ -1265,6 +1266,7 @@ module.exports = {
         text: 'The notice is "delivered"; the Act treats a notice as received when handed over or sent by first-class mail to the place the tenant holds out for notices or, if none, the last known residence (§ 34-18-14(b)), and the statutory form ends with the landlord\'s certificate of first-class mailing (§ 34-18-56(c)).',
       },
       dateNamed: "DAY_AFTER_PERIOD_END",
+      form: "RI_34_18_56",
     },
   },
   SC: {
@@ -1477,9 +1479,7 @@ module.exports = {
       fromNextMonth: false,
       writing: true,
       justCause: null,
-      content: [
-        "The termination date, stated specifically (9 V.S.A. § 4467(f)).",
-      ],
+      content: [],
       longer: [
         "Building being converted to condominiums: the notice rules of 27 V.S.A. chapter 15, subchapter 2 (§ 4467(g)).",
       ],
@@ -1545,9 +1545,7 @@ module.exports = {
       fromNextMonth: false,
       writing: true,
       justCause: null,
-      content: [
-        "In writing, formal or informal, substantially informing the tenant of the intent to end the tenancy and the date it ends (Wis. Stat. § 704.19(4)).",
-      ],
+      content: [],
       longer: [],
       text: "Either side ends a month-to-month tenancy by written notice of at least 28 days, and it can end only at the end of a rental period. The notice must state the intent to end the tenancy and the end date. A notice with a wrong date is valid but takes effect on the first proper date after it; a landlord's notice naming the first day of the next period instead of the last day of this one is valid, and the tenant may stay through the day named. The notice isn't needed where the parties expressly agreed on another way to end the tenancy (proved by clear and convincing evidence). The day notice is given counts as the first day of the notice period.",
       cite: "Wis. Stat. § 704.19(2)-(5), (7); § 704.21(1), (4)-(5)",
