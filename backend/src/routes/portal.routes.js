@@ -10,7 +10,7 @@ const { noticeOpen } = require("../lib/portalView");
 const { repairsView, createRepair, photoUploadUrl, confirmPhoto, photoFile } = require("../lib/portalRepairs");
 const details = require("../lib/portalDetails");
 const { openLink, publicProperty, verifiedEmail, latestConsent } = require("../lib/portal");
-const { notifyLandlordOfTenant } = require("../lib/notifications");
+const { notifyLandlordOfTenant, notifyLeaseTenants } = require("../lib/notifications");
 const { REQUEST_WHAT } = require("../lib/needsAttention");
 
 // The day, for one "updated their details" notification per tenant per day.
@@ -326,6 +326,24 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     if (!out.error) {
       const n = await prisma.tenantNotice.findFirst({ where: { leaseId: found.lease.id, tenantId: found.access.tenantId }, orderBy: { createdAt: "desc" } });
       if (n) await notifyLandlordOfTenant(found.access.tenantId, { kind: "NOTICE_GIVEN", title: (name) => `${name} gave notice to move out.`, leaseId: found.lease.id, link: `/leases/${found.lease.id}#tenant-notices`, dedupeKey: `notice:${n.id}` });
+      // The other tenants on the lease hear it (part 2, 2026-12-11), asked "Are
+      // you moving out too?" when it says everyone is; never a private notice
+      // (a victim protection reason stays between the tenant and the landlord).
+      if (n && !n.private) {
+        const others = await prisma.leaseTenant.findMany({ where: { leaseId: found.lease.id, role: { not: "GUARANTOR" }, leftOn: null, tenantId: { not: found.access.tenantId } }, include: { tenant: true } });
+        if (others.length) {
+          const giver = await prisma.tenant.findUnique({ where: { id: found.access.tenantId } });
+          const who = [giver?.firstName, giver?.lastName].filter(Boolean).join(" ") || "Another tenant on your lease";
+          const day = new Date(n.moveOutOn).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+          await notifyLeaseTenants(
+            found.lease.id,
+            n.everyone
+              ? { kind: "COTENANT_NOTICE_ASK", title: `${who} gave notice that everyone is moving out ${day}: are you moving out too?`, link: (a) => `/portal/rentals/${a.id}#moving-out`, dedupeKey: `notice:${n.id}:others` }
+              : { kind: "COTENANT_NOTICE", title: `${who} gave notice to move out ${day}.`, link: (a) => `/portal/rentals/${a.id}#moving-out`, dedupeKey: `notice:${n.id}:others` },
+            { tenantIds: others.map((o) => o.tenantId) },
+          );
+        }
+      }
     }
     send(res, out, 201);
   });

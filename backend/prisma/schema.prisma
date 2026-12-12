@@ -2369,9 +2369,21 @@ model Delivery {
   status          String
   providerId      String?
   error           String?
+  // What it was (PORTAL_INVITE, NOTIFICATION, SUMMARY, PHONE_ALERT) and who it
+  // was for, so a lease's or tenant's messages can be listed (part 2, 2026-12-11).
+  kind            String?
+  tenantId        String?
+  leaseId         String?
+  // The provider's last delivery event (delivered, bounced, complained), read
+  // back while the app can't receive the provider's callbacks.
+  lastEvent       String?
+  eventAt         DateTime?
+  checkedAt       DateTime?
   createdAt       DateTime @default(now())
 
   @@index([createdAt])
+  @@index([tenantId])
+  @@index([leaseId])
 }
 
 // The daily job's runs (reminders, from part 3, and the summary e-mail), one

@@ -5,8 +5,9 @@
 // E-mail goes through mailer.js, which keeps every message in the development
 // outbox and sends nothing to the person it's for while in development.
 const prisma = require("./prisma");
-const { KINDS, TENANT_GROUPS, TIMINGS, settingKey } = require("./notificationKinds");
+const { KINDS, TENANT_GROUPS, TIMINGS, PHONE_SETTING, settingKey } = require("./notificationKinds");
 const { sendEmail } = require("./mailer");
+const { sendPhoneAlert } = require("./phone");
 
 const appUrl = () => process.env.FRONTEND_URL || "http://localhost:5173";
 
@@ -46,21 +47,39 @@ async function notify({ userId, kind, title, body = null, link = null, propertyI
     if ((await timingFor(userId, kind)) === "IMMEDIATE") {
       const user = await prisma.user.findUnique({ where: { id: userId } });
       if (user?.email) {
-        await sendEmail({ userId, to: user.email, subject: title, text: emailText(n), fromName, replyTo, notificationIds: [n.id] });
+        await sendEmail({ userId, to: user.email, subject: title, text: emailText(n), fromName, replyTo, notificationIds: [n.id], tenantId, leaseId });
         n = await prisma.notification.update({ where: { id: n.id }, data: { emailedAt: new Date() } });
+      }
+      // A landlord's phone alert, for what's set to "Right away" (part 2).
+      if (KINDS[kind].audience !== "TENANT" && (await phoneAlertsOn(userId))) {
+        await sendPhoneAlert({ userId, to: user?.email ? `phone of ${user.email}` : "phone", title, text: n.body || title, link: n.link ? `${appUrl()}${n.link}` : null, notificationIds: [n.id], tenantId, leaseId });
       }
     }
   } catch (e) {
-    console.error("notify: e-mail failed", e);
+    console.error("notify: e-mail or phone alert failed", e);
   }
   return n;
+}
+
+// A landlord's phone alerts: on unless turned off.
+async function phoneAlertsOn(userId) {
+  const row = await prisma.notificationSetting.findUnique({ where: { userId_kind: { userId, kind: PHONE_SETTING } } });
+  return row?.email !== "OFF";
 }
 
 // Tell the tenants on a lease who use the portal (never a guarantor, never
 // someone whose portal access is off). `tenantIds` limits it to some of them.
 // The landlord's name goes on the e-mail ("[Owner] via Steinoak"), with
 // replies to the landlord.
-async function notifyLeaseTenants(leaseId, opts, { tenantIds } = {}) {
+async function notifyLeaseTenants(leaseId, opts, options = {}) {
+  try {
+    return await notifyLeaseTenantsUnsafe(leaseId, opts, options);
+  } catch (e) {
+    console.error("notifyLeaseTenants failed", e);
+    return [];
+  }
+}
+async function notifyLeaseTenantsUnsafe(leaseId, opts, { tenantIds } = {}) {
   const lease = await prisma.lease.findUnique({
     where: { id: leaseId },
     include: {
@@ -89,6 +108,30 @@ async function notifyLeaseTenants(leaseId, opts, { tenantIds } = {}) {
     );
   }
   return out;
+}
+
+// Tell one tenant, through their own portal account, about something that's
+// theirs alone (their repair request, their request to the landlord). Nothing
+// when the access is off. Never throws: a failure here must not undo or fail
+// what the landlord did.
+async function notifyTenantAccess(accessId, opts) {
+  try {
+    const access = await prisma.portalAccess.findUnique({ where: { id: accessId }, include: { tenant: { include: { property: { include: { entity: true } } } } } });
+    if (!access || access.disabledAt) return null;
+    const landlord = await prisma.user.findUnique({ where: { id: access.tenant.userId } });
+    return await notify({
+      ...opts,
+      userId: access.userId,
+      tenantId: access.tenantId,
+      propertyId: access.tenant.propertyId,
+      link: typeof opts.link === "function" ? opts.link(access) : opts.link,
+      fromName: access.tenant.property?.entity?.legalName || landlord?.name || undefined,
+      replyTo: landlord?.email || undefined,
+    });
+  } catch (e) {
+    console.error("notifyTenantAccess failed", e);
+    return null;
+  }
 }
 
 // Tell the landlord about something a tenant did in the portal. `title` may be
@@ -139,8 +182,10 @@ async function newsFor(userId, scope = {}) {
   const where = { userId, seenAt: null, readAt: null, kind: { in: newsKinds } };
   if (scope.propertyId) where.propertyId = scope.propertyId;
   if (scope.leaseId) where.leaseId = scope.leaseId;
-  if (scope.tenantId) where.tenantId = scope.tenantId;
-  if (scope.leaseIds) where.leaseId = { in: scope.leaseIds };
+  // A tenant's rental page: theirs by tenant record, or by lease when one was sent without it.
+  if (scope.tenantId && scope.leaseIds) where.OR = [{ tenantId: scope.tenantId }, { tenantId: null, leaseId: { in: scope.leaseIds } }];
+  else if (scope.tenantId) where.tenantId = scope.tenantId;
+  else if (scope.leaseIds) where.leaseId = { in: scope.leaseIds };
   const rows = await prisma.notification.findMany({ where, orderBy: { createdAt: "desc" }, take: 50 });
   return rows.map(shape);
 }
@@ -153,7 +198,10 @@ async function settingsFor(userId, audience) {
     return Object.entries(TENANT_GROUPS).map(([kind, g]) => ({ kind, label: g.label, on: saved[kind] !== "OFF" }));
   }
   const { landlordSettingKinds } = require("./notificationKinds");
-  return landlordSettingKinds().map((k) => ({ ...k, email: saved[k.kind] || k.default }));
+  return [
+    ...landlordSettingKinds().map((k) => ({ ...k, email: saved[k.kind] || k.default })),
+    { kind: PHONE_SETTING, label: "Also alert my phone for anything set to Right away", on: saved[PHONE_SETTING] !== "OFF" },
+  ];
 }
 
 // { kind, email } for a landlord kind (IMMEDIATE, SUMMARY, OFF), or { kind, on } for a tenant group.
@@ -162,6 +210,9 @@ async function saveSetting(userId, audience, body = {}) {
   let email;
   if (audience === "TENANT") {
     if (!TENANT_GROUPS[kind]) return { error: "Unknown setting" };
+    if (typeof body.on !== "boolean") return { error: "on must be true or false" };
+    email = body.on ? "ON" : "OFF";
+  } else if (kind === PHONE_SETTING) {
     if (typeof body.on !== "boolean") return { error: "on must be true or false" };
     email = body.on ? "ON" : "OFF";
   } else {
@@ -225,9 +276,13 @@ async function runDailyJob(now = new Date(), { force = false } = {}) {
 
 // Locally a timer in the backend (docs/notifications.md); at deploy a scheduled job.
 function startDailyTimer() {
-  const tick = () => runDailyJob().catch((e) => console.error("daily job failed", e));
+  const tick = () => {
+    runDailyJob().catch((e) => console.error("daily job failed", e));
+    // What happened to recent e-mails (bounces), every tick (part 2).
+    require("./deliveryStatus").checkDeliveries().catch((e) => console.error("delivery check failed", e));
+  };
   tick();
   return setInterval(tick, 15 * 60 * 1000);
 }
 
-module.exports = { notify, notifyLeaseTenants, notifyLandlordOfTenant, timingFor, bellFor, markRead, markSeen, newsFor, settingsFor, saveSetting, sendDailySummaries, runDailyJob, startDailyTimer, emailText };
+module.exports = { notify, notifyLeaseTenants, notifyTenantAccess, notifyLandlordOfTenant, timingFor, phoneAlertsOn, bellFor, markRead, markSeen, newsFor, settingsFor, saveSetting, sendDailySummaries, runDailyJob, startDailyTimer, emailText };

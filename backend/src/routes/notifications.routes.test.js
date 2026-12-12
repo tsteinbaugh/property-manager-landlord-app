@@ -124,7 +124,7 @@ describe("notifications", () => {
     // Each also told the landlord once, in the bell; the emergency and the notice by e-mail at once.
     const kinds = (await as("clerk_landlord").get("/api/notifications")).body.items.map((n) => n.kind);
     expect(kinds).toEqual(expect.arrayContaining(["REPAIR_EMERGENCY", "NOTICE_GIVEN", "CHARGE_QUESTION"]));
-    const mail = await prisma.delivery.findMany({ where: { userId: landlord.id }, orderBy: { createdAt: "asc" } });
+    const mail = await prisma.delivery.findMany({ where: { userId: landlord.id, channel: "EMAIL" }, orderBy: { createdAt: "asc" } });
     expect(mail.map((d) => d.subject)).toEqual(["Ana Lopez gave notice to move out.", "Emergency repair request from Ana Lopez: Water heater out."]);
     // Nothing reaches anyone in tests: it stays in the outbox.
     expect(mail.every((d) => d.status === "OUTBOX" && d.toAddress === "landlord@example.com" && !d.sentTo)).toBe(true);
@@ -184,7 +184,7 @@ describe("notifications", () => {
     await as("clerk_ana").put(`/api/portal/rentals/${ana.accessId}/details`).send({ phone: "555-0100" });
     await as("clerk_ana").put(`/api/portal/rentals/${ana.accessId}/details`).send({ phone: "555-0101" });
 
-    const subjects = async () => (await prisma.delivery.findMany({ where: { userId: landlord.id }, orderBy: { createdAt: "asc" } })).map((d) => d.subject);
+    const subjects = async () => (await prisma.delivery.findMany({ where: { userId: landlord.id, channel: "EMAIL" }, orderBy: { createdAt: "asc" } })).map((d) => d.subject);
     // One "updated their details" a day, e-mailed at once; no notice e-mail.
     expect(await subjects()).toEqual(["Ana Lopez updated their details in the portal."]);
 

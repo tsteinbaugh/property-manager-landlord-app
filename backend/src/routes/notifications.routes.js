@@ -64,7 +64,7 @@ function createDevOutboxRoutes() {
 
   router.get("/", async (req, res) => {
     const rows = await prisma.delivery.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
-    res.json({ deliveries: rows, sendsCopies: Boolean(process.env.RESEND_API_KEY && process.env.NOTIFY_DEV_EMAIL), devAddress: process.env.NOTIFY_DEV_EMAIL || null });
+    res.json({ deliveries: rows, sendsCopies: Boolean(process.env.RESEND_API_KEY && process.env.NOTIFY_DEV_EMAIL), devAddress: process.env.NOTIFY_DEV_EMAIL || null, phoneAlerts: Boolean(process.env.NTFY_TOPIC) });
   });
 
   // A notification to yourself, to try the bell, the banner and the e-mail.
@@ -76,6 +76,11 @@ function createDevOutboxRoutes() {
   // Run the daily summary now, whatever the hour.
   router.post("/daily", async (req, res) => {
     res.json(await runDailyJob(new Date(), { force: true }));
+  });
+
+  // Ask the provider now what happened to recent e-mails (bounces).
+  router.post("/check-deliveries", async (req, res) => {
+    res.json(await require("../lib/deliveryStatus").checkDeliveries(new Date()));
   });
 
   return router;

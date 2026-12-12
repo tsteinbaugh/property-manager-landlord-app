@@ -16,10 +16,10 @@ function canSend() {
 // A display name safe for a From header.
 const cleanName = (s) => String(s || "").replace(/[<>"\r\n]/g, "").trim().slice(0, 80);
 
-// { userId, to, subject, text, fromName, replyTo, notificationIds, summary }
-async function sendEmail({ userId = null, to, subject, text, fromName, replyTo, notificationIds = [], summary = false }) {
+// { userId, to, subject, text, fromName, replyTo, notificationIds, summary, kind, tenantId, leaseId }
+async function sendEmail({ userId = null, to, subject, text, fromName, replyTo, notificationIds = [], summary = false, kind = null, tenantId = null, leaseId = null }) {
   const delivery = await prisma.delivery.create({
-    data: { userId, channel: "EMAIL", toAddress: to, subject, text, summary, notificationIds, status: "OUTBOX" },
+    data: { userId, channel: "EMAIL", toAddress: to, subject, text, summary, notificationIds, status: "OUTBOX", kind: kind || (summary ? "SUMMARY" : "NOTIFICATION"), tenantId, leaseId },
   });
   if (!canSend()) return delivery;
   const devTo = process.env.NOTIFY_DEV_EMAIL;

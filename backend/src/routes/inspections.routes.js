@@ -62,6 +62,33 @@ async function tellLandlord(req, inspection, what) {
   });
 }
 
+// The landlord gave the tenants something to do on an inspection, or answered
+// theirs (part 2, 2026-12-11): the household hears it, once the lease and the
+// inspection are ones the tenant sees in the portal.
+async function tellTenants(req, inspection, what) {
+  if (req.portalTenant) return;
+  // Only the landlord's own steps: giving their move-in or move-out for review,
+  // answering the tenant's form, replying on the tenant's answers. The landlord
+  // entering the tenant's part from paper isn't news to the tenant.
+  const landlordsStep = { given: inspection.kind !== "TENANT_FORM", answered: inspection.kind === "TENANT_FORM", replied: inspection.kind !== "TENANT_FORM" }[what];
+  if (!landlordsStep) return;
+  try {
+    const lease = await prisma.lease.findUnique({ where: { id: inspection.leaseId }, include: { property: { select: { state: true } } } });
+    const fresh = await prisma.inspection.findUnique({ where: { id: inspection.id } });
+    if (!lease || !fresh || !shownToTenant(lease) || !tenantSees(fresh, lease.property.state)) return;
+    const name = { MOVE_IN: "move-in inspection", MOVE_OUT: "move-out inspection", TENANT_FORM: "move-in inspection form" }[fresh.kind] || "inspection";
+    const title = {
+      given: `Your landlord gave you the ${name} to review.`,
+      answered: `Your landlord answered your ${name}: see what they added.`,
+      replied: `Your landlord replied on your answers to the ${name}.`,
+    }[what];
+    const { notifyLeaseTenants } = require("../lib/notifications");
+    await notifyLeaseTenants(lease.id, { kind: what === "replied" ? "INSPECTION_REPLIED" : "INSPECTION_GIVEN", title, link: (a) => `/portal/rentals/${a.id}/inspections`, dedupeKey: `inspection:${fresh.id}:${what}` });
+  } catch (e) {
+    console.error("tellTenants failed", e);
+  }
+}
+
 const PORTAL_ROUTES = [
   ["GET", /^\/$/],
   ["GET", /^\/(move-in|move-out|tenant-form)$/],
@@ -547,6 +574,7 @@ function createInspectionsRoutes({ r2 = defaultR2, portal = false } = {}) {
     await markPortal(req, inspection);
     await prisma.inspection.update({ where: { id: inspection.id }, data: { givenForReviewOn: on, ...(req.portalTenant ? { returnedByTenantId: req.portalTenant.id } : {}) } });
     await tellLandlord(req, inspection, "returned");
+    await tellTenants(req, inspection, "given");
     res.json(await reload(inspection));
   });
   // Take it back to change it, while no one has answered.
@@ -695,6 +723,8 @@ function createInspectionsRoutes({ r2 = defaultR2, portal = false } = {}) {
       return res.status(409).json({ error: view.phase === "not-given" ? "Give the inspection for review first." : "Nothing is waiting for an answer." });
     }
     await tellLandlord(req, inspection, view.phase === "response" ? "answered" : "replied on");
+    // The landlord answered the tenant's own form, or replied on the tenant's answers.
+    await tellTenants(req, inspection, view.phase === "response" ? "answered" : "replied");
     res.json(await reload(inspection));
   });
 

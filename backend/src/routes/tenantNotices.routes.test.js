@@ -252,8 +252,8 @@ describe("notice to move out", () => {
     await as("clerk_ana").post("/api/portal/notifications/seen").send({ ids: news.map((x) => x.id) });
     expect(await anaNews()).toEqual([]);
     expect((await as("clerk_ana").get("/api/portal/notifications")).body).toMatchObject({ unread: 1, items: [expect.objectContaining({ title: "Your landlord acknowledged your notice to move out." })] });
-    // Ben gave no notice, so he isn't told.
-    expect((await as("clerk_ben").get("/api/portal/notifications")).body.unread).toBe(0);
+    // Ben gave no notice, so he isn't told the answer; he was only asked whether he's moving out too (part 2).
+    expect((await as("clerk_ben").get("/api/portal/notifications")).body.items.map((x) => x.kind)).toEqual(["COTENANT_NOTICE_ASK"]);
 
     expect((await as("clerk_ben").post(`/api/portal/rentals/${ben.accessId}/requests`).send({ kind: "PAPER_COPY", what: "" })).status).toBe(400);
     expect((await as("clerk_ben").post(`/api/portal/rentals/${ben.accessId}/requests`).send({ kind: "PAPER_COPY", what: "The signed lease (January 1, 2026)" })).status).toBeLessThan(300);

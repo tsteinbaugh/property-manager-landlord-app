@@ -8,6 +8,16 @@ const { applyForwardingParts } = require("../lib/address");
 const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
 
+// A tenant's request from the portal, in their words, for the answer's notification.
+const REQUEST_WHAT_TENANT = {
+  NAME: "your request to change your name",
+  BIRTH_DATE: "your request to change your date of birth",
+  OCCUPANT_ADD: "your request to add someone to the household",
+  OCCUPANT_REMOVE: "your request to remove someone from the household",
+  PET_ADD: "your request to add a pet",
+  PET_REMOVE: "your request to remove a pet",
+};
+
 const REQUIRED_FIELDS = ["firstName", "lastName", "propertyId"];
 
 // What the tenant page loads, and gets back after a save.
@@ -284,6 +294,42 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
     });
   }
 
+  // The portal invite e-mail (part 2, 2026-12-11): the property's portal link,
+  // e-mailed to a tenant on file who isn't connected yet. Kept in the outbox;
+  // while in development only a copy goes to the development address.
+  const invitesFor = async (tenantId) =>
+    (await prisma.delivery.findMany({ where: { tenantId, kind: "PORTAL_INVITE" }, orderBy: { createdAt: "desc" }, take: 10 })).map((d) => ({ id: d.id, to: d.toAddress, at: d.createdAt, status: d.status, lastEvent: d.lastEvent }));
+  router.get("/:id/portal-invites", async (req, res) => {
+    const tenant = await findOwnedTenant(req.params.id, req.currentUser.id);
+    if (!tenant) return res.status(404).json({ error: "Tenant not found" });
+    res.json(await invitesFor(tenant.id));
+  });
+  router.post("/:id/portal-invite", async (req, res) => {
+    const tenant = await prisma.tenant.findUnique({ where: { id: req.params.id }, include: { portalAccess: true, property: { include: { entity: true } } } });
+    if (!tenant || tenant.userId !== req.currentUser.id || tenant.deleted) return res.status(404).json({ error: "Tenant not found" });
+    if (tenant.portalAccess) return res.status(409).json({ error: "This tenant is already connected to the portal." });
+    const email = String(tenant.email || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Add this tenant's e-mail address first." });
+    const { currentLink } = require("../lib/portal");
+    const link = await currentLink(tenant.propertyId);
+    if (!link || !link.active) return res.status(409).json({ error: "Turn on the property's portal link first (the Tenant portal card on the property page)." });
+    if (tenant.property.archived) return res.status(409).json({ error: "This property is archived." });
+    const p = tenant.property;
+    const place = `${p.address1}${p.address2 ? `, ${p.address2}` : ""}, ${p.city}`;
+    const from = p.entity?.legalName || req.currentUser.name || "Your landlord";
+    const url = `${process.env.FRONTEND_URL || "http://localhost:5173"}/join/${link.token}`;
+    const text = [
+      `Hello ${tenant.firstName},`,
+      `${from} invites you to the tenant portal for ${place}. There you can see your lease and what's owed, ask for repairs and send your landlord messages.`,
+      `Make your account with this e-mail address (${email}) so it connects to you:`,
+      url,
+      `If you weren't expecting this, you can ignore it.`,
+    ].join("\n\n");
+    const { sendEmail } = require("../lib/mailer");
+    await sendEmail({ userId: null, to: email, subject: `Your tenant portal for ${place}`, text, fromName: from, replyTo: req.currentUser.email || undefined, kind: "PORTAL_INVITE", tenantId: tenant.id });
+    res.status(201).json(await invitesFor(tenant.id));
+  });
+
   // The landlord's answer to a tenant's request from the portal (a name, birth
   // date, occupant or pet); approving applies it to the Tenant record.
   for (const [path, approve] of [["approve", true], ["decline", false]]) {
@@ -292,6 +338,18 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
       if (!tenant) return res.status(404).json({ error: "Tenant not found" });
       const r = await decideRequest(tenant, req.params.changeId, approve);
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
+      // The tenant hears the answer (part 2, 2026-12-11).
+      const c = await prisma.portalChange.findUnique({ where: { id: req.params.changeId } });
+      if (c?.accessId) {
+        const { notifyTenantAccess } = require("../lib/notifications");
+        const what = REQUEST_WHAT_TENANT[c.kind] || "your request";
+        await notifyTenantAccess(c.accessId, {
+          kind: "REQUEST_ANSWERED",
+          title: c.kind === "PAPER_COPY" ? `Your landlord sent the paper copy you asked for${c.changes?.what ? ` (${c.changes.what})` : ""}.` : `Your landlord ${approve ? "approved" : "declined"} ${what}.`,
+          link: (a) => (c.kind === "PAPER_COPY" ? `/portal/rentals/${a.id}#documents` : `/portal/rentals/${a.id}/details`),
+          dedupeKey: `request:${c.id}`,
+        });
+      }
       res.json(await prisma.tenant.findUnique({ where: { id: tenant.id }, include: TENANT_DETAIL_INCLUDE }));
     });
   }

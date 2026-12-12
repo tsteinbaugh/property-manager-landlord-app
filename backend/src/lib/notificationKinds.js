@@ -24,11 +24,20 @@ const KINDS = {
   INSPECTION_ANSWER: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant answers an inspection or returns a form" },
   PROSPECT_JOINED: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "Someone new connects through a portal link" },
   DETAILS_SAVED: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: false, part: 1, label: "A tenant updates their contact details or plans to move out" },
+  // Part 2: an e-mail the provider couldn't deliver (deliver it on paper).
+  EMAIL_BOUNCED: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "An e-mail to a tenant couldn't be delivered" },
 
   // The tenant: what the landlord does that they should hear about.
   NOTICE_ANSWERED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 1, label: "Your landlord answers your notice to move out" },
   QUESTION_ANSWERED: { audience: "TENANT", category: "UPDATE", email: "SUMMARY", action: false, part: 1, label: "Your landlord answers a question about a charge" },
   DOCUMENT_GIVEN: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 1, label: "Your landlord gives you a document" },
+  // Part 2 (2026-12-11): the rest of what the landlord does that the tenant should hear about.
+  REPAIR_UPDATED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Your repair request's status changes" },
+  REQUEST_ANSWERED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Your landlord answers a request (a change to your details, a paper copy)" },
+  INSPECTION_GIVEN: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 2, label: "Your landlord gives you an inspection or form to review or fill in" },
+  INSPECTION_REPLIED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Your landlord replies on your inspection answers" },
+  COTENANT_NOTICE_ASK: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 2, label: "Another tenant says everyone is moving out" },
+  COTENANT_NOTICE: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Another tenant on your lease gives notice" },
 
   // Development only: the outbox page's "Send me a test notification".
   TEST: { audience: "ANY", category: "UPDATE", email: "IMMEDIATE", action: false, part: 1, label: "Test notification", hidden: true },
@@ -57,6 +66,12 @@ function landlordSettingKinds(maxPart = CURRENT_PART) {
 }
 
 // The build part that's live; kinds from later parts aren't offered in settings yet.
-const CURRENT_PART = 1;
+const CURRENT_PART = 2;
 
-module.exports = { KINDS, TENANT_GROUPS, TIMINGS, CURRENT_PART, settingKey, landlordSettingKinds };
+// A landlord's phone alerts (part 2, 2026-12-11): on or off, for the kinds set
+// to "Right away". Stored as a NotificationSetting with this kind ("ON"/"OFF").
+// In development they go to Taylor's phone through ntfy (lib/phone.js); texts
+// to tenants wait for their consent and a texting provider.
+const PHONE_SETTING = "PHONE_ALERTS";
+
+module.exports = { KINDS, TENANT_GROUPS, TIMINGS, CURRENT_PART, PHONE_SETTING, settingKey, landlordSettingKinds };

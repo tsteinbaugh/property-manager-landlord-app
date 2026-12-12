@@ -114,6 +114,15 @@ function createBasicsRoutes({ r2 = defaultR2, portal = false } = {}) {
     if (!isDay(on)) return res.status(400).json({ error: "on must be a date (YYYY-MM-DD)" });
     if (on > serverToday()) return res.status(400).json({ error: "The day it was given can't be in the future." });
     await prisma.moveInBasicsForm.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id, givenOn: new Date(on) }, update: { givenOn: new Date(on) } });
+    // The household hears it once the lease is one they see (part 2, 2026-12-11).
+    if (!req.portalTenant) {
+      const { shownToTenant } = require("../lib/portalView");
+      const full = await prisma.lease.findUnique({ where: { id: lease.id } });
+      if (full && shownToTenant(full)) {
+        const { notifyLeaseTenants } = require("../lib/notifications");
+        await notifyLeaseTenants(lease.id, { kind: "INSPECTION_GIVEN", title: "Your landlord gave you the move-in basics form: say whether the water, power, heat and the rest work.", link: (a) => `/portal/rentals/${a.id}/inspections`, dedupeKey: `basics:${lease.id}:given` });
+      }
+    }
     await send(req, res, lease);
   });
 

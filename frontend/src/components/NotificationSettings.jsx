@@ -7,7 +7,8 @@ const TIMING_LABEL = { IMMEDIATE: "Right away", SUMMARY: "In the daily summary",
 
 // E-mail settings (docs/notifications.md, "Settings"; 2026-12-11). The
 // landlord picks, for each kind, an e-mail right away, the daily summary or
-// none; the tenant turns e-mail on or off for updates and for reminders.
+// none, and turns phone alerts for "Right away" on or off (part 2); the
+// tenant turns e-mail on or off for updates and for reminders.
 // Everything still lists in the bell either way.
 export default function NotificationSettings({ audience = "LANDLORD" }) {
   const api = useApi();
@@ -43,9 +44,9 @@ export default function NotificationSettings({ audience = "LANDLORD" }) {
         {settings.map((s) => (
           <li key={s.kind} className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <span className="text-stone-800">{s.label}</span>
-            {audience === "TENANT" ? (
+            {audience === "TENANT" || s.on !== undefined ? (
               <div className="flex items-center gap-2">
-                <span className="text-stone-500">E-mail me</span>
+                {audience === "TENANT" && <span className="text-stone-500">E-mail me</span>}
                 <YesNo value={s.on} onChange={(v) => v !== null && save({ kind: s.kind, on: v })} />
               </div>
             ) : (
@@ -66,7 +67,7 @@ export default function NotificationSettings({ audience = "LANDLORD" }) {
       </ul>
       {import.meta.env.DEV && audience === "LANDLORD" && (
         <p className="text-xs text-stone-500">
-          Development: every e-mail is kept in the <Link to="/dev/outbox" className="font-medium text-emerald-800 hover:underline">outbox</Link> and never sent to the person it's for.
+          Development: every e-mail and phone alert is kept in the <Link to="/dev/outbox" className="font-medium text-emerald-800 hover:underline">outbox</Link> and never sent to the person it's for.
         </p>
       )}
     </div>

@@ -271,7 +271,8 @@ async function rentalView(access) {
     // Needs attention (docs/notifications.md, 2026-12-11; "What needs you" before).
     needsAttention: {
       todo: await tenantTodo(views, property.state),
-      news: await newsFor(access.userId, { leaseIds: views.map((v) => v.id) }),
+      // This rental is one tenant record: its notifications, lease or not (part 2: a repair update has no lease).
+      news: await newsFor(access.userId, { tenantId: access.tenantId, leaseIds: views.map((v) => v.id) }),
     },
     // The tenant's own requests for paper copies (2026-12-10).
     paperCopies: (await prisma.portalChange.findMany({ where: { tenantId: tenant.id, kind: "PAPER_COPY" }, orderBy: { createdAt: "desc" } })).map((c) => ({ what: c.changes?.what, status: c.status, at: c.createdAt, decidedAt: c.decidedAt })),

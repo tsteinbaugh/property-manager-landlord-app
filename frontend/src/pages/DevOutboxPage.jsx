@@ -3,12 +3,16 @@ import { useApi } from "../hooks/useApi";
 import { CardFrame, PageHeader, secondaryButton } from "../components/PageSections";
 
 const STATUS = { OUTBOX: "Kept here only", SENT: "Copy sent", FAILED: "Copy failed" };
+const CHANNEL = { EMAIL: "E-mail", PHONE: "Phone alert" };
+const KIND = { PORTAL_INVITE: "portal invite", SUMMARY: "daily summary" };
+const EVENT = { delivered: "delivered", bounced: "bounced", complained: "marked as spam", delivery_delayed: "delayed" };
 const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 // Development only (docs/notifications.md, principle 4; 2026-12-11): every
-// e-mail the app would have sent, with its text. Nothing goes to the person it
-// is for; with RESEND_API_KEY and NOTIFY_DEV_EMAIL set, a copy goes to the
-// development address.
+// e-mail and phone alert the app would have sent, with its text. Nothing goes
+// to the person it is for; with RESEND_API_KEY and NOTIFY_DEV_EMAIL set, a copy
+// of each e-mail goes to the development address, and with NTFY_TOPIC each
+// phone alert goes to Taylor's phone (part 2).
 export default function DevOutboxPage() {
   const api = useApi();
   const [data, setData] = useState(null);
@@ -42,7 +46,7 @@ export default function DevOutboxPage() {
         subtitle={
           data
             ? data.sendsCopies
-              ? `Every e-mail is kept here, and a copy goes to ${data.devAddress}. Nothing is sent to the person it's for.`
+              ? `Every e-mail is kept here, and a copy goes to ${data.devAddress}.${data.phoneAlerts ? " Phone alerts go to your phone through ntfy." : ""} Nothing is sent to the person it's for.`
               : "Every e-mail is kept here. Nothing is sent anywhere (no RESEND_API_KEY and NOTIFY_DEV_EMAIL in backend/.env)."
             : ""
         }
@@ -53,6 +57,9 @@ export default function DevOutboxPage() {
             </button>
             <button type="button" disabled={busy} onClick={() => run("/api/dev/outbox/daily")} className={secondaryButton}>
               Send the daily summary now
+            </button>
+            <button type="button" disabled={busy} onClick={() => run("/api/dev/outbox/check-deliveries")} className={secondaryButton}>
+              Check for bounces now
             </button>
           </div>
         }
@@ -70,8 +77,9 @@ export default function DevOutboxPage() {
                 <button type="button" onClick={() => setOpen(open === d.id ? null : d.id)} className="block w-full text-left">
                   <span className="block font-medium text-stone-900">{d.subject}</span>
                   <span className="block text-xs text-stone-500">
-                    For {d.toAddress} · {when(d.createdAt)} · {STATUS[d.status] || d.status}
-                    {d.summary ? " · daily summary" : ""}
+                    {CHANNEL[d.channel] || d.channel} · For {d.toAddress} · {when(d.createdAt)} · {STATUS[d.status] || d.status}
+                    {KIND[d.kind] ? ` · ${KIND[d.kind]}` : ""}
+                    {d.lastEvent ? ` · ${EVENT[d.lastEvent] || d.lastEvent}` : ""}
                     {d.error ? ` · ${d.error}` : ""}
                   </span>
                 </button>

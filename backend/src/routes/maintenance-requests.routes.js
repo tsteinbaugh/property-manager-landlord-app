@@ -203,6 +203,19 @@ router.put("/:id", async (req, res) => {
     include: includeStatusChanges,
   });
 
+  // A request from the portal: its tenant hears the new status (part 2, 2026-12-11),
+  // in the portal's words. Each status change once.
+  if (statusChanged && existing.portalAccessId && !existing.deleted) {
+    const { notifyTenantAccess } = require("../lib/notifications");
+    const WORD = { OPEN: "received", IN_PROGRESS: "being worked on", CLOSED: "done" };
+    await notifyTenantAccess(existing.portalAccessId, {
+      kind: "REPAIR_UPDATED",
+      title: `Your repair request "${existing.title}" is ${WORD[data.status] || data.status.toLowerCase()}.`,
+      link: (a) => `/portal/rentals/${a.id}/repairs`,
+      dedupeKey: `repair:${existing.id}:${request.statusChanges?.[request.statusChanges.length - 1]?.id || data.status}`,
+    });
+  }
+
   res.json(withCharge(request));
 });
 

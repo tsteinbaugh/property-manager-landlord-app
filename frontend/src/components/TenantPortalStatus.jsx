@@ -85,6 +85,25 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
   const [target, setTarget] = useState("");
   const [error, setError] = useState(null);
   const canMerge = Boolean(tenant.fromPortal && a && !tenant.deleted);
+  // The portal invite e-mail (part 2, 2026-12-11), while they aren't connected.
+  const [invites, setInvites] = useState([]);
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    if (a || tenant.deleted) return;
+    api.get(`/api/tenants/${tenant.id}/portal-invites`).then(setInvites).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant.id, Boolean(a)]);
+  async function invite() {
+    setError(null);
+    setSending(true);
+    try {
+      setInvites(await api.post(`/api/tenants/${tenant.id}/portal-invite`));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSending(false);
+    }
+  }
 
   useEffect(() => {
     if (!canMerge) return;
@@ -134,7 +153,30 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
   return (
     <CardFrame id="portal" title="Tenant portal" alwaysEditable>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</p>}
-      {!a && <p className="text-stone-600">Not connected. They connect by following the property's portal link (the Tenant portal card on the property page) with the e-mail address you have for them.</p>}
+      {!a && (
+        <div className="space-y-2">
+          <p className="text-stone-600">Not connected. They connect by following the property's portal link (the Tenant portal card on the property page) with the e-mail address you have for them.</p>
+          {!tenant.deleted && (
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" onClick={invite} disabled={sending || !tenant.email} className={secondaryButton}>
+                {sending ? "Sending..." : invites.length ? "E-mail the invite again" : "E-mail them the portal link"}
+              </button>
+              {!tenant.email && <span className="text-xs text-stone-500">Add their e-mail address first.</span>}
+            </div>
+          )}
+          {invites.length > 0 && (
+            <ul className="space-y-0.5 text-xs text-stone-500">
+              {invites.map((i) => (
+                <li key={i.id} className="[overflow-wrap:anywhere]">
+                  Invite e-mailed to {i.to} on {day(i.at)}
+                  {i.lastEvent === "bounced" ? ": it bounced, so check the address" : i.lastEvent === "delivered" ? ": delivered" : ""}
+                  {i.status === "FAILED" ? ": sending failed" : ""}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {a && (
         <div className="space-y-2">
           <p className="text-stone-800 [overflow-wrap:anywhere]">

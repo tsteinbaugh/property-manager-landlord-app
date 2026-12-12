@@ -108,7 +108,7 @@ export default function TenantPortalCard({ api, property, readOnly }) {
                     </button>
                   )}
                 </div>
-                <p className="text-xs text-stone-500">The app doesn't e-mail invitations yet: paste the message into a text or e-mail.</p>
+                <p className="text-xs text-stone-500">To e-mail it to a tenant already on file, use "E-mail them the portal link" on their page. For anyone else, paste the message into a text or e-mail.</p>
               </div>
             </div>
           )}
