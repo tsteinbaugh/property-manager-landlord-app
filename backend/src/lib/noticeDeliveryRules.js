@@ -1166,10 +1166,10 @@ module.exports = {
     },
     "email": {
       "status": "BY_AGREEMENT",
-      "agreement": "SEPARATE_SIGNED",
+      "agreement": "LEASE_TERM",
       "paperOnRequest": true,
       "proof": false,
-      "text": "E-mail counts only where both sides agreed to deal electronically, judged by conduct, not a lease recital alone; a separate signed e-mail agreement is the safe course. The tenant may refuse later and must be able to keep the record. A notice with a set method goes that way.",
+      "text": "E-mail counts only where both sides agreed to deal electronically, judged by conduct, not a lease recital alone: use the e-mail notices clause and actually deal with each other by e-mail. The tenant may refuse later and must be able to keep the record. A notice with a set method goes that way.",
       "cite": "Minn. Stat. ch. 325L",
       "quote": "a writing requirement is met only if the tenant can retain the record at receipt"
     },

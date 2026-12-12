@@ -17,6 +17,7 @@ const { TENANT_DOCUMENT_BY_ID } = require("./tenantDocuments");
 const { tenantFormRequired } = require("./inspectionResponses");
 const { newsFor } = require("./notifications");
 
+const { tenantEmailNotice } = require("./emailNotices");
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const num = (d) => (d == null ? null : Number(d));
 const text = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -251,6 +252,14 @@ async function leaseView(lease, tenantId) {
 }
 
 // The whole rental page for one PortalAccess.
+// The lease formal notices by e-mail are about (2026-12-11, lib/emailNotices.js):
+// the newest signed one this tenant is still on, started or not.
+async function currentEmailLease(tenantId, today = new Date()) {
+  const l = (await tenantLeases(tenantId)).find((x) => signedOrOlder(x) && !x.leftOn && ["ACTIVE", "MONTH_TO_MONTH"].includes(x.status) && (x.status === "MONTH_TO_MONTH" || !x.endDate || new Date(x.endDate) >= new Date(day(today))));
+  if (!l) return null;
+  return prisma.lease.findUnique({ where: { id: l.id }, include: { property: true, emailNoticeAnswers: { orderBy: { at: "asc" } } } });
+}
+
 async function rentalView(access) {
   const tenant = access.tenant;
   const property = await prisma.property.findUnique({ where: { id: tenant.propertyId }, include: { entity: true } });
@@ -264,6 +273,8 @@ async function rentalView(access) {
   // Someone with no lease to see yet (a prospect) gets the address only.
   if (leases.length === 0) return base;
   const current = leases.find((l) => isCurrent(l));
+  const emailLease = await currentEmailLease(tenant.id);
+  const emailAsk = emailLease ? tenantEmailNotice(emailLease, tenant.id) : null;
   const views = [];
   for (const l of leases) views.push(await leaseView(l, tenant.id));
   return {
@@ -271,10 +282,12 @@ async function rentalView(access) {
     // Needs attention (docs/notifications.md, 2026-12-11; "What needs you" before).
     needsAttention: {
       // Reminders (part 3): rent, move-in, move-out, renter's insurance.
-      todo: [...(await tenantTodo(views, property.state)), ...(await require("./tenantReminders").tenantReminderTodo({ ...access, tenant }))],
+      todo: [...(await tenantTodo(views, property.state)), ...(await require("./tenantReminders").tenantReminderTodo({ ...access, tenant })), ...emailTodo(emailAsk, emailLease)],
       // This rental is one tenant record: its notifications, lease or not (part 2: a repair update has no lease).
       news: await newsFor(access.userId, { tenantId: access.tenantId, leaseIds: views.map((v) => v.id) }),
     },
+    // Formal notices by e-mail (2026-12-11): the question, where the law needs the tenant's answer or lets them ask for paper.
+    emailNotices: emailAsk && { ...emailAsk, leaseId: emailLease.id, email: tenant.email || null },
     // The tenant's own requests for paper copies (2026-12-10).
     paperCopies: (await prisma.portalChange.findMany({ where: { tenantId: tenant.id, kind: "PAPER_COPY" }, orderBy: { createdAt: "desc" } })).map((c) => ({ what: c.changes?.what, status: c.status, at: c.createdAt, decidedAt: c.decidedAt })),
     landlordName: property.entity?.legalName || null,
@@ -323,6 +336,14 @@ async function tenantTodo(views, state) {
   return out;
 }
 
+// A To do item until the tenant answers, where their own consent is needed.
+function emailTodo(ask, lease) {
+  if (!ask || ask.mode !== "CONSENT") return [];
+  if (!ask.latest) return [{ key: `email-notices:${lease.id}`, kind: "EMAIL_NOTICES", leaseId: lease.id, text: "Your landlord asks whether you agree to receive notices by e-mail. Answer under Notices by e-mail." }];
+  if (ask.latest.agreed && ask.confirmReply && !ask.latest.confirmedAt) return [{ key: `email-notices-confirm:${lease.id}`, kind: "EMAIL_NOTICES", leaseId: lease.id, text: "To finish agreeing to notices by e-mail, open the test notice and enter its code." }];
+  return [];
+}
+
 // The R2 key behind a file the tenant asks for, or null when it isn't theirs.
 async function fileFor(access, kind, id) {
   const leases = await tenantLeases(access.tenantId);
@@ -356,4 +377,4 @@ async function fileFor(access, kind, id) {
   return null;
 }
 
-module.exports = { rentalView, leaseView, fileFor, isCurrent, noticeOpen, tenantLeases, shownToTenant };
+module.exports = { currentEmailLease, rentalView, leaseView, fileFor, isCurrent, noticeOpen, tenantLeases, shownToTenant };

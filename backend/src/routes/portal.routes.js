@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 // The tenant's side of the tenant portal (docs/tenant-portal.md, 2026-12-08).
 // Everything here reads only through the signed-in person's own PortalAccess
 // rows: a tenant never reaches another tenant's or another landlord's records.
@@ -12,6 +13,8 @@ const details = require("../lib/portalDetails");
 const { openLink, publicProperty, verifiedEmail, latestConsent } = require("../lib/portal");
 const { notifyLandlordOfTenant, notifyLeaseTenants } = require("../lib/notifications");
 const { REQUEST_WHAT } = require("../lib/needsAttention");
+const { tenantEmailNotice, latestAnswers } = require("../lib/emailNotices");
+const { currentEmailLease } = require("../lib/portalView");
 
 // The day, for one "updated their details" notification per tenant per day.
 const today = () => new Date().toISOString().slice(0, 10);
@@ -361,6 +364,60 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
   router.post("/rentals/:accessId/rent-reminders/start", async (req, res) => {
     const access = await ownAccess(req, res);
     if (access) await answer(res, access)(await details.restartRentReminders(access));
+  });
+
+  // Formal notices by e-mail (2026-12-11, lib/emailNotices.js): the tenant's
+  // answer on their current lease, where the law needs it or lets them ask for
+  // paper. { agreed } true agrees (after the disclosures shown), false
+  // refuses, withdraws or asks for paper. The landlord is told each time.
+  router.post("/rentals/:accessId/email-notices", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const { agreed } = req.body || {};
+    if (typeof agreed !== "boolean") return res.status(400).json({ error: "agreed must be true or false" });
+    const lease = await currentEmailLease(access.tenantId);
+    const ask = lease && tenantEmailNotice(lease, access.tenantId);
+    if (!ask) return res.status(409).json({ error: "Your lease doesn't use e-mail for notices." });
+    if (agreed && !access.tenant.email) return res.status(400).json({ error: "Add your e-mail address under My details first." });
+    if (ask.latest && ask.latest.agreed === agreed) return res.json(await rentalView(access));
+    // Where the tenant confirms they can open what will be sent, a test notice (a PDF) carries a code.
+    const confirmCode = agreed && ask.confirmReply ? String(crypto.randomInt(100000, 1000000)) : null;
+    await prisma.emailNoticeAnswer.create({ data: { leaseId: lease.id, tenantId: access.tenantId, agreed, source: "PORTAL", email: access.tenant.email || null, shown: agreed ? ask.disclosures : null, confirmedAt: agreed && !ask.confirmReply ? new Date() : null, confirmCode } });
+    const what = ask.mode === "CONSENT" ? (agreed ? "agreed to receive notices by e-mail" : ask.latest?.agreed ? "withdrew their consent to notices by e-mail; send notices on paper" : "said no to notices by e-mail; send notices on paper") : agreed ? "agreed to receive notices by e-mail again" : "asked for notices on paper instead of e-mail";
+    await notifyLandlordOfTenant(access.tenantId, { kind: "EMAIL_NOTICE_ANSWER", title: (name) => `${name} ${what}.`, dedupeKey: `email-notice:${access.tenantId}:${Date.now()}`, leaseId: lease.id, link: `/leases/${lease.id}#notices` });
+    res.json(await rentalView(access));
+  });
+
+  // The test notice: a PDF with the code the tenant enters to confirm they can open notices.
+  router.get("/rentals/:accessId/email-notices/test-notice", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const lease = await currentEmailLease(access.tenantId);
+    const latest = lease && latestAnswers(lease.emailNoticeAnswers)[access.tenantId];
+    if (!latest?.agreed || !latest.confirmCode || latest.confirmedAt) return res.status(404).json({ error: "No test notice to open" });
+    const PDFDocument = require("pdfkit");
+    const doc = new PDFDocument({ size: "LETTER", margin: 72 });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", 'inline; filename="test-notice.pdf"');
+    doc.pipe(res);
+    doc.fontSize(16).text("Test notice", { underline: false });
+    doc.moveDown().fontSize(12).text("This is a test of how your landlord's notices will reach you. Nothing in it needs action.");
+    doc.moveDown().text("Your confirmation code:");
+    doc.moveDown(0.5).fontSize(28).text(latest.confirmCode);
+    doc.moveDown().fontSize(12).text("Enter this code in the tenant portal, under Notices by e-mail, to finish agreeing to notices by e-mail.");
+    doc.end();
+  });
+
+  router.post("/rentals/:accessId/email-notices/confirm", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const lease = await currentEmailLease(access.tenantId);
+    const latest = lease && latestAnswers(lease.emailNoticeAnswers)[access.tenantId];
+    if (!latest?.agreed || !latest.confirmCode || latest.confirmedAt) return res.status(409).json({ error: "There's nothing to confirm." });
+    if (String(req.body?.code || "").trim() !== latest.confirmCode) return res.status(400).json({ error: "That code doesn't match the test notice. Open it again and check the code." });
+    await prisma.emailNoticeAnswer.update({ where: { id: latest.id }, data: { confirmedAt: new Date() } });
+    await notifyLandlordOfTenant(access.tenantId, { kind: "EMAIL_NOTICE_ANSWER", title: (name) => `${name} confirmed they can open notices sent by e-mail.`, dedupeKey: `email-notice-confirm:${latest.id}`, leaseId: lease.id, link: `/leases/${lease.id}#notices` });
+    res.json(await rentalView(access));
   });
 
   router.delete("/rentals/:accessId/requests/:changeId", async (req, res) => {

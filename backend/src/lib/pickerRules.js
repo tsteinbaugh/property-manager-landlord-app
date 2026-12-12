@@ -2146,6 +2146,11 @@ const withAnswer = (id, answer, why) => {
 for (const id of AUTO_RENEWAL) withAnswer(id, RENEWS, "when the lease doesn't renew automatically");
 for (const id of ENDS_ON_LAST_DAY) withAnswer(id, ENDS, "when the lease renews automatically");
 
+// "Will you and the tenants send notices to each other by e-mail?" (2026-12-11,
+// lib/emailNotices.js): a No hides each place's e-mail notice clause.
+const { EMAIL_CLAUSE_IDS } = require("./emailNoticeAgreements");
+for (const id of EMAIL_CLAUSE_IDS) withAnswer(id, { fact: "lease.emailNotices", op: "eq", value: true }, "when you and the tenants won't send notices by e-mail");
+
 // The provided clauses in `templates` that this lease's answers rule out.
 function hiddenTemplates(templates, ctx) {
   const strict = { ...ctx, strictCheckboxes: true };

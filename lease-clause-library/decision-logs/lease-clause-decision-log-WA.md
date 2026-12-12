@@ -2183,3 +2183,8 @@ The renewal and month-to-month research read this place's statutes against offic
 - Long text laid out for reading: 214 education rows and 21 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
 
 ---
+
+## 2026-12-11: e-mail notice agreement (notifications part 4)
+
+For the lease page's "Will you and the tenants send notices to each other by e-mail?" (`docs/notifications.md`, "E-mail notice agreement"; per-place delivery rules in `backend/src/lib/noticeDeliveryRules.js`), drafted by Claude Code from the statute reads in `~/notice-delivery-research/` (reads-1.md, reads-2.md, drafting-notes.md) and merged with `merge-delta.py`:
+- New row `electronic-notice-wa` (E-mail Notices), VERIFIED 2026-12-11; controlling sections and quotes in its notes.

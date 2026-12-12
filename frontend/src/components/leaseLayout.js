@@ -159,6 +159,8 @@ export const SECTIONS = [
       // The property's rules, read-only (Taylor, 2026-11-28); changed on the property page.
       { kind: "propertyRules" },
       { kind: "notices", blanks: ["Notice address"], ids: ["noticeAddress"] },
+      // Formal notices by e-mail (2026-12-11): changes at any stage.
+      { kind: "emailNotices" },
       { kind: "fields", anchor: "notice-periods", title: "Notice periods", ids: ["entryNoticeHours", "escalationNoticeDays", "ruleChangeNoticeDays", "surrenderNoticeDays", "monthToMonthNotice", "periodicNoticeDays", "tenantMonthlyNoticeDays", "weeklyTenancyNoticeDays", "tenantWeeklyNoticeDays"] },
     ],
   },
@@ -170,7 +172,8 @@ export const SECTIONS = [
     title: "Lease document",
     cards: [{ kind: "document" }, { kind: "fields", anchor: "notes", title: "Notes", core: ["notes"], alwaysEditable: true }],
   },
-  // Changes after signing (Taylor, 2026-12-04); shows once the lease is signed.
+  // Changes after signing (Taylor, 2026-12-04); shows once the lease is signed,
+  // or earlier for an e-mail notices addendum (2026-12-11).
   { key: "addenda", title: "Addenda", cards: [{ kind: "addenda" }] },
   // How and when the tenancy ended, and the settlement (Taylor, 2026-12-01); shows once the lease has started.
   // Move-in and move-out inspections (Taylor, 2026-12-03); the move-out one shows with the Move-out section.

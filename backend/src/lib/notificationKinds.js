@@ -41,6 +41,8 @@ const KINDS = {
   ANNUAL_REPORT_DUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "An owner's annual report is due within 60 days" },
   MAINTENANCE_DUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "Scheduled maintenance is due within a week" },
   SPARE_FLOORING_OUT: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "Spare flooring has run out" },
+  // Formal notices by e-mail (2026-12-11, lib/emailNotices.js): a tenant's answer changes how you must deliver.
+  EMAIL_NOTICE_ANSWER: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: false, part: 3, label: "A tenant agrees to notices by e-mail, withdraws, or asks for paper" },
   // Part 2: an e-mail the provider couldn't deliver (deliver it on paper).
   EMAIL_BOUNCED: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "An e-mail to a tenant couldn't be delivered" },
 

@@ -356,10 +356,12 @@ model Tenant {
   pets                 Pet[]
   vehicles             Vehicle[]
 
+  emailNoticeAnswers EmailNoticeAnswer[]
+  // Notifications part 3 (Taylor, 2026-12-10/11): rent reminders off for this tenant: the landlord's switch, or the tenant's request to stop, approved.
+  rentRemindersOff   Boolean             @default(false)
+
   @@index([userId])
   @@index([propertyId])
-  // Notifications part 3 (Taylor, 2026-12-10/11): rent reminders off for this tenant: the landlord's switch, or the tenant's request to stop, approved.
-  rentRemindersOff Boolean @default(false)
 }
 
 enum TenantDocumentCategory {
@@ -515,11 +517,17 @@ model Lease {
   // repair (Taylor, 2026-12-05).
   maintenanceCharges MaintenanceRequest[]  @relation("MaintenanceCharge")
 
+  emailNoticeAnswers EmailNoticeAnswer[]
+  // Notifications part 3 (Taylor, 2026-12-10/11): the landlord turned rent reminders off for this lease.
+  // Will the landlord and tenants send notices to each other by e-mail? (2026-12-11,
+  // lib/emailNotices.js) A Yes/No that starts blank, kept off `facts` so it can
+  // change on a signed lease (where it starts an e-mail notices addendum).
+  emailNotices Boolean?
+  rentRemindersOff   Boolean             @default(false)
+
   @@index([userId])
   @@index([propertyId])
   @@index([renewsLeaseId])
-  // Notifications part 3 (Taylor, 2026-12-10/11): the landlord turned rent reminders off for this lease.
-  rentRemindersOff Boolean @default(false)
 }
 
 // The landlord's personal clause library — scoped by userId only, not
@@ -2373,15 +2381,15 @@ model NotificationSetting {
 // only to the development address (NOTIFY_DEV_EMAIL), which `sentTo` records.
 // status: OUTBOX (kept, not sent anywhere), SENT (the copy was sent), FAILED.
 model Delivery {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   userId          String?
-  channel         String   @default("EMAIL")
+  channel         String    @default("EMAIL")
   toAddress       String
   sentTo          String?
   subject         String
   text            String
-  summary         Boolean  @default(false)
-  notificationIds Json     @default("[]")
+  summary         Boolean   @default(false)
+  notificationIds Json      @default("[]")
   status          String
   providerId      String?
   error           String?
@@ -2395,7 +2403,7 @@ model Delivery {
   lastEvent       String?
   eventAt         DateTime?
   checkedAt       DateTime?
-  createdAt       DateTime @default(now())
+  createdAt       DateTime  @default(now())
 
   @@index([createdAt])
   @@index([tenantId])
@@ -2424,4 +2432,34 @@ model ReminderDone {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, key])
+}
+
+// Each tenant's answer on formal notices by e-mail (Taylor, 2026-12-11;
+// lib/emailNotices.js): where the law needs the tenant's own consent, or lets
+// the tenant ask for paper instead. Every answer is kept; the latest counts.
+// `agreed` false is a refusal, a withdrawal or "send my notices on paper".
+// `source` PORTAL (the tenant answered) or PAPER (the landlord recorded a
+// signed paper answer, `documentKey` its copy).
+model EmailNoticeAnswer {
+  id               String    @id @default(cuid())
+  leaseId          String
+  tenantId         String
+  agreed           Boolean
+  source           String
+  email            String?
+  // The disclosures shown before a portal answer (each place's list).
+  shown            Json?
+  // Michigan: consent counts only once the tenant replies to the confirming e-mail.
+  confirmedAt      DateTime?
+  // The code in the test notice the tenant opens to confirm (where `confirmReply`).
+  confirmCode      String?
+  documentKey      String?
+  documentFileName String?
+  createdById      String?
+  at               DateTime  @default(now())
+
+  lease  Lease  @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([leaseId, tenantId])
 }

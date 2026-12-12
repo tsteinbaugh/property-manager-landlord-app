@@ -48,10 +48,13 @@ const ANSWER_PICKS = [
   { topic: "smart-access", fact: "property.smartLock", warning: "The property has a smart lock, but the lease has no clause on it.", added: "Added because the property has a smart lock." },
   { topic: "tenant-portal", fact: "account.offersTenantPortal", warning: "You offer a tenant portal, but the lease has no portal clause.", added: "Added because you offer a tenant portal." },
   { topic: "tenant-employee-housing", fact: "lease.tenantIsEmployee", warning: "The tenant is your employee, but the lease has no employee housing clause.", added: "Added because the tenant is your employee and lives there through the job." },
+  // Each place's e-mail notice clause (2026-12-11, lib/emailNotices.js); a separate addendum isn't picked here.
+  // A shared clause is picked only in the places whose agreement names it (Mississippi has its own).
+  { topic: "email-notices", ids: require("./emailNoticeAgreements").EMAIL_CLAUSE_IDS, onlyIn: (id) => Object.entries(require("./emailNoticeAgreements").AGREEMENTS).filter(([, a]) => a.clause === id).map(([st]) => st), fact: "lease.emailNotices", warning: "You and the tenants will send notices by e-mail, but the lease has no e-mail notices clause.", added: "Added because you and the tenants will send notices by e-mail." },
   { topic: "utility-transfer", fact: "property.utility.electric.whoPays", warning: "The tenant pays a utility directly, but the lease has no clause on putting it in their name.", added: "Added because the tenant pays a utility directly." },
 ];
 const answerPickIds = (pick) =>
-  Object.keys(PICKER_RULES).filter((id) => CLAUSE_RESEARCH_METADATA[id]?.topicKey === pick.topic && (!pick.fact || JSON.stringify(PICKER_RULES[id].condition).includes(`"${pick.fact}"`)));
+  pick.ids ? pick.ids.filter((id) => PICKER_RULES[id]) : Object.keys(PICKER_RULES).filter((id) => CLAUSE_RESEARCH_METADATA[id]?.topicKey === pick.topic && (!pick.fact || JSON.stringify(PICKER_RULES[id].condition).includes(`"${pick.fact}"`)));
 const ANSWER_PICK_IDS = Object.fromEntries(ANSWER_PICKS.map((p) => [p.topic, answerPickIds(p)]));
 
 const PICKED_RULES = {
@@ -100,7 +103,7 @@ const PICKED_RULES = {
   ...Object.fromEntries(LATE_FEE.map((id) => [id, { condition: PICKER_RULES[id].condition, warning: "This lease charges a late fee, but has no late fee clause.", added: "Added because the lease charges a late fee." }])),
   ...Object.fromEntries(
     ANSWER_PICKS.flatMap((p) =>
-      ANSWER_PICK_IDS[p.topic].map((id) => [id, { condition: p.condition || PICKER_RULES[id].condition, unless: p.unless, warning: p.warning, added: p.added }]),
+      ANSWER_PICK_IDS[p.topic].map((id) => [id, { condition: p.condition || PICKER_RULES[id].condition, unless: p.unless, warning: p.warning, added: p.added, onlyIn: p.onlyIn ? p.onlyIn(id) : null }]),
     ),
   ),
 };
@@ -114,6 +117,7 @@ function picked(templateId, ctx) {
 function pickedState(templateId, ctx) {
   const rule = PICKED_RULES[templateId];
   if (!rule) return null;
+  if (rule.onlyIn && ctx?.property?.state && !rule.onlyIn.includes(ctx.property.state)) return null;
   if (rule.unless && evaluate(rule.unless, ctx || {}) === true) return false;
   return evaluate(rule.condition, ctx || {});
 }

@@ -1882,6 +1882,18 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   }
   // Rent reminders to this lease's tenants on or off (part 3, 2026-12-11): { on }.
   // Not a lease term, so a locked or signed lease takes it too.
+  // "Will you and the tenants send notices to each other by e-mail?" (2026-12-11,
+  // lib/emailNotices.js): saves at any stage; a draft's clauses follow it.
+  router.put("/:id/email-notices", async (req, res) => {
+    const lease = await ownedLease(req, res);
+    if (!lease) return;
+    const on = req.body?.on;
+    if (on !== null && typeof on !== "boolean") return res.status(400).json({ error: "on must be true, false or blank" });
+    await prisma.lease.update({ where: { id: lease.id }, data: { emailNotices: on } });
+    await syncDraftClauses(lease.id, req.currentUser.id);
+    res.json({ emailNotices: on });
+  });
+
   router.put("/:id/rent-reminders", async (req, res) => {
     const lease = await ownedLease(req, res);
     if (!lease) return;

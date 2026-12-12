@@ -9816,7 +9816,7 @@ const CLAUSE_TEMPLATES = [
     id: "electronic-notice-ma",
     title: "E-mail Notices",
     group: "Notices & General",
-    states: ["MA", "CT", "RI", "NH", "ME", "VT", "AK", "LA", "AR", "MS", "DC", "PR", "GU", "VI", "AS", "MP", "KS", "GA"],
+    states: ["MA", "CT", "RI", "NH", "ME", "VT", "AK", "LA", "AR", "MS", "DC", "PR", "GU", "VI", "AS", "MP", "KS", "GA", "AL", "NC"],
     tag: "RECOMMENDED",
     bodyText:
       "Landlord and Tenant agree that either may send the other routine communications, and any notice that neither this Lease nor applicable law requires to be delivered in a particular way, by e-mail to the address the other provides for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to any notice to Tenant of nonpayment, default, termination, eviction or the right to cure, or to any other written notice to Tenant that applicable law requires to be delivered in a particular way; Landlord will deliver those as applicable law requires and may also send an e-mail copy. Either party may stop using e-mail under this Section at any time by written notice to the other.",
@@ -23085,6 +23085,124 @@ const CLAUSE_TEMPLATES = [
     tag: "RECOMMENDED",
     bodyText:
       "AUTOMATIC RENEWAL - THIS LEASE RENEWS ITSELF UNLESS EITHER OF US STOPS IT. At the end of the Term, this Lease will renew automatically {{renewal_period_type}} on the same terms, unless either Landlord or Tenant gives the other written notice of non-renewal at least {{renewal_notice_days}} days before the end of the then-current term. Tenant may also give that notice by {{renewal_cancel_method}}. At least 15 days before that deadline, Landlord will send Tenant a written reminder stating that this Lease will renew, the length of the renewal, the Rent for it, and how to give notice of non-renewal. Rent during any renewal term will be the Rent then in effect unless Landlord has given Tenant written notice of a change at least {{renewal_notice_days}} days before the renewal begins. If this Lease renews for a further fixed term, neither party may end it during that term by a 30-day notice. Landlord will charge Tenant no fee or penalty for giving notice of non-renewal. If Landlord makes a material change to these renewal terms, Landlord will tell Tenant in writing before the change takes effect, and how Tenant may give notice of non-renewal. By signing this Lease, Tenant agrees to these renewal terms, and Landlord will give Tenant a copy of the signed Lease to keep. Landlord will not use any renewal, renewal-election or move-out form to add terms that are not in this Lease.",
+  },
+  // Notices & General
+  {
+    id: "electronic-notice-co",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["CO"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a notice of a rent increase, a notice of a change in a fee or another term that Landlord may make under this Lease, and a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy or not renewing this Lease; a notice to vacate, a demand for compliance or possession, or any other notice or demand that may start an eviction; a notice of default, eviction or the right to cure; a notice about the cancellation or termination of utility service; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-id",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["ID"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a written notice of a rent increase, a notice of a change in another term of a month-to-month tenancy, and a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy or not renewing this Lease; a three-day notice or any other notice that may start an eviction; any notice the law requires to be sent by certified mail; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-nj",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["NJ"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice to quit or any other notice ending the tenancy; a notice of a rent increase; a notice proposing changes to the terms of this Lease at its end; a notice to cease, a demand for Rent or possession, or any other notice that may lead to removal; a notice of default, eviction or the right to cure; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-wa",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["WA"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy or not continuing it; a notice of a rent increase or of a new or higher recurring charge; a pay or vacate notice, a comply or vacate notice, or any other notice that may start an eviction; any notice the law requires to be served personally, by leaving it with a person at the Premises, by posting, or by mail; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-il",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["IL"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a notice of a rent increase that does not end the tenancy and a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy or demanding possession; a demand for Rent; a notice of default; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-ky",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["KY"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a notice of a rent increase that does not end the tenancy and a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. A notice sent by e-mail under this Section is received when it comes to the recipient's attention. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy or not renewing this Lease; a notice that Tenant must pay Rent or leave, a notice of noncompliance, or any other notice that may end the tenancy or start an eviction; a notice of default; any notice the law requires to be sent by certified or registered mail; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-sd",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["SD"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a written notice changing the terms of a month-to-month tenancy, including the Rent, and a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending a tenancy at will or any other notice ending the tenancy or not renewing this Lease; a notice to quit or any other notice that may start an eviction; any court paper; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-mn",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["MN"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord and Tenant agree to send each other the notices this Section covers by e-mail, to the address each gives for that purpose: Tenant: {{tenant_email}}; Landlord: {{landlord_email}}. Landlord may send Tenant by e-mail a notice of a rent increase that does not end the tenancy and a statement of Rent and other charges owed, and either party may send the other routine communications and any notice that neither this Lease nor applicable law requires to be delivered in a particular way. Tenant may also send Landlord any notice under this Lease or applicable law by e-mail to Landlord's address above. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\nThis Section does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy or not renewing this Lease; the notice required before an eviction case for nonpayment of Rent; a notice about automatic renewal of this Lease; a notice about the sale of property left behind; and any other notice to Tenant that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Section is not a demand for payment or possession.\n\nEither party may stop receiving notices by e-mail under this Section, or change its e-mail address, at any time by written notice to the other; notices will then be delivered by another method this Lease allows. This Section controls over the Notices Section to the extent they differ.",
+  },
+  {
+    id: "electronic-notice-ne",
+    title: "E-mail Notices",
+    group: "Notices & General",
+    states: ["NE"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Landlord agrees to receive notices and documents from Tenant under this Lease and applicable law by e-mail at {{landlord_email}}.\n\nLandlord will deliver notices and documents to a Tenant by electronic means only if that Tenant separately consents to electronic delivery after receiving the statements the law requires, and only while that consent is in effect. Consenting is each Tenant's own choice: it is not part of this Lease and is not a condition of entering into or renewing it. A Tenant who consents may withdraw the consent, or update the e-mail address, at any time without any condition or consequence, and may have any notice or document delivered on paper by mail.\n\nWhen Landlord posts a notice or document to an online portal, Landlord will also send separate notice of the posting by e-mail to the address at which Tenant consented to receive notices. Landlord will not send an electronic record in a form that keeps Tenant from printing or storing it.",
+  },
+  {
+    id: "electronic-notice-addendum-or",
+    title: "E-mail Notices Addendum",
+    group: "Notices & General",
+    states: ["OR"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "This Addendum is part of the Lease.\n\nTHIS IS AN IMPORTANT NOTICE ABOUT YOUR RIGHTS REGARDING RECEIPT OF WRITTEN NOTICES. By signing this addendum, you agree to receive written notices from your landlord by e-mail. This may include important legal notices, including rent increase and tenancy termination notices. Failure to read or respond to a written notice could result in you losing your housing or being unaware of a change in rent. Signing this addendum is voluntary. Only agree to service of written notices electronically if you check your e-mail regularly.\n\n1. E-mail addresses. Landlord agrees to send e-mail from, and to receive e-mail at, this address: {{landlord_email}}. Tenant agrees to send e-mail from, and to receive e-mail at, this address: {{tenant_email}}.\n\n2. Written notices by e-mail. Where the Lease or Oregon law requires a written notice, Landlord and Tenant may serve it on each other by e-mail between the addresses above. A written notice ending the tenancy that is sent by e-mail will also be sent by first class mail. This Addendum does not change the delivery the law requires for any notice that Oregon law sets apart from its general rules for serving written notices; those will be delivered as the law requires and may also be sent by e-mail.\n\n3. Ending or changing. Landlord or Tenant may end the service of written notice by e-mail, or change its e-mail address for receipt of written notice, by giving the other no less than three days' written notice.\n\n4. When signed. Landlord and Tenant sign this Addendum after the tenancy began and Tenant moved into the Premises.",
+  },
+  {
+    id: "electronic-notice-addendum-az",
+    title: "E-mail Notices Addendum",
+    group: "Notices & General",
+    states: ["AZ"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "This Addendum is part of the Lease. By signing it, Tenant separately and expressly agrees that the notices listed below may be given by electronic means, in the manner stated below. Signing it is voluntary and is not a condition of the Lease.\n\n1. What may be sent by e-mail. Landlord may send Tenant by e-mail a notice of a rent increase or of another change that does not end the tenancy, a statement of Rent and other charges owed, routine communications, and any other notice that neither the Lease nor applicable law requires to be delivered in a particular way. Tenant may send Landlord any notice under the Lease or applicable law by e-mail.\n\n2. Manner. Notices under this Addendum are sent by e-mail, in the message or as an attachment, to the recipient's address below, in a form the recipient can print and store. Landlord's e-mail address: {{landlord_email}}. Tenant's e-mail address: {{tenant_email}}.\n\n3. Changes and withdrawal. Tenant agrees to tell Landlord, on paper or by e-mail, of any change in Tenant's e-mail address and of any withdrawal of Tenant's agreement to electronic notices. Tenant may at any time ask that all future notices be sent on paper; that does not affect notices already sent by e-mail.\n\n4. What this Addendum does not cover. This Addendum does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy; a notice of noncompliance or nonpayment that may end the tenancy; a notice of default, eviction or the right to cure; and any other notice that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Addendum is not a demand for payment or possession.",
+  },
+  {
+    id: "electronic-notice-addendum-pa",
+    title: "E-mail Notices Addendum",
+    group: "Notices & General",
+    states: ["PA"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "This Addendum is part of the Lease. By signing it, Tenant separately and expressly acknowledges and agrees that the parts of the Lease transaction listed below will be conducted by electronic means, in the manner stated below. Signing it is voluntary and is not a condition of the Lease.\n\n1. Parts conducted by e-mail. Landlord may send Tenant by e-mail a notice of a rent increase or of another change that does not end the tenancy, a statement of Rent and other charges owed, routine communications, and any other notice that neither the Lease nor applicable law requires to be delivered in a particular way. Tenant may send Landlord any notice under the Lease or applicable law by e-mail.\n\n2. Manner. Notices under this Addendum are sent by e-mail, in the message or as an attachment, to the recipient's address below, in a form the recipient can print and store. Landlord's e-mail address: {{landlord_email}}. Tenant's e-mail address: {{tenant_email}}. Each party will tell the other in writing of any change in its address.\n\n3. Stopping. Either party may refuse to receive later notices by e-mail at any time by written notice to the other; notices will then be delivered by another method the Lease allows. Paying Rent electronically does not by itself change this Addendum.\n\n4. What this Addendum does not cover. This Addendum does not apply to, and e-mail does not replace the delivery the law requires for: a notice to quit or any other notice ending the tenancy; a notice of default, eviction or the right to cure; and any other notice that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy. A statement of charges owed sent under this Addendum is not a demand for payment or possession.",
+  },
+  {
+    id: "electronic-notice-addendum-hi",
+    title: "E-mail Notices Addendum",
+    group: "Notices & General",
+    states: ["HI"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "This Addendum is part of the Lease. It is a separate and optional agreement, and its primary purpose is to let Landlord and Tenant send each other notices by e-mail. The Lease is not conditioned on Tenant signing it.\n\n1. E-mail addresses. Tenant: {{tenant_email}}. Landlord: {{landlord_email}}. Each party will tell the other in writing of any change in its address.\n\n2. What may be sent by e-mail. Landlord may send Tenant by e-mail a written notice of a rent increase, a notice of another change that does not end the tenancy, routine communications, and any other notice that neither the Lease nor applicable law requires to be delivered in a particular way. Tenant may send Landlord any notice under the Lease or applicable law by e-mail. The sender will not send an e-mail in a form that keeps the recipient from printing or storing it.\n\n3. What this Addendum does not cover. This Addendum does not apply to, and e-mail does not replace the delivery the law requires for: a notice ending the tenancy; a notice of nonpayment, default, eviction or the right to cure; a utility shutoff notice; and any other notice that applicable law requires to be delivered in a particular way. Landlord will deliver those as applicable law requires and may also send an e-mail copy.\n\n4. Stopping. Either party may refuse to receive later notices by e-mail at any time by written notice to the other; notices will then be delivered by another method the Lease allows.",
   },
 ];
 

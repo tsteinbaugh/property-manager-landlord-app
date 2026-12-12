@@ -214,6 +214,8 @@ const DERIVED = {
     const d = new Date(lease.endDate);
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)).getUTCDate() !== (lease.rentDueDay || 1);
   },
+  // Notices by e-mail (2026-12-11, lib/emailNotices.js): a Lease column, not a lease question.
+  "lease.emailNotices": ({ lease }) => (typeof lease?.emailNotices === "boolean" ? lease.emailNotices : null),
   "lease.petPolicy": ({ lease }) => (typeof lease?.petPolicy === "boolean" ? lease.petPolicy : null),
   // Whether the lease's tenants have pets (Taylor, 2026-11-29): true if any
   // tenant does, false only when every tenant answered No.

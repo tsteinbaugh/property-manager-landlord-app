@@ -1,6 +1,6 @@
 const { CLAUSE_TEMPLATES } = require("./clauseTemplates");
 const { hiddenTemplates } = require("./pickerRules");
-const { picked, pickedState, ANSWER_PICK_IDS } = require("./pickedClauses");
+const { picked, pickedState, ANSWER_PICK_IDS, PICKED_RULES } = require("./pickedClauses");
 
 // Answers that add a Recommended or Optional clause, like Pets and Smoking
 // (Taylor, 2026-11-30): a Yes picks the clause, a No hides it, and an
@@ -20,7 +20,7 @@ describe("answers that pick a clause", () => {
   it("never picks two clauses of one topic in one place, except DC's two snow clauses", () => {
     for (const [topic, ids] of Object.entries(ANSWER_PICK_IDS)) {
       const perState = {};
-      for (const id of ids) for (const s of byId[id].states) (perState[s] = perState[s] || []).push(id);
+      for (const id of ids) for (const s of byId[id].states) if (!PICKED_RULES[id].onlyIn || PICKED_RULES[id].onlyIn.includes(s)) (perState[s] = perState[s] || []).push(id);
       for (const [s, list] of Object.entries(perState)) {
         if (topic === "snow-removal" && s === "DC") continue;
         if (topic === "security-deposit-return" && s === "TN") continue; // split by county

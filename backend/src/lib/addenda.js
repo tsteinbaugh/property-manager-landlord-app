@@ -39,6 +39,11 @@ const KINDS = {
   // 2026-12-06; lib/victimNotice.js): the tenant's notice, recorded, never
   // signed or printed. Offered only where the place's rule is built.
   VICTIM_NOTICE: { label: "A tenant leaves under a victim protection law", heading: "Victim-Survivor Notice", recordOnly: true },
+  // Where the law wants a separate signed agreement for notices by e-mail
+  // (Taylor, 2026-12-11; lib/emailNotices.js): the place's addendum from the
+  // library, signed with the lease or after it. Offered only where it exists,
+  // once the lease page's "send notices by e-mail?" is Yes.
+  EMAIL_NOTICES: { label: "Notices by e-mail", heading: "E-mail Notices Addendum", anyStage: true },
 };
 
 // The kinds offered on a lease in `state`.
@@ -47,7 +52,16 @@ const KINDS = {
 // Move-out card's "Tenant used a legal right" (Taylor, 2026-12-06).
 const livingTenants = (lease) => othersWhoStay(lease, null);
 // Where the law ends the lease for every tenant (allLeave), it's always the Move-out card.
-const kindsFor = (state, lease = null) => Object.entries(KINDS).filter(([key]) => key !== "VICTIM_NOTICE" || (victimRule(state) && !victimRule(state).allLeave && (!lease || livingTenants(lease).length > 1)));
+const kindsFor = (state, lease = null) =>
+  Object.entries(KINDS).filter(([key]) =>
+    key === "VICTIM_NOTICE" ? victimRule(state) && !victimRule(state).allLeave && (!lease || livingTenants(lease).length > 1)
+    : key === "EMAIL_NOTICES" ? Boolean(lease && emailAddendumTemplate(state, lease)) && lease.emailNotices === true
+    : true);
+// The place's e-mail notices addendum in the library, or null.
+function emailAddendumTemplate(state, lease = null) {
+  const id = require("./emailNotices").addendumTemplateId(state, lease);
+  return id ? require("./clauseTemplates").CLAUSE_TEMPLATES.find((t) => t.id === id) || null : null;
+}
 // Whether the Move-out card offers the victim option: the only tenant (or
 // every tenant, where the law ends the lease for all), where the rule is built.
 const victimOnMoveOut = (state, lease) => Boolean(victimRule(state)) && (victimRule(state).allLeave ? livingTenants(lease).length >= 1 : livingTenants(lease).length === 1);
@@ -123,6 +137,7 @@ const FIELDS = {
     ["collectionsNoticeSentOn", "date"],
     ["notes", "text"],
   ],
+  EMAIL_NOTICES: [],
   CUSTOM: [
     ["title", "line"],
     ["effectiveDate", "date"],
@@ -517,6 +532,19 @@ function victimNoticeProblems({ addendum, lease, securityHeld = null }) {
 }
 
 // Every problem with an addendum, for the page and before its PDF.
+// Oregon (ORS 90.155(1)(d)(C)): signed only after the tenancy begins and the
+// tenant has moved in, so it waits for the lease's start date (hold, not refuse).
+// Every tenant needs an e-mail address for it to name.
+function emailNoticesProblems(addendum, lease) {
+  const hold = [];
+  const today = new Date().toISOString().slice(0, 10);
+  if (lease.property?.state === "OR" && (lease.stage !== "SIGNED" || !lease.startDate || ymd(lease.startDate) > today)) hold.push("Oregon lets this addendum be signed only after the tenancy begins and the tenant has moved in. Lock it for signing once they have.");
+  const missing = parties(lease.leaseTenants || []).filter((lt) => lt.role !== "GUARANTOR" && !lt.tenant?.email).map((lt) => fullName(lt.tenant || {}));
+  if (missing.length) hold.push(`Add an e-mail address for ${list(missing)} on their tenant page first.`);
+  if (!lease.property?.entity?.contactEmail) hold.push("Add the owner's contact e-mail on the owner's page first.");
+  return { refuse: [], warn: [], hold };
+}
+
 function addendumProblems(ctx) {
   const { addendum, lease } = ctx;
   if (addendum.kind === "VICTIM_NOTICE") return victimNoticeProblems(ctx);
@@ -529,6 +557,7 @@ function addendumProblems(ctx) {
   }
   if (addendum.kind === "REFUND_SPLIT") return refundSplitProblems(addendum, lease);
   if (addendum.kind === "EARLY_POSSESSION") return earlyPossessionProblems(addendum, lease, ctx.others || []);
+  if (addendum.kind === "EMAIL_NOTICES") return emailNoticesProblems(addendum, lease);
   return { refuse: [], warn: [] };
 }
 
@@ -575,8 +604,33 @@ function renderVictimNotice({ addendum, lease }) {
   return { title: `${KINDS.VICTIM_NOTICE.heading} (your record only)`, intro: `Recorded under ${rule.law || "the law"}. This record isn't signed or printed, and nothing in it is shared.`, paragraphs, closing: "", landlord: null, signers: [], address: null };
 }
 
+// The place's e-mail notices addendum, its blanks filled from the lease.
+function renderEmailNotices({ addendum, lease, entity }) {
+  const property = lease.property || {};
+  // The place's addendum, or its e-mail notice clause (added to a lease already locked or signed).
+  const setup = require("./emailNotices").emailNoticeSetup(property.state);
+  const rowId = setup?.addendumId || setup?.clauseIds?.[0];
+  const tmpl = rowId ? require("./clauseTemplates").CLAUSE_TEMPLATES.find((t) => t.id === rowId) || null : null;
+  const signers = parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ name: fullName(lt.tenant || {}), role: lt.role, email: lt.tenant?.email || null }));
+  const landlord = entity?.legalName || "Landlord";
+  const address = [[property.address1, property.address2].filter(Boolean).join(", "), [property.city, [property.state, property.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
+  const values = {
+    landlord_name: entity?.legalName,
+    landlord_email: entity?.contactEmail,
+    tenant_email: signers.map((s) => s.email).filter(Boolean).join(", ") || null,
+    tenant_names: list(signers.map((s) => s.name)),
+    property_address: address,
+  };
+  const body = (tmpl?.bodyText || "________").replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/g, (m, k) => values[k] || "________");
+  const title = `Addendum ${addendum.number}: ${tmpl?.title || KINDS.EMAIL_NOTICES.heading}`;
+  const intro = `This Addendum ${addendum.number} is to the Residential Lease Agreement between ${landlord} ("Landlord") and ${list(signers.map((s) => s.name)) || "Tenant"} ("Tenant") for ${address || "the Property"}, which ${lease.startDate ? `begins or began on ${longDate(lease.startDate)}` : "is dated below"} (the "Lease"). Each Tenant's e-mail address: ${signers.map((s) => `${s.name}, ${s.email || "________"}`).join("; ")}.`;
+  const paragraphs = body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return { title, intro, paragraphs, closing: "Except as this Addendum says, the Lease stays the same.", landlord, signers: parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => ({ name: fullName(lt.tenant || {}), role: lt.role })), address };
+}
+
 function renderAddendum({ addendum, lease, entity, newTenant = null }) {
   if (addendum.kind === "VICTIM_NOTICE") return renderVictimNotice({ addendum, lease });
+  if (addendum.kind === "EMAIL_NOTICES") return renderEmailNotices({ addendum, lease, entity });
   const t = addendum.terms || {};
   const property = lease.property || {};
   // Everyone still bound by the lease signs; a joining tenant signs too.

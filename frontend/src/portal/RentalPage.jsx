@@ -28,6 +28,7 @@ function Card({ title, id, children }) {
 const TODO_LINK = {
   INSPECTION: (accessId) => ({ link: `/portal/rentals/${accessId}/inspections`, linkLabel: "Open inspections" }),
   NOTICE: (accessId) => ({ link: `/portal/rentals/${accessId}#moving-out`, linkLabel: "Go to Moving out" }),
+  EMAIL_NOTICES: (accessId) => ({ link: `/portal/rentals/${accessId}#email-notices`, linkLabel: "Answer" }),
 };
 
 // "Question this charge" (part 6, 2026-12-09): the questions already asked
@@ -229,6 +230,7 @@ export default function RentalPage() {
         </>
       )}
       {consent !== undefined && <ConsentCard accessId={accessId} consent={consent} onChange={setConsent} />}
+      {r.emailNotices && <EmailNoticesCard accessId={accessId} ask={r.emailNotices} onChange={setR} />}
       {r.leases.length > 0 && (
         <p className="px-1 text-sm text-stone-600">
           Coming to the portal: paying and signing online. Until then, contact the landlord directly.
@@ -269,6 +271,124 @@ function ConsentCard({ accessId, consent, onChange }) {
         </p>
       )}
     </Card>
+  );
+}
+
+// Formal notices by e-mail (2026-12-11): where the law needs the tenant's own
+// consent (after its disclosures), or lets the tenant ask for paper instead.
+function EmailNoticesCard({ accessId, ask, onChange }) {
+  const api = useApi();
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  async function answer(agreed) {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await api.post(`/api/portal/rentals/${accessId}/email-notices`, { agreed }));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const latest = ask.latest;
+  const button = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
+  return (
+    <Card id="email-notices" title="Notices by e-mail">
+      {error && <p className="text-red-700">{error}</p>}
+      {ask.mode === "CONSENT" ? (
+        <>
+          <p className="text-stone-700">Your landlord asks whether you agree to receive notices under your lease by e-mail{ask.email ? `, at ${ask.email}` : ""}. You don't have to agree; without it, notices come on paper.</p>
+          {ask.disclosures.length > 0 && (
+            <div className="space-y-1">
+              <p className="font-medium text-stone-700">Before you answer</p>
+              <ul className="list-disc space-y-1 pl-5 text-stone-700">
+                {ask.disclosures.map((d, i) => (
+                  <li key={i}>{d}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {latest?.agreed ? (
+            <div className="space-y-2">
+              <p className="text-stone-700">You agreed on {formatLocalDay(latest.at)}.</p>
+              {ask.confirmReply && !latest.confirmedAt && <ConfirmTestNotice accessId={accessId} onChange={onChange} />}
+              <button type="button" disabled={busy} className={button} onClick={() => answer(false)}>
+                Withdraw: send my notices on paper
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {latest && <p className="text-stone-700">You said no on {formatLocalDay(latest.at)}; notices come on paper.</p>}
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={busy || !ask.email} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50" onClick={() => answer(true)}>
+                  I agree to notices by e-mail
+                </button>
+                {!latest && (
+                  <button type="button" disabled={busy} className={button} onClick={() => answer(false)}>
+                    No, send them on paper
+                  </button>
+                )}
+              </div>
+              {!ask.email && <p className="text-amber-700">Add your e-mail address under My details first.</p>}
+            </div>
+          )}
+        </>
+      ) : latest?.agreed === false ? (
+        <div className="space-y-2">
+          <p className="text-stone-700">You asked for notices on paper on {formatLocalDay(latest.at)}.</p>
+          <button type="button" disabled={busy} className={button} onClick={() => answer(true)}>
+            Go back to e-mail
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-stone-700">Your lease lets you and your landlord send notices by e-mail{ask.email ? `, to you at ${ask.email}` : ""}. You may ask for notices on paper instead at any time.</p>
+          <button type="button" disabled={busy} className={button} onClick={() => answer(false)}>
+            Send my notices on paper instead
+          </button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+// The last step where the law asks for it: open a test notice (a PDF) and enter its code.
+function ConfirmTestNotice({ accessId, onChange }) {
+  const api = useApi();
+  const [code, setCode] = useState("");
+  const [error, setError] = useState(null);
+  async function open() {
+    setError(null);
+    try {
+      const blob = await api.blob(`/api/portal/rentals/${accessId}/email-notices/test-notice`);
+      window.open(URL.createObjectURL(blob), "_blank", "noopener,noreferrer");
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  async function confirm() {
+    setError(null);
+    try {
+      onChange(await api.post(`/api/portal/rentals/${accessId}/email-notices/confirm`, { code }));
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  return (
+    <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+      <p className="text-amber-800">One more step: open the test notice and enter the code it shows. That shows you can open notices in the form they'll come in.</p>
+      {error && <p className="text-red-700">{error}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={open} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+          Open the test notice
+        </button>
+        <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" aria-label="Code" className="w-28 rounded-lg border border-stone-300 px-3 py-1.5 text-sm" />
+        <button type="button" disabled={!code.trim()} onClick={confirm} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+          Confirm
+        </button>
+      </div>
+    </div>
   );
 }
 

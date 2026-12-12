@@ -28,5 +28,12 @@ export function createApiClient(getToken) {
     put: (path, body) => request(getToken, path, { method: "PUT", body }),
     patch: (path, body) => request(getToken, path, { method: "PATCH", body }),
     del: (path) => request(getToken, path, { method: "DELETE" }),
+    // A file the server makes on the fly (a test notice PDF), as a blob.
+    blob: async (path) => {
+      const token = await getToken();
+      const res = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Request failed with status ${res.status}`);
+      return res.blob();
+    },
   };
 }

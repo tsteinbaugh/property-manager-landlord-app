@@ -30,6 +30,7 @@ const EDUCATION = {
   REFUND_SPLIT: ["security-deposit-return"],
   ADD_TENANT: ["cotenant-add", "cotenant-deposit-share"],
   RELEASE_TENANT: ["cotenant-release", "cotenant-deposit-share"],
+  EMAIL_NOTICES: ["notice-delivery-methods"],
   VICTIM_NOTICE: ["dv-lease-termination", "dv-qualifying-documents", "dv-confidentiality", "dv-deposit-timing", "dv-lockchange"],
   CUSTOM: [],
 };
@@ -121,6 +122,8 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const state = lease.property?.state;
     return {
       canAdd: lease.stage === "SIGNED",
+      // The e-mail notices addendum may be signed with the lease (2026-12-11).
+      canAddEmailNotices: kindsFor(state, lease).some(([k]) => k === "EMAIL_NOTICES") && !lease.addenda.some((a) => a.kind === "EMAIL_NOTICES" && a.stage !== "SIGNED"),
       kinds: kindsFor(state, lease).map(([key, k]) => ({ key, label: k.label })),
       // The place's victim protection rule, for the notice's questions.
       // Each route's version too (variants: the law's second routes), picked by the notice's answer.
@@ -159,11 +162,13 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     // A victim protection notice: on the Addenda card while others stay, from
     // the Move-out card for the only tenant (who is then filled in).
     const soleVictim = kind === "VICTIM_NOTICE" && victimOnMoveOut(lease.property?.state, lease);
+    if (kind === "EMAIL_NOTICES" && !kindsFor(lease.property?.state, lease).some(([k]) => k === kind)) return res.status(400).json({ error: "Answer Yes to \"Will you and the tenants send notices to each other by e-mail?\" under Where notices go first." });
     if (!soleVictim && !kindsFor(lease.property?.state, lease).some(([k]) => k === kind)) {
       return res.status(400).json({ error: kind === "VICTIM_NOTICE" && victimRule(lease.property?.state) ? "No tenant is left on this lease to give the notice." : "This place's victim protection rules aren't in the app yet; use the Move-out card's \"Tenant used a legal right\"." });
     }
     // The only tenant's notice goes with the Move-out card, which records any lease's move-out.
-    if (lease.stage !== "SIGNED" && !soleVictim) return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
+    if (kind === "EMAIL_NOTICES" && lease.addenda.some((a) => a.kind === "EMAIL_NOTICES" && a.stage !== "SIGNED")) return res.status(409).json({ error: "This lease's e-mail notices addendum is already started." });
+    if (lease.stage !== "SIGNED" && !soleVictim && !KINDS[kind].anyStage) return res.status(409).json({ error: "An addendum changes a signed lease. Until the lease is signed, change the lease itself." });
     if (soleVictim && lease.addenda.some((a) => a.kind === "VICTIM_NOTICE" && a.stage === "DRAFT")) return res.status(409).json({ error: "The tenant's notice is already started on the Move-out card." });
     // A record (never signed or shown to anyone) takes no addendum number, so
     // the addenda the tenants see aren't numbered around it.
@@ -252,7 +257,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const a = findAddendum(lease, req, res);
     if (!a) return;
     if (a.stage !== "DRAFT") return res.status(409).json({ error: "This addendum is already locked." });
-    if (lease.stage !== "SIGNED") return res.status(409).json({ error: "An addendum changes a signed lease. Sign the lease first." });
+    if (lease.stage !== "SIGNED" && !KINDS[a.kind]?.anyStage) return res.status(409).json({ error: "An addendum changes a signed lease. Sign the lease first." });
     const hold = pdfHold(a, lease);
     if (hold) return res.status(409).json({ error: hold });
     const lockedAt = new Date();

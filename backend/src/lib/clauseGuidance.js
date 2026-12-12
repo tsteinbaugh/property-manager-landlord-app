@@ -893,7 +893,7 @@ const CLAUSE_GUIDANCE = {
   "cannabis-cultivation-ma": {"education": {"MA": ["edu-cannabis-lease-limits-ma"]}},
   "tenant-caused-damage-ma": {"education": {"MA": ["edu-tenant-caused-damage-scope-ma"]}},
   "casualty-termination-ma": {"education": {"MA": ["edu-no-disaster-tenancy-rule-ma", "edu-casualty-clause-limits-ma"]}},
-  "electronic-notice-ma": {"education": {"ME": ["edu-notice-delivery-me"], "DC": ["edu-notice-delivery-methods-dc"], "PR": ["edu-notice-delivery-methods-pr", "edu-agreed-notice-methods-pr"], "LA": ["edu-notice-delivery-la"], "VT": ["edu-notice-delivery-vt"], "AR": ["edu-notice-delivery-ar"], "KS": ["edu-notice-delivery-methods-ks"], "RI": ["edu-notice-delivery-methods-ri"], "AS": ["edu-notice-delivery-methods-as"], "VI": ["edu-notice-delivery-methods-vi"], "NH": ["edu-notice-delivery-methods-nh"], "GU": ["edu-notice-delivery-gu", "edu-actual-notice-method-gu"], "AK": ["edu-notice-delivery-methods-ak"], "MS": ["edu-notice-delivery-ms"], "MA": ["edu-notice-delivery-ma"], "MP": ["edu-notice-delivery-methods-mp", "edu-actual-notice-method-mp"], "CT": ["edu-electronic-records-ct"], "GA": ["edu-actual-notice-method-ga"]}},
+  "electronic-notice-ma": {"education": {"ME": ["edu-notice-delivery-me"], "DC": ["edu-notice-delivery-methods-dc"], "PR": ["edu-notice-delivery-methods-pr", "edu-agreed-notice-methods-pr"], "LA": ["edu-notice-delivery-la"], "VT": ["edu-notice-delivery-vt"], "AL": ["edu-electronic-notices-al"], "AR": ["edu-notice-delivery-ar"], "NC": ["edu-electronic-notices-nc"], "KS": ["edu-notice-delivery-methods-ks"], "RI": ["edu-notice-delivery-methods-ri"], "AS": ["edu-notice-delivery-methods-as"], "VI": ["edu-notice-delivery-methods-vi"], "NH": ["edu-notice-delivery-methods-nh"], "GU": ["edu-notice-delivery-gu", "edu-actual-notice-method-gu"], "AK": ["edu-notice-delivery-methods-ak"], "MS": ["edu-notice-delivery-ms"], "MA": ["edu-notice-delivery-ma"], "MP": ["edu-notice-delivery-methods-mp", "edu-actual-notice-method-mp"], "CT": ["edu-electronic-records-ct"], "GA": ["edu-actual-notice-method-ga"]}},
   "rules-ma": {"education": {"MA": ["edu-house-rules-ma"]}},
   "rent-concession-ma": {"useWhen": "You give the tenant a rent concession.", "education": {"MA": ["edu-rent-concession-limits-ma"]}},
   "criminal-activity-ma": {"education": {"MA": ["edu-criminal-use-voids-lease-ma"]}},
@@ -2183,6 +2183,19 @@ const CLAUSE_GUIDANCE = {
   "automatic-renewal-mp": {"useWhen": "You want the lease to renew for a further term or month to month unless either side gives written notice by a deadline you set, with a reminder to the tenant before it.", "education": {"MP": ["edu-automatic-renewal-mp"]}},
   "automatic-renewal-ar": {"useWhen": "You want the lease to renew by itself at the end of the term unless you or the tenant gives written notice first. It commits you to a written reminder 15 to 45 days before each renewal.", "education": {"AR": ["edu-no-lease-auto-renewal-rule-ar"]}},
   "automatic-renewal-tn": {"useWhen": "You want the lease to renew by itself at the end of the term unless you or the tenant gives written notice first. It commits you to a written reminder at least 15 days before the deadline.", "education": {"TN": ["edu-automatic-renewal-tn"]}},
+  "electronic-notice-co": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"CO": ["edu-electronic-notices-co"]}},
+  "electronic-notice-id": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"ID": ["edu-notice-service-id"]}},
+  "electronic-notice-nj": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"NJ": ["edu-electronic-notices-nj"]}},
+  "electronic-notice-wa": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"WA": ["edu-notice-delivery-wa"]}},
+  "electronic-notice-il": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"IL": ["edu-notice-service-il"]}},
+  "electronic-notice-ky": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"KY": ["edu-notice-delivery-ky"]}},
+  "electronic-notice-sd": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"SD": ["edu-electronic-notices-sd"]}},
+  "electronic-notice-mn": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"MN": ["edu-notice-delivery-methods-mn"]}},
+  "electronic-notice-ne": {"useWhen": "You and the tenants agree to send each other notices by e-mail; each tenant consents separately.", "education": {"NE": ["edu-electronic-notice-regime-ne"]}},
+  "electronic-notice-addendum-or": {"useWhen": "You and the tenant agree after move-in to serve written notices by e-mail.", "education": {"OR": ["edu-notice-delivery-or"]}},
+  "electronic-notice-addendum-az": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"AZ": ["edu-electronic-transactions-az"]}},
+  "electronic-notice-addendum-pa": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"PA": ["edu-electronic-transactions-pa"]}},
+  "electronic-notice-addendum-hi": {"useWhen": "You and the tenants agree to send each other notices by e-mail.", "education": {"HI": ["edu-notice-delivery-hi"]}},
 };
 
 module.exports = { CLAUSE_GUIDANCE };
