@@ -1,10 +1,7 @@
 // A landlord's notice ending a month-to-month tenancy, per place (Notifications
 // part 4, 2026-12-12; lib/periodicEnd.js computes with it). Each entry was read
 // from the statute's official text on the date in `read` (research in
-// ~/periodic-end-research/, from the renewal research of 2026-12-04/06); an entry
-// with `needsChrome` keeps its 2026-12-04/06 official read until it can be read
-// again (Georgia's Lexis page failed
-// on 2026-12-12). Fields:
+// ~/periodic-end-research/, from the renewal research of 2026-12-04/06). Fields:
 //   noNotice     the landlord can't end it by notice alone (listed causes only)
 //   noStatute    no statute; the cautious common-law course
 //   days, months the notice period (both: the longer); tiers by months lived
@@ -387,9 +384,8 @@ module.exports = {
       cite: "O.C.G.A. §§ 44-7-6, 44-7-7",
       quote:
         "Sixty days' notice from the landlord or 30 days' notice from the tenant is necessary to terminate a tenancy at will.",
-      url: "Official Code of Georgia Annotated on Lexis public access (advance.lexis.com), read in Chrome",
-      read: "2026-12-04",
-      needsChrome: true,
+      url: "https://advance.lexis.com/container?config=00JAAzZDgzNzU2ZC05MDA0LTRmMDItYjkzMS0xOGY3MjE3OWNlODIKAFBvZENhdGFsb2fcIFfJnJ2IC8XZi1AYM4Ne (Lexis public access, Chrome, §§ 44-7-6, 44-7-7)",
+      read: "2026-12-12",
     },
   },
   GU: {
