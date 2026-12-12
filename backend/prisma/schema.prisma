@@ -34,6 +34,7 @@ model User {
   // Notifications (docs/notifications.md, part 1 built 2026-12-11).
   notifications          Notification[]
   notificationSettings   NotificationSetting[]
+  remindersDone          ReminderDone[]
 }
 
 enum EntityType {
@@ -2394,4 +2395,18 @@ model DailyJobRun {
   startedAt  DateTime  @default(now())
   finishedAt DateTime?
   result     Json?
+}
+
+// A reminder the landlord marked done where no record settles it (a rent
+// increase notice sent on paper, an annual report filed): notifications part
+// 3, 2026-12-11. `key` is the reminder's key (lib/reminders.js).
+model ReminderDone {
+  id        String   @id @default(cuid())
+  userId    String
+  key       String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
 }

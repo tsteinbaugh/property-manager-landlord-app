@@ -9,8 +9,9 @@ const link = "font-medium text-emerald-800 hover:underline";
 //   To do: what's waiting on this person; it stays until it's handled.
 //   New: news that needs nothing; shown once (marked seen as it shows), then
 //   it's only in the bell.
-// Items: { key, text, link } for To do; notifications { id, title, body, link } for New.
-export default function NeedsAttention({ todo = [], news = [], seenPath }) {
+// Items: { key, text, link, doneable } for To do; notifications { id, title, body, link } for New.
+// A reminder no record settles (`doneable`, part 3) offers "Mark done".
+export default function NeedsAttention({ todo = [], news = [], seenPath, onDone }) {
   const api = useApi();
   const told = useRef(new Set());
   useEffect(() => {
@@ -36,6 +37,14 @@ export default function NeedsAttention({ todo = [], news = [], seenPath }) {
                   <Link to={it.link} className={link}>
                     {it.linkLabel || "Open"}
                   </Link>
+                )}
+                {it.doneable && onDone && (
+                  <>
+                    {" · "}
+                    <button type="button" onClick={() => onDone(it)} className={link}>
+                      Mark done
+                    </button>
+                  </>
                 )}
               </li>
             ))}
@@ -86,5 +95,13 @@ export function LandlordNeedsAttention({ scope = {} }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
   if (!data) return null;
-  return <NeedsAttention todo={data.todo} news={data.news} seenPath="/api/notifications/seen" />;
+  const done = async (it) => {
+    try {
+      await api.post("/api/notifications/reminders/done", { key: it.key });
+      setData((d) => ({ ...d, todo: d.todo.filter((x) => x.key !== it.key) }));
+    } catch {
+      // Left as it was; it shows again on the next load if it still applies.
+    }
+  };
+  return <NeedsAttention todo={data.todo} news={data.news} seenPath="/api/notifications/seen" onDone={done} />;
 }

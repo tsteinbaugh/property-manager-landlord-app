@@ -51,6 +51,12 @@ function createNotificationRoutes({ audience }) {
       for (const k of ["propertyId", "leaseId", "tenantId"]) if (typeof req.query[k] === "string" && req.query[k]) scope[k] = req.query[k];
       res.json(await landlordNeedsAttention(req.currentUser.id, scope));
     });
+    // "Mark done" on a reminder no record settles (part 3): { key }.
+    router.post("/reminders/done", async (req, res) => {
+      const out = await require("../lib/reminders").markDone(req.currentUser.id, req.body?.key);
+      if (out.error) return res.status(out.status || 400).json({ error: out.error });
+      res.status(204).end();
+    });
   }
 
   return router;

@@ -71,7 +71,7 @@ describe("notifications", () => {
     ana = await connect("clerk_ana", "Ana");
     ben = await connect("clerk_ben", "Ben");
     lease = await prisma.lease.create({
-      data: { userId: landlord.id, propertyId: property.id, startDate: new Date("2026-01-01"), endDate: new Date("2099-12-31"), monthlyRent: 1500, rentDueDay: 1, stage: "SIGNED", status: "ACTIVE", documentKey: "leases/x/signed.pdf" },
+      data: { userId: landlord.id, propertyId: property.id, startDate: new Date("2026-01-01"), endDate: new Date("2099-12-31"), monthlyRent: 0, rentDueDay: 1, stage: "SIGNED", status: "ACTIVE", documentKey: "leases/x/signed.pdf" },
     });
     await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: ana.tenantId, role: "PRIMARY" } });
     await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: ben.tenantId, role: "CO_TENANT" } });
@@ -195,7 +195,7 @@ describe("notifications", () => {
     // Just after now, and at or after the summary hour (7 AM).
     const noon = new Date(Date.now() + 60000);
     if (noon.getHours() < 7) noon.setHours(7, 0, 0, 0);
-    expect(await runDailyJob(noon)).toEqual({ summaries: 1 });
+    expect(await runDailyJob(noon)).toEqual({ reminders: 0, summaries: 1 });
     expect(await runDailyJob(noon)).toBeNull();
     const summary = await prisma.delivery.findFirst({ where: { summary: true } });
     expect(summary.subject).toBe("Your daily summary: 3 new items");
@@ -203,7 +203,7 @@ describe("notifications", () => {
     expect(summary.text).not.toMatch(/gave notice/);
     // Nothing is in it twice.
     const again = new Date(noon.getTime() + 86400000);
-    expect(await runDailyJob(again)).toEqual({ summaries: 0 });
+    expect(await runDailyJob(again)).toEqual({ reminders: 0, summaries: 0 });
   });
 
   it("keeps a tenant's settings on or off by group, and New shows once", async () => {

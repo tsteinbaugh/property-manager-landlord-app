@@ -269,7 +269,9 @@ async function runDailyJob(now = new Date(), { force = false } = {}) {
     if (e.code === "P2002") return null;
     throw e;
   }
-  const result = await sendDailySummaries(now);
+  // Reminders first (part 3), so today's are in today's summary.
+  const reminders = await require("./reminders").notifyReminders(now.toISOString().slice(0, 10));
+  const result = { ...reminders, ...(await sendDailySummaries(now)) };
   await prisma.dailyJobRun.updateMany({ where: { day: force ? `${day} ${now.toISOString()}` : day }, data: { finishedAt: new Date(), result } });
   return result;
 }

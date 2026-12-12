@@ -37,6 +37,7 @@ const { validateFacts, mergeFacts } = require("../lib/factCatalog");
 const { missingFacts } = require("../lib/missingFacts");
 const { hiddenTemplates, AUTO_RENEWAL, ENDS_ON_LAST_DAY } = require("../lib/pickerRules");
 const { priorLeaseFor, tenancyStartFor, autoRenewalClauseOf } = require("../lib/leaseChain");
+const { endingLeases } = require("../lib/leaseEnding");
 const {
   buildRentTracker,
   suggestPaymentAllocation,
@@ -875,26 +876,18 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // signed, the lease goes month to month, or a move-out is recorded.
   router.get("/ending", async (req, res) => {
     const today = new Date();
-    const soon = new Date(today.getTime() + 200 * 86400000);
-    const leases = await prisma.lease.findMany({
-      where: { userId: req.currentUser.id, deleted: false, property: { archived: false }, endDate: { not: null, lte: soon }, status: { in: ["ACTIVE", "EXPIRED"] }, leaseType: { not: "MONTH_TO_MONTH" }, moveOut: { is: null }, sale: { is: null }, OR: [{ stage: { not: "DRAFT" } }, { renewsLeaseId: null, startDate: { lte: today } }] },
-      include: { property: { select: { id: true, name: true, address1: true, state: true } }, leaseTenants: { include: { tenant: { select: { firstName: true, lastName: true } } } }, renewals: { where: { deleted: false }, select: { id: true, stage: true } }, leaseClauses: { select: { sourceTemplateId: true, standsInFor: true } } },
-    });
+    const day = today.toISOString().slice(0, 10);
     const out = [];
-    for (const leaseIn of leases) {
-      if (leaseIn.renewals.some((r) => r.stage === "SIGNED")) continue;
-      // A lease that renewed itself is reminded about its current term.
-      const lease = withRenewals(leaseIn);
-      const guide = renewalGuide({ state: lease.property.state, lease: { ...lease, monthlyRent: rentOn(lease, lease.endDate) ?? lease.monthlyRent }, tenancyStart: await tenancyStartFor(lease), today, autoRenewalClause: lease.stage === "DRAFT" ? null : autoRenewalClauseOf(lease) });
-      if (!guide || guide.remindFrom > today.toISOString().slice(0, 10)) continue;
+    for (const { lease, guide, tenants } of await endingLeases(req.currentUser.id, { today })) {
+      if (guide.remindFrom > day) continue;
       const next = guide.deadlines.find((d) => !d.passed) || null;
       out.push({
         leaseId: lease.id,
         propertyId: lease.property.id,
         property: lease.property.name || lease.property.address1,
-        tenants: living(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR").map((lt) => `${lt.tenant.firstName} ${lt.tenant.lastName}`),
+        tenants,
         endsOn: guide.endsOn,
-        ended: guide.endsOn < today.toISOString().slice(0, 10),
+        ended: guide.endsOn < day,
         nextDeadline: next ? { label: next.label, by: next.by } : null,
         // Notice dates already past with no renewal started (2026-12-05): the
         // lease page says so, and now the Dashboard does too.

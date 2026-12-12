@@ -79,6 +79,9 @@ async function landlordTodo(userId, scope = {}) {
     const text = view.phase === "response" ? `The tenant returned the ${what}: review it.` : `The tenant answered the ${what}: reply to what they added or disputed.`;
     out.push({ key: `inspection:${i.id}:${view.phase}`, kind: "INSPECTION", leaseId: i.leaseId, at: i.responseSubmittedAt || i.givenForReviewOn, text, link: `/leases/${i.leaseId}#${INSPECTION_ANCHOR[i.kind] || "inspections"}` });
   }
+  // Reminders (part 3): lease ends, rent overdue, deposit statements and the rest.
+  const { reminderTodo } = require("./reminders");
+  out.push(...(await reminderTodo(userId, scope)));
   // Emergencies first, then oldest first: what has waited longest.
   out.sort((a, b) => Number(Boolean(b.urgent)) - Number(Boolean(a.urgent)) || new Date(a.at) - new Date(b.at));
   return out;
