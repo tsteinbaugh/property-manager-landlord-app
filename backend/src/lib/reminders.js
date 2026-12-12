@@ -91,6 +91,12 @@ async function leaseEndingItems(userId, today) {
   const out = [];
   for (const { lease, guide, tenants } of await endingLeases(userId, { today: new Date(`${today}T12:00:00Z`), within: 400 })) {
     if (lease.renewals.length) continue;
+    // An automatic renewal reminder already sent for this term is handled.
+    const { renewalInfo, renewalRemindersSent } = require("./formalNotices"); // formalNotices reads this file
+    const info = lease.stage === "SIGNED" ? renewalInfo(lease, today) : null;
+    const sentReminders = info ? (await renewalRemindersSent(lease.id, info.termEnds)).length : 0;
+    const handled = new Set(info ? info.reminders.slice(0, sentReminders).map((r) => r.key) : []);
+    guide.deadlines = guide.deadlines.filter((d) => !handled.has(d.key));
     const open = guide.deadlines.filter((d) => !d.passed);
     const earliest = open[0]?.by || null;
     const from = [addDays(guide.endsOn, -LEASE_END_DAYS), earliest ? addDays(earliest, -DEADLINE_LEAD_DAYS) : null].filter(Boolean).sort()[0];
@@ -109,7 +115,7 @@ async function leaseEndingItems(userId, today) {
       kind: "LEASE_ENDING",
       at: from,
       text: parts.join(" "),
-      send: endingSend(lease, guide),
+      send: endingSend(lease, guide, info && sentReminders < info.reminders.length),
       notify: { kind: "LEASE_ENDING", title: `${place}: the lease ${ended ? "ended" : "ends"} ${longDay(guide.endsOn)}. Decide what's next.`, body: open[0] ? `Next: ${open[0].label} by ${longDay(open[0].by)}.` : null, dedupeKey: `lease-ending:${lease.id}:${guide.endsOn}` },
     });
     // Each notice deadline, a week out: e-mailed at once (it's in the item's text already).
@@ -139,8 +145,9 @@ function sendLink(lease, kind, params, label) {
 }
 // A fixed term: the notice it won't be renewed; a lease already gone month to
 // month: the notice ending that tenancy.
-function endingSend(lease, guide) {
-  return sendLink(lease, "NONRENEWAL", { endsOn: guide.endsOn }, "Send a notice of nonrenewal") || sendLink(lease, "MTM_END", {}, "Send a notice ending the tenancy");
+// A lease renewing itself whose reminder is still to send: the reminder first.
+function endingSend(lease, guide, reminderDue) {
+  return (reminderDue && sendLink(lease, "RENEWAL_REMINDER", {}, "Send the renewal reminder")) || sendLink(lease, "NONRENEWAL", { endsOn: guide.endsOn }, "Send a notice of nonrenewal") || sendLink(lease, "MTM_END", {}, "Send a notice ending the tenancy");
 }
 
 async function rentItems(userId, today) {

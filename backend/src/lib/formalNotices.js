@@ -28,7 +28,8 @@ const { living } = require("./leaseParties");
 const { INCREASE_NOTICE } = require("./reminders");
 const PERIODIC = require("./landlordPeriodicRules");
 const { earliestEnd, aligned, periodWords, alignOf } = require("./periodicEnd");
-const { tenancyStartFor } = require("./leaseChain");
+const { tenancyStartFor, autoRenewalClauseOf } = require("./leaseChain");
+const { REMINDERS, autoRenewalDeadlines, withRenewals, renewsMonthly } = require("./renewal");
 
 const DAY = 86400000;
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : new Date(d).toISOString()).slice(0, 10));
@@ -44,6 +45,7 @@ const KINDS = {
   RENT_INCREASE: { label: "Rent increase notice", title: "Notice of Rent Increase" },
   NONRENEWAL: { label: "Notice the lease won't be renewed", title: "Notice of Nonrenewal" },
   MTM_END: { label: "Notice ending a month-to-month tenancy", title: "Notice of Termination of Month-to-Month Tenancy" },
+  RENEWAL_REMINDER: { label: "Automatic renewal reminder", title: "Reminder: Your Lease Renews Automatically" },
 };
 // Sent from their own cards through the same path (2026-12-12).
 const OTHER_KINDS = {
@@ -67,7 +69,7 @@ const PAPER_METHODS = ["HAND", "FIRST_CLASS", "CERTIFIED", "POSTED", "OTHER"];
 const include = {
   property: { include: { entity: true } },
   leaseTenants: { include: { tenant: true } },
-  leaseClauses: { select: { sourceTemplateId: true, standsInFor: true } },
+  leaseClauses: { select: { sourceTemplateId: true, standsInFor: true, title: true, frozenText: true, bodyText: true, order: true } },
   moveOut: { select: { id: true } },
   renewals: { where: { deleted: false }, select: { id: true, stage: true } },
   addenda: { select: { id: true, kind: true, stage: true, signedAt: true } },
@@ -90,8 +92,50 @@ function kindsFor(lease) {
   const mtm = monthToMonth(lease);
   return Object.keys(KINDS).filter((k) => {
     if (k === "MTM_END") return mtm && Boolean(PERIODIC[lease.property.state]);
+    // The reminder the lease's automatic renewal clause promises, during a term.
+    if (k === "RENEWAL_REMINDER") return Boolean(renewalInfo(lease)) && !mtm;
     return rules.notices[k]?.email !== "NOT_APPLICABLE" && (k !== "NONRENEWAL" || (fixedTerm(lease) && !mtm));
   });
+}
+
+// The automatic renewal reminder (Notifications, 2026-12-12): the lease's
+// renewal clause promises it (renewal.js REMINDERS) in a window before the
+// tenant's deadline, the term's end or the renewal. Null when the lease has no
+// such clause or the current term has ended.
+function renewalInfo(lease, today = ymd(new Date())) {
+  const clauseId = autoRenewalClauseOf(lease);
+  if (!clauseId || !REMINDERS[clauseId]) return null;
+  const cur = withRenewals(lease);
+  if (!cur.endDate || ymd(cur.endDate) < today) return null;
+  const deadlines = autoRenewalDeadlines({ clauseId, lease: cur, today: new Date(`${today}T12:00:00Z`) });
+  const reminders = deadlines.filter((d) => d.key.startsWith("leaseReminder"));
+  if (!reminders.length) return null;
+  return { clauseId, cur, termEnds: ymd(cur.endDate), renewalStart: addDays(ymd(cur.endDate), 1), tenantDeadline: deadlines.find((d) => d.key === "leaseTenantNotice")?.by || null, reminders };
+}
+// The renewal reminders already sent for the current term.
+async function renewalRemindersSent(leaseId, termEnds) {
+  const sent = await prisma.sentNotice.findMany({ where: { leaseId, kind: "RENEWAL_REMINDER" }, orderBy: { sentAt: "asc" } });
+  return sent.filter((n) => n.fields?.termEnds === termEnds);
+}
+// How the reminder is delivered: where the clause names paper (served in
+// person or by mail), on paper with the e-mail a copy; where it names e-mail,
+// the e-mail; elsewhere as the lease's e-mail notice agreement says.
+const RENEWAL_PAPER = {
+  "automatic-renewal-nd": { methods: ["IN_HAND", "FIRST_CLASS"], text: "The lease's renewal section has this reminder delivered personally or by first-class mail." },
+  "auto-renewal-ny": { methods: ["IN_HAND", "CERTIFIED"], text: "The lease's renewal section has this reminder served personally or by registered or certified mail." },
+  "automatic-renewal-mn": { methods: ["IN_HAND", "CERTIFIED"], text: "The lease's renewal section has this reminder served personally or by certified mail." },
+  "auto-renewal-wi": { methods: null, text: "The lease's renewal section has this reminder given in a way Wis. Stat. § 704.21 allows (first-class mail alone doesn't count)." },
+};
+const RENEWAL_EMAIL = {
+  "automatic-renewal-co": "The lease's renewal section lets this reminder go by e-mail.",
+  "automatic-renewal-nc": "The lease's renewal section lets this reminder go by e-mail.",
+  "auto-renewal-vt": "The lease's renewal section lets this reminder be electronic.",
+  "automatic-renewal-ma": "The lease has the tenant choose mail or e-mail for this reminder; if they chose mail, mail it too.",
+};
+function renewalDelivery(clauseId, lease, tenant) {
+  if (RENEWAL_PAPER[clauseId]) return { delivers: false, why: `${RENEWAL_PAPER[clauseId].text} The e-mail is a copy.` };
+  if (RENEWAL_EMAIL[clauseId]) return tenant.email ? { delivers: true, why: RENEWAL_EMAIL[clauseId] } : { delivers: false, why: "This tenant has no e-mail address on file." };
+  return emailDelivery(lease, tenant, null);
 }
 
 // What's owed today, itemized, from Rent Tracker and unpaid charges.
@@ -128,6 +172,7 @@ function normalizeFields(kind, body = {}, lease) {
     if (!DATE_RE.test(String(endsOn || ""))) return { error: "Enter the day the lease ends." };
     return { fields: { endsOn } };
   }
+  if (kind === "RENEWAL_REMINDER") return { fields: {} };
   if (kind === "MTM_END") {
     if (!DATE_RE.test(String(body.endsOn || ""))) return { error: "Enter the day the tenancy ends." };
     const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 2000) : "";
@@ -226,6 +271,38 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
     }
   }
 
+  let extraFields = null;
+  let renewal = null;
+  if (kind === "RENEWAL_REMINDER") {
+    renewal = renewalInfo(lease, today);
+    if (!renewal) warnings.push("This lease has no automatic renewal reminder to send now.");
+    else {
+      const { clauseId, cur, termEnds, renewalStart, tenantDeadline, reminders } = renewal;
+      const sent = await renewalRemindersSent(lease.id, termEnds);
+      const r = reminders[Math.min(sent.length, reminders.length - 1)];
+      extraFields = { termEnds, reminderKey: r.key };
+      if (sent.length >= reminders.length) warnings.push(`The reminder${reminders.length > 1 ? "s" : ""} for this term ${reminders.length > 1 ? "were" : "was"} already sent (${sent.map((n) => longDay(ymd(n.sentAt))).join(", ")}).`);
+      if (reminders.length > 1) warnings.push(`This is the ${r.label.toLowerCase()} (${reminders.indexOf(r) + 1} of ${reminders.length}).`);
+      if (r.from && today < r.from) warnings.push(`Too early: the lease's window for this reminder opens ${longDay(r.from)}. ${r.text}`);
+      else if (today > r.by) warnings.push(`Late: the lease's window for this reminder closed ${longDay(r.by)}. ${r.text}${RENEWAL_PAPER[clauseId] ? " Sent late, the reminder may not count, and the lease may not renew automatically." : ""}`);
+      const f = cur.facts || {};
+      const monthly = renewsMonthly(clauseId, f);
+      const term = f.renewalTerm ? `for a further term of ${f.renewalTerm}` : f.renewalTermMonths ? `for a further term of ${f.renewalTermMonths} months` : "for a further term, as the lease provides";
+      const by = tenantDeadline ? `by ${longDay(tenantDeadline)}` : `before ${longDay(renewalStart)}`;
+      paragraphs.push(`This is a reminder that your lease renews automatically. Unless notice is given ${by}, ${monthly ? `it continues month to month from ${longDay(renewalStart)}` : `it renews on ${longDay(renewalStart)} ${term}`}. The current term ends on ${longDay(termEnds)}.`);
+      const rent = Number(rentOn(cur, renewalStart) ?? cur.monthlyRent);
+      paragraphs.push(`The rent for the renewal will be ${money(rent)} a month, due on day ${cur.rentDueDay || 1} of each month, unless Landlord has given you written notice of a change as the lease provides. The lease's other terms stay the same.`);
+      const ways = [f.renewalCancelAddress ? `written notice to ${f.renewalCancelAddress}` : null, f.renewalCancelMethod || null].filter(Boolean);
+      paragraphs.push(`To stop the renewal, give notice ${by}${ways.length ? `: ${ways.join(", or ")}` : ""}, as your lease's renewal section below provides.`);
+      const reach = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
+      if (reach) paragraphs.push(`To reach Landlord: ${reach}.`);
+      const section = (cur.leaseClauses || []).find((c) => (c.standsInFor || c.sourceTemplateId) === clauseId);
+      if (section) paragraphs.push(`Your lease's renewal section ("${section.title}") says:`, section.frozenText || section.bodyText);
+      if (clauseId === "automatic-renewal-ma") warnings.push("Massachusetts: the reminder must state the rent and any other charges the tenant will owe if the lease renews. Add the other charges (pet rent, parking, fees) under \"Your own words\".");
+      if (!f.renewalCancelAddress && !f.renewalCancelMethod) warnings.push("The lease's answers don't say where the tenant sends notice; the reminder points to the renewal section.");
+    }
+  }
+
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
   let signoff = [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today)}`];
   if (kind === "MTM_END") {
@@ -241,16 +318,17 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
   }
   const deliveries = tenants.map((lt) => {
     // A notice ending the tenancy goes on paper, served as the law says; the e-mail is a copy.
-    const d = kind === "MTM_END" ? { delivers: false, why: "A notice ending the tenancy is delivered on paper, as the law here says; the e-mail is a copy." } : emailDelivery(lease, lt.tenant, kind);
+    const d = kind === "MTM_END" ? { delivers: false, why: "A notice ending the tenancy is delivered on paper, as the law here says; the e-mail is a copy." } : kind === "RENEWAL_REMINDER" && renewal ? renewalDelivery(renewal.clauseId, lease, lt.tenant) : emailDelivery(lease, lt.tenant, kind);
     return { tenantId: lt.tenantId, name: fullName(lt.tenant), email: lt.tenant.email || null, emailCounts: d.delivers, why: d.why };
   });
-  const serve = kind === "MTM_END" ? PERIODIC[state]?.monthly?.serve : null;
+  const renewalPaper = kind === "RENEWAL_REMINDER" && renewal ? RENEWAL_PAPER[renewal.clauseId] : null;
+  const serve = kind === "MTM_END" ? PERIODIC[state]?.monthly?.serve : renewalPaper?.methods ? { methods: renewalPaper.methods, text: renewalPaper.text } : null;
   const paper = serve ? { methods: (serve.methods || []).map((m) => METHOD_LABELS[m] || m), text: serve.text, cite: null } : rules ? { methods: rules.methods.list.map((m) => METHOD_LABELS[m] || m), text: rules.methods.text, cite: rules.methods.cite } : null;
   if (!tenants.length) warnings.push("No tenant is on this lease.");
   // A statute's own form carries its own title.
   const form = kind === "MTM_END" ? PERIODIC[state]?.monthly?.form : null;
   const title = form === "RI_34_18_56" ? "Notice of Termination of Tenancy (R.I.G.L. 34-18-37)" : form === "CT_47A_23" ? "Notice to Quit Possession or Occupancy" : KINDS[kind].title;
-  return { kind, title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper };
+  return { kind, title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper, ...(extraFields ? { fields: extraFields } : {}) };
 }
 
 // Send a notice (the one path for every kind): freeze the text, store the PDF,
@@ -293,4 +371,4 @@ async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, d
   return notice;
 }
 
-module.exports = { periodicGuide, monthToMonth, OTHER_KINDS, kindLabel, sendNotice, fullName, money, KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };
+module.exports = { renewalInfo, renewalRemindersSent, periodicGuide, monthToMonth, OTHER_KINDS, kindLabel, sendNotice, fullName, money, KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };

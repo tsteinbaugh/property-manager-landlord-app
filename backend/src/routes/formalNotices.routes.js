@@ -39,7 +39,7 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
     // The landlord's own words, added as a last paragraph.
     const note = typeof req.body?.note === "string" ? req.body.note.trim().slice(0, 2000) : "";
     if (note) draft.paragraphs.push(note);
-    return { kind, fields: { ...fields, ...(note ? { note } : {}) }, draft };
+    return { kind, fields: { ...fields, ...(draft.fields || {}), ...(note ? { note } : {}) }, draft };
   }
 
   const logView = (n) => ({

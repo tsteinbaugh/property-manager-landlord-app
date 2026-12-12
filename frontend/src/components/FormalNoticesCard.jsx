@@ -125,6 +125,7 @@ export default function FormalNoticesCard({ lease }) {
                   </label>
                 </div>
               )}
+              {kind === "RENEWAL_REMINDER" && <p className="text-stone-600">Filled in from the lease: the renewal date and term, the rent, how to stop the renewal, and the lease's renewal section itself.</p>}
               {kind === "NONRENEWAL" && (
                 <label className="block text-stone-700">
                   The lease ends on

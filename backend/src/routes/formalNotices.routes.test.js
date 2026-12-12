@@ -245,6 +245,43 @@ describe("formal notices", () => {
     expect(me.warnings.join(" ")).not.toMatch(/The notice must include/);
   });
 
+  it("sends the automatic renewal reminder the lease's clause promises, once per term, filled in from the lease", async () => {
+    const facts = { renewalTerm: "twelve months", renewalNoticeDays: 30, renewalCancelAddress: "rentals@example.com" };
+    // Colorado: 25 to 40 days before the renewal date; e-mail delivers it.
+    const l = await setup("CO", { endDate: new Date(day(30)), facts });
+    await prisma.leaseClause.create({ data: { leaseId: l.id, title: "Automatic Renewal", bodyText: "x", frozenText: "This Lease renews itself.", group: "TERM", order: 1, sourceTemplateId: "automatic-renewal-co" } });
+    expect((await as("clerk_landlord").get(base(l))).body.kinds.map((k) => k.key)).toContain("RENEWAL_REMINDER");
+    const { allReminders } = require("../lib/reminders");
+    const ending = (await allReminders(landlord.id)).find((i) => i.kind === "LEASE_ENDING" && i.leaseId === l.id);
+    expect(ending.send).toEqual({ label: "Send the renewal reminder", link: `/leases/${l.id}?notice=RENEWAL_REMINDER#notices-sent` });
+
+    const p = (await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENEWAL_REMINDER" })).body;
+    expect(p.title).toBe("Reminder: Your Lease Renews Automatically");
+    expect(p.paragraphs[0]).toMatch(/^This is a reminder that your lease renews automatically\. Unless notice is given by .+, it renews on .+ for a further term of twelve months\./);
+    expect(p.paragraphs[1]).toMatch(/^The rent for the renewal will be \$1,500\.00 a month, due on day 1 of each month/);
+    expect(p.paragraphs.join(" ")).toMatch(/written notice to rentals@example\.com/);
+    expect(p.paragraphs).toContain("This Lease renews itself.");
+    expect(p.deliveries[0]).toMatchObject({ emailCounts: true });
+    expect(p.warnings.join(" ")).not.toMatch(/Too early|Late:/);
+
+    const sent = await as("clerk_landlord").post(base(l)).send({ kind: "RENEWAL_REMINDER" });
+    expect(sent.status).toBe(201);
+    expect(sent.body.sent[0].fields).toMatchObject({ termEnds: day(30), reminderKey: "leaseReminder0" });
+    // Sent: the lease-ending reminder no longer asks for it.
+    const after = (await allReminders(landlord.id)).find((i) => i.kind === "LEASE_ENDING" && i.leaseId === l.id);
+    expect(after.send.label).toBe("Send a notice of nonrenewal");
+    expect((await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENEWAL_REMINDER" })).body.warnings.join(" ")).toMatch(/already sent/);
+  });
+
+  it("a renewal reminder the clause has served in person or by certified mail goes on paper (New York)", async () => {
+    const l = await setup("NY", { endDate: new Date(day(60)), facts: { renewalTerm: "one year", renewalNoticeDays: 30 } });
+    await prisma.leaseClause.create({ data: { leaseId: l.id, title: "Renewal", bodyText: "x", frozenText: "Renews.", group: "TERM", order: 1, sourceTemplateId: "auto-renewal-ny" } });
+    const p = (await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENEWAL_REMINDER" })).body;
+    expect(p.deliveries[0]).toMatchObject({ emailCounts: false });
+    expect(p.deliveries[0].why).toMatch(/registered or certified mail/);
+    expect(p.paper.methods).toHaveLength(2);
+  });
+
   it("where the e-mail agreement is in place, the e-mail is the notice", async () => {
     const l = await setup("CO", { stage: "DRAFT", documentKey: null });
     await as("clerk_landlord").put(`/api/leases/${l.id}/email-notices`).send({ on: true });
