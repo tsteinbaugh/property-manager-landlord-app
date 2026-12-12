@@ -56,7 +56,7 @@ export default function FormalNoticesCard({ lease }) {
   function start(k) {
     setKind(k);
     setDraft(null);
-    setAnswers(k === "NONRENEWAL" ? { endsOn: lease.endDate ? String(lease.endDate).slice(0, 10) : "" } : {});
+    setAnswers(k === "NONRENEWAL" ? { endsOn: lease.endDate ? String(lease.endDate).slice(0, 10) : "" } : k === "MTM_END" ? { endsOn: data.mtm?.earliest || "" } : {});
   }
 
   if (!data || (!data.kinds.length && !data.sent.length)) return null;
@@ -91,6 +91,20 @@ export default function FormalNoticesCard({ lease }) {
                   <label className="block text-stone-700">
                     Starts on
                     <input type="date" value={answers.effectiveOn || ""} onChange={set("effectiveOn")} className={`${input} mt-1 block`} />
+                  </label>
+                </div>
+              )}
+              {kind === "MTM_END" && (
+                <div className="space-y-3">
+                  <label className="block text-stone-700">
+                    The tenancy ends on
+                    <input type="date" value={answers.endsOn || ""} onChange={set("endsOn")} className={`${input} mt-1 block`} />
+                    {data.mtm?.earliest && <span className="mt-1 block text-xs text-stone-500">Sent today, the earliest lawful end here is {day(data.mtm.earliest)}.</span>}
+                  </label>
+                  <label className="block text-stone-700">
+                    The reason{data.mtm?.reasonNeeded ? "" : " (optional)"}
+                    <textarea rows={2} value={answers.reason || ""} onChange={set("reason")} className={`${input} mt-1 block w-full`} />
+                    {data.mtm?.reasonNeeded && <span className="mt-1 block text-xs text-stone-500">The law here needs a reason it lists, stated in the notice.</span>}
                   </label>
                 </div>
               )}

@@ -7,7 +7,7 @@
 const express = require("express");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
-const { KINDS, kindLabel, sendNotice, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, ymd } = require("../lib/formalNotices");
+const { KINDS, kindLabel, sendNotice, periodicGuide, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, ymd } = require("../lib/formalNotices");
 const { buildNoticePdf } = require("../lib/noticePdf");
 const { sendEmail } = require("../lib/mailer");
 const { endingLeases } = require("../lib/leaseEnding");
@@ -76,7 +76,11 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
   router.get("/", async (req, res) => {
     const lease = await loadLease(req, res);
     if (!lease) return;
-    res.json({ kinds: kindsFor(lease).map((k) => ({ key: k, label: KINDS[k].label })), paperMethods: PAPER_METHODS, sent: await sentFor(lease.id) });
+    const kinds = kindsFor(lease);
+    // Ending a month-to-month tenancy: the earliest lawful end if sent today, and whether a reason is needed.
+    const g = kinds.includes("MTM_END") ? await periodicGuide(lease) : null;
+    const mtm = g ? { earliest: g.earliest, reasonNeeded: Boolean(g.rule.justCause || g.rule.content?.some((c) => /reason|cause/i.test(c))), noNotice: Boolean(g.rule.noNotice) } : null;
+    res.json({ kinds: kinds.map((k) => ({ key: k, label: KINDS[k].label })), mtm, paperMethods: PAPER_METHODS, sent: await sentFor(lease.id) });
   });
 
   router.post("/preview", async (req, res) => {

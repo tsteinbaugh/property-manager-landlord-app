@@ -179,6 +179,24 @@ describe("formal notices", () => {
     expect((await as("clerk_landlord").post(`${base(l)}/${log[0].id}/paper`).send({ tenantId: ana.tenantId, method: "HAND", on: day(0) })).status).toBe(400);
   });
 
+  it("ends a month-to-month tenancy: offered only then, the earliest lawful end, the place's wording, on paper", async () => {
+    const fixed = await setup("CA");
+    expect((await as("clerk_landlord").get(base(fixed))).body.kinds.map((k) => k.key)).not.toContain("MTM_END");
+    await prisma.lease.update({ where: { id: fixed.id }, data: { leaseType: "MONTH_TO_MONTH", endDate: null } });
+    const g = (await as("clerk_landlord").get(base(fixed))).body;
+    expect(g.kinds.map((k) => k.key)).toContain("MTM_END");
+    expect(g.kinds.map((k) => k.key)).not.toContain("NONRENEWAL");
+    // Moved in 40 days ago: 30 days' notice in California.
+    expect(g.mtm.earliest).toBe(day(30));
+    const r = await as("clerk_landlord").post(`${base(fixed)}/preview`).send({ kind: "MTM_END", endsOn: day(10) });
+    expect(r.body.paragraphs.join(" ")).toMatch(/reclaim abandoned personal property/);
+    expect(r.body.warnings.join(" ")).toMatch(/earliest lawful end/);
+    expect(r.body.deliveries[0].emailCounts).toBe(false);
+    expect(r.body.paper.methods.length).toBeGreaterThan(0);
+    const ok = await as("clerk_landlord").post(`${base(fixed)}/preview`).send({ kind: "MTM_END", endsOn: day(30) });
+    expect(ok.body.warnings.join(" ")).not.toMatch(/earliest lawful end/);
+  });
+
   it("where the e-mail agreement is in place, the e-mail is the notice", async () => {
     const l = await setup("CO", { stage: "DRAFT", documentKey: null });
     await as("clerk_landlord").put(`/api/leases/${l.id}/email-notices`).send({ on: true });

@@ -26,6 +26,9 @@ const { owedLines } = require("./tenantReminders");
 const { rentOn } = require("./rentSchedule");
 const { living } = require("./leaseParties");
 const { INCREASE_NOTICE } = require("./reminders");
+const PERIODIC = require("./landlordPeriodicRules");
+const { earliestEnd, aligned, periodWords, alignOf } = require("./periodicEnd");
+const { tenancyStartFor } = require("./leaseChain");
 
 const DAY = 86400000;
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : new Date(d).toISOString()).slice(0, 10));
@@ -40,6 +43,7 @@ const KINDS = {
   BALANCE: { label: "Statement of what's owed", title: "Statement of Amounts Owed" },
   RENT_INCREASE: { label: "Rent increase notice", title: "Notice of Rent Increase" },
   NONRENEWAL: { label: "Notice the lease won't be renewed", title: "Notice of Nonrenewal" },
+  MTM_END: { label: "Notice ending a month-to-month tenancy", title: "Notice of Termination of Month-to-Month Tenancy" },
 };
 // Sent from their own cards through the same path (2026-12-12).
 const OTHER_KINDS = {
@@ -63,11 +67,17 @@ const include = {
   property: { include: { entity: true } },
   leaseTenants: { include: { tenant: true } },
   leaseClauses: { select: { sourceTemplateId: true, standsInFor: true } },
+  moveOut: { select: { id: true } },
+  renewals: { where: { deleted: false }, select: { id: true, stage: true } },
   addenda: { select: { id: true, kind: true, stage: true, signedAt: true } },
   emailNoticeAnswers: { orderBy: { at: "asc" } },
 };
 
 const tenantsOf = (lease) => living(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR" && lt.tenant && !lt.tenant.deleted);
+// Month to month now: by its type or status, or a fixed term that has ended with
+// the tenants still there (no move-out, no signed renewal).
+const monthToMonth = (lease, today = ymd(new Date())) =>
+  lease.leaseType === "MONTH_TO_MONTH" || lease.status === "MONTH_TO_MONTH" || (Boolean(lease.endDate) && ymd(lease.endDate) < today && !lease.moveOut && !(lease.renewals || []).some((r) => r.stage === "SIGNED"));
 const fixedTerm = (lease) => Boolean(lease.endDate) && lease.leaseType !== "MONTH_TO_MONTH" && lease.status !== "MONTH_TO_MONTH";
 
 // The kinds offered on this lease: a place whose rules don't have the notice
@@ -76,7 +86,11 @@ const fixedTerm = (lease) => Boolean(lease.endDate) && lease.leaseType !== "MONT
 function kindsFor(lease) {
   const rules = RULES[lease.property?.state];
   if (!rules || lease.stage !== "SIGNED") return [];
-  return Object.keys(KINDS).filter((k) => rules.notices[k]?.email !== "NOT_APPLICABLE" && (k !== "NONRENEWAL" || fixedTerm(lease)));
+  const mtm = monthToMonth(lease);
+  return Object.keys(KINDS).filter((k) => {
+    if (k === "MTM_END") return mtm && Boolean(PERIODIC[lease.property.state]);
+    return rules.notices[k]?.email !== "NOT_APPLICABLE" && (k !== "NONRENEWAL" || (fixedTerm(lease) && !mtm));
+  });
 }
 
 // What's owed today, itemized, from Rent Tracker and unpaid charges.
@@ -113,7 +127,23 @@ function normalizeFields(kind, body = {}, lease) {
     if (!DATE_RE.test(String(endsOn || ""))) return { error: "Enter the day the lease ends." };
     return { fields: { endsOn } };
   }
+  if (kind === "MTM_END") {
+    if (!DATE_RE.test(String(body.endsOn || ""))) return { error: "Enter the day the tenancy ends." };
+    const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 2000) : "";
+    return { fields: { endsOn: body.endsOn, ...(reason ? { reason } : {}) } };
+  }
   return { error: `kind must be one of: ${Object.keys(KINDS).join(", ")}` };
+}
+
+// The month-to-month rule's earliest end for this lease, given today.
+async function periodicGuide(lease, today = ymd(new Date())) {
+  let rule = PERIODIC[lease.property?.state]?.monthly;
+  if (!rule) return null;
+  // A fixed term that went month to month, where the law has its own rule for it (ND).
+  if (rule.converted && lease.endDate && lease.leaseType !== "MONTH_TO_MONTH") rule = { ...rule, ...rule.converted, text: `${rule.text} ${rule.converted.text}` };
+  const tenancyStart = ymd(await tenancyStartFor(lease));
+  const e = rule.noNotice ? null : earliestEnd(rule, { given: today, rentDueDay: lease.rentDueDay || 1, tenancyStart });
+  return { rule, tenancyStart, earliest: e?.earliest || null, period: e?.period || null };
 }
 
 // The draft: { title, paragraphs, lines, warnings, deliveries } for a lease and
@@ -163,13 +193,37 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
     if (rules?.notices.NONRENEWAL?.text) warnings.push(rules.notices.NONRENEWAL.text);
   }
 
+  if (kind === "MTM_END") {
+    const { endsOn, reason } = fields;
+    const g = await periodicGuide(lease, today);
+    const rule = g?.rule;
+    paragraphs.push(`Landlord is ending your month-to-month tenancy. Your tenancy ends on ${longDay(endsOn)}.`);
+    if (rule?.dateNamed === "DAY_AFTER_PERIOD_END") paragraphs.push(`You must hand over possession on ${longDay(addDays(endsOn, 1))}, the first day after the end of your current rental period.`);
+    if (reason) paragraphs.push(`The reason: ${reason}`);
+    for (const t of rule?.printText || []) paragraphs.push(t);
+    paragraphs.push("Please move out and return all keys and access devices by the end of that day. Rent is due as usual until then. Landlord will handle the security deposit as the lease and the law provide after you move out, and asks that you give Landlord your forwarding address in writing.");
+    if (!rule) warnings.push("The app has no rule for ending a month-to-month tenancy here yet.");
+    else {
+      if (rule.noNotice) warnings.push(`Here a landlord can't end a month-to-month tenancy by notice alone. ${rule.text}`);
+      if (rule.justCause) warnings.push(`A reason the law lists is needed ${rule.justCause.scope ? `(${rule.justCause.scope})` : ""}: ${rule.justCause.text}${reason ? "" : " Add the reason above."}`.replace(" ()", ""));
+      if (g.earliest && endsOn < g.earliest) warnings.push(`Sent today, the earliest lawful end is ${longDay(g.earliest)} (${periodWords(g.period)} of notice${["RENT_DUE", "PERIOD_END"].includes(alignOf(rule)) ? ", ending at the end of a rental period" : alignOf(rule) === "MONTH_END" ? ", ending at a month's end" : ""}). Allow time for delivery too.`);
+      else if (!aligned(rule, endsOn, lease.rentDueDay || 1)) warnings.push(alignOf(rule) === "MONTH_END" ? "The law here has the tenancy end at the end of a calendar month." : "The law here has the tenancy end at the end of a rental period: the day before rent is due.");
+      for (const c of rule.content || []) warnings.push(`The notice must include: ${c} Add it under "Your own words" if it isn't in the text.`);
+      for (const l of rule.longer || []) warnings.push(`A longer notice applies in some cases: ${l}`);
+      if (rule.serve?.text) warnings.push(`Delivering it: ${rule.serve.text}`);
+      warnings.push(`${rule.text} (${rule.cite})`);
+    }
+  }
+
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
   const signoff = [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today)}`];
   const deliveries = tenants.map((lt) => {
-    const d = emailDelivery(lease, lt.tenant, kind);
+    // A notice ending the tenancy goes on paper, served as the law says; the e-mail is a copy.
+    const d = kind === "MTM_END" ? { delivers: false, why: "A notice ending the tenancy is delivered on paper, as the law here says; the e-mail is a copy." } : emailDelivery(lease, lt.tenant, kind);
     return { tenantId: lt.tenantId, name: fullName(lt.tenant), email: lt.tenant.email || null, emailCounts: d.delivers, why: d.why };
   });
-  const paper = rules ? { methods: rules.methods.list.map((m) => METHOD_LABELS[m] || m), text: rules.methods.text, cite: rules.methods.cite } : null;
+  const serve = kind === "MTM_END" ? PERIODIC[state]?.monthly?.serve : null;
+  const paper = serve ? { methods: (serve.methods || []).map((m) => METHOD_LABELS[m] || m), text: serve.text, cite: null } : rules ? { methods: rules.methods.list.map((m) => METHOD_LABELS[m] || m), text: rules.methods.text, cite: rules.methods.cite } : null;
   if (!tenants.length) warnings.push("No tenant is on this lease.");
   return { kind, title: KINDS[kind].title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper };
 }
@@ -212,4 +266,4 @@ async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, d
   return notice;
 }
 
-module.exports = { OTHER_KINDS, kindLabel, sendNotice, fullName, money, KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };
+module.exports = { periodicGuide, monthToMonth, OTHER_KINDS, kindLabel, sendNotice, fullName, money, KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };
