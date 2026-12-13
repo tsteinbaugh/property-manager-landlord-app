@@ -71,6 +71,10 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
       outcomeWho: v.outcomeWho,
       outcomeNote: v.outcomeNote,
       refusedBy: v.refusedByTenantId ? people.get(v.refusedByTenantId) || null : null,
+      actualStart: v.actualStart,
+      actualEnd: v.actualEnd,
+      present: v.present,
+      presentOthers: v.presentOthers,
       outcomeAt: v.outcomeAt,
       cancelledAt: v.cancelledAt,
       permissionAskedAt: v.permissionAskedAt,
@@ -107,6 +111,7 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     if (!emergency && !TIME_RE.test(String(body.endTime || ""))) return { error: "Enter when the visit ends: the notice gives a time window." };
     if (body.endTime && !TIME_RE.test(String(body.endTime))) return { error: "Enter the end time as HH:MM." };
     if (body.endTime && body.endTime <= body.startTime) return { error: "The end time must be after the start time." };
+    if (!emergency && !text(body.who, 200)) return { error: "Say who is coming: the notice names them." };
     const out = {
       purpose,
       details: text(body.details, 500),
@@ -130,6 +135,23 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     return { fields: out };
   }
 
+  // The tenants and their occupants, for "who was there" (Taylor, 2026-12-12).
+  async function household(lease) {
+    const ts = tenantsOf(lease);
+    const occ = await prisma.occupant.findMany({ where: { tenantId: { in: ts.map((lt) => lt.tenantId) } }, orderBy: { name: "asc" } });
+    return [...ts.map((lt) => ({ name: fullName(lt.tenant), kind: "Tenant" })), ...occ.map((o) => ({ name: o.name, kind: "Occupant" }))];
+  }
+  // What actually happened: { actualStart, actualEnd, present: [names], presentOthers }.
+  function actuals(b) {
+    const start = b.actualStart || null;
+    const end = b.actualEnd || null;
+    if (start && !TIME_RE.test(String(start))) return { error: "Enter the time as HH:MM." };
+    if (end && !TIME_RE.test(String(end))) return { error: "Enter the time they left as HH:MM." };
+    if (start && end && end <= start) return { error: "The time they left must be after the time they went in." };
+    const present = Array.isArray(b.present) ? [...new Set(b.present.map((x) => text(x, 200)).filter(Boolean))].slice(0, 30) : [];
+    return { data: { present, presentOthers: text(b.presentOthers, 500) }, start, end };
+  }
+
   const signedOnly = (lease, res) => {
     if (lease.stage === "SIGNED") return true;
     res.status(409).json({ error: "Visits go with a signed lease." });
@@ -145,6 +167,7 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
       purposes: Object.entries(PURPOSES).map(([key, label]) => ({ key, label })),
       outcomes: Object.entries(OUTCOMES).map(([key, label]) => ({ key, label })),
       tenants: tenantsOf(lease).map((lt) => ({ id: lt.tenantId, name: fullName(lt.tenant) })),
+      household: await household(lease),
       summary: rule ? rule.text : null,
       after: afterNoticeRule(lease.property?.state),
       paperMethods: (rule?.methods || []).map((m) => ENTRY_METHODS[m] || m),
@@ -223,7 +246,7 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     const d = await noticeDraft(lease, v);
     if (!d.deliveries.length) return res.status(409).json({ error: "No tenant is on this lease to send it to." });
     const note = withNote(d, req.body);
-    const t = { title: d.title, to: d.to, leaseLine: d.leaseLine, paragraphs: d.paragraphs, lines: d.lines, signoff: d.signoff };
+    const t = { title: d.title, ...(d.dateLine ? { dateLine: d.dateLine } : {}), to: d.to, leaseLine: d.leaseLine, paragraphs: d.paragraphs, lines: d.lines, signoff: d.signoff };
     await sendNotice({ lease, userId: req.currentUser.id, kind: "VISIT_NOTICE", text: t, fields: { visitId: v.id, date: ymd(v.date), startTime: v.startTime, endTime: v.endTime, ...(note ? { note } : {}) }, pdfBuffer: await buildNoticePdf(t), deliveries: d.deliveries, r2, sendEmail });
     res.status(201).json({ visit: await oneView(lease, v.id), visits: await listFor(lease) });
   });
@@ -282,7 +305,9 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
       if (!tenantsOf(lease).some((lt) => lt.tenantId === b.refusedByTenantId)) return res.status(400).json({ error: "That tenant isn't on this lease." });
       refusedBy = b.refusedByTenantId;
     }
-    await prisma.visit.update({ where: { id: v.id }, data: { status: b.status, outcomeWho: text(b.who, 200), outcomeNote: text(b.note, 1000), refusedByTenantId: refusedBy, outcomeAt: new Date() } });
+    const a = actuals(b);
+    if (a.error) return res.status(400).json({ error: a.error });
+    await prisma.visit.update({ where: { id: v.id }, data: { status: b.status, outcomeWho: text(b.who, 200), outcomeNote: text(b.note, 1000), refusedByTenantId: refusedBy, actualStart: a.start, actualEnd: b.status === "DONE" ? a.end : null, ...(b.status === "NOT_HOME" ? { present: [], presentOthers: null } : a.data), outcomeAt: new Date() } });
     if (b.status === "DONE") await notifyLeaseTenants(lease.id, { kind: "VISIT_UPDATED", title: `The visit on ${longDay(v.date)} is done.`, body: text(b.note, 1000), dedupeKey: `visit:${v.id}:done`, link: (a) => `/portal/rentals/${a.id}#visits` });
     res.json({ visit: await oneView(lease, v.id), visits: await listFor(lease) });
   });
@@ -309,7 +334,8 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     const { fields, error } = await fieldsFrom({ ...b, tenantShouldBeHome: false }, lease, { emergency: true });
     if (error) return res.status(400).json({ error });
     if (ymd(fields.date) > ymd(new Date())) return res.status(400).json({ error: "An emergency entry is recorded after it happens." });
-    const v = await prisma.visit.create({ data: { ...fields, details: null, leaseId: lease.id, userId: req.currentUser.id, emergency: true, emergencyWhat: what, status: "DONE", outcomeWho: text(b.who, 200), outcomeNote: text(b.note, 1000), outcomeAt: new Date() } });
+    const a = actuals({ ...b, actualStart: null, actualEnd: null });
+    const v = await prisma.visit.create({ data: { ...fields, details: null, leaseId: lease.id, userId: req.currentUser.id, emergency: true, emergencyWhat: what, status: "DONE", outcomeWho: text(b.who, 200), outcomeNote: text(b.note, 1000), actualStart: fields.startTime, actualEnd: fields.endTime, ...a.data, outcomeAt: new Date() } });
     res.status(201).json({ visit: await oneView(lease, v.id), visits: await listFor(lease) });
   });
 
@@ -338,7 +364,7 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     const d = await afterDraft(lease, v);
     if (!d.deliveries.length) return res.status(409).json({ error: "No tenant is on this lease to send it to." });
     const note = withNote(d, req.body);
-    const t = { title: d.title, to: d.to, leaseLine: d.leaseLine, paragraphs: d.paragraphs, lines: d.lines, signoff: d.signoff };
+    const t = { title: d.title, ...(d.dateLine ? { dateLine: d.dateLine } : {}), to: d.to, leaseLine: d.leaseLine, paragraphs: d.paragraphs, lines: d.lines, signoff: d.signoff };
     await sendNotice({ lease, userId: req.currentUser.id, kind: "VISIT_AFTER", text: t, fields: { visitId: v.id, ...(note ? { note } : {}) }, pdfBuffer: await buildNoticePdf(t), deliveries: d.deliveries, r2, sendEmail });
     res.status(201).json({ visit: await oneView(lease, v.id), visits: await listFor(lease) });
   });

@@ -7,6 +7,11 @@ function buildNoticePdf(text, { generatedAt = new Date(), timeZone = null } = {}
     doc.font("Helvetica-Bold").fontSize(16).text(text.title, { align: "center" });
     doc.moveDown(1);
     doc.font("Helvetica").fontSize(12);
+    // A notice dated at the top (visit notices, Taylor 2026-12-12).
+    if (text.dateLine) {
+      doc.text(text.dateLine);
+      doc.moveDown(0.5);
+    }
     doc.text(text.to);
     doc.moveDown(0.5);
     doc.text(text.leaseLine);

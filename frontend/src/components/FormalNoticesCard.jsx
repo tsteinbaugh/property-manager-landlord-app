@@ -61,7 +61,11 @@ export default function FormalNoticesCard({ lease }) {
     }
   }
   const body = () => ({ kind, ...answers });
-  const preview = () => run(async () => setDraft(await api.post(`${base}/preview`, body())));
+  const preview = () =>
+    run(async () => {
+      const { note, ...rest } = body();
+      setDraft(await api.post(`${base}/preview`, rest));
+    });
   const send = () =>
     run(async () => {
       const r = await api.post(base, body());
@@ -132,10 +136,6 @@ export default function FormalNoticesCard({ lease }) {
                   <input type="date" value={answers.endsOn || ""} onChange={set("endsOn")} className={`${input} mt-1 block`} />
                 </label>
               )}
-              <label className="block text-stone-700">
-                Your own words, added at the end (optional)
-                <textarea rows={2} value={answers.note || ""} onChange={set("note")} className={`${input} mt-1 block w-full`} />
-              </label>
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={busy} onClick={preview} className={smallButton}>
                   Preview
@@ -144,7 +144,24 @@ export default function FormalNoticesCard({ lease }) {
                   Cancel
                 </button>
               </div>
-              {draft && <Preview draft={draft} busy={busy} onSend={send} />}
+              {draft && (
+                <Preview
+                  draft={answers.note?.trim() ? { ...draft, paragraphs: [...draft.paragraphs, answers.note.trim()] } : draft}
+                  busy={busy}
+                  onSend={send}
+                  afterText={
+                    <label className="block text-stone-700">
+                      Additional notes (optional; added to the notice as you type)
+                      <textarea rows={2} value={answers.note || ""} onChange={(e) => setAnswers((a) => ({ ...a, note: e.target.value }))} className={`${input} mt-1 block w-full`} />
+                    </label>
+                  }
+                  actions={
+                    <button type="button" onClick={() => start("")} className={smallButton}>
+                      Cancel
+                    </button>
+                  }
+                />
+              )}
             </div>
           )}
         </div>
@@ -165,6 +182,7 @@ export function NoticeText({ text }) {
   return (
     <div className="space-y-2 rounded-lg bg-stone-50 p-3 text-stone-800">
       <p className="text-center font-semibold">{text.title}</p>
+      {text.dateLine && <p>{text.dateLine}</p>}
       <p>{text.to}</p>
       <p>{text.leaseLine}</p>
       {first && <p>{first}</p>}
@@ -189,7 +207,9 @@ export function NoticeText({ text }) {
   );
 }
 
-export function Preview({ draft, busy, onSend }) {
+// `afterText` goes right under the notice (the visit's additional notes box);
+// `actions` sit beside Send.
+export function Preview({ draft, busy, onSend, afterText = null, actions = null }) {
   return (
     <div className="space-y-3">
       {draft.warnings.length > 0 && (
@@ -200,6 +220,7 @@ export function Preview({ draft, busy, onSend }) {
         </ul>
       )}
       <NoticeText text={draft} />
+      {afterText}
       <div className="space-y-1">
         <p className="font-medium text-stone-700">How each tenant gets it</p>
         <ul className="space-y-1">
@@ -215,9 +236,12 @@ export function Preview({ draft, busy, onSend }) {
           </p>
         )}
       </div>
-      <button type="button" disabled={busy} onClick={onSend} className={primary}>
-        {busy ? "Sending..." : "Send"}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={busy} onClick={onSend} className={primary}>
+          {busy ? "Sending..." : "Send"}
+        </button>
+        {actions}
+      </div>
     </div>
   );
 }

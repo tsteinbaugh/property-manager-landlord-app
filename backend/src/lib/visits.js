@@ -132,10 +132,10 @@ function noticeNeeded(state, rule, purpose, lease) {
     hours = rule.presumed.hours || rule.presumed.days * 24;
     words = `reasonable notice; ${rule.presumed.hours ? `${rule.presumed.hours} hours` : `${rule.presumed.days} day${rule.presumed.days === 1 ? "" : "s"}`} is presumed reasonable`;
   } else if (rule.noStatute) {
-    words = promise?.hours ? "no law here sets a notice period, so the lease's entry clause does" : "no law here sets a notice period (the lease's entry clause would)";
+    words = promise?.hours ? "no law here sets a notice period; the lease does" : "no law here sets a notice period, and the lease doesn't either";
   } else {
     hours = 24;
-    words = "reasonable notice (no number is set; 24 hours is the cautious course)";
+    words = "reasonable notice (the law sets no number)";
   }
   // The lease's promise counts too, when it's longer.
   let fromLease = false;
@@ -145,9 +145,10 @@ function noticeNeeded(state, rule, purpose, lease) {
   }
   if (hours == null && !businessDays) {
     hours = 24;
-    words += "; 24 hours is the cautious course";
+    words += "; 24 hours is customary";
   }
   if (fromLease) words = rule.noStatute ? `${words}: ${promise.hours} hours` : `${words}; the lease promises ${promise.hours} hours`;
+  else if (rule.noticeHours == null && !rule.noticeDays && !byPurpose && !rule.presumed?.hours && !rule.presumed?.days && !/customary/.test(words)) words += "; 24 hours is customary";
   return { hours, businessDays, words, writing: byPurpose?.writing ?? rule.writing ?? null };
 }
 
@@ -294,22 +295,20 @@ function visitNoticeText(lease, visit, { today = ymd(new Date()), tenantNames = 
   const entity = p.entity || {};
   const landlord = entity.legalName || "Landlord";
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
-  const paragraphs = [sentence(`${landlord} will enter ${addressOf(p)} on ${longDay(visit.date)}, ${windowWords(visit)}`)];
+  // The window is when they'll arrive; they stay as long as the visit takes (Taylor, 2026-12-12).
+  const arrive = visit.endTime ? `between ${clock(visit.startTime)} and ${clock(visit.endTime)}` : `at ${clock(visit.startTime)}`;
+  const paragraphs = [`${visit.who || landlord} will arrive to enter ${addressOf(p)} on ${longDay(visit.date)}, ${arrive}, and will stay as long as the visit takes.`];
   paragraphs.push(sentence(`Purpose: ${PURPOSES[visit.purpose] || "a visit"}${visit.details ? ` (${visit.details})` : ""}`));
-  if (visit.who) paragraphs.push(sentence(`Who is coming: ${visit.who}`));
-  if (visit.endTime) {
-    const mins = (Number(visit.endTime.slice(0, 2)) * 60 + Number(visit.endTime.slice(3))) - (Number(visit.startTime.slice(0, 2)) * 60 + Number(visit.startTime.slice(3)));
-    if (mins > 0) paragraphs.push(`We expect to be inside for up to ${mins % 60 === 0 ? `${mins / 60} hour${mins === 60 ? "" : "s"}` : `${mins} minutes`}.`);
-  }
   paragraphs.push(visit.tenantShouldBeHome ? sentence(`Please be home for this visit${visit.homeReason ? `: ${visit.homeReason}` : ""}`) : "You don't need to be home.");
   paragraphs.push(`If this time doesn't work for you, ask to reschedule in your tenant portal${contact ? ` or contact ${landlord} at ${contact}` : ""}.`);
   return {
     title: "Notice of Intent to Enter",
+    dateLine: `Date notice was sent: ${longDay(today).replace(/^\w+, /, "")}`,
     to: `To: ${tenantNames.join(", ") || "Tenant"}, ${addressOf(p)}`,
     leaseLine: `This notice is given under the lease for ${addressOf(p)} that began on ${longDay(lease.startDate).replace(/^\w+, /, "")}.`,
     paragraphs,
     lines: [],
-    signoff: [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today).replace(/^\w+, /, "")}`],
+    signoff: [`${landlord}${contact ? `, ${contact}` : ""}`],
   };
 }
 
@@ -321,7 +320,7 @@ const AFTER_REQUIRED = new Set(["OR", "MN"]);
 function afterNoticeRule(state) {
   const after = ENTRY[state]?.emergency?.after;
   if (after) return { required: AFTER_REQUIRED.has(state), text: after, leaveInside: state === "MN" };
-  return { required: false, text: "No law here asks for a notice after an emergency entry; sending one is good practice and a record.", leaveInside: false };
+  return { required: false, text: null, leaveInside: false };
 }
 
 function afterNoticeText(lease, visit, { today = ymd(new Date()), tenantNames = [] } = {}) {
@@ -330,15 +329,17 @@ function afterNoticeText(lease, visit, { today = ymd(new Date()), tenantNames = 
   const landlord = entity.legalName || "Landlord";
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
   const paragraphs = [sentence(`On ${longDay(visit.date)}${visit.startTime ? ` at ${clock(visit.startTime)}` : ""}, ${visit.outcomeWho || landlord} entered ${addressOf(p)} because of an emergency: ${visit.emergencyWhat || "an emergency"}`)];
+  if (visit.endTime) paragraphs.push(sentence(`They left at ${clock(visit.endTime)}`));
   if (visit.outcomeNote) paragraphs.push(sentence(`What was done: ${visit.outcomeNote}`));
   paragraphs.push(`If you have questions, contact ${landlord}${contact ? ` at ${contact}` : ""}.`);
   return {
     title: "Notice of Entry",
+    dateLine: `Date notice was sent: ${longDay(today).replace(/^\w+, /, "")}`,
     to: `To: ${tenantNames.join(", ") || "Tenant"}, ${addressOf(p)}`,
     leaseLine: `This notice is given under the lease for ${addressOf(p)} that began on ${longDay(lease.startDate).replace(/^\w+, /, "")}.`,
     paragraphs,
     lines: [],
-    signoff: [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today).replace(/^\w+, /, "")}`],
+    signoff: [`${landlord}${contact ? `, ${contact}` : ""}`],
   };
 }
 

@@ -96,6 +96,8 @@ describe("formal notices", () => {
     const r = await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "BALANCE" });
     expect(r.status).toBe(200);
     expect(r.body.title).toBe("Statement of Amounts Owed");
+    expect(r.body.dateLine).toMatch(/^Date notice was sent: /);
+    expect(r.body.signoff.join(" ")).not.toMatch(/Date:/);
     expect(r.body.lines.some((x) => /^Rent for /.test(x))).toBe(true);
     expect(r.body.lines.at(-1)).toMatch(/^Total due: \$|^If /);
     expect(r.body.paragraphs.join(" ")).toMatch(/not a notice to move out/);
@@ -176,6 +178,7 @@ describe("formal notices", () => {
     const n = await prisma.notification.findFirst({ where: { kind: "EMAIL_BOUNCED" } });
     expect(n.title).toBe("The Security Deposit Statement e-mailed to Ana Lopez couldn't be delivered: give it to them on paper, record it on the lease page, and check their e-mail address.");
     expect(n.link).toBe(`/leases/${l.id}#settlement`);
+    expect((await prisma.sentNotice.findFirst()).text.dateLine).toMatch(/^Date notice was sent: /);
     // The paper delivery records as usual.
     const paper = await as("clerk_landlord").post(`${base(l)}/${(await prisma.sentNotice.findFirst()).id}/paper`).send({ tenantId: ana.tenantId, method: "HAND", on: day(0) });
     expect(paper.status).toBe(200);

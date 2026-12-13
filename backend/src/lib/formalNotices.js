@@ -268,7 +268,7 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
       if (rule.justCause) warnings.push(`A reason the law lists is needed ${rule.justCause.scope ? `(${rule.justCause.scope})` : ""}: ${rule.justCause.text}${reason ? "" : " Add the reason above."}`.replace(" ()", ""));
       if (g.earliest && endsOn < g.earliest) warnings.push(`Sent today, the earliest lawful end is ${longDay(g.earliest)} (${periodWords(g.period)} of notice${["RENT_DUE", "PERIOD_END"].includes(alignOf(rule)) ? ", ending at the end of a rental period" : alignOf(rule) === "MONTH_END" ? ", ending at a month's end" : ""}). Allow time for delivery too.`);
       else if (!aligned(rule, endsOn, lease.rentDueDay || 1)) warnings.push(alignOf(rule) === "MONTH_END" ? "The law here has the tenancy end at the end of a calendar month." : "The law here has the tenancy end at the end of a rental period: the day before rent is due.");
-      for (const c of rule.content || []) warnings.push(`The notice must include: ${c} Add it under "Your own words" if it isn't in the text.`);
+      for (const c of rule.content || []) warnings.push(`The notice must include: ${c} Add it under "Additional notes" if it isn't in the text.`);
       for (const l of rule.longer || []) warnings.push(`A longer notice applies in some cases: ${l}`);
       warnings.push(`${rule.text} (${rule.cite})`);
     }
@@ -301,23 +301,28 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
       if (reach) paragraphs.push(`To reach Landlord: ${reach}.`);
       const section = (cur.leaseClauses || []).find((c) => (c.standsInFor || c.sourceTemplateId) === clauseId);
       if (section) paragraphs.push(`Your lease's renewal section ("${section.title}") says:`, section.frozenText || section.bodyText);
-      if (clauseId === "automatic-renewal-ma") warnings.push("Massachusetts: the reminder must state the rent and any other charges the tenant will owe if the lease renews. Add the other charges (pet rent, parking, fees) under \"Your own words\".");
+      if (clauseId === "automatic-renewal-ma") warnings.push("Massachusetts: the reminder must state the rent and any other charges the tenant will owe if the lease renews. Add the other charges (pet rent, parking, fees) under \"Additional notes\".");
       if (!f.renewalCancelAddress && !f.renewalCancelMethod) warnings.push("The lease's answers don't say where the tenant sends notice; the reminder points to the renewal section.");
     }
   }
 
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
-  let signoff = [`${landlord}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(today)}`];
+  // Dated at the top, "Date notice was sent" (Taylor, 2026-12-12); a statute's own form keeps its own date lines.
+  let dateLine = `Date notice was sent: ${longDay(today)}`;
+  let signoff = [`${landlord}${contact ? `, ${contact}` : ""}`];
   if (kind === "MTM_END") {
     // Served on paper and signed (several places require the signature).
     const form = PERIODIC[state]?.monthly?.form;
     const mailing = [entity.mailingStreet, entity.mailingUnit, entity.mailingCity, [entity.mailingState, entity.mailingZip].filter(Boolean).join(" ")].filter(Boolean).join(", ") || entity.mailingAddress || "";
     signoff = ["Signature: ______________________________", landlord + (mailing ? `, ${mailing}` : "") + (contact ? `, ${contact}` : "")];
-    if (form === "CT_47A_23") signoff.push(`Signed on ${longDay(today)} at ______________________ (town)`);
-    else if (form === "RI_34_18_56") {
+    if (form === "CT_47A_23") {
+      dateLine = null;
+      signoff.push(`Signed on ${longDay(today)} at ______________________ (town)`);
+    } else if (form === "RI_34_18_56") {
+      dateLine = null;
       if (!mailing) warnings.push("The form has the landlord's address under the signature: add the owner's mailing address on the Owners page.");
       signoff.push("Date of mailing: ______________________", "I certify that I placed in regular U.S. mail, first class postage prepaid, a copy of this Notice, addressed to the tenant, on the _____ day of ____________, 20___.", "Landlord or owner signature: ______________________________");
-    } else signoff.push(`Date: ${longDay(today)}`);
+    }
   }
   const deliveries = tenants.map((lt) => {
     // A notice ending the tenancy goes on paper, served as the law says; the e-mail is a copy.
@@ -331,7 +336,7 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
   // A statute's own form carries its own title.
   const form = kind === "MTM_END" ? PERIODIC[state]?.monthly?.form : null;
   const title = form === "RI_34_18_56" ? "Notice of Termination of Tenancy (R.I.G.L. 34-18-37)" : form === "CT_47A_23" ? "Notice to Quit Possession or Occupancy" : KINDS[kind].title;
-  return { kind, title, to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper, ...(extraFields ? { fields: extraFields } : {}) };
+  return { kind, title, ...(dateLine ? { dateLine } : {}), to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper, ...(extraFields ? { fields: extraFields } : {}) };
 }
 
 // Send a notice (the one path for every kind): freeze the text, store the PDF,
@@ -354,6 +359,7 @@ async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, d
         `${fromName || "Your landlord"} sent you: ${text.title}. It's attached as a PDF${accesses.some((a) => a.tenantId === t.tenantId) ? " and is in your tenant portal" : ""}.`,
         !t.emailCounts && paperNeeded ? "This e-mail is a copy. It is also being delivered to you on paper." : "",
         "",
+        ...(text.dateLine ? [text.dateLine] : []),
         text.to,
         "",
         ...text.paragraphs.slice(0, 1),

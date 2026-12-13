@@ -36,6 +36,8 @@ export default function VisitsCard({ lease }) {
   const [error, setError] = useState(null);
   const [params] = useSearchParams();
   const [prefill, setPrefill] = useState(null);
+  // Schedule opens the new visit's notice preview right away (Taylor, 2026-12-12).
+  const [justScheduled, setJustScheduled] = useState(null);
 
   useEffect(() => {
     api
@@ -60,7 +62,7 @@ export default function VisitsCard({ lease }) {
       id="visits"
       title="Visits"
       alwaysEditable
-      note="Entering the home: schedule a visit and the app tells you the notice the law here asks for. The notice is sent only when you click Send, and kept exactly as sent."
+      note="Visits to the home. A visit's notice is sent only when you click Send, and kept exactly as sent."
       action={
         !mode && (
           <div className="flex flex-wrap gap-2">
@@ -85,19 +87,20 @@ export default function VisitsCard({ lease }) {
             setMode(null);
             setPrefill(null);
           }}
-          onSaved={(visits) => {
+          onSaved={(visits, visit) => {
             setVisits(visits);
             setMode(null);
             setPrefill(null);
+            if (visit) setJustScheduled(visit.id);
           }}
         />
       )}
-      {mode === "emergency" && <EmergencyForm api={api} base={base} after={data.after} onCancel={() => setMode(null)} onSaved={(visits) => (setVisits(visits), setMode(null))} />}
+      {mode === "emergency" && <EmergencyForm api={api} base={base} after={data.after} household={data.household} onCancel={() => setMode(null)} onSaved={(visits) => (setVisits(visits), setMode(null))} />}
       {!data.visits.length && !mode && <p className="text-stone-500">No visits yet.</p>}
       {upcoming.length > 0 && (
         <ul className="space-y-3">
           {upcoming.map((v) => (
-            <Visit key={v.id} v={v} data={data} api={api} base={base} onChange={setVisits} />
+            <Visit key={v.id} v={v} data={data} api={api} base={base} onChange={setVisits} openNotice={v.id === justScheduled} />
           ))}
         </ul>
       )}
@@ -180,7 +183,7 @@ function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId })
     setError(null);
     try {
       const r = visitId ? await api.patch(`${base}/${visitId}`, f) : await api.post(base, f);
-      onSaved(r.visits);
+      onSaved(r.visits, visitId ? null : r.visit);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -212,16 +215,17 @@ function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId })
           <input type="date" value={f.date} onChange={set("date")} className={`${input} mt-1 block`} />
         </label>
         <label className={label}>
-          From
+          Arriving between
           <input type="time" value={f.startTime || ""} onChange={set("startTime")} className={`${input} mt-1 block`} />
         </label>
         <label className={label}>
-          To
+          and
           <input type="time" value={f.endTime || ""} onChange={set("endTime")} className={`${input} mt-1 block`} />
         </label>
       </div>
+      <p className="text-xs text-stone-500">The notice says they'll arrive in this window and stay as long as the visit takes.</p>
       <label className={label}>
-        Who is coming
+        Who is coming (the notice names them)
         <input value={f.who || ""} onChange={set("who")} className={`${input} mt-1 block w-full sm:w-96`} />
       </label>
       <label className="flex items-center gap-2 text-stone-700">
@@ -231,15 +235,14 @@ function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId })
       {f.tenantShouldBeHome && (
         <label className={label}>
           Why (optional; the notice says it)
-          <input value={f.homeReason || ""} onChange={set("homeReason")} className={`${input} mt-1 block w-full sm:w-96`} />
-          <span className="mt-1 block text-xs text-stone-500">To show you the problem, or to let in someone without a key.</span>
+          <input value={f.homeReason || ""} onChange={set("homeReason")} placeholder="To show you the problem, or to let in someone without a key" className={`${input} mt-1 block w-full sm:w-96`} />
         </label>
       )}
       <Check guide={guide} />
       {error && <p className="text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={save} className={primary}>
-          {visitId ? "Save the new time" : "Save the visit"}
+          {visitId ? "Save" : "Schedule"}
         </button>
         <button type="button" onClick={onCancel} className={smallButton}>
           Cancel
@@ -249,8 +252,8 @@ function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId })
   );
 }
 
-function EmergencyForm({ api, base, after, onCancel, onSaved }) {
-  const [f, setF] = useState({ date: today(), startTime: "", endTime: "", what: "", who: "", note: "" });
+function EmergencyForm({ api, base, after, household, onCancel, onSaved }) {
+  const [f, setF] = useState({ date: today(), startTime: "", endTime: "", what: "", who: "", note: "", present: [], presentOthers: "" });
   const [error, setError] = useState(null);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   async function save() {
@@ -263,8 +266,8 @@ function EmergencyForm({ api, base, after, onCancel, onSaved }) {
   }
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 p-3">
-      <p className="text-stone-600">Recorded after the fact: when you went in, what the emergency was, and what was done.</p>
-      {after?.text && <p className={after.required ? "text-amber-800" : "text-stone-600"}>{after.text}</p>}
+      <p className="text-stone-600">Recorded after the fact: when you went in and left, what the emergency was, who was there and what was done.</p>
+      {after?.required && <p className="text-amber-800">{after.text}</p>}
       <div className="flex flex-wrap gap-3">
         <label className={label}>
           Day
@@ -275,7 +278,7 @@ function EmergencyForm({ api, base, after, onCancel, onSaved }) {
           <input type="time" value={f.startTime} onChange={set("startTime")} className={`${input} mt-1 block`} />
         </label>
         <label className={label}>
-          Left at (optional)
+          Left at
           <input type="time" value={f.endTime} onChange={set("endTime")} className={`${input} mt-1 block`} />
         </label>
       </div>
@@ -287,6 +290,7 @@ function EmergencyForm({ api, base, after, onCancel, onSaved }) {
         Who went in
         <input value={f.who} onChange={set("who")} className={`${input} mt-1 block w-full sm:w-96`} />
       </label>
+      <Presence household={household} value={f} onChange={(x) => setF((y) => ({ ...y, ...x }))} />
       <label className={label}>
         What was done
         <textarea rows={2} value={f.note} onChange={set("note")} className={`${input} mt-1 block w-full`} />
@@ -304,11 +308,39 @@ function EmergencyForm({ api, base, after, onCancel, onSaved }) {
   );
 }
 
-function Visit({ v, data, api, base, onChange }) {
+// Who was there (Taylor, 2026-12-12: a record in case of a later dispute): the
+// tenants and occupants on file, ticked, and anyone else in words.
+function Presence({ household = [], value, onChange }) {
+  const toggle = (name) => onChange({ present: value.present.includes(name) ? value.present.filter((n) => n !== name) : [...value.present, name] });
+  return (
+    <fieldset className="space-y-1">
+      <legend className="text-stone-700">Who was there</legend>
+      {household.map((h) => (
+        <label key={`${h.kind}:${h.name}`} className="flex items-center gap-2 text-stone-700">
+          <input type="checkbox" checked={value.present.includes(h.name)} onChange={() => toggle(h.name)} className="h-4 w-4" />
+          {h.name} <span className="text-xs text-stone-500">({h.kind.toLowerCase()})</span>
+        </label>
+      ))}
+      <label className={`${label} pt-1`}>
+        Anyone else
+        <input value={value.presentOthers} onChange={(e) => onChange({ presentOthers: e.target.value })} className={`${input} mt-1 block w-full sm:w-96`} />
+      </label>
+    </fieldset>
+  );
+}
+
+const timeWords = (hhmm) => {
+  if (!hhmm) return "";
+  const [h, m] = hhmm.split(":").map(Number);
+  if (h === 12 && m === 0) return "noon";
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
+};
+
+function Visit({ v, data, api, base, onChange, openNotice = false }) {
   const [panel, setPanel] = useState(null); // "edit" | "notice" | "outcome" | "cancel" | "after" | "paper"
   const [draft, setDraft] = useState(null);
   const [note, setNote] = useState("");
-  const [outcome, setOutcome] = useState({ status: "DONE", who: "", note: "", refusedByTenantId: "" });
+  const [outcome, setOutcome] = useState({ status: "DONE", who: v.who || "", note: "", refusedByTenantId: "", actualStart: "", actualEnd: "", present: [], presentOthers: "" });
   const [paper, setPaper] = useState({ tenantId: "", kind: "AGREE" });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -330,6 +362,10 @@ function Visit({ v, data, api, base, onChange }) {
     setNote("");
   };
   const scheduled = v.status === "SCHEDULED";
+  useEffect(() => {
+    if (openNotice && scheduled && !v.noticeSentAt) run(async () => (setDraft(await api.post(`${base}/${v.id}/notice/preview`, {})), setPanel("notice")));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openNotice]);
   const openAsks = v.responses.filter((r) => ["RESCHEDULE", "REFUSE", "DECLINE"].includes(r.kind) && !r.answeredAt);
   const afterSent = v.notices.some((n) => n.kind === "VISIT_AFTER");
 
@@ -413,10 +449,10 @@ function Visit({ v, data, api, base, onChange }) {
                 </button>
               )}
               <button type="button" onClick={() => setPanel("edit")} className={smallButton}>
-                Change the time
+                Edit
               </button>
               <button type="button" onClick={() => setPanel("outcome")} className={smallButton}>
-                Record how it went
+                Record visit
               </button>
               <button type="button" onClick={() => setPanel("cancel")} className={smallButton}>
                 Cancel the visit
@@ -429,6 +465,13 @@ function Visit({ v, data, api, base, onChange }) {
       {!scheduled && v.status !== "CANCELLED" && (
         <div className="text-stone-700">
           {v.outcomeWho && <p>Who went in: {v.outcomeWho}</p>}
+          {v.actualStart && (
+            <p>
+              {v.status === "DONE" ? "Went in" : "Arrived"} at {timeWords(v.actualStart)}
+              {v.actualEnd ? `, left at ${timeWords(v.actualEnd)}` : ""}
+            </p>
+          )}
+          {v.status !== "NOT_HOME" && (v.present?.length > 0 || v.presentOthers) && <p>Who was there: {[...(v.present || []), v.presentOthers].filter(Boolean).join(", ")}</p>}
           {v.refusedBy && <p>Refused by: {v.refusedBy}</p>}
           {v.outcomeNote && <p>{v.emergency || v.status === "DONE" ? "What was done" : "Notes"}: {v.outcomeNote}</p>}
           {v.refusal?.length > 0 && (
@@ -443,13 +486,13 @@ function Visit({ v, data, api, base, onChange }) {
 
       {v.emergency && (
         <div className="space-y-2">
-          {v.after?.text && <p className={v.after.required && !afterSent ? "text-amber-800" : "text-stone-600"}>{v.after.text}</p>}
+          {v.after?.required && <p className={afterSent ? "text-stone-600" : "text-amber-800"}>{v.after.text}</p>}
           {afterSent ? (
             <p className="text-emerald-700">Notice of entry sent (under Notices sent{v.after?.leaveInside ? "; print its PDF to leave inside" : ""}).</p>
           ) : (
             !panel && (
               <button type="button" disabled={busy} onClick={() => run(async () => (setDraft(await api.post(`${base}/${v.id}/after-notice/preview`, {})), setPanel("after")))} className={smallButton}>
-                Preview the notice of entry
+                {v.after?.required ? "Preview the notice of entry" : "Send the tenants a notice of entry (optional)"}
               </button>
             )
           )}
@@ -461,14 +504,29 @@ function Visit({ v, data, api, base, onChange }) {
       )}
       {(panel === "notice" || panel === "after") && draft && (
         <div className="space-y-3 rounded-lg border border-stone-200 p-3">
-          <label className={label}>
-            Your own words, added at the end (optional)
-            <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => run(async () => setDraft(await api.post(`${base}/${v.id}/${panel === "after" ? "after-notice" : "notice"}/preview`, { note })))} className={`${input} mt-1 block w-full`} />
-          </label>
-          <Preview draft={draft} busy={busy} onSend={() => run(async () => done(await api.post(`${base}/${v.id}/${panel === "after" ? "after-notice" : "notice"}`, { note })))} />
-          <button type="button" onClick={() => (setPanel(null), setDraft(null))} className={smallButton}>
-            Close
-          </button>
+          <Preview
+            draft={note.trim() ? { ...draft, paragraphs: [...draft.paragraphs, note.trim()] } : draft}
+            busy={busy}
+            onSend={() => run(async () => done(await api.post(`${base}/${v.id}/${panel === "after" ? "after-notice" : "notice"}`, { note })))}
+            afterText={
+              <label className={label}>
+                Additional notes (optional; added to the notice as you type)
+                <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} className={`${input} mt-1 block w-full`} />
+              </label>
+            }
+            actions={
+              <>
+                <button type="button" onClick={() => (setPanel(null), setDraft(null), setNote(""))} className={smallButton}>
+                  Cancel
+                </button>
+                {panel === "notice" && (v.guide?.short || v.guide?.permission?.required) && (
+                  <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/ask-permission`, {})))} className={smallButton}>
+                    Ask for permission instead
+                  </button>
+                )}
+              </>
+            }
+          />
         </div>
       )}
       {panel === "paper" && (
@@ -524,6 +582,19 @@ function Visit({ v, data, api, base, onChange }) {
               </select>
             </label>
           )}
+          <div className="flex flex-wrap gap-3">
+            <label className={label}>
+              {outcome.status === "DONE" ? "Went in at" : "Arrived at"}
+              <input type="time" value={outcome.actualStart} onChange={(e) => setOutcome((o) => ({ ...o, actualStart: e.target.value }))} className={`${input} mt-1 block`} />
+            </label>
+            {outcome.status === "DONE" && (
+              <label className={label}>
+                Left at
+                <input type="time" value={outcome.actualEnd} onChange={(e) => setOutcome((o) => ({ ...o, actualEnd: e.target.value }))} className={`${input} mt-1 block`} />
+              </label>
+            )}
+          </div>
+          {outcome.status !== "NOT_HOME" && <Presence household={data.household} value={outcome} onChange={(x) => setOutcome((o) => ({ ...o, ...x }))} />}
           <label className={label}>
             {outcome.status === "DONE" ? "What was done (the tenant sees this)" : outcome.status === "REFUSED" ? "When, and any reason they gave" : outcome.status === "NO_ENTRY" ? "Why you couldn't get in" : "Notes (optional)"}
             <textarea rows={2} value={outcome.note} onChange={(e) => setOutcome((o) => ({ ...o, note: e.target.value }))} className={`${input} mt-1 block w-full`} />

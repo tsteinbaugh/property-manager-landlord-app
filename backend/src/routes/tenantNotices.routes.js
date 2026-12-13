@@ -35,11 +35,12 @@ function answerText(lease, n) {
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
   return {
     title: "Answer to Your Notice to Move Out",
+    dateLine: `Date notice was sent: ${longDay(ymd(new Date()))}`,
     to: `To: ${fullName(giver) || "Tenant"}, ${address}`,
     leaseLine: `This answer is given under the lease for ${address}.`,
     paragraphs,
     lines: [],
-    signoff: [`${entity.legalName || "Landlord"}${contact ? `, ${contact}` : ""}`, `Date: ${longDay(ymd(new Date()))}`],
+    signoff: [`${entity.legalName || "Landlord"}${contact ? `, ${contact}` : ""}`],
   };
 }
 

@@ -100,7 +100,7 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
     if (!d) return;
     const { draft } = d;
     if (!draft.deliveries.length) return res.status(409).json({ error: "No tenant is on this lease to send it to." });
-    const text = { title: draft.title, to: draft.to, leaseLine: draft.leaseLine, paragraphs: draft.paragraphs, lines: draft.lines, signoff: draft.signoff };
+    const text = { title: draft.title, ...(draft.dateLine ? { dateLine: draft.dateLine } : {}), to: draft.to, leaseLine: draft.leaseLine, paragraphs: draft.paragraphs, lines: draft.lines, signoff: draft.signoff };
     const pdfBuffer = await buildNoticePdf(text);
     const notice = await sendNotice({ lease, userId: req.currentUser.id, kind: d.kind, text, fields: d.fields, pdfBuffer, deliveries: draft.deliveries, r2, sendEmail });
     // The matching reminder is handled.

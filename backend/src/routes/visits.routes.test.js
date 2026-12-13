@@ -88,6 +88,7 @@ describe("visits", () => {
     expect(r.body.purposes.map((p) => p.key)).toEqual(["REPAIR", "INSPECTION", "SHOWING", "SERVICE", "OTHER"]);
     expect((await as("clerk_landlord").post(base(l)).send(visit({ endTime: "09:00" }))).status).toBe(400);
     expect((await as("clerk_landlord").post(base(l)).send(visit({ endTime: "" }))).body.error).toMatch(/time window/);
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ who: " " }))).body.error).toMatch(/who is coming/);
     const v = await schedule(l);
     expect(v.status).toBe("SCHEDULED");
     expect(v.guide.notice.words).toMatch(/24 hours' notice/);
@@ -122,9 +123,11 @@ describe("visits", () => {
     const v = await schedule(l, { tenantShouldBeHome: true, homeReason: "to show us the leak" });
     const pre = (await as("clerk_landlord").post(`${base(l)}/${v.id}/notice/preview`).send({})).body;
     expect(pre.title).toBe("Notice of Intent to Enter");
-    expect(pre.paragraphs[0]).toMatch(/between 10:00 a\.m\. and noon\.$/);
+    expect(pre.paragraphs[0]).toBe("Steinbaugh Plumbing will arrive to enter 123 Main St, Town, CO 80530 on " + pre.paragraphs[0].match(/on (.*?), between/)[1] + ", between 10:00 a.m. and noon, and will stay as long as the visit takes.");
+    expect(pre.dateLine).toMatch(/^Date notice was sent: /);
+    expect(pre.signoff.join(" ")).not.toMatch(/Date:/);
     expect(pre.paragraphs.join(" ")).toMatch(/Please be home for this visit: to show us the leak\./);
-    expect(pre.paragraphs.join(" ")).toMatch(/up to 2 hours/);
+    expect(pre.paragraphs.join(" ")).not.toMatch(/Who is coming|up to 2 hours/);
     expect(pre.paragraphs.join(" ")).toMatch(/ask to reschedule in your tenant portal/);
     expect(pre.deliveries[0]).toMatchObject({ emailCounts: true, paperNeeded: false });
     const sent = await as("clerk_landlord").post(`${base(l)}/${v.id}/notice`).send({});
@@ -132,6 +135,7 @@ describe("visits", () => {
     expect(sent.body.visit.noticeSentAt).toBeTruthy();
     const n = await prisma.sentNotice.findFirst({ where: { leaseId: l.id, kind: "VISIT_NOTICE" }, include: { deliveries: true } });
     expect(n.fields).toMatchObject({ visitId: v.id, date: day(6), startTime: "10:00", endTime: "12:00" });
+    expect(n.text.dateLine).toMatch(/^Date notice was sent: /);
     expect(n.deliveries[0]).toMatchObject({ emailCounts: true, paperNeeded: false });
     // The tenant sees the visit and the notice.
     const page = await rental();
@@ -206,16 +210,31 @@ describe("visits", () => {
     expect(tv.outcomeNote).toBeNull();
   });
 
+  it("records when they went in and left and who was there; the tenant sees the times, not who was there", async () => {
+    const l = await setup("CO");
+    await prisma.occupant.create({ data: { tenantId: ana.tenantId, name: "Leo Lopez" } });
+    expect((await as("clerk_landlord").get(base(l))).body.household).toEqual([{ name: "Ana Lopez", kind: "Tenant" }, { name: "Leo Lopez", kind: "Occupant" }]);
+    const v = await schedule(l);
+    expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "DONE", actualStart: "10:20", actualEnd: "10:05" })).status).toBe(400);
+    const r = await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "DONE", who: "Steinbaugh Plumbing", note: "Replaced the faucet cartridge", actualStart: "10:20", actualEnd: "11:45", present: ["Ana Lopez", "Leo Lopez"], presentOthers: "a neighbor" });
+    expect(r.body.visit).toMatchObject({ actualStart: "10:20", actualEnd: "11:45", present: ["Ana Lopez", "Leo Lopez"], presentOthers: "a neighbor" });
+    const tv = (await rental()).visits[0];
+    expect(tv).toMatchObject({ actualStart: "10:20", actualEnd: "11:45", outcomeNote: "Replaced the faucet cartridge" });
+    expect(tv.present).toBeUndefined();
+  });
+
   it("records an emergency entry afterward; Oregon requires the notice of entry", async () => {
     const l = await setup("OR");
     expect((await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(1), startTime: "02:00", what: "water pouring through the ceiling" })).status).toBe(400);
-    const r = await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(0), startTime: "02:00", what: "water pouring through the ceiling", who: "Taylor Steinbaugh", note: "shut off the water and dried the floor" });
+    const r = await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(0), startTime: "02:00", endTime: "03:15", what: "water pouring through the ceiling", who: "Taylor Steinbaugh", note: "shut off the water and dried the floor", present: ["Ana Lopez"] });
     expect(r.status).toBe(201);
     expect(r.body.visit).toMatchObject({ emergency: true, status: "DONE" });
     expect(r.body.visit.after.required).toBe(true);
+    expect(r.body.visit).toMatchObject({ actualStart: "02:00", actualEnd: "03:15", present: ["Ana Lopez"] });
     const pre = (await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice/preview`).send({})).body;
     expect(pre.title).toBe("Notice of Entry");
     expect(pre.paragraphs[0]).toMatch(/Taylor Steinbaugh entered .* because of an emergency: water pouring through the ceiling\./);
+    expect(pre.paragraphs[1]).toBe("They left at 3:15 a.m.");
     expect((await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice`).send({})).status).toBe(201);
     expect(await prisma.sentNotice.count({ where: { kind: "VISIT_AFTER" } })).toBe(1);
   });

@@ -2463,11 +2463,12 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const deliveries = tenants.map((t) => ({ tenantId: t.id, name: [t.firstName, t.lastName].filter(Boolean).join(" "), email: t.email || null, emailCounts: counts, why }));
     const text = {
       title: "Security Deposit Statement",
+      dateLine: `Date notice was sent: ${d.dateText || formalLongDay(generatedAt)}`,
       to: `To: ${d.tenants.join(", ")}, ${d.property}`,
       leaseLine: `This statement is given under the lease for ${d.property}.`,
       paragraphs: ["Landlord's itemized statement of the security deposit is attached: what was kept from the deposits, and why, and any refund or balance."],
       lines: [],
-      signoff: [d.landlord, `Date: ${d.dateText || formalLongDay(generatedAt)}`],
+      signoff: [d.landlord],
     };
     const notice = await sendNotice({ lease, userId: req.currentUser.id, kind: "DEPOSIT_STATEMENT", text, pdfBuffer, deliveries, r2, sendEmail });
     // Each e-mail on the card's deliveries; the statement's sent day if not set yet.

@@ -247,6 +247,12 @@ export default function RentalPage() {
 // Visits to the home (Notifications part 5, 2026-12-12): what's coming and
 // what happened. The tenant can say they want to be home, ask to reschedule,
 // answer a permission request, and in Oregon refuse a particular entry.
+const clockWords = (hhmm) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  if (h === 12 && m === 0) return "noon";
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
+};
+
 function VisitsCard({ accessId, visits, onChange }) {
   const upcoming = visits.filter((v) => v.scheduled);
   const past = visits.filter((v) => !v.scheduled);
@@ -269,6 +275,7 @@ function VisitsCard({ accessId, visits, onChange }) {
                 </p>
                 <p>{v.when}</p>
                 {v.outcomeLabel && <p className="text-stone-600">{v.outcomeLabel}{v.outcomeNote ? `: ${v.outcomeNote}` : ""}</p>}
+                {v.actualStart && <p className="text-stone-600">Went in at {clockWords(v.actualStart)}{v.actualEnd ? `, left at ${clockWords(v.actualEnd)}` : ""}</p>}
               </li>
             ))}
           </ul>

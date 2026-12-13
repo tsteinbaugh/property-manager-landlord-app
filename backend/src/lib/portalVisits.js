@@ -37,6 +37,9 @@ function tenantVisitView(v, tenantId, state) {
     outcomeLabel: v.status === "CANCELLED" ? "Cancelled" : OUTCOMES[v.status] || null,
     // What was done (never the landlord's notes on a refusal or a missed visit).
     outcomeNote: v.status === "DONE" ? v.outcomeNote : null,
+    // When they went in and left (Taylor, 2026-12-12); who was there stays with the landlord.
+    actualStart: ["DONE"].includes(v.status) ? v.actualStart : null,
+    actualEnd: ["DONE"].includes(v.status) ? v.actualEnd : null,
     scheduled,
     permissionAsked: scheduled && Boolean(v.permissionAskedAt),
     myAnswer: myAnswer(v, tenantId),

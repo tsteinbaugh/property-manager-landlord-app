@@ -2556,6 +2556,13 @@ model Visit {
   outcomeWho           String?
   outcomeNote          String?
   refusedByTenantId    String?
+  // What actually happened (Taylor, 2026-12-12): when they went in (or arrived,
+  // if they couldn't get in) and left, "HH:MM", and who was there: names of the
+  // tenants and occupants as they were then, plus anyone else in words.
+  actualStart          String?
+  actualEnd            String?
+  present              String[]  @default([])
+  presentOthers        String?
   outcomeAt            DateTime?
   cancelledAt          DateTime?
   createdAt            DateTime  @default(now())
