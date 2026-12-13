@@ -9,6 +9,7 @@ const { noticesFor, guideFor, respond, isDay } = require("../lib/tenantNotices")
 const { notifyLeaseTenants } = require("../lib/notifications");
 const { sendNotice, tenantsOf, fullName, longDay, ymd } = require("../lib/formalNotices");
 const { buildNoticePdf } = require("../lib/noticePdf");
+const { placeToday } = require("../lib/visits");
 const { sendEmail } = require("../lib/mailer");
 
 // The written answer already sent for a notice's current answer, if any.
@@ -35,7 +36,7 @@ function answerText(lease, n) {
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
   return {
     title: "Answer to Your Notice to Move Out",
-    dateLine: `Date notice was sent: ${longDay(ymd(new Date()))}`,
+    dateLine: `Date notice was sent: ${longDay(placeToday(lease.property?.state))}`,
     to: `To: ${fullName(giver) || "Tenant"}, ${address}`,
     leaseLine: `This answer is given under the lease for ${address}.`,
     paragraphs,

@@ -234,6 +234,7 @@ model Property {
   documents            PropertyDocument[]
   entryCodes           PropertyEntryCode[]
   portalLinks          PortalLink[]
+  visits               Visit[]
 
   @@index([userId])
   @@index([entityId])
@@ -2529,7 +2530,11 @@ model NoticeDelivery {
 // nothing blocks: the law's asks are warnings.
 model Visit {
   id                   String    @id @default(cuid())
-  leaseId              String
+  // A visit is to a property; its lease is the signed lease covering its day,
+  // worked out by the app (lib/visitLeases.js), or none: the property is
+  // vacant then, so no notice (Taylor, 2026-12-12).
+  propertyId           String
+  leaseId              String?
   userId               String
   // REPAIR, INSPECTION, SHOWING, SERVICE, OTHER.
   purpose              String
@@ -2568,11 +2573,13 @@ model Visit {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  lease              Lease               @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  property           Property            @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  lease              Lease?              @relation(fields: [leaseId], references: [id], onDelete: SetNull)
   maintenanceRequest MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id], onDelete: SetNull)
   inspection         Inspection?         @relation(fields: [inspectionId], references: [id], onDelete: SetNull)
   responses          VisitResponse[]
 
+  @@index([propertyId])
   @@index([leaseId])
   @@index([userId])
   @@index([maintenanceRequestId])

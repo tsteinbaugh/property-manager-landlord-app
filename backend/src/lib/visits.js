@@ -44,6 +44,12 @@ const TZ = {
   VI: "America/St_Thomas", VT: "America/New_York", WA: "America/Los_Angeles", WI: "America/Chicago", WV: "America/New_York", WY: "America/Denver",
 };
 
+// Today's date where the property is ("YYYY-MM-DD"): a notice sent in the
+// evening is dated that day, not the next day in UTC (2026-12-12).
+function placeToday(state, now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ[state] || "America/Denver", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
 // A local day and time in a zone, as a Date.
 function zoned(day, time, tz) {
   const guess = new Date(`${ymd(day)}T${time || "00:00"}:00Z`);
@@ -132,7 +138,7 @@ function noticeNeeded(state, rule, purpose, lease) {
     hours = rule.presumed.hours || rule.presumed.days * 24;
     words = `reasonable notice; ${rule.presumed.hours ? `${rule.presumed.hours} hours` : `${rule.presumed.days} day${rule.presumed.days === 1 ? "" : "s"}`} is presumed reasonable`;
   } else if (rule.noStatute) {
-    words = promise?.hours ? "no law here sets a notice period; the lease does" : "no law here sets a notice period, and the lease doesn't either";
+    words = promise?.hours ? "the lease's notice period" : "no notice period indicated";
   } else {
     hours = 24;
     words = "reasonable notice (the law sets no number)";
@@ -167,6 +173,20 @@ function earliestStart(from, need, tz) {
 }
 
 // The hours this visit falls in, checked against the law and the lease.
+// The first time from `from` (rounded up to the quarter hour) that the hours
+// checks allow: the place's entry hours, Sundays and holidays, business hours,
+// and nothing before 8 a.m. or after 8 p.m. Two weeks at most.
+function suggestStart(from, tz, state, rule, purpose, lease) {
+  const step = 15 * 60000;
+  let t = new Date(Math.ceil(from.getTime() / step) * step);
+  for (let i = 0; i < 14 * 96; i++, t = new Date(t.getTime() + step)) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(t).map((x) => [x.type, x.value]));
+    const visit = { date: `${p.year}-${p.month}-${p.day}`, startTime: `${p.hour}:${p.minute}`, endTime: `${p.hour}:${p.minute}` };
+    if (!timeWarnings(state, rule, purpose, lease, visit).length) return t;
+  }
+  return from;
+}
+
 function timeWarnings(state, rule, purpose, lease, visit) {
   const out = [];
   if (!visit.startTime) return out;
@@ -212,7 +232,9 @@ function visitGuide(lease, visit, { now = new Date(), sentAt = null } = {}) {
   const starts = visit.date && visit.startTime ? zoned(visit.date, visit.startTime, tz) : null;
   const warnings = [];
   const short = Boolean(starts && starts < earliest);
-  if (starts && short) warnings.push(sentence(`This is sooner than ${need.businessDays ? `${need.businessDays} business days'` : `${need.hours} hours'`} notice allows: ${sentAt ? "sent when it was" : "sent now"}, the earliest start is ${localWords(earliest, tz)}`));
+  // Too soon for the notice: a flag on the notice preview, suggesting a later time (Taylor, 2026-12-12).
+  const suggested = starts && short ? suggestStart(earliest, tz, state, rule, purpose, lease) : null;
+  const tooSoon = suggested ? { earliest: suggested.toISOString(), text: sentence(`Sent now, this gives less than ${need.businessDays ? `${need.businessDays} business days'` : `${need.hours} hours'`} notice. Consider changing the visit to ${localWords(suggested, tz)} or later`) } : null;
   if (starts && starts < now) warnings.push("This visit's time has passed.");
   const outsideHours = timeWarnings(state, rule, purpose, lease, visit);
   warnings.push(...outsideHours);
@@ -240,6 +262,7 @@ function visitGuide(lease, visit, { now = new Date(), sentAt = null } = {}) {
     tz,
     notice: { words: need.words, hours: need.hours, businessDays: need.businessDays, writing: need.writing, earliest: earliest.toISOString(), earliestWords: localWords(earliest, tz) },
     short,
+    tooSoon,
     warnings,
     lines: lines.filter(Boolean),
     permission,
@@ -290,7 +313,7 @@ const windowWords = (v) => (v.endTime ? `between ${clock(v.startTime)} and ${clo
 // The notice of a visit: who, when, why, whether to be home, and what the
 // place's law asks the notice to say (CA: date, approximate time, purpose; CO:
 // date, time and how long; SD: a way to ask to reschedule).
-function visitNoticeText(lease, visit, { today = ymd(new Date()), tenantNames = [] } = {}) {
+function visitNoticeText(lease, visit, { today = placeToday(lease.property?.state), tenantNames = [] } = {}) {
   const p = lease.property;
   const entity = p.entity || {};
   const landlord = entity.legalName || "Landlord";
@@ -323,7 +346,7 @@ function afterNoticeRule(state) {
   return { required: false, text: null, leaveInside: false };
 }
 
-function afterNoticeText(lease, visit, { today = ymd(new Date()), tenantNames = [] } = {}) {
+function afterNoticeText(lease, visit, { today = placeToday(lease.property?.state), tenantNames = [] } = {}) {
   const p = lease.property;
   const entity = p.entity || {};
   const landlord = entity.legalName || "Landlord";
@@ -351,4 +374,4 @@ function refusalLine(state) {
   return [line, "Don't force entry: the remedy for a refusal is the lease or the court."].filter(Boolean);
 }
 
-module.exports = { PURPOSES, STATUSES, OUTCOMES, TZ, TIME_RE, ENTRY_METHODS, zoned, clock, localWords, federalHolidays, leasePromise, noticeNeeded, earliestStart, visitGuide, entryDelivery, visitNoticeText, afterNoticeRule, afterNoticeText, refusalLine, windowWords };
+module.exports = { placeToday, PURPOSES, STATUSES, OUTCOMES, TZ, TIME_RE, ENTRY_METHODS, zoned, clock, localWords, federalHolidays, leasePromise, noticeNeeded, earliestStart, visitGuide, entryDelivery, visitNoticeText, afterNoticeRule, afterNoticeText, refusalLine, windowWords };

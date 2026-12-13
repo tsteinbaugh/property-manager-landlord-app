@@ -81,6 +81,7 @@ function createApp(overrides = {}) {
   app.use("/api/properties/:propertyId/documents", createPropertyDocumentsRoutes({ r2: overrides.r2 }));
   app.use("/api/properties/:propertyId/entry-codes", entryCodesRoutes);
   app.use("/api/properties/:propertyId/portal-link", portalLinksRoutes);
+  app.use("/api/properties/:propertyId/visits", createVisitsRoutes({ r2: overrides.r2 }));
   app.use("/api/properties", propertiesRoutes);
   app.use("/api/tenants", createTenantsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/inspections", createInspectionsRoutes({ r2: overrides.r2 }));

@@ -35,6 +35,8 @@ const day = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
 async function resetDatabase() {
   await prisma.visitResponse.deleteMany();
   await prisma.visit.deleteMany();
+  await prisma.maintenanceStatusChange.deleteMany();
+  await prisma.maintenanceRequest.deleteMany();
   await prisma.noticeDelivery.deleteMany();
   await prisma.sentNotice.deleteMany();
   await prisma.delivery.deleteMany();
@@ -59,6 +61,7 @@ describe("visits", () => {
   let entity;
   let ana;
   let access;
+  let repair;
   const setup = async (state, leaseData = {}) => {
     const p = await prisma.property.create({ data: { userId: landlord.id, entityId: entity.id, address1: "123 Main St", city: "Town", state, zip: "80530" } });
     const { body } = await as("clerk_landlord").post(`/api/properties/${p.id}/portal-link`);
@@ -67,10 +70,11 @@ describe("visits", () => {
     access = await prisma.portalAccess.findFirst({ where: { tenantId: ana.tenantId } });
     const l = await prisma.lease.create({ data: { userId: landlord.id, propertyId: p.id, startDate: new Date(day(-40)), endDate: new Date(day(300)), monthlyRent: 1500, rentDueDay: 1, stage: "SIGNED", status: "ACTIVE", documentKey: "leases/x/signed.pdf", ...leaseData } });
     await prisma.leaseTenant.create({ data: { leaseId: l.id, tenantId: ana.tenantId, role: "PRIMARY" } });
+    repair = await prisma.maintenanceRequest.create({ data: { userId: landlord.id, entityId: entity.id, propertyId: p.id, title: "Kitchen faucet drips" } });
     return l;
   };
   const base = (l) => `/api/leases/${l.id}/visits`;
-  const visit = (over = {}) => ({ purpose: "REPAIR", details: "fix the kitchen faucet", date: day(6), startTime: "10:00", endTime: "12:00", who: "Steinbaugh Plumbing", ...over });
+  const visit = (over = {}) => ({ maintenanceRequestId: repair.id, purpose: "REPAIR", details: "fix the kitchen faucet", date: day(6), startTime: "10:00", endTime: "12:00", who: "Steinbaugh Plumbing", ...over });
   const schedule = async (l, over) => (await as("clerk_landlord").post(base(l)).send(visit(over))).body.visit;
   const rental = async () => (await as("clerk_ana").get(`/api/portal/rentals/${access.id}`)).body;
   const respond = (v, body) => as("clerk_ana").post(`/api/portal/rentals/${access.id}/visits/${v.id}/respond`).send(body);
@@ -89,8 +93,14 @@ describe("visits", () => {
     expect((await as("clerk_landlord").post(base(l)).send(visit({ endTime: "09:00" }))).status).toBe(400);
     expect((await as("clerk_landlord").post(base(l)).send(visit({ endTime: "" }))).body.error).toMatch(/time window/);
     expect((await as("clerk_landlord").post(base(l)).send(visit({ who: " " }))).body.error).toMatch(/who is coming/);
+    // A repair or service visit goes with a repair request; an inspection doesn't need one.
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ maintenanceRequestId: null }))).body.error).toMatch(/repair request/);
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ purpose: "SERVICE", maintenanceRequestId: null }))).status).toBe(400);
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ purpose: "INSPECTION", maintenanceRequestId: null }))).status).toBe(201);
+    expect(r.body.openRequests).toEqual([{ id: repair.id, title: "Kitchen faucet drips" }]);
     const v = await schedule(l);
     expect(v.status).toBe("SCHEDULED");
+    expect(v.request).toEqual({ id: repair.id, title: "Kitchen faucet drips", status: "OPEN" });
     expect(v.guide.notice.words).toMatch(/24 hours' notice/);
     expect(v.guide.short).toBe(false);
     await prisma.lease.update({ where: { id: l.id }, data: { stage: "DRAFT", documentKey: null } });
@@ -102,7 +112,7 @@ describe("visits", () => {
     // Tomorrow (in UTC, so at most two local days away) at 9 a.m. is always under 48 hours.
     const g = (await as("clerk_landlord").post(`${base(l)}/check`).send(visit({ date: day(1), startTime: "09:00", endTime: "10:00" }))).body;
     expect(g.short).toBe(true);
-    expect(g.warnings.join(" ")).toMatch(/48 hours' notice/);
+    expect(g.tooSoon.text).toMatch(/^Sent now, this gives less than 48 hours' notice\. Consider changing the visit to .* or later\.$/);
     expect(g.permission.offered).toBe(true);
     const late = (await as("clerk_landlord").post(`${base(l)}/check`).send(visit({ startTime: "20:00", endTime: "22:00" }))).body;
     expect(late.short).toBe(false);
@@ -213,8 +223,10 @@ describe("visits", () => {
   it("records when they went in and left and who was there; the tenant sees the times, not who was there", async () => {
     const l = await setup("CO");
     await prisma.occupant.create({ data: { tenantId: ana.tenantId, name: "Leo Lopez" } });
-    expect((await as("clerk_landlord").get(base(l))).body.household).toEqual([{ name: "Ana Lopez", kind: "Tenant" }, { name: "Leo Lopez", kind: "Occupant" }]);
+    const household = [{ name: "Ana Lopez", kind: "Tenant" }, { name: "Leo Lopez", kind: "Occupant" }];
+    expect((await as("clerk_landlord").post(`${base(l)}/check`).send({ date: day(2) })).body).toMatchObject({ vacant: false, household });
     const v = await schedule(l);
+    expect(v.household).toEqual(household);
     expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "DONE", actualStart: "10:20", actualEnd: "10:05" })).status).toBe(400);
     const r = await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "DONE", who: "Steinbaugh Plumbing", note: "Replaced the faucet cartridge", actualStart: "10:20", actualEnd: "11:45", present: ["Ana Lopez", "Leo Lopez"], presentOthers: "a neighbor" });
     expect(r.body.visit).toMatchObject({ actualStart: "10:20", actualEnd: "11:45", present: ["Ana Lopez", "Leo Lopez"], presentOthers: "a neighbor" });
@@ -226,11 +238,11 @@ describe("visits", () => {
   it("records an emergency entry afterward; Oregon requires the notice of entry", async () => {
     const l = await setup("OR");
     expect((await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(1), startTime: "02:00", what: "water pouring through the ceiling" })).status).toBe(400);
-    const r = await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(0), startTime: "02:00", endTime: "03:15", what: "water pouring through the ceiling", who: "Taylor Steinbaugh", note: "shut off the water and dried the floor", present: ["Ana Lopez"] });
+    const r = await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(0), startTime: "02:00", endTime: "03:15", what: "water pouring through the ceiling", who: "Taylor Steinbaugh", note: "shut off the water and dried the floor", present: ["Ana Lopez"], maintenanceRequestId: repair.id });
     expect(r.status).toBe(201);
     expect(r.body.visit).toMatchObject({ emergency: true, status: "DONE" });
     expect(r.body.visit.after.required).toBe(true);
-    expect(r.body.visit).toMatchObject({ actualStart: "02:00", actualEnd: "03:15", present: ["Ana Lopez"] });
+    expect(r.body.visit).toMatchObject({ actualStart: "02:00", actualEnd: "03:15", present: ["Ana Lopez"], request: { id: repair.id } });
     const pre = (await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice/preview`).send({})).body;
     expect(pre.title).toBe("Notice of Entry");
     expect(pre.paragraphs[0]).toMatch(/Taylor Steinbaugh entered .* because of an emergency: water pouring through the ceiling\./);
@@ -247,11 +259,51 @@ describe("visits", () => {
     await as("clerk_landlord").post(`${base(l)}/${v.id}/notice`).send({});
     todo = await landlordTodo(landlord.id, { leaseId: l.id });
     expect(todo.some((t) => t.kind === "VISIT_NOTICE_DUE")).toBe(false);
-    const past = await prisma.visit.create({ data: { leaseId: l.id, userId: landlord.id, purpose: "INSPECTION", date: new Date(day(-2)), startTime: "10:00", endTime: "11:00" } });
+    const past = await prisma.visit.create({ data: { leaseId: l.id, propertyId: l.propertyId, userId: landlord.id, purpose: "INSPECTION", date: new Date(day(-2)), startTime: "10:00", endTime: "11:00" } });
     todo = await landlordTodo(landlord.id, { leaseId: l.id });
     expect(todo.some((t) => t.kind === "VISIT_OUTCOME_DUE" && t.key === `visit-outcome:${past.id}`)).toBe(true);
     await prisma.visit.update({ where: { id: v.id }, data: { date: new Date(day(1)) } });
     const items = await tenantReminders(access);
     expect(items.find((i) => i.kind === "VISIT_TOMORROW").text).toMatch(/A visit is tomorrow/);
+  });
+
+  it("works out the lease from the visit's day: a day no signed lease covers is vacant, with no notice and no tenants", async () => {
+    const l = await setup("CO");
+    const prop = `/api/properties/${l.propertyId}/visits`;
+    // The lease runs day(-40) to day(300); day(310) is vacant.
+    expect((await as("clerk_landlord").post(`${prop}/check`).send({ date: day(310) })).body).toMatchObject({ vacant: true, household: [] });
+    expect((await as("clerk_landlord").post(`${base(l)}/check`).send({ date: day(310) })).body).toMatchObject({ vacant: true, outsideLease: true });
+    // The lease page keeps to its own lease's days.
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ date: day(310) }))).body.error).toMatch(/isn't during this lease/);
+    // From the repair request: no "who" needed, no tenant at home, no notice.
+    const r = await as("clerk_landlord").post(prop).send(visit({ date: day(310), who: "", tenantShouldBeHome: true }));
+    expect(r.status).toBe(201);
+    const v = r.body.visit;
+    expect(v).toMatchObject({ vacant: true, leaseId: null, tenantShouldBeHome: false, guide: null, household: [] });
+    expect(v.outcomes.map((o) => o.key)).toEqual(["DONE", "NO_ENTRY"]);
+    expect((await as("clerk_landlord").post(`${prop}/${v.id}/notice/preview`).send({})).status).toBe(409);
+    expect((await as("clerk_landlord").post(`${prop}/${v.id}/ask-permission`).send({})).status).toBe(409);
+    expect((await as("clerk_landlord").get(base(l))).body.visits.some((x) => x.id === v.id)).toBe(false);
+    expect((await as("clerk_landlord").post(`${prop}/${v.id}/outcome`).send({ status: "REFUSED" })).status).toBe(400);
+    const done = await as("clerk_landlord").post(`${prop}/${v.id}/outcome`).send({ status: "DONE", note: "Fixed", present: ["Ana Lopez"], presentOthers: "the plumber's helper" });
+    expect(done.body.visit).toMatchObject({ status: "DONE", present: [], presentOthers: "the plumber's helper" });
+  });
+
+  it("a scheduled vacant visit joins a lease signed later that covers its day", async () => {
+    const l = await setup("CO");
+    const prop = `/api/properties/${l.propertyId}/visits`;
+    const v = (await as("clerk_landlord").post(prop).send(visit({ date: day(310) }))).body.visit;
+    expect(v.vacant).toBe(true);
+    const next = await prisma.lease.create({ data: { userId: landlord.id, propertyId: l.propertyId, startDate: new Date(day(301)), endDate: new Date(day(660)), monthlyRent: 1500, rentDueDay: 1, stage: "SIGNED", status: "ACTIVE" } });
+    await prisma.leaseTenant.create({ data: { leaseId: next.id, tenantId: ana.tenantId, role: "PRIMARY" } });
+    const now = (await as("clerk_landlord").get(base(next))).body.visits.find((x) => x.id === v.id);
+    expect(now).toMatchObject({ vacant: false, leaseId: next.id });
+    expect(now.guide.notice).toBeTruthy();
+    // One with no repair request stays with its lease even on a day outside it: a vacant visit shows only on its request.
+    const odd = await prisma.visit.create({ data: { leaseId: l.id, propertyId: l.propertyId, userId: landlord.id, purpose: "INSPECTION", date: new Date(day(-50)), startTime: "10:00", endTime: "11:00" } });
+    expect((await as("clerk_landlord").get(base(l))).body.visits.some((x) => x.id === odd.id)).toBe(true);
+    // Moving it back out of every lease makes it vacant again.
+    const moved = await as("clerk_landlord").patch(`${prop}/${v.id}`).send({ date: day(700) });
+    expect(moved.body.visit).toMatchObject({ vacant: true, leaseId: null });
   });
 });

@@ -109,7 +109,8 @@ describe("formal notices", () => {
     expect(r.body.paragraphs[0]).toBe(`Your monthly rent will change from $1,500.00 to $1,600.00, starting with the rent due on or after ${new Date(`${day(30)}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.`);
     const w = r.body.warnings.join(" ");
     expect(w).toMatch(/before this fixed-term lease ends/);
-    expect(w).toMatch(/90 days' written notice; sent today, this gives 30 days/);
+    // 30 or 31: the notice counts from today where the property is, the test's day() from UTC.
+    expect(w).toMatch(/90 days' written notice; sent today, this gives 3[01] days/);
     expect((await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENT_INCREASE", newRent: 0, effectiveOn: day(30) })).status).toBe(400);
   });
 

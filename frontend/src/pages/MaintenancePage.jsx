@@ -24,7 +24,12 @@ export default function MaintenancePage() {
   // still respects whichever property is being filtered to, if any.
   const [showDeleted, setShowDeleted] = useState(false);
   // Closed requests stay reachable: a finished repair's invoice and receipts are uploaded on it, and it can be charged to a former tenant (2026-12-04).
+  // "Repair request: ..." links from a lease's Visits log (2026-12-12): open that request.
+  const openRequestId = searchParams.get("request") || null;
   const [showClosed, setShowClosed] = useState(false);
+  useEffect(() => {
+    if (openRequestId && requests.some((r) => r.id === openRequestId && r.status === "CLOSED")) setShowClosed(true);
+  }, [openRequestId, requests]);
 
   const [vendorFormOpen, setVendorFormOpen] = useState(false);
   const [vendorForm, setVendorForm] = useState(EMPTY_VENDOR_FORM);
@@ -139,6 +144,7 @@ export default function MaintenancePage() {
         vendors={vendors}
         onChange={() => load(showDeleted, { quiet: true })}
         hideAddForm={showDeleted}
+        openId={openRequestId}
         {...(filterPropertyId ? { propertyId: filterPropertyId } : { properties })}
       />
 

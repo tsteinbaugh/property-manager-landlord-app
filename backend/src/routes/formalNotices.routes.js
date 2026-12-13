@@ -9,6 +9,7 @@ const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
 const { KINDS, kindLabel, sendNotice, periodicGuide, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, ymd } = require("../lib/formalNotices");
 const { buildNoticePdf } = require("../lib/noticePdf");
+const { placeToday } = require("../lib/visits");
 const { sendEmail } = require("../lib/mailer");
 const { endingLeases } = require("../lib/leaseEnding");
 const { markDone } = require("../lib/reminders");
@@ -35,7 +36,7 @@ function createFormalNoticesRoutes({ r2 = defaultR2 } = {}) {
     if (!kindsFor(lease).includes(kind)) return res.status(409).json({ error: lease.stage !== "SIGNED" ? "Formal notices go with a signed lease." : "This notice isn't offered on this lease." }) && null;
     const { fields, error } = normalizeFields(kind, req.body, lease);
     if (error) return res.status(400).json({ error }) && null;
-    const draft = await draftNotice({ kind, lease, fields, ending: kind === "NONRENEWAL" ? await endingFor(lease) : null });
+    const draft = await draftNotice({ kind, lease, fields, today: placeToday(lease.property?.state), ending: kind === "NONRENEWAL" ? await endingFor(lease) : null });
     // The landlord's own words, added as a last paragraph.
     const note = typeof req.body?.note === "string" ? req.body.note.trim().slice(0, 2000) : "";
     if (note) draft.paragraphs.push(note);

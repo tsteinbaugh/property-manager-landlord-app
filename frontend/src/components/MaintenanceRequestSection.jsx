@@ -40,7 +40,7 @@ function money(amount) {
 // of the time.
 // `hideAddForm` suppresses the Add Request button/form — used by
 // MaintenancePage's "View deleted" mode, where adding a new request doesn't apply.
-export default function MaintenanceRequestSection({ items, vendors, onChange, propertyId, properties, hideAddForm = false }) {
+export default function MaintenanceRequestSection({ items, vendors, onChange, propertyId, properties, hideAddForm = false, openId = null }) {
   const api = useApi();
   const isPickerMode = !propertyId;
 
@@ -50,7 +50,13 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
   const [tenants, setTenants] = useState([]);
   const [specLinkOptions, setSpecLinkOptions] = useState([]);
   const [editingId, setEditingId] = useState(null);
-  const [expandedId, setExpandedId] = useState(null);
+  const [expandedId, setExpandedId] = useState(openId);
+  // Opened from a link: show it and scroll to it once it's listed.
+  useEffect(() => {
+    if (!openId || !items.some((r) => r.id === openId)) return;
+    setExpandedId(openId);
+    document.getElementById(`request-${openId}`)?.scrollIntoView({ block: "start" });
+  }, [openId, items]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -377,7 +383,7 @@ export default function MaintenanceRequestSection({ items, vendors, onChange, pr
       ) : (
         <div className="space-y-2">
           {items.map((request) => (
-            <div key={request.id} className="rounded-lg border border-stone-200 p-3">
+            <div key={request.id} id={`request-${request.id}`} className="scroll-mt-4 rounded-lg border border-stone-200 p-3">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <span className="font-medium text-stone-900">{request.title}</span>

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 import { Preview } from "./FormalNoticesCard";
+import YesNo from "./YesNo";
 
 // Visits to the home (Notifications part 5, 2026-12-12; backend lib/visits.js,
 // routes/visits.routes.js). Schedule a visit with a time window; the app checks
@@ -28,14 +29,20 @@ const today = () => {
 };
 const blank = { purpose: "REPAIR", details: "", date: "", startTime: "", endTime: "", who: "", tenantShouldBeHome: false, homeReason: "" };
 
-export default function VisitsCard({ lease }) {
+// Visits (Taylor, 2026-12-12). On the lease page: the Visits card (schedule,
+// emergency entry, what's coming up) and below it a folded Visits log of past
+// and cancelled visits. Inside a repair request (`request`): that request's
+// visits, scheduled for it. The app works out each visit's lease from its day;
+// with none the property is vacant then: no notice, no tenants.
+export default function VisitsCard({ lease = null, request = null, onRequestChange = null }) {
   const api = useApi();
-  const base = `/api/leases/${lease.id}/visits`;
+  const base = lease ? `/api/leases/${lease.id}/visits` : `/api/properties/${request.propertyId}/visits`;
   const [data, setData] = useState(null);
   const [mode, setMode] = useState(null); // "schedule" | "emergency"
   const [error, setError] = useState(null);
   const [params] = useSearchParams();
   const [prefill, setPrefill] = useState(null);
+  const [logOpen, setLogOpen] = useState(false);
   // Schedule opens the new visit's notice preview right away (Taylor, 2026-12-12).
   const [justScheduled, setJustScheduled] = useState(null);
 
@@ -44,45 +51,39 @@ export default function VisitsCard({ lease }) {
       .get(base)
       .then(setData)
       .catch((e) => setError(e.message));
-    // "Schedule a visit" from a repair request or an inspection.
-    if (params.get("schedule")) {
-      setPrefill({ ...blank, purpose: params.get("schedule"), maintenanceRequestId: params.get("requestId") || undefined, inspectionId: params.get("inspectionId") || undefined, details: params.get("details") || "" });
+    // "Schedule a visit" from an inspection.
+    if (lease && params.get("schedule")) {
+      setPrefill({ ...blank, purpose: params.get("schedule"), maintenanceRequestId: params.get("requestId") || "", inspectionId: params.get("inspectionId") || undefined, details: params.get("details") || "" });
       setMode("schedule");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lease.id, params.get("schedule"), params.get("requestId"), params.get("inspectionId")]);
+  }, [base, params.get("schedule"), params.get("requestId"), params.get("inspectionId")]);
 
   if (!data) return error ? <p className="text-red-700">{error}</p> : null;
   const setVisits = (visits) => setData((d) => ({ ...d, visits }));
-  const upcoming = data.visits.filter((v) => v.status === "SCHEDULED").sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
-  const past = data.visits.filter((v) => v.status !== "SCHEDULED");
+  const mine = request ? data.visits.filter((v) => v.request?.id === request.id) : data.visits;
+  const upcoming = mine.filter((v) => v.status === "SCHEDULED").sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
+  const past = mine.filter((v) => v.status !== "SCHEDULED");
+  const ctx = { api, base, data, lease, request, propertyId: lease ? lease.propertyId : request.propertyId, onRequestChange };
+  const start = request ? { ...blank, maintenanceRequestId: request.id, details: request.title || "" } : blank;
 
-  return (
-    <CardFrame
-      id="visits"
-      title="Visits"
-      alwaysEditable
-      note="Visits to the home. A visit's notice is sent only when you click Send, and kept exactly as sent."
-      action={
-        !mode && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setMode("schedule")} className={smallButton}>
-              Schedule a visit
-            </button>
-            <button type="button" onClick={() => setMode("emergency")} className={smallButton}>
-              Record an emergency entry
-            </button>
-          </div>
-        )
-      }
-    >
+  const buttons = !mode && (
+    <div className="flex flex-wrap gap-2">
+      <button type="button" onClick={() => setMode("schedule")} className={smallButton}>
+        Schedule a visit
+      </button>
+      <button type="button" onClick={() => setMode("emergency")} className={smallButton}>
+        Record an emergency entry
+      </button>
+    </div>
+  );
+  const forms = (
+    <>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</p>}
       {mode === "schedule" && (
         <VisitForm
-          api={api}
-          base={base}
-          purposes={data.purposes}
-          initial={prefill || blank}
+          ctx={ctx}
+          initial={prefill || start}
           onCancel={() => {
             setMode(null);
             setPrefill(null);
@@ -91,98 +92,151 @@ export default function VisitsCard({ lease }) {
             setVisits(visits);
             setMode(null);
             setPrefill(null);
-            if (visit) setJustScheduled(visit.id);
+            if (visit && !visit.vacant) setJustScheduled(visit.id);
           }}
         />
       )}
-      {mode === "emergency" && <EmergencyForm api={api} base={base} after={data.after} household={data.household} onCancel={() => setMode(null)} onSaved={(visits) => (setVisits(visits), setMode(null))} />}
-      {!data.visits.length && !mode && <p className="text-stone-500">No visits yet.</p>}
-      {upcoming.length > 0 && (
-        <ul className="space-y-3">
-          {upcoming.map((v) => (
-            <Visit key={v.id} v={v} data={data} api={api} base={base} onChange={setVisits} openNotice={v.id === justScheduled} />
-          ))}
-        </ul>
-      )}
-      {past.length > 0 && (
-        <div className="space-y-2">
-          <p className="font-medium text-stone-700">Past and cancelled</p>
-          <ul className="space-y-3">
-            {past.map((v) => (
-              <Visit key={v.id} v={v} data={data} api={api} base={base} onChange={setVisits} />
-            ))}
-          </ul>
+      {mode === "emergency" && <EmergencyForm ctx={ctx} onCancel={() => setMode(null)} onSaved={(visits) => (setVisits(visits), setMode(null))} />}
+    </>
+  );
+  const list = (visits) => (
+    <ul className="space-y-3">
+      {visits.map((v) => (
+        <Visit key={v.id} v={v} ctx={ctx} onChange={setVisits} openNotice={v.id === justScheduled} />
+      ))}
+    </ul>
+  );
+
+  // Inside a repair request: one plain section.
+  if (request)
+    return (
+      <section className="space-y-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-stone-600">Visits for this job</p>
+          {buttons}
         </div>
-      )}
-    </CardFrame>
+        {forms}
+        {!mine.length && !mode && <p className="text-stone-500">No visits yet.</p>}
+        {upcoming.length > 0 && list(upcoming)}
+        {past.length > 0 && (
+          <div className="space-y-2">
+            <p className="font-medium text-stone-700">Past and cancelled</p>
+            {list(past)}
+          </div>
+        )}
+      </section>
+    );
+
+  return (
+    <>
+      <CardFrame id="visits" title="Visits" alwaysEditable note="Visits to the home. A visit's notice is sent only when you click Send, and kept exactly as sent." action={buttons}>
+        {forms}
+        {!upcoming.length && !mode && <p className="text-stone-500">No visits scheduled.</p>}
+        {upcoming.length > 0 && list(upcoming)}
+      </CardFrame>
+      <CardFrame
+        id="visits-log"
+        title="Visits log"
+        alwaysEditable
+        action={
+          past.length > 0 && (
+            <button type="button" onClick={() => setLogOpen(!logOpen)} className={smallButton}>
+              {logOpen ? "Hide" : "Show"}
+            </button>
+          )
+        }
+      >
+        {!past.length ? (
+          <p className="text-stone-500">No past visits yet.</p>
+        ) : logOpen ? (
+          list(past)
+        ) : (
+          <p className="text-stone-600">
+            {past.length} past or cancelled visit{past.length === 1 ? "" : "s"}, repair visits included.
+          </p>
+        )}
+      </CardFrame>
+    </>
   );
 }
 
-// The check as the form is filled in: the notice the law asks for, the earliest
-// lawful start, warnings and the place's lines.
-function Check({ guide }) {
-  const [open, setOpen] = useState(false);
-  if (!guide) return null;
+// Whether the property is vacant on a day, and who lives there then (the
+// server works it out from the signed leases): { vacant, outsideLease, household, after }.
+function useDay(ctx, f) {
+  const [day, setDay] = useState(null);
+  useEffect(() => {
+    if (!f.date) return setDay(null);
+    let cancelled = false;
+    ctx.api
+      .post(`${ctx.base}/check`, { date: f.date, purpose: f.purpose })
+      .then((d) => !cancelled && setDay(d))
+      .catch(() => !cancelled && setDay(null));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.date]);
+  return day;
+}
+
+// Which repair request a visit is for: one of the property's open requests,
+// or a new one (its title), or, where allowed, none.
+function RequestPick({ ctx, value, onChange, optional = false }) {
+  const opts = ctx.data.openRequests || [];
+  const v = value.newTitle != null ? "__new" : value.maintenanceRequestId || "";
   return (
     <div className="space-y-2">
-      {guide.notice && (
-        <p className="text-stone-700">
-          Notice: {guide.notice.words}.{!guide.short && ` Sent now, the earliest start is ${guide.notice.earliestWords.replace(/\.$/, "")}.`}
-        </p>
-      )}
-      {guide.warnings?.length > 0 && (
-        <ul className="list-disc space-y-1 rounded-lg border border-amber-200 bg-amber-50 py-2 pl-8 pr-3 text-amber-800">
-          {guide.warnings.map((w, i) => (
-            <li key={i}>{w}</li>
+      <label className={label}>
+        Repair request{optional ? " (optional)" : ""}
+        <select
+          value={v}
+          onChange={(e) => onChange(e.target.value === "__new" ? { maintenanceRequestId: "", newTitle: "" } : { maintenanceRequestId: e.target.value, newTitle: null })}
+          className={`${input} mt-1 block w-full sm:w-96`}
+        >
+          <option value="">{optional ? "None" : "Pick one..."}</option>
+          {opts.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.title}
+            </option>
           ))}
-        </ul>
-      )}
-      {guide.permission?.required && <p className="text-amber-800">{guide.permission.why} Ask the tenants' permission for this visit.</p>}
-      {!guide.permission?.required && guide.permission?.offered && <p className="text-stone-600">The tenants can agree to this time: after saving, use Ask for permission.</p>}
-      {guide.lines?.length > 0 && (
-        <div>
-          <button type="button" onClick={() => setOpen(!open)} className="text-sm text-emerald-700 hover:underline">
-            {open ? "Hide" : "What the law here says"}
-          </button>
-          {open && (
-            <ul className="mt-1 list-disc space-y-1 pl-6 text-stone-600">
-              {guide.lines.map((l, i) => (
-                <li key={i}>{l}</li>
-              ))}
-            </ul>
-          )}
-        </div>
+          <option value="__new">Start a new request...</option>
+        </select>
+      </label>
+      {value.newTitle != null && (
+        <label className={label}>
+          What needs doing (the new request's title)
+          <input value={value.newTitle} onChange={(e) => onChange({ newTitle: e.target.value })} className={`${input} mt-1 block w-full sm:w-96`} />
+        </label>
       )}
     </div>
   );
 }
 
-function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId }) {
-  const [f, setF] = useState(initial);
-  const [guide, setGuide] = useState(null);
+// A new repair request first, when one was asked for; returns the body to save.
+async function withRequest(ctx, f) {
+  const { newTitle, ...rest } = f;
+  if (newTitle == null) return rest;
+  if (!newTitle.trim()) throw new Error("Give the new repair request a title.");
+  const created = await ctx.api.post("/api/maintenance-requests", { propertyId: ctx.propertyId, title: newTitle.trim() });
+  ctx.onRequestChange?.();
+  return { ...rest, maintenanceRequestId: created.id };
+}
+
+function VisitForm({ ctx, initial, onCancel, onSaved, visitId }) {
+  const [f, setF] = useState({ newTitle: null, ...initial });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const timer = useRef(null);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
-
-  useEffect(() => {
-    clearTimeout(timer.current);
-    if (!f.date || !f.startTime) return setGuide(null);
-    timer.current = setTimeout(() => {
-      api
-        .post(`${base}/check`, { purpose: f.purpose, date: f.date, startTime: f.startTime, endTime: f.endTime })
-        .then(setGuide)
-        .catch(() => setGuide(null));
-    }, 300);
-    return () => clearTimeout(timer.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [f.purpose, f.date, f.startTime, f.endTime]);
+  const needsRequest = !ctx.request && ["REPAIR", "SERVICE"].includes(f.purpose);
+  const day = useDay(ctx, f);
+  const vacant = Boolean(day?.vacant);
 
   async function save() {
     setBusy(true);
     setError(null);
     try {
-      const r = visitId ? await api.patch(`${base}/${visitId}`, f) : await api.post(base, f);
+      const body = needsRequest ? await withRequest(ctx, f) : (({ newTitle, ...rest }) => rest)(f);
+      const r = visitId ? await ctx.api.patch(`${ctx.base}/${visitId}`, body) : await ctx.api.post(ctx.base, body);
       onSaved(r.visits, visitId ? null : r.visit);
     } catch (e) {
       setError(e.message);
@@ -197,7 +251,7 @@ function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId })
         <label className={label}>
           What for
           <select value={f.purpose} onChange={set("purpose")} className={`${input} mt-1 block`}>
-            {purposes.map((p) => (
+            {ctx.data.purposes.map((p) => (
               <option key={p.key} value={p.key}>
                 {p.label[0].toUpperCase() + p.label.slice(1)}
               </option>
@@ -205,40 +259,48 @@ function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId })
           </select>
         </label>
         <label className={`${label} min-w-0 flex-1`}>
-          In a few words (the tenant sees this)
+          {vacant ? "In a few words" : "In a few words (the tenant sees this)"}
           <input value={f.details || ""} onChange={set("details")} className={`${input} mt-1 block w-full`} />
         </label>
       </div>
+      {needsRequest && <RequestPick ctx={ctx} value={f} onChange={(x) => setF((y) => ({ ...y, ...x }))} />}
       <div className="flex flex-wrap gap-3">
         <label className={label}>
           Day
           <input type="date" value={f.date} onChange={set("date")} className={`${input} mt-1 block`} />
         </label>
-        <label className={label}>
-          Arriving between
-          <input type="time" value={f.startTime || ""} onChange={set("startTime")} className={`${input} mt-1 block`} />
-        </label>
-        <label className={label}>
-          and
-          <input type="time" value={f.endTime || ""} onChange={set("endTime")} className={`${input} mt-1 block`} />
-        </label>
+        <fieldset>
+          <legend className="text-stone-700">Arrival window</legend>
+          <div className="mt-1 flex items-center gap-2">
+            <input type="time" aria-label="Arrival window from" value={f.startTime || ""} onChange={set("startTime")} className={input} />
+            <span className="text-stone-600">to</span>
+            <input type="time" aria-label="Arrival window to" value={f.endTime || ""} onChange={set("endTime")} className={input} />
+          </div>
+        </fieldset>
       </div>
-      <p className="text-xs text-stone-500">The notice says they'll arrive in this window and stay as long as the visit takes.</p>
+      {day?.outsideLease ? (
+        <p className="text-amber-800">That day isn't during this lease. Pick a day in the lease, or schedule it from the repair request.</p>
+      ) : vacant ? (
+        <p className="text-stone-600">No one lives there on that day, so this visit needs no notice.</p>
+      ) : (
+        <p className="text-xs text-stone-500">The notice says they'll arrive in this window and stay as long as the visit takes.</p>
+      )}
       <label className={label}>
-        Who is coming (the notice names them)
+        {vacant ? "Who is coming" : "Who is coming (the notice names them)"}
         <input value={f.who || ""} onChange={set("who")} className={`${input} mt-1 block w-full sm:w-96`} />
       </label>
-      <label className="flex items-center gap-2 text-stone-700">
-        <input type="checkbox" checked={Boolean(f.tenantShouldBeHome)} onChange={set("tenantShouldBeHome")} className="h-4 w-4" />
-        The tenant should be home
-      </label>
-      {f.tenantShouldBeHome && (
+      {!vacant && (
+        <label className="flex items-center gap-2 text-stone-700">
+          <input type="checkbox" checked={Boolean(f.tenantShouldBeHome)} onChange={set("tenantShouldBeHome")} className="h-4 w-4" />
+          The tenant should be home
+        </label>
+      )}
+      {!vacant && f.tenantShouldBeHome && (
         <label className={label}>
           Why (optional; the notice says it)
           <input value={f.homeReason || ""} onChange={set("homeReason")} placeholder="To show you the problem, or to let in someone without a key" className={`${input} mt-1 block w-full sm:w-96`} />
         </label>
       )}
-      <Check guide={guide} />
       {error && <p className="text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={save} className={primary}>
@@ -252,14 +314,15 @@ function VisitForm({ api, base, purposes, initial, onCancel, onSaved, visitId })
   );
 }
 
-function EmergencyForm({ api, base, after, household, onCancel, onSaved }) {
-  const [f, setF] = useState({ date: today(), startTime: "", endTime: "", what: "", who: "", note: "", present: [], presentOthers: "" });
+function EmergencyForm({ ctx, onCancel, onSaved }) {
+  const [f, setF] = useState({ date: today(), startTime: "", endTime: "", what: "", who: "", note: "", present: [], presentOthers: "", maintenanceRequestId: ctx.request?.id || "", newTitle: null });
   const [error, setError] = useState(null);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const day = useDay(ctx, f);
   async function save() {
     setError(null);
     try {
-      onSaved((await api.post(`${base}/emergency`, f)).visits);
+      onSaved((await ctx.api.post(`${ctx.base}/emergency`, await withRequest(ctx, f))).visits);
     } catch (e) {
       setError(e.message);
     }
@@ -267,7 +330,8 @@ function EmergencyForm({ api, base, after, household, onCancel, onSaved }) {
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 p-3">
       <p className="text-stone-600">Recorded after the fact: when you went in and left, what the emergency was, who was there and what was done.</p>
-      {after?.required && <p className="text-amber-800">{after.text}</p>}
+      {day?.after?.required && <p className="text-amber-800">{day.after.text}</p>}
+      {day?.outsideLease && <p className="text-amber-800">That day isn't during this lease. Record it from the repair request instead.</p>}
       <div className="flex flex-wrap gap-3">
         <label className={label}>
           Day
@@ -286,11 +350,12 @@ function EmergencyForm({ api, base, after, household, onCancel, onSaved }) {
         What the emergency was
         <input value={f.what} onChange={set("what")} className={`${input} mt-1 block w-full`} />
       </label>
+      {!ctx.request && <RequestPick ctx={ctx} value={f} onChange={(x) => setF((y) => ({ ...y, ...x }))} optional />}
       <label className={label}>
         Who went in
         <input value={f.who} onChange={set("who")} className={`${input} mt-1 block w-full sm:w-96`} />
       </label>
-      <Presence household={household} value={f} onChange={(x) => setF((y) => ({ ...y, ...x }))} />
+      <Presence household={day?.household || []} value={f} onChange={(x) => setF((y) => ({ ...y, ...x }))} />
       <label className={label}>
         What was done
         <textarea rows={2} value={f.note} onChange={set("note")} className={`${input} mt-1 block w-full`} />
@@ -315,6 +380,7 @@ function Presence({ household = [], value, onChange }) {
   return (
     <fieldset className="space-y-1">
       <legend className="text-stone-700">Who was there</legend>
+      {!household.length && <p className="text-xs text-stone-500">No one lived there then.</p>}
       {household.map((h) => (
         <label key={`${h.kind}:${h.name}`} className="flex items-center gap-2 text-stone-700">
           <input type="checkbox" checked={value.present.includes(h.name)} onChange={() => toggle(h.name)} className="h-4 w-4" />
@@ -322,7 +388,7 @@ function Presence({ household = [], value, onChange }) {
         </label>
       ))}
       <label className={`${label} pt-1`}>
-        Anyone else
+        {household.length ? "Anyone else" : "Names"}
         <input value={value.presentOthers} onChange={(e) => onChange({ presentOthers: e.target.value })} className={`${input} mt-1 block w-full sm:w-96`} />
       </label>
     </fieldset>
@@ -336,11 +402,23 @@ const timeWords = (hhmm) => {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
 };
 
-function Visit({ v, data, api, base, onChange, openNotice = false }) {
+function Visit({ v, ctx, onChange, openNotice = false }) {
+  const { api, base } = ctx;
   const [panel, setPanel] = useState(null); // "edit" | "notice" | "outcome" | "cancel" | "after" | "paper"
   const [draft, setDraft] = useState(null);
   const [note, setNote] = useState("");
   const [outcome, setOutcome] = useState({ status: "DONE", who: v.who || "", note: "", refusedByTenantId: "", actualStart: "", actualEnd: "", present: [], presentOthers: "" });
+  // After a repair visit is recorded Done: "Is the repair finished?" Yes closes
+  // the repair request; No or no answer leaves it open (Taylor, 2026-12-12).
+  const [finished, setFinished] = useState(null);
+  async function saveOutcome() {
+    const r = await api.post(`${base}/${v.id}/outcome`, outcome);
+    if (outcome.status === "DONE" && v.request && finished === true) {
+      await api.put(`/api/maintenance-requests/${v.request.id}`, { status: "CLOSED" });
+      ctx.onRequestChange?.();
+    }
+    done(r);
+  }
   const [paper, setPaper] = useState({ tenantId: "", kind: "AGREE" });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -381,6 +459,15 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
             {v.when}
             {v.who && !v.emergency ? ` · ${v.who}` : ""}
           </p>
+          {v.request && !ctx.request && (
+            <p className="text-stone-600">
+              Repair request:{" "}
+              <Link to={`/maintenance?request=${v.request.id}`} className="text-emerald-700 hover:underline">
+                {v.request.title}
+              </Link>
+              {v.request.status === "CLOSED" ? " (closed)" : ""}
+            </p>
+          )}
           {v.tenantShouldBeHome && <p className="text-stone-600">The tenant should be home{v.homeReason ? `: ${v.homeReason}` : ""}.</p>}
           {v.wantsHome.length > 0 && <p className="text-sky-800">{v.wantsHome.join(", ")} asked to be home for this visit.</p>}
         </div>
@@ -389,14 +476,15 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
 
       {scheduled && (
         <>
-          {v.noticeSentAt ? (
+          {/* The notice, in one place (Taylor, 2026-12-12). */}
+          {v.vacant ? (
+            <p className="text-stone-600">No one lives there on that day, so no notice is needed.</p>
+          ) : v.noticeSentAt ? (
             <p className="text-emerald-700">Notice sent {new Date(v.noticeSentAt).toLocaleString()} (delivery under Notices sent).</p>
-          ) : v.noticeOutdated ? (
-            <p className="text-amber-800">The notice sent was for the earlier time: send a new one.</p>
           ) : (
-            <p className="text-amber-800">Notice not sent yet.</p>
+            <p className="text-amber-800">{v.noticeOutdated ? "The notice sent was for the earlier time: send a new one" : "Notice not sent"}</p>
           )}
-          {v.guide?.notice && <p className="text-stone-600">Notice: {v.guide.notice.words}.</p>}
+          {!v.noticeSentAt && v.guide?.notice && <p className="text-stone-600">{v.guide.notice.words[0].toUpperCase() + v.guide.notice.words.slice(1)}.</p>}
           {v.guide?.warnings?.length > 0 && (
             <ul className="list-disc space-y-1 rounded-lg border border-amber-200 bg-amber-50 py-2 pl-8 pr-3 text-amber-800">
               {v.guide.warnings.map((w, i) => (
@@ -435,9 +523,11 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
           ))}
           {!panel && (
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={busy} onClick={() => run(async () => (setDraft(await api.post(`${base}/${v.id}/notice/preview`, {})), setPanel("notice")))} className={smallButton}>
-                {v.noticeSentAt ? "Send the notice again" : "Preview the notice"}
-              </button>
+              {!v.vacant && (
+                <button type="button" disabled={busy} onClick={() => run(async () => (setDraft(await api.post(`${base}/${v.id}/notice/preview`, {})), setPanel("notice")))} className={smallButton}>
+                  {v.noticeSentAt ? "Send the notice again" : "Preview notice"}
+                </button>
+              )}
               {(v.guide?.permission?.offered || v.guide?.permission?.required) && (
                 <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/ask-permission`, {})))} className={smallButton}>
                   {v.permissionAskedAt ? "Ask for permission again" : "Ask for permission"}
@@ -484,7 +574,7 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
         </div>
       )}
 
-      {v.emergency && (
+      {v.emergency && !v.vacant && (
         <div className="space-y-2">
           {v.after?.required && <p className={afterSent ? "text-stone-600" : "text-amber-800"}>{v.after.text}</p>}
           {afterSent ? (
@@ -492,7 +582,7 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
           ) : (
             !panel && (
               <button type="button" disabled={busy} onClick={() => run(async () => (setDraft(await api.post(`${base}/${v.id}/after-notice/preview`, {})), setPanel("after")))} className={smallButton}>
-                {v.after?.required ? "Preview the notice of entry" : "Send the tenants a notice of entry (optional)"}
+                {v.after?.required ? "Preview notice of entry" : "Send the tenants a notice of entry (optional)"}
               </button>
             )
           )}
@@ -500,10 +590,18 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
       )}
 
       {panel === "edit" && (
-        <VisitForm api={api} base={base} purposes={data.purposes} visitId={v.id} initial={{ purpose: v.purpose, details: v.details || "", date: v.date, startTime: v.startTime || "", endTime: v.endTime || "", who: v.who || "", tenantShouldBeHome: v.tenantShouldBeHome, homeReason: v.homeReason || "" }} onCancel={() => setPanel(null)} onSaved={(visits) => (onChange(visits), setPanel(null))} />
+        <VisitForm ctx={ctx} visitId={v.id} initial={{ maintenanceRequestId: v.maintenanceRequestId || "", purpose: v.purpose, details: v.details || "", date: v.date, startTime: v.startTime || "", endTime: v.endTime || "", who: v.who || "", tenantShouldBeHome: v.tenantShouldBeHome, homeReason: v.homeReason || "" }} onCancel={() => setPanel(null)} onSaved={(visits) => (onChange(visits), setPanel(null))} />
       )}
       {(panel === "notice" || panel === "after") && draft && (
         <div className="space-y-3 rounded-lg border border-stone-200 p-3">
+          {panel === "notice" && draft.tooSoon && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-800">
+              <p>{draft.tooSoon.text}</p>
+              <button type="button" onClick={() => (setPanel("edit"), setDraft(null), setNote(""))} className={smallButton}>
+                Change the time
+              </button>
+            </div>
+          )}
           <Preview
             draft={note.trim() ? { ...draft, paragraphs: [...draft.paragraphs, note.trim()] } : draft}
             busy={busy}
@@ -533,7 +631,7 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
         <div className="flex flex-wrap items-end gap-2">
           <select value={paper.tenantId} onChange={(e) => setPaper((p) => ({ ...p, tenantId: e.target.value }))} className={input} aria-label="Tenant">
             <option value="">Tenant...</option>
-            {data.tenants.map((t) => (
+            {v.tenants.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
               </option>
@@ -556,7 +654,7 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
           <label className={label}>
             How it went
             <select value={outcome.status} onChange={(e) => setOutcome((o) => ({ ...o, status: e.target.value }))} className={`${input} mt-1 block`}>
-              {data.outcomes.map((o) => (
+              {v.outcomes.map((o) => (
                 <option key={o.key} value={o.key}>
                   {o.label}
                 </option>
@@ -574,7 +672,7 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
               Who refused
               <select value={outcome.refusedByTenantId} onChange={(e) => setOutcome((o) => ({ ...o, refusedByTenantId: e.target.value }))} className={`${input} mt-1 block`}>
                 <option value="">Not sure</option>
-                {data.tenants.map((t) => (
+                {v.tenants.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
@@ -594,13 +692,20 @@ function Visit({ v, data, api, base, onChange, openNotice = false }) {
               </label>
             )}
           </div>
-          {outcome.status !== "NOT_HOME" && <Presence household={data.household} value={outcome} onChange={(x) => setOutcome((o) => ({ ...o, ...x }))} />}
+          {outcome.status !== "NOT_HOME" && <Presence household={v.household} value={outcome} onChange={(x) => setOutcome((o) => ({ ...o, ...x }))} />}
           <label className={label}>
-            {outcome.status === "DONE" ? "What was done (the tenant sees this)" : outcome.status === "REFUSED" ? "When, and any reason they gave" : outcome.status === "NO_ENTRY" ? "Why you couldn't get in" : "Notes (optional)"}
+            {outcome.status === "DONE" ? (v.vacant ? "What was done" : "What was done (the tenant sees this)") : outcome.status === "REFUSED" ? "When, and any reason they gave" : outcome.status === "NO_ENTRY" ? "Why you couldn't get in" : "Notes (optional)"}
             <textarea rows={2} value={outcome.note} onChange={(e) => setOutcome((o) => ({ ...o, note: e.target.value }))} className={`${input} mt-1 block w-full`} />
           </label>
+          {outcome.status === "DONE" && v.request && v.request.status !== "CLOSED" && (
+            <div className="space-y-1">
+              <p className="text-stone-700">Is the repair finished?</p>
+              <YesNo value={finished} onChange={setFinished} />
+              <p className="text-xs text-stone-500">Yes closes the repair request ({v.request.title}).</p>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/outcome`, outcome)))} className={primary}>
+            <button type="button" disabled={busy} onClick={() => run(saveOutcome)} className={primary}>
               Save
             </button>
             <button type="button" onClick={() => setPanel(null)} className={smallButton}>
