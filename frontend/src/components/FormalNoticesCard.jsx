@@ -160,7 +160,7 @@ export default function FormalNoticesCard({ lease }) {
   );
 }
 
-function NoticeText({ text }) {
+export function NoticeText({ text }) {
   const [first, ...rest] = text.paragraphs;
   return (
     <div className="space-y-2 rounded-lg bg-stone-50 p-3 text-stone-800">
@@ -189,7 +189,7 @@ function NoticeText({ text }) {
   );
 }
 
-function Preview({ draft, busy, onSend }) {
+export function Preview({ draft, busy, onSend }) {
   return (
     <div className="space-y-3">
       {draft.warnings.length > 0 && (
@@ -209,7 +209,7 @@ function Preview({ draft, busy, onSend }) {
             </li>
           ))}
         </ul>
-        {draft.paper && draft.deliveries.some((d) => !d.emailCounts) && (
+        {draft.paper?.methods?.length > 0 && draft.deliveries.some((d) => !d.emailCounts) && (
           <p className="text-stone-600">
             On paper here: {draft.paper.methods.join(", ")}. {draft.paper.text}
           </p>

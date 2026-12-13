@@ -282,6 +282,18 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     res.json({ url: await r2.getDownloadUrl(file.key, file.name) });
   });
 
+  // Visits (part 5, 2026-12-12; lib/portalVisits.js): be home, reschedule, agree or decline, Oregon's refusal.
+  router.post("/rentals/:accessId/visits/:visitId/respond", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const leases = await tenantLeases(access.tenantId);
+    const ids = [];
+    for (const l of leases) if ((await leaseView(l, access.tenantId)).signed) ids.push(l.id);
+    const out = await require("../lib/portalVisits").respond(access, req.params.visitId, req.body, ids);
+    if (out.error) return res.status(out.status || 400).json({ error: out.error });
+    res.json(await rentalView({ ...access, tenant: await prisma.tenant.findUnique({ where: { id: access.tenantId } }) }));
+  });
+
   // "Question this charge" (part 6, 2026-12-09): about a rent period, a repair
   // charge or a deposit statement line on one of this tenant's signed leases.
   router.post("/rentals/:accessId/leases/:leaseId/questions", async (req, res) => {

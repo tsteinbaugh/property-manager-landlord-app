@@ -43,6 +43,10 @@ const KINDS = {
   SPARE_FLOORING_OUT: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "Spare flooring has run out" },
   // Formal notices by e-mail (2026-12-11, lib/emailNotices.js): a tenant's answer changes how you must deliver.
   EMAIL_NOTICE_ANSWER: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: false, part: 3, label: "A tenant agrees to notices by e-mail, withdraws, or asks for paper" },
+  // Part 5 (2026-12-12): visits (lib/visits.js).
+  VISIT_ANSWER: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: true, part: 5, label: "A tenant answers about a visit (wants to be home, asks to reschedule, agrees, declines, refuses)" },
+  VISIT_NOTICE_DUE: { audience: "LANDLORD", category: "REMINDER", email: "IMMEDIATE", action: true, part: 5, label: "A visit's notice needs sending" },
+  VISIT_OUTCOME_DUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 5, label: "A past visit needs its outcome" },
   // Part 2: an e-mail the provider couldn't deliver (deliver it on paper).
   EMAIL_BOUNCED: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "An e-mail to a tenant couldn't be delivered" },
 
@@ -65,6 +69,9 @@ const KINDS = {
   INSPECTION_GIVEN: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 2, label: "Your landlord gives you an inspection or form to review or fill in" },
   INSPECTION_REPLIED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Your landlord replies on your inspection answers" },
   COTENANT_NOTICE_ASK: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 2, label: "Another tenant says everyone is moving out" },
+  VISIT_PERMISSION: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 5, label: "Your landlord asks whether a visit's time works for you" },
+  VISIT_UPDATED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 5, label: "A visit is changed, cancelled or done" },
+  VISIT_TOMORROW: { audience: "TENANT", category: "REMINDER", email: "IMMEDIATE", action: false, part: 5, label: "A visit is tomorrow" },
   COTENANT_NOTICE: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Another tenant on your lease gives notice" },
 
   // Development only: the outbox page's "Send me a test notification".

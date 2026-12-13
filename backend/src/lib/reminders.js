@@ -326,10 +326,40 @@ async function maintenanceItems(userId, today) {
   return out;
 }
 
+// Visits (part 5, 2026-12-12; lib/visits.js): a scheduled visit within a week
+// whose notice (for its current time) isn't sent, and a past one with no outcome.
+const VISIT_NOTICE_DAYS = 7;
+async function visitItems(userId, today) {
+  const { visitGuide, windowWords } = require("./visits");
+  const visits = await prisma.visit.findMany({
+    where: { userId, status: "SCHEDULED", emergency: false, date: { lte: new Date(`${addDays(today, VISIT_NOTICE_DAYS)}T00:00:00Z`) }, lease: { deleted: false } },
+    include: { lease: { include: { property: true, leaseClauses: { select: { sourceTemplateId: true, standsInFor: true, frozenText: true, bodyText: true, title: true } } } } },
+  });
+  if (!visits.length) return [];
+  const notices = await prisma.sentNotice.findMany({ where: { leaseId: { in: [...new Set(visits.map((v) => v.leaseId))] }, kind: "VISIT_NOTICE" } });
+  const out = [];
+  for (const v of visits) {
+    const day = ymd(v.date);
+    const when = `${longDay(day)}, ${windowWords(v)}`;
+    const base = { leaseId: v.leaseId, propertyId: v.lease.propertyId, link: `/leases/${v.leaseId}#visits` };
+    if (day < today) {
+      const text = `${placeOf(v.lease.property)}: record how the visit on ${when} went.`;
+      out.push({ ...base, key: `visit-outcome:${v.id}`, kind: "VISIT_OUTCOME_DUE", at: day, text, notify: { kind: "VISIT_OUTCOME_DUE", title: text, dedupeKey: `visit-outcome:${v.id}` } });
+      continue;
+    }
+    const sent = notices.some((n) => n.fields?.visitId === v.id && n.fields?.date === day && (n.fields?.startTime || null) === v.startTime && (n.fields?.endTime || null) === (v.endTime || null));
+    if (sent) continue;
+    const g = visitGuide(v.lease, v);
+    const text = `${placeOf(v.lease.property)}: send the notice for the visit on ${when}${g.notice ? ` (${g.notice.words})` : ""}.${g.short ? " Sent now, it's too late for the full notice: ask the tenants' permission or move the visit." : ""}`;
+    out.push({ ...base, key: `visit-notice:${v.id}:${day}:${v.startTime}`, kind: "VISIT_NOTICE_DUE", at: day, urgent: g.short, text, notify: { kind: "VISIT_NOTICE_DUE", title: text, dedupeKey: `visit-notice:${v.id}:${day}:${v.startTime}` } });
+  }
+  return out;
+}
+
 // Everything for a landlord today, hidden ones included (they only notify).
 async function allReminders(userId, today = ymd(new Date())) {
   const done = await doneKeys(userId);
-  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today)]);
+  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today), visitItems(userId, today)]);
   return groups.flat().filter((it) => !done.has(it.key));
 }
 

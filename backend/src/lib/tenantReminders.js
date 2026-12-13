@@ -159,6 +159,18 @@ function insuranceItem(access, today) {
   return { key: `insurance:${access.tenantId}:${on}`, kind: "TENANT_INSURANCE_ENDING", text, link: `/portal/rentals/${access.id}/details`, notify: { kind: "TENANT_INSURANCE_ENDING", title: text, dedupeKey: `insurance:${access.tenantId}:${on}` } };
 }
 
+// A visit tomorrow (part 5, 2026-12-12): told once, the day before, with whether to be home.
+async function visitTomorrowItems(access, leaseIds, today) {
+  if (!leaseIds.length) return [];
+  const { windowWords, PURPOSES } = require("./visits");
+  const day = addDays(today, 1);
+  const visits = await prisma.visit.findMany({ where: { leaseId: { in: leaseIds }, status: "SCHEDULED", emergency: false, date: new Date(`${day}T00:00:00Z`) } });
+  return visits.map((v) => {
+    const text = `A visit is tomorrow, ${longDay(day)}, ${windowWords(v)}: ${PURPOSES[v.purpose]}${v.details ? ` (${v.details})` : ""}.${v.tenantShouldBeHome ? ` Please be home${v.homeReason ? `: ${v.homeReason}` : ""}.` : ""}`;
+    return { key: `visit-tomorrow:${v.id}`, kind: "VISIT_TOMORROW", leaseId: v.leaseId, hidden: true, text, link: `/portal/rentals/${access.id}#visits`, notify: { kind: "VISIT_TOMORROW", title: text, dedupeKey: `visit-tomorrow:${v.id}:${day}` } };
+  });
+}
+
 // Everything for one tenant's PortalAccess today, hidden ones included.
 async function tenantReminders(access, today = ymd(new Date())) {
   if (!access || access.disabledAt) return [];
@@ -181,6 +193,7 @@ async function tenantReminders(access, today = ymd(new Date())) {
     }
   }
   if (current) out.push(insuranceItem(access, today));
+  out.push(...(await visitTomorrowItems(access, leases.map((l) => l.id), today)));
   return out.filter(Boolean);
 }
 

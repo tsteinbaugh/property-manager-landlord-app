@@ -19,6 +19,7 @@ import TenantNoticesCard, { noticeLeft } from "../components/TenantNoticesCard";
 import AddendaCard from "../components/AddendaCard";
 import EmailNoticesCard from "../components/EmailNoticesCard";
 import FormalNoticesCard from "../components/FormalNoticesCard";
+import VisitsCard from "../components/VisitsCard";
 import RentRemindersCard from "../components/RentRemindersCard";
 import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLeft, cardShows, editButton, money, ordinal } from "../components/LeaseCard";
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
@@ -293,7 +294,7 @@ export default function LeaseDetailPage() {
   // Move-out, and the move-out inspection, show once a move-out is recorded
   // or "Lease end" → Move out is picked (Taylor, 2026-12-05).
   const showMoveOut = Boolean(lease.moveOut) || movingOut || inspections.some((i) => i.kind === "MOVE_OUT");
-  const sections = SECTIONS.filter((s) => (s.key !== "moveout" || showMoveOut) && (s.key !== "addenda" || lease.stage === "SIGNED" || (addenda?.addenda || []).length > 0) && (s.key !== "notices-sent" || lease.stage === "SIGNED") && (s.key !== "sale" || lease.sale)).map((s) => {
+  const sections = SECTIONS.filter((s) => (s.key !== "moveout" || showMoveOut) && (s.key !== "addenda" || lease.stage === "SIGNED" || (addenda?.addenda || []).length > 0) && (s.key !== "notices-sent" || lease.stage === "SIGNED") && (s.key !== "visits" || lease.stage === "SIGNED") && (s.key !== "sale" || lease.sale)).map((s) => {
     // The renewal walk-through (optional, 2026-12-05) is offered on a signed
     // lease until it's renewed or the tenants move out, and stays once started.
     if (s.key === "inspections") {
@@ -527,6 +528,8 @@ export default function LeaseDetailPage() {
         return lockWrap(<NoticesSection key="notices" lease={lease} onSaved={load} />, "notices");
       case "formalNotices":
         return <FormalNoticesCard key="formal-notices" lease={lease} />;
+      case "visits":
+        return <VisitsCard key="visits" lease={lease} />;
       case "emailNotices":
         return <EmailNoticesCard key="email-notices" lease={lease} onChange={async () => { await load(); setAddenda(await api.get(`/api/leases/${lease.id}/addenda`).catch(() => null)); }} />;
       case "tenantDocuments":

@@ -51,6 +51,9 @@ const KINDS = {
 const OTHER_KINDS = {
   DEPOSIT_STATEMENT: { label: "Deposit statement", title: "Security Deposit Statement" },
   NOTICE_ANSWER: { label: "Answer to a notice to move out", title: "Answer to Your Notice to Move Out" },
+  // Visits (part 5, lib/visits.js): before a visit, and after an emergency entry.
+  VISIT_NOTICE: { label: "Notice of a visit", title: "Notice of Intent to Enter" },
+  VISIT_AFTER: { label: "Notice of an emergency entry", title: "Notice of Entry" },
 };
 const kindLabel = (k) => (KINDS[k] || OTHER_KINDS[k])?.label || k;
 

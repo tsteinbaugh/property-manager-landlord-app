@@ -260,6 +260,8 @@ async function currentEmailLease(tenantId, today = new Date()) {
   return prisma.lease.findUnique({ where: { id: l.id }, include: { property: true, emailNoticeAnswers: { orderBy: { at: "asc" } } } });
 }
 
+const { visitsForTenant, visitTodo } = require("./portalVisits");
+
 async function rentalView(access) {
   const tenant = access.tenant;
   const property = await prisma.property.findUnique({ where: { id: tenant.propertyId }, include: { entity: true } });
@@ -277,15 +279,18 @@ async function rentalView(access) {
   const emailAsk = emailLease ? tenantEmailNotice(emailLease, tenant.id) : null;
   const views = [];
   for (const l of leases) views.push(await leaseView(l, tenant.id));
+  // Visits (part 5, 2026-12-12): on the signed leases this tenant can see.
+  const visits = await visitsForTenant(tenant.id, views.filter((v) => v.signed).map((v) => v.id), property.state);
   return {
     ...base,
     // Needs attention (docs/notifications.md, 2026-12-11; "What needs you" before).
     needsAttention: {
       // Reminders (part 3): rent, move-in, move-out, renter's insurance.
-      todo: [...(await tenantTodo(views, property.state)), ...(await unopenedNotices(tenant.id)), ...(await require("./tenantReminders").tenantReminderTodo({ ...access, tenant })), ...emailTodo(emailAsk, emailLease)],
+      todo: [...(await tenantTodo(views, property.state)), ...visitTodo(visits), ...(await unopenedNotices(tenant.id)), ...(await require("./tenantReminders").tenantReminderTodo({ ...access, tenant })), ...emailTodo(emailAsk, emailLease)],
       // This rental is one tenant record: its notifications, lease or not (part 2: a repair update has no lease).
       news: await newsFor(access.userId, { tenantId: access.tenantId, leaseIds: views.map((v) => v.id) }),
     },
+    visits,
     // Notices from your landlord (part 4, 2026-12-12): this tenant's own copies, newest first.
     notices: await tenantNotices(tenant.id),
     // Formal notices by e-mail (2026-12-11): the question, where the law needs the tenant's answer or lets them ask for paper.

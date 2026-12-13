@@ -361,6 +361,7 @@ model Tenant {
   rentRemindersOff   Boolean             @default(false)
 
   noticeDeliveries NoticeDelivery[]
+  visitResponses   VisitResponse[]
 
   @@index([userId])
   @@index([propertyId])
@@ -528,6 +529,7 @@ model Lease {
   rentRemindersOff   Boolean             @default(false)
 
   sentNotices SentNotice[]
+  visits      Visit[]
 
   @@index([userId])
   @@index([propertyId])
@@ -1282,6 +1284,7 @@ model MaintenanceRequest {
   chargeLease      Lease?              @relation("MaintenanceCharge", fields: [chargeLeaseId], references: [id])
   inspectionItem   InspectionItem?     @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
   chargePayments   Income[]            @relation("MaintenanceChargePayment")
+  visits           Visit[]
 
   @@index([userId])
   @@index([entityId])
@@ -1904,6 +1907,7 @@ model Inspection {
   items   InspectionItem[]
   media   InspectionMedia[]
   reviews InspectionReview[]
+  visits  Visit[]
 
   @@unique([leaseId, kind])
 }
@@ -2516,5 +2520,76 @@ model NoticeDelivery {
   tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([sentNoticeId])
+  @@index([tenantId])
+}
+
+// A landlord's visit to a rented home (Notifications part 5, 2026-12-12;
+// docs/notifications.md "Entry and visits"; lib/visits.js checks it against
+// entryRules.js). The notice is a formal notice (SentNotice, fields.visitId);
+// nothing blocks: the law's asks are warnings.
+model Visit {
+  id                   String    @id @default(cuid())
+  leaseId              String
+  userId               String
+  // REPAIR, INSPECTION, SHOWING, SERVICE, OTHER.
+  purpose              String
+  // What it's for, in words the tenant sees ("fix the kitchen faucet").
+  details              String?
+  // The day and the time window, in the property's local time ("HH:MM").
+  date                 DateTime  @db.Date
+  startTime            String?
+  endTime              String?
+  // Who is coming ("Steinbaugh Plumbing", "the landlord and a prospective tenant").
+  who                  String?
+  tenantShouldBeHome   Boolean   @default(false)
+  homeReason           String?
+  maintenanceRequestId String?
+  inspectionId         String?
+  // An emergency entry, recorded afterward: what the emergency was.
+  emergency            Boolean   @default(false)
+  emergencyWhat        String?
+  // When the landlord asked the tenants to agree to this visit's day and time.
+  permissionAskedAt    DateTime?
+  // SCHEDULED, DONE, REFUSED, NOT_HOME, NO_ENTRY, CANCELLED.
+  status               String    @default("SCHEDULED")
+  // The outcome: who went in, what was done or why not, when it was recorded.
+  outcomeWho           String?
+  outcomeNote          String?
+  refusedByTenantId    String?
+  outcomeAt            DateTime?
+  cancelledAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  lease              Lease               @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  maintenanceRequest MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id], onDelete: SetNull)
+  inspection         Inspection?         @relation(fields: [inspectionId], references: [id], onDelete: SetNull)
+  responses          VisitResponse[]
+
+  @@index([leaseId])
+  @@index([userId])
+  @@index([maintenanceRequestId])
+}
+
+// A tenant's answer on a visit, kept as given: WANT_HOME (wants to be home),
+// RESCHEDULE (asks for another time; never a refusal), REFUSE (Oregon's refusal
+// of a particular entry), AGREE / DECLINE (the landlord asked permission).
+model VisitResponse {
+  id          String    @id @default(cuid())
+  visitId     String
+  tenantId    String
+  kind        String
+  note        String?
+  // From paper the landlord attached, not the portal.
+  fromPaper   Boolean   @default(false)
+  documentKey String?
+  // The landlord's answer to a reschedule request (a new time, or a note).
+  answeredAt  DateTime?
+  at          DateTime  @default(now())
+
+  visit  Visit  @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([visitId])
   @@index([tenantId])
 }

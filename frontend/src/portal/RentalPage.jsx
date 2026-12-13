@@ -30,6 +30,7 @@ const TODO_LINK = {
   NOTICE: (accessId) => ({ link: `/portal/rentals/${accessId}#moving-out`, linkLabel: "Go to Moving out" }),
   EMAIL_NOTICES: (accessId) => ({ link: `/portal/rentals/${accessId}#email-notices`, linkLabel: "Answer" }),
   NOTICE_RECEIVED: (accessId) => ({ link: `/portal/rentals/${accessId}#notices`, linkLabel: "Open it" }),
+  VISIT: (accessId) => ({ link: `/portal/rentals/${accessId}#visits`, linkLabel: "Answer" }),
 };
 
 // "Question this charge" (part 6, 2026-12-09): the questions already asked
@@ -217,6 +218,7 @@ export default function RentalPage() {
       )}
       {current && <LeaseCard lease={current} current FileButton={FileButton} PaperCopy={PaperCopy} />}
       {noticeLease && <NoticeCard lease={noticeLease} accessId={accessId} onNotices={(notices) => setR((prev) => ({ ...prev, leases: prev.leases.map((l) => (l.id === noticeLease.id ? { ...l, notices } : l)) }))} />}
+      {r.visits?.length > 0 && <VisitsCard accessId={accessId} visits={r.visits} onChange={setR} />}
       {shown && <RentCard lease={shown} ask={ask} />}
       {shown && <DepositCard lease={shown} FileButton={FileButton} ask={ask} />}
       {shown && <DocumentsCard lease={shown} FileButton={FileButton} PaperCopy={PaperCopy} />}
@@ -239,6 +241,132 @@ export default function RentalPage() {
         </p>
       )}
     </PortalLayout>
+  );
+}
+
+// Visits to the home (Notifications part 5, 2026-12-12): what's coming and
+// what happened. The tenant can say they want to be home, ask to reschedule,
+// answer a permission request, and in Oregon refuse a particular entry.
+function VisitsCard({ accessId, visits, onChange }) {
+  const upcoming = visits.filter((v) => v.scheduled);
+  const past = visits.filter((v) => !v.scheduled);
+  return (
+    <Card id="visits" title="Visits">
+      {upcoming.length === 0 && <p className="text-stone-600">No visits scheduled.</p>}
+      <ul className="space-y-3">
+        {upcoming.map((v) => (
+          <TenantVisit key={v.id} v={v} accessId={accessId} onChange={onChange} />
+        ))}
+      </ul>
+      {past.length > 0 && (
+        <>
+          <p className="font-medium text-stone-700">Recent</p>
+          <ul className="space-y-2">
+            {past.map((v) => (
+              <li key={v.id} className="rounded-lg border border-stone-200 px-3 py-2 text-stone-700">
+                <p className={wrap}>
+                  <span className="font-medium">{v.emergency ? `Emergency entry: ${v.details}` : `${v.purposeLabel[0].toUpperCase()}${v.purposeLabel.slice(1)}${v.details ? `: ${v.details}` : ""}`}</span>
+                </p>
+                <p>{v.when}</p>
+                {v.outcomeLabel && <p className="text-stone-600">{v.outcomeLabel}{v.outcomeNote ? `: ${v.outcomeNote}` : ""}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Card>
+  );
+}
+
+function TenantVisit({ v, accessId, onChange }) {
+  const api = useApi();
+  const [asking, setAsking] = useState(null); // "RESCHEDULE" | "REFUSE"
+  const [note, setNote] = useState("");
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  async function respond(kind, body = {}) {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await api.post(`/api/portal/rentals/${accessId}/visits/${v.id}/respond`, { kind, ...body }));
+      setAsking(null);
+      setNote("");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const button = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
+  const pending = v.pending.find((p) => p.kind === "RESCHEDULE" || p.kind === "REFUSE");
+  return (
+    <li className="space-y-2 rounded-lg border border-stone-200 px-3 py-2">
+      <p className={`font-medium text-stone-800 ${wrap}`}>
+        {v.purposeLabel[0].toUpperCase() + v.purposeLabel.slice(1)}
+        {v.details ? `: ${v.details}` : ""}
+      </p>
+      <p className="text-stone-700">{v.when}</p>
+      {v.who && <p className="text-stone-600">Who's coming: {v.who}</p>}
+      {v.tenantShouldBeHome ? (
+        <p className="text-amber-800">Please be home for this visit{v.homeReason ? `: ${v.homeReason}` : ""}.</p>
+      ) : (
+        <p className="text-stone-600">You don't need to be home.</p>
+      )}
+      {v.permissionAsked && !v.myAnswer && (
+        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+          <p className="text-amber-900">Your landlord asks if this visit works for you.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={() => respond("AGREE")} className={button}>
+              Yes, that works
+            </button>
+            <button type="button" disabled={busy} onClick={() => respond("DECLINE")} className={button}>
+              No
+            </button>
+          </div>
+        </div>
+      )}
+      {v.myAnswer && <p className="text-stone-600">You {v.myAnswer === "AGREE" ? "agreed to" : "declined"} this visit.</p>}
+      {!v.tenantShouldBeHome && (
+        <label className="flex items-center gap-2 text-stone-700">
+          <input type="checkbox" checked={v.iWantHome} disabled={busy} onChange={(e) => respond(e.target.checked ? "WANT_HOME" : "NO_WANT_HOME")} className="h-4 w-4" />
+          I want to be home for this visit
+        </label>
+      )}
+      {pending ? (
+        <p className="text-stone-600">
+          You {pending.kind === "REFUSE" ? "refused this entry" : "asked to reschedule"}
+          {pending.note ? `: "${pending.note}"` : ""}. Your landlord has been told.
+        </p>
+      ) : asking ? (
+        <div className="space-y-2">
+          <label className="block text-stone-700">
+            {asking === "REFUSE" ? "Why (your landlord sees this)" : "What times would work better?"}
+            <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm" />
+          </label>
+          {asking === "REFUSE" && <p className="text-stone-600">Oregon law lets you refuse a particular entry, but not unreasonably. Your landlord may still enter in an emergency.</p>}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy || (asking === "RESCHEDULE" && !note.trim())} onClick={() => respond(asking, { note })} className={button}>
+              Send
+            </button>
+            <button type="button" onClick={() => setAsking(null)} className={button}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setAsking("RESCHEDULE")} className={button}>
+            Ask to reschedule
+          </button>
+          {v.canRefuse && (
+            <button type="button" onClick={() => setAsking("REFUSE")} className={button}>
+              I refuse this entry
+            </button>
+          )}
+        </div>
+      )}
+      {error && <p className="text-red-700">{error}</p>}
+    </li>
   );
 }
 

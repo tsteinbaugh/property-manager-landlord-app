@@ -24,6 +24,8 @@ const INSPECTION_WHAT = { MOVE_IN: "move-in inspection", MOVE_OUT: "move-out ins
 const INSPECTION_ANCHOR = { MOVE_IN: "inspection-move-in", MOVE_OUT: "inspection-move-out", TENANT_FORM: "inspection-tenant-form" };
 
 // { propertyId } | { leaseId } | { tenantId } | {} (everything).
+const ymdWords = (d) => new Date(`${new Date(d).toISOString().slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
 async function landlordTodo(userId, scope = {}) {
   const leaseWhere = { userId, deleted: false };
   if (scope.propertyId) leaseWhere.propertyId = scope.propertyId;
@@ -79,6 +81,17 @@ async function landlordTodo(userId, scope = {}) {
     const what = INSPECTION_WHAT[i.kind] || "inspection";
     const text = view.phase === "response" ? `The tenant returned the ${what}: review it.` : `The tenant answered the ${what}: reply to what they added or disputed.`;
     out.push({ key: `inspection:${i.id}:${view.phase}`, kind: "INSPECTION", leaseId: i.leaseId, at: i.responseSubmittedAt || i.givenForReviewOn, text, link: `/leases/${i.leaseId}#${INSPECTION_ANCHOR[i.kind] || "inspections"}` });
+  }
+  // Visits (part 5): a tenant asked to reschedule, declined or (Oregon) refused, until answered.
+  const visitAsks = await prisma.visitResponse.findMany({
+    where: { kind: { in: ["RESCHEDULE", "REFUSE", "DECLINE"] }, answeredAt: null, visit: { status: "SCHEDULED", lease: leaseWhere } },
+    include: { visit: true, tenant: true },
+    orderBy: { at: "asc" },
+  });
+  const asked = { RESCHEDULE: "asked to reschedule", REFUSE: "refused", DECLINE: "declined" };
+  for (const r of visitAsks) {
+    if (scope.tenantId && r.tenantId !== scope.tenantId) continue;
+    out.push({ key: `visit-answer:${r.id}`, kind: "VISIT", leaseId: r.visit.leaseId, at: r.at, text: `${name(r.tenant)} ${asked[r.kind]} the visit on ${ymdWords(r.visit.date)}: move it or mark it answered.`, link: `/leases/${r.visit.leaseId}#visits` });
   }
   // Reminders (part 3): lease ends, rent overdue, deposit statements and the rest.
   const { reminderTodo } = require("./reminders");

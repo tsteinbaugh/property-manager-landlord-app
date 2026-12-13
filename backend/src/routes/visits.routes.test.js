@@ -1,0 +1,238 @@
+const request = require("supertest");
+const createApp = require("../app");
+const prisma = require("../lib/prisma");
+const { landlordTodo } = require("../lib/needsAttention");
+const { tenantReminders } = require("../lib/tenantReminders");
+
+// Visits (Notifications part 5, 2026-12-12): scheduled and checked against the
+// place's entry rules (warn, never block), the notice sent as a formal notice,
+// permission asked, the tenant's answers in the portal, the outcome, and an
+// emergency entry recorded afterward with its notice of entry.
+const clerkUsers = { clerk_landlord: "landlord@example.com", clerk_ana: "ana@example.com" };
+let signedIn = "clerk_landlord";
+const app = createApp({
+  r2: {
+    getUploadUrl: (key) => Promise.resolve(`https://r2.example.com/upload/${key}`),
+    getDownloadUrl: (key) => Promise.resolve(`https://r2.example.com/download/${key}`),
+    deleteObject: () => Promise.resolve(),
+    putObject: () => Promise.resolve(),
+  },
+  clerkMiddleware: () => (req, res, next) => next(),
+  getAuth: () => ({ userId: signedIn }),
+  clerkClient: {
+    users: {
+      getUser: async (id) => ({ id, primaryEmailAddressId: "e1", emailAddresses: [{ id: "e1", emailAddress: clerkUsers[id], verification: { status: "verified" } }], firstName: null, lastName: null }),
+    },
+  },
+});
+const as = (who) => {
+  signedIn = who;
+  return request(app);
+};
+const DAY = 86400000;
+const day = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
+
+async function resetDatabase() {
+  await prisma.visitResponse.deleteMany();
+  await prisma.visit.deleteMany();
+  await prisma.noticeDelivery.deleteMany();
+  await prisma.sentNotice.deleteMany();
+  await prisma.delivery.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.reminderDone.deleteMany();
+  await prisma.emailNoticeAnswer.deleteMany();
+  await prisma.portalChange.deleteMany();
+  await prisma.portalConsent.deleteMany();
+  await prisma.portalAccess.deleteMany();
+  await prisma.portalLink.deleteMany();
+  await prisma.leaseClause.deleteMany();
+  await prisma.leaseTenant.deleteMany();
+  await prisma.lease.deleteMany();
+  await prisma.tenant.deleteMany();
+  await prisma.property.deleteMany();
+  await prisma.entity.deleteMany();
+  await prisma.user.deleteMany();
+}
+
+describe("visits", () => {
+  let landlord;
+  let entity;
+  let ana;
+  let access;
+  const setup = async (state, leaseData = {}) => {
+    const p = await prisma.property.create({ data: { userId: landlord.id, entityId: entity.id, address1: "123 Main St", city: "Town", state, zip: "80530" } });
+    const { body } = await as("clerk_landlord").post(`/api/properties/${p.id}/portal-link`);
+    ana = (await as("clerk_ana").post(`/api/portal/join/${body.link.token}`).send({ firstName: "Ana", lastName: "Lopez", consented: true })).body;
+    await prisma.tenant.update({ where: { id: ana.tenantId }, data: { applicationStatus: "APPROVED", email: "ana@example.com" } });
+    access = await prisma.portalAccess.findFirst({ where: { tenantId: ana.tenantId } });
+    const l = await prisma.lease.create({ data: { userId: landlord.id, propertyId: p.id, startDate: new Date(day(-40)), endDate: new Date(day(300)), monthlyRent: 1500, rentDueDay: 1, stage: "SIGNED", status: "ACTIVE", documentKey: "leases/x/signed.pdf", ...leaseData } });
+    await prisma.leaseTenant.create({ data: { leaseId: l.id, tenantId: ana.tenantId, role: "PRIMARY" } });
+    return l;
+  };
+  const base = (l) => `/api/leases/${l.id}/visits`;
+  const visit = (over = {}) => ({ purpose: "REPAIR", details: "fix the kitchen faucet", date: day(6), startTime: "10:00", endTime: "12:00", who: "Steinbaugh Plumbing", ...over });
+  const schedule = async (l, over) => (await as("clerk_landlord").post(base(l)).send(visit(over))).body.visit;
+  const rental = async () => (await as("clerk_ana").get(`/api/portal/rentals/${access.id}`)).body;
+  const respond = (v, body) => as("clerk_ana").post(`/api/portal/rentals/${access.id}/visits/${v.id}/respond`).send(body);
+
+  beforeEach(async () => {
+    await resetDatabase();
+    landlord = await prisma.user.create({ data: { clerkId: "clerk_landlord", email: "landlord@example.com", name: "Taylor" } });
+    entity = await prisma.entity.create({ data: { userId: landlord.id, legalName: "Steinbaugh Estates LLC", entityType: "LLC", contactEmail: "owner@example.com" } });
+  });
+  afterAll(resetDatabase);
+
+  it("schedules a visit on a signed lease with a time window, and checks it", async () => {
+    const l = await setup("CO");
+    const r = await as("clerk_landlord").get(base(l));
+    expect(r.body.purposes.map((p) => p.key)).toEqual(["REPAIR", "INSPECTION", "SHOWING", "SERVICE", "OTHER"]);
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ endTime: "09:00" }))).status).toBe(400);
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ endTime: "" }))).body.error).toMatch(/time window/);
+    const v = await schedule(l);
+    expect(v.status).toBe("SCHEDULED");
+    expect(v.guide.notice.words).toMatch(/24 hours' notice/);
+    expect(v.guide.short).toBe(false);
+    await prisma.lease.update({ where: { id: l.id }, data: { stage: "DRAFT", documentKey: null } });
+    expect((await as("clerk_landlord").post(base(l)).send(visit())).status).toBe(409);
+  });
+
+  it("warns, never blocks: Vermont's 48 hours and 9 a.m. to 9 p.m., with permission offered", async () => {
+    const l = await setup("VT");
+    // Tomorrow (in UTC, so at most two local days away) at 9 a.m. is always under 48 hours.
+    const g = (await as("clerk_landlord").post(`${base(l)}/check`).send(visit({ date: day(1), startTime: "09:00", endTime: "10:00" }))).body;
+    expect(g.short).toBe(true);
+    expect(g.warnings.join(" ")).toMatch(/48 hours' notice/);
+    expect(g.permission.offered).toBe(true);
+    const late = (await as("clerk_landlord").post(`${base(l)}/check`).send(visit({ startTime: "20:00", endTime: "22:00" }))).body;
+    expect(late.short).toBe(false);
+    expect(late.warnings.join(" ")).toMatch(/9:00 a\.m\. and 9:00 p\.m\./);
+    expect(late.permission.offered).toBe(true);
+    // Saved anyway: the landlord decides.
+    expect((await as("clerk_landlord").post(base(l)).send(visit({ date: day(1), startTime: "20:00", endTime: "22:00" }))).status).toBe(201);
+  });
+
+  it("asks permission for every entry where the law needs consent each time (North Dakota)", async () => {
+    const l = await setup("ND");
+    const v = await schedule(l);
+    expect(v.guide.permission.required).toBe(true);
+  });
+
+  it("sends the notice as a formal notice; e-mail is the notice where the law is silent on how", async () => {
+    const l = await setup("CO");
+    const v = await schedule(l, { tenantShouldBeHome: true, homeReason: "to show us the leak" });
+    const pre = (await as("clerk_landlord").post(`${base(l)}/${v.id}/notice/preview`).send({})).body;
+    expect(pre.title).toBe("Notice of Intent to Enter");
+    expect(pre.paragraphs[0]).toMatch(/between 10:00 a\.m\. and noon\.$/);
+    expect(pre.paragraphs.join(" ")).toMatch(/Please be home for this visit: to show us the leak\./);
+    expect(pre.paragraphs.join(" ")).toMatch(/up to 2 hours/);
+    expect(pre.paragraphs.join(" ")).toMatch(/ask to reschedule in your tenant portal/);
+    expect(pre.deliveries[0]).toMatchObject({ emailCounts: true, paperNeeded: false });
+    const sent = await as("clerk_landlord").post(`${base(l)}/${v.id}/notice`).send({});
+    expect(sent.status).toBe(201);
+    expect(sent.body.visit.noticeSentAt).toBeTruthy();
+    const n = await prisma.sentNotice.findFirst({ where: { leaseId: l.id, kind: "VISIT_NOTICE" }, include: { deliveries: true } });
+    expect(n.fields).toMatchObject({ visitId: v.id, date: day(6), startTime: "10:00", endTime: "12:00" });
+    expect(n.deliveries[0]).toMatchObject({ emailCounts: true, paperNeeded: false });
+    // The tenant sees the visit and the notice.
+    const page = await rental();
+    expect(page.visits[0]).toMatchObject({ id: v.id, tenantShouldBeHome: true, homeReason: "to show us the leak", scheduled: true });
+    expect(page.notices.some((x) => x.title === "Notice of Intent to Enter")).toBe(true);
+  });
+
+  it("puts it on paper where the law names how entry notice is given (California)", async () => {
+    const l = await setup("CA");
+    const v = await schedule(l);
+    const pre = (await as("clerk_landlord").post(`${base(l)}/${v.id}/notice/preview`).send({})).body;
+    expect(pre.deliveries[0]).toMatchObject({ emailCounts: false, paperNeeded: true });
+    expect(pre.deliveries[0].why).toMatch(/posted on the main entry door/);
+  });
+
+  it("a reschedule request is a To do until the visit moves; the moved visit needs a new notice", async () => {
+    const l = await setup("CO");
+    const v = await schedule(l);
+    await as("clerk_landlord").post(`${base(l)}/${v.id}/notice`).send({});
+    expect((await respond(v, { kind: "RESCHEDULE" })).status).toBe(400);
+    expect((await respond(v, { kind: "RESCHEDULE", note: "Mornings after 9 work better" })).status).toBe(200);
+    expect((await respond(v, { kind: "REFUSE" })).status).toBe(409);
+    let todo = await landlordTodo(landlord.id);
+    expect(todo.some((t) => t.kind === "VISIT" && /asked to reschedule/.test(t.text))).toBe(true);
+    const moved = await as("clerk_landlord").patch(`${base(l)}/${v.id}`).send({ date: day(7), startTime: "09:30", endTime: "11:00" });
+    expect(moved.body.visit.noticeOutdated).toBe(true);
+    todo = await landlordTodo(landlord.id);
+    expect(todo.some((t) => t.kind === "VISIT")).toBe(false);
+    expect(await prisma.notification.count({ where: { kind: "VISIT_UPDATED" } })).toBe(1);
+  });
+
+  it("lets a tenant say they want to be home, and Oregon's tenant refuse a particular entry", async () => {
+    const l = await setup("OR");
+    const v = await schedule(l);
+    await respond(v, { kind: "WANT_HOME" });
+    let list = (await as("clerk_landlord").get(base(l))).body.visits;
+    expect(list[0].wantsHome).toEqual(["Ana Lopez"]);
+    await respond(v, { kind: "NO_WANT_HOME" });
+    list = (await as("clerk_landlord").get(base(l))).body.visits;
+    expect(list[0].wantsHome).toEqual([]);
+    expect((await rental()).visits[0].canRefuse).toBe(true);
+    expect((await respond(v, { kind: "REFUSE", note: "I'll be out of town" })).status).toBe(200);
+    expect(await prisma.notification.count({ where: { kind: "VISIT_ANSWER" } })).toBe(3);
+  });
+
+  it("asks permission: a To do for the tenant, Agree or Decline, kept with the visit", async () => {
+    const l = await setup("CO");
+    const v = await schedule(l, { date: day(1), startTime: "08:00", endTime: "09:00" });
+    expect((await respond(v, { kind: "AGREE" })).status).toBe(409);
+    await as("clerk_landlord").post(`${base(l)}/${v.id}/ask-permission`).send({});
+    let page = await rental();
+    expect(page.needsAttention.todo.some((t) => t.kind === "VISIT")).toBe(true);
+    await respond(v, { kind: "AGREE" });
+    page = await rental();
+    expect(page.needsAttention.todo.some((t) => t.kind === "VISIT")).toBe(false);
+    const list = (await as("clerk_landlord").get(base(l))).body.visits;
+    expect(list[0].permission).toEqual([{ tenantId: ana.tenantId, name: "Ana Lopez", answer: "AGREE" }]);
+  });
+
+  it("records the outcome: a refusal shows the remedy and never suggests forcing entry", async () => {
+    const l = await setup("CT");
+    const v = await schedule(l);
+    expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "NO_ENTRY" })).status).toBe(400);
+    const r = await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "REFUSED", refusedByTenantId: ana.tenantId, note: "Said it wasn't a good time" });
+    expect(r.body.visit).toMatchObject({ status: "REFUSED", refusedBy: "Ana Lopez" });
+    expect(r.body.visit.refusal.join(" ")).toMatch(/court order|declaratory judgment/);
+    expect(r.body.visit.refusal.join(" ")).toMatch(/Don't force entry/);
+    expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "DONE" })).status).toBe(409);
+    // The tenant sees the outcome, not the landlord's note.
+    const tv = (await rental()).visits[0];
+    expect(tv.outcomeLabel).toMatch(/refused/);
+    expect(tv.outcomeNote).toBeNull();
+  });
+
+  it("records an emergency entry afterward; Oregon requires the notice of entry", async () => {
+    const l = await setup("OR");
+    expect((await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(1), startTime: "02:00", what: "water pouring through the ceiling" })).status).toBe(400);
+    const r = await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(0), startTime: "02:00", what: "water pouring through the ceiling", who: "Taylor Steinbaugh", note: "shut off the water and dried the floor" });
+    expect(r.status).toBe(201);
+    expect(r.body.visit).toMatchObject({ emergency: true, status: "DONE" });
+    expect(r.body.visit.after.required).toBe(true);
+    const pre = (await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice/preview`).send({})).body;
+    expect(pre.title).toBe("Notice of Entry");
+    expect(pre.paragraphs[0]).toMatch(/Taylor Steinbaugh entered .* because of an emergency: water pouring through the ceiling\./);
+    expect((await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice`).send({})).status).toBe(201);
+    expect(await prisma.sentNotice.count({ where: { kind: "VISIT_AFTER" } })).toBe(1);
+  });
+
+  it("reminds the landlord to send the notice and to record the outcome; the tenant the day before", async () => {
+    const l = await setup("CO");
+    const v = await schedule(l, { date: day(3) });
+    let todo = await landlordTodo(landlord.id, { leaseId: l.id });
+    expect(todo.some((t) => t.kind === "VISIT_NOTICE_DUE")).toBe(true);
+    await as("clerk_landlord").post(`${base(l)}/${v.id}/notice`).send({});
+    todo = await landlordTodo(landlord.id, { leaseId: l.id });
+    expect(todo.some((t) => t.kind === "VISIT_NOTICE_DUE")).toBe(false);
+    const past = await prisma.visit.create({ data: { leaseId: l.id, userId: landlord.id, purpose: "INSPECTION", date: new Date(day(-2)), startTime: "10:00", endTime: "11:00" } });
+    todo = await landlordTodo(landlord.id, { leaseId: l.id });
+    expect(todo.some((t) => t.kind === "VISIT_OUTCOME_DUE" && t.key === `visit-outcome:${past.id}`)).toBe(true);
+    await prisma.visit.update({ where: { id: v.id }, data: { date: new Date(day(1)) } });
+    const items = await tenantReminders(access);
+    expect(items.find((i) => i.kind === "VISIT_TOMORROW").text).toMatch(/A visit is tomorrow/);
+  });
+});

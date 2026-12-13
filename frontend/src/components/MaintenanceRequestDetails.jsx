@@ -18,6 +18,7 @@ export default function MaintenanceRequestDetails({ api, request, onChange }) {
         {!request.deleted && <p className="mb-2 text-xs text-stone-500">The contractor's invoice, an estimate, before and after photos.</p>}
         <ReceiptsPanel api={api} basePath={`/api/maintenance-requests/${request.id}`} noun="file" readOnly={request.deleted} />
       </section>
+      {!request.deleted && request.status !== "CLOSED" && <ScheduleVisit api={api} request={request} />}
       <RequestExpenses api={api} request={request} onChange={onChange} />
       {!request.deleted && <ChargeCurrentTenants api={api} request={request} onChange={onChange} />}
       {!request.deleted && <ChargeFormerTenant api={api} request={request} onChange={onChange} />}
@@ -341,6 +342,37 @@ function ChargeCurrentTenants({ api, request, onChange }) {
         </button>
       )}
       {error && <p className="text-xs text-red-700">{error}</p>}
+    </section>
+  );
+}
+
+// "Schedule a visit" (Notifications part 5, 2026-12-12): opens the Visits card
+// on the property's current signed lease with this repair filled in.
+function ScheduleVisit({ api, request }) {
+  const [lease, setLease] = useState(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    const today = new Date().toISOString().slice(0, 10);
+    api
+      .get(`/api/leases?propertyId=${request.propertyId}`)
+      .then((ls) => {
+        if (cancelled) return;
+        const current = ls.find((l) => l.stage === "SIGNED" && ["ACTIVE", "MONTH_TO_MONTH"].includes(l.status) && String(l.startDate).slice(0, 10) <= today && (l.status === "MONTH_TO_MONTH" || !l.endDate || String(l.endDate).slice(0, 10) >= today));
+        setLease(current || null);
+      })
+      .catch(() => !cancelled && setLease(null));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request.id]);
+  if (!lease) return null;
+  const q = new URLSearchParams({ schedule: "REPAIR", requestId: request.id, details: request.title || "" });
+  return (
+    <section>
+      <Link to={`/leases/${lease.id}?${q}#visits`} className="text-sm font-medium text-emerald-700 hover:underline">
+        Schedule a visit to the home for this repair
+      </Link>
     </section>
   );
 }

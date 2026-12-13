@@ -592,6 +592,12 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
           {closed ? "The move-out settlement is closed; this inspection can't be changed." : inspection.frozen ? (inspection.response?.recordsOnly ? "The signed copy is uploaded; its ratings can't be changed." : "The tenant signed this inspection; its ratings can't be changed.") : which === "tenant-form" ? "The tenant returned it, so their ratings stay as they are." : "It was given for review, so its ratings stay as they are."}
         </p>
       )}
+      {/* A visit while the tenants live there (Notifications part 5, 2026-12-12); a move-in is before they do. */}
+      {editable && lease.stage === "SIGNED" && (which === "move-out" || which === "renewal") && (
+        <Link to={`?${new URLSearchParams({ schedule: "INSPECTION", inspectionId: inspection.id, details: title.toLowerCase() })}#visits`} className="block text-sm font-medium text-emerald-700 hover:underline">
+          Schedule a visit for this inspection
+        </Link>
+      )}
       {which === "tenant-form" && editable && <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">These are the tenant's ratings: enter them from the form the tenant returned. Tenants will fill it in themselves once the tenant portal exists.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
