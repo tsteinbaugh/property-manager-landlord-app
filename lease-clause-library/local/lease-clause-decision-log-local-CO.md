@@ -9703,3 +9703,33 @@ Unchanged: second dwelling, deed-restricted homes, noise, septic, marijuana.
 7. Any new may/must or and/or flip in the edited passages.
 
 - **Rule 80 read by Claude Code (2026-12-14), S1:** read in `txt/lur-book.txt`: 3.2.7 (line 6072) "less than thirty (30) days at a time"; Definitions, Vacation Rental (lines 18174-18176) "for no more than thirty (30) days"; Rental, Short-Term (17672) "less than 30 days at a time"; Rental, Medium Term (17669-17670) "at least 30 days, but less than 180 days at a time"; Rental, Long-Term (17666) "180 days at a time or". The three changed passages (short-term rental, household, lodging) state these as written; the 31-day cautious course follows from the two texts. Other round 1 edits go to round 2.
+
+### Archuleta County: round 2 applied (2026-12-14)
+Report: `check-archuleta-county-2026-12-14-r2.md`. 1 serious, 1 minor.
+
+Applied by Claude Code with `~/local-corpus-build/CO/archuleta-county/tools/apply-r2-2026-12-14.py`, dry run first: 6 field edits in 2 rows (bodyText, the dogs row's round 1 note, and a dated "Round 2 (2026-12-14)" note in each), 2 citation lines replaced. Only those rows and lines changed (CSV parsed old and new and compared field by field; `local-clauses-CO.csv` round-trips byte for byte, `citations-local-CO.csv` changed only on the two touched lines). `check-local.py` passes. Rows stay NEEDS_REVIEW and inactive.
+
+**Sources read first.** The Land Use Regulations book was fetched once with plain curl from the county site to scratch (2026-12-14T18:18:55Z, HTTP 200, logged in `fetch-log.tsv`; SHA-256 5ab1ac06…0e14 matches `SOURCES.txt`), PDF page 193 (book page 5-45) rendered at 150 dpi and cropped to 5.6.2.2 and Table 5-2 with its footnotes, then the PDF deleted. Ordinance 9-2008 is a scan with an OCR text layer, so its PDF pages 8 and 9 (8.0 to 8.04; 8.05 to 8.07) were rendered from the saved `raw/` copy and read on the image.
+
+**Serious fix (S1, dogs): applied as proposed.**
+- Source: LUR 5.6.2.2, Table 5-2, on the page image: AF and AR share one row, "No Limit" in every column; the cats, dogs and potbellied pigs cell "4 per dwelling. No limit on kittens and puppies up to 3 months old" is its own cell in each of the AE, RR, R, MHP and C rows; I is "Not Allowed". The text layer prints "AR" on the line above AE's first cell, which is how the drafter and round 1 misread it.
+- Body, How many bullet: "in the Agricultural/Ranching, Agricultural Estate, Rural Residential, Residential, Mobile Home Park and Commercial districts, with no limit in the Agricultural/Forestry district and none allowed in the Industrial district;" became "in the Agricultural Estate, Rural Residential, Residential, Mobile Home Park and Commercial districts, with no limit in the Agricultural/Forestry and Agricultural/Ranching districts and none allowed in the Industrial district;".
+- Notes, round 1 entry: "in AR, AE, RR, R, MHP and C, No Limit in AF and Not Allowed in I" became "in AE, RR, R, MHP and C, No Limit in AF and AR (one shared row on the page image; the text layer misplaces AR) and Not Allowed in I"; a Round 2 note records the page-image read and the re-fetch.
+- Citation line (LUR 5.6.2.2, Table 5-2; Ord. 9-2008 3.13.1), notes: "LUR read 2026-12-14 in the saved text of the county PDF; ..." became "LUR Table 5-2 read 2026-12-14 on the page image (book page 5-45; PDF re-fetched to scratch, not kept); Ordinance 9-2008 in its OCR text (round 1)."
+- The lease sentence ("require no more pets than the county allows") stays: true in every district, including those with no limit. The boxed note under the table ("Agricultural Uses may also be exempt, except for Commercial Stables and Horse Boarding, or Commercial Kennels which require a Land Use Permit") isn't stated: it speaks of agricultural uses, not a household's pets, and stating it would add nothing for a tenant's dogs and cats.
+
+**Minor fix (m1, nuisance): applied as proposed.**
+- Source, on the page images: 8.02.1 (the Enforcement Officer's response "may include, based upon a proposed abatement plan, extend the period allowed for abatement"); 8.05 (the proviso); 8.06 ("Extensions or agreements granted shall not be deemed a dismissal of the original NOV"), 8.06.1 (only the Enforcement Officer signing the NOV, or a replacement, grants extensions), 8.06.2 ("All stays or extensions, and dismissals of NOV must be in writing to be valid under this Ordinance"); 8.07 (failure to adhere to "an abatement plan or extension granted in writing by the Enforcement Officer shall be deemed as failure to abate").
+- Body, Notice bullet: "but an appeal or plan in process doesn't excuse failing to abate within the 30 days, and each violation" became "but an appeal or plan in process doesn't excuse failing to abate within the 30 days unless the Enforcement Officer extends the time in writing, and each violation"; "(sections 7.0, 8.05)" became "(sections 7.0, 8.02.1, 8.05, 8.06)".
+- Citation line (Ordinance No. 9-2008): "8.0 to 8.05" became "8.0 to 8.06"; its notes add "8.02.1 and 8.05 to 8.07 on the page images of pages 8 and 9 (round 2)".
+
+**Quote check:** `tools/quotecheck.py` over the 13 rows (`derived/rows-2026-12-14-r2.json`) against `txt/`, `ocr/`, the DR 1003 transcript, Regulations 11 and 43, the 2026 C.R.S. titles 18, 25, 29, 30, 35, 38 and 39 and the saved 30-15-401 and 30-15-402: 143 passages, 0 missing; 4 planted near-misses (may not include, need not be in writing, shall be deemed a dismissal, granted orally) all absent. Output: `derived/quotecheck-2026-12-14-r2.out`.
+
+**Page images for the rule 80 read** (in `~/local-corpus-build/CO/archuleta-county/derived/`):
+- `table-5-2-page.png`: LUR 5.6.2.2 and Table 5-2 (book page 5-45), with its footnotes.
+- `ord-9-2008-s8-p8.png`, `ord-9-2008-s8-p9.png`: Ordinance 9-2008 pages 8 and 9 (8.0 to 8.04; 8.05 to 8.07).
+
+**Scope for round 3:**
+1. `edu-dogs-archuleta-county`: the How many bullet's district list (Table 5-2 on `table-5-2-page.png`), the notes' round 1 entry and Round 2 note, and the LUR 5.6.2.2 citation line's notes.
+2. `edu-nuisance-rubbish-archuleta-county`: the Notice bullet's 30-day sentence and its section cite (8.02.1, 8.05, 8.06, 8.06.1, 8.06.2, 8.07 on `ord-9-2008-s8-p8.png` and `-p9.png`), and the Ordinance 9-2008 citation line.
+3. Any new may/must or and/or flip in those passages.
