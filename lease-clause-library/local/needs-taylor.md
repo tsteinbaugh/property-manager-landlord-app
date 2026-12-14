@@ -673,6 +673,20 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - Retried library.municode.com/co/parker in Taylor's Chrome (158.0.8127.88): the same "Access blocked. Your browser version can't access this site." Nothing was clicked or worked around.
 - **Taylor (2026-12-14): he'll update or restart Chrome**, then Claude Code retries Parker and Castle Rock. Until he says it's done, units go on with places whose sources aren't on Municode, or draft from their own pages as before.
 
+## 69. [Local law] Avon's code is on Municode; its ordinances are on a Laserfiche portal that needs cookies (2026-12-14)
+- **Blocked:**
+  - The Avon Municipal Code and Home Rule Charter are only on Municode. One request got the Cloudflare challenge (HTTP 403). Nothing was worked around.
+  - Adopted ordinances, resolutions and minutes are on the town's Laserfiche (lfpublic.avon.org), which answered with "Cookies must be enabled". Not used.
+- **Drafted anyway:** 15 rows from the town's pages, policies, forms and dated ordinances (decision log, "Avon town: drafting"):
+  - short-term rentals; lodging taxes; transfer tax on long leases; business license
+  - deed-restricted homes; household and occupancy; ADUs
+  - sidewalk snow; street parking; booting
+  - recycling and wildlife trash; open burning and fireworks; weeds; pets; property maintenance code
+- **Needed from Municode:** 1.08, 1.09, 3.08, 3.12, 3.28, 3.29, 5.04, 5.12, 5.14, 5.20, 6.04, 7.08, 7.16.100, 7.20.090, 7.24.070, 8.14, 8.16, 8.24.110, 8.32, 10.14.020 and Title 15.
+- **Needed from Laserfiche:** Ordinances 25-10 and 25-12 (short-term rentals), 26-09 (transfer tax exemptions) and 26-12 (private parking lots).
+- **Recommendation:** fold the Municode part into the item 38 ask (after the Chrome update in item 68). For Laserfiche, let Claude try the public portal in your Chrome, one document at a time.
+- **Depends on it:** closing every Avon row; the business license, lodging, transfer tax, parking and pets rows most.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
