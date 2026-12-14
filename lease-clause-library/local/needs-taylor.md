@@ -707,6 +707,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
 - **Depends on it:** closing every Craig city row; the taxes on rent row (3.16), the utilities row (Title 13) and the summary-page rows (yard parking, snow, burning, most of nuisances) need it most.
 
+## 72. [Local law] Firestone town's code is on Municode; its ordinances are on a Laserfiche portal that needs cookies (2026-12-14)
+- **Blocked:** every link on the town's site to the Firestone Municipal Code points to Municode (library.municode.com/co/firestone), which wasn't requested (the known Cloudflare block). The town's ordinances and resolutions are on its Laserfiche WebLink portal (laserficheweb.firestoneco.gov), which answered with a cookie check that this build doesn't pass (no cookies sent; logged, not worked around). Agendas and minutes are on the town's CivicClerk portal, a script-driven site that wasn't requested. Nothing was worked around.
+- **Drafted anyway:** 10 rows from the town's own pages, forms, the Firestone Development Code PDF (cover September 2025) and Ordinance No. 1029 (2023) (decision log, "Firestone town: drafting"):
+  - taxes on rent (the $2 lodging occupation tax; the state-collected sales tax); a business license for leasing property
+  - the household definition; short-term rentals; accessory dwelling units; pets and chickens
+  - landscape maintenance and drought watering; town water and stormwater accounts; sex offender residency; the property maintenance code
+- **Needed from Municode:** Title 1 (1.16.010 as now in force), the lodging occupation and sales tax chapters (Title 3), chapter 5.04 (business licenses), Title 6 (animals and chickens), Titles 8 and 13 (nuisances, weeds, water restrictions, utility billing and liens, 12.20.050), Title 15 (15.18 as now in force) and the codified Title 16 (any amendment after Ordinance No. 1022 and chapter 13). From Laserfiche: Resolution 25-108 (license late fee), the April 2026 Stage 1 drought resolution, and ordinances after No. 1029.
+- **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68); for Laserfiche, the same answer as Avon's item 69.
+- **Depends on it:** closing the rows that rest on summary pages (pets, business license, utilities, the drought paragraph) and confirming the Development Code rows are current.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
