@@ -753,6 +753,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68). The unsaved ordinances need nothing from Taylor: the next Rifle pass fetches them.
 - **Depends on it:** closing the rows that rest on the city's summary page (snow, weeds, junk, parking, dogs), the taxes row and the utilities row; the ADU row can close on the 2026 ordinances if the checkers agree.
 
+## 77. [Local law] Sheridan city's code is on Municode (2026-12-14)
+- **Blocked:** every link on the city's site (ci.sheridan.co.us) to the Sheridan Municipal Code points to Municode (municode.com gateway and library.municode.com/co/sheridan), which wasn't requested (the known Cloudflare block). The city's site and its agenda host answered every request; nothing was worked around. The city posts no ordinance archive; 2026 ordinances were read from the agenda attachments its AgendaCenter links.
+- **Drafted anyway:** 6 rows from the city's pages, handouts, fee schedules, the stormwater FAQ and 2026 ordinances (decision log, "Sheridan city: drafting"):
+  - a city rental license for homes rented long term ($65 a year); short-term rentals (licensed, owner on the property); taxes on rent (the city's own 3.5 percent sales tax under 30 days)
+  - accessory dwelling units (section 56-706 as amended in 2026); the city's stormwater fee and lien; permits and city-licensed contractors (with the 2021 property maintenance code and the 2026 wildfire code)
+- **Needed from Municode:** the rental and business licensing sections and the home-based business and short-term rental rules; chapter 56 (zoning: Article XXXI ADUs and supplementary standards, household definition); chapter 62 (sales and use tax); chapter 70 (stormwater); the building code chapter with the city's amendments and contractor licensing; the nuisance, weed, snow, animal, parking and noise sections; the general penalty. These are every Municode LEAD line in the Sheridan rows.
+- **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
+- **Depends on it:** settling the rental license's terms (one license per property or per unit) and penalties, the long-stay tax question, and the other subjects (noise, weeds, snow, animals, parking, household) that only the code covers; the ADU, stormwater and permits rows can close on the city's own documents if the checkers agree.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
