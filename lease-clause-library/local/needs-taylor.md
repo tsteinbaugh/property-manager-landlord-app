@@ -743,6 +743,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
 - **Depends on it:** closing the rows that rest on summary pages and forms (sidewalk snow, vacant buildings, the lodging tax's reach) and confirming the zoning rows are current; the zoning, utilities and lease clause rows can close on the city's own PDFs if the checkers agree.
 
+## 76. [Local law] Rifle city's code and Charter are on Municode; the request cap left some ordinances unsaved (2026-12-14)
+- **Blocked:** every link on the city's site (rifleco.org) to the Charter and Municipal Code points to Municode (library.municode.com/co/rifle), which wasn't requested (the known Cloudflare block). An older link on the code enforcement pages, www.colocode.com/rifle.html, now redirects to a domain sale page (the old code host is gone; logged, not followed). The city's site itself answered every request; nothing was worked around. The fetch stopped at its 150-request cap (CivicPlus redirects count), so 2026 Ordinances Nos. 1 to 5 and all 2025 ordinances weren't saved; they are on the city's Archive Center (Archive.aspx?AMID=54) and can be fetched on a later pass under the same rules.
+- **Drafted anyway:** 10 rows from the city's pages, utility FAQs, snow papers and 2026 ordinances (decision log, "Rifle city: drafting"):
+  - accessory dwelling units and the new accessory living areas (not rented separately); taxes on rent (the city's own 4.25 percent sales tax); city utilities
+  - sidewalk snow; weeds and the right-of-way; junk and tires; parking and inoperable vehicles; dog licenses; trash service
+  - permits and licensed contractors (with the 2026 wildfire code)
+- **Needed from Municode:** the general penalty, chapter 4 article II (sales and use tax, and any lodging tax), Chapter 7 (animals), the nuisance, weed and traffic sections behind the city's summary page, 11-1-40 (sidewalk snow), Title 13 (utilities, shut-off notice, any lien), Chapter 16 (definitions, household, short-term rentals, the full use tables) and Chapter 18 (building codes, contractor licensing), and the Charter. These are every Municode LEAD line in the Rifle rows.
+- **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68). The unsaved ordinances need nothing from Taylor: the next Rifle pass fetches them.
+- **Depends on it:** closing the rows that rest on the city's summary page (snow, weeds, junk, parking, dogs), the taxes row and the utilities row; the ADU row can close on the 2026 ordinances if the checkers agree.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
