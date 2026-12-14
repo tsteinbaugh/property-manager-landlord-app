@@ -687,6 +687,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold the Municode part into the item 38 ask (after the Chrome update in item 68). For Laserfiche, let Claude try the public portal in your Chrome, one document at a time.
 - **Depends on it:** closing every Avon row; the business license, lodging, transfer tax, parking and pets rows most.
 
+## 70. [Local law] Delta city's code (Titles 1 to 13) is on Municode (2026-12-14)
+- **Blocked:** the city's Municipal Code page sends Titles 1 to 13 to Municode (library.municode.com/co/delta). One request got the Cloudflare challenge (HTTP 403). Nothing was worked around. The city recodified its whole code in 2026 (Ordinance No. 5, 2026), so the Title 15 to 17 PDFs the city still posts (current to 2022) may be out of date too.
+- **Drafted anyway:** 10 rows from the city's posted code chapters, its 2024 to 2026 ordinances, fee schedules, pages and 2026 council minutes (decision log, "Delta city: drafting"):
+  - household definition; short stays; taxes on short stays; travel homes and mobile homes
+  - housing upkeep (the three-day rule after a utility cutoff); city utilities and trash
+  - litter and junk; weeds; sidewalk snow; open burning
+- **Needed from Municode:** 1.08 (penalties), 2.14, 3.04 (sales and use tax), Title 5 (business licenses), Title 6 (animals), 8.04, 8.12, 8.16, 8.20, 8.24, the sidewalk snow and open burning sections, 9.04, Title 13 (utilities), and Titles 15, 16 and 17 as recodified.
+- **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
+- **Depends on it:** closing every Delta city row; the tax, utility, weed and snow rows most.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
