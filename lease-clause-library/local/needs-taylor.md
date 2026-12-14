@@ -717,6 +717,13 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68); for Laserfiche, the same answer as Avon's item 69.
 - **Depends on it:** closing the rows that rest on summary pages (pets, business license, utilities, the drought paragraph) and confirming the Development Code rows are current.
 
+## 73. [Local law] Yuma County: two burn measures aren't posted; is anything besides the Land Use Code on Municode? (2026-12-14)
+- **Blocked:** the county's own site posts its whole Land Use Code (current through Ordinance No. 2026-03, October 14, 2026), so the code itself isn't blocked. But the Board's minutes show two burn measures whose texts aren't on the county site: Ordinance 2025-1, the burn ban ordinance (adopted July 15, 2025), and Resolution 5.14.2024 A, fines for not reporting a controlled burn (May 14, 2024, "with Amendments adding exemptions"). The county's Land Use page links Municode only for the Land Use Code (library.municode.com/co/yuma_county/codes/land_use_code), which wasn't requested (the known Cloudflare block). Nothing was worked around.
+- **Drafted anyway:** 7 rows from the code, the fee schedule, the minutes and the state's tax lists (decision log, "Yuma County: drafting"); the burn row says both texts are unread and gives a cautious course.
+- **Needed:** whether Yuma County's Municode library holds anything besides the Land Use Code (an ordinance list with Ordinance 2025-1, or resolutions). If it holds only the Land Use Code, nothing more is needed from Municode for this county.
+- **Recommendation:** low priority; fold into the item 38 ask (after the Chrome update in item 68). If Municode has nothing more, the burn row stays NEEDS_REVIEW until the county posts the texts, and is rechecked on the next pass.
+- **Depends on it:** closing `edu-burn-ban-controlled-burns-yuma-county`; the other six Yuma County rows don't depend on it.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
