@@ -693,9 +693,9 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - household definition; short stays; taxes on short stays; travel homes and mobile homes
   - housing upkeep (the three-day rule after a utility cutoff); city utilities and trash
   - litter and junk; weeds; sidewalk snow; open burning
-- **Needed from Municode:** 1.08 (penalties), 2.14, 3.04 (sales and use tax), Title 5 (business licenses), Title 6 (animals), 8.04, 8.12, 8.16, 8.20, 8.24, the sidewalk snow and open burning sections, 9.04, Title 13 (utilities), and Titles 15, 16 and 17 as recodified.
+- **Needed from Municode:** 1.08 (penalties), 2.14, 3.04 (sales and use tax: whether the city taxes any rent), Title 5 (business licenses), Title 6 (animals), 8.04, 8.08 (open burning: the posted chapter 15.04's fire code amendments send open burning there), 8.12 (trash), 8.16, 8.20 (weeds), 8.24 (nuisance abatement), 9.04 (including 9.04.300, camping on private property), 12.08 (street and sidewalk use: the likely home of the sidewalk snow rule), 12.16 (tree care, a lead), Title 13 (utilities), and Titles 15, 16 and 17 as recodified (round 1 check, 2026-12-14: these are every Municode LEAD line in the Delta city rows, plus the checker's leads).
 - **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
-- **Depends on it:** closing every Delta city row; the tax, utility, weed and snow rows most.
+- **Depends on it:** closing every Delta city row; the lodging (3.04), utilities (Title 13, 8.12) and open burning (8.08) rows can't close without it (round 1 check); the weed and snow rows most after those.
 
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
