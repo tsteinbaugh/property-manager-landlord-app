@@ -102,21 +102,25 @@ Sizes are rows affected, estimated where marked "about".
 12. **`crt-co-22jd-ao-2026-02-paper-filings` not measured against C.R.C.P. 305(e)** (1 row).
     - Where logged: Moffat, "Lead for VERIFIED rows".
     - Why open: the row doesn't cite 305(e).
+    - **Status: done, pending check (group E, 2026-12-14):** 305(e) stated and cited, with one added course step (ask that a paper refused only for its form be accepted); C.R.C.P. 5 stays CHROME item 4. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 13. **`crt-co-5jd-which-orders-govern` and 2026-13's judge reassignments** (1 row).
     - What's missing: Summit (Judge Gregory's recusals go to Judge Jones) and Clear Creek (the reverse).
     - Where logged: Summit "Lead for VERIFIED rows"; Clear Creek "Leads for Claude Code".
     - Why open: neither judge is named in the row.
+    - **Status: done, pending check (group E, 2026-12-14):** 2026-13's county court reassignments named (Summit, Clear Creek, Eagle, Lake); course unchanged. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 14. **14th JD district rows and Routt's District Court Settings** (1 to 2 rows).
     - What's missing: Mondays 10-11 by phone, no notice to the clerk; no case management orders; district eviction returns are answer dates only.
     - Where logged: Routt "Leads (not done)"; Grand "Leads".
     - Why open: the settings appear only in `crt-co-routt-remote` and the Moffat returns row, not in the `crt-co-14jd-*` rows. (The C.R.C.P. 5 half is CHROME item 4.)
+    - **Status: done, pending check (group E, 2026-12-14):** new staged row `crt-co-14jd-routt-district-settings` (NEEDS_REVIEW) and a pointer in `crt-co-14jd-which-orders-govern`. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 15. **`crt-co-11jd-which-orders-govern` naming Directive 18-05 and the Chaffee-only 20-03/10-02 listings** (1 row).
     - Where logged: Chaffee "Leads for Claude Code"; Park "Leads"; Custer.
     - 18-05 is saved (`chaffee/cjo-18-05.pdf`).
     - Why open: the row names none of them. (18-02 and 20-11 are FETCH item 3.)
+    - **Status: done, pending check (group E, 2026-12-14):** 18-05, 18-02, 20-11, 20-03 (superseded by 22-02) and 10-02 named; course unchanged. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 16. **6th JD and order 2016-9** (2 rows).
     - What's open:
@@ -124,21 +128,25 @@ Sizes are rows affected, estimated where marked "about".
       - whether 2016-9, captioned for all three counties, governs La Plata filings (`crt-co-la-plata-clerk-filing`).
     - Where logged: Archuleta "Leads for Claude Code".
     - Why open: neither row mentions 2016-9. San Juan's half of the lead closed in its own unit.
+    - **Status: done, pending check (group E, 2026-12-14):** both rows state 2016-9; whether it governs La Plata is for the courts, and La Plata's course gained two steps that meet it either way. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 17. **No row for a Broomfield money case** (1 new row).
     - Where logged: "Search-redo changes: independent check applied (2026-12-05)", Lead; backlog 2026-12-04/05.
     - The row would hold the money-case advisement and paragraph 9 of the 2021 order, both saved.
     - Why open: no `crt-co-broomfield-*money*` row exists.
+    - **Status: done, pending check (group E, 2026-12-14):** new staged row `crt-co-broomfield-money-returns` (NEEDS_REVIEW). decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 18. **Statewide 2021 "FAQs for Tenants" flagged as outdated** (1 new statewide row).
     - Why: its moratorium and 30-day answers expired in 2021.
     - Where logged: Prowers "Leads for Claude Code"; backlog.
     - The PDF is saved as `faqs-tenants-2021.pdf`.
     - Why open: 21 county rows mention the FAQs, but no statewide row flags them.
+    - **Status: done, pending check (group E, 2026-12-14):** new staged statewide-form row `crt-co-form-faqs-tenants-2021` (NEEDS_REVIEW). decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 19. **Stale self-help phone numbers** (3 rows plus earlier units' self-help contacts).
     - Where logged: Prowers "Leads"; backlog ("compare earlier units' self-help phone numbers with the current Judges and Staff pages").
     - Why open: 719-336-8928 is still in `crt-co-prowers-self-help`, `-baca-self-help` and `-kiowa-self-help`. The cross-check of earlier units was never done.
+    - **Status: done, pending check (group E, 2026-12-14):** the three rows already give 8928 only as the 2024 list's number and call 8929 (notes only); the cross-check of all 88 self-help contacts found no stale number. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 20. **CJD 05-03 checks** (about 6 to 8 rows; backlog 2026-12-04/05, "CJD 05-03 leads (unchecked)"; Archuleta "Leads").
     - The checks:
@@ -165,6 +173,7 @@ Sizes are rows affected, estimated where marked "about".
       - Judge Cortez-Rodriguez in the district courthouse contact (the Alamosa clerk contact names her). Check it against the saved Judges and Staff page.
     - Where logged: "Mineral: round 3", Leads.
     - Why open: no later fix.
+    - **Status: done, pending check (group E, 2026-12-14):** the six 12th JD mediation rows state AO 2021-01 6(d) ("sets up or requires mediation"); the Mineral and Rio Grande courthouse contacts note Judge Cortez-Rodriguez. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 24. **Time rules for courts closed on some weekdays** (about 8 to 16 rows, from saved Lexis and order text).
     - The three rules:
@@ -179,6 +188,7 @@ Sizes are rows affected, estimated where marked "about".
     - Where logged: "Jackson: round 3", Leads.
     - The gap: the mediation affidavit's grounds don't name the tenant's waiver.
     - Why open: no later fix. The county rows only point to it.
+    - **Status: done, pending check (group E, 2026-12-14):** waiver stated with a cautious course; whether filing on a later, separate waiver is allowed is for the courts; no lease change. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
 
 26. **An unposted December 24 as a return date the landlord fills in** (2 rows: Ouray and Hinsdale returns).
     - Where logged: San Miguel round 3, Leads; backlog "Court leads".
@@ -241,22 +251,26 @@ Sizes are rows affected, estimated where marked "about".
    - Where logged: Gilpin "Judgment calls" and "Leads".
    - 2020-19, on electronic devices, is already saved (`cjo-2020-19-electronic-devices.pdf`, a scan, so OCR it).
    - Why open: 2019-17 isn't in any row or saved file. 2020-19 is only mentioned in `crt-co-1jd-transcripts-no-audio`.
+   - **Status: done, pending check (group E, 2026-12-14):** new staged rows `crt-co-1jd-cjo-2019-17-weapons` and `crt-co-1jd-cjo-2020-19-devices` (NEEDS_REVIEW). decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
    - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjo-1jd-2019-17-weapons.pdf` (media/6343, a scan; OCR in `txt/cjo-1jd-2019-17-weapons.ocr.txt`), 1st JD Chief Judge Order 2019-17, "Weapons and Prohibited Items", dated December 30, 2019: no one but peace officers may bring firearms or deadly, dangerous or illegal weapons into the court areas of the Jefferson County courts building (100 Jefferson County Parkway, Golden) and the Gilpin County Courthouse, a concealed-carry permit is no exception, and anyone entering may be searched on reasonable suspicion (enforced by the sheriff and by contempt). Also OCR'd, no request: the saved `courts/jefferson/cjo-2020-19-electronic-devices.pdf` into `~/court-corpus-build/CO/statewide/fetch-2026-12-14/txt/cjo-1jd-2020-19-electronic-devices.ocr.txt` (CJO 2020-19, Amended Order Regarding the Use of Electronic Devices in Court Facilities, September 17, 2020; it rescinds earlier 1st JD device orders, including 2019-14).
 
 3. **11th JD Directives 18-02 (electronic devices, second amended June 21, 2024) and 20-11 (prohibited conduct)** (1 to 2 new district rows).
    - Where logged: Park "Leads"; Custer drafting and round 3 Leads.
    - Why open: neither is saved or in any row.
+   - **Status: done, pending check (group E, 2026-12-14):** new staged rows `crt-co-11jd-cjd-18-02-devices` and `crt-co-11jd-cjd-20-11-conduct` (NEEDS_REVIEW). decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
    - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjd-11jd-18-02-second-amended-2024-06-21.pdf` (media/15592), 11th JD Chief Judge Directive 18-02, Order Regarding Electronic Devices in Judicial Buildings, dated August 7, 2018 (its footer notes amendments of 5/10/23 and 6/10/24; the listing calls it "Second Amended June 21, 2024"): in hallways and public areas devices must be silent and recording is allowed if not disruptive, but never at the clerk's window, jury areas, of jurors or in the Family Court Facilitator's and Self Represented Litigant Coordinator's offices; in courtrooms devices stay off except muted use for notes and stored case material, with no recording or transmission, and violations risk confiscation and contempt.
    - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjd-11jd-20-11-prohibited-conduct.pdf` (media/15583), 11th JD Chief Judge Order 20-11, Prohibited Conduct Inside Court Facilities, August 10, 2020: inside the district's courthouses (in Custer, only the part of the county building the courts use) no demonstrating, picketing, distributing literature, campaigning, soliciting or commercial activity that interferes with court business.
 
 4. **CJD 23-02, "Virtual Proceedings Policy" (media/6933)** (possibly 1 new statewide row).
    - Where logged: Chaffee "Leads"; backlog ("read CJD 23-02").
    - Why open: `crt-co-chaffee-remote`'s notes still say it wasn't fetched.
+   - **Status: done, pending check (group E, 2026-12-14):** read; criminal live streaming only, so no row; `crt-co-chaffee-remote`'s notes record it. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
    - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjd-23-02-virtual-proceedings.pdf` (media/6933). Linked as "Virtual Proceedings Policy", but its own title is "Live Streaming Coverage of Criminal Court Proceedings in the Trial Courts", Chief Justice Directive 23-02, adopted April 12, 2023, effective May 15, 2023. It governs live streaming of criminal proceedings only; the one point a landlord's case could touch is its viewer conduct rule (no recording, screenshots or photos of a live-streamed proceeding without the court's permission). It says nothing on civil or eviction remote appearances, so a statewide row looks unlikely.
 
 5. **7th JD order 2020-05, "Court Closures to the Public"** (0 to 1 row).
    - Where logged: San Miguel round 3, Leads; backlog.
    - Why open: not saved. (The saved `cjo-2020-05-fed-filing.pdf` is the 1st JD's order of the same number.)
+   - **Status: done, pending check (group E, 2026-12-14):** stated in `crt-co-7jd-which-orders-govern` as written; whether rescinded is for the courts; the row doesn't say courts are closed now, and adds a step to check the county page's hours and closures. decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
    - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/ao-7jd-2020-05-court-closures.pdf` (media/12100), 7th JD Administrative Order 2020-05, Court Closures to the Public, March 24, 2020: COVID-19 closure of the district's court locations to the public from March 25, 2020 "until this order is rescinded", essential functions continuing. It is a 2020 emergency order, so it bears on a landlord's case today only if it is still treated as in force (no rescinding order was found in the saved listings).
 
 6. **Pitkin order 26-02** (reduced courthouse hours, 09/28/2026; listed with no file) (1 row: Pitkin clerk-filing).
@@ -275,6 +289,7 @@ Sizes are rows affected, estimated where marked "about".
 8. **Rule Change 2025(25)** (C.R.C.P. 3.1 and 4, effective March 16, 2026, the district court counterpart) (0 rows expected).
    - Where logged: `needs-taylor.md`, "Held coloradojudicial.gov fetches".
    - Why open: listed as not fetched.
+   - **Status: done, pending check (group E, 2026-12-14):** one new staged statewide-rule row, `co-rule-3-1-4-district-fed` (NEEDS_REVIEW), since district courts also hear evictions (13-40-109). decision-log-CO.md, "Targeted fix: district orders and statewide rows, group E (2026-12-14)".
    - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/rule-change-2025-25.pdf`, Rule Change 2025(25), C.R.C.P. 3.1 and 4, adopted December 11, 2025, effective March 16, 2026: C.R.C.P. 3.1 says an eviction case starts with a complaint under 13-40-110 and the court has jurisdiction from filing; under C.R.C.P. 4 a represented plaintiff's eviction summons must be signed and issued by the attorney, must come with the completed JDF 101 complaint and blank JDF 103 answer and JDF 108 request for documents (other forms accepted if they meet 13-40-110 and 13-40-111), and may not be served without the court's case number in the caption.
 
 9. **The governor's annual day-of-prayer proclamation date** (0 to 1 row).
@@ -395,7 +410,7 @@ Sizes are rows affected, estimated where marked "about".
 - **C. Calendar and time counts** (the simulator checkers): items 21, 22, 24, 26, 28, 30, 31, plus item 29's gloss and "any other reason" items. Do the December contact hours only if this runs before 2026-12-31; otherwise drop them. **Drafted and applied 2026-12-14; check round 1 (0 serious, 5 minor) applied 2026-12-14, with 72 more contacts' December 2026 closings (finding 5); rule 80 reads done; closed.**
 - **C follow-ups (fold into D):** the eight county rows still saying the statute controls take M1's wording; the three contacts with unequal source lists. **Done, with group D (2026-12-14; group D round 2 applied, rule 80 reads done; closed):** 7 rows reworded (Archuleta small claims read and left: its "statute controls" is 13-6-410 over the recordings order); the 3 contacts' source lists paired.
 - **D. Writ, lien and fees:** items 2 and 10. **Drafted and applied 2026-12-14; check round 1 (1 serious, 4 minor) applied 2026-12-14 (the statewide immunity row's lien limits completed, the servicemember bar in seven county lien rows, Garfield's attorney step, Lake's zone condition, the several-papers sentence in four more collection rows); check round 2 (0 serious, 3 minor) applied 2026-12-14 (the hub row's one-year record, "peaceably" and Routt pointer, the servicemember step widened to household members' property in eight rows, the Routt pointer in five county rows); rule 80 reads done; closed.**
-- **E. District orders and statewide rows** (added text or new rows): items 12, 13, 14, 15, 16, 17, 18, 19, 23, 25. Run it after FETCH items 2-5, so the new district rows go in the same round.
+- **E. District orders and statewide rows** (added text or new rows): items 12, 13, 14, 15, 16, 17, 18, 19, 23, 25. Run it after FETCH items 2-5, so the new district rows go in the same round. **Drafted and applied 2026-12-14; check round 1 next.**
 - **F. Lease-library rows:** item 1, alone, under the library rules (statute read, `library.py`, `generate.py`, CO decision log, guards).
 
 **FETCH:** items 3, 2, 5 and 4 first, all from coloradojudicial.gov (one site, one worker, paced); they feed FIX group E. Then item 6 (Pitkin listing) and item 8. Then item 1 (Denver sheriff, denvergov.org). Then item 7 (county sites). Then item 9.
