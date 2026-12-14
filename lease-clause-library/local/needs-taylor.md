@@ -669,6 +669,10 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold the Municode part into the item 38 ask. For Laserfiche, let Claude try the town's public Laserfiche portal in your Chrome, one document at a time.
 - **Depends on it:** every Erie row.
 
+## 68. [Local law] Municode in Chrome, retried 2026-12-14
+- Retried library.municode.com/co/parker in Taylor's Chrome (158.0.8127.88): the same "Access blocked. Your browser version can't access this site." Nothing was clicked or worked around.
+- **Taylor (2026-12-14): he'll update or restart Chrome**, then Claude Code retries Parker and Castle Rock. Until he says it's done, units go on with places whose sources aren't on Municode, or draft from their own pages as before.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
