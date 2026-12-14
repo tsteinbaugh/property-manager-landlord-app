@@ -724,6 +724,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** low priority; fold into the item 38 ask (after the Chrome update in item 68). If Municode has nothing more, the burn row stays NEEDS_REVIEW until the county posts the texts, and is rechecked on the next pass.
 - **Depends on it:** closing `edu-burn-ban-controlled-burns-yuma-county`; the other six Yuma County rows don't depend on it.
 
+## 74. [Local law] Salida city's site refuses the shell (Cloudflare), 2026-12-14
+- **The block:** cityofsalida.com answered the first request (its home page) with a Cloudflare managed challenge ("Just a moment...", HTTP 403). The host was stopped at once: one request in all, nothing worked around. No city page was saved, so where the city posts its code isn't known; no code host was guessed, and Municode wasn't requested.
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's tax workbook and DR 1003 give leads only (a 3 percent city sales tax; Chaffee County's 1.9 percent lodging tax, which reaches the city unless Salida levies its own lodging tax).
+- **Asks, either of:**
+  - Let Claude read cityofsalida.com in your Chrome, one page at a time (`/chrome`). Start with the code's host, the charter or home rule status, short-term rental licensing and taxes, deed-restricted or workforce housing, and ordinances since the code's date.
+  - Download those files into `~/local-corpus-build/CO/salida/raw/`.
+- **Recommendation:** try Chrome on one page first, as for Castle Rock and Windsor. If the code is on Municode, fold that part into the item 38 ask (after the Chrome update in item 68).
+- **Depends on it:** all of Salida. Chaffee County's septic row already reaches Salida properties on septic; its other rows don't.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
