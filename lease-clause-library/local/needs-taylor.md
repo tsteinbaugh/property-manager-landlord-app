@@ -682,8 +682,8 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
   - deed-restricted homes; household and occupancy; ADUs
   - sidewalk snow; street parking; booting
   - recycling and wildlife trash; open burning and fireworks; weeds; pets; property maintenance code
-- **Needed from Municode:** 1.08, 1.09, 3.08, 3.12, 3.28, 3.29, 5.04, 5.12, 5.14, 5.20, 6.04, 7.08, 7.16.100, 7.20.090, 7.24.070, 8.14, 8.16, 8.24.110, 8.32, 10.14.020 and Title 15.
-- **Needed from Laserfiche:** Ordinances 25-10 and 25-12 (short-term rentals), 26-09 (transfer tax exemptions) and 26-12 (private parking lots).
+- **Needed from Municode:** 1.08 (including 1.08.010), 1.09, 3.08, 3.12, 3.28, 3.29, 5.04, 5.12, 5.14, 5.20, 6.04, 7.08 and wherever Title 7 applies the occupancy limitation, 7.16.100, 7.20 (including 7.20.090), 7.24.070, 8.08, 8.14, 8.16, 8.24.085, 8.24.110, 8.32, 9.40, 10.14.020 and the other Title 10 parking sections, the weed, nuisance and right-of-way sections, and Title 15 (round 1 check, 2026-12-14: these are every Municode LEAD line in the Avon rows).
+- **Needed from Laserfiche:** Ordinances 22-08, 22-09, 25-10 and 25-12 (short-term rentals), 25-06 (code text amendments to Titles 7 and 8: recycling and fire rows), 26-06 (construction noise, a lead), 26-09 (transfer tax exemptions) and 26-12 (private parking lots).
 - **Recommendation:** fold the Municode part into the item 38 ask (after the Chrome update in item 68). For Laserfiche, let Claude try the public portal in your Chrome, one document at a time.
 - **Depends on it:** closing every Avon row; the business license, lodging, transfer tax, parking and pets rows most.
 
