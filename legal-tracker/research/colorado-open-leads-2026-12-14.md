@@ -148,11 +148,13 @@ Sizes are rows affected, estimated where marked "about".
 21. **`crt-co-12jd-ao-2016-06-closures` should say 24-11-110 controls the reset date** (1 row).
     - Where logged: backlog 2026-12-04/05, "Statewide time rule".
     - Why open: the row doesn't cite 24-11-110. (The other half, the Rule 306 row's Friday before a Saturday holiday, is done.)
+    - **Status: done, pending check (group C, 2026-12-14):** the row states 24-11-110 and 24-11-101(2) above the order ("the statute controls") with the repeating continuance step (with item 28). decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 22. **12th JD small claims count-backs** (5 rows).
     - Where logged: "Mineral: round 3", Leads.
     - What's missing: the Friday before a Saturday holiday is missing from `crt-co-saguache-sc-not-published`, `-alamosa-sc-`, `-rio-grande-sc-`, `-conejos-sc-` and `-costilla-sc-`. The later December 24s are also missing from the first three.
     - Why open: only Mineral's row has both.
+    - **Status: done, pending check (group C, 2026-12-14):** all five rows count the later Friday and (Saguache, Alamosa, Rio Grande) the later December 24s as closed, with tool-checked examples; Rio Grande's row now names its posted closures. decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 23. **Two Mineral items** (1 to 2 rows and 1 contact).
     - The items:
@@ -168,6 +170,7 @@ Sizes are rows affected, estimated where marked "about".
       - whether county court e-filing has C.R.C.P. 121 § 1-26(5)'s 11:59 p.m. cutoff (Dolores round 3).
     - Rows reached: the Friday- and weekday-closed courts (Ouray, San Juan, Dolores, Custer, Kiowa, San Miguel, Jackson, Mineral, Hinsdale).
     - Why open: only `crt-co-hinsdale-closures` cites 377 or 305.5(e).
+    - **Status: done, pending check (group C, 2026-12-14):** 377(a)-(b) and 305.5(e) with the opt-in caution in the 8 other closures rows; county e-filing's 11:59 p.m. rule is 305.5(e) (121 § 1-26(5) is the district counterpart). decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 25. **13-40-110(1)(b)'s mediation waiver** (1 statewide row).
     - Where logged: "Jackson: round 3", Leads.
@@ -177,6 +180,7 @@ Sizes are rows affected, estimated where marked "about".
 26. **An unposted December 24 as a return date the landlord fills in** (2 rows: Ouray and Hinsdale returns).
     - Where logged: San Miguel round 3, Leads; backlog "Court leads".
     - Why open: San Miguel's own rows were fixed in its round 2; Ouray's and Hinsdale's weren't.
+    - **Status: done, pending check (group C, 2026-12-14):** Ouray's return, filing-day and money-case date steps (and San Miguel's two date steps) leave out an unposted December 24; Hinsdale unchanged (its dates are third Fridays, never December 24). decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 27. **Contacts' source fields** (about 5 to 20 contacts).
     - What's left:
@@ -186,12 +190,14 @@ Sizes are rows affected, estimated where marked "about".
     - Where logged: Hinsdale round 3; San Miguel round 3; Jackson rounds 1 and 3.
     - Why open: no later fix. The size depends on a scan of `court-contacts-CO.csv`.
     - **Status: done (group A closed 2026-12-14)** (group A, 2026-12-14): 103 contacts' source fields (e-filing page 40, December announcement 51, 2027 Holiday Closures 5, Collections & Payments 47). Delta's D07 page added in check round 1; the Ouray small claims Monday-trial line, a claim change, moves to group C. decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)".
+    - **Ouray small claims Monday-trial line: done, pending check (group C, 2026-12-14)**; decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 28. **District closure-order rows and the continuance step** (about 11 district rows, plus 2 Teller rows).
     - What's open:
       - the continuance-step fix left district order rows out ("District order rows were out of scope", `fix-continuance-step-2026-12-10.md`; for example `crt-co-4jd-cjo-22-07-closures`, `-18jd-cjo-26-02-closures`, `-8jd-ao-2016-7-closures`, `-23jd-cjo-25-34-closures`);
       - Teller's general Order 2022-7 step "comes back only once" ("Targeted fix: year-end closures", Leads). The order resets cases automatically, so the check may find it right as written.
     - Why open: no later fix names these rows.
+    - **Status: done, pending check (group C, 2026-12-14):** 10 district rows state 24-11-110 above the order and give the repeating continuance step (simulator 14,798 cases, 0 misses); Teller's two rows repeat. decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 29. **Consistency pass from the closure leads** (about 90 row edits; the groups overlap).
     - Where logged: "Targeted fix: closure leads (2026-12-10)", "Leads, for a consistency pass"; the mailing-step round 2 Leads.
@@ -205,17 +211,20 @@ Sizes are rows affected, estimated where marked "about".
       - Baca's "whenever the court is closed ... for any other reason" (7 rows, stricter than the law);
       - optional: a "mail it the day you file" tip.
     - **Citation items (24-11-101, the Holiday Closures page, Montezuma's announcement): done (group B closed 2026-12-14) (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)". The gloss, "any other reason" and December contact-hours items stay with group C.
+    - **Gloss (2 rows), "any other reason" (20 rows, not 7) and December contact hours (19 contacts): done, pending check (group C, 2026-12-14)**; decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
     - Why open: this is the last fix's own list. Nothing after it.
 
 30. **Courts whose pages leave out a weekday without saying "closed"** (up to about 10 closures rows).
     - Where logged: Kiowa rounds 1-3, Leads.
     - What to do: read each unit's saved pages. Dolores and Jackson are known to say "closed".
     - Why open: no later fix.
+    - **Status: done, pending check (group C, 2026-12-14):** pages read; no row change (each row already treats the left-out weekdays as doubtful). decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 31. **The "January 10, 2028" small claims example** (15 rows).
     - The example says "served by Thursday, December 23, 2027". It becomes Wednesday, December 22 if the 13th JD posts a December 23, 2027 noon closing.
     - Where logged: "Phillips: round 2", Lead.
     - The choice: add the conditional now (FIX), or settle it at the late-2027 recheck (DATED item 4).
+    - **Status: done, pending check (group C, 2026-12-14):** the conditional added now (17 rows, with Alamosa and Rio Grande); the DATED recheck stays. decision-log-CO.md, "Targeted fix: calendar and time counts, group C (2026-12-14)".
 
 ---
 
@@ -373,7 +382,7 @@ Sizes are rows affected, estimated where marked "about".
 **FIX, one check round per group:**
 - **A. Notes, citations and docs only** (no landlord text): items 3, 4, 5, 6, 27, plus item 29's "four weekdays" notes. **Done 2026-12-14: applied, check round 1 (0 serious, 4 minor) applied, closed.**
 - **B. Quote and citation precision:** items 7, 8, 9, 11, 20, plus item 29's citation items (24-11-101, the Holiday Closures page, Montezuma's announcement). **Done 2026-12-14: applied, check round 1 (0 serious, 2 minor) applied, closed.**
-- **C. Calendar and time counts** (the simulator checkers): items 21, 22, 24, 26, 28, 30, 31, plus item 29's gloss and "any other reason" items. Do the December contact hours only if this runs before 2026-12-31; otherwise drop them.
+- **C. Calendar and time counts** (the simulator checkers): items 21, 22, 24, 26, 28, 30, 31, plus item 29's gloss and "any other reason" items. Do the December contact hours only if this runs before 2026-12-31; otherwise drop them. **Drafted and applied 2026-12-14; check round 1 next.**
 - **D. Writ, lien and fees:** items 2 and 10.
 - **E. District orders and statewide rows** (added text or new rows): items 12, 13, 14, 15, 16, 17, 18, 19, 23, 25. Run it after FETCH items 2-5, so the new district rows go in the same round.
 - **F. Lease-library rows:** item 1, alone, under the library rules (statute read, `library.py`, `generate.py`, CO decision log, guards).
