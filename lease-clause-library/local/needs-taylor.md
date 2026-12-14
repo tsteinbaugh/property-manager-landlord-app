@@ -733,6 +733,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** try Chrome on one page first, as for Castle Rock and Windsor. If the code is on Municode, fold that part into the item 38 ask (after the Chrome update in item 68).
 - **Depends on it:** all of Salida. Chaffee County's septic row already reaches Salida properties on septic; its other rows don't.
 
+## 75. [Local law] La Junta city's code and Charter are on Municode (2026-12-14)
+- **Blocked:** every link on the city's site (lajuntacolorado.org) to the La Junta Municipal Code and Home Rule Charter points to Municode (library.municode.com/co/la_junta), which wasn't requested (the known Cloudflare block). Agendas and minutes are on the city's CivicClerk portal (lajuntaco.portal.civicclerk.com), a script-driven site that wasn't requested either. The city's site itself answered every request; nothing was worked around.
+- **Drafted anyway:** 9 rows from the city's Zoning Ordinance PDF (amended October 20, 2025), its utility Policies (August 12, 2025), forms, notices and department pages (decision log, "La Junta city: drafting"):
+  - taxes on rent (the 4.5 percent lodging tax; the state-collected sales tax); short-term rentals; the household definition; accessory dwelling units
+  - city utilities (the owner jointly responsible; the lease the city asks for) and a lease clause giving the city permission to send the landlord utility notices
+  - the 2026 Stage 2 watering days; sidewalk snow; vacant building registration
+- **Needed from Municode:** Title 3 (lodging and sales tax), Title 5 (business licenses), Titles 6, 8 and 12 (animals, nuisances, weeds, junk vehicles, 12.04.361), Title 13 (utilities, liens, 13.04.330 and 13.04.340), Title 15 (building codes, any property maintenance code), the codified Title 17, Ordinance No. 1581 (vacant buildings) and the Charter. These are every Municode LEAD line in the La Junta rows.
+- **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
+- **Depends on it:** closing the rows that rest on summary pages and forms (sidewalk snow, vacant buildings, the lodging tax's reach) and confirming the zoning rows are current; the zoning, utilities and lease clause rows can close on the city's own PDFs if the checkers agree.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
