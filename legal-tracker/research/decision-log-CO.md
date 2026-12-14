@@ -7342,3 +7342,10 @@ Fix report: `fix-closure-leads-2026-12-10.md`.
 5. Item 29: for each of the 33 rows, does the mailing gloss rest on 13-40-112(4) and 24-11-101(1); for the 27, on the Holiday Closures page; is Montezuma's announcement citation right? Was any row left out (Douglas and Mesa left because they name no holidays)?
 6. Item 3: for each of the 70 rows, does the rule really give the day a course?
 7. Did anything change outside `rule`, `quote`, `citation` and `notes`, or any rule text beyond the nine listed?
+
+### Targeted fix, group B: round 1 applied, rule 80 reads, closed (2026-12-14)
+- **Round 1** (`check-group-b-2026-12-14-r1.md`): 0 serious, 2 minor, both applied by Claude Code:
+  - M1: `crt-co-gilpin-returns-not-published` and `crt-co-park-returns`, which carry the same "next weekday that isn't a legal holiday" mailing step, now cite 13-40-112(1)-(4) and quote (4)'s definition of business days; Park's quote also carries the Holiday Closures page's three 2027 lines (`custer/holidays.html`), which it already cited. No rule text changed.
+  - M2: `crt-co-4jd-transcripts-no-audio`: "though its title names the Fourth Judicial District" becomes a parenthesis, "(its title names the Fourth Judicial District)"; wording only.
+- **Rule 80 reads by Claude Code:** 13-40-112(4) in the saved 2026 C.R.S. title 13 ("For purposes of this section, \"business days\" means any calendar day excluding Saturdays, Sundays, and legal holidays."); the three 2027 lines in `courts/custer/holidays.html` (text found as quoted); M2 changes no claim. The nine rule-text changes of the fix itself were read against their sources in round 1 (all matching).
+- `check-court-research.py CO` and `check-court-contacts.py CO` pass. No round 2 (no serious finding; the fixes are a citation, two quote pieces and a wording change). **Group B is closed.** Leads it left: La Plata's CD charges (group E) and eight older single-quoted phrases not in their quotes (log above).

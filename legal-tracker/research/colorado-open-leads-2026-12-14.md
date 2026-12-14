@@ -38,7 +38,7 @@ Sizes are rows affected, estimated where marked "about".
    - Why open: 86 rows name 36 U.S.C. 119, and only 8 carry it in `citation`. Citation only; no landlord text changes.
    - **Status: done (group A closed 2026-12-14)** (group A, 2026-12-14): 73 rows cited; 5 Hinsdale rows that name it only in a read list left.
    - **New lead (group B):** 70 rows name the National Day of Prayer in `rule` without 36 U.S.C. 119 in `citation` (group A check round 1, M1). decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)".
-     - **Status: done, pending check (group B, 2026-12-14):** all 70 cited; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
+     - **Status: done (group B closed 2026-12-14) (group B, 2026-12-14):** all 70 cited; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
 
 4. **National Day of Prayer line for `docs/court-research.md`** (1 doc, no rows).
    - Where logged: "National Day of Prayer: targeted fix applied (2026-12-08)", "For the wrap-up"; backlog 2026-12-08/09.
@@ -72,17 +72,17 @@ Sizes are rows affected, estimated where marked "about".
      - `crt-co-chaffee-remote` quotes a heading that isn't in its quote;
      - `crt-co-chaffee-courthouse-security` quotes a sign that is in capitals in the source.
    - Why open: all three single-quoted pieces are still in `rule`.
-   - **Status: done, pending check (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
+   - **Status: done (group B closed 2026-12-14) (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
 
 8. **Fremont's "@ 3:00" with no "p.m."** (3 rows: `crt-co-11jd-cjd-16-05-closures`, `-fremont-fed-returns`, `-fremont-sc-not-published`).
    - Where logged: "Targeted fix: closure steps for seven counties (2026-12-10)", Leads.
    - Why open: the text is unchanged. The date has passed, so this is wording only.
-   - **Status: done, pending check (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
+   - **Status: done (group B closed 2026-12-14) (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
 
 9. **30-1-105.5(1)'s "Except as provided in subsection (2)" quoted in `rule` but not in `quote`** (2 rows: `crt-co-routt-sheriff-service-fees`, `-summit-sheriff-service-fees`).
    - Where logged: "Clear Creek: round 3", Leads.
    - Why open: Clear Creek's row has the phrase in both fields; these two have it only in `rule`.
-   - **Status: done, pending check (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
+   - **Status: done (group B closed 2026-12-14) (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
 
 10. **Whether 105.5(2)'s $35 is due on top of the zone fee for the first paper** (about 15 rows to read).
     - Where logged: "Las Animas and the 3rd JD: round 3", Lead; backlog 2026-12-04/05 ("zone-county rows that assume the $35").
@@ -94,7 +94,7 @@ Sizes are rows affected, estimated where marked "about".
       - `crt-co-4jd-cjo-2025-06-exhibits`: doesn't say 2025-06 is tagged and captioned for El Paso only, or that 2018-03, which it supersedes, is still tagged for Teller;
       - `crt-co-4jd-transcripts-no-audio`: rests partly on 2025-05, also tagged for El Paso only.
     - Why open: neither row says "El Paso only". (The Teller contact line in the same lead is fixed.)
-    - **Status: done, pending check (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
+    - **Status: done (group B closed 2026-12-14) (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
 
 12. **`crt-co-22jd-ao-2026-02-paper-filings` not measured against C.R.C.P. 305(e)** (1 row).
     - Where logged: Moffat, "Lead for VERIFIED rows".
@@ -143,7 +143,7 @@ Sizes are rows affected, estimated where marked "about".
       - stale CJD 05-03 section numbers in the older 1st, 13th, 14th, 18th and 21st JD order rows;
       - the 7th and 12th JDs' "Completed transcripts will not be uploaded", against VI.G.3.
     - Why open: only the Kit Carson and Grand rows cite VI.D.2 or VI.G.3.
-    - **Status: done, pending check (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
+    - **Status: done (group B closed 2026-12-14) (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)".
 
 21. **`crt-co-12jd-ao-2016-06-closures` should say 24-11-110 controls the reset date** (1 row).
     - Where logged: backlog 2026-12-04/05, "Statewide time rule".
@@ -204,7 +204,7 @@ Sizes are rows affected, estimated where marked "about".
       - a one-line gloss on `crt-co-summons-service` and `co-form-jdf100-posting-no-money-judgment` (confirmed absent);
       - Baca's "whenever the court is closed ... for any other reason" (7 rows, stricter than the law);
       - optional: a "mail it the day you file" tip.
-    - **Citation items (24-11-101, the Holiday Closures page, Montezuma's announcement): done, pending check (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)". The gloss, "any other reason" and December contact-hours items stay with group C.
+    - **Citation items (24-11-101, the Holiday Closures page, Montezuma's announcement): done (group B closed 2026-12-14) (group B, 2026-12-14)**; decision-log-CO.md, "Targeted fix: quotes and citations, group B (2026-12-14)". The gloss, "any other reason" and December contact-hours items stay with group C.
     - Why open: this is the last fix's own list. Nothing after it.
 
 30. **Courts whose pages leave out a weekday without saying "closed"** (up to about 10 closures rows).
@@ -372,7 +372,7 @@ Sizes are rows affected, estimated where marked "about".
 
 **FIX, one check round per group:**
 - **A. Notes, citations and docs only** (no landlord text): items 3, 4, 5, 6, 27, plus item 29's "four weekdays" notes. **Done 2026-12-14: applied, check round 1 (0 serious, 4 minor) applied, closed.**
-- **B. Quote and citation precision:** items 7, 8, 9, 11, 20, plus item 29's citation items (24-11-101, the Holiday Closures page, Montezuma's announcement). **Drafted and applied 2026-12-14; check round 1 next.**
+- **B. Quote and citation precision:** items 7, 8, 9, 11, 20, plus item 29's citation items (24-11-101, the Holiday Closures page, Montezuma's announcement). **Done 2026-12-14: applied, check round 1 (0 serious, 2 minor) applied, closed.**
 - **C. Calendar and time counts** (the simulator checkers): items 21, 22, 24, 26, 28, 30, 31, plus item 29's gloss and "any other reason" items. Do the December contact hours only if this runs before 2026-12-31; otherwise drop them.
 - **D. Writ, lien and fees:** items 2 and 10.
 - **E. District orders and statewide rows** (added text or new rows): items 12, 13, 14, 15, 16, 17, 18, 19, 23, 25. Run it after FETCH items 2-5, so the new district rows go in the same round.
