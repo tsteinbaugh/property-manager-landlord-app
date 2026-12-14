@@ -241,22 +241,28 @@ Sizes are rows affected, estimated where marked "about".
    - Where logged: Gilpin "Judgment calls" and "Leads".
    - 2020-19, on electronic devices, is already saved (`cjo-2020-19-electronic-devices.pdf`, a scan, so OCR it).
    - Why open: 2019-17 isn't in any row or saved file. 2020-19 is only mentioned in `crt-co-1jd-transcripts-no-audio`.
+   - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjo-1jd-2019-17-weapons.pdf` (media/6343, a scan; OCR in `txt/cjo-1jd-2019-17-weapons.ocr.txt`), 1st JD Chief Judge Order 2019-17, "Weapons and Prohibited Items", dated December 30, 2019: no one but peace officers may bring firearms or deadly, dangerous or illegal weapons into the court areas of the Jefferson County courts building (100 Jefferson County Parkway, Golden) and the Gilpin County Courthouse, a concealed-carry permit is no exception, and anyone entering may be searched on reasonable suspicion (enforced by the sheriff and by contempt). Also OCR'd, no request: the saved `courts/jefferson/cjo-2020-19-electronic-devices.pdf` into `~/court-corpus-build/CO/statewide/fetch-2026-12-14/txt/cjo-1jd-2020-19-electronic-devices.ocr.txt` (CJO 2020-19, Amended Order Regarding the Use of Electronic Devices in Court Facilities, September 17, 2020; it rescinds earlier 1st JD device orders, including 2019-14).
 
 3. **11th JD Directives 18-02 (electronic devices, second amended June 21, 2024) and 20-11 (prohibited conduct)** (1 to 2 new district rows).
    - Where logged: Park "Leads"; Custer drafting and round 3 Leads.
    - Why open: neither is saved or in any row.
+   - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjd-11jd-18-02-second-amended-2024-06-21.pdf` (media/15592), 11th JD Chief Judge Directive 18-02, Order Regarding Electronic Devices in Judicial Buildings, dated August 7, 2018 (its footer notes amendments of 5/10/23 and 6/10/24; the listing calls it "Second Amended June 21, 2024"): in hallways and public areas devices must be silent and recording is allowed if not disruptive, but never at the clerk's window, jury areas, of jurors or in the Family Court Facilitator's and Self Represented Litigant Coordinator's offices; in courtrooms devices stay off except muted use for notes and stored case material, with no recording or transmission, and violations risk confiscation and contempt.
+   - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjd-11jd-20-11-prohibited-conduct.pdf` (media/15583), 11th JD Chief Judge Order 20-11, Prohibited Conduct Inside Court Facilities, August 10, 2020: inside the district's courthouses (in Custer, only the part of the county building the courts use) no demonstrating, picketing, distributing literature, campaigning, soliciting or commercial activity that interferes with court business.
 
 4. **CJD 23-02, "Virtual Proceedings Policy" (media/6933)** (possibly 1 new statewide row).
    - Where logged: Chaffee "Leads"; backlog ("read CJD 23-02").
    - Why open: `crt-co-chaffee-remote`'s notes still say it wasn't fetched.
+   - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/cjd-23-02-virtual-proceedings.pdf` (media/6933). Linked as "Virtual Proceedings Policy", but its own title is "Live Streaming Coverage of Criminal Court Proceedings in the Trial Courts", Chief Justice Directive 23-02, adopted April 12, 2023, effective May 15, 2023. It governs live streaming of criminal proceedings only; the one point a landlord's case could touch is its viewer conduct rule (no recording, screenshots or photos of a live-streamed proceeding without the court's permission). It says nothing on civil or eviction remote appearances, so a statewide row looks unlikely.
 
 5. **7th JD order 2020-05, "Court Closures to the Public"** (0 to 1 row).
    - Where logged: San Miguel round 3, Leads; backlog.
    - Why open: not saved. (The saved `cjo-2020-05-fed-filing.pdf` is the 1st JD's order of the same number.)
+   - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/ao-7jd-2020-05-court-closures.pdf` (media/12100), 7th JD Administrative Order 2020-05, Court Closures to the Public, March 24, 2020: COVID-19 closure of the district's court locations to the public from March 25, 2020 "until this order is rescinded", essential functions continuing. It is a 2020 emergency order, so it bears on a landlord's case today only if it is still treated as in force (no rescinding order was found in the saved listings).
 
 6. **Pitkin order 26-02** (reduced courthouse hours, 09/28/2026; listed with no file) (1 row: Pitkin clerk-filing).
    - Where logged: Pitkin "Leads".
    - What to do: recheck the listing for a file.
+   - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/pitkin-cjo-list-p0.html` (the Pitkin chief judge orders listing, refetched). 26-02, "Order Approving a Reduction in Courthouse Hours in Pitkin County" (09/28/2026), still has no file attached, so the reduced hours themselves are still unread; recheck later.
 
 7. **County resolutions behind sheriff fee figures** (up to 3 rows).
    - The resolutions:
@@ -269,6 +275,7 @@ Sizes are rows affected, estimated where marked "about".
 8. **Rule Change 2025(25)** (C.R.C.P. 3.1 and 4, effective March 16, 2026, the district court counterpart) (0 rows expected).
    - Where logged: `needs-taylor.md`, "Held coloradojudicial.gov fetches".
    - Why open: listed as not fetched.
+   - Fetched 2026-12-14: `~/court-corpus-build/CO/statewide/fetch-2026-12-14/rule-change-2025-25.pdf`, Rule Change 2025(25), C.R.C.P. 3.1 and 4, adopted December 11, 2025, effective March 16, 2026: C.R.C.P. 3.1 says an eviction case starts with a complaint under 13-40-110 and the court has jurisdiction from filing; under C.R.C.P. 4 a represented plaintiff's eviction summons must be signed and issued by the attorney, must come with the completed JDF 101 complaint and blank JDF 103 answer and JDF 108 request for documents (other forms accepted if they meet 13-40-110 and 13-40-111), and may not be served without the court's case number in the caption.
 
 9. **The governor's annual day-of-prayer proclamation date** (0 to 1 row).
    - Where logged: "National Day of Prayer: targeted fix applied", "For the wrap-up" ("a lead").
