@@ -9701,3 +9701,5 @@ Unchanged: second dwelling, deed-restricted homes, noise, septic, marijuana.
 5. m8: is the narrowing to "an open burn" right against 8.2 and section 7's exclusions?
 6. m2: is "That resolution refers" with "unnumbered and unsigned" the right way to state an unadopted-looking posted copy?
 7. Any new may/must or and/or flip in the edited passages.
+
+- **Rule 80 read by Claude Code (2026-12-14), S1:** read in `txt/lur-book.txt`: 3.2.7 (line 6072) "less than thirty (30) days at a time"; Definitions, Vacation Rental (lines 18174-18176) "for no more than thirty (30) days"; Rental, Short-Term (17672) "less than 30 days at a time"; Rental, Medium Term (17669-17670) "at least 30 days, but less than 180 days at a time"; Rental, Long-Term (17666) "180 days at a time or". The three changed passages (short-term rental, household, lodging) state these as written; the 31-day cautious course follows from the two texts. Other round 1 edits go to round 2.
