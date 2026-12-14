@@ -697,6 +697,16 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
 - **Depends on it:** closing every Delta city row; the lodging (3.04), utilities (Title 13, 8.12) and open burning (8.08) rows can't close without it (round 1 check); the weed and snow rows most after those.
 
+## 71. [Local law] Craig city's code and Charter are on Municode (2026-12-14)
+- **Blocked:** every link on the city's site to the Craig Municipal Code, the Home Rule Charter, Title 16 (land use) and the short-term rental code points to Municode (library.municode.com/co/craig), which wasn't requested (the known Cloudflare block). Nothing was worked around. Council packets after August 2026 are on the city's CivicClerk portal (craigco.portal.civicclerk.com), a script-driven site that wasn't requested either; the 2027 Proposed Budget was over the fetch size cap.
+- **Drafted anyway:** 10 rows from the city's 2018 to 2026 ordinances and resolutions, forms, fee sheets, department pages and 2025 to 2026 council minutes (decision log, "Craig city: drafting"):
+  - short stays (the 2026 license); taxes on rent; city utilities and the lien; water conservation and graywater
+  - nuisances; yard parking and junk vehicles; snow; trash burning
+  - landlord building permits; backyard chickens
+- **Needed from Municode:** Title 1 (general penalty), 3.16 (sales tax as amended, including 3.16.055 and the exemptions), Title 6 (6.20.040, 6.48), 8.02, 8.04 (including 8.04.120), 8.12, the yard parking, junk vehicle and snow sections, Title 13 (utilities, the lien, 13.08.015, 13.41), Title 15 (building codes), Title 16 (16.03.120 to 16.03.180, 16.06.010) and the Charter. These are every Municode LEAD line in the Craig city rows.
+- **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
+- **Depends on it:** closing every Craig city row; the taxes on rent row (3.16), the utilities row (Title 13) and the summary-page rows (yard parking, snow, burning, most of nuisances) need it most.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
