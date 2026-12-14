@@ -59,6 +59,8 @@ Then compare the pilot against **Taylor's real case** (his Colorado experience, 
 ## Phase 4: rest of Colorado
 Every county court and judicial district, busiest first (court case counts if the Judicial Branch publishes them, else renter-occupied homes by county). One court per resumable unit.
 
+**Count-backs and the National Day of Prayer** (decision-log-CO.md, "National Day of Prayer: targeted fix applied (2026-12-08)"; added 2026-12-14). A count back treats as a legal holiday every day C.R.S. 24-11-101(1) or C.R.C.P. 306(a)(2) names, every closed weekday (posted or assumed), and the first Thursday in May (36 U.S.C. 119; whether it is a legal holiday for court time counts is for the courts). The course never relies on these days to extend the landlord's own deadline, doesn't choose them for a date the landlord fills in, and attends if something is set on one. A unit whose court sits on Thursdays or closes on a weekday names the day in its own course and points to `co-rule-306-a-time-computation`. If the Legal Tracker computes deadlines in code, it adds this day to count-back holidays and leaves it out of forward extensions.
+
 ## Phase 5: other states
 After Colorado, report lessons and pace to Taylor. Then other states in the library's research order (the same state's corpus, decision log and citations are already there), each starting with its state step. Order to revisit with Taylor at that point.
 

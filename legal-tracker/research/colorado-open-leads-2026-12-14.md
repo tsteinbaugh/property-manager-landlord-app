@@ -36,16 +36,19 @@ Sizes are rows affected, estimated where marked "about".
 3. **36 U.S.C. 119 named but not cited** (about 78 rows).
    - Where logged: Hinsdale round 3, merge "Leads"; backlog, "LLT research 2026-12-08/09".
    - Why open: 86 rows name 36 U.S.C. 119, and only 8 carry it in `citation`. Citation only; no landlord text changes.
+   - **Status: done, pending check** (group A, 2026-12-14): 73 rows cited; 5 Hinsdale rows that name it only in a read list left. decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)".
 
 4. **National Day of Prayer line for `docs/court-research.md`** (1 doc, no rows).
    - Where logged: "National Day of Prayer: targeted fix applied (2026-12-08)", "For the wrap-up"; backlog 2026-12-08/09.
    - Why open: `docs/court-research.md` has no day-of-prayer text.
    - The proposed line is in the log. It covers count-backs, never extending the landlord's own deadline, and the Legal Tracker's deadline code.
+   - **Status: done, pending check** (group A, 2026-12-14): the paragraph is in `docs/court-research.md`, Phase 4. decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)".
 
 5. **Round notes missing from earlier units' rows** (103 rows; notes only).
    - Where logged: "Lead: round notes missing in earlier units' rows (2026-12-05)"; backlog 2026-12-04/05.
    - What's left: 103 rows still end their notes with "no independent check yet" and give no round or merge after it. The log estimated about 130. Examples: the 4th JD, El Paso, Montrose, Larimer, Boulder and Pueblo rows.
    - Why open: no commit appended the rounds. The Cheyenne merge tidied only the Cheyenne and Sedgwick rows.
+   - **Status: done, pending check** (group A, 2026-12-14): 126 rows given their unit's rounds; El Paso's round 3 and merge, missing from the log, are recorded there now. decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)".
 
 6. **"Later unit" notes tidy** (about 13 rule rows, about 27 contacts, 10 queue lines; notes only).
    - Where logged: nearly every unit's "Leads for Claude Code", from Teller through Kiowa; backlog "Costilla" and "Court leads".
@@ -58,6 +61,7 @@ Sizes are rows affected, estimated where marked "about".
    - Contacts: the district contacts of the 1st, 3rd, 5th, 6th, 7th, 9th, 11th, 12th (one row), 14th, 15th, 16th, 22nd and 23rd JDs.
    - `courts-CO.csv`: the district `next_step` lines of the 1st, 3rd, 4th, 5th, 11th, 13th, 14th, 15th, 17th and 22nd JDs.
    - Why open: a scripted search found "later unit" in these rows with no update sentence after it. Commit f9e038a and the Jackson, Mineral and Phillips merges fixed only the 6th, 7th, 8th, 16th JD rows and some 12th and 13th JD contacts.
+   - **Status: done, pending check** (group A, 2026-12-14): 12 rule rows, 24 contacts, 10 queue lines (notes only; the 9th JD rule's "Read, no row" list itself is `rule` text and unchanged). decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)".
 
 7. **Chaffee quote marks** (3 rows).
    - Where logged: Park, "Leads for Claude Code".
@@ -174,6 +178,7 @@ Sizes are rows affected, estimated where marked "about".
       - "the contacts' source-field gaps (also in earlier units)".
     - Where logged: Hinsdale round 3; San Miguel round 3; Jackson rounds 1 and 3.
     - Why open: no later fix. The size depends on a scan of `court-contacts-CO.csv`.
+    - **Status: done, pending check** (group A, 2026-12-14): 103 contacts' source fields (e-filing page 40, December announcement 51, 2027 Holiday Closures 5, Collections & Payments 47). Left: the Delta clerk contact's D07 page (no copy in the Delta folder); the Ouray small claims Monday-trial line, a claim change, moves to group C. decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)".
 
 28. **District closure-order rows and the continuance step** (about 11 district rows, plus 2 Teller rows).
     - What's open:
@@ -188,7 +193,7 @@ Sizes are rows affected, estimated where marked "about".
       - 27 rows name the 2027 Fridays without citing the Holiday Closures page;
       - `crt-co-montezuma-sheriff-eviction-papers` says "closed all day" without citing the announcement (confirmed);
       - the contact hours of Huerfano, Las Animas, Teller and Montezuma omit the December 2026 closings (moot after December 31, 2026);
-      - 33 rows' notes say "four" further weekdays were tested, where six were;
+      - 33 rows' notes say "four" further weekdays were tested, where six were (**done, pending check**, group A, 2026-12-14: 28 rows; decision-log-CO.md, "Targeted fix: notes and citations, group A (2026-12-14)");
       - a one-line gloss on `crt-co-summons-service` and `co-form-jdf100-posting-no-money-judgment` (confirmed absent);
       - Baca's "whenever the court is closed ... for any other reason" (7 rows, stricter than the law);
       - optional: a "mail it the day you file" tip.
@@ -358,7 +363,7 @@ Sizes are rows affected, estimated where marked "about".
 ## Proposed order
 
 **FIX, one check round per group:**
-- **A. Notes, citations and docs only** (no landlord text): items 3, 4, 5, 6, 27, plus item 29's "four weekdays" notes.
+- **A. Notes, citations and docs only** (no landlord text): items 3, 4, 5, 6, 27, plus item 29's "four weekdays" notes. **Drafted and applied 2026-12-14; check round 1 next.**
 - **B. Quote and citation precision:** items 7, 8, 9, 11, 20, plus item 29's citation items (24-11-101, the Holiday Closures page, Montezuma's announcement).
 - **C. Calendar and time counts** (the simulator checkers): items 21, 22, 24, 26, 28, 30, 31, plus item 29's gloss and "any other reason" items. Do the December contact hours only if this runs before 2026-12-31; otherwise drop them.
 - **D. Writ, lien and fees:** items 2 and 10.
