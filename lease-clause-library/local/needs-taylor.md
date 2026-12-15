@@ -807,6 +807,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** try Chrome on one page first, as for Salida (item 74) and Manitou Springs (item 81). If the code is on Municode, Claude Code reads it in your local Chrome (item 78 update); the parts needed are listed in places-CO.csv's next step and the decision log.
 - **Depends on it:** all of Estes Park.
 
+## 83. [Local law] Kit Carson County's site refuses the shell (CloudFront), 2026-12-14
+- **The block:** https://kitcarsoncounty.colorado.gov/ (Colorado's state-hosted county platform; the address from the county's own Sheriff pages read in your Chrome for court research on 2026-12-02) answered the first request, its home page, with HTTP 403 from CloudFront ("Request blocked."). The host was stopped at once: one request in all, nothing worked around. No county page was saved, so where the county posts its land use regulations, resolutions and ordinances isn't known; no code host was guessed, and Municode wasn't requested. This is the same block as Morgan, Otero, Las Animas, Rio Grande and Moffat Counties (item 48).
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's lists give leads only: DR 1003 (July 2026) lists no Kit Carson County lodging tax, and the state's rate table shows unincorporated Kit Carson County at the state's 2.9 percent only.
+- **Asks, either of:**
+  - Let Claude read kitcarsoncounty.colorado.gov in your Chrome, one page at a time (`/chrome`). Start with where the county posts its land use or zoning regulations, then its resolutions and ordinances (dogs, nuisances and junk, weeds, open burning and fire restrictions), building permits, environmental health or septic rules, fee schedules, and the Board's 2026 minutes.
+  - Download those files into `~/local-corpus-build/CO/kit-carson-county/raw/`.
+- **Recommendation:** do it in the same Chrome session as the other state-hosted counties (item 48). If the regulations are on Municode, Claude Code reads them in your local Chrome (item 78 update); the parts needed are listed in places-CO.csv's next step and the decision log.
+- **Depends on it:** all of Kit Carson County (unincorporated).
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
