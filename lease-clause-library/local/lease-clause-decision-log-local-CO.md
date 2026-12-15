@@ -11480,3 +11480,8 @@ Applied with `~/local-corpus-build/CO/lamar/tools/apply-r1-2026-12-14.py` (copie
 4. 10.16.010(B)'s "seventy-two (72) hours in any seven-day period" and 10.16.030's $100, $250 and $500 (the parking row's title and body).
 5. 6.02.340(B)-(D)'s figures ($50, $75, $100; $100 to $499), which the pets row states.
 None needs a new download; on the Municode pages already used, `find` the heading and read on screen.
+
+### Castle Rock town: rule 80 reads and spot-check by Claude Code (2026-12-14)
+- **Rule 80 reads:** `chrome/crmc-ch13.14-whole-2026-12-14-p2.txt` line 263 (13.14.060(C): "the Assistant Town Manager or designee may certify the utility charges"); `chrome/crmc-ch17.01-2026-12-14-p2.txt` line 81 (17.01.020(C): "shall be interpreted to be consistent with such Controlling Legal Requirement"); `chrome/crmc-ch17.62-*` line 69 ("all residential zone districts or Residential Planned Developments (PD)", the applier's addition to r2-m2). All match the exact files. The transcribed passages (r2-m5's 9.16.070(E), r2-m7's 8.26.040) are left to the Chrome confirmations listed in the round 2 applied section.
+- **Spot-check:** the owner's primary responsibility for water (13.14), evicted belongings removed with no notice (8.01), the household cap with 29-20-111(3), (4) and "for the courts", the 30-day lodging exclusion with its written agreement, the ADU's owner-residence rule against 29-35-403(2)(a): the two check rounds read each against its exact file, and the rows match.
+- **Closed:** 13 rows VERIFIED (inactive); the noise row stays NEEDS_REVIEW on Ordinance No. 2026-031. Agent tokens: Chrome drafting 263,106; round 1 check 320,392; Chrome pass 2 298,739; round 1 apply 306,476; round 2 check 249,419; round 2 apply 182,305 (1,620,437 in all).
