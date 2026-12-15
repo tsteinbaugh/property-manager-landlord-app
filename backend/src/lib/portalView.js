@@ -346,13 +346,17 @@ async function tenantTodo(views, state) {
 // The formal notices sent to this tenant (lib/formalNotices.js).
 async function tenantNotices(tenantId) {
   const rows = await prisma.noticeDelivery.findMany({ where: { tenantId }, include: { sentNotice: true }, orderBy: { sentNotice: { sentAt: "desc" } } });
-  return rows.map((d) => ({ id: d.id, title: d.sentNotice.title, sentAt: d.sentNotice.sentAt, leaseId: d.sentNotice.leaseId, openedAt: d.openedAt, byEmail: d.emailCounts, paper: d.paperMethod ? { method: d.paperMethod, on: d.paperOn } : null }));
+  return rows.map((d) => ({ id: d.id, title: d.sentNotice.title, sentAt: d.sentNotice.sentAt, leaseId: d.sentNotice.leaseId, visitId: d.sentNotice.kind.startsWith("VISIT_") ? d.sentNotice.fields?.visitId || null : null, openedAt: d.openedAt, byEmail: d.emailCounts, paper: d.paperMethod ? { method: d.paperMethod, on: d.paperOn } : null }));
 }
 
 // To do until the tenant opens a notice.
 async function unopenedNotices(tenantId) {
   const rows = await prisma.noticeDelivery.findMany({ where: { tenantId, openedAt: null }, include: { sentNotice: true } });
-  return rows.map((d) => ({ key: `notice-received:${d.id}`, kind: "NOTICE_RECEIVED", leaseId: d.sentNotice.leaseId, text: `Your landlord sent you a notice: ${d.sentNotice.title}. Open it under Notices from your landlord.` }));
+  return rows.map((d) => {
+    // A visit's notice is opened from the visit (Taylor, 2026-12-14).
+    const visitId = d.sentNotice.kind.startsWith("VISIT_") ? d.sentNotice.fields?.visitId || null : null;
+    return { key: `notice-received:${d.id}`, kind: "NOTICE_RECEIVED", leaseId: d.sentNotice.leaseId, visitId, text: `Your landlord sent you a notice: ${d.sentNotice.title}. ${visitId ? "Open it under Visits." : "Open it under Notices from your landlord."}` };
+  });
 }
 
 // A To do item until the tenant answers, where their own consent is needed.

@@ -26,13 +26,23 @@ const PURPOSES = {
   SERVICE: "a scheduled service, such as pest control",
   OTHER: "another reason",
 };
-const STATUSES = ["SCHEDULED", "DONE", "REFUSED", "NOT_HOME", "NO_ENTRY", "CANCELLED"];
+const STATUSES = ["SCHEDULED", "DONE", "NOT_FINISHED", "NO_ENTRY", "REFUSED", "NOT_HOME", "CANCELLED"];
+// How a visit went: three choices (Taylor, 2026-12-14). On a repair request's
+// visit they read "request fulfilled" / "request not fulfilled"; fulfilled
+// closes the request. REFUSED and NOT_HOME are only on visits recorded before.
 const OUTCOMES = {
-  DONE: "Done",
-  REFUSED: "Couldn't get in: the tenant refused",
-  NOT_HOME: "Didn't go in: the tenant wasn't home",
-  NO_ENTRY: "Couldn't get in: another reason",
+  DONE: "Entered, completed",
+  NOT_FINISHED: "Entered, not completed",
+  NO_ENTRY: "Unable to enter",
 };
+const OLD_OUTCOMES = { REFUSED: "Unable to enter: the tenant refused", NOT_HOME: "Unable to enter: the tenant wasn't home" };
+function outcomeLabel(status, forRequest = false) {
+  if (forRequest && status === "DONE") return "Entered, request fulfilled";
+  if (forRequest && status === "NOT_FINISHED") return "Entered, request not fulfilled";
+  return OUTCOMES[status] || OLD_OUTCOMES[status] || null;
+}
+// What the tenant sees.
+const TENANT_OUTCOMES = { DONE: "Done", NOT_FINISHED: "Visited, more work needed", NO_ENTRY: "Couldn't get in", REFUSED: "Couldn't get in", NOT_HOME: "Couldn't get in" };
 
 // Each place's main time zone (a visit's day and times are the property's local time).
 const TZ = {
@@ -115,6 +125,12 @@ function permissionEach(state, rule, purpose) {
   if (state === "MI") return "Michigan: where the Housing Law of Michigan applies (cities, villages and townships of 10,000 or more), you must ask for and get the tenant's permission before each entry.";
   if (state === "FL" && ["INSPECTION", "SERVICE", "SHOWING"].includes(purpose)) return "Florida: for inspections, agreed services and showings, entry rests on the tenant's consent, which they may not unreasonably withhold.";
   return null;
+}
+
+// Whether this visit needs the tenant's agreement each time (the notice asks them to confirm).
+function consentNeeded(state, purpose) {
+  const rule = ENTRY[state];
+  return rule ? permissionEach(state, rule, purpose || "OTHER") : null;
 }
 
 // The notice this visit needs: hours (or days) from when it's given, and the words.
@@ -240,13 +256,9 @@ function visitGuide(lease, visit, { now = new Date(), sentAt = null } = {}) {
   warnings.push(...outsideHours);
   const each = permissionEach(state, rule, purpose);
   const shortens = rule.consent?.shortens !== false;
-  const permission = {
-    required: Boolean(each),
-    why: each,
-    // Offered where the tenant's agreement can make a short-notice or out-of-hours visit work.
-    offered: Boolean(each) || (shortens && (short || outsideHours.length > 0)),
-    how: rule.consent?.how || null,
-  };
+  // Where each entry needs the tenant's agreement, the notice asks them to
+  // confirm; anywhere, a tenant can answer "This works for me" (Taylor, 2026-12-12).
+  const permission = { required: Boolean(each), why: each, how: rule.consent?.how || null };
   if (!shortens && short) warnings.push(rule.consent?.how || "The tenant can't agree to less notice here.");
   const lines = [rule.text];
   const byPurpose = purposeRule(rule, purpose);
@@ -302,7 +314,7 @@ function entryDelivery(lease, tenant) {
   if (rule.writing === true) {
     return agreement.delivers ? { ...base, emailCounts: true, paperNeeded: false, why: `The notice must be written; e-mail delivers it here: ${agreement.why}` } : { ...base, emailCounts: false, paperNeeded: true, why: `The notice must be written, and e-mail isn't delivery for this lease (${agreement.why}) Post it or hand it over too.` };
   }
-  return { ...base, emailCounts: true, paperNeeded: false, why: rule.writing === false ? "Written or oral notice is allowed here; the e-mail and the portal copy are the notice." : "The law here doesn't say how entry notice is given; the e-mail and the portal copy are the notice." };
+  return { ...base, emailCounts: true, paperNeeded: false, why: rule.writing === false ? "Written or oral notice is allowed here; the e-mail and the portal copy are the notice." : "The e-mail and the tenant portal copy serve as the notice." };
 }
 
 function addressOf(p) {
@@ -318,12 +330,16 @@ function visitNoticeText(lease, visit, { today = placeToday(lease.property?.stat
   const entity = p.entity || {};
   const landlord = entity.legalName || "Landlord";
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
-  // The window is when they'll arrive; they stay as long as the visit takes (Taylor, 2026-12-12).
+  // The window is when they'll arrive (Taylor, 2026-12-12; "stay as long as the visit takes" dropped 2026-12-14).
   const arrive = visit.endTime ? `between ${clock(visit.startTime)} and ${clock(visit.endTime)}` : `at ${clock(visit.startTime)}`;
-  const paragraphs = [`${visit.who || landlord} will arrive to enter ${addressOf(p)} on ${longDay(visit.date)}, ${arrive}, and will stay as long as the visit takes.`];
+  const paragraphs = [`${visit.who || landlord} will arrive to enter ${addressOf(p)} on ${longDay(visit.date)}, ${arrive}.`];
   paragraphs.push(sentence(`Purpose: ${PURPOSES[visit.purpose] || "a visit"}${visit.details ? ` (${visit.details})` : ""}`));
-  paragraphs.push(visit.tenantShouldBeHome ? sentence(`Please be home for this visit${visit.homeReason ? `: ${visit.homeReason}` : ""}`) : "You don't need to be home.");
-  paragraphs.push(`If this time doesn't work for you, ask to reschedule in your tenant portal${contact ? ` or contact ${landlord} at ${contact}` : ""}.`);
+  paragraphs.push(visit.tenantShouldBeHome ? sentence(`Please be home for this visit${visit.homeReason ? `: ${visit.homeReason}` : ""}`) : "Your presence is not required for this visit.");
+  if (consentNeeded(p.state, visit.purpose)) {
+    paragraphs.push(`Please confirm that this time works for you: answer "This works for me" in your tenant portal${contact ? ` or tell ${landlord} at ${contact}` : ""}. If it doesn't work, ask to reschedule.`);
+  } else {
+    paragraphs.push(`If this time doesn't work for you, ask to reschedule in your tenant portal${contact ? ` or contact ${landlord} at ${contact}` : ""}.`);
+  }
   return {
     title: "Notice of Intent to Enter",
     dateLine: `Date notice was sent: ${longDay(today).replace(/^\w+, /, "")}`,
@@ -371,7 +387,8 @@ function afterNoticeText(lease, visit, { today = placeToday(lease.property?.stat
 function refusalLine(state) {
   const rule = ENTRY[state] || {};
   const line = [...(rule.limits || []), rule.text || ""].find((x) => /refus|withhold/i.test(x));
-  return [line, "Don't force entry: the remedy for a refusal is the lease or the court."].filter(Boolean);
+  // "Don't force entry" dropped: the outcome is recorded after the fact (Taylor, 2026-12-14).
+  return [line].filter(Boolean);
 }
 
-module.exports = { placeToday, PURPOSES, STATUSES, OUTCOMES, TZ, TIME_RE, ENTRY_METHODS, zoned, clock, localWords, federalHolidays, leasePromise, noticeNeeded, earliestStart, visitGuide, entryDelivery, visitNoticeText, afterNoticeRule, afterNoticeText, refusalLine, windowWords };
+module.exports = { consentNeeded, placeToday, PURPOSES, STATUSES, OUTCOMES, outcomeLabel, TENANT_OUTCOMES, TZ, TIME_RE, ENTRY_METHODS, zoned, clock, localWords, federalHolidays, leasePromise, noticeNeeded, earliestStart, visitGuide, entryDelivery, visitNoticeText, afterNoticeRule, afterNoticeText, refusalLine, windowWords };

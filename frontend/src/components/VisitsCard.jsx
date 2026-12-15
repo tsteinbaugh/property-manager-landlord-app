@@ -3,13 +3,12 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 import { Preview } from "./FormalNoticesCard";
-import YesNo from "./YesNo";
 
 // Visits to the home (Notifications part 5, 2026-12-12; backend lib/visits.js,
 // routes/visits.routes.js). Schedule a visit with a time window; the app checks
 // it against the place's entry rules as you type (warnings, never a block), the
-// notice is a formal notice sent on your Send, you can ask the tenants'
-// permission, and afterward you record how it went. An emergency entry is
+// notice is a formal notice sent on your Send, the tenants can answer "This
+// works for me" (asked for where the law needs it), and afterward you record how it went. An emergency entry is
 // recorded afterward, with the notice of entry where the law asks for one.
 const smallButton = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
 const primary = "rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50";
@@ -18,6 +17,7 @@ const label = "block text-stone-700";
 const STATUS_STYLE = {
   SCHEDULED: "border-sky-200 bg-sky-50 text-sky-800",
   DONE: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  NOT_FINISHED: "border-amber-200 bg-amber-50 text-amber-800",
   REFUSED: "border-red-200 bg-red-50 text-red-800",
   NOT_HOME: "border-stone-200 bg-stone-50 text-stone-700",
   NO_ENTRY: "border-amber-200 bg-amber-50 text-amber-800",
@@ -283,7 +283,7 @@ function VisitForm({ ctx, initial, onCancel, onSaved, visitId }) {
       ) : vacant ? (
         <p className="text-stone-600">No one lives there on that day, so this visit needs no notice.</p>
       ) : (
-        <p className="text-xs text-stone-500">The notice says they'll arrive in this window and stay as long as the visit takes.</p>
+        <p className="text-xs text-stone-500">The notice says they'll arrive in this window.</p>
       )}
       <label className={label}>
         {vacant ? "Who is coming" : "Who is coming (the notice names them)"}
@@ -407,19 +407,19 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
   const [panel, setPanel] = useState(null); // "edit" | "notice" | "outcome" | "cancel" | "after" | "paper"
   const [draft, setDraft] = useState(null);
   const [note, setNote] = useState("");
-  const [outcome, setOutcome] = useState({ status: "DONE", who: v.who || "", note: "", refusedByTenantId: "", actualStart: "", actualEnd: "", present: [], presentOthers: "" });
-  // After a repair visit is recorded Done: "Is the repair finished?" Yes closes
-  // the repair request; No or no answer leaves it open (Taylor, 2026-12-12).
-  const [finished, setFinished] = useState(null);
+  const [outcome, setOutcome] = useState({ status: "DONE", who: v.who || "", note: "", actualStart: "", actualEnd: "", present: [], presentOthers: "" });
+  // "Entered, request fulfilled" closes the repair request (Taylor, 2026-12-14).
+  const closesRequest = outcome.status === "DONE" && v.request && v.request.status !== "CLOSED";
+  const entered = outcome.status !== "NO_ENTRY";
   async function saveOutcome() {
     const r = await api.post(`${base}/${v.id}/outcome`, outcome);
-    if (outcome.status === "DONE" && v.request && finished === true) {
+    if (closesRequest) {
       await api.put(`/api/maintenance-requests/${v.request.id}`, { status: "CLOSED" });
       ctx.onRequestChange?.();
     }
     done(r);
   }
-  const [paper, setPaper] = useState({ tenantId: "", kind: "AGREE" });
+  const [paper, setPaper] = useState({ tenantId: "", note: "" });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   async function run(fn) {
@@ -446,6 +446,11 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
   }, [openNotice]);
   const openAsks = v.responses.filter((r) => ["RESCHEDULE", "REFUSE", "DECLINE"].includes(r.kind) && !r.answeredAt);
   const afterSent = v.notices.some((n) => n.kind === "VISIT_AFTER");
+  // Who said the notice's time works (Taylor, 2026-12-12).
+  const agreeing = v.agreement?.tenants || [];
+  const agreedCount = agreeing.filter((t) => t.agreed).length;
+  const agreedAll = agreeing.length > 0 && agreedCount === agreeing.length;
+  const agreedWords = !agreedCount ? "" : agreedAll ? (agreeing.length === 1 ? "; the tenant agreed to the visit" : "; all tenants agreed to the visit") : `; ${agreedCount} of ${agreeing.length} tenants agreed (${agreeing.filter((t) => t.agreed).map((t) => t.name).join(", ")})`;
 
   return (
     <li className="space-y-2 rounded-lg border border-stone-200 px-3 py-2">
@@ -480,7 +485,13 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
           {v.vacant ? (
             <p className="text-stone-600">No one lives there on that day, so no notice is needed.</p>
           ) : v.noticeSentAt ? (
-            <p className="text-emerald-700">Notice sent {new Date(v.noticeSentAt).toLocaleString()} (delivery under Notices sent).</p>
+            <>
+              <p className={agreedAll ? "font-semibold text-emerald-800" : "text-emerald-700"}>
+                {agreedAll ? "✓ " : ""}Notice sent {new Date(v.noticeSentAt).toLocaleString()}
+                {agreedWords} (delivery under Notices sent).
+              </p>
+              {v.agreement?.required && !agreedAll && <p className="text-amber-800">Waiting for the tenant's OK. {v.agreement.why}</p>}
+            </>
           ) : (
             <p className="text-amber-800">{v.noticeOutdated ? "The notice sent was for the earlier time: send a new one" : "Notice not sent"}</p>
           )}
@@ -492,19 +503,7 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
               ))}
             </ul>
           )}
-          {v.guide?.permission?.required && !v.permissionAskedAt && <p className="text-amber-800">{v.guide.permission.why}</p>}
-          {v.permission && (
-            <div className="text-stone-700">
-              <p>Permission asked {new Date(v.permissionAskedAt).toLocaleDateString()}:</p>
-              <ul className="pl-4">
-                {v.permission.map((p) => (
-                  <li key={p.tenantId} className={p.answer === "AGREE" ? "text-emerald-700" : p.answer === "DECLINE" ? "text-red-700" : "text-stone-500"}>
-                    {p.name}: {p.answer === "AGREE" ? "agreed" : p.answer === "DECLINE" ? "declined" : "no answer yet"}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {v.guide?.permission?.required && !v.noticeSentAt && <p className="text-stone-600">{v.guide.permission.why} The notice asks the tenant to confirm.</p>}
           {openAsks.map((r) => (
             <div key={r.id} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
               <p>
@@ -528,14 +527,9 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
                   {v.noticeSentAt ? "Send the notice again" : "Preview notice"}
                 </button>
               )}
-              {(v.guide?.permission?.offered || v.guide?.permission?.required) && (
-                <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/ask-permission`, {})))} className={smallButton}>
-                  {v.permissionAskedAt ? "Ask for permission again" : "Ask for permission"}
-                </button>
-              )}
-              {v.permissionAskedAt && (
+              {v.agreement && !agreedAll && (
                 <button type="button" onClick={() => setPanel("paper")} className={smallButton}>
-                  Record an answer given on paper
+                  Record a tenant's OK given another way
                 </button>
               )}
               <button type="button" onClick={() => setPanel("edit")} className={smallButton}>
@@ -557,14 +551,14 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
           {v.outcomeWho && <p>Who went in: {v.outcomeWho}</p>}
           {v.actualStart && (
             <p>
-              {v.status === "DONE" ? "Went in" : "Arrived"} at {timeWords(v.actualStart)}
+              {["DONE", "NOT_FINISHED"].includes(v.status) ? "Went in" : "Arrived"} at {timeWords(v.actualStart)}
               {v.actualEnd ? `, left at ${timeWords(v.actualEnd)}` : ""}
             </p>
           )}
           {v.status !== "NOT_HOME" && (v.present?.length > 0 || v.presentOthers) && <p>Who was there: {[...(v.present || []), v.presentOthers].filter(Boolean).join(", ")}</p>}
           {v.refusedBy && <p>Refused by: {v.refusedBy}</p>}
-          {v.outcomeNote && <p>{v.emergency || v.status === "DONE" ? "What was done" : "Notes"}: {v.outcomeNote}</p>}
-          {v.refusal?.length > 0 && (
+          {v.outcomeNote && <p>{v.emergency || v.status === "DONE" ? "What was done" : v.status === "NOT_FINISHED" ? (v.request ? "Why the request was not fulfilled" : "Why the visit was not completed") : "Why"}: {v.outcomeNote}</p>}
+          {v.refusal?.length > 0 && (v.status === "NO_ENTRY" || v.status === "REFUSED") && (
             <ul className="mt-1 list-disc space-y-1 rounded-lg border border-stone-200 bg-stone-50 py-2 pl-8 pr-3 text-stone-700">
               {v.refusal.map((l, i) => (
                 <li key={i}>{l}</li>
@@ -613,16 +607,9 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
               </label>
             }
             actions={
-              <>
-                <button type="button" onClick={() => (setPanel(null), setDraft(null), setNote(""))} className={smallButton}>
-                  Cancel
-                </button>
-                {panel === "notice" && (v.guide?.short || v.guide?.permission?.required) && (
-                  <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/ask-permission`, {})))} className={smallButton}>
-                    Ask for permission instead
-                  </button>
-                )}
-              </>
+              <button type="button" onClick={() => (setPanel(null), setDraft(null), setNote(""))} className={smallButton}>
+                Cancel
+              </button>
             }
           />
         </div>
@@ -631,16 +618,15 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
         <div className="flex flex-wrap items-end gap-2">
           <select value={paper.tenantId} onChange={(e) => setPaper((p) => ({ ...p, tenantId: e.target.value }))} className={input} aria-label="Tenant">
             <option value="">Tenant...</option>
-            {v.tenants.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
+            {v.agreement?.tenants
+              .filter((t) => !t.agreed)
+              .map((t) => (
+                <option key={t.tenantId} value={t.tenantId}>
+                  {t.name}
+                </option>
+              ))}
           </select>
-          <select value={paper.kind} onChange={(e) => setPaper((p) => ({ ...p, kind: e.target.value }))} className={input} aria-label="Answer">
-            <option value="AGREE">Agreed</option>
-            <option value="DECLINE">Declined</option>
-          </select>
+          <input value={paper.note} onChange={(e) => setPaper((p) => ({ ...p, note: e.target.value }))} placeholder="How they said OK (optional)" className={input} aria-label="How they said OK" />
           <button type="button" disabled={!paper.tenantId || busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/paper-answer`, paper)))} className={smallButton}>
             Save
           </button>
@@ -661,48 +647,36 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
               ))}
             </select>
           </label>
-          {outcome.status === "DONE" && (
-            <label className={label}>
-              Who went in
-              <input value={outcome.who} onChange={(e) => setOutcome((o) => ({ ...o, who: e.target.value }))} className={`${input} mt-1 block w-full sm:w-96`} />
-            </label>
-          )}
-          {outcome.status === "REFUSED" && (
-            <label className={label}>
-              Who refused
-              <select value={outcome.refusedByTenantId} onChange={(e) => setOutcome((o) => ({ ...o, refusedByTenantId: e.target.value }))} className={`${input} mt-1 block`}>
-                <option value="">Not sure</option>
-                {v.tenants.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <label className={label}>
-              {outcome.status === "DONE" ? "Went in at" : "Arrived at"}
-              <input type="time" value={outcome.actualStart} onChange={(e) => setOutcome((o) => ({ ...o, actualStart: e.target.value }))} className={`${input} mt-1 block`} />
-            </label>
-            {outcome.status === "DONE" && (
+          {closesRequest && <p className="text-xs text-stone-500">Saving closes the repair request ({v.request.title}).</p>}
+          {entered && (
+            <>
               <label className={label}>
-                Left at
-                <input type="time" value={outcome.actualEnd} onChange={(e) => setOutcome((o) => ({ ...o, actualEnd: e.target.value }))} className={`${input} mt-1 block`} />
+                Who went in
+                <input value={outcome.who} onChange={(e) => setOutcome((o) => ({ ...o, who: e.target.value }))} className={`${input} mt-1 block w-full sm:w-96`} />
               </label>
-            )}
-          </div>
-          {outcome.status !== "NOT_HOME" && <Presence household={v.household} value={outcome} onChange={(x) => setOutcome((o) => ({ ...o, ...x }))} />}
+              <div className="flex flex-wrap gap-3">
+                <label className={label}>
+                  Went in at
+                  <input type="time" value={outcome.actualStart} onChange={(e) => setOutcome((o) => ({ ...o, actualStart: e.target.value }))} className={`${input} mt-1 block`} />
+                </label>
+                <label className={label}>
+                  Left at
+                  <input type="time" value={outcome.actualEnd} onChange={(e) => setOutcome((o) => ({ ...o, actualEnd: e.target.value }))} className={`${input} mt-1 block`} />
+                </label>
+              </div>
+              <Presence household={v.household} value={outcome} onChange={(x) => setOutcome((o) => ({ ...o, ...x }))} />
+            </>
+          )}
           <label className={label}>
-            {outcome.status === "DONE" ? (v.vacant ? "What was done" : "What was done (the tenant sees this)") : outcome.status === "REFUSED" ? "When, and any reason they gave" : outcome.status === "NO_ENTRY" ? "Why you couldn't get in" : "Notes (optional)"}
+            {outcome.status === "DONE" ? (v.vacant ? "What was done (optional)" : "What was done (optional; the tenant sees this)") : outcome.status === "NOT_FINISHED" ? `${v.request ? "Why was the request not fulfilled?" : "Why was the visit not completed?"}${v.vacant ? "" : " (the tenant sees this)"}` : "Why you couldn't get in"}
             <textarea rows={2} value={outcome.note} onChange={(e) => setOutcome((o) => ({ ...o, note: e.target.value }))} className={`${input} mt-1 block w-full`} />
           </label>
-          {outcome.status === "DONE" && v.request && v.request.status !== "CLOSED" && (
-            <div className="space-y-1">
-              <p className="text-stone-700">Is the repair finished?</p>
-              <YesNo value={finished} onChange={setFinished} />
-              <p className="text-xs text-stone-500">Yes closes the repair request ({v.request.title}).</p>
-            </div>
+          {!entered && v.refusal?.length > 0 && (
+            <ul className="list-disc space-y-1 rounded-lg border border-stone-200 bg-stone-50 py-2 pl-8 pr-3 text-stone-700">
+              {v.refusal.map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ul>
           )}
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy} onClick={() => run(saveOutcome)} className={primary}>
@@ -716,7 +690,7 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
       )}
       {panel === "cancel" && (
         <div className="flex flex-wrap items-center gap-2 text-stone-700">
-          <span>Cancel this visit?{v.noticeSentAt || v.permissionAskedAt ? " The tenants are told." : ""}</span>
+          <span>Cancel this visit?{v.noticeSentAt ? " The tenants are told." : ""}</span>
           <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/cancel`, {})))} className={smallButton}>
             Yes, cancel it
           </button>

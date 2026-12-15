@@ -2553,8 +2553,6 @@ model Visit {
   // An emergency entry, recorded afterward: what the emergency was.
   emergency            Boolean   @default(false)
   emergencyWhat        String?
-  // When the landlord asked the tenants to agree to this visit's day and time.
-  permissionAskedAt    DateTime?
   // SCHEDULED, DONE, REFUSED, NOT_HOME, NO_ENTRY, CANCELLED.
   status               String    @default("SCHEDULED")
   // The outcome: who went in, what was done or why not, when it was recorded.
@@ -2587,7 +2585,8 @@ model Visit {
 
 // A tenant's answer on a visit, kept as given: WANT_HOME (wants to be home),
 // RESCHEDULE (asks for another time; never a refusal), REFUSE (Oregon's refusal
-// of a particular entry), AGREE / DECLINE (the landlord asked permission).
+// of a particular entry), AGREE ("This works for me", after the notice;
+// Taylor 2026-12-12). DECLINE is only in answers from the old "Ask for permission".
 model VisitResponse {
   id          String    @id @default(cuid())
   visitId     String

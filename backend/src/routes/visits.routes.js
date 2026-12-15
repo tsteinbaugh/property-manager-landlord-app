@@ -6,29 +6,29 @@
 // then: no notice, no tenants, no law check.
 //
 // Schedule a visit (checked against the place's entry rules; everything warns,
-// nothing blocks), send its notice (a formal notice), ask the tenants'
-// permission, record the outcome, cancel, and record an emergency entry
+// nothing blocks), send its notice (a formal notice; the tenant can answer
+// "This works for me", and the notice asks for it where the law needs the
+// tenant's agreement each time; Taylor 2026-12-12), record the outcome, cancel, and record an emergency entry
 // afterward with its notice of entry. Sent notices are kept for good
 // (formalNotices.sendNotice).
 const express = require("express");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
 const { include, tenantsOf, fullName, sendNotice } = require("../lib/formalNotices");
-const { PURPOSES, OUTCOMES, TIME_RE, visitGuide, entryDelivery, visitNoticeText, afterNoticeRule, afterNoticeText, refusalLine, windowWords, ENTRY_METHODS } = require("../lib/visits");
+const { PURPOSES, OUTCOMES, outcomeLabel, TIME_RE, visitGuide, entryDelivery, visitNoticeText, afterNoticeRule, afterNoticeText, refusalLine, windowWords, ENTRY_METHODS } = require("../lib/visits");
 const { signedLeases, leaseOn, syncVisitLeases } = require("../lib/visitLeases");
 const ENTRY = require("../lib/entryRules");
 const { buildNoticePdf } = require("../lib/noticePdf");
 const { sendEmail } = require("../lib/mailer");
 const { notifyLeaseTenants } = require("../lib/notifications");
-const { wantsHome } = require("../lib/portalVisits");
+const { wantsHome, currentNotice, agreedSince } = require("../lib/portalVisits");
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : new Date(d).toISOString()).slice(0, 10));
 const longDay = (day) => new Date(`${ymd(day)}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 const text = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 const NOTICE_KINDS = ["VISIT_NOTICE", "VISIT_AFTER"];
-// At a vacant property no one can refuse or be out.
-const VACANT_OUTCOMES = ["DONE", "NO_ENTRY"];
+// A vacant day: no notice, no tenants.
 const VACANT = "No one lives there on that day (no signed lease covers it), so this visit needs no notice.";
 
 function createVisitsRoutes({ r2 = defaultR2 } = {}) {
@@ -80,7 +80,6 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
   }
 
   const names = (lease) => tenantsOf(lease).map((lt) => fullName(lt.tenant));
-  const sameTime = (n, v) => n.fields?.date === ymd(v.date) && (n.fields?.startTime || null) === (v.startTime || null) && (n.fields?.endTime || null) === (v.endTime || null);
 
   // The tenants and their occupants, for "who was there" (Taylor, 2026-12-12).
   async function household(lease) {
@@ -94,7 +93,7 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     const state = scope.property.state;
     const mine = notices.filter((n) => n.fields?.visitId === v.id);
     const before = mine.filter((n) => n.kind === "VISIT_NOTICE");
-    const current = before.find((n) => sameTime(n, v)) || null;
+    const current = currentNotice(before, v);
     const ts = lease ? tenantsOf(lease) : [];
     const people = new Map(ts.map((lt) => [lt.tenantId, fullName(lt.tenant)]));
     const guide = !lease || v.emergency || v.status !== "SCHEDULED" ? null : visitGuide(lease, v, { sentAt: current?.sentAt || null });
@@ -118,10 +117,8 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
       emergency: v.emergency,
       emergencyWhat: v.emergencyWhat,
       status: v.status,
-      outcomeLabel: OUTCOMES[v.status] || null,
-      outcomes: Object.entries(OUTCOMES)
-        .filter(([key]) => lease || VACANT_OUTCOMES.includes(key))
-        .map(([key, label]) => ({ key, label: lease ? label : label.replace(/: another reason$/, "") })),
+      outcomeLabel: outcomeLabel(v.status, Boolean(v.maintenanceRequestId)),
+      outcomes: Object.keys(OUTCOMES).map((key) => ({ key, label: outcomeLabel(key, Boolean(v.maintenanceRequestId)) })),
       outcomeWho: v.outcomeWho,
       outcomeNote: v.outcomeNote,
       refusedBy: v.refusedByTenantId ? people.get(v.refusedByTenantId) || null : null,
@@ -131,18 +128,18 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
       presentOthers: v.presentOthers,
       outcomeAt: v.outcomeAt,
       cancelledAt: v.cancelledAt,
-      permissionAskedAt: v.permissionAskedAt,
       tenants: ts.map((lt) => ({ id: lt.tenantId, name: fullName(lt.tenant) })),
       household: v.status === "SCHEDULED" ? await household(lease) : [],
       responses: v.responses.map((r) => ({ id: r.id, tenantId: r.tenantId, name: people.get(r.tenantId) || "A tenant", kind: r.kind, note: r.note, fromPaper: r.fromPaper, at: r.at, answeredAt: r.answeredAt })),
-      // The tenants' latest wish to be home, and each one's latest answer to a permission request.
+      // The tenants' latest wish to be home, and who said the current notice's time works.
       wantsHome: ts.filter((lt) => wantsHome(v.responses, lt.tenantId)).map((lt) => fullName(lt.tenant)),
-      permission: v.permissionAskedAt && lease ? ts.map((lt) => ({ tenantId: lt.tenantId, name: fullName(lt.tenant), answer: [...v.responses].reverse().find((r) => r.tenantId === lt.tenantId && ["AGREE", "DECLINE"].includes(r.kind) && r.at >= v.permissionAskedAt)?.kind || null })) : null,
+      agreement: current && lease && v.status === "SCHEDULED" ? { required: Boolean(guide?.permission?.required), why: guide?.permission?.why || null, tenants: ts.map((lt) => ({ tenantId: lt.tenantId, name: fullName(lt.tenant), agreed: agreedSince(v.responses, lt.tenantId, current.sentAt) })) } : null,
       notices: mine.map((n) => ({ id: n.id, kind: n.kind, title: n.title, sentAt: n.sentAt, current: n.kind === "VISIT_NOTICE" ? n === current : true })),
       noticeSentAt: current?.sentAt || null,
       noticeOutdated: Boolean(before.length && !current),
       guide,
-      refusal: v.status === "REFUSED" ? refusalLine(state) : null,
+      // Shown with "Unable to enter": the law's line on a refusal, and never forcing entry.
+      refusal: lease && !v.emergency && ["SCHEDULED", "NO_ENTRY", "REFUSED"].includes(v.status) ? refusalLine(state) : null,
       after: v.emergency && lease ? afterNoticeRule(state) : null,
     };
   }
@@ -296,7 +293,8 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     const deliveries = tenantsOf(lease).map((lt) => ({ ...entryDelivery(lease, lt.tenant), name: fullName(lt.tenant) }));
     const guide = visitGuide(lease, v);
     const rule = ENTRY[lease.property?.state] || {};
-    return { ...t, deliveries, warnings: guide.warnings, tooSoon: guide.tooSoon, paper: { methods: (rule.methods || []).map((m) => ENTRY_METHODS[m] || m), text: null } };
+    // The law's warnings show on the visit, just above the preview, so not again inside it (Taylor, 2026-12-14).
+    return { ...t, deliveries, warnings: [], tooSoon: guide.tooSoon, paper: { methods: (rule.methods || []).map((m) => ENTRY_METHODS[m] || m), text: null } };
   }
   const withNote = (draft, body) => {
     const note = text(body?.note, 2000);
@@ -328,28 +326,17 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     await reply(res, scope, v.id, 201);
   });
 
-  // Ask the tenants whether the visit's day and time work (Agree or Decline in the portal).
-  router.post("/:visitId/ask-permission", async (req, res) => {
-    const scope = await loadScope(req, res);
-    if (!scope) return;
-    const { v, lease } = await loadVisit(req, res, scope);
-    if (!v || !needsTenants(lease, res)) return;
-    if (v.status !== "SCHEDULED" || v.emergency) return res.status(409).json({ error: "This visit isn't scheduled." });
-    const at = new Date();
-    await prisma.visit.update({ where: { id: v.id }, data: { permissionAskedAt: at } });
-    await notifyLeaseTenants(lease.id, { kind: "VISIT_PERMISSION", title: `Your landlord asks if a visit on ${longDay(v.date)}, ${windowWords(v)} works for you.`, body: `${PURPOSES[v.purpose]}${v.details ? `: ${v.details}` : ""}. Answer Agree or Decline in your tenant portal.`, dedupeKey: `visit:${v.id}:ask:${at.getTime()}`, link: (a) => `/portal/rentals/${a.id}#visits` });
-    await reply(res, scope, v.id);
-  });
-
-  // A tenant's answer given on paper (or by phone), recorded by the landlord.
+  // A tenant's OK given another way (paper, a call, a text), recorded by the landlord.
   router.post("/:visitId/paper-answer", async (req, res) => {
     const scope = await loadScope(req, res);
     if (!scope) return;
     const { v, lease } = await loadVisit(req, res, scope);
     if (!v || !needsTenants(lease, res)) return;
-    const { tenantId, kind } = req.body || {};
-    if (!["AGREE", "DECLINE"].includes(kind)) return res.status(400).json({ error: "kind must be AGREE or DECLINE" });
-    if (!v.permissionAskedAt) return res.status(409).json({ error: "Ask for permission first." });
+    const { tenantId } = req.body || {};
+    const kind = "AGREE";
+    if (v.status !== "SCHEDULED" || v.emergency) return res.status(409).json({ error: "This visit isn't scheduled." });
+    const notices = await prisma.sentNotice.findMany({ where: { leaseId: lease.id, kind: "VISIT_NOTICE" }, orderBy: { sentAt: "desc" } });
+    if (!currentNotice(notices, v)) return res.status(409).json({ error: "Send the notice first." });
     if (!tenantsOf(lease).some((lt) => lt.tenantId === tenantId)) return res.status(400).json({ error: "That tenant isn't on this lease." });
     await prisma.visitResponse.create({ data: { visitId: v.id, tenantId, kind, note: text(req.body.note, 500), fromPaper: true } });
     await reply(res, scope, v.id);
@@ -367,7 +354,9 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     await reply(res, scope, v.id);
   });
 
-  // The outcome: { status: DONE | REFUSED | NOT_HOME | NO_ENTRY, who, note, refusedByTenantId }.
+  // The outcome (Taylor, 2026-12-14): { status: DONE | NOT_FINISHED | NO_ENTRY, who, note,
+  // actualStart, actualEnd, present, presentOthers }. Not finished and no entry say why;
+  // no entry is the note only.
   router.post("/:visitId/outcome", async (req, res) => {
     const scope = await loadScope(req, res);
     if (!scope) return;
@@ -375,17 +364,18 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     if (!v) return;
     if (v.status !== "SCHEDULED" || v.emergency) return res.status(409).json({ error: "This visit's outcome is already recorded." });
     const b = req.body || {};
-    if (!OUTCOMES[b.status] || (!lease && !VACANT_OUTCOMES.includes(b.status))) return res.status(400).json({ error: `status must be one of: ${(lease ? Object.keys(OUTCOMES) : VACANT_OUTCOMES).join(", ")}` });
-    if (b.status === "NO_ENTRY" && !text(b.note, 1000)) return res.status(400).json({ error: "Say why you couldn't get in." });
-    let refusedBy = null;
-    if (b.status === "REFUSED" && b.refusedByTenantId) {
-      if (!tenantsOf(lease).some((lt) => lt.tenantId === b.refusedByTenantId)) return res.status(400).json({ error: "That tenant isn't on this lease." });
-      refusedBy = b.refusedByTenantId;
-    }
-    const a = actuals(b, lease);
+    if (!OUTCOMES[b.status]) return res.status(400).json({ error: `status must be one of: ${Object.keys(OUTCOMES).join(", ")}` });
+    const note = text(b.note, 1000);
+    if (b.status === "NOT_FINISHED" && !note) return res.status(400).json({ error: v.maintenanceRequestId ? "Say why the request wasn't fulfilled." : "Say why it wasn't completed." });
+    if (b.status === "NO_ENTRY" && !note) return res.status(400).json({ error: "Say why you couldn't get in." });
+    const entered = b.status !== "NO_ENTRY";
+    const a = entered ? actuals(b, lease) : { data: { present: [], presentOthers: null }, start: null, end: null };
     if (a.error) return res.status(400).json({ error: a.error });
-    await prisma.visit.update({ where: { id: v.id }, data: { status: b.status, outcomeWho: text(b.who, 200), outcomeNote: text(b.note, 1000), refusedByTenantId: refusedBy, actualStart: a.start, actualEnd: b.status === "DONE" ? a.end : null, ...(b.status === "NOT_HOME" ? { present: [], presentOthers: null } : a.data), outcomeAt: new Date() } });
-    if (b.status === "DONE" && lease) await notifyLeaseTenants(lease.id, { kind: "VISIT_UPDATED", title: `The visit on ${longDay(v.date)} is done.`, body: text(b.note, 1000), dedupeKey: `visit:${v.id}:done`, link: (x) => `/portal/rentals/${x.id}#visits` });
+    await prisma.visit.update({ where: { id: v.id }, data: { status: b.status, outcomeWho: entered ? text(b.who, 200) : null, outcomeNote: note, refusedByTenantId: null, actualStart: a.start, actualEnd: a.end, ...a.data, outcomeAt: new Date() } });
+    if (entered && lease) {
+      const title = b.status === "DONE" ? `The visit on ${longDay(v.date)} is done.` : `The visit on ${longDay(v.date)} happened; more work is needed.`;
+      await notifyLeaseTenants(lease.id, { kind: "VISIT_UPDATED", title, body: note, dedupeKey: `visit:${v.id}:${b.status.toLowerCase()}`, link: (x) => `/portal/rentals/${x.id}#visit-${v.id}` });
+    }
     await reply(res, scope, v.id);
   });
 
@@ -396,7 +386,7 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     if (!v) return;
     if (v.status !== "SCHEDULED" || v.emergency) return res.status(409).json({ error: "Only a scheduled visit can be cancelled." });
     await prisma.visit.update({ where: { id: v.id }, data: { status: "CANCELLED", cancelledAt: new Date() } });
-    const told = lease && ((await prisma.sentNotice.count({ where: { leaseId: lease.id, kind: "VISIT_NOTICE", fields: { path: ["visitId"], equals: v.id } } })) || v.permissionAskedAt);
+    const told = lease && ((await prisma.sentNotice.count({ where: { leaseId: lease.id, kind: "VISIT_NOTICE", fields: { path: ["visitId"], equals: v.id } } })));
     if (told) await notifyLeaseTenants(lease.id, { kind: "VISIT_UPDATED", title: `The visit on ${longDay(v.date)}, ${windowWords(v)} is cancelled.`, dedupeKey: `visit:${v.id}:cancelled`, link: (a) => `/portal/rentals/${a.id}#visits` });
     await reply(res, scope, v.id);
   });

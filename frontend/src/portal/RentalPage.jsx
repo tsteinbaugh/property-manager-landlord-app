@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import NeedsAttention from "../components/NeedsAttention";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PortalLayout from "./PortalLayout";
 import ConsentQuestion from "./ConsentQuestion";
@@ -29,8 +29,8 @@ const TODO_LINK = {
   INSPECTION: (accessId) => ({ link: `/portal/rentals/${accessId}/inspections`, linkLabel: "Open inspections" }),
   NOTICE: (accessId) => ({ link: `/portal/rentals/${accessId}#moving-out`, linkLabel: "Go to Moving out" }),
   EMAIL_NOTICES: (accessId) => ({ link: `/portal/rentals/${accessId}#email-notices`, linkLabel: "Answer" }),
-  NOTICE_RECEIVED: (accessId) => ({ link: `/portal/rentals/${accessId}#notices`, linkLabel: "Open it" }),
-  VISIT: (accessId) => ({ link: `/portal/rentals/${accessId}#visits`, linkLabel: "Answer" }),
+  NOTICE_RECEIVED: (accessId, it) => ({ link: `/portal/rentals/${accessId}#${it.visitId ? `visit-${it.visitId}` : "notices"}`, linkLabel: "Open it" }),
+  VISIT: (accessId, it) => ({ link: `/portal/rentals/${accessId}#${it.visitId ? `visit-${it.visitId}` : "visits"}`, linkLabel: "Answer" }),
 };
 
 // "Question this charge" (part 6, 2026-12-09): the questions already asked
@@ -102,6 +102,32 @@ export default function RentalPage() {
   const { accessId } = useParams();
   const api = useApi();
   const [r, setR] = useState(null);
+  // A link from the bell or Needs attention ("#visit-<id>", "#notices"): scroll there and
+  // outline it in green for a moment, then drop the "#..." from the address so a refresh
+  // stays put and the same link works again (Taylor, 2026-12-14).
+  const { hash, pathname } = useLocation();
+  const navigate = useNavigate();
+  const loaded = Boolean(r);
+  useEffect(() => {
+    if (!loaded || !hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    // A visit no longer listed falls back to its card; the page may still be drawing, so try for a moment.
+    const fallbacks = [id, ...(id.startsWith("visit-") ? ["visits", "notices"] : [])];
+    let tries = 0;
+    let timer;
+    const jump = () => {
+      const el = fallbacks.map((x) => document.getElementById(x)).find(Boolean);
+      if (!el && tries++ < 20) return (timer = setTimeout(jump, 50));
+      navigate(pathname, { replace: true });
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.add("ring-2", "ring-emerald-400");
+      setTimeout(() => el.classList.remove("ring-2", "ring-emerald-400"), 2500);
+    };
+    timer = setTimeout(jump, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hash, loaded]);
   const [isLandlord, setIsLandlord] = useState(false);
   const [consent, setConsent] = useState(undefined);
   const [error, setError] = useState(null);
@@ -170,6 +196,17 @@ export default function RentalPage() {
   const shown = current || others[0];
   // Notice of intent: the current lease, or a signed one not started yet (Taylor, 2026-12-10).
   const noticeLease = r.leases.find((l) => l.noticeGuide);
+  // A visit's notices are on the visit, under Visits; the rest here (Taylor, 2026-12-14).
+  const shownVisits = new Set((r.visits || []).map((v) => v.id));
+  const otherNotices = (r.notices || []).filter((n) => !n.visitId || !shownVisits.has(n.visitId));
+  const opened = (x) => ({ ...x, openedAt: x.openedAt || new Date().toISOString() });
+  const noticeOpened = (id) =>
+    setR((prev) => ({
+      ...prev,
+      notices: prev.notices.map((x) => (x.id === id ? opened(x) : x)),
+      visits: (prev.visits || []).map((v) => ({ ...v, notices: (v.notices || []).map((x) => (x.deliveryId === id ? opened(x) : x)) })),
+      needsAttention: { ...prev.needsAttention, todo: prev.needsAttention.todo.filter((t) => t.key !== `notice-received:${id}`) },
+    }));
 
   return (
     <PortalLayout isLandlord={isLandlord}>
@@ -195,7 +232,7 @@ export default function RentalPage() {
       )}
 
       <NeedsAttention
-        todo={(r.needsAttention?.todo || []).map((it) => ({ ...it, ...(TODO_LINK[it.kind]?.(accessId) || {}) }))}
+        todo={(r.needsAttention?.todo || []).map((it) => ({ ...it, ...(TODO_LINK[it.kind]?.(accessId, it) || {}) }))}
         news={r.needsAttention?.news || []}
         seenPath="/api/portal/notifications/seen"
       />
@@ -218,7 +255,7 @@ export default function RentalPage() {
       )}
       {current && <LeaseCard lease={current} current FileButton={FileButton} PaperCopy={PaperCopy} />}
       {noticeLease && <NoticeCard lease={noticeLease} accessId={accessId} onNotices={(notices) => setR((prev) => ({ ...prev, leases: prev.leases.map((l) => (l.id === noticeLease.id ? { ...l, notices } : l)) }))} />}
-      {r.visits?.length > 0 && <VisitsCard accessId={accessId} visits={r.visits} onChange={setR} />}
+      {r.visits?.length > 0 && <VisitsCard accessId={accessId} visits={r.visits} onChange={setR} onOpened={noticeOpened} />}
       {shown && <RentCard lease={shown} ask={ask} />}
       {shown && <DepositCard lease={shown} FileButton={FileButton} ask={ask} />}
       {shown && <DocumentsCard lease={shown} FileButton={FileButton} PaperCopy={PaperCopy} />}
@@ -233,7 +270,7 @@ export default function RentalPage() {
         </>
       )}
       {consent !== undefined && <ConsentCard accessId={accessId} consent={consent} onChange={setConsent} />}
-      {r.notices?.length > 0 && <NoticesCard accessId={accessId} notices={r.notices} onOpened={(id) => setR((prev) => ({ ...prev, notices: prev.notices.map((x) => (x.id === id ? { ...x, openedAt: x.openedAt || new Date().toISOString() } : x)), needsAttention: { ...prev.needsAttention, todo: prev.needsAttention.todo.filter((t) => t.key !== `notice-received:${id}`) } }))} />}
+      {otherNotices.length > 0 && <NoticesCard accessId={accessId} notices={otherNotices} onOpened={noticeOpened} />}
       {r.emailNotices && <EmailNoticesCard accessId={accessId} ask={r.emailNotices} onChange={setR} />}
       {r.leases.length > 0 && (
         <p className="px-1 text-sm text-stone-600">
@@ -253,7 +290,45 @@ const clockWords = (hhmm) => {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
 };
 
-function VisitsCard({ accessId, visits, onChange }) {
+// A visit's notices, each opened as its PDF (opening it is recorded).
+function VisitNotices({ accessId, v, onOpened, all = false }) {
+  const api = useApi();
+  const [error, setError] = useState(null);
+  const list = (v.notices || []).filter((n) => all || n.current);
+  if (!list.length) return null;
+  async function open(n) {
+    setError(null);
+    const w = window.open("", "_blank");
+    try {
+      const { url } = await api.get(`/api/portal/rentals/${accessId}/notices/${n.deliveryId}/pdf-url`);
+      if (w) w.location = url;
+      else window.location.href = url;
+      onOpened(n.deliveryId);
+    } catch (e) {
+      w?.close();
+      setError(e.message);
+    }
+  }
+  return (
+    <div className="space-y-1">
+      {list.map((n) => (
+        <p key={n.deliveryId} className="flex flex-wrap items-center gap-2 text-stone-700">
+          <span>
+            {n.title}, sent {formatLocalDay(n.sentAt)}
+            {!n.current && " (for an earlier time)"}
+          </span>
+          {!n.openedAt && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">New</span>}
+          <button type="button" onClick={() => open(n)} className="font-medium text-emerald-800 hover:underline">
+            Open notice
+          </button>
+        </p>
+      ))}
+      {error && <p className="text-red-700">{error}</p>}
+    </div>
+  );
+}
+
+function VisitsCard({ accessId, visits, onChange, onOpened }) {
   const upcoming = visits.filter((v) => v.scheduled);
   const past = visits.filter((v) => !v.scheduled);
   return (
@@ -261,7 +336,7 @@ function VisitsCard({ accessId, visits, onChange }) {
       {upcoming.length === 0 && <p className="text-stone-600">No visits scheduled.</p>}
       <ul className="space-y-3">
         {upcoming.map((v) => (
-          <TenantVisit key={v.id} v={v} accessId={accessId} onChange={onChange} />
+          <TenantVisit key={v.id} v={v} accessId={accessId} onChange={onChange} onOpened={onOpened} />
         ))}
       </ul>
       {past.length > 0 && (
@@ -269,13 +344,14 @@ function VisitsCard({ accessId, visits, onChange }) {
           <p className="font-medium text-stone-700">Recent</p>
           <ul className="space-y-2">
             {past.map((v) => (
-              <li key={v.id} className="rounded-lg border border-stone-200 px-3 py-2 text-stone-700">
+              <li key={v.id} id={`visit-${v.id}`} className="scroll-mt-4 space-y-1 rounded-lg border border-stone-200 px-3 py-2 text-stone-700">
                 <p className={wrap}>
                   <span className="font-medium">{v.emergency ? `Emergency entry: ${v.details}` : `${v.purposeLabel[0].toUpperCase()}${v.purposeLabel.slice(1)}${v.details ? `: ${v.details}` : ""}`}</span>
                 </p>
                 <p>{v.when}</p>
                 {v.outcomeLabel && <p className="text-stone-600">{v.outcomeLabel}{v.outcomeNote ? `: ${v.outcomeNote}` : ""}</p>}
                 {v.actualStart && <p className="text-stone-600">Went in at {clockWords(v.actualStart)}{v.actualEnd ? `, left at ${clockWords(v.actualEnd)}` : ""}</p>}
+                <VisitNotices accessId={accessId} v={v} onOpened={onOpened} all />
               </li>
             ))}
           </ul>
@@ -285,7 +361,7 @@ function VisitsCard({ accessId, visits, onChange }) {
   );
 }
 
-function TenantVisit({ v, accessId, onChange }) {
+function TenantVisit({ v, accessId, onChange, onOpened }) {
   const api = useApi();
   const [asking, setAsking] = useState(null); // "RESCHEDULE" | "REFUSE"
   const [note, setNote] = useState("");
@@ -307,7 +383,7 @@ function TenantVisit({ v, accessId, onChange }) {
   const button = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
   const pending = v.pending.find((p) => p.kind === "RESCHEDULE" || p.kind === "REFUSE");
   return (
-    <li className="space-y-2 rounded-lg border border-stone-200 px-3 py-2">
+    <li id={`visit-${v.id}`} className="scroll-mt-4 space-y-2 rounded-lg border border-stone-200 px-3 py-2">
       <p className={`font-medium text-stone-800 ${wrap}`}>
         {v.purposeLabel[0].toUpperCase() + v.purposeLabel.slice(1)}
         {v.details ? `: ${v.details}` : ""}
@@ -317,22 +393,15 @@ function TenantVisit({ v, accessId, onChange }) {
       {v.tenantShouldBeHome ? (
         <p className="text-amber-800">Please be home for this visit{v.homeReason ? `: ${v.homeReason}` : ""}.</p>
       ) : (
-        <p className="text-stone-600">You don't need to be home.</p>
+        <p className="text-stone-600">Your presence is not required for this visit.</p>
       )}
-      {v.permissionAsked && !v.myAnswer && (
-        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-          <p className="text-amber-900">Your landlord asks if this visit works for you.</p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy} onClick={() => respond("AGREE")} className={button}>
-              Yes, that works
-            </button>
-            <button type="button" disabled={busy} onClick={() => respond("DECLINE")} className={button}>
-              No
-            </button>
-          </div>
-        </div>
+      <VisitNotices accessId={accessId} v={v} onOpened={onOpened} />
+      {v.confirmAsked && v.canAgree && !pending && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">Your landlord asks you to confirm that this time works for you.</p>}
+      {v.iAgreed && (
+        <p className="font-medium text-emerald-700">
+          {v.iAgreedAt ? `On ${new Date(v.iAgreedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} at ${new Date(v.iAgreedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} you` : "You"} indicated that the currently scheduled date and time works for you.
+        </p>
       )}
-      {v.myAnswer && <p className="text-stone-600">You {v.myAnswer === "AGREE" ? "agreed to" : "declined"} this visit.</p>}
       {!v.tenantShouldBeHome && (
         <label className="flex items-center gap-2 text-stone-700">
           <input type="checkbox" checked={v.iWantHome} disabled={busy} onChange={(e) => respond(e.target.checked ? "WANT_HOME" : "NO_WANT_HOME")} className="h-4 w-4" />
@@ -362,6 +431,11 @@ function TenantVisit({ v, accessId, onChange }) {
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
+          {v.canAgree && (
+            <button type="button" disabled={busy} onClick={() => respond("AGREE")} className={button}>
+              This works for me
+            </button>
+          )}
           <button type="button" onClick={() => setAsking("RESCHEDULE")} className={button}>
             Ask to reschedule
           </button>

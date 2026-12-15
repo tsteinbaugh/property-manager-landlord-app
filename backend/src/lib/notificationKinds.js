@@ -69,7 +69,6 @@ const KINDS = {
   INSPECTION_GIVEN: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 2, label: "Your landlord gives you an inspection or form to review or fill in" },
   INSPECTION_REPLIED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Your landlord replies on your inspection answers" },
   COTENANT_NOTICE_ASK: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 2, label: "Another tenant says everyone is moving out" },
-  VISIT_PERMISSION: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: true, part: 5, label: "Your landlord asks whether a visit's time works for you" },
   VISIT_UPDATED: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 5, label: "A visit is changed, cancelled or done" },
   VISIT_TOMORROW: { audience: "TENANT", category: "REMINDER", email: "IMMEDIATE", action: false, part: 5, label: "A visit is tomorrow" },
   COTENANT_NOTICE: { audience: "TENANT", category: "UPDATE", email: "IMMEDIATE", action: false, part: 2, label: "Another tenant on your lease gives notice" },

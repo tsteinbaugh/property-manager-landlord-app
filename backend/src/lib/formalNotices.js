@@ -374,7 +374,7 @@ async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, d
     await prisma.noticeDelivery.create({ data: { sentNoticeId: notice.id, tenantId: t.tenantId, emailTo: t.email || null, emailCounts: Boolean(t.email) && Boolean(t.emailCounts), why: t.why || null, paperNeeded, deliveryId } });
     // In the tenant's portal: the bell, and To do until it's opened (no second e-mail).
     for (const a of accesses.filter((x) => x.tenantId === t.tenantId)) {
-      await prisma.notification.create({ data: { userId: a.userId, kind: "NOTICE_RECEIVED", title: `${fromName || "Your landlord"} sent you: ${text.title}.`, link: `/portal/rentals/${a.id}#notices`, leaseId: lease.id, tenantId: t.tenantId, dedupeKey: `notice:${notice.id}:${t.tenantId}` } });
+      await prisma.notification.create({ data: { userId: a.userId, kind: "NOTICE_RECEIVED", title: `${fromName || "Your landlord"} sent you: ${text.title}.`, link: `/portal/rentals/${a.id}#${kind.startsWith("VISIT_") && fields.visitId ? `visit-${fields.visitId}` : "notices"}`, leaseId: lease.id, tenantId: t.tenantId, dedupeKey: `notice:${notice.id}:${t.tenantId}` } });
     }
   }
   return notice;

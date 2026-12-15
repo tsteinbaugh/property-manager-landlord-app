@@ -107,25 +107,34 @@ describe("visits", () => {
     expect((await as("clerk_landlord").post(base(l)).send(visit())).status).toBe(409);
   });
 
-  it("warns, never blocks: Vermont's 48 hours and 9 a.m. to 9 p.m., with permission offered", async () => {
+  it("warns, never blocks: Vermont's 48 hours and 9 a.m. to 9 p.m.", async () => {
     const l = await setup("VT");
     // Tomorrow (in UTC, so at most two local days away) at 9 a.m. is always under 48 hours.
     const g = (await as("clerk_landlord").post(`${base(l)}/check`).send(visit({ date: day(1), startTime: "09:00", endTime: "10:00" }))).body;
     expect(g.short).toBe(true);
     expect(g.tooSoon.text).toMatch(/^Sent now, this gives less than 48 hours' notice\. Consider changing the visit to .* or later\.$/);
-    expect(g.permission.offered).toBe(true);
     const late = (await as("clerk_landlord").post(`${base(l)}/check`).send(visit({ startTime: "20:00", endTime: "22:00" }))).body;
     expect(late.short).toBe(false);
     expect(late.warnings.join(" ")).toMatch(/9:00 a\.m\. and 9:00 p\.m\./);
-    expect(late.permission.offered).toBe(true);
     // Saved anyway: the landlord decides.
     expect((await as("clerk_landlord").post(base(l)).send(visit({ date: day(1), startTime: "20:00", endTime: "22:00" }))).status).toBe(201);
   });
 
-  it("asks permission for every entry where the law needs consent each time (North Dakota)", async () => {
+  it("where the law needs consent each time (North Dakota), the notice asks the tenant to confirm", async () => {
     const l = await setup("ND");
     const v = await schedule(l);
     expect(v.guide.permission.required).toBe(true);
+    const pre = (await as("clerk_landlord").post(`${base(l)}/${v.id}/notice/preview`).send({})).body;
+    expect(pre.paragraphs.join(" ")).toMatch(/Please confirm that this time works for you: answer "This works for me"/);
+    await as("clerk_landlord").post(`${base(l)}/${v.id}/notice`).send({});
+    let page = await rental();
+    expect(page.visits[0]).toMatchObject({ confirmAsked: true, canAgree: true, iAgreed: false });
+    expect(page.needsAttention.todo.some((t) => t.kind === "VISIT" && /confirm the visit/.test(t.text))).toBe(true);
+    const list = (await as("clerk_landlord").get(base(l))).body.visits;
+    expect(list[0].agreement).toMatchObject({ required: true, tenants: [{ name: "Ana Lopez", agreed: false }] });
+    await respond(v, { kind: "AGREE" });
+    page = await rental();
+    expect(page.needsAttention.todo.some((t) => t.kind === "VISIT")).toBe(false);
   });
 
   it("sends the notice as a formal notice; e-mail is the notice where the law is silent on how", async () => {
@@ -133,7 +142,7 @@ describe("visits", () => {
     const v = await schedule(l, { tenantShouldBeHome: true, homeReason: "to show us the leak" });
     const pre = (await as("clerk_landlord").post(`${base(l)}/${v.id}/notice/preview`).send({})).body;
     expect(pre.title).toBe("Notice of Intent to Enter");
-    expect(pre.paragraphs[0]).toBe("Steinbaugh Plumbing will arrive to enter 123 Main St, Town, CO 80530 on " + pre.paragraphs[0].match(/on (.*?), between/)[1] + ", between 10:00 a.m. and noon, and will stay as long as the visit takes.");
+    expect(pre.paragraphs[0]).toBe("Steinbaugh Plumbing will arrive to enter 123 Main St, Town, CO 80530 on " + pre.paragraphs[0].match(/on (.*?), between/)[1] + ", between 10:00 a.m. and noon.");
     expect(pre.dateLine).toMatch(/^Date notice was sent: /);
     expect(pre.signoff.join(" ")).not.toMatch(/Date:/);
     expect(pre.paragraphs.join(" ")).toMatch(/Please be home for this visit: to show us the leak\./);
@@ -151,6 +160,12 @@ describe("visits", () => {
     const page = await rental();
     expect(page.visits[0]).toMatchObject({ id: v.id, tenantShouldBeHome: true, homeReason: "to show us the leak", scheduled: true });
     expect(page.notices.some((x) => x.title === "Notice of Intent to Enter")).toBe(true);
+    // The bell and the notice both lead to the visit, where the tenant answers it.
+    expect(page.notices.find((x) => x.title === "Notice of Intent to Enter").visitId).toBe(v.id);
+    expect((await prisma.notification.findFirst({ where: { kind: "NOTICE_RECEIVED" } })).link).toMatch(new RegExp(`#visit-${v.id}$`));
+    // The visit carries the tenant's copy of its notice, and the To do to open it points at the visit.
+    expect(page.visits[0].notices).toMatchObject([{ kind: "VISIT_NOTICE", title: "Notice of Intent to Enter", current: true, openedAt: null }]);
+    expect(page.needsAttention.todo.find((t) => t.kind === "NOTICE_RECEIVED")).toMatchObject({ visitId: v.id, text: expect.stringMatching(/Open it under Visits\.$/) });
   });
 
   it("puts it on paper where the law names how entry notice is given (California)", async () => {
@@ -191,33 +206,64 @@ describe("visits", () => {
     expect(await prisma.notification.count({ where: { kind: "VISIT_ANSWER" } })).toBe(3);
   });
 
-  it("asks permission: a To do for the tenant, Agree or Decline, kept with the visit", async () => {
+  it("the tenant says the time works once the notice is sent; a new time or a reschedule request takes it back", async () => {
     const l = await setup("CO");
-    const v = await schedule(l, { date: day(1), startTime: "08:00", endTime: "09:00" });
+    const v = await schedule(l);
     expect((await respond(v, { kind: "AGREE" })).status).toBe(409);
-    await as("clerk_landlord").post(`${base(l)}/${v.id}/ask-permission`).send({});
+    expect((await respond(v, { kind: "DECLINE" })).status).toBe(400);
+    expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/paper-answer`).send({ tenantId: ana.tenantId })).status).toBe(409);
+    expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/ask-permission`).send({})).status).toBe(404);
+    await as("clerk_landlord").post(`${base(l)}/${v.id}/notice`).send({});
     let page = await rental();
-    expect(page.needsAttention.todo.some((t) => t.kind === "VISIT")).toBe(true);
-    await respond(v, { kind: "AGREE" });
-    page = await rental();
+    expect(page.visits[0]).toMatchObject({ confirmAsked: false, canAgree: true });
+    // Not a To do where the law doesn't need the tenant's agreement.
     expect(page.needsAttention.todo.some((t) => t.kind === "VISIT")).toBe(false);
-    const list = (await as("clerk_landlord").get(base(l))).body.visits;
-    expect(list[0].permission).toEqual([{ tenantId: ana.tenantId, name: "Ana Lopez", answer: "AGREE" }]);
+    expect((await respond(v, { kind: "AGREE" })).status).toBe(200);
+    let list = (await as("clerk_landlord").get(base(l))).body.visits;
+    expect(list[0].agreement).toEqual({ required: false, why: null, tenants: [{ tenantId: ana.tenantId, name: "Ana Lopez", agreed: true }] });
+    expect((await rental()).visits[0]).toMatchObject({ iAgreed: true, canAgree: false, iAgreedAt: expect.any(String) });
+    await respond(v, { kind: "RESCHEDULE", note: "Afternoons are better" });
+    list = (await as("clerk_landlord").get(base(l))).body.visits;
+    expect(list[0].agreement.tenants[0].agreed).toBe(false);
+    // An OK by phone, recorded by the landlord.
+    await as("clerk_landlord").post(`${base(l)}/${v.id}/paper-answer`).send({ tenantId: ana.tenantId });
+    list = (await as("clerk_landlord").get(base(l))).body.visits;
+    expect(list[0].agreement.tenants[0].agreed).toBe(true);
+    // A new time needs a new notice, and a new OK.
+    list = (await as("clerk_landlord").patch(`${base(l)}/${v.id}`).send({ startTime: "13:00", endTime: "14:00" })).body.visits;
+    expect(list[0].agreement).toBe(null);
   });
 
-  it("records the outcome: a refusal shows the remedy and never suggests forcing entry", async () => {
+  it("records the outcome: three choices; unable to enter is the note only, with the remedy and never forcing entry", async () => {
     const l = await setup("CT");
     const v = await schedule(l);
+    // On a repair request's visit the choices name the request.
+    expect(v.outcomes).toEqual([
+      { key: "DONE", label: "Entered, request fulfilled" },
+      { key: "NOT_FINISHED", label: "Entered, request not fulfilled" },
+      { key: "NO_ENTRY", label: "Unable to enter" },
+    ]);
+    expect(v.refusal.join(" ")).not.toMatch(/force entry/);
+    expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "REFUSED", note: "x" })).status).toBe(400);
     expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "NO_ENTRY" })).status).toBe(400);
-    const r = await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "REFUSED", refusedByTenantId: ana.tenantId, note: "Said it wasn't a good time" });
-    expect(r.body.visit).toMatchObject({ status: "REFUSED", refusedBy: "Ana Lopez" });
+    const r = await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "NO_ENTRY", note: "Tenant said it wasn't a good time", actualStart: "10:00", present: ["Ana Lopez"] });
+    expect(r.body.visit).toMatchObject({ status: "NO_ENTRY", outcomeLabel: "Unable to enter", actualStart: null, present: [] });
     expect(r.body.visit.refusal.join(" ")).toMatch(/court order|declaratory judgment/);
-    expect(r.body.visit.refusal.join(" ")).toMatch(/Don't force entry/);
     expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "DONE" })).status).toBe(409);
     // The tenant sees the outcome, not the landlord's note.
     const tv = (await rental()).visits[0];
-    expect(tv.outcomeLabel).toMatch(/refused/);
+    expect(tv.outcomeLabel).toBe("Couldn't get in");
     expect(tv.outcomeNote).toBeNull();
+  });
+
+  it("entered, not completed: says why, and the tenant sees it", async () => {
+    const l = await setup("CO");
+    const v = await schedule(l);
+    expect((await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "NOT_FINISHED" })).body.error).toBe("Say why the request wasn't fulfilled.");
+    const r = await as("clerk_landlord").post(`${base(l)}/${v.id}/outcome`).send({ status: "NOT_FINISHED", note: "The part is on order", actualStart: "10:00", actualEnd: "10:30" });
+    expect(r.body.visit).toMatchObject({ status: "NOT_FINISHED", outcomeLabel: "Entered, request not fulfilled" });
+    expect((await rental()).visits[0]).toMatchObject({ outcomeLabel: "Visited, more work needed", outcomeNote: "The part is on order", actualStart: "10:00" });
+    expect(await prisma.notification.count({ where: { kind: "VISIT_UPDATED", title: { contains: "more work is needed" } } })).toBe(1);
   });
 
   it("records when they went in and left and who was there; the tenant sees the times, not who was there", async () => {
@@ -280,9 +326,10 @@ describe("visits", () => {
     expect(r.status).toBe(201);
     const v = r.body.visit;
     expect(v).toMatchObject({ vacant: true, leaseId: null, tenantShouldBeHome: false, guide: null, household: [] });
-    expect(v.outcomes.map((o) => o.key)).toEqual(["DONE", "NO_ENTRY"]);
+    expect(v.outcomes.map((o) => o.key)).toEqual(["DONE", "NOT_FINISHED", "NO_ENTRY"]);
+    expect(v.refusal).toBe(null);
     expect((await as("clerk_landlord").post(`${prop}/${v.id}/notice/preview`).send({})).status).toBe(409);
-    expect((await as("clerk_landlord").post(`${prop}/${v.id}/ask-permission`).send({})).status).toBe(409);
+    expect((await as("clerk_landlord").post(`${prop}/${v.id}/paper-answer`).send({ tenantId: ana.tenantId })).status).toBe(409);
     expect((await as("clerk_landlord").get(base(l))).body.visits.some((x) => x.id === v.id)).toBe(false);
     expect((await as("clerk_landlord").post(`${prop}/${v.id}/outcome`).send({ status: "REFUSED" })).status).toBe(400);
     const done = await as("clerk_landlord").post(`${prop}/${v.id}/outcome`).send({ status: "DONE", note: "Fixed", present: ["Ana Lopez"], presentOthers: "the plumber's helper" });
