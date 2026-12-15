@@ -798,6 +798,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** try Chrome on one page first, as for Salida (item 74). If the code is on Municode, Claude Code reads it in your local Chrome (item 78 update); the parts needed are listed in places-CO.csv's next step and the decision log.
 - **Depends on it:** all of Manitou Springs.
 
+## 82. [Local law] Estes Park town's site refuses the shell (CloudFront), 2026-12-14
+- **The block:** https://www.colorado.gov/townofestespark (the address Larimer County's own pages link as "Estes Park") redirected to https://estespark.colorado.gov/, and the town's home page answered the first request there with HTTP 403 from CloudFront ("Request blocked."). The host was stopped at once: two requests in all, nothing worked around. No town page was saved, so where the town posts its code isn't known; no code host was guessed, and Municode wasn't requested.
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's tax workbook and DR 1003 give leads only (a 5 percent town sales tax, state-collected column filled, the self-collected column blank; no Larimer County lodging district; the Estes Park Local Marketing District at 5.50 percent). Larimer County's rows, including its Estes Valley rules, cover unincorporated land only.
+- **Asks, either of:**
+  - Let Claude read estespark.colorado.gov in your Chrome, one page at a time (`/chrome`). Start with the code's host, home rule or statutory status, vacation home (short-term rental) licensing and its cap, any town lodging tax and the Local Marketing District's, workforce housing deed restrictions, accessory dwelling units, town utilities (electric, water) billing, and ordinances since the code's date.
+  - Download those files into `~/local-corpus-build/CO/estes-park/raw/`.
+- **Recommendation:** try Chrome on one page first, as for Salida (item 74) and Manitou Springs (item 81). If the code is on Municode, Claude Code reads it in your local Chrome (item 78 update); the parts needed are listed in places-CO.csv's next step and the decision log.
+- **Depends on it:** all of Estes Park.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
