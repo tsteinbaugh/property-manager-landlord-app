@@ -141,6 +141,7 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
       // Shown with "Unable to enter": the law's line on a refusal, and never forcing entry.
       refusal: lease && !v.emergency && ["SCHEDULED", "NO_ENTRY", "REFUSED"].includes(v.status) ? refusalLine(state) : null,
       after: v.emergency && lease ? afterNoticeRule(state) : null,
+      afterNoticeSkippedAt: v.afterNoticeSkippedAt,
     };
   }
 
@@ -434,8 +435,22 @@ function createVisitsRoutes({ r2 = defaultR2 } = {}) {
     if (!d.deliveries.length) return res.status(409).json({ error: "No tenant is on this lease to send it to." });
     const note = withNote(d, req.body);
     const t = { title: d.title, ...(d.dateLine ? { dateLine: d.dateLine } : {}), to: d.to, leaseLine: d.leaseLine, paragraphs: d.paragraphs, lines: d.lines, signoff: d.signoff };
+    if (v.afterNoticeSkippedAt) await prisma.visit.update({ where: { id: v.id }, data: { afterNoticeSkippedAt: null } });
     await sendNotice({ lease, userId: req.currentUser.id, kind: "VISIT_AFTER", text: t, fields: { visitId: v.id, ...(note ? { note } : {}) }, pdfBuffer: await buildNoticePdf(t), deliveries: d.deliveries, r2, sendEmail });
     await reply(res, scope, v.id, 201);
+  });
+
+  // "Don't send": optional except where the law requires it (OR, MN); the visit says
+  // "No notice sent" (Taylor, 2026-12-14).
+  router.post("/:visitId/after-notice/skip", async (req, res) => {
+    const scope = await loadScope(req, res);
+    if (!scope) return;
+    const { v, lease } = await loadVisit(req, res, scope);
+    if (!v || !needsTenants(lease, res)) return;
+    if (!v.emergency) return res.status(409).json({ error: "A notice of entry follows an emergency entry." });
+    if (afterNoticeRule(lease.property?.state).required) return res.status(409).json({ error: "The law here requires this notice." });
+    await prisma.visit.update({ where: { id: v.id }, data: { afterNoticeSkippedAt: new Date() } });
+    await reply(res, scope, v.id);
   });
 
   return router;

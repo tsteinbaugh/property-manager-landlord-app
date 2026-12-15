@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { useApi } from "../hooks/useApi";
-import { CardFrame } from "./PageSections";
+import { useState } from "react";
 
-// Formal notices (Notifications part 4, 2026-12-12; backend lib/formalNotices.js).
-// "New notice": the app drafts it from the lease, the landlord reviews the
+// Formal notices (Notifications part 4, 2026-12-12; backend lib/formalNotices.js):
+// the pieces the lease page's Notices section (LeaseNotices.jsx) is built from.
+// A new notice: the app drafts it from the lease, the landlord reviews the
 // preview (its warnings and how each tenant's copy is delivered) and clicks
-// Send. Below, everything sent: the delivery log, kept as sent, with each
-// tenant's e-mail, the paper delivery (recorded once) and when they opened it.
+// Send. A sent notice: kept as sent, with each tenant's e-mail, the paper
+// delivery (recorded once) and when they opened it.
 const smallButton = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
 const primary = "rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50";
 const input = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm";
@@ -18,36 +16,13 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export default function FormalNoticesCard({ lease }) {
-  const api = useApi();
-  const base = `/api/leases/${lease.id}/formal-notices`;
-  const [data, setData] = useState(null);
-  const [kind, setKind] = useState("");
-  const [answers, setAnswers] = useState({});
+// One ordinary notice being written (the New notice card, LeaseNotices.jsx):
+// its questions, Preview with the too-late flag, and Send.
+export function NewNoticeForm({ api, base, data, kind, initial = {}, onSent, onCancel }) {
+  const [answers, setAnswers] = useState(initial);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-
-  const [params] = useSearchParams();
-  const asked = params.get("notice");
-
-  useEffect(() => {
-    api
-      .get(base)
-      .then((d) => {
-        setData(d);
-        // "Send the notice" on a reminder: open that notice, filled in.
-        if (asked && d.kinds.some((k) => k.key === asked)) {
-          setKind(asked);
-          const pick = (keys) => Object.fromEntries(keys.map((k) => [k, params.get(k) || ""]).filter(([, v]) => v));
-          if (asked === "RENT_INCREASE") setAnswers(pick(["newRent", "effectiveOn"]));
-          else if (asked === "MTM_END") setAnswers({ endsOn: d.mtm?.earliest || "" });
-        }
-      })
-      .catch((e) => setError(e.message));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lease.id, lease.stage, asked]);
-
   async function run(fn) {
     setBusy(true);
     setError(null);
@@ -70,121 +45,82 @@ export default function FormalNoticesCard({ lease }) {
     setAnswers((a) => ({ ...a, [field]: date }));
     preview({ [field]: date });
   };
-  const send = () =>
-    run(async () => {
-      const r = await api.post(base, body());
-      setData((d) => ({ ...d, sent: r.sent }));
-      setKind("");
-      setAnswers({});
-      setDraft(null);
-    });
-  function start(k) {
-    setKind(k);
-    setDraft(null);
-    setAnswers(k === "MTM_END" ? { endsOn: data.mtm?.earliest || "" } : {});
-  }
-
-  if (!data || (!data.kinds.length && !data.sent.length)) return null;
+  const send = () => run(async () => onSent((await api.post(base, body())).sent));
   const set = (k) => (e) => {
     setAnswers((a) => ({ ...a, [k]: e.target.value }));
     setDraft(null);
   };
 
   return (
-    <CardFrame id="notices-sent" title="Notices sent" alwaysEditable note="Formal notices to the tenants: drafted here, sent only when you click Send, and kept exactly as sent.">
+    <div className="space-y-3 rounded-lg border border-stone-200 p-3">
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</p>}
-      {data.kinds.length > 0 && (
+      {kind === "RENT_INCREASE" && (
+        <div className="flex flex-wrap gap-3">
+          <label className="block text-stone-700">
+            New monthly rent
+            <input type="number" min="0" step="0.01" value={answers.newRent || ""} onChange={set("newRent")} className={`${input} mt-1 block w-36`} />
+          </label>
+          <label className="block text-stone-700">
+            Starts on
+            <input type="date" value={answers.effectiveOn || ""} onChange={set("effectiveOn")} className={`${input} mt-1 block`} />
+          </label>
+        </div>
+      )}
+      {kind === "MTM_END" && (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <select value={kind} onChange={(e) => start(e.target.value)} className={input}>
-              <option value="">New notice...</option>
-              {data.kinds.map((k) => (
-                <option key={k.key} value={k.key}>
-                  {k.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {kind && (
-            <div className="space-y-3 rounded-lg border border-stone-200 p-3">
-              {kind === "RENT_INCREASE" && (
-                <div className="flex flex-wrap gap-3">
-                  <label className="block text-stone-700">
-                    New monthly rent
-                    <input type="number" min="0" step="0.01" value={answers.newRent || ""} onChange={set("newRent")} className={`${input} mt-1 block w-36`} />
-                  </label>
-                  <label className="block text-stone-700">
-                    Starts on
-                    <input type="date" value={answers.effectiveOn || ""} onChange={set("effectiveOn")} className={`${input} mt-1 block`} />
-                  </label>
-                </div>
-              )}
-              {kind === "MTM_END" && (
-                <div className="space-y-3">
-                  <label className="block text-stone-700">
-                    The tenancy ends on
-                    <input type="date" value={answers.endsOn || ""} onChange={set("endsOn")} className={`${input} mt-1 block`} />
-                    {data.mtm?.earliest && <span className="mt-1 block text-xs text-stone-500">Sent today, the earliest lawful end here is {day(data.mtm.earliest)}.</span>}
-                  </label>
-                  <label className="block text-stone-700">
-                    The reason{data.mtm?.reasonNeeded ? "" : " (optional)"}
-                    <textarea rows={2} value={answers.reason || ""} onChange={set("reason")} className={`${input} mt-1 block w-full`} />
-                    {data.mtm?.reasonNeeded && <span className="mt-1 block text-xs text-stone-500">The law here needs a reason it lists, stated in the notice.</span>}
-                  </label>
-                </div>
-              )}
-              {kind === "RENEWAL_REMINDER" && <p className="text-stone-600">Filled in from the lease: the renewal date and term, the rent, how to stop the renewal, and the lease's renewal section itself.</p>}
-              {/* The lease's own end, worked out from the lease (Taylor, 2026-12-14). */}
-              {kind === "NONRENEWAL" && data.nonrenewalEndsOn && <p className="text-stone-700">The lease ends on {day(data.nonrenewalEndsOn)}.</p>}
-              <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={busy} onClick={() => preview()} className={smallButton}>
-                  Preview
-                </button>
-                <button type="button" onClick={() => start("")} className={smallButton}>
-                  Cancel
-                </button>
-              </div>
-              {/* Too late for the date picked (Taylor, 2026-12-14): the visit's too-soon flag turned around. */}
-              {draft?.tooLate && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-800">
-                  <p>{draft.tooLate.text}</p>
-                  {draft.tooLate.date && (
-                    <button type="button" disabled={busy} onClick={() => useDate(draft.tooLate.field, draft.tooLate.date)} className={smallButton}>
-                      Use {day(draft.tooLate.date)}
-                    </button>
-                  )}
-                </div>
-              )}
-              {draft && (
-                <Preview
-                  draft={answers.note?.trim() ? { ...draft, paragraphs: [...draft.paragraphs, answers.note.trim()] } : draft}
-                  busy={busy}
-                  onSend={send}
-                  afterText={
-                    <label className="block text-stone-700">
-                      Additional notes (optional; added to the notice as you type)
-                      <textarea rows={2} value={answers.note || ""} onChange={(e) => setAnswers((a) => ({ ...a, note: e.target.value }))} className={`${input} mt-1 block w-full`} />
-                    </label>
-                  }
-                  actions={
-                    <button type="button" onClick={() => start("")} className={smallButton}>
-                      Cancel
-                    </button>
-                  }
-                />
-              )}
-            </div>
+          <label className="block text-stone-700">
+            The tenancy ends on
+            <input type="date" value={answers.endsOn || ""} onChange={set("endsOn")} className={`${input} mt-1 block`} />
+            {data.mtm?.earliest && <span className="mt-1 block text-xs text-stone-500">Sent today, the earliest lawful end here is {day(data.mtm.earliest)}.</span>}
+          </label>
+          <label className="block text-stone-700">
+            The reason{data.mtm?.reasonNeeded ? "" : " (optional)"}
+            <textarea rows={2} value={answers.reason || ""} onChange={set("reason")} className={`${input} mt-1 block w-full`} />
+            {data.mtm?.reasonNeeded && <span className="mt-1 block text-xs text-stone-500">The law here needs a reason it lists, stated in the notice.</span>}
+          </label>
+        </div>
+      )}
+      {kind === "RENEWAL_REMINDER" && <p className="text-stone-600">Filled in from the lease: the renewal date and term, the rent, how to stop the renewal, and the lease's renewal section itself.</p>}
+      {/* The lease's own end, worked out from the lease (Taylor, 2026-12-14). */}
+      {kind === "NONRENEWAL" && data.nonrenewalEndsOn && <p className="text-stone-700">The lease ends on {day(data.nonrenewalEndsOn)}.</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={busy} onClick={() => preview()} className={smallButton}>
+          Preview
+        </button>
+        <button type="button" onClick={onCancel} className={smallButton}>
+          Cancel
+        </button>
+      </div>
+      {/* Too late for the date picked (Taylor, 2026-12-14): the visit's too-soon flag turned around. */}
+      {draft?.tooLate && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-800">
+          <p>{draft.tooLate.text}</p>
+          {draft.tooLate.date && (
+            <button type="button" disabled={busy} onClick={() => useDate(draft.tooLate.field, draft.tooLate.date)} className={smallButton}>
+              Use {day(draft.tooLate.date)}
+            </button>
           )}
         </div>
       )}
-      {data.sent.length > 0 && (
-        <ul className="space-y-3">
-          {data.sent.map((n) => (
-            <SentNotice key={n.id} n={n} base={base} api={api} methods={data.paperMethods} onChange={(sent) => setData((d) => ({ ...d, sent }))} />
-          ))}
-        </ul>
+      {draft && (
+        <Preview
+          draft={answers.note?.trim() ? { ...draft, paragraphs: [...draft.paragraphs, answers.note.trim()] } : draft}
+          busy={busy}
+          onSend={send}
+          afterText={
+            <label className="block text-stone-700">
+              Additional notes (optional; added to the notice as you type)
+              <textarea rows={2} value={answers.note || ""} onChange={(e) => setAnswers((a) => ({ ...a, note: e.target.value }))} className={`${input} mt-1 block w-full`} />
+            </label>
+          }
+          actions={
+            <button type="button" onClick={onCancel} className={smallButton}>
+              Cancel
+            </button>
+          }
+        />
       )}
-    </CardFrame>
+    </div>
   );
 }
 
@@ -282,7 +218,9 @@ function NoticeStatus({ n }) {
   );
 }
 
-function SentNotice({ n, base, api, methods, onChange }) {
+// `status`: the colored status line; off inside a visit, which has its own
+// (notice sent, the tenant agreed; Taylor, 2026-12-14).
+export function SentNotice({ n, base, api, methods, onChange, status = true }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(null);
   async function pdf() {
@@ -295,13 +233,13 @@ function SentNotice({ n, base, api, methods, onChange }) {
     }
   }
   return (
-    <li className="space-y-2 rounded-lg border border-stone-200 px-3 py-2">
+    <li id={`sent-${n.id}`} className="scroll-mt-4 space-y-2 rounded-lg border border-stone-200 px-3 py-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-medium text-stone-800">{n.title}</p>
           <p className="text-xs text-stone-500">Sent {when(n.sentAt)}</p>
           {n.replacedBy && <p className="text-xs italic text-stone-500">Replaced by the notice sent {when(n.replacedBy)}.</p>}
-          <NoticeStatus n={n} />
+          {status && <NoticeStatus n={n} />}
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => setOpen(!open)} className={smallButton}>

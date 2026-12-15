@@ -2555,6 +2555,8 @@ model Visit {
   // An emergency entry, recorded afterward: what the emergency was.
   emergency            Boolean   @default(false)
   emergencyWhat        String?
+  // "Don't send" on an emergency entry's notice (optional outside OR and MN; Taylor, 2026-12-14).
+  afterNoticeSkippedAt DateTime?
   // SCHEDULED, DONE, REFUSED, NOT_HOME, NO_ENTRY, CANCELLED.
   status               String    @default("SCHEDULED")
   // The outcome: who went in, what was done or why not, when it was recorded.

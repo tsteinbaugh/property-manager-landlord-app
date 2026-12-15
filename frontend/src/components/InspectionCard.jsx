@@ -594,7 +594,7 @@ export default function InspectionCard({ lease, which, inspection, onChange, onL
       )}
       {/* A visit while the tenants live there (Notifications part 5, 2026-12-12); a move-in is before they do. */}
       {editable && lease.stage === "SIGNED" && (which === "move-out" || which === "renewal") && (
-        <Link to={`?${new URLSearchParams({ schedule: "INSPECTION", inspectionId: inspection.id, details: title.toLowerCase() })}#visits`} className="block text-sm font-medium text-emerald-700 hover:underline">
+        <Link to={`?${new URLSearchParams({ schedule: "INSPECTION", inspectionId: inspection.id, details: title.toLowerCase() })}#new-notice`} className="block text-sm font-medium text-emerald-700 hover:underline">
           Schedule a visit for this inspection
         </Link>
       )}

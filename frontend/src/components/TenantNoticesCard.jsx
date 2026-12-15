@@ -109,7 +109,7 @@ function SendAnswer({ lease, n, onChange }) {
   if (n.answerSentAt)
     return (
       <p className="text-stone-600">
-        Written answer sent {formatLocalDay(n.answerSentAt)}; it's under <a href="#notices-sent" className="text-emerald-700 hover:underline">Notices sent</a>.
+        Written answer sent {formatLocalDay(n.answerSentAt)}; it's under <a href="#notices-log" className="text-emerald-700 hover:underline">Notices</a>.
       </p>
     );
   async function send() {

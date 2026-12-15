@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
-import { CardFrame } from "./PageSections";
-import { Preview } from "./FormalNoticesCard";
+import { Preview, SentNotice } from "./FormalNoticesCard";
 
 // Visits to the home (Notifications part 5, 2026-12-12; backend lib/visits.js,
 // routes/visits.routes.js). Schedule a visit with a time window; the app checks
@@ -27,136 +26,92 @@ const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const blank = { purpose: "REPAIR", details: "", date: "", startTime: "", endTime: "", who: "", tenantShouldBeHome: false, homeReason: "" };
+export const blank = { purpose: "REPAIR", details: "", date: "", startTime: "", endTime: "", who: "", tenantShouldBeHome: false, homeReason: "" };
 
-// Visits (Taylor, 2026-12-12). On the lease page: the Visits card (schedule,
-// emergency entry, what's coming up) and below it a folded Visits log of past
-// and cancelled visits. Inside a repair request (`request`): that request's
-// visits, scheduled for it. The app works out each visit's lease from its day;
-// with none the property is vacant then: no notice, no tenants.
-export default function VisitsCard({ lease = null, request = null, onRequestChange = null }) {
+// A repair request's visits (Taylor, 2026-12-12), scheduled for it. On the lease
+// page visits live in the Notices section (LeaseNotices.jsx, 2026-12-14). The app
+// works out each visit's lease from its day; with none the property is vacant
+// then: no notice, no tenants.
+export default function VisitsCard({ request, onRequestChange = null }) {
   const api = useApi();
-  const base = lease ? `/api/leases/${lease.id}/visits` : `/api/properties/${request.propertyId}/visits`;
+  const base = `/api/properties/${request.propertyId}/visits`;
   const [data, setData] = useState(null);
   const [mode, setMode] = useState(null); // "schedule" | "emergency"
   const [error, setError] = useState(null);
-  const [params] = useSearchParams();
-  const [prefill, setPrefill] = useState(null);
-  const [logOpen, setLogOpen] = useState(false);
-  // Schedule opens the new visit's notice preview right away (Taylor, 2026-12-12).
-  const [justScheduled, setJustScheduled] = useState(null);
+  // Schedule opens the new visit's notice preview right away (Taylor, 2026-12-12);
+  // an emergency entry its notice of entry (2026-12-14).
+  const [justSaved, setJustSaved] = useState(null);
 
   useEffect(() => {
     api
       .get(base)
       .then(setData)
       .catch((e) => setError(e.message));
-    // "Schedule a visit" from an inspection.
-    if (lease && params.get("schedule")) {
-      setPrefill({ ...blank, purpose: params.get("schedule"), maintenanceRequestId: params.get("requestId") || "", inspectionId: params.get("inspectionId") || undefined, details: params.get("details") || "" });
-      setMode("schedule");
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [base, params.get("schedule"), params.get("requestId"), params.get("inspectionId")]);
+  }, [base]);
 
   if (!data) return error ? <p className="text-red-700">{error}</p> : null;
   const setVisits = (visits) => setData((d) => ({ ...d, visits }));
-  const mine = request ? data.visits.filter((v) => v.request?.id === request.id) : data.visits;
+  const mine = data.visits.filter((v) => v.request?.id === request.id);
   const upcoming = mine.filter((v) => v.status === "SCHEDULED").sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
   const past = mine.filter((v) => v.status !== "SCHEDULED");
-  const ctx = { api, base, data, lease, request, propertyId: lease ? lease.propertyId : request.propertyId, onRequestChange };
-  const start = request ? { ...blank, maintenanceRequestId: request.id, details: request.title || "" } : blank;
-
-  const buttons = !mode && (
-    <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => setMode("schedule")} className={smallButton}>
-        Schedule a visit
-      </button>
-      <button type="button" onClick={() => setMode("emergency")} className={smallButton}>
-        Record an emergency entry
-      </button>
-    </div>
-  );
-  const forms = (
-    <>
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</p>}
-      {mode === "schedule" && (
-        <VisitForm
-          ctx={ctx}
-          initial={prefill || start}
-          onCancel={() => {
-            setMode(null);
-            setPrefill(null);
-          }}
-          onSaved={(visits, visit) => {
-            setVisits(visits);
-            setMode(null);
-            setPrefill(null);
-            if (visit && !visit.vacant) setJustScheduled(visit.id);
-          }}
-        />
-      )}
-      {mode === "emergency" && <EmergencyForm ctx={ctx} onCancel={() => setMode(null)} onSaved={(visits) => (setVisits(visits), setMode(null))} />}
-    </>
-  );
+  const ctx = { api, base, data, lease: null, request, propertyId: request.propertyId, onRequestChange };
   const list = (visits) => (
     <ul className="space-y-3">
       {visits.map((v) => (
-        <Visit key={v.id} v={v} ctx={ctx} onChange={setVisits} openNotice={v.id === justScheduled} />
+        <Visit key={v.id} v={v} ctx={ctx} onChange={setVisits} openNotice={v.id === justSaved} />
       ))}
     </ul>
   );
 
-  // Inside a repair request: one plain section.
-  if (request)
-    return (
-      <section className="space-y-3 text-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-stone-600">Visits for this job</p>
-          {buttons}
-        </div>
-        {forms}
-        {!mine.length && !mode && <p className="text-stone-500">No visits yet.</p>}
-        {upcoming.length > 0 && list(upcoming)}
-        {past.length > 0 && (
-          <div className="space-y-2">
-            <p className="font-medium text-stone-700">Past and cancelled</p>
-            {list(past)}
+  return (
+    <section className="space-y-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-stone-600">Visits for this job</p>
+        {!mode && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setMode("schedule")} className={smallButton}>
+              Schedule a visit
+            </button>
+            <button type="button" onClick={() => setMode("emergency")} className={smallButton}>
+              Record an emergency entry
+            </button>
           </div>
         )}
-      </section>
-    );
-
-  return (
-    <>
-      <CardFrame id="visits" title="Visits" alwaysEditable note="Visits to the home. A visit's notice is sent only when you click Send, and kept exactly as sent." action={buttons}>
-        {forms}
-        {!upcoming.length && !mode && <p className="text-stone-500">No visits scheduled.</p>}
-        {upcoming.length > 0 && list(upcoming)}
-      </CardFrame>
-      <CardFrame
-        id="visits-log"
-        title="Visits log"
-        alwaysEditable
-        action={
-          past.length > 0 && (
-            <button type="button" onClick={() => setLogOpen(!logOpen)} className={smallButton}>
-              {logOpen ? "Hide" : "Show"}
-            </button>
-          )
-        }
-      >
-        {!past.length ? (
-          <p className="text-stone-500">No past visits yet.</p>
-        ) : logOpen ? (
-          list(past)
-        ) : (
-          <p className="text-stone-600">
-            {past.length} past or cancelled visit{past.length === 1 ? "" : "s"}, repair visits included.
-          </p>
-        )}
-      </CardFrame>
-    </>
+      </div>
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</p>}
+      {mode === "schedule" && (
+        <VisitForm
+          ctx={ctx}
+          initial={{ ...blank, maintenanceRequestId: request.id, details: request.title || "" }}
+          onCancel={() => setMode(null)}
+          onSaved={(visits, visit) => {
+            setVisits(visits);
+            setMode(null);
+            if (visit && !visit.vacant) setJustSaved(visit.id);
+          }}
+        />
+      )}
+      {mode === "emergency" && (
+        <EmergencyForm
+          ctx={ctx}
+          onCancel={() => setMode(null)}
+          onSaved={(visits, visit) => {
+            setVisits(visits);
+            setMode(null);
+            if (visit && !visit.vacant) setJustSaved(visit.id);
+          }}
+        />
+      )}
+      {!mine.length && !mode && <p className="text-stone-500">No visits yet.</p>}
+      {upcoming.length > 0 && list(upcoming)}
+      {past.length > 0 && (
+        <div className="space-y-2">
+          <p className="font-medium text-stone-700">Past and cancelled</p>
+          {list(past)}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -222,7 +177,7 @@ async function withRequest(ctx, f) {
   return { ...rest, maintenanceRequestId: created.id };
 }
 
-function VisitForm({ ctx, initial, onCancel, onSaved, visitId }) {
+export function VisitForm({ ctx, initial, onCancel, onSaved, visitId }) {
   const [f, setF] = useState({ newTitle: null, ...initial });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -314,7 +269,7 @@ function VisitForm({ ctx, initial, onCancel, onSaved, visitId }) {
   );
 }
 
-function EmergencyForm({ ctx, onCancel, onSaved }) {
+export function EmergencyForm({ ctx, onCancel, onSaved }) {
   const [f, setF] = useState({ date: today(), startTime: "", endTime: "", what: "", who: "", note: "", present: [], presentOthers: "", maintenanceRequestId: ctx.request?.id || "", newTitle: null });
   const [error, setError] = useState(null);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -322,14 +277,15 @@ function EmergencyForm({ ctx, onCancel, onSaved }) {
   async function save() {
     setError(null);
     try {
-      onSaved((await ctx.api.post(`${ctx.base}/emergency`, await withRequest(ctx, f))).visits);
+      const r = await ctx.api.post(`${ctx.base}/emergency`, await withRequest(ctx, f));
+      onSaved(r.visits, r.visit);
     } catch (e) {
       setError(e.message);
     }
   }
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 p-3">
-      <p className="text-stone-600">Recorded after the fact: when you went in and left, what the emergency was, who was there and what was done.</p>
+      <p className="text-stone-600">Recorded after the fact: when you went in and left, what the emergency was, who was there and what was done. Then the notice of entry to the tenants opens.</p>
       {day?.after?.required && <p className="text-amber-800">{day.after.text}</p>}
       {day?.outsideLease && <p className="text-amber-800">That day isn't during this lease. Record it from the repair request instead.</p>}
       <div className="flex flex-wrap gap-3">
@@ -402,7 +358,11 @@ const timeWords = (hhmm) => {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
 };
 
-function Visit({ v, ctx, onChange, openNotice = false }) {
+// `sent`: this visit's notices as the notices log keeps them, shown inside the
+// visit (the lease page's Notices section, 2026-12-14); `log` the props SentNotice needs.
+// `openNotice` opens the notice preview (a visit just scheduled) or the notice of
+// entry (an emergency entry just recorded).
+export function Visit({ v, ctx, onChange, openNotice = false, sent = [], log = null }) {
   const { api, base } = ctx;
   const [panel, setPanel] = useState(null); // "edit" | "notice" | "outcome" | "cancel" | "after" | "paper"
   const [draft, setDraft] = useState(null);
@@ -442,6 +402,7 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
   const scheduled = v.status === "SCHEDULED";
   useEffect(() => {
     if (openNotice && scheduled && !v.noticeSentAt) run(async () => (setDraft(await api.post(`${base}/${v.id}/notice/preview`, {})), setPanel("notice")));
+    if (openNotice && v.emergency && !v.vacant && !v.notices.some((n) => n.kind === "VISIT_AFTER")) run(async () => (setDraft(await api.post(`${base}/${v.id}/after-notice/preview`, {})), setPanel("after")));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openNotice]);
   const openAsks = v.responses.filter((r) => ["RESCHEDULE", "REFUSE", "DECLINE"].includes(r.kind) && !r.answeredAt);
@@ -453,7 +414,7 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
   const agreedWords = !agreedCount ? "" : agreedAll ? (agreeing.length === 1 ? "; the tenant agreed to the visit" : "; all tenants agreed to the visit") : `; ${agreedCount} of ${agreeing.length} tenants agreed (${agreeing.filter((t) => t.agreed).map((t) => t.name).join(", ")})`;
 
   return (
-    <li className="space-y-2 rounded-lg border border-stone-200 px-3 py-2">
+    <li id={`visit-${v.id}`} className="scroll-mt-4 space-y-2 rounded-lg border border-stone-200 px-3 py-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-medium text-stone-800">
@@ -488,7 +449,7 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
             <>
               <p className={agreedAll ? "font-semibold text-emerald-800" : "text-emerald-700"}>
                 {agreedAll ? "✓ " : ""}Notice sent {new Date(v.noticeSentAt).toLocaleString()}
-                {agreedWords} (delivery under Notices sent).
+                {agreedWords}.
               </p>
               {v.agreement?.required && !agreedAll && <p className="text-amber-800">Waiting for the tenant's OK. {v.agreement.why}</p>}
             </>
@@ -568,19 +529,39 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
         </div>
       )}
 
+      {/* The notice of entry after an emergency (Taylor, 2026-12-14): it opens once the
+          entry is recorded; "Don't send" except where the law requires it (OR, MN). */}
       {v.emergency && !v.vacant && (
         <div className="space-y-2">
           {v.after?.required && <p className={afterSent ? "text-stone-600" : "text-amber-800"}>{v.after.text}</p>}
           {afterSent ? (
-            <p className="text-emerald-700">Notice of entry sent (under Notices sent{v.after?.leaveInside ? "; print its PDF to leave inside" : ""}).</p>
+            <p className="text-emerald-700">Notice of entry sent{v.after?.leaveInside ? ": print its PDF and leave a copy inside" : ""}.</p>
+          ) : v.afterNoticeSkippedAt ? (
+            <p className="text-stone-600">No notice sent.</p>
           ) : (
-            !panel && (
+            <p className="text-amber-800">Notice of entry not sent yet.</p>
+          )}
+          {!afterSent && !panel && (
+            <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy} onClick={() => run(async () => (setDraft(await api.post(`${base}/${v.id}/after-notice/preview`, {})), setPanel("after")))} className={smallButton}>
-                {v.after?.required ? "Preview notice of entry" : "Send the tenants a notice of entry (optional)"}
+                Preview notice of entry
               </button>
-            )
+              {!v.after?.required && !v.afterNoticeSkippedAt && (
+                <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/after-notice/skip`, {})))} className={smallButton}>
+                  Don't send
+                </button>
+              )}
+            </div>
           )}
         </div>
+      )}
+      {/* This visit's notices, kept as sent, inside the visit (2026-12-14). */}
+      {log && sent.length > 0 && (
+        <ul className="space-y-2">
+          {sent.map((n) => (
+            <SentNotice key={n.id} n={n} {...log} status={false} />
+          ))}
+        </ul>
       )}
 
       {panel === "edit" && (
@@ -607,9 +588,16 @@ function Visit({ v, ctx, onChange, openNotice = false }) {
               </label>
             }
             actions={
-              <button type="button" onClick={() => (setPanel(null), setDraft(null), setNote(""))} className={smallButton}>
-                Cancel
-              </button>
+              <>
+                {panel === "after" && !v.after?.required && !v.afterNoticeSkippedAt && (
+                  <button type="button" disabled={busy} onClick={() => run(async () => done(await api.post(`${base}/${v.id}/after-notice/skip`, {})))} className={smallButton}>
+                    Don't send
+                  </button>
+                )}
+                <button type="button" onClick={() => (setPanel(null), setDraft(null), setNote(""))} className={smallButton}>
+                  Cancel
+                </button>
+              </>
             }
           />
         </div>

@@ -291,10 +291,25 @@ describe("visits", () => {
     expect(r.body.visit).toMatchObject({ actualStart: "02:00", actualEnd: "03:15", present: ["Ana Lopez"], request: { id: repair.id } });
     const pre = (await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice/preview`).send({})).body;
     expect(pre.title).toBe("Notice of Entry");
-    expect(pre.paragraphs[0]).toMatch(/Taylor Steinbaugh entered .* because of an emergency: water pouring through the ceiling\./);
+    expect(pre.paragraphs[0]).toMatch(/^This is to notify you that Taylor Steinbaugh entered .* at 2:00 a\.m\. to address an emergency: water pouring through the ceiling\.$/);
     expect(pre.paragraphs[1]).toBe("They left at 3:15 a.m.");
+    expect(pre.paragraphs).toContain("No action is needed from you; this notice is for your records.");
+    // Required in Oregon: no "Don't send".
+    expect((await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice/skip`).send({})).status).toBe(409);
     expect((await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice`).send({})).status).toBe(201);
     expect(await prisma.sentNotice.count({ where: { kind: "VISIT_AFTER" } })).toBe(1);
+  });
+
+  it("lets the landlord skip an emergency entry's notice where it's optional", async () => {
+    const l = await setup("CO");
+    const r = await as("clerk_landlord").post(`${base(l)}/emergency`).send({ date: day(0), startTime: "02:00", what: "smoke alarm sounding" });
+    expect(r.body.visit.after.required).toBe(false);
+    const s = await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice/skip`).send({});
+    expect(s.status).toBe(200);
+    expect(s.body.visit.afterNoticeSkippedAt).toBeTruthy();
+    // Sending later anyway clears the skip.
+    const sent = await as("clerk_landlord").post(`${base(l)}/${r.body.visit.id}/after-notice`).send({});
+    expect(sent.body.visit.afterNoticeSkippedAt).toBe(null);
   });
 
   it("reminds the landlord to send the notice and to record the outcome; the tenant the day before", async () => {

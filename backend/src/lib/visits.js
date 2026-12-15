@@ -367,9 +367,11 @@ function afterNoticeText(lease, visit, { today = placeToday(lease.property?.stat
   const entity = p.entity || {};
   const landlord = entity.legalName || "Landlord";
   const contact = [entity.contactEmail, entity.contactPhone].filter(Boolean).join(", ");
-  const paragraphs = [sentence(`On ${longDay(visit.date)}${visit.startTime ? ` at ${clock(visit.startTime)}` : ""}, ${visit.outcomeWho || landlord} entered ${addressOf(p)} because of an emergency: ${visit.emergencyWhat || "an emergency"}`)];
+  // Taylor's wording (2026-12-14).
+  const paragraphs = [sentence(`This is to notify you that ${visit.outcomeWho || landlord} entered ${addressOf(p)} on ${longDay(visit.date)}${visit.startTime ? ` at ${clock(visit.startTime)}` : ""} to address an emergency: ${visit.emergencyWhat || "an emergency"}`)];
   if (visit.endTime) paragraphs.push(sentence(`They left at ${clock(visit.endTime)}`));
   if (visit.outcomeNote) paragraphs.push(sentence(`What was done: ${visit.outcomeNote}`));
+  paragraphs.push("No action is needed from you; this notice is for your records.");
   paragraphs.push(`If you have questions, contact ${landlord}${contact ? ` at ${contact}` : ""}.`);
   return {
     title: "Notice of Entry",
