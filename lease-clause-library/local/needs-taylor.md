@@ -852,6 +852,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** nothing for you if the local Chrome route that read Castle Rock's code on Municode (item 38, 2026-12-14) keeps working: a later session reads these chapters there. If it fails again, fold this into the item 38 ask. The 9 rows rest on the city's own sources, so they can close on them if the checkers agree.
 - **Depends on it:** the lodging tax's own day count and whether leases of 30 days or more are taxed, the utility code's own words on owner responsibility and any lien, the general penalty outside the UDC, and any dog, noise, weed, trash, nuisance or parking rule.
 
+## 88. [Local law] Saguache County's site refuses the shell (CloudFront), 2026-12-14
+- **The block:** http://saguachecounty.net/ (the "Saguache County website" link on Gunnison County's Wildlife Conservation page, saved 2026-12-10) redirected to https://saguachecounty.colorado.gov/ (Colorado's state-hosted county platform), which answered the first request, its home page, with HTTP 403 from CloudFront ("Request blocked."). The host was stopped at once: two requests in all, nothing worked around. No county page was saved, so where the county posts its land use code, resolutions and ordinances isn't known; no code host was guessed, and Municode wasn't requested. This is the same block as Kit Carson, Morgan, Otero, Las Animas, Rio Grande and Moffat Counties (items 48, 83).
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's lists give leads only: DR 1003 (July 2026) lists a 1.90 percent Saguache County lodging tax within the county limits, and the state's rate table shows unincorporated Saguache County at 5.4 percent (state 2.9, county 2.5).
+- **Asks, either of:**
+  - Let Claude read saguachecounty.colorado.gov in your Chrome, one page at a time (`/chrome`). Start with where the county posts its land use code, then: the lodging tax resolution or ballot question (and any short-term rental or lodging registration); its resolutions and ordinances on dogs, nuisances and junk, weeds, open burning and fire restrictions; building permits and the building code adoption; septic (OWTS) rules; roads and snow (whether the county plows private roads); trash; fee schedules; and the Board's 2026 minutes.
+  - Download those files into `~/local-corpus-build/CO/saguache-county/raw/`.
+- **Recommendation:** do it in the same Chrome session as the other state-hosted counties (items 48, 83). If the land use code is on Municode, Claude Code reads it in your local Chrome (item 78 update); the parts needed are listed in places-CO.csv's next step and the decision log.
+- **Depends on it:** all of Saguache County (unincorporated).
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
