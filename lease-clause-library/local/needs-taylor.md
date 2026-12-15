@@ -789,6 +789,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** try Chrome on one PDF first (the Unified Development Code); if the file store opens from the town's page, read the list there. Fold the Municode part into item 78's decision.
 - **Depends on it:** ADU and household rows (none drafted), and closing the short-term rental, trash, yard and community housing rows; the tax, utilities and permits rows may close on the town's pages if the checkers agree.
 
+## 81. [Local law] Manitou Springs city's site refuses the shell (Cloudflare), 2026-12-14
+- **The block:** www.manitouspringsco.gov (the address El Paso County's Clerk and Recorder lists on its Municipality Contacts page) answered the first request (its home page) with a Cloudflare managed challenge ("Just a moment...", HTTP 403). The host was stopped at once: one request to the city, nothing worked around. No city page was saved, so where the city posts its code isn't known; no code host was guessed, and Municode wasn't requested.
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's tax workbook and DR 1003 give leads only (a 3.9 percent city sales tax, the self-collected column blank; no El Paso County lodging district). El Paso County's rows cover unincorporated land only.
+- **Asks, either of:**
+  - Let Claude read www.manitouspringsco.gov in your Chrome, one page at a time (`/chrome`). Start with the code's host, the charter or home rule status, short-term rental licensing and any lodging or short-term rental tax, the historic district, accessory dwelling units, and ordinances since the code's date.
+  - Download those files into `~/local-corpus-build/CO/manitou-springs/raw/`.
+- **Recommendation:** try Chrome on one page first, as for Salida (item 74). If the code is on Municode, Claude Code reads it in your local Chrome (item 78 update); the parts needed are listed in places-CO.csv's next step and the decision log.
+- **Depends on it:** all of Manitou Springs.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
