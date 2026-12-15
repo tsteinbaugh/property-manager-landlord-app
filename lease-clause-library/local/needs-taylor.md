@@ -764,6 +764,7 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 
 ## 78. [Local law] Municode still refuses Chrome after the update to 159 (2026-12-14)
 - Taylor updated Chrome to 159.0.8154.58 (apt) and relaunched. Retried library.municode.com/co/parker/codes/municipal_code in Chrome: the same page, "Access blocked. Your browser version can't access this site. Please update your browser to the latest version and try again." One page only; nothing clicked or worked around. So the browser version isn't the cause, and item 38's update route is closed.
+- **Update (2026-12-14, later):** Taylor connected the Claude in Chrome extension in his local Chrome (Windows), and Municode serves the code there. Parker's sidewalk snow and stormwater chapters were read and both rows VERIFIED (decision log, Parker, 2026-12-14). The Municode items (36, 38-67, 69-73, 75-77, 79) can now be worked through in the local Chrome, one page at a time, while Taylor has it connected. The original recommendation below is superseded.
 - **Recommendation:** no more Chrome retries for now. The rows keep closing on each place's own documents where the checkers agree; the rest wait. At wrap-up, decide between asking Municode support (the page's own "contact support" line) and downloads by hand for the places that need the code most (Parker, Castle Rock). **Depends on it:** items 36, 38-67, 69-73, 75-77.
 
 ## 79. [Local law] Fort Lupton city's code is on Municode (2026-12-14)
