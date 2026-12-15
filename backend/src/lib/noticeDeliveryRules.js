@@ -984,7 +984,7 @@ module.exports = {
         "FIRST_CLASS"
       ],
       "mailDays": null,
-      "text": "Massachusetts requires notices to quit in writing but doesn't say how to deliver them. Use a method you can prove, such as hand delivery by a constable, or certified and first-class mail.",
+      "text": "Massachusetts requires notices to quit in writing. Deliver them by a method you can prove, such as hand delivery by a constable, or certified and first-class mail.",
       "cite": "Mass. Gen. Laws ch. 186, §§ 11, 12"
     },
     "email": {
@@ -1289,7 +1289,7 @@ module.exports = {
         "CERTIFIED"
       ],
       "mailDays": null,
-      "text": "Mississippi's landlord-tenant act doesn't say how a written notice is delivered. Hand it over with a witness or signed receipt, or send it by certified mail, and keep a copy.",
+      "text": "Deliver a written notice by a method you can prove: hand it over with a witness or signed receipt, or send it by certified mail, and keep a copy.",
       "cite": "Miss. Code Ann. §§ 89-8-19, 89-8-33(b)"
     },
     "email": {

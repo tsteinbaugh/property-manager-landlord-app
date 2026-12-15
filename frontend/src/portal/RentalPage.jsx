@@ -29,7 +29,7 @@ const TODO_LINK = {
   INSPECTION: (accessId) => ({ link: `/portal/rentals/${accessId}/inspections`, linkLabel: "Open inspections" }),
   NOTICE: (accessId) => ({ link: `/portal/rentals/${accessId}#moving-out`, linkLabel: "Go to Moving out" }),
   EMAIL_NOTICES: (accessId) => ({ link: `/portal/rentals/${accessId}#email-notices`, linkLabel: "Answer" }),
-  NOTICE_RECEIVED: (accessId, it) => ({ link: `/portal/rentals/${accessId}#${it.visitId ? `visit-${it.visitId}` : "notices"}`, linkLabel: "Open it" }),
+  NOTICE_RECEIVED: (accessId, it) => ({ link: `/portal/rentals/${accessId}#${it.visitId ? `visit-${it.visitId}` : it.noticeId ? `notice-${it.noticeId}` : "notices"}`, linkLabel: "Open it" }),
   VISIT: (accessId, it) => ({ link: `/portal/rentals/${accessId}#${it.visitId ? `visit-${it.visitId}` : "visits"}`, linkLabel: "Answer" }),
 };
 
@@ -112,7 +112,7 @@ export default function RentalPage() {
     if (!loaded || !hash) return;
     const id = decodeURIComponent(hash.slice(1));
     // A visit no longer listed falls back to its card; the page may still be drawing, so try for a moment.
-    const fallbacks = [id, ...(id.startsWith("visit-") ? ["visits", "notices"] : [])];
+    const fallbacks = [id, ...(id.startsWith("visit-") ? ["visits", "notices"] : id.startsWith("notice-") ? ["notices"] : [])];
     let tries = 0;
     let timer;
     const jump = () => {
@@ -270,7 +270,7 @@ export default function RentalPage() {
         </>
       )}
       {consent !== undefined && <ConsentCard accessId={accessId} consent={consent} onChange={setConsent} />}
-      {otherNotices.length > 0 && <NoticesCard accessId={accessId} notices={otherNotices} onOpened={noticeOpened} />}
+      {otherNotices.length > 0 && <NoticesCard accessId={accessId} notices={otherNotices} leases={r.leases} ask={ask} onOpened={noticeOpened} />}
       {r.emailNotices && <EmailNoticesCard accessId={accessId} ask={r.emailNotices} onChange={setR} />}
       {r.leases.length > 0 && (
         <p className="px-1 text-sm text-stone-600">
@@ -321,6 +321,7 @@ function VisitNotices({ accessId, v, onOpened, all = false }) {
           <button type="button" onClick={() => open(n)} className="font-medium text-emerald-800 hover:underline">
             Open notice
           </button>
+          {n.openedAt && <span className="text-xs text-stone-500">You opened it on {when(n.openedAt)}.</span>}
         </p>
       ))}
       {error && <p className="text-red-700">{error}</p>}
@@ -486,7 +487,10 @@ function ConsentCard({ accessId, consent, onChange }) {
 }
 
 // Notices from your landlord (part 4, 2026-12-12): each one's PDF; opening it is recorded.
-function NoticesCard({ accessId, notices, onOpened }) {
+// "December 14, 2026 at 7:10 PM" (Taylor, 2026-12-14).
+const when = (t) => `${new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} at ${new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+
+function NoticesCard({ accessId, notices, leases, ask, onOpened }) {
   const api = useApi();
   const [error, setError] = useState(null);
   async function open(n) {
@@ -503,17 +507,26 @@ function NoticesCard({ accessId, notices, onOpened }) {
     <Card id="notices" title="Notices from your landlord">
       {error && <p className="text-red-700">{error}</p>}
       <ul className="space-y-2">
-        {notices.map((n) => (
-          <li key={n.id} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-stone-700">
-              <span className="font-medium">{n.title}</span>, sent {formatLocalDay(n.sentAt)}
-              {!n.openedAt && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">New</span>}
-            </span>
-            <button type="button" onClick={() => open(n)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
-              Open
-            </button>
-          </li>
-        ))}
+        {notices.map((n) => {
+          const lease = leases.find((l) => l.id === n.leaseId);
+          return (
+            <li key={n.id} id={`notice-${n.id}`} className="scroll-mt-4 space-y-1 rounded-lg px-1 py-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-stone-700">
+                  <span className="font-medium">{n.title}</span>, sent {formatLocalDay(n.sentAt)}
+                  {!n.openedAt && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">New</span>}
+                </span>
+                <button type="button" onClick={() => open(n)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+                  Open
+                </button>
+              </div>
+              {n.replacedBy && <p className="text-xs italic text-stone-500">Replaced by the notice sent {when(n.replacedBy)}.</p>}
+              {n.openedAt && <p className="text-xs text-stone-500">You opened this on {when(n.openedAt)}.</p>}
+              {/* "Ask about this notice" (Taylor, 2026-12-14: "let's see it"). */}
+              {lease?.questions && !String(n.kind || "").startsWith("VISIT_") && <Questions lease={lease} kind="NOTICE" refKey={n.noticeId} ask={ask} label="Ask about this notice" />}
+            </li>
+          );
+        })}
       </ul>
     </Card>
   );

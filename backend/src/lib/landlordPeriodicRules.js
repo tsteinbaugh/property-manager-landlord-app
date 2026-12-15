@@ -106,7 +106,7 @@ module.exports = {
         "The later demand for possession (before summary recovery) must be in writing, addressed to the person in possession, give the address or a brief description of the premises, state clearly the reasons for the demand and the time to take remedial action, and be dated and signed by the person entitled to possession or that person's attorney or agent (A.S.C.A. § 43.1406).",
       ],
       longer: [],
-      text: "No American Samoa statute sets how much notice a landlord must give to end a month-to-month tenancy of private housing; the 30-day rule in A.S.C.A. § 12.0504 covers government housing only, and no statute says the notice must be written. How much notice is enough is for the courts; the cautious course is written notice of at least one full rental period (and at least 30 days), ending at the end of a period. Recovering possession summarily then needs a written, dated and signed demand stating its reasons and the time to take remedial action (§ 43.1406).",
+      text: "For a month-to-month tenancy of private housing, how much notice is enough is for the courts (the 30-day rule in A.S.C.A. § 12.0504 covers government housing only); the cautious course is written notice of at least one full rental period (and at least 30 days), ending at the end of a period. Recovering possession summarily then needs a written, dated and signed demand stating its reasons and the time to take remedial action (§ 43.1406).",
       cite: "A.S.C.A. § 12.0504(b) (government housing only); §§ 43.1405, 43.1406",
       quote:
         "the right to occupy government housing ceases thirty days after receipt of a notice of termination of the tenancy",
@@ -383,7 +383,7 @@ module.exports = {
         mailAddsDays: null,
         text: "Silent. § 44-7-7 names no method; only the dispossessory demand and three-day notice have one (posted in a sealed envelope on the door plus any method the lease sets, § 44-7-50(d)). Safe course: in hand or by mail with proof, plus any method the lease names.",
       },
-      text: "A Georgia landlord needs 60 days' notice to end a tenancy at will (a tenant needs 30). A tenancy with no time set for its end is a tenancy at will. Whether a written month-to-month lease is one is for the courts; the cautious course, used here, gives 60 days. The statute doesn't say the notice must be written or that the end date must fall at the end of a rental period; give it in writing and keep proof.",
+      text: "A Georgia landlord needs 60 days' notice to end a tenancy at will (a tenant needs 30). A tenancy with no time set for its end is a tenancy at will. Whether a written month-to-month lease is one is for the courts; the cautious course, used here, gives 60 days. Give it in writing and keep proof.",
       cite: "O.C.G.A. §§ 44-7-6, 44-7-7",
       quote:
         "Sixty days' notice from the landlord or 30 days' notice from the tenant is necessary to terminate a tenancy at will.",
@@ -520,7 +520,7 @@ module.exports = {
         mailAddsDays: null,
         text: "'by delivering a written or printed... copy thereof to the tenant, or by leaving the same with some person of the age of 13 years or upwards, residing on or in possession of the premises; or by sending a copy... by certified or registered mail, with a returned receipt from the addressee; and in case no one is in the actual possession of the premises, then by posting the same on the premises' (735 ILCS 5/9-211). Posting only if no one lives there.",
       },
-      text: "The landlord ends a month-to-month tenancy by 30 days' written notice. The statute doesn't say the end date must be a rent due date or the end of a rental period; whether it must is for the courts, and the cautious course, used here, ends it at the end of a rental period at least 30 days away. Local ordinances may add rules (not covered here).",
+      text: "The landlord ends a month-to-month tenancy by 30 days' written notice. Ending it at the end of a rental period at least 30 days away is the cautious course, used here. Local ordinances may add rules (not covered here).",
       cite: "735 ILCS 5/9-207(b); 5/9-207.5; 5/9-211",
       quote:
         "the landlord may terminate the tenancy by 30 days' notice, in writing",
@@ -546,7 +546,7 @@ module.exports = {
         mailAddsDays: null,
         text: "Notice under IC 32-31-1-1 to -7 'may be served on the tenant'; if the tenant can't be found, on a person living at the premises, who must have it explained; if no one is found, by 'affixing a copy of the notice to a conspicuous part of the premises' (IC 32-31-1-9). No mail route, no age rule.",
       },
-      text: "A tenancy at will ends on one month's written notice, and a period-to-period tenancy of three months or less on notice equal to the rental period, one month for month-to-month. The text doesn't say the end date must fall at the end of a period; whether it must is for the courts, and the cautious course, used here, ends it at the end of a rental period at least one month away.",
+      text: "A tenancy at will ends on one month's written notice, and a period-to-period tenancy of three months or less on notice equal to the rental period, one month for month-to-month. Ending it at the end of a rental period at least one month away is the cautious course, used here.",
       cite: "Ind. Code § 32-31-1-1(a); § 32-31-1-4; § 32-31-1-9",
       quote: "may be determined by a one (1) month notice in writing",
       url: "https://iga.in.gov/ic/2026/Title_32.html",
@@ -648,7 +648,7 @@ module.exports = {
         mailAddsDays: null,
         text: "Silent: the notice must be in writing, but no statute says how it is delivered or by whom. Safe course: a method you can prove, such as hand delivery by a constable or sheriff, or certified and first-class mail.",
       },
-      text: "Either side ends a tenancy at will, such as month-to-month, by written notice at least as long as the time between rent days or 30 days, whichever is longer (three months if rent is paid every three months or less often). The statute doesn't say the end date must be the end of a rental period; whether it must is for the courts, and the cautious course, used here, ends it at the end of the first full rental period that is at least 30 days away. A lease can't waive this notice.",
+      text: "Either side ends a tenancy at will, such as month-to-month, by written notice at least as long as the time between rent days or 30 days, whichever is longer (three months if rent is paid every three months or less often). Ending it at the end of the first full rental period that is at least 30 days away is the cautious course, used here. A lease can't waive this notice.",
       cite: "Mass. Gen. Laws ch. 186, §§ 12, 15A",
       quote:
         "the time of such notice shall be sufficient if it is equal to the interval between the days of payment or thirty days, whichever is longer",
@@ -751,7 +751,7 @@ module.exports = {
         mailAddsDays: null,
         text: "Silent: § 504B.135 requires writing but names no method. Safe course: in hand or first-class mail, keeping proof.",
       },
-      text: "Either side ends a tenancy at will by written notice at least as long as the time between rent due dates or three months, whichever is less: one month for monthly rent. The statute doesn't say the end date must be the end of a rental period; whether it must is for the courts, and the cautious course, used here, runs a full rental period and ends at the end of one.",
+      text: "Either side ends a tenancy at will by written notice at least as long as the time between rent due dates or three months, whichever is less: one month for monthly rent. Running a full rental period and ending at the end of one is the cautious course, used here.",
       cite: "Minn. Stat. § 504B.135",
       quote:
         "The time of the notice must be at least as long as the interval between the time rent is due or three months, whichever is less.",
@@ -871,7 +871,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: 'Either side ends a month-to-month tenancy by a notice to quit given at least 7 days before the end of a monthly rental period; the tenancy ends at the end of that period. The statute says "a like notice of seven days", following its rule for year-to-year tenancies (notice "before the end of the current year"), so the notice runs to the end of a period. It doesn\'t say the notice must be in writing (give it in writing and keep proof) and doesn\'t say whether a lease may change the period.',
+      text: 'Either side ends a month-to-month tenancy by a notice to quit given at least 7 days before the end of a monthly rental period; the tenancy ends at the end of that period. The statute says "a like notice of seven days", following its rule for year-to-year tenancies (notice "before the end of the current year"), so the notice runs to the end of a period. Give it in writing and keep proof. Give at least this much notice even if the lease allows less.',
       cite: "N.C. Gen. Stat. § 42-14",
       quote: "a tenancy from month to month by a like notice of seven days",
       url: "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_42/GS_42-14.html",
@@ -957,7 +957,7 @@ module.exports = {
         "The same information the district court's eviction notice form asks for; the form itself is optional (RSA 540:5, II).",
       ],
       longer: [],
-      text: "The landlord ends a month-to-month tenancy with a written notice to quit of at least 30 days (7 days for unpaid rent, substantial damage, health or safety behavior, or a remaining tenant who is the accused abuser). The notice must state the reason specifically, even for a nonrestricted property, and include the information on the court's eviction notice form. For restricted property (most rentals: all but an owner of no more than 3 single-family houses, an owner-occupied building of 4 or fewer units, and a house a bank took by foreclosure) the reason must be one the law lists; a legitimate business or economic reason counts as other good cause. The statute sets no rent-day or period-end rule. It does not say whether a lease may change the 30 days.",
+      text: "The landlord ends a month-to-month tenancy with a written notice to quit of at least 30 days (7 days for unpaid rent, substantial damage, health or safety behavior, or a remaining tenant who is the accused abuser). The notice must state the reason specifically, even for a nonrestricted property, and include the information on the court's eviction notice form. For restricted property (most rentals: all but an owner of no more than 3 single-family houses, an owner-occupied building of 4 or fewer units, and a house a bank took by foreclosure) the reason must be one the law lists; a legitimate business or economic reason counts as other good cause. The end date can be any day at least 30 days after the notice is given. Give at least this much notice even if the lease allows less.",
       cite: "RSA 540:1-a, I-II; RSA 540:2, I-V; RSA 540:3, II-III; RSA 540:5",
       quote:
         "For all residential tenancies, 30 days' notice shall be sufficient in all cases",
@@ -1015,7 +1015,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "Either side ends a month-to-month residency by written notice given at least 30 days before the rent date named in the notice as the end date; the tenancy ends on that rent date. The Act says nothing about a lease changing this period. A notice given too late for the date it names is, under a New Mexico Supreme Court decision noted in the compilation, effective for the next rent date (for the courts; name a date that works).",
+      text: "Either side ends a month-to-month residency by written notice given at least 30 days before the rent date named in the notice as the end date; the tenancy ends on that rent date. Give at least this much notice even if the lease allows less. A notice given too late for the date it names is, under a New Mexico Supreme Court decision noted in the compilation, effective for the next rent date (for the courts; name a date that works).",
       cite: "NMSA 1978, § 47-8-37(B); § 47-8-13(C)(3), (D)",
       quote:
         "by a written notice given to the other at least thirty days prior to the periodic rental date specified in the notice",
@@ -1043,7 +1043,7 @@ module.exports = {
         "Tenant 60 or older or with a physical or mental disability: may ask in writing, with proof, to stay 30 more days; if the landlord refuses, the tenant may ask the court (NRS 40.251(2), (6)).",
         "Federal, tribal or state worker, or a member of the worker's household, during a government shutdown: may ask in writing, with proof, to stay until 30 days after the shutdown ends, and the landlord must allow it (NRS 40.251(3)-(4)).",
       ],
-      text: "The landlord ends a month-to-month tenancy with a notice of at least 30 days; the statute sets no rent-day or period-end rule, so the end date can be any day at least 30 days after service. The notice must tell the tenant that a tenant 60 or older or with a disability may ask in writing, with proof, for 30 more days, and that a government worker affected by a shutdown may ask to stay until 30 days after it ends. The notice is served as a copy (NRS 40.280), so it is a written notice. The statute does not say whether a lease may change the 30 days.",
+      text: "The landlord ends a month-to-month tenancy with a notice of at least 30 days; the end date can be any day at least 30 days after service. The notice must tell the tenant that a tenant 60 or older or with a disability may ask in writing, with proof, for 30 more days, and that a government worker affected by a shutdown may ask to stay until 30 days after it ends. The notice is served as a copy (NRS 40.280), so it is a written notice. Give at least this much notice even if the lease allows less.",
       cite: "NRS 40.251(1)(b)(1)(II), (2)-(6); NRS 40.280(1)",
       quote: "at least 30 days for all other periodic tenancies",
       url: "https://www.leg.state.nv.us/NRS/NRS-040.html",
@@ -1116,7 +1116,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "Either side ends (or declines to renew) a month-to-month tenancy by notice given at least 30 days before the periodic rental date; the tenancy ends on that rent date. The section doesn't say the notice must be in writing (give it in writing and keep proof) or whether a lease may change the period. It doesn't apply to ending a tenancy for a breach.",
+      text: "Either side ends (or declines to renew) a month-to-month tenancy by notice given at least 30 days before the periodic rental date; the tenancy ends on that rent date. Give it in writing and keep proof. Give at least this much notice even if the lease allows less. It doesn't apply to ending a tenancy for a breach.",
       cite: "Ohio Rev. Code § 5321.17(B), (D)",
       quote:
         "the landlord or the tenant may terminate or fail to renew a month-to-month tenancy by notice given the other at least thirty days prior to the periodic rental date",
@@ -1141,7 +1141,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: 'Either side ends a month-to-month (or at-will) tenancy by written notice at least 30 days before the date it is to take effect. The 30 days run from the day the notice is served, and the end date can be any day. The rule applies "except as otherwise provided" in the Act; the section doesn\'t say whether a lease may change it.',
+      text: 'Either side ends a month-to-month (or at-will) tenancy by written notice at least 30 days before the date it is to take effect. The 30 days run from the day the notice is served, and the end date can be any day. The rule applies "except as otherwise provided" in the Act; give at least this much notice even if the lease allows less.',
       cite: "Okla. Stat. tit. 41, § 111(A), (E)",
       quote:
         "gives a written notice to the other at least thirty (30) days before the date upon which the termination is to become effective",
@@ -1228,7 +1228,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "Puerto Rico has no month-to-month regime and no statutory notice period. Under the 2020 Civil Code a lease whose term has ended continues on the same terms until either side notifies the other of its wish to end it; the law sets no period or form, so the lease controls. A lease with no agreed term is a one-year lease. Leases running before November 28, 2020 follow the 1930 Code: a fixed term ends on its day without demand, and a tacitly renewed monthly lease runs month by month and ends at the end of a month. With no period set, how much notice is enough is for the courts; written notice with proof of delivery and at least one rental period's notice, ending at the end of a period, is the cautious course.",
+      text: "Puerto Rico has no month-to-month regime. Under the 2020 Civil Code a lease whose term has ended continues on the same terms until either side notifies the other of its wish to end it; the lease's notice terms control. A lease with no agreed term is a one-year lease. Leases running before November 28, 2020 follow the 1930 Code: a fixed term ends on its day without demand, and a tacitly renewed monthly lease runs month by month and ends at the end of a month. With no period set, how much notice is enough is for the courts; written notice with proof of delivery and at least one rental period's notice, ending at the end of a period, is the cautious course.",
       cite: "P.R. Civ. Code arts. 1333, 1335, 1813 (31 L.P.R.A. §§ 10103, 10105, 11718); 1930 P.R. Civ. Code arts. 1455, 1456, 1471",
       quote:
         "Llegado el plazo convenido en el arrendamiento, este continúa en los mismos términos contratados hasta que cualquiera de las partes notifique a la otra su voluntad de resolver el contrato.",
@@ -1254,7 +1254,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "Either side ends a month-to-month tenancy by a written notice in a form substantially like the statutory Notice of Termination of Tenancy, delivered at least 30 days before the date named in it. The form names as that date the first day after the end of the current rental period, so the tenancy ends with a rental period and the notice names the next day as the day to hand over the unit. (A foreclosing owner of a residential building needs just cause, § 34-18-38.2.) The statute doesn't say whether a lease may change the period.",
+      text: "Either side ends a month-to-month tenancy by a written notice in a form substantially like the statutory Notice of Termination of Tenancy, delivered at least 30 days before the date named in it. The form names as that date the first day after the end of the current rental period, so the tenancy ends with a rental period and the notice names the next day as the day to hand over the unit. (A foreclosing owner of a residential building needs just cause, § 34-18-38.2.) Give at least this much notice even if the lease allows less.",
       cite: "R.I. Gen. Laws § 34-18-37(b); § 34-18-56(c); § 34-18-14(b)",
       quote:
         "by a written notice, in a form substantially similar to that provided in § 34-18-56(c), delivered to the other at least thirty (30) days before the date specified in the notice",
@@ -1281,7 +1281,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "Either side ends a month-to-month tenancy by written notice given at least 30 days before the termination date named in it; the date can be any day. Not renewing in retaliation for a tenant's code or chapter complaint, when the tenant isn't behind on rent, bars possession for 75 days (§ 27-40-910(g)). The statute doesn't say whether a lease may change the period.",
+      text: "Either side ends a month-to-month tenancy by written notice given at least 30 days before the termination date named in it; the date can be any day. Not renewing in retaliation for a tenant's code or chapter complaint, when the tenant isn't behind on rent, bars possession for 75 days (§ 27-40-910(g)). Give at least this much notice even if the lease allows less.",
       cite: "S.C. Code Ann. § 27-40-770(b); § 27-40-240(B)(3)",
       quote:
         "The landlord or the tenant may terminate a month-to-month tenancy by a written notice given to the other at least thirty days before the termination date specified in the notice.",
@@ -1333,7 +1333,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "In the counties the Uniform Residential Landlord and Tenant Act covers, either side ends a month-to-month tenancy by written notice at least 30 days before the rent date named in the notice; the tenancy ends on that rent date. Outside those counties no statute sets the period (§ 66-7-109 covers only notices for a tenant's default); the cautious course there is the same 30 days before a rent date, in writing (for the courts). The Act's counties are set by population (§ 66-28-102); check whether the property's county is one of them.",
+      text: "In the counties the Uniform Residential Landlord and Tenant Act covers, either side ends a month-to-month tenancy by written notice at least 30 days before the rent date named in the notice; the tenancy ends on that rent date. Outside those counties, the cautious course is the same 30 days before a rent date, in writing (how much is enough there is for the courts; § 66-7-109 covers only notices for a tenant's default). The Act's counties are set by population (§ 66-28-102); check whether the property's county is one of them.",
       cite: "Tenn. Code Ann. § 66-28-512(b); § 66-28-102; § 66-28-106; § 66-7-109",
       quote:
         "a written notice given to the other at least thirty (30) days prior to the periodic rental date specified in the notice",
@@ -1358,7 +1358,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "Either side ends a month-to-month tenancy by notice; where rent is paid monthly or less often, the tenancy ends on the later of the date named in the notice or one month after the notice is given. The end date can be any day; if it falls mid-period, rent is owed only to that date. A document signed by both landlord and tenant may set a different notice period (shorter or longer) or say no notice is needed. The section doesn't say the notice must be written; give it in writing. If the tenant stays after the end, an eviction suit also needs a separate written notice to vacate (at least 3 days unless the lease says otherwise) under Prop. Code § 24.005, which requires that § 91.001 was followed.",
+      text: "Either side ends a month-to-month tenancy by notice; where rent is paid monthly or less often, the tenancy ends on the later of the date named in the notice or one month after the notice is given. The end date can be any day; if it falls mid-period, rent is owed only to that date. A document signed by both landlord and tenant may set a different notice period (shorter or longer) or say no notice is needed. Give it in writing. If the tenant stays after the end, an eviction suit also needs a separate written notice to vacate (at least 3 days unless the lease says otherwise) under Prop. Code § 24.005, which requires that § 91.001 was followed.",
       cite: "Tex. Prop. Code § 91.001(a), (b), (d), (e); § 24.005(a), (f-3)",
       quote:
         "the tenancy terminates on whichever of the following days is the later: (1) the day given in the notice for termination; or (2) one month after the day on which the notice is given.",
@@ -1383,7 +1383,7 @@ module.exports = {
       justCause: null,
       content: [],
       longer: [],
-      text: "The landlord serves notice at least 15 calendar days before the end of a monthly (or other) rental period, requiring the tenant to leave at the end of that period; the tenancy ends then. The notice is served as a copy (§ 78B-6-805), so it is written. The statute doesn't say whether a lease may change the period. (Both sections were amended by 2026 Laws ch. 401, effective May 6, 2026; the 15-day rule is unchanged.)",
+      text: "The landlord serves notice at least 15 calendar days before the end of a monthly (or other) rental period, requiring the tenant to leave at the end of that period; the tenancy ends then. The notice is served as a copy (§ 78B-6-805), so it is written. Give at least this much notice even if the lease allows less. (Both sections were amended by 2026 Laws ch. 401, effective May 6, 2026; the 15-day rule is unchanged.)",
       cite: "Utah Code Ann. § 78B-6-802(1)(b)(i); § 78B-6-805(1)",
       quote:
         "15 calendar days or more before the end of that month or period, has served notice requiring the tenant to quit the premises at the expiration of that month or period",

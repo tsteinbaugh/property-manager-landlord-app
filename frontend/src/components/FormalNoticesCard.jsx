@@ -41,7 +41,6 @@ export default function FormalNoticesCard({ lease }) {
           setKind(asked);
           const pick = (keys) => Object.fromEntries(keys.map((k) => [k, params.get(k) || ""]).filter(([, v]) => v));
           if (asked === "RENT_INCREASE") setAnswers(pick(["newRent", "effectiveOn"]));
-          else if (asked === "NONRENEWAL") setAnswers({ endsOn: params.get("endsOn") || (lease.endDate ? String(lease.endDate).slice(0, 10) : "") });
           else if (asked === "MTM_END") setAnswers({ endsOn: d.mtm?.earliest || "" });
         }
       })
@@ -61,11 +60,16 @@ export default function FormalNoticesCard({ lease }) {
     }
   }
   const body = () => ({ kind, ...answers });
-  const preview = () =>
+  const preview = (over = {}) =>
     run(async () => {
-      const { note, ...rest } = body();
+      const { note, ...rest } = { ...body(), ...over };
       setDraft(await api.post(`${base}/preview`, rest));
     });
+  // The too-late flag's "Use [date]": change the date and preview again.
+  const useDate = (field, date) => {
+    setAnswers((a) => ({ ...a, [field]: date }));
+    preview({ [field]: date });
+  };
   const send = () =>
     run(async () => {
       const r = await api.post(base, body());
@@ -77,7 +81,7 @@ export default function FormalNoticesCard({ lease }) {
   function start(k) {
     setKind(k);
     setDraft(null);
-    setAnswers(k === "NONRENEWAL" ? { endsOn: lease.endDate ? String(lease.endDate).slice(0, 10) : "" } : k === "MTM_END" ? { endsOn: data.mtm?.earliest || "" } : {});
+    setAnswers(k === "MTM_END" ? { endsOn: data.mtm?.earliest || "" } : {});
   }
 
   if (!data || (!data.kinds.length && !data.sent.length)) return null;
@@ -130,20 +134,27 @@ export default function FormalNoticesCard({ lease }) {
                 </div>
               )}
               {kind === "RENEWAL_REMINDER" && <p className="text-stone-600">Filled in from the lease: the renewal date and term, the rent, how to stop the renewal, and the lease's renewal section itself.</p>}
-              {kind === "NONRENEWAL" && (
-                <label className="block text-stone-700">
-                  The lease ends on
-                  <input type="date" value={answers.endsOn || ""} onChange={set("endsOn")} className={`${input} mt-1 block`} />
-                </label>
-              )}
+              {/* The lease's own end, worked out from the lease (Taylor, 2026-12-14). */}
+              {kind === "NONRENEWAL" && data.nonrenewalEndsOn && <p className="text-stone-700">The lease ends on {day(data.nonrenewalEndsOn)}.</p>}
               <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={busy} onClick={preview} className={smallButton}>
+                <button type="button" disabled={busy} onClick={() => preview()} className={smallButton}>
                   Preview
                 </button>
                 <button type="button" onClick={() => start("")} className={smallButton}>
                   Cancel
                 </button>
               </div>
+              {/* Too late for the date picked (Taylor, 2026-12-14): the visit's too-soon flag turned around. */}
+              {draft?.tooLate && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-800">
+                  <p>{draft.tooLate.text}</p>
+                  {draft.tooLate.date && (
+                    <button type="button" disabled={busy} onClick={() => useDate(draft.tooLate.field, draft.tooLate.date)} className={smallButton}>
+                      Use {day(draft.tooLate.date)}
+                    </button>
+                  )}
+                </div>
+              )}
               {draft && (
                 <Preview
                   draft={answers.note?.trim() ? { ...draft, paragraphs: [...draft.paragraphs, answers.note.trim()] } : draft}
@@ -246,6 +257,31 @@ export function Preview({ draft, busy, onSend, afterText = null, actions = null 
   );
 }
 
+// "December 14, 2026 at 7:10 PM" (Taylor, 2026-12-14: times, as on visits).
+const when = (t) => `${new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} at ${new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+
+// One line, in color, for where a sent notice stands (as on a visit's card):
+// red when an e-mail failed, amber while paper delivery is waiting or no one has
+// opened it, green when every tenant has it and has opened it.
+function NoticeStatus({ n }) {
+  const failed = n.deliveries.filter((d) => d.emailFailed && !d.paper);
+  const waiting = n.deliveries.filter((d) => !d.emailFailed && d.paperNeeded && !d.emailCounts && !d.paper);
+  const delivered = n.deliveries.filter((d) => d.paper || (d.emailCounts && !d.emailFailed));
+  const opened = n.deliveries.filter((d) => d.openedAt);
+  const all = n.deliveries.length;
+  const names = (list) => list.map((d) => d.name).join(", ");
+  if (failed.length) return <p className="text-sm font-medium text-red-700">The e-mail to {names(failed)} couldn't be delivered: deliver it on paper.</p>;
+  if (waiting.length) return <p className="text-sm text-amber-800">Paper delivery not recorded yet for {names(waiting)}.</p>;
+  const openedWords = !opened.length ? "not opened in the portal yet" : opened.length === all ? (all === 1 ? "opened by the tenant" : "opened by every tenant") : `opened by ${opened.length} of ${all} tenants`;
+  const done = delivered.length === all && opened.length === all;
+  return (
+    <p className={done ? "text-sm font-semibold text-emerald-800" : delivered.length === all ? "text-sm text-emerald-700" : "text-sm text-amber-800"}>
+      {done ? "✓ " : ""}
+      {delivered.length === all ? (all === 1 ? "Delivered" : "Delivered to every tenant") : `Delivered to ${delivered.length} of ${all} tenants`}; {openedWords}.
+    </p>
+  );
+}
+
 function SentNotice({ n, base, api, methods, onChange }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(null);
@@ -263,7 +299,9 @@ function SentNotice({ n, base, api, methods, onChange }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-medium text-stone-800">{n.title}</p>
-          <p className="text-xs text-stone-500">Sent {new Date(n.sentAt).toLocaleString()}</p>
+          <p className="text-xs text-stone-500">Sent {when(n.sentAt)}</p>
+          {n.replacedBy && <p className="text-xs italic text-stone-500">Replaced by the notice sent {when(n.replacedBy)}.</p>}
+          <NoticeStatus n={n} />
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => setOpen(!open)} className={smallButton}>
@@ -315,7 +353,7 @@ function Delivery({ d, n, base, api, methods, onChange }) {
         ) : d.emailCounts || !d.paperNeeded ? null : (
           <span className="text-amber-700">Paper delivery not recorded yet.</span>
         )}{" "}
-        {d.openedAt && <span className="text-stone-500">Opened in the portal {new Date(d.openedAt).toLocaleDateString()}.</span>}
+        {d.openedAt && <span className="text-stone-500">Opened in the portal {when(d.openedAt)}.</span>}
       </p>
       {!d.paper && d.paperNeeded && !recording && (
         <button type="button" onClick={() => setRecording(true)} className={`${smallButton} mt-1`}>

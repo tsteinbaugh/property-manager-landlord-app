@@ -2276,6 +2276,8 @@ enum ChargeQuestionKind {
   RENT
   REPAIR
   SETTLEMENT
+  // A formal notice from the landlord (ref: the SentNotice id; Taylor, 2026-12-14).
+  NOTICE
 }
 
 // A tenant's notice of intent to move out, or not to renew a lease that renews

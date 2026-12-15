@@ -89,6 +89,9 @@ const fixedTerm = (lease) => Boolean(lease.endDate) && lease.leaseType !== "MONT
 // The kinds offered on this lease: a place whose rules don't have the notice
 // (Wyoming's rent increase, D.C.'s nonrenewal) doesn't offer it; a nonrenewal
 // only on a fixed-term lease (ending a month-to-month tenancy is its own notice).
+// The day a nonrenewal names: the current term's end.
+const nonrenewalEnd = (lease) => (withRenewals(lease)?.endDate ? ymd(withRenewals(lease).endDate) : null);
+
 function kindsFor(lease) {
   const rules = RULES[lease.property?.state];
   if (!rules || lease.stage !== "SIGNED") return [];
@@ -171,8 +174,10 @@ function normalizeFields(kind, body = {}, lease) {
     return { fields: { newRent: Math.round(newRent * 100) / 100, effectiveOn: body.effectiveOn } };
   }
   if (kind === "NONRENEWAL") {
-    const endsOn = body.endsOn || ymd(lease.endDate);
-    if (!DATE_RE.test(String(endsOn || ""))) return { error: "Enter the day the lease ends." };
+    // The lease's own end, never asked (Taylor, 2026-12-14): the current term's end,
+    // counting renewal periods the lease already renewed for.
+    const endsOn = nonrenewalEnd(lease);
+    if (!endsOn) return { error: "This lease has no end date." };
     return { fields: { endsOn } };
   }
   if (kind === "RENEWAL_REMINDER") return { fields: {} };
@@ -210,6 +215,10 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
   const warnings = [];
   const paragraphs = [];
   let lines = [];
+  // Sent today, too late for the date picked (Taylor, 2026-12-14; the visit notice's
+  // too-soon flag turned around): { text, field?, date? }, with the earliest date when
+  // picking a later one fixes it.
+  let tooLate = null;
 
   if (kind === "BALANCE") {
     const owed = await owedNow(lease.id, today);
@@ -228,15 +237,17 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
     if (newRent <= current) warnings.push(`The new rent isn't higher than the current rent (${money(current)}).`);
     const period = increasePeriod(state, lease, newRent, effectiveOn);
     const days = daysBetween(today, effectiveOn);
-    if (period && days < period.days) warnings.push(`The lease promises ${period.rule}; sent today, this gives ${days} day${days === 1 ? "" : "s"}. Allow time for delivery too.`);
+    if (period && days < period.days) {
+      const date = addDays(today, period.days);
+      tooLate = { field: "effectiveOn", date, text: `Sent today, this is too late for ${longDay(effectiveOn)}: the lease promises ${period.rule}, and this gives ${days} day${days === 1 ? "" : "s"}. The earliest start is ${longDay(date)}; allow time for delivery too.` };
+    }
     if (rules?.notices.RENT_INCREASE?.text) warnings.push(rules.notices.RENT_INCREASE.text);
   } else if (kind === "NONRENEWAL") {
     const { endsOn } = fields;
     paragraphs.push(`Landlord will not renew the lease. The lease ends on ${longDay(endsOn)}, as its term provides.`);
     paragraphs.push(`Please move out and return all keys and access devices by the end of that day. Landlord will handle the security deposit as the lease and the law provide after you move out, and asks that you give Landlord your forwarding address in writing.`);
-    if (lease.endDate && ymd(endsOn) !== ymd(lease.endDate)) warnings.push(`The lease's end date is ${longDay(lease.endDate)}, not ${longDay(endsOn)}.`);
     for (const d of ending?.deadlines || []) {
-      if (d.key === "nonrenewal" && ymd(today) > d.by) warnings.push(`The last day for this notice was ${longDay(d.by)} (${d.days} days before the lease ends). ${d.text || ""}`.trim());
+      if (d.key === "nonrenewal" && ymd(today) > d.by) tooLate = { text: `Too late: the last day for this notice was ${longDay(d.by)} (${d.days} days before the lease ends). ${d.text || ""}`.trim() };
     }
     if (ending?.justCause) warnings.push("This place limits not renewing a lease to the reasons its law lists; check one applies before sending.");
     if (rules?.notices.NONRENEWAL?.text) warnings.push(rules.notices.NONRENEWAL.text);
@@ -264,9 +275,9 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
     paragraphs.push("Please move out and return all keys and access devices by the end of that day. Rent is due as usual until then. Landlord will handle the security deposit as the lease and the law provide after you move out, and asks that you give Landlord your forwarding address in writing.");
     if (!rule) warnings.push("The app has no rule for ending a month-to-month tenancy here yet.");
     else {
-      if (rule.noNotice) warnings.push(`Here a landlord can't end a month-to-month tenancy by notice alone. ${rule.text}`);
+      if (rule.noNotice) warnings.push("Here a landlord can't end a month-to-month tenancy by notice alone (the rule is below).");
       if (rule.justCause) warnings.push(`A reason the law lists is needed ${rule.justCause.scope ? `(${rule.justCause.scope})` : ""}: ${rule.justCause.text}${reason ? "" : " Add the reason above."}`.replace(" ()", ""));
-      if (g.earliest && endsOn < g.earliest) warnings.push(`Sent today, the earliest lawful end is ${longDay(g.earliest)} (${periodWords(g.period)} of notice${["RENT_DUE", "PERIOD_END"].includes(alignOf(rule)) ? ", ending at the end of a rental period" : alignOf(rule) === "MONTH_END" ? ", ending at a month's end" : ""}). Allow time for delivery too.`);
+      if (g.earliest && endsOn < g.earliest) tooLate = { field: "endsOn", date: g.earliest, text: `Sent today, this is too late for ${longDay(endsOn)}. The earliest lawful end is ${longDay(g.earliest)} (${periodWords(g.period)} of notice${["RENT_DUE", "PERIOD_END"].includes(alignOf(rule)) ? ", ending at the end of a rental period" : alignOf(rule) === "MONTH_END" ? ", ending at a month's end" : ""}); allow time for delivery too.` };
       else if (!aligned(rule, endsOn, lease.rentDueDay || 1)) warnings.push(alignOf(rule) === "MONTH_END" ? "The law here has the tenancy end at the end of a calendar month." : "The law here has the tenancy end at the end of a rental period: the day before rent is due.");
       for (const c of rule.content || []) warnings.push(`The notice must include: ${c} Add it under "Additional notes" if it isn't in the text.`);
       for (const l of rule.longer || []) warnings.push(`A longer notice applies in some cases: ${l}`);
@@ -287,7 +298,7 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
       if (sent.length >= reminders.length) warnings.push(`The reminder${reminders.length > 1 ? "s" : ""} for this term ${reminders.length > 1 ? "were" : "was"} already sent (${sent.map((n) => longDay(ymd(n.sentAt))).join(", ")}).`);
       if (reminders.length > 1) warnings.push(`This is the ${r.label.toLowerCase()} (${reminders.indexOf(r) + 1} of ${reminders.length}).`);
       if (r.from && today < r.from) warnings.push(`Too early: the lease's window for this reminder opens ${longDay(r.from)}. ${r.text}`);
-      else if (today > r.by) warnings.push(`Late: the lease's window for this reminder closed ${longDay(r.by)}. ${r.text}${RENEWAL_PAPER[clauseId] ? " Sent late, the reminder may not count, and the lease may not renew automatically." : ""}`);
+      else if (today > r.by) tooLate = { text: `Too late: the lease's window for this reminder closed ${longDay(r.by)}. ${r.text}${RENEWAL_PAPER[clauseId] ? " Sent late, the reminder may not count, and the lease may not renew automatically." : ""}` };
       const f = cur.facts || {};
       const monthly = renewsMonthly(clauseId, f);
       const term = f.renewalTerm ? `for a further term of ${f.renewalTerm}` : f.renewalTermMonths ? `for a further term of ${f.renewalTermMonths} months` : "for a further term, as the lease provides";
@@ -336,7 +347,31 @@ async function draftNotice({ kind, lease, fields, today = ymd(new Date()), endin
   // A statute's own form carries its own title.
   const form = kind === "MTM_END" ? PERIODIC[state]?.monthly?.form : null;
   const title = form === "RI_34_18_56" ? "Notice of Termination of Tenancy (R.I.G.L. 34-18-37)" : form === "CT_47A_23" ? "Notice to Quit Possession or Occupancy" : KINDS[kind].title;
-  return { kind, title, ...(dateLine ? { dateLine } : {}), to, leaseLine, paragraphs, lines, signoff, warnings, deliveries, paper, ...(extraFields ? { fields: extraFields } : {}) };
+  return { kind, title, ...(dateLine ? { dateLine } : {}), to, leaseLine, paragraphs, lines, signoff, warnings, tooLate, deliveries, paper, ...(extraFields ? { fields: extraFields } : {}) };
+}
+
+// A notice a later one replaced (Taylor, 2026-12-14): a newer statement replaces the
+// last; a rent increase or a notice ending the tenancy is replaced by another of its
+// kind sent before its date; a visit's notice by a newer one for the same visit.
+// Returns Map(id -> the replacing notice's sentAt). `notices`: { id, kind, leaseId, fields, sentAt }.
+const REPLACED_BY_NEWER = ["BALANCE", "DEPOSIT_STATEMENT"];
+const REPLACED_BEFORE_DATE = { RENT_INCREASE: "effectiveOn", NONRENEWAL: "endsOn", MTM_END: "endsOn" };
+function replacements(notices) {
+  const out = new Map();
+  for (const n of notices) {
+    const later = notices
+      .filter((m) => m.id !== n.id && m.leaseId === n.leaseId && m.kind === n.kind && new Date(m.sentAt) > new Date(n.sentAt))
+      .filter((m) => {
+        if (REPLACED_BY_NEWER.includes(n.kind)) return true;
+        const f = REPLACED_BEFORE_DATE[n.kind];
+        if (f) return Boolean(n.fields?.[f]) && ymd(m.sentAt) <= n.fields[f];
+        if (n.kind === "VISIT_NOTICE") return m.fields?.visitId === n.fields?.visitId;
+        return false;
+      })
+      .sort((a, b) => new Date(a.sentAt) - new Date(b.sentAt));
+    if (later.length) out.set(n.id, later[0].sentAt);
+  }
+  return out;
 }
 
 // Send a notice (the one path for every kind): freeze the text, store the PDF,
@@ -371,13 +406,13 @@ async function sendNotice({ lease, userId, kind, text, fields = {}, pdfBuffer, d
       // The e-mail couldn't go out: paper, whatever the law here says about e-mail.
       if (del.status === "FAILED") paperNeeded = true;
     }
-    await prisma.noticeDelivery.create({ data: { sentNoticeId: notice.id, tenantId: t.tenantId, emailTo: t.email || null, emailCounts: Boolean(t.email) && Boolean(t.emailCounts), why: t.why || null, paperNeeded, deliveryId } });
+    const nd = await prisma.noticeDelivery.create({ data: { sentNoticeId: notice.id, tenantId: t.tenantId, emailTo: t.email || null, emailCounts: Boolean(t.email) && Boolean(t.emailCounts), why: t.why || null, paperNeeded, deliveryId } });
     // In the tenant's portal: the bell, and To do until it's opened (no second e-mail).
     for (const a of accesses.filter((x) => x.tenantId === t.tenantId)) {
-      await prisma.notification.create({ data: { userId: a.userId, kind: "NOTICE_RECEIVED", title: `${fromName || "Your landlord"} sent you: ${text.title}.`, link: `/portal/rentals/${a.id}#${kind.startsWith("VISIT_") && fields.visitId ? `visit-${fields.visitId}` : "notices"}`, leaseId: lease.id, tenantId: t.tenantId, dedupeKey: `notice:${notice.id}:${t.tenantId}` } });
+      await prisma.notification.create({ data: { userId: a.userId, kind: "NOTICE_RECEIVED", title: `${fromName || "Your landlord"} sent you: ${text.title}.`, link: `/portal/rentals/${a.id}#${kind.startsWith("VISIT_") && fields.visitId ? `visit-${fields.visitId}` : `notice-${nd.id}`}`, leaseId: lease.id, tenantId: t.tenantId, dedupeKey: `notice:${notice.id}:${t.tenantId}` } });
     }
   }
   return notice;
 }
 
-module.exports = { renewalInfo, renewalRemindersSent, periodicGuide, monthToMonth, OTHER_KINDS, kindLabel, sendNotice, fullName, money, KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };
+module.exports = { nonrenewalEnd, replacements, renewalInfo, renewalRemindersSent, periodicGuide, monthToMonth, OTHER_KINDS, kindLabel, sendNotice, fullName, money, KINDS, METHOD_LABELS, PAPER_METHODS, include, kindsFor, normalizeFields, draftNotice, tenantsOf, ymd, longDay };

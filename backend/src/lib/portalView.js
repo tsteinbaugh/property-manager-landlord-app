@@ -346,7 +346,8 @@ async function tenantTodo(views, state) {
 // The formal notices sent to this tenant (lib/formalNotices.js).
 async function tenantNotices(tenantId) {
   const rows = await prisma.noticeDelivery.findMany({ where: { tenantId }, include: { sentNotice: true }, orderBy: { sentNotice: { sentAt: "desc" } } });
-  return rows.map((d) => ({ id: d.id, title: d.sentNotice.title, sentAt: d.sentNotice.sentAt, leaseId: d.sentNotice.leaseId, visitId: d.sentNotice.kind.startsWith("VISIT_") ? d.sentNotice.fields?.visitId || null : null, openedAt: d.openedAt, byEmail: d.emailCounts, paper: d.paperMethod ? { method: d.paperMethod, on: d.paperOn } : null }));
+  const replaced = require("./formalNotices").replacements(rows.map((d) => d.sentNotice));
+  return rows.map((d) => ({ id: d.id, noticeId: d.sentNotice.id, kind: d.sentNotice.kind, replacedBy: replaced.get(d.sentNotice.id) || null, title: d.sentNotice.title, sentAt: d.sentNotice.sentAt, leaseId: d.sentNotice.leaseId, visitId: d.sentNotice.kind.startsWith("VISIT_") ? d.sentNotice.fields?.visitId || null : null, openedAt: d.openedAt, byEmail: d.emailCounts, paper: d.paperMethod ? { method: d.paperMethod, on: d.paperOn } : null }));
 }
 
 // To do until the tenant opens a notice.
@@ -355,7 +356,7 @@ async function unopenedNotices(tenantId) {
   return rows.map((d) => {
     // A visit's notice is opened from the visit (Taylor, 2026-12-14).
     const visitId = d.sentNotice.kind.startsWith("VISIT_") ? d.sentNotice.fields?.visitId || null : null;
-    return { key: `notice-received:${d.id}`, kind: "NOTICE_RECEIVED", leaseId: d.sentNotice.leaseId, visitId, text: `Your landlord sent you a notice: ${d.sentNotice.title}. ${visitId ? "Open it under Visits." : "Open it under Notices from your landlord."}` };
+    return { key: `notice-received:${d.id}`, kind: "NOTICE_RECEIVED", leaseId: d.sentNotice.leaseId, visitId, noticeId: d.id, text: `Your landlord sent you a notice: ${d.sentNotice.title}. ${visitId ? "Open it under Visits." : "Open it under Notices from your landlord."}` };
   });
 }
 

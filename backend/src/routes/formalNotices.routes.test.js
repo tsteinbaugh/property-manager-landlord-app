@@ -110,7 +110,10 @@ describe("formal notices", () => {
     const w = r.body.warnings.join(" ");
     expect(w).toMatch(/before this fixed-term lease ends/);
     // 30 or 31: the notice counts from today where the property is, the test's day() from UTC.
-    expect(w).toMatch(/90 days' written notice; sent today, this gives 3[01] days/);
+    // Too late for the date picked: a flag with the earliest start, not a warning.
+    expect(r.body.tooLate).toMatchObject({ field: "effectiveOn" });
+    expect(r.body.tooLate.text).toMatch(/^Sent today, this is too late for .*90 days' written notice, and this gives 3[01] days\. The earliest start is /);
+    expect(w).not.toMatch(/this gives/);
     expect((await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "RENT_INCREASE", newRent: 0, effectiveOn: day(30) })).status).toBe(400);
   });
 
@@ -131,6 +134,10 @@ describe("formal notices", () => {
     let rental = (await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body;
     expect(rental.notices.map((x) => x.title)).toEqual(["Notice of Nonrenewal"]);
     expect(rental.needsAttention.todo.map((t) => t.kind)).toContain("NOTICE_RECEIVED");
+    // The bell and the To do lead to this notice itself (Taylor, 2026-12-14).
+    const deliveryId = rental.notices[0].id;
+    expect(rental.needsAttention.todo.find((t) => t.kind === "NOTICE_RECEIVED").noticeId).toBe(deliveryId);
+    expect((await prisma.notification.findFirst({ where: { kind: "NOTICE_RECEIVED" } })).link).toMatch(new RegExp(`#notice-${deliveryId}$`));
     const pdf = await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}/notices/${rental.notices[0].id}/pdf-url`);
     expect(pdf.body.url).toMatch(/notices/);
     rental = (await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body;
@@ -144,6 +151,33 @@ describe("formal notices", () => {
     expect(ok.body.sent[0].deliveries[0].paper.method).toBe("HAND");
     expect(ok.body.sent[0].deliveries[0].openedAt).toBeTruthy();
     expect((await as("clerk_landlord").post(paper).send({ tenantId: ana.tenantId, method: "FIRST_CLASS", on: day(0) })).status).toBe(409);
+  });
+
+  it("a nonrenewal names the lease's own end, never asked: the current term's end after an automatic renewal", async () => {
+    const l = await setup("CO");
+    const end = day(60);
+    const later = day(425);
+    await prisma.lease.update({ where: { id: l.id }, data: { endDate: new Date(end), renewalPeriods: [{ startDate: day(61), endDate: later }] } });
+    const g = (await as("clerk_landlord").get(base(l))).body;
+    expect(g.nonrenewalEndsOn).toBe(later);
+    const r = await as("clerk_landlord").post(`${base(l)}/preview`).send({ kind: "NONRENEWAL", endsOn: day(5) });
+    expect(r.body.paragraphs[0]).toMatch(new RegExp(`The lease ends on ${new Date(`${later}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}`));
+  });
+
+  it("marks a replaced notice, and the tenant can ask about a notice", async () => {
+    const l = await setup("CO");
+    const first = await as("clerk_landlord").post(base(l)).send({ kind: "BALANCE" });
+    const second = await as("clerk_landlord").post(base(l)).send({ kind: "BALANCE" });
+    const log = second.body.sent;
+    expect(log.find((n) => n.id === first.body.id).replacedBy).toBeTruthy();
+    expect(log.find((n) => n.id === second.body.id).replacedBy).toBe(null);
+    const rental = (await as("clerk_ana").get(`/api/portal/rentals/${ana.accessId}`)).body;
+    expect(rental.notices.find((n) => n.noticeId === first.body.id).replacedBy).toBeTruthy();
+    const q = `/api/portal/rentals/${ana.accessId}/leases/${l.id}/questions`;
+    expect((await as("clerk_ana").post(q).send({ kind: "NOTICE", ref: "nope", question: "?" })).status).toBe(404);
+    const asked = await as("clerk_ana").post(q).send({ kind: "NOTICE", ref: second.body.id, question: "Is the late fee right?" });
+    expect(asked.status).toBe(201);
+    expect(asked.body.questions[0]).toMatchObject({ kind: "NOTICE", label: expect.stringMatching(/^Statement of Amounts Owed, sent /) });
   });
 
   it("sends the deposit statement the same way: e-mailed, a delivery on the card, the sent day set, the portal's copy frozen", async () => {
@@ -212,14 +246,16 @@ describe("formal notices", () => {
     expect(g.kinds.map((k) => k.key)).toContain("MTM_END");
     expect(g.kinds.map((k) => k.key)).not.toContain("NONRENEWAL");
     // Moved in 40 days ago: 30 days' notice in California.
-    expect(g.mtm.earliest).toBe(day(30));
+    // Counted from today where the property is; the test's day() counts from UTC.
+    expect([day(29), day(30)]).toContain(g.mtm.earliest);
     const r = await as("clerk_landlord").post(`${base(fixed)}/preview`).send({ kind: "MTM_END", endsOn: day(10) });
     expect(r.body.paragraphs.join(" ")).toMatch(/reclaim abandoned personal property/);
-    expect(r.body.warnings.join(" ")).toMatch(/earliest lawful end/);
+    expect(r.body.tooLate).toMatchObject({ field: "endsOn", date: g.mtm.earliest });
+    expect(r.body.tooLate.text).toMatch(/too late for .* The earliest lawful end is /);
     expect(r.body.deliveries[0].emailCounts).toBe(false);
     expect(r.body.paper.methods.length).toBeGreaterThan(0);
-    const ok = await as("clerk_landlord").post(`${base(fixed)}/preview`).send({ kind: "MTM_END", endsOn: day(30) });
-    expect(ok.body.warnings.join(" ")).not.toMatch(/earliest lawful end/);
+    const ok = await as("clerk_landlord").post(`${base(fixed)}/preview`).send({ kind: "MTM_END", endsOn: g.mtm.earliest });
+    expect(ok.body.tooLate).toBe(null);
   });
 
   it("prints the wording a statute gives: Connecticut's and Rhode Island's forms, Nevada's and Maine's statements", async () => {
@@ -266,7 +302,8 @@ describe("formal notices", () => {
     expect(p.paragraphs.join(" ")).toMatch(/written notice to rentals@example\.com/);
     expect(p.paragraphs).toContain("This Lease renews itself.");
     expect(p.deliveries[0]).toMatchObject({ emailCounts: true });
-    expect(p.warnings.join(" ")).not.toMatch(/Too early|Late:/);
+    expect(p.warnings.join(" ")).not.toMatch(/Too early/);
+    expect(p.tooLate).toBe(null);
 
     const sent = await as("clerk_landlord").post(base(l)).send({ kind: "RENEWAL_REMINDER" });
     expect(sent.status).toBe(201);

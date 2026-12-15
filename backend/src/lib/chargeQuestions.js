@@ -6,7 +6,7 @@
 // dispute the app decides, and the answer is the landlord's words.
 const prisma = require("./prisma");
 
-const KINDS = ["RENT", "REPAIR", "SETTLEMENT"];
+const KINDS = ["RENT", "REPAIR", "SETTLEMENT", "NOTICE"];
 const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const longDay = (s) => (s ? new Date(`${String(s).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) : "");
 
@@ -58,7 +58,12 @@ async function ask(leaseView, tenantId, body = {}) {
   const ref = typeof body.ref === "string" ? body.ref.slice(0, 200) : "";
   const question = typeof body.question === "string" ? body.question.trim().slice(0, 4000) : "";
   if (!question) return { error: "Write your question." };
-  const label = itemFor(leaseView, kind, ref);
+  // A formal notice this tenant was sent on this lease ("Ask about this notice", 2026-12-14).
+  let label = itemFor(leaseView, kind, ref);
+  if (kind === "NOTICE") {
+    const d = await prisma.noticeDelivery.findFirst({ where: { tenantId, sentNotice: { id: ref, leaseId: leaseView.id } }, include: { sentNotice: true } });
+    label = d && !d.sentNotice.kind.startsWith("VISIT_") ? `${d.sentNotice.title}, sent ${longDay(d.sentNotice.sentAt.toISOString())}` : null;
+  }
   if (!label) return { error: "That charge isn't on this lease.", status: 404 };
   await prisma.chargeQuestion.create({ data: { leaseId: leaseView.id, kind, ref, label, question, tenantId } });
   return { questions: await questionsFor(leaseView.id) };
