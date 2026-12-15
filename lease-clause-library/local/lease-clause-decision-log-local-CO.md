@@ -11573,3 +11573,136 @@ None needs a new download; on the Municode pages already used, `find` the headin
   4. 10.16.010(B) ("seventy-two (72) hours in any seven-day period", the recreational vehicle and watercraft definitions) and 10.16.030 ($100.00; $250.00 and $500.00 within any twelve (12) consecutive months; minimum fines): match the Title 10 pass 2 file.
   5. 6.02.340(B)-(D) ($50.00, $75.00 within a two-year period, a minimum of $100.00, mandatory court appearance; (D) a minimum of $100.00 to a maximum of $499.00 per offense): match `crmc-ch6.02-240-350-2026-12-14-p2.txt`.
 - **Rows:** each row passage resting on these sections was compared with what the page showed: the parking row (10.16.010 to 10.16.030 bullet; the junked vehicle sentence and lease advice), the open burning row (title, Stage 1 bullet, lease sentence), the noise row (the variance sentence, r2-m5) and the pets row (the 6.02.340(A) to (D) sentence). All match; no body text changed. Notes of `edu-parking-vehicles-castle-rock`, `edu-open-burning-castle-rock`, `edu-noise-castle-rock` and `edu-pets-castle-rock` each get " Chrome confirmation (2026-12-14): the transcribed passages it rests on (sections ...) match the live page." Statuses unchanged (the noise row stays NEEDS_REVIEW on Ordinance No. 2026-031). Citation lines unchanged (their notes already name the pass 2 files; nothing differed).
+
+### Monument town: round 1 applied (2026-12-14)
+Report: `check-monument-2026-12-14-r1.md`. 2 serious, 14 minor; all 16 applied, none rejected. 13 are in the checker's text; S1, m4 and m8 are in the checker's text with small changes, each given below. m14 is a correction line appended to `~/local-corpus-build/CO/monument/SOURCES.txt` (earlier lines unchanged).
+
+Applied with `~/local-corpus-build/CO/monument/tools/apply-r1-2026-12-14.py` (copied from Castle Rock's `apply-r2-2026-12-14.py` and adapted: field edits, round 1 notes, 7 citation lines edited in place, 4 inserted; no status change, no new row). I ran it as a dry run first, then wrote both files after re-reading them from disk; the written files match the dry run byte for byte. It made 57 field edits in 13 rows: bodyText in 13, drafting notes corrected in 4 (ADU call (1), weeds call (3), parking calls (1) and (3), marijuana calls (3) and (5)), the three DOR strings in the tax row's notes (m1), and a dated "Round 1 (2026-12-14): ..." note on each of the 13. The snow and short-term rental rows are untouched (no finding). `local-clauses-CO.csv` round-trips byte for byte through the csv module, and a field-by-field compare against the file before shows only bodyText and notes of the 13 Monument rows changed. In the CRLF `citations-local-CO.csv` I inserted 4 lines and rewrote 7, each rewritten line first confirmed to round-trip through the csv writer. It had 5,507 CRLF lines before and 5,511 after, with no bare LF; `git diff` shows only those 11 lines. Monument now has 75 citation lines (5390 to 5464). Every row stays NEEDS_REVIEW and inactive. `check-local.py`: OK. The Chrome hashes still match (`sha256sum -c`, 22 OK).
+
+**Sources read for this round:**
+- Chrome files, in `~/local-corpus-build/CO/monument/chrome/`:
+  - `mmc-title13-2026-12-14.txt` lines 62, 225 to 314, 388, 412, 556 to 580, 624;
+  - `mmc-title3-2026-12-14.txt` line 645;
+  - `mmc-ch5.12-2026-12-14.txt` lines 42 to 66 and the 5.12.040 paragraph;
+  - `mmc-title15-2026-12-14.txt` line 38;
+  - `mmc-ch8.20-2026-12-14.txt` lines 60 to 116;
+  - `mmc-ch18.07-2026-12-14.txt` lines 305 and 379;
+  - `mmc-ch18.04-2026-12-14.txt` line 113 and lines 1043 to 1160;
+  - `mmc-ch18.03-2026-12-14.txt` lines 1286 and 1290;
+  - `mmc-ch8.08-2026-12-14.txt` line 57;
+  - `mmc-ch8.04-2026-12-14.txt` lines 162 to 215;
+  - `mmc-ch2.36-2026-12-14.txt` lines 731 to 744, 1194 and 1431;
+  - `mmc-ch8.28-2026-12-14.txt` line 93;
+  - `mmc-title1-excerpt-2026-12-14.txt` lines 31 and 59;
+  - `mmc-ch18.05-2026-12-14.txt` line 927;
+  - `mmc-ch8.12-2026-12-14.txt` line 106;
+  - `mmc-title6-2026-12-14.txt` lines 137 and 239.
+- The town's pages: `txt/475_Taxation.txt` line 46 and `txt/668_Taxation-FAQ.txt` line 45.
+- Statutes in the saved 2026 C.R.S., last match of each heading:
+  - C.R.S. 29-35-402(5)(a) and (17) (title 29, lines 37343 and 37413 on);
+  - 18-18-406(3)(a)(II) (title 18, line 106253 on);
+  - 38-12-510(1) (title 38, line 19190 on).
+- The DOR workbook's sheet 1, rows 236 to 238, read from the sheet XML with its shared strings resolved: column F (County Exemptions) is "A,B,C,K", which is shared string 770.
+- Castle Rock's VERIFIED `edu-town-water-utilities-castle-rock` (its m5 utility sentence) and Colorado Springs' VERIFIED `edu-home-marijuana-grow-colorado-springs` (the state 12-plant sentence), read through the csv module.
+
+**Quote check** (my own script, `scratchpad/mon/qc/qc.py`, `python3 -I`):
+- **Scope:** every new double-quoted passage in the 13 changed bodies, and the single-quoted passages in the new round 1 notes and the edited and added citation notes. Passages were normalized for quotes, dashes and whitespace and split at ellipses, then searched in the 22 Chrome files, the town's 58 text files and C.R.S. titles 18, 29, 31 and 38.
+- **Result:** 98 passages, 91 found. The 7 misses are all expected:
+  - 4 are our own words in the notes: 'natural person (an individual)', 'prepares and files', 'and other outdoor uses' (the checker's phrase, named as such) and one apostrophe-pairing artifact, "13.08.100(B)'s". That artifact's real quote, 'provided that the dispute was not the subject of a prior dispute or resolution', is exact (title 13, line 624).
+  - 3 are the DOR workbook strings ('|Self-collected|770|', '|Self-collected|A,B,C,K|', 'A,B,C,K'), confirmed in the sheet XML.
+- **Near-misses:** 22 planted near-misses, kept in `scratchpad/mon/qc/nearmiss.txt` outside the corpus, were all absent. Among them:
+  - "No person shall sell water received from the water system."
+  - "the water services to the property will be shut off within ten days"
+  - "Notice of lien may be prepared and filed by the Town Clerk"
+  - "Any person or entity that is a Town engaged business, as defined in Section 3.08.030"
+  - "adequately covered with a locked lid, other covering weighing at least fifty (50) pounds"
+  - "may file a notice of appeal within ten days from the service of the citation"
+  - "A primary residence shall include accessory buildings."
+  - "to knowingly allow more than six marijuana plants to be cultivated, grown, or produced on or in a residential property"
+  - One first plant, "Sale of eggs or chickens, breeding chickens, and slaughtering chickens is prohibited.", was found because it is a substring of the true "Retail sale of eggs ..." sentence. It was replaced with a real near-miss ("Retail sale of eggs or chickens, raising chickens, ..."), which was absent.
+- **True control:** found ("No person shall resell water received from the water system.").
+
+The file and line given for each fix below is where the new text sits now in `local-clauses-CO.csv` (CSV rows span lines; each row's first line: tax 10360, water 10371, watering 10382, building 10402, household 10413, ADU 10420, nuisance 10447, weeds 10467, trash 10478, noise 10490, parking 10501, pets 10513, marijuana 10522).
+
+**Serious fixes:**
+- **S1 (water: the resale ban), `edu-town-water-monument`.** Source: title 13 line 412, 13.04.170(G): "No person shall resell water received from the water system." Applied in the checker's text, with one change: for a tenant who repays, the two steps are put in the order they're taken, the town's written answer first.
+  - Body, `local-clauses-CO.csv` line 10379: "Say in the lease whether the rent includes water or the tenant repays you for it, how the amount is figured and when it is due, and pay the town on time, since Colorado's entry on utility transfers explains why letting service be cut off while a tenant lives there is treated as removing the tenant." → "The water code also says "No person shall resell water received from the water system." (section 13.04.170(G)). Whether billing a tenant for the town's water charges is reselling water isn't settled by the code, so the cautious course is to include water in the rent; if you want the tenant to repay you instead, get the town's answer in writing first, and pass on only the town's actual charges for the home, with no markup. Say in the lease which way you've chosen and, if the tenant repays you, how the amount is figured and when it is due. Pay the town on time: the unpaid charges become a lien on your property either way, and willfully causing a tenant's water to be cut off counts as removing the tenant without court process (see Colorado's entry on utility shutoffs)."
+  - The pointer follows Castle Rock's VERIFIED utilities row after its m5. Source: 38-12-510(1), "Unlawful removal or exclusion includes the willful termination of utilities".
+  - Citation line 5408: in the source, "13.04.060, 13.08.080" → "13.04.060, 13.04.170(G), 13.08.080". In the notes, the 13.04.170(G) quote and S2's quote are added.
+- **S2 (water: the default shut-off), same row, line 10374.** Source: title 13 line 580: "If payment is not received in accordance with the agreement by the twenty-first of the third month, the agreement will be in default, the Town shall assess the prospectively waived late fees, a shut off fee will be added to the account, and the water services to the property will be shut off immediately." Applied in the checker's text.
+  - "An owner with a delinquent account may enter into a three-month payment agreement, interest free, with late fees waived going forward unless the agreement is defaulted (section 13.08.080)." → "An owner with a delinquent account may enter into a three-month payment agreement, interest free, with late fees waived going forward; but if a payment under it isn't received by the twenty-first of the third month, the agreement is in default, the waived late fees are assessed, a shut-off fee is added and "the water services to the property will be shut off immediately" (section 13.08.080). A missed payment under an agreement can leave your tenant without water at once, so make every payment on time."
+
+**Minor fixes:**
+- **m1 (taxes), `edu-sales-tax-monument`. Applied in the checker's text.**
+  1. Line 10363: "leased to a person for" → "leased to a natural person (an individual) for".
+  2. Line 10366: "A late return carries a "Penalty of $15 ..."" → "The Taxation page says a late return carries a "Penalty of $15 ..." (the Taxation FAQ page words the penalty differently)". The sources are the Taxation page, line 46, and the FAQ page, line 45 ("The penalty is the minimum of $15 or 10% of the tax due").
+  3. Notes: "|Self-collected|770|" → "|Self-collected|A,B,C,K|" in all three DOR strings.
+  - The drafting log's "Tax collection" line still says 770. That is a sync item: this log's earlier sections aren't rewritten here.
+- **m2 (business license), same row. Applied in the checker's text.**
+  - Line 10365: "and a Town engaged business subject to the tax "shall obtain and maintain a current business license" (section 3.08.060(A))." → "and the tax chapter requires a "Town engaged business, as defined in Section 5.12.000" that is subject to the tax to "obtain and maintain a current business license" (section 3.08.060(A)); that definition's list doesn't include the real property item."
+  - Added after the cautious course: "The licensing chapter puts the burden of proving an exemption on the person claiming it, and the Town Clerk decides it in writing (section 5.12.040)."
+  - Citation line 5397: "+ 5.12.040" and its quote. Line 5396: the 3.08.060(A) quote.
+- **m3 (water lien, reconnection, disputes), `edu-town-water-monument`. Applied in the checker's text.**
+  1. Line 10376: "The Town Clerk may file a notice of lien" → "The Town Clerk prepares and files a notice of lien". Source line 558: "shall be prepared and filed".
+  2. Line 10376: "with an administrative lien fee added;" → "with an administrative lien fee added, under the state laws for collecting general taxes, including the sale of property for taxes;". Source line 578.
+  3. Line 10375: "until everything owed is paid, and" → "until everything owed is paid (section 13.08.080 also lets the water be turned back on once the Finance Director approves payment arrangements), and". Source line 556.
+  4. Line 10375: "within ten (10) days of the notice to disconnect;" → "within ten (10) days of the notice to disconnect, unless the same dispute was raised and resolved before;". Source line 624.
+- **m4 (watering), `edu-watering-schedule-monument`. Applied, with one change to the bullet.**
+  1. Line 10389: "The section is part of the town's water code and speaks of the town's water system;" → "The water code defines the water system as "the Town water supply system" (section 13.04.010) and applies to the town's water system customers (section 13.04.170(A));". Sources: lines 62 and 388.
+  2. Line 10387: an Emergencies bullet added. Its wording differs from the checker's: it names four of 13.04.120(A)'s nine prohibited uses as examples ("among them watering lawns, trees, shrubs and gardens, washing vehicles (other than at commercial car washes), washing a building's exterior and hosing down driveways"). The checker's "and other outdoor uses" was dropped because item 9 (supply to other water suppliers) isn't an outdoor use. The rest is in the checker's text: the special exception from the Town Manager or Public Works Director, and notice on the website (13.04.120(D), line 314).
+  3. Citation line 5412: "section 13.04.110," → "sections 13.04.010, 13.04.110, 13.04.120, 13.04.170(A),".
+- **m5 (building and noise), `edu-building-permits-monument`, `edu-noise-monument`. Applied in the checker's text.** Sources: 15.04.010 (title 15 line 38), and 8.20.040(D) with the Light Industrial line of its table (8.20 file, lines 60 to 116).
+  1. Building, line 10402: "adopts no separate property maintenance code; the nuisance chapters reach a building's condition instead:" → "names no property maintenance code of its own (whether the regional building code's secondary codes include one isn't settled here); the nuisance chapters reach a building's condition:".
+  2. Building, line 10406: the 8.20.040(D) sentence added after the Saturday-hours sentence.
+  3. Noise, line 10494: the Construction bullet now opens with the Light Industrial limits (8.20.040(D)).
+- **m6 (household), `edu-household-definition-monument`. Applied in the checker's text.**
+  - Line 10415: "a household of relatives has no limit" → "a household of people related by blood or marriage has no limit in the definition (it doesn't mention adoption or foster care)".
+  - Line 10417: "A state-licensed group home ..." and the sex offender sentence, citing "(sections 18.04.130(A), 18.07.110)". Sources: 18.07 lines 305 and 379; 18.04 line 113.
+  - Citation lines 5432 and 5433: notes widened.
+- **m7 (ADU), `edu-accessory-dwelling-monument`. Applied in the checker's text.**
+  1. Line 10431: the 402(5)(a) and 402(17) sentence added after "(403(1))". Source: title 29, lines 37343 and 37413 on.
+  2. Line 10431: "next to a smaller main home" → "next to a main home under 1,500 square feet".
+  3. Line 10431: the compatibility rule now named "both as a judgment that isn't an objective standard (402(5)(a), (17)) and if it is applied more strictly ... (402(18)(a))".
+  4. Line 10423: "So town water for the unit runs through the main home's account, ..." → "Ask the Water Department how the unit's water is metered and billed; the town keeps every water account in the owner's name (see the town's entry on town water)."
+  5. Citation line 5437: "C.R.S. 29-35-402(5)(a), (9), (17), (18)(a), (b), (21)(a),".
+  6. Notes, drafting call (1): "402(5)'s definition ... isn't quoted:" → "402(5)(a) and (17) are stated (check round 1, m7);".
+- **m8 (nuisance), `edu-nuisance-monument`. Applied, with two changes.**
+  1. Line 10454: the cover standard is in the checker's text, with the code's "adequately covered" and "securely fenced" kept (8.08 line 57).
+  2. Line 10458: reasonable force with a warrant or in an emergency, and no compensation (8.04 lines 195 and 211).
+  3. Line 10460: the five-day appeal. Its citation reads "(section 2.36.535(A), (B))", not "(A)" alone, because the written notice filed with the Municipal Court comes from (B) (2.36 line 744).
+  4. Line 10462: the owner's copy of the application (2.36 line 1194).
+- **m9 (weeds and trash), `edu-weeds-monument`, `edu-trash-junk-monument`. Applied in the checker's text.**
+  1. Weeds, line 10471: 1.04.020 stated with "the whole or any part" and its condition, "so those duties may reach your tenant too, but they stay yours" (title 1 lines 31 and 59).
+  2. Weeds, line 10470: "cut back at least 12 feet ... curb" → "cut and removed to at least 12 feet ... curb, unless the right-of-way has been otherwise established" (8.28 line 93).
+  3. Weeds line 10473 and trash line 10485: "with unpaid costs a lien on the property" → "and unpaid costs can be made a lien on the property" (2.36 line 1431).
+  - Weeds drafting call (3): marked superseded.
+- **m10 (trash citation), applied as given.** Citation line 5449, a new Chapter 2.36 READ line.
+- **m11 (parking), `edu-parking-vehicles-monument`. Applied in the checker's text.**
+  1. Line 10503: ""may be used for the conduct of business or for living or housekeeping purposes" by no one," → "may not be used for business or for living or housekeeping purposes," (18.05 line 927).
+  2. Line 10501: "(section 8.12.050)." → "(section 8.12.050; its reference to Section 18.12.030 appears to mean the exceptions in section 8.12.030)." (8.12 line 106).
+  - Drafting calls (1) and (3): marked superseded.
+- **m12 (pets), `edu-pets-monument`. Applied in the checker's text.**
+  - Line 10513: the grandfather conditions (6.08.040, title 6 line 137).
+  - Line 10517: "no retail sale" (6.08.060(I), line 239).
+  - Citation line 5461: a new LEAD line for the county rules, which weren't read.
+- **m13 (marijuana), `edu-home-marijuana-grow-monument`. Applied in the checker's text.**
+  1. Line 10529: (J)(1)'s no-written-order rule (18.04 line 1140).
+  2. Line 10531: the ADU sentence ((A)(1), (C)(1); lines 1056 and 1072).
+  3. Line 10531: the state 12-plant sentence, worded as Colorado Springs' VERIFIED row with "for medical or recreational use" (18-18-406(3)(a)(II)(A), (B)).
+  4. Line 10533: the standard 31-15-401(1)(c) paragraph.
+  5. Citation lines 5463 and 5464: two new READ lines.
+  6. Drafting calls (3) and (5): marked superseded.
+- **m14 (corpus header), applied.** I appended a correction line to `~/local-corpus-build/CO/monument/SOURCES.txt`: the Municode read ran 04:39Z to 04:56Z UTC. The header line itself is unchanged.
+
+**Not done here (outside this round's files):**
+- The report's aside: Castle Rock's m5 wording for the old "utility transfers" sentence in about 20 VERIFIED local rows. It is a targeted fix for Claude Code to propose.
+- The drafting log's "770" in its Tax collection line.
+
+**For round 2:**
+1. S1: is the course clear and safe? It is: include water in the rent, or repay only the town's actual charges with no markup after the town's written answer. The question is whether "isn't settled by the code" should also say the town may read 13.04.170(G)'s second sentence ("No water from the water system may be used on or at any premises other than the water using property specified in the application") as reaching a separately metered ADU or a second unit.
+2. S2: does "A missed payment under an agreement can leave your tenant without water at once" overstate? The code says "shut off immediately". 13.08.100's hours, holiday and cold-weather limits apply to "disconnect utility service for nonpayment", and whether they also govern a default shut-off under 13.08.080 isn't said.
+3. m3(3): the row now states both 13.08.080's "or payment arrangements have been approved by the Finance Director" and 13.08.100(B)'s "shall not be reconnected unless and until all outstanding ... paid in full". Is stating both, without reconciling them, the right course?
+4. m4: are the four example uses a fair selection from 13.04.120(A)'s nine?
+5. m6: the title still says "Relatives". Should it read "People Related by Blood or Marriage", or is "Relatives" acceptable shorthand now that the body is exact?
+6. m8: does citing 2.36.535(A), (B) for the appeal sentence fit?
+7. m13: is "ask the town before allowing a tenant in an accessory dwelling unit to grow" the right course, given that (C)(1) excludes accessory buildings from a primary residence while an attached or internal ADU isn't a building of its own?
