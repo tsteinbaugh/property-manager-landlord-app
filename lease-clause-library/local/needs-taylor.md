@@ -816,6 +816,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** do it in the same Chrome session as the other state-hosted counties (item 48). If the regulations are on Municode, Claude Code reads them in your local Chrome (item 78 update); the parts needed are listed in places-CO.csv's next step and the decision log.
 - **Depends on it:** all of Kit Carson County (unincorporated).
 
+## 84. [Local law] Fruita city's code is on Municode (2026-12-14)
+- **Blocked:** every link on the city's site (fruita.org) to the Fruita Municipal Code points to Municode (library.municode.com/co/fruita, which the city says codifies ordinances "through May 19, 2026"), which wasn't requested (the known Cloudflare block). The city's site answered every request (83, plus 12 to Mesa County's site to find the city's official link; no refusal); nothing was worked around. The city posts its Land Use Code (Title 17) chapter by chapter and its ordinances since 2020 itself, and its code compliance pages quote many code sections in full.
+- **Drafted anyway:** 11 rows from the city's pages, the posted Land Use Code chapters, ordinances, the fee schedule and forms (decision log, "Fruita city: drafting"):
+  - taxes on rent (the city's sales tax, collected by the state; its own 6 percent lodging tax); short-term rentals (owner's permit, local contact, 65-permit cap downtown); accessory dwelling units (section 17.05.100(D), with the state ADU law conditionally)
+  - city sewer and trash billing (the owner stays responsible; tell the city when tenants change); weeds; junk and nuisances (Chapter 9.11 as Ordinance 2020-02 amended it); sidewalk snow; trash service; trailers, RVs and unplated vehicles; pets and barking; permits and building codes (Ordinance 2025-12)
+- **Needed from Municode:** Chapter 1.28 (general penalty and enforcement); Chapter 3.12 (sales tax) and the lodging tax chapter; Chapter 5.04 (business licenses); the animal chapter and Chapter 9.02 (noise); Chapters 8.04, 8.08, 8.15, 9.11 (section 9.11.030's list), 12.12 and 12.16, and section 9.01.029, to confirm the city pages' quotations are current; the sewer, irrigation and solid waste billing chapters and any certification ordinance; Title 15 as codified. These are every Municode LEAD line in the Fruita rows.
+- **Recommendation:** fold this into the item 38 ask (Municode still refuses Chrome, item 78). The rows quote the code where the city's own pages and posted ordinances quote it, so they can close on the city's sources if the checkers agree.
+- **Depends on it:** the lodging tax chapter's own day count (the city's page says 28 days, its return form 30), confirming the quoted sections are current, the general penalty as codified, and any pet license or animal number rule.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
