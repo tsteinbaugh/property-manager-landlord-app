@@ -762,6 +762,10 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** fold this into the item 38 ask (after the Chrome update in item 68).
 - **Depends on it:** settling the rental license's terms (one license per property or per unit) and penalties, the long-stay tax question, and the other subjects (noise, weeds, snow, animals, parking, household) that only the code covers; the ADU, stormwater and permits rows can close on the city's own documents if the checkers agree.
 
+## 78. [Local law] Municode still refuses Chrome after the update to 159 (2026-12-14)
+- Taylor updated Chrome to 159.0.8154.58 (apt) and relaunched. Retried library.municode.com/co/parker/codes/municipal_code in Chrome: the same page, "Access blocked. Your browser version can't access this site. Please update your browser to the latest version and try again." One page only; nothing clicked or worked around. So the browser version isn't the cause, and item 38's update route is closed.
+- **Recommendation:** no more Chrome retries for now. The rows keep closing on each place's own documents where the checkers agree; the rest wait. At wrap-up, decide between asking Municode support (the page's own "contact support" line) and downloads by hand for the places that need the code most (Parker, Castle Rock). **Depends on it:** items 36, 38-67, 69-73, 75-77.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
