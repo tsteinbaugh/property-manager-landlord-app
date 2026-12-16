@@ -287,7 +287,7 @@ describe("income routes", () => {
   });
 
 
-  it("soft-deletes an income row — the row survives, hidden from the default list", async () => {
+  it("voids a payment with a reason instead of deleting it", async () => {
     const income = await prisma.income.create({
       data: {
         userId: property.userId,
@@ -299,39 +299,21 @@ describe("income routes", () => {
       },
     });
 
-    const res = await request(app).delete(`/api/income/${income.id}`);
-    expect(res.status).toBe(204);
+    expect((await request(app).delete(`/api/income/${income.id}`)).status).toBe(404);
+    expect((await request(app).post(`/api/income/${income.id}/void`).send({})).status).toBe(400);
+    const res = await request(app).post(`/api/income/${income.id}/void`).send({ reason: "Entered twice" });
+    expect(res.status).toBe(200);
+    expect((await request(app).post(`/api/income/${income.id}/void`).send({ reason: "Again" })).status).toBe(409);
+    expect((await request(app).put(`/api/income/${income.id}`).send({ amount: 5 })).status).toBe(409);
+    expect((await request(app).post(`/api/income/${income.id}/restore`)).status).toBe(404);
 
     const check = await prisma.income.findUnique({ where: { id: income.id } });
     expect(check).not.toBeNull();
-    expect(check.deleted).toBe(true);
+    expect(check).toMatchObject({ deleted: true, voidReason: "Entered twice" });
 
     const listRes = await request(app).get("/api/income").query({ propertyId: property.id });
     expect(listRes.body).toEqual([]);
-  });
-
-  it("lists deleted income with ?deleted=true, restores it via POST /:id/restore", async () => {
-    const income = await prisma.income.create({
-      data: {
-        userId: property.userId,
-        entityId: entity.id,
-        propertyId: property.id,
-        category: "RENT",
-        amount: "1800.00",
-        date: new Date("2026-09-01"),
-      },
-    });
-    await request(app).delete(`/api/income/${income.id}`);
-
-    const deletedOnly = await request(app).get("/api/income").query({ propertyId: property.id, deleted: "true" });
-    expect(deletedOnly.body.map((i) => i.id)).toEqual([income.id]);
-
-    const restoreRes = await request(app).post(`/api/income/${income.id}/restore`);
-    expect(restoreRes.status).toBe(200);
-    expect(restoreRes.body.deleted).toBe(false);
-
-    const restoreAgain = await request(app).post(`/api/income/${income.id}/restore`);
-    expect(restoreAgain.status).toBe(400);
+    expect((await request(app).get("/api/income").query({ propertyId: property.id, voided: "true" })).body.map((i) => i.id)).toEqual([income.id]);
   });
 
   describe("income documents (R2)", () => {

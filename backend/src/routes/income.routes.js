@@ -5,6 +5,7 @@ const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
 const { paymentMethodFields } = require("../lib/paymentMethods");
+const { voidWithPayment, receiptLock } = require("../lib/receipts");
 
 // A payment on a lease whose move-out settlement is closed is part of the
 // frozen record: never edited or removed; a correcting entry is added instead
@@ -82,16 +83,15 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
   });
 
   router.get("/", async (req, res) => {
-    const { propertyId, leaseId, deleted } = req.query;
+    const { propertyId, leaseId, voided } = req.query;
 
-    // `deleted` — same 3-mode convention as tenants/leases (absent = active, "true" = only
-    // deleted, "all" = both).
+    // Voided payments only with ?voided=true: the Ledger shows them, uncounted.
     const incomes = await prisma.income.findMany({
       where: {
         userId: req.currentUser.id,
         ...(propertyId ? { propertyId } : {}),
         ...(leaseId ? { leaseId } : {}),
-        ...(deleted === "all" ? {} : { deleted: deleted === "true" }),
+        ...(voided === "true" ? { voidedAt: { not: null } } : { deleted: false }),
       },
       include: { allocations: true },
       orderBy: { date: "desc" },
@@ -122,45 +122,34 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
     if (!existing) {
       return res.status(404).json({ error: "Income not found" });
     }
+    if (existing.voidedAt) return res.status(409).json({ error: "A voided payment can't be changed." });
     if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
+    const data = pickAssignableFields(req.body);
+    const locked = await receiptLock({ incomeId: existing.id }, existing, data, ["category", "amount", "date", "paidBy", "method"]);
+    if (locked) return res.status(409).json({ error: locked });
 
-    const income = await prisma.income.update({
-      where: { id: req.params.id },
-      data: pickAssignableFields(req.body),
-    });
+    const income = await prisma.income.update({ where: { id: req.params.id }, data });
 
     res.json(income);
   });
 
-  router.delete("/:id", async (req, res) => {
+  // A payment is voided, never deleted (Taylor, 2026-12-15): kept with why, not
+  // counted anywhere, its receipt voided with it and the tenants told.
+  router.post("/:id/void", async (req, res) => {
     const existing = await findOwnedIncome(req.params.id, req.currentUser.id);
     if (!existing) {
       return res.status(404).json({ error: "Income not found" });
     }
     if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
+    const reason = String(req.body?.reason || "").trim().slice(0, 500);
+    if (!reason) return res.status(400).json({ error: "Say why the payment is void." });
 
-    // Soft delete — see tenants.routes.js's DELETE handler for the full reasoning.
-    await prisma.income.update({ where: { id: req.params.id }, data: { deleted: true, deletedAt: new Date() } });
+    const now = new Date();
+    const marked = await prisma.income.updateMany({ where: { id: existing.id, deleted: false }, data: { voidedAt: now, voidReason: reason, deleted: true, deletedAt: now } });
+    if (!marked.count) return res.status(409).json({ error: "This payment is already void." });
+    await voidWithPayment(await prisma.paymentReceipt.findMany({ where: { incomeId: existing.id } }), reason);
 
-    res.status(204).send();
-  });
-
-  router.post("/:id/restore", async (req, res) => {
-    const existing = await findOwnedIncome(req.params.id, req.currentUser.id);
-    if (!existing) {
-      return res.status(404).json({ error: "Income not found" });
-    }
-    if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
-    if (!existing.deleted) {
-      return res.status(400).json({ error: "Income is not deleted" });
-    }
-
-    const income = await prisma.income.update({
-      where: { id: req.params.id },
-      data: { deleted: false, deletedAt: null },
-    });
-
-    res.json(income);
+    res.json(await prisma.income.findUnique({ where: { id: existing.id } }));
   });
 
   // Receipts / proof of payment — same presigned-URL R2 pattern as lease and

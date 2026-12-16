@@ -19,6 +19,7 @@ const createFormalNoticesRoutes = require("./routes/formalNotices.routes");
 const createVisitsRoutes = require("./routes/visits.routes");
 const createPropertyDocumentsRoutes = require("./routes/propertyDocuments.routes");
 const createIncomeRoutes = require("./routes/income.routes");
+const createReceiptsRoutes = require("./routes/receipts.routes");
 const createExpensesRoutes = require("./routes/expenses.routes");
 const depositsRoutes = require("./routes/deposits.routes");
 const occupantsRoutes = require("./routes/occupants.routes");
@@ -94,6 +95,7 @@ function createApp(overrides = {}) {
   app.use("/api/leases/:leaseId/visits", createVisitsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases", createLeasesRoutes({ r2: overrides.r2 }));
   app.use("/api/income", createIncomeRoutes({ r2: overrides.r2 }));
+  app.use("/api/receipts", createReceiptsRoutes({ r2: overrides.r2 }));
   app.use("/api/expenses", createExpensesRoutes({ r2: overrides.r2 }));
   app.use("/api/deposits", depositsRoutes);
   app.use("/api/occupants", occupantsRoutes);

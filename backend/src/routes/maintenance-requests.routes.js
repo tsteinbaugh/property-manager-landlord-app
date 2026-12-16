@@ -343,7 +343,7 @@ router.delete("/:id/tenant-charge", async (req, res) => {
   const request = await findOwnedRequest(req.params.id, req.currentUser.id);
   if (!request || request.deleted) return res.status(404).json({ error: "Maintenance request not found" });
   if (!request.chargeLeaseId) return res.status(404).json({ error: "This repair isn't charged to anyone." });
-  if (await prisma.income.count({ where: { maintenanceRequestId: request.id, deleted: false } })) return res.status(409).json({ error: "Payments are recorded toward this charge. Delete them first (under Finances) to remove it." });
+  if (await prisma.income.count({ where: { maintenanceRequestId: request.id, deleted: false } })) return res.status(409).json({ error: "Payments are recorded toward this charge. Void them first (under Finances) to remove it." });
   if (await settlementClosed(request.chargeLeaseId)) return res.status(409).json({ error: "That lease's move-out settlement is closed." });
   await prisma.maintenanceRequest.update({ where: { id: request.id }, data: { chargeLeaseId: null, chargeAmount: null, chargedOn: null } });
   await sendRequest(res, request.id);

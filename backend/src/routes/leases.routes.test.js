@@ -2856,7 +2856,7 @@ describe("leases routes", () => {
       expect((await request(app).put(`/api/deposits/${deposit.id}`).send({ storageMethod: "x" })).status).toBe(409);
       const rent = await prisma.income.findFirst({ where: { leaseId: lease.id } });
       expect((await request(app).put(`/api/income/${rent.id}`).send({ amount: 1 })).status).toBe(409);
-      expect((await request(app).delete(`/api/income/${rent.id}`)).status).toBe(409);
+      expect((await request(app).post(`/api/income/${rent.id}/void`).send({ reason: "x" })).status).toBe(409);
       expect((await request(app).post(`/api/leases/${lease.id}/late-fee-waivers`).send({ period: "2020-02-01" })).status).toBe(409);
 
       // Additions still go in, beside the saved figures.
@@ -2891,9 +2891,9 @@ describe("leases routes", () => {
       expect((await request(app).get(`/api/leases/${next.id}`)).body.rentOverlaps).toEqual([]);
     });
 
-    it("a deleted payment no longer counts as paid in Rent Tracker", async () => {
+    it("a voided payment no longer counts as paid in Rent Tracker", async () => {
       const inc = await paid("2020-01-01");
-      await request(app).delete(`/api/income/${inc.id}`);
+      await request(app).post(`/api/income/${inc.id}/void`).send({ reason: "The check bounced" });
       const rows = (await request(app).get(`/api/leases/${lease.id}/rent-tracker`)).body;
       expect(rows[0].collectedRent).toBe(0);
     });

@@ -314,8 +314,12 @@ describe("deposits routes", () => {
       },
     });
 
-    const res = await request(app).delete(`/api/deposits/${deposit.id}`);
-    expect(res.status).toBe(204);
+    expect((await request(app).delete(`/api/deposits/${deposit.id}`)).status).toBe(404);
+    expect((await request(app).post(`/api/deposits/${deposit.id}/void`).send({})).status).toBe(400);
+    const res = await request(app).post(`/api/deposits/${deposit.id}/void`).send({ reason: "Wrong amount" });
+    expect(res.status).toBe(200);
+    const kept = await request(app).get(`/api/deposits/voided?leaseId=${deposit.leaseId}`);
+    expect(kept.body).toEqual([expect.objectContaining({ reason: "Wrong amount", type: deposit.type, record: expect.objectContaining({ id: deposit.id }) })]);
 
     const check = await prisma.deposit.findUnique({ where: { id: deposit.id } });
     expect(check).toBeNull();

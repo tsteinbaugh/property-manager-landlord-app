@@ -1,4 +1,6 @@
 import PaymentMethodField from "../components/PaymentMethodField";
+import PaymentReceipts from "../components/PaymentReceipts";
+import VoidForm from "../components/VoidForm";
 import { paymentMethodLabel } from "../lib/paymentMethods";
 import { useEffect, useRef, useState } from "react";
 import { LandlordNeedsAttention } from "../components/NeedsAttention";
@@ -26,7 +28,7 @@ import LeaseCard, { CardFrame, blankOn, LEASE_TYPE_LABELS, STATUS_LABELS, cardLe
 import { PLACED_BLANKS, SECTIONS, otherCard } from "../components/leaseLayout";
 import { useFactCatalog } from "../components/FactQuestions";
 import { DepositsDue, FirstMonthSection, NoticesSection, RentPaymentSection } from "../components/LeaseTermsSections";
-import { formatDay } from "../lib/dates";
+import { formatDay, formatLocalDay } from "../lib/dates";
 import { ReadOnly, SectionedLayout, scrollToId as scrollTo } from "../components/PageSections";
 
 // The lease page (layout redo, Taylor, 2026-11-28): a summary card, a menu of
@@ -83,6 +85,7 @@ export default function LeaseDetailPage() {
   const [pdfWarnings, setPdfWarnings] = useState([]);
 
   const [deposits, setDeposits] = useState([]);
+  const [voidedDeposits, setVoidedDeposits] = useState([]);
   const [occupants, setOccupants] = useState([]);
   const [pets, setPets] = useState([]);
   const [vehicles, setVehicles] = useState([]);
@@ -101,7 +104,7 @@ export default function LeaseDetailPage() {
     setLoading(true);
     try {
       const data = await api.get(`/api/leases/${id}`);
-      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData, addendaData, basicsData, questionData, noticeData] = await Promise.all([
+      const [tenants, depositData, occupantData, petData, vehicleData, applies, inspectionData, addendaData, basicsData, questionData, noticeData, voidedData] = await Promise.all([
         api.get(`/api/tenants?propertyId=${data.propertyId}`),
         api.get(`/api/deposits?leaseId=${id}`),
         api.get(`/api/occupants?leaseId=${id}`),
@@ -113,11 +116,13 @@ export default function LeaseDetailPage() {
         api.get(`/api/leases/${id}/basics`).catch(() => null),
         api.get(`/api/leases/${id}/charge-questions`).catch(() => []),
         api.get(`/api/leases/${id}/tenant-notices`).catch(() => ({ notices: [] })),
+        api.get(`/api/deposits/voided?leaseId=${id}`).catch(() => []),
       ]);
       setLease(data);
       setApplicability(applies);
       setPropertyTenants(tenants);
       setDeposits(depositData);
+      setVoidedDeposits(voidedData);
       setOccupants(occupantData);
       setPets(petData);
       setVehicles(vehicleData);
@@ -389,8 +394,8 @@ export default function LeaseDetailPage() {
             <h3 className="text-base font-semibold text-stone-900">Deposits held</h3>
             {lease.moveOut && <DepositReturnLine leaseId={id} reload={lease} />}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} type="SECURITY" label="Security deposit" deposit={deposits.find((d) => d.type === "SECURITY") || null} onChange={load} />
-              <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} type="PET" label="Pet deposit" deposit={deposits.find((d) => d.type === "PET") || null} onChange={load} />
+              <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} voided={voidedDeposits.filter((d) => d.type === "SECURITY")} type="SECURITY" label="Security deposit" deposit={deposits.find((d) => d.type === "SECURITY") || null} onChange={load} />
+              <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} voided={voidedDeposits.filter((d) => d.type === "PET")} type="PET" label="Pet deposit" deposit={deposits.find((d) => d.type === "PET") || null} onChange={load} />
             </div>
           </div>
         );
@@ -849,12 +854,14 @@ function RentOverlap({ lease, overlap, onDone }) {
   );
 }
 
-function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed }) {
+function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, moveOut, closed }) {
   const api = useApi();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(deposit ? depositToForm(deposit) : EMPTY_DEPOSIT_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [showReceipt, setShowReceipt] = useState(false);
+  const [voiding, setVoiding] = useState(false);
   const [deductionForm, setDeductionForm] = useState({ description: "", amount: "" });
 
   function startEditing() {
@@ -884,16 +891,6 @@ function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed 
       setError(err.message);
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function handleDelete() {
-    if (!confirm(`Delete the ${label.toLowerCase()}? This can't be undone.`)) return;
-    try {
-      await api.del(`/api/deposits/${deposit.id}`);
-      onChange();
-    } catch (err) {
-      setError(err.message);
     }
   }
 
@@ -927,19 +924,42 @@ function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed 
     <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
       <div className="flex items-center justify-between">
         <h3 className="font-medium text-stone-900">{label}</h3>
-        {!editing && deposit && !closed && (
+        {!editing && deposit && (
           <div className="flex gap-3 text-sm">
-            <button onClick={startEditing} className="text-emerald-700 hover:underline">
-              Edit
+            <button onClick={() => setShowReceipt(!showReceipt)} className="text-stone-500 hover:underline">
+              Receipt
             </button>
-            <button onClick={handleDelete} className="text-red-600 hover:underline">
-              Delete
-            </button>
+            {!closed && (
+              <>
+                <button onClick={startEditing} className="text-emerald-700 hover:underline">
+                  Edit
+                </button>
+                <button onClick={() => setVoiding(!voiding)} className="text-red-600 hover:underline">
+                  Void
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
 
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+
+      {voiding && deposit && (
+        <div className="mt-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+          <VoidForm
+            help="The record is kept here marked void, with its deductions, and no longer counts. If a receipt was given, it's voided too and the tenants are e-mailed this reason."
+            button={`Void the ${label.toLowerCase()}`}
+            onVoid={async (reason) => {
+              await api.post(`/api/deposits/${deposit.id}/void`, { reason });
+              setVoiding(false);
+              setShowReceipt(false);
+              onChange();
+            }}
+            onCancel={() => setVoiding(false)}
+          />
+        </div>
+      )}
 
       {!deposit && !editing && (
         <div className="mt-2">
@@ -1055,6 +1075,10 @@ function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed 
               value={deposit.returnedDate ? formatDay(deposit.returnedDate) : null}
             />
 
+            {showReceipt && <div className="pt-2">
+              <PaymentReceipts api={api} payment={{ depositId: deposit.id }} current={{ amount: deposit.amountHeld, paidOn: deposit.dateReceived.slice(0, 10), paidBy: deposit.paidBy }} />
+            </div>}
+
             <div className="pt-2">
               <p className="text-xs font-semibold text-stone-500">Deductions</p>
               {deposit.deductions.length === 0 ? (
@@ -1109,6 +1133,21 @@ function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed 
           </div>
         )
       )}
+
+      {voided.map((v) => (
+        <div key={v.id} className="mt-3 space-y-2 border-t border-stone-200 pt-3 text-sm text-stone-500">
+          <p>
+            <span className="line-through">
+              {money(v.record.amountHeld)} received {formatDay(v.record.dateReceived)}
+            </span>
+            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Void</span>
+          </p>
+          <p className="text-xs">
+            Voided {formatLocalDay(v.voidedAt)}: {v.reason}
+          </p>
+          <PaymentReceipts api={api} payment={{ voidedDepositId: v.id }} readOnly />
+        </div>
+      ))}
     </div>
   );
 }

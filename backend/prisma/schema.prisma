@@ -529,8 +529,10 @@ model Lease {
   emailNotices       Boolean?
   rentRemindersOff   Boolean             @default(false)
 
-  sentNotices SentNotice[]
-  visits      Visit[]
+  sentNotices     SentNotice[]
+  paymentReceipts PaymentReceipt[]
+  voidedDeposits  VoidedDeposit[]
+  visits          Visit[]
 
   @@index([userId])
   @@index([propertyId])
@@ -936,14 +938,21 @@ model Income {
   deleted   Boolean   @default(false)
   deletedAt DateTime?
 
+  // Voided, never deleted (Taylor, 2026-12-15): the payment didn't go through or
+  // was recorded wrong. Kept in the Ledger with why; `deleted` is set too, so
+  // nothing counts it. Rows deleted before this have no voidedAt.
+  voidedAt   DateTime?
+  voidReason String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  entity      Entity             @relation(fields: [entityId], references: [id])
-  property    Property           @relation(fields: [propertyId], references: [id])
-  lease       Lease?             @relation(fields: [leaseId], references: [id])
-  documents   IncomeDocument[]
-  allocations IncomeAllocation[]
+  entity          Entity             @relation(fields: [entityId], references: [id])
+  property        Property           @relation(fields: [propertyId], references: [id])
+  lease           Lease?             @relation(fields: [leaseId], references: [id])
+  documents       IncomeDocument[]
+  allocations     IncomeAllocation[]
+  paymentReceipts PaymentReceipt[]
 
   // A payment toward a move-out settlement's balance (or a correcting entry,
   // which may be negative) beyond rent and late fees (Taylor, 2026-12-01).
@@ -1144,10 +1153,11 @@ model Deposit {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  entity     Entity             @relation(fields: [entityId], references: [id])
-  property   Property           @relation(fields: [propertyId], references: [id])
-  lease      Lease              @relation(fields: [leaseId], references: [id])
-  deductions DepositDeduction[]
+  entity          Entity             @relation(fields: [entityId], references: [id])
+  property        Property           @relation(fields: [propertyId], references: [id])
+  lease           Lease              @relation(fields: [leaseId], references: [id])
+  deductions      DepositDeduction[]
+  paymentReceipts PaymentReceipt[]
 
   @@unique([leaseId, type])
   @@index([userId])
@@ -2616,4 +2626,61 @@ model VisitResponse {
 
   @@index([visitId])
   @@index([tenantId])
+}
+
+// A receipt the landlord gave a tenant for a payment or a deposit (Notifications
+// part 6, 2026-12-15; lib/receipts.js). Made only when the landlord prints or
+// sends it, then kept as it was: a corrected payment gets a new receipt.
+model PaymentReceipt {
+  id             String    @id @default(cuid())
+  userId         String
+  leaseId        String
+  incomeId       String?
+  depositId      String?
+  // Counts up for each landlord.
+  number         Int
+  // PRINT (signed and handed over) or SEND (e-mailed).
+  how            String
+  // The text exactly as given, and the payment it was made from.
+  text           Json
+  payment        Json
+  pdfKey         String?
+  // [{ tenantId, name, email, deliveryId }] when sent.
+  sentTo         Json      @default("[]")
+  // The signed paper copy, scanned.
+  signedKey      String?
+  signedFileName String?
+  signedAt       DateTime?
+  // Voided (the payment didn't go through, or was recorded wrong): kept, with why
+  // and who was told, as sentTo.
+  voidedAt       DateTime?
+  voidReason     String?
+  voidSentTo     Json      @default("[]")
+  createdAt      DateTime  @default(now())
+
+  lease   Lease    @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  income  Income?  @relation(fields: [incomeId], references: [id], onDelete: SetNull)
+  deposit Deposit? @relation(fields: [depositId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, number])
+  @@index([leaseId])
+  @@index([incomeId])
+  @@index([depositId])
+}
+
+// A deposit record the landlord voided (2026-12-15): the deposit as it was, kept
+// here so nothing counts it and a right one can be added in its place.
+model VoidedDeposit {
+  id         String   @id @default(cuid())
+  userId     String
+  leaseId    String
+  type       String
+  record     Json
+  receiptIds Json     @default("[]")
+  reason     String
+  voidedAt   DateTime @default(now())
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  @@index([leaseId])
 }

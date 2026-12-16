@@ -5,10 +5,12 @@ import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { PageHeader } from "../components/PageSections";
 import ReceiptsPanel from "../components/ReceiptsPanel";
+import PaymentReceipts from "../components/PaymentReceipts";
+import VoidForm from "../components/VoidForm";
 import RentTrackerSection from "../components/RentTrackerSection";
 import { categoryLabel, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from "../lib/financeLabels";
 import BackLink from "../components/BackLink";
-import { formatDay } from "../lib/dates";
+import { formatLocalDay, formatDay } from "../lib/dates";
 
 function money(amount) {
   return `$${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -31,7 +33,7 @@ export default function PropertyLedgerPage() {
   const [highlightIncomeId, setHighlightIncomeId] = useState(null);
 
   const [kindFilter, setKindFilter] = useState("all");
-  // Deleted income/expense rows are hidden by default — this is the "dig and view" toggle,
+  // Deleted expense rows are hidden by default — this is the "dig and view" toggle,
   // mirroring PropertiesPage's showArchived pattern. Kept as a separate fetch/list rather
   // than folded into `entries` above, since the running balance must stay computed from only
   // the real (non-deleted) ledger — a deleted row shouldn't count toward it.
@@ -41,6 +43,7 @@ export default function PropertyLedgerPage() {
   const [formKind, setFormKind] = useState(null); // "income" | "expense" | null
   const [form, setForm] = useState(EMPTY_INCOME_FORM);
   const [editingEntry, setEditingEntry] = useState(null); // { kind, id }
+  const [voidingId, setVoidingId] = useState(null);
   const [expandedKey, setExpandedKey] = useState(null); // `${kind}-${id}`
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
@@ -53,16 +56,17 @@ export default function PropertyLedgerPage() {
   async function load() {
     setLoading(true);
     try {
-      const [propertyData, incomeData, expenseData, leaseData, repairData] = await Promise.all([
+      const [propertyData, incomeData, expenseData, leaseData, repairData, voidedData] = await Promise.all([
         api.get(`/api/properties/${id}`),
         api.get(`/api/income?propertyId=${id}`),
         api.get(`/api/expenses?propertyId=${id}`),
         api.get(`/api/leases?propertyId=${id}`),
         api.get(`/api/maintenance-requests?propertyId=${id}&deleted=all`).catch(() => []),
+        api.get(`/api/income?propertyId=${id}&voided=true`),
       ]);
       setRepairs(repairData);
       setProperty(propertyData);
-      setIncomes(incomeData);
+      setIncomes([...incomeData, ...voidedData]);
       setExpenses(expenseData);
       setLeases(leaseData);
       setError(null);
@@ -81,15 +85,10 @@ export default function PropertyLedgerPage() {
   async function loadDeleted() {
     setLoadingDeleted(true);
     try {
-      const [deletedIncome, deletedExpenses] = await Promise.all([
-        api.get(`/api/income?propertyId=${id}&deleted=true`),
-        api.get(`/api/expenses?propertyId=${id}&deleted=true`),
-      ]);
       setDeletedEntries(
-        [
-          ...deletedIncome.map((i) => ({ ...i, kind: "income" })),
-          ...deletedExpenses.map((e) => ({ ...e, kind: "expense" })),
-        ].sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt)),
+        (await api.get(`/api/expenses?propertyId=${id}&deleted=true`))
+          .map((e) => ({ ...e, kind: "expense" }))
+          .sort((x, y) => new Date(y.deletedAt) - new Date(x.deletedAt)),
       );
       setError(null);
     } catch (err) {
@@ -107,8 +106,7 @@ export default function PropertyLedgerPage() {
 
   async function handleRestore(entry) {
     try {
-      const base = entry.kind === "income" ? "/api/income" : "/api/expenses";
-      await api.post(`${base}/${entry.id}/restore`);
+      await api.post(`/api/expenses/${entry.id}/restore`);
       await loadDeleted();
       await load();
     } catch (err) {
@@ -141,12 +139,12 @@ export default function PropertyLedgerPage() {
   // filtered down to just income or just expenses.
   let runningBalance = 0;
   for (const entry of entries) {
-    runningBalance += entry.kind === "income" ? Number(entry.amount) : -Number(entry.amount);
+    if (!entry.voidedAt) runningBalance += entry.kind === "income" ? Number(entry.amount) : -Number(entry.amount);
     entry.balance = runningBalance;
   }
   entries.reverse();
 
-  const totalIncome = entries.filter((e) => e.kind === "income").reduce((sum, e) => sum + Number(e.amount), 0);
+  const totalIncome = entries.filter((e) => e.kind === "income" && !e.voidedAt).reduce((sum, e) => sum + Number(e.amount), 0);
   const totalExpenses = entries.filter((e) => e.kind === "expense").reduce((sum, e) => sum + Number(e.amount), 0);
 
   const visibleEntries = entries.filter((e) => kindFilter === "all" || e.kind === kindFilter);
@@ -218,12 +216,11 @@ export default function PropertyLedgerPage() {
     }
   }
 
+  // Expenses only: a payment is voided, never deleted (Taylor, 2026-12-15).
   async function handleDelete(entry) {
-    const label = entry.kind === "income" ? "income" : "expense";
-    if (!confirm(`Delete this ${label} record? It'll be hidden but recoverable via the "Deleted" filter.`)) return;
+    if (!confirm(`Delete this expense record? It'll be hidden but recoverable under "Deleted expenses".`)) return;
     try {
-      const base = entry.kind === "income" ? "/api/income" : "/api/expenses";
-      await api.del(`${base}/${entry.id}`);
+      await api.del(`/api/expenses/${entry.id}`);
       load();
     } catch (err) {
       setError(err.message);
@@ -272,7 +269,7 @@ export default function PropertyLedgerPage() {
             onClick={toggleShowDeleted}
             className="mb-2 whitespace-nowrap text-sm font-medium text-stone-500 hover:text-stone-700 hover:underline"
           >
-            {showDeleted ? "← Back to ledger" : "View deleted"}
+            {showDeleted ? "← Back to ledger" : "Deleted expenses"}
           </button>
         )}
       </div>
@@ -280,13 +277,13 @@ export default function PropertyLedgerPage() {
       {tab === "ledger" && showDeleted ? (
         <div className="space-y-3">
           <p className="text-sm text-stone-500">
-            Deleted income/expense records — hidden from the ledger and its totals, still fully recoverable.
+            Deleted expenses, hidden from the ledger and its totals. You can restore them.
           </p>
           {loadingDeleted ? (
             <p className="text-sm text-stone-500">Loading...</p>
           ) : deletedEntries.length === 0 ? (
             <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">
-              No deleted records.
+              No deleted expenses.
             </p>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
@@ -554,7 +551,15 @@ export default function PropertyLedgerPage() {
                             {formatDay(entry.date)}
                           </td>
                           <td className="px-2 py-2 sm:px-4 text-stone-700">
-                            <span className="whitespace-nowrap">{categoryLabel(entry.category)}</span>
+                            <span className={`whitespace-nowrap ${entry.voidedAt ? "line-through" : ""}`}>{categoryLabel(entry.category)}</span>
+                            {entry.voidedAt && (
+                              <>
+                                <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Void</span>
+                                <span className="block text-xs text-stone-500">
+                                  Voided {formatLocalDay(entry.voidedAt)}: {entry.voidReason}
+                                </span>
+                              </>
+                            )}
                             {/* On a phone the date and details sit under the category. */}
                             <span className="block text-xs text-stone-500 sm:hidden">
                               {formatDay(entry.date)}
@@ -578,7 +583,7 @@ export default function PropertyLedgerPage() {
                             {[entry.payee, entry.kind === "income" ? paymentMethodLabel(entry) : entry.method, entry.notes, entry.maintenanceRequestId ? `For: ${repairLabel(entry.maintenanceRequestId)}` : null].filter(Boolean).join(" · ")}
                           </td>
                           <td
-                            className={`whitespace-nowrap px-2 py-2 sm:px-4 text-right font-medium ${entry.kind === "income" ? "text-emerald-700" : "text-red-700"}`}
+                            className={`whitespace-nowrap px-2 py-2 sm:px-4 text-right font-medium ${entry.voidedAt ? "text-stone-400 line-through" : entry.kind === "income" ? "text-emerald-700" : "text-red-700"}`}
                           >
                             {entry.kind === "income" ? "+" : "-"}
                             {money(entry.amount)}
@@ -592,25 +597,56 @@ export default function PropertyLedgerPage() {
                                 onClick={() => setExpandedKey(expandedKey === key ? null : key)}
                                 className="text-stone-500 hover:underline"
                               >
-                                Receipts
+                                {entry.kind === "income" ? "Receipt" : "Receipts"}
                               </button>
-                              <button onClick={() => openEditForm(entry)} className="text-emerald-700 hover:underline">
-                                Edit
-                              </button>
-                              <button onClick={() => handleDelete(entry)} className="text-red-600 hover:underline">
-                                Delete
-                              </button>
+                              {!entry.voidedAt && (
+                                <>
+                                  <button onClick={() => openEditForm(entry)} className="text-emerald-700 hover:underline">
+                                    Edit
+                                  </button>
+                                  {entry.kind === "income" ? (
+                                    <button onClick={() => setVoidingId(voidingId === entry.id ? null : entry.id)} className="text-red-600 hover:underline">
+                                      Void
+                                    </button>
+                                  ) : (
+                                    <button onClick={() => handleDelete(entry)} className="text-red-600 hover:underline">
+                                      Delete
+                                    </button>
+                                  )}
+                                </>
+                              )}
                             </div>
                           </td>
                         </tr>
+                        {voidingId === entry.id && !entry.voidedAt && (
+                          <tr className="border-b border-stone-100 bg-stone-50 last:border-0">
+                            <td colSpan={6} className="px-4 py-3">
+                              <VoidForm
+                                help="The payment stays here marked void and no longer counts. If a receipt was given, it's voided too and the tenants are e-mailed this reason."
+                                button="Void the payment"
+                                onVoid={async (reason) => {
+                                  await api.post(`/api/income/${entry.id}/void`, { reason });
+                                  setVoidingId(null);
+                                  load();
+                                }}
+                                onCancel={() => setVoidingId(null)}
+                              />
+                            </td>
+                          </tr>
+                        )}
                         {expandedKey === key && (
                           <tr className="border-b border-stone-100 bg-stone-50 last:border-0">
                             <td colSpan={6} className="px-4 py-3">
+                              {entry.kind === "income" && entry.leaseId && Number(entry.amount) > 0 && (
+                                <PaymentReceipts api={api} readOnly={Boolean(entry.voidedAt)} payment={{ incomeId: entry.id }} current={{ amount: entry.amount, paidOn: entry.date.slice(0, 10), paidBy: entry.paidBy }} />
+                              )}
+                              {entry.kind === "income" && !entry.leaseId && <p className="text-sm text-stone-500">To make a receipt, the payment needs a lease.</p>}
                               <ReceiptsPanel
                                 api={api}
                                 basePath={
                                   entry.kind === "income" ? `/api/income/${entry.id}` : `/api/expenses/${entry.id}`
                                 }
+                                noun={entry.kind === "income" ? "file" : "receipt"}
                               />
                             </td>
                           </tr>
