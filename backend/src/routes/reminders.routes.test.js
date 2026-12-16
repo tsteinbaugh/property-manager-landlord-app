@@ -26,7 +26,9 @@ async function resetDatabase() {
   await prisma.tenantDocument.deleteMany();
   await prisma.flooringSpec.deleteMany();
   await prisma.maintenanceSchedule.deleteMany();
+  await prisma.paymentReceipt.deleteMany();
   await prisma.income.deleteMany();
+  await prisma.deposit.deleteMany();
   await prisma.leaseClause.deleteMany();
   await prisma.leaseTenant.deleteMany();
   await prisma.lease.deleteMany();
@@ -50,6 +52,52 @@ describe("reminders (notifications part 3)", () => {
     entity = await prisma.entity.create({ data: { userId: landlord.id, legalName: "Steinbaugh Estates LLC", entityType: "LLC" } });
   });
   afterAll(resetDatabase);
+
+  it("reminds of a receipt only where the law requires one, until it's given", async () => {
+    const pay = async (state, data = {}, facts) => {
+      const p = await property(`${state} St`, state);
+      if (facts) await prisma.property.update({ where: { id: p.id }, data: { facts } });
+      const l = await lease(p);
+      return prisma.income.create({ data: { userId: landlord.id, entityId: entity.id, propertyId: p.id, leaseId: l.id, category: "RENT", amount: 1500, date: new Date(day(-1)), paidBy: "CASH", ...data } });
+    };
+    const due = async () => (await allReminders(landlord.id, today)).filter((i) => i.kind === "RECEIPT_DUE");
+    await pay("CO"); // no rule
+    await pay("CA"); // only when asked
+    await pay("TX", { paidBy: "PERSONAL_CHECK" });
+    await pay("TX", { date: new Date(day(-90)) }); // catching up old books
+    await pay("DC", { paidBy: "PERSONAL_CHECK" });
+    expect(await due()).toEqual([]);
+
+    const tx = await pay("TX");
+    let items = await due();
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ key: `receipt:income:${tx.id}`, doneable: true, urgent: false, link: `/finances/${tx.propertyId}?receipt=${tx.id}` });
+    expect(items[0].text).toMatch(/^TX St: give a receipt for the \$1,500\.00 rent payment of .*, now\.$/);
+    const receipt = await prisma.paymentReceipt.create({ data: { userId: landlord.id, leaseId: tx.leaseId, incomeId: tx.id, number: 49, how: "SEND", text: {}, payment: {}, pdfKey: "x", sentTo: [] } });
+    expect(await due()).toEqual([]);
+    await prisma.paymentReceipt.update({ where: { id: receipt.id }, data: { voidedAt: new Date() } });
+    expect(await due()).toHaveLength(1);
+    await prisma.paymentReceipt.update({ where: { id: receipt.id }, data: { voidedAt: null } });
+    expect(await due()).toEqual([]);
+
+    // Delaware's 15 days: late after that.
+    const de = await pay("DE", { date: new Date(day(-20)) });
+    expect((await due())[0]).toMatchObject({ at: day(-5), urgent: true });
+    expect((await as().post("/api/notifications/reminders/done").send({ key: `receipt:income:${de.id}` })).status).toBeLessThan(300);
+    expect(await due()).toEqual([]);
+
+    // Maine wants a signature: an e-mailed receipt leaves the reminder.
+    const me = await pay("ME");
+    await prisma.paymentReceipt.create({ data: { userId: landlord.id, leaseId: me.leaseId, incomeId: me.id, number: 50, how: "SEND", text: {}, payment: {}, pdfKey: "x", sentTo: [] } });
+    expect((await due())[0].text).toMatch(/Receipt No\. 50 was e-mailed, but .* needs a signed one/);
+    await prisma.paymentReceipt.updateMany({ where: { number: 50 }, data: { signedAt: new Date() } });
+    expect(await due()).toEqual([]);
+
+    const ma = await pay("MA");
+    expect(await due()).toEqual([]);
+    await prisma.deposit.create({ data: { userId: landlord.id, entityId: entity.id, propertyId: ma.propertyId, leaseId: ma.leaseId, type: "SECURITY", amountHeld: 1500, dateReceived: new Date(day(-1)), paidBy: "PERSONAL_CHECK" } });
+    expect((await due())[0]).toMatchObject({ link: `/leases/${ma.leaseId}#deposits-held`, text: expect.stringMatching(/give a signed receipt for the \$1,500\.00 security deposit payment/) });
+  });
 
   it("reminds of a lease ending from 60 days out until a renewal is started", async () => {
     const p = await property("1 Elm St");

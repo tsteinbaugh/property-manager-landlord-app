@@ -33,7 +33,7 @@ function validateIncomeBody(body) {
   if (body.category && !INCOME_CATEGORIES.includes(body.category)) {
     return `Invalid category. Must be one of: ${INCOME_CATEGORIES.join(", ")}`;
   }
-  return paymentMethodFields(body).error || null;
+  return paymentMethodFields(body, { required: true }).error || null;
 }
 
 function sanitizeFileName(fileName) {
@@ -124,6 +124,7 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
     }
     if (existing.voidedAt) return res.status(409).json({ error: "A voided payment can't be changed." });
     if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
+    if (existing.paidBy && req.body.paidBy !== undefined && !req.body.paidBy) return res.status(400).json({ error: "Choose how it was paid." });
     const data = pickAssignableFields(req.body);
     const locked = await receiptLock({ incomeId: existing.id }, existing, data, ["category", "amount", "date", "paidBy", "method"]);
     if (locked) return res.status(409).json({ error: locked });

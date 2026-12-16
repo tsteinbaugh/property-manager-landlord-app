@@ -11,7 +11,7 @@ const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 // 6, 2026-12-15): preview it, then e-mail it to every tenant or print it to sign. `payment` is
 // { incomeId }, { depositId } or { voidedDepositId } (`readOnly`: a voided one); `current` is the payment as it is now, to tell
 // when it changed after a receipt was given.
-export default function PaymentReceipts({ api, payment, current, readOnly = false }) {
+export default function PaymentReceipts({ api, payment, current, readOnly = false, onMade }) {
   const query = new URLSearchParams(payment).toString();
   const [receipts, setReceipts] = useState([]);
   const [draft, setDraft] = useState(null);
@@ -31,6 +31,11 @@ export default function PaymentReceipts({ api, payment, current, readOnly = fals
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
+  // `onMade`: the page rechecks whether a receipt is still due.
+  const changed = (list) => {
+    setReceipts(list);
+    onMade?.();
+  };
   // The receipt that counts: the newest one not voided.
   const live = receipts.find((r) => !r.voided);
 
@@ -68,7 +73,7 @@ export default function PaymentReceipts({ api, payment, current, readOnly = fals
       try {
         const r = await api.post("/api/receipts", { ...payment, ...form });
         if (tab) tab.location = r.downloadUrl;
-        setReceipts(r.receipts);
+        changed(r.receipts);
         setForm(null);
         setDraft(null);
       } catch (e) {
@@ -151,7 +156,7 @@ export default function PaymentReceipts({ api, payment, current, readOnly = fals
       {receipts.length > 0 && (
         <ul className="space-y-2">
           {receipts.map((r) => (
-            <Receipt key={r.id} r={r} api={api} onChange={setReceipts} readOnly={readOnly} replaced={!r.voided && r.id !== live?.id} changed={r.id === live?.id && current && (Number(current.amount) !== r.payment.amount || current.paidOn !== r.payment.paidOn || (current.paidBy || null) !== r.payment.paidBy)} />
+            <Receipt key={r.id} r={r} api={api} onChange={changed} readOnly={readOnly} replaced={!r.voided && r.id !== live?.id} changed={r.id === live?.id && current && (Number(current.amount) !== r.payment.amount || current.paidOn !== r.payment.paidOn || (current.paidBy || null) !== r.payment.paidBy)} />
           ))}
         </ul>
       )}

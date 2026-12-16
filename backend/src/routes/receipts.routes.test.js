@@ -204,7 +204,7 @@ describe("receipts", () => {
     const v = await request(app).post(`/api/deposits/${d.id}/void`).send({ reason: "Never paid" });
     const kept = await request(app).get(`/api/receipts?voidedDepositId=${v.body.id}`);
     expect(kept.body).toEqual([expect.objectContaining({ number: 3, voided: expect.objectContaining({ reason: "Never paid" }) })]);
-    expect((await request(app).post("/api/deposits").send({ leaseId: lease.id, type: "SECURITY", amountHeld: 900, dateReceived: "2026-12-01" })).status).toBe(201);
+    expect((await request(app).post("/api/deposits").send({ paidBy: "CASH", leaseId: lease.id, type: "SECURITY", amountHeld: 900, dateReceived: "2026-12-01" })).status).toBe(201);
   });
 
   it("refuses a payment with no lease, a correcting entry, and another landlord's", async () => {

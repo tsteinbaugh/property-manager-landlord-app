@@ -356,7 +356,7 @@ router.post("/:id/tenant-charge/payments", async (req, res) => {
   if (!request.chargeLeaseId) return res.status(409).json({ error: "Charge the repair to a lease first." });
   const amount = Number(req.body?.amount);
   const date = String(req.body?.date || "").slice(0, 10);
-  const paid = paymentMethodFields(req.body || {});
+  const paid = paymentMethodFields(req.body || {}, { required: true });
   if (paid.error) return res.status(400).json({ error: paid.error });
   if (!(amount > 0)) return res.status(400).json({ error: "A payment needs an amount over $0." });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date).getTime())) return res.status(400).json({ error: "date must be a date" });

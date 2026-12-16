@@ -1,3 +1,4 @@
+import PaymentMethodField from "./PaymentMethodField";
 import { useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
@@ -753,7 +754,8 @@ export function Addendum({ a, data, base, onChange, onSigned }) {
                 <span className="mb-1 block font-medium">{a.kind === "PET" ? "Pet deposit" : "Security deposit"} received on</span>
                 <input type="date" value={t.receivedOn || ""} onChange={(ev) => setT((cur) => ({ ...cur, receivedOn: ev.target.value }))} className="rounded-lg border border-stone-300 px-2 py-1" />
               </label>
-              <button type="button" disabled={Boolean(busy) || !t.receivedOn} onClick={() => run("deposit", () => api.post(`${url}/record-deposit`, { receivedOn: t.receivedOn })).then((ok) => ok && onSigned())} className={smallButton}>
+              <PaymentMethodField value={t.receivedBy || {}} onChange={(v) => setT((cur) => ({ ...cur, receivedBy: v }))} className="rounded-lg border border-stone-300 px-2 py-1" />
+              <button type="button" disabled={Boolean(busy) || !t.receivedOn || !t.receivedBy?.paidBy} onClick={() => run("deposit", () => api.post(`${url}/record-deposit`, { receivedOn: t.receivedOn, ...t.receivedBy })).then((ok) => ok && onSigned())} className={smallButton}>
                 Record under Deposits held
               </button>
             </div>

@@ -30,6 +30,7 @@ const KINDS = {
   NOTICE_DEADLINE: { audience: "LANDLORD", category: "REMINDER", email: "IMMEDIATE", action: true, part: 3, label: "A renewal or nonrenewal notice is due within a week" },
   RENT_INCREASE_NOTICE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "A scheduled rent increase needs its notice" },
   RENT_OVERDUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "Rent is overdue" },
+  RECEIPT_DUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 6, label: "A payment needs a receipt by law" },
   LATE_FEE_APPLIES: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: false, part: 3, label: "A late fee starts applying" },
   DEPOSIT_STATEMENT_DUE: { audience: "LANDLORD", category: "REMINDER", email: "IMMEDIATE", action: true, part: 3, label: "A deposit statement is due within a week, or late" },
   INSPECTION_WINDOW_CLOSED: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: false, part: 3, label: "The tenants' time to answer an inspection ran out" },
@@ -100,7 +101,7 @@ function landlordSettingKinds(maxPart = CURRENT_PART) {
 }
 
 // The build part that's live; kinds from later parts aren't offered in settings yet.
-const CURRENT_PART = 3;
+const CURRENT_PART = 6;
 
 // A landlord's phone alerts (part 2, 2026-12-11): on or off, for the kinds set
 // to "Right away". Stored as a NotificationSetting with this kind ("ON"/"OFF").

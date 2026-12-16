@@ -83,7 +83,7 @@ function AddPayment({ base, leaseBase, onDone, closed }) {
       <div className="flex flex-wrap gap-2">
         <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={input} />
         <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="Amount" className={`${input} w-28`} />
-        <PaymentMethodField value={form} onChange={(v) => setForm({ ...form, ...v })} className={`${input} w-44`} showLabel={false} />
+        <PaymentMethodField value={form} onChange={(v) => setForm({ ...form, ...v })} className={`${input} w-44`} showLabel={false} required={!(Number(form.amount) < 0)} />
         <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Note" className={`${input} min-w-0 flex-1`} />
       </div>
       <div className="flex gap-2">

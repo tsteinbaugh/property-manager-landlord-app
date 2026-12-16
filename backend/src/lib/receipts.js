@@ -83,13 +83,23 @@ const within = (w) => {
   return w.now ? "right away" : `within ${w.days} ${w.business ? "business " : ""}days`;
 };
 
+// What a payment is, to the receipt rules.
+const kindOf = ({ income, deposit }) => (deposit || income.category === "DEPOSIT" ? "DEPOSIT" : ["RENT", "PET_RENT"].includes(income.category) ? "RENT" : "OTHER");
+
+// Anything but rent still owed on the lease (late fees, repair charges): D.C.
+// wants a receipt even for a personal check then.
+async function owesOtherCharges(leaseId, today) {
+  const lease = await prisma.lease.findUnique({ where: { id: leaseId }, include: LEASE });
+  return (await stillOwed(lease, await trackerRows(lease, today), today)).lines.some(([l]) => !l.startsWith("Rent for "));
+}
+
 // The receipt's text, who it can go to, and what to know first.
 async function draftReceipt(loaded, { balance = true, receivedBy, receiverTitle, today, how = null, replaces = null }) {
   const { lease, income, deposit } = loaded;
   const property = lease.property;
   const entity = property.entity || {};
   const payment = income || deposit;
-  const kind = deposit ? "DEPOSIT" : income.category === "DEPOSIT" ? "DEPOSIT" : income.category === "RENT" || income.category === "PET_RENT" ? "RENT" : "OTHER";
+  const kind = kindOf(loaded);
   const amount = cents(income ? income.amount : deposit.amountHeld);
   const paidOn = ymd(income ? income.date : deposit.dateReceived);
   const duty = receiptDuty(property.state, { method: payment.paidBy, kind, amount, county: property.facts?.county });
@@ -260,4 +270,4 @@ async function receiptLock(where, existing, data, fields) {
   return live ? `Receipt No. ${live.number} was given for this payment, so its amount, date and how it was paid can't change. Void the payment and record it again.` : null;
 }
 
-module.exports = { receiptLock, LEASE, receiptTenants, loadPayment, draftReceipt, receiptLines, buildReceiptPdf, voidReceipt, voidWithPayment };
+module.exports = { kindOf, owesOtherCharges, CATEGORY, DEPOSIT, receiptLock, LEASE, receiptTenants, loadPayment, draftReceipt, receiptLines, buildReceiptPdf, voidReceipt, voidWithPayment };

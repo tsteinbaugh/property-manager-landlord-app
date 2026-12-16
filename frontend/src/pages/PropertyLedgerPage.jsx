@@ -1,7 +1,7 @@
 import PaymentMethodField from "../components/PaymentMethodField";
 import { paymentMethodLabel } from "../lib/paymentMethods";
 import { Fragment, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { PageHeader } from "../components/PageSections";
 import ReceiptsPanel from "../components/ReceiptsPanel";
@@ -30,7 +30,11 @@ export default function PropertyLedgerPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState("ledger");
-  const [highlightIncomeId, setHighlightIncomeId] = useState(null);
+  // ?receipt=<payment> (a "give a receipt" reminder) opens that payment's receipts.
+  const [searchParams] = useSearchParams();
+  const receiptFor = searchParams.get("receipt");
+  const [highlightIncomeId, setHighlightIncomeId] = useState(receiptFor);
+  const [receiptsDue, setReceiptsDue] = useState(new Set());
 
   const [kindFilter, setKindFilter] = useState("all");
   // Deleted expense rows are hidden by default — this is the "dig and view" toggle,
@@ -44,7 +48,7 @@ export default function PropertyLedgerPage() {
   const [form, setForm] = useState(EMPTY_INCOME_FORM);
   const [editingEntry, setEditingEntry] = useState(null); // { kind, id }
   const [voidingId, setVoidingId] = useState(null);
-  const [expandedKey, setExpandedKey] = useState(null); // `${kind}-${id}`
+  const [expandedKey, setExpandedKey] = useState(receiptFor ? `income-${receiptFor}` : null); // `${kind}-${id}`
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [repairs, setRepairs] = useState([]); // maintenance requests an expense can be for (2026-12-04)
@@ -53,7 +57,14 @@ export default function PropertyLedgerPage() {
     return r ? `${r.title}${r.deleted ? " (deleted)" : ""}` : "a maintenance request";
   };
 
+  // Payments whose receipt the law requires and none is given yet.
+  async function loadReceiptsDue() {
+    const { todo } = await api.get(`/api/notifications/needs-attention?propertyId=${id}`).catch(() => ({ todo: [] }));
+    setReceiptsDue(new Set(todo.filter((t) => t.kind === "RECEIPT_DUE").map((t) => t.key)));
+  }
+
   async function load() {
+    loadReceiptsDue();
     setLoading(true);
     try {
       const [propertyData, incomeData, expenseData, leaseData, repairData, voidedData] = await Promise.all([
@@ -125,10 +136,11 @@ export default function PropertyLedgerPage() {
   useEffect(() => {
     if (tab !== "ledger" || !highlightIncomeId) return;
     const el = document.getElementById(`income-row-${highlightIncomeId}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
     const timeout = setTimeout(() => setHighlightIncomeId(null), 2500);
     return () => clearTimeout(timeout);
-  }, [tab, highlightIncomeId]);
+  }, [tab, highlightIncomeId, loading]);
 
   const entries = [
     ...incomes.map((i) => ({ ...i, kind: "income" })),
@@ -449,7 +461,7 @@ export default function PropertyLedgerPage() {
                 )}
 
                 {formKind === "income" ? (
-                  <PaymentMethodField value={form} onChange={(v) => setForm({ ...form, ...v })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                  <PaymentMethodField required={!editingEntry || Boolean(incomes.find((i) => i.id === editingEntry.id)?.paidBy)} value={form} onChange={(v) => setForm({ ...form, ...v })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
                 ) : (
                   <label className="block text-sm">
                     <span className="mb-1 block font-medium text-stone-700">Method</span>
@@ -552,6 +564,9 @@ export default function PropertyLedgerPage() {
                           </td>
                           <td className="px-2 py-2 sm:px-4 text-stone-700">
                             <span className={`whitespace-nowrap ${entry.voidedAt ? "line-through" : ""}`}>{categoryLabel(entry.category)}</span>
+                            {receiptsDue.has(`receipt:income:${entry.id}`) && (
+                              <span className="ml-2 whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Receipt due</span>
+                            )}
                             {entry.voidedAt && (
                               <>
                                 <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Void</span>
@@ -638,7 +653,7 @@ export default function PropertyLedgerPage() {
                           <tr className="border-b border-stone-100 bg-stone-50 last:border-0">
                             <td colSpan={6} className="px-4 py-3">
                               {entry.kind === "income" && entry.leaseId && Number(entry.amount) > 0 && (
-                                <PaymentReceipts api={api} readOnly={Boolean(entry.voidedAt)} payment={{ incomeId: entry.id }} current={{ amount: entry.amount, paidOn: entry.date.slice(0, 10), paidBy: entry.paidBy }} />
+                                <PaymentReceipts api={api} readOnly={Boolean(entry.voidedAt)} onMade={loadReceiptsDue} payment={{ incomeId: entry.id }} current={{ amount: entry.amount, paidOn: entry.date.slice(0, 10), paidBy: entry.paidBy }} />
                               )}
                               {entry.kind === "income" && !entry.leaseId && <p className="text-sm text-stone-500">To make a receipt, the payment needs a lease.</p>}
                               <ReceiptsPanel

@@ -3,8 +3,8 @@ import { PAYMENT_METHODS } from "../lib/paymentMethods";
 const DETAIL = { ELECTRONIC: "Which service?", OTHER: "How?" };
 
 // "How was it paid?" on every form that records a tenant's payment: the fixed
-// list, with a detail box for an electronic or other payment.
-export default function PaymentMethodField({ value, onChange, className, showLabel = true }) {
+// list, always answered (Taylor, 2026-12-15), with a detail box for an electronic or other payment.
+export default function PaymentMethodField({ value, onChange, className, showLabel = true, required = true }) {
   const { paidBy = "", method = "" } = value;
   const detail = DETAIL[paidBy];
   return (
@@ -13,6 +13,7 @@ export default function PaymentMethodField({ value, onChange, className, showLab
         {showLabel && <span className="mb-1 block font-medium text-stone-700">How was it paid?</span>}
         <select
           aria-label="How was it paid?"
+          required={required}
           value={paidBy || ""}
           onChange={(e) => onChange({ paidBy: e.target.value, method: DETAIL[e.target.value] && !paidBy ? method : "" })}
           className={className}

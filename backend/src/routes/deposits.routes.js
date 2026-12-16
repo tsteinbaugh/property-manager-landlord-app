@@ -40,7 +40,7 @@ function validateDepositBody(body) {
   if (body.status && !DEPOSIT_STATUSES.includes(body.status)) {
     return `Invalid status. Must be one of: ${DEPOSIT_STATUSES.join(", ")}`;
   }
-  return paymentMethodFields(body).error || null;
+  return paymentMethodFields(body, { required: true }).error || null;
 }
 
 const includeDeductions = {
@@ -138,6 +138,7 @@ router.put("/:id", async (req, res) => {
     return res.status(404).json({ error: "Deposit not found" });
   }
   if (await settlementClosed(existing.leaseId)) return res.status(409).json(FROZEN);
+  if (existing.paidBy && req.body.paidBy !== undefined && !req.body.paidBy) return res.status(400).json({ error: "Choose how it was paid." });
 
   const data = pickAssignableFields(req.body);
   const locked = await receiptLock({ depositId: existing.id }, existing, data, ["amountHeld", "dateReceived", "paidBy", "method"]);

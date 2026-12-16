@@ -270,7 +270,7 @@ describe("inspections routes", () => {
     expect(repair).toMatchObject({ chargeLeaseId: lease.id, inspectionItemId: door.id, reportedBy: "Renewal walk-through", fixtureId: door.specId });
 
     // A payment toward it, from the maintenance request.
-    const pay = await request(app).post(`/api/maintenance-requests/${repair.id}/tenant-charge/payments`).send({ amount: 50, date: "2027-07-01", method: "check" });
+    const pay = await request(app).post(`/api/maintenance-requests/${repair.id}/tenant-charge/payments`).send({ paidBy: "CASH", amount: 50, date: "2027-07-01", method: "check" });
     expect(pay.status).toBe(201);
     expect(pay.body.tenantCharge).toMatchObject({ leaseId: lease.id, amount: 120, paid: 50, unpaid: 70, tenants: [] });
     expect((await request(app).delete(`/api/maintenance-requests/${repair.id}/tenant-charge`)).status).toBe(409);

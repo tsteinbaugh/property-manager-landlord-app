@@ -20,6 +20,7 @@ const { loadSettlementLease, liveSettlementFigures, settlementDeadline, depositR
 const { rentOn, increaseDates } = require("./rentSchedule");
 const { responseView } = require("./inspectionResponses");
 const { living } = require("./leaseParties");
+const { receiptDuty, RULES: RECEIPT_RULES } = require("./receiptRules");
 
 const DAY = 86400000;
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : new Date(d).toISOString()).slice(0, 10));
@@ -363,10 +364,66 @@ async function visitItems(userId, today) {
   return out;
 }
 
+// A receipt the place's law requires unasked (Notifications part 6, 2026-12-15),
+// until one is made, or "Mark done" for one given another way. Where the law
+// calls for a signature an e-mailed receipt isn't enough. Only payments recorded
+// since receipts were built, and not old ones entered to catch up the books.
+const RECEIPTS_SINCE = new Date("2026-12-15T00:00:00Z");
+const RECEIPT_BACK_DAYS = 60;
+function receiptBy(paidOn, w) {
+  if (!w || w.now) return null;
+  if (!w.business) return addDays(paidOn, w.days);
+  let day = paidOn;
+  for (let left = w.days; left > 0; ) {
+    day = addDays(day, 1);
+    if (![0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay())) left -= 1;
+  }
+  return day;
+}
+async function receiptItems(userId, today) {
+  // Loaded here: receipts.js reaches back to this file through formalNotices.js.
+  const { kindOf, owesOtherCharges, CATEGORY, DEPOSIT } = require("./receipts");
+  const where = { userId, createdAt: { gte: RECEIPTS_SINCE }, property: { archived: false, state: { in: Object.keys(RECEIPT_RULES) } } };
+  const include = { property: true, lease: { select: { deleted: true, leaseTenants: { select: { tenantId: true } } } }, paymentReceipts: { where: { voidedAt: null }, orderBy: { number: "desc" } } };
+  const [incomes, deposits] = await Promise.all([
+    prisma.income.findMany({ where: { ...where, deleted: false, leaseId: { not: null }, amount: { gt: 0 } }, include }),
+    prisma.deposit.findMany({ where: { ...where, amountHeld: { gt: 0 } }, include }),
+  ]);
+  const out = [];
+  for (const p of [...incomes.map((income) => ({ income })), ...deposits.map((deposit) => ({ deposit }))]) {
+    const row = p.income || p.deposit;
+    const paidOn = ymd(p.income ? row.date : row.dateReceived);
+    if (row.lease.deleted || paidOn > today || paidOn < addDays(ymd(row.createdAt), -RECEIPT_BACK_DAYS)) continue;
+    const amount = p.income ? row.amount : row.amountHeld;
+    const duty = receiptDuty(row.property.state, { method: row.paidBy, kind: kindOf(p), amount, county: row.property.facts?.county });
+    const checkBalance = !duty.required && row.paidBy === "PERSONAL_CHECK" && RECEIPT_RULES[row.property.state].personalCheckBalance;
+    const live = row.paymentReceipts;
+    const signed = live.some((r) => r.how === "PRINT" || r.signedAt);
+    if (live.length && (!duty.signed || signed)) continue;
+    if (!duty.required && !(checkBalance && (await owesOtherCharges(row.leaseId, today)))) continue;
+    const what = `${money(amount)} ${(p.income ? CATEGORY[row.category] || "payment" : DEPOSIT[row.type]).toLowerCase()}${CATEGORY[row.category] || p.deposit ? " payment" : ""} of ${longDay(paidOn)}`;
+    const by = receiptBy(paidOn, duty.within?.otherwise || duty.within);
+    const when = duty.within?.inPerson ? `right away if it was paid in person, otherwise by ${longDay(by)}` : by ? `by ${longDay(by)}` : "now";
+    const text = `${placeOf(row.property)}: ${
+      live.length
+        ? `Receipt No. ${live[0].number} was e-mailed, but the ${what} needs a signed one. Print it, sign it and hand it over.`
+        : `give a ${duty.signed ? "signed " : ""}receipt for the ${what}, ${when}.`
+    }`;
+    const key = `receipt:${p.income ? "income" : "deposit"}:${row.id}`;
+    out.push({
+      propertyId: row.propertyId, leaseId: row.leaseId, tenantIds: row.lease.leaseTenants.map((t) => t.tenantId),
+      link: p.income ? `/finances/${row.propertyId}?receipt=${row.id}` : `/leases/${row.leaseId}#deposits-held`,
+      key, kind: "RECEIPT_DUE", at: by || paidOn, urgent: !!by && by < today, doneable: true, text,
+      notify: { kind: "RECEIPT_DUE", title: text, dedupeKey: key },
+    });
+  }
+  return out;
+}
+
 // Everything for a landlord today, hidden ones included (they only notify).
 async function allReminders(userId, today = ymd(new Date())) {
   const done = await doneKeys(userId);
-  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today), visitItems(userId, today)]);
+  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today), visitItems(userId, today), receiptItems(userId, today)]);
   return groups.flat().filter((it) => !done.has(it.key));
 }
 

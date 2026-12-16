@@ -6,6 +6,7 @@
 // effects: a termination agreement fills the Move-out card.
 const express = require("express");
 const crypto = require("crypto");
+const { paymentMethodFields } = require("../lib/paymentMethods");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
@@ -374,13 +375,15 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     if (t.depositRecordedOn) return res.status(409).json({ error: "This addendum's deposit is already recorded under Deposits held." });
     const on = String(req.body?.receivedOn || "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(new Date(on).getTime())) return res.status(400).json({ error: "receivedOn must be a date" });
+    const paid = paymentMethodFields(req.body, { required: true });
+    if (paid.error) return res.status(400).json({ error: paid.error });
     const amount = Number(kind.amount);
     const heldRow = lease.deposits.find((d) => d.type === kind.type);
     await prisma.$transaction([
       heldRow
         ? prisma.deposit.update({ where: { id: heldRow.id }, data: { amountHeld: Math.round((Number(heldRow.amountHeld) + amount) * 100) / 100 } })
-        : prisma.deposit.create({ data: { userId: lease.userId, entityId: lease.property.entityId, propertyId: lease.propertyId, leaseId: lease.id, type: kind.type, amountHeld: amount, dateReceived: new Date(on) } }),
-      prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, depositRecordedOn: on } } }),
+        : prisma.deposit.create({ data: { userId: lease.userId, entityId: lease.property.entityId, propertyId: lease.propertyId, leaseId: lease.id, type: kind.type, amountHeld: amount, dateReceived: new Date(on), ...paid.data } }),
+      prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, depositRecordedOn: on, depositPaidBy: paid.data.paidBy, depositPaidMethod: paid.data.method || null } } }),
     ]);
     await send(res, lease.id);
   });

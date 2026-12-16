@@ -390,7 +390,7 @@ export default function LeaseDetailPage() {
         );
       case "depositsHeld":
         return (
-          <div key="deposits-held" className="space-y-3">
+          <div key="deposits-held" id="deposits-held" className="scroll-mt-4 space-y-3">
             <h3 className="text-base font-semibold text-stone-900">Deposits held</h3>
             {lease.moveOut && <DepositReturnLine leaseId={id} reload={lease} />}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -996,6 +996,7 @@ function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, mov
               />
             </label>
             <PaymentMethodField
+              required={!deposit || Boolean(deposit.paidBy)}
               value={form}
               onChange={(v) => setForm({ ...form, ...v })}
               className="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"

@@ -1760,7 +1760,7 @@ describe("leases routes", () => {
       // test runs. Rent comes first, oldest month first ($9,000), and only
       // then late fees ($150 Jan, $50 of Feb's). It's still one real $9,200
       // payment, so it must be one Ledger row, not five.
-      const res = await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ amount: 9200, date: "2020-01-10" });
+      const res = await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ paidBy: "CASH", amount: 9200, date: "2020-01-10" });
 
       expect(res.status).toBe(201);
       expect(await prisma.income.count()).toBe(1);
@@ -1775,7 +1775,7 @@ describe("leases routes", () => {
     });
 
     it("rejects a payment that overshoots everything currently owed without explicit allocations", async () => {
-      const res = await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ amount: 100000, date: "2020-01-10" });
+      const res = await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ paidBy: "CASH", amount: 100000, date: "2020-01-10" });
 
       expect(res.status).toBe(400);
       expect(await prisma.income.count()).toBe(0);
@@ -1784,7 +1784,7 @@ describe("leases routes", () => {
     it("logs a single-bucket payment as a plain Income row with no allocation children", async () => {
       const res = await request(app)
         .post(`/api/leases/${lease.id}/rent-payments`)
-        .send({ date: "2020-01-10", allocations: [{ period: "2020-01-01", category: "RENT", amount: 500 }] });
+        .send({ paidBy: "CASH", date: "2020-01-10", allocations: [{ period: "2020-01-01", category: "RENT", amount: 500 }] });
 
       expect(res.status).toBe(201);
       expect(res.body.income.category).toBe("RENT");
@@ -1794,7 +1794,7 @@ describe("leases routes", () => {
     });
 
     it("appears as one row in the property's income list, even when split across categories", async () => {
-      await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ amount: 9200, date: "2020-01-10" });
+      await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ paidBy: "CASH", amount: 9200, date: "2020-01-10" });
 
       const res = await request(app).get(`/api/income?propertyId=${property.id}`);
 
@@ -2882,7 +2882,7 @@ describe("leases routes", () => {
 
     it("takes rent paid toward the settlement through Rent Tracker's split; a new lease on the property asks about the earlier rent", async () => {
       await request(app).put(`/api/leases/${lease.id}/move-out`).send({ reason: "TENANT_LEFT", movedOutOn: "2020-03-15", rentOwedAfterMoveOut: true });
-      await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ date: "2020-08-01", amount: 1500 });
+      await request(app).post(`/api/leases/${lease.id}/rent-payments`).send({ paidBy: "CASH", date: "2020-08-01", amount: 1500 });
       expect((await request(app).get(`/api/leases/${lease.id}/settlement`)).body.figures.rentOwed).toBe(7500);
       const next = await prisma.lease.create({ data: { propertyId: property.id, userId: property.userId, startDate: new Date("2020-04-15"), monthlyRent: "1600.00" } });
       const page = await request(app).get(`/api/leases/${next.id}`);

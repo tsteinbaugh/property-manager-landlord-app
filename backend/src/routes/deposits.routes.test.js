@@ -121,7 +121,7 @@ describe("deposits routes", () => {
   });
 
   it("creates a security deposit for an owned lease, deriving entityId/propertyId server-side", async () => {
-    const res = await request(app).post("/api/deposits").send({
+    const res = await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: lease.id,
       type: "SECURITY",
       amountHeld: "1800.00",
@@ -139,13 +139,13 @@ describe("deposits routes", () => {
   });
 
   it("allows a security deposit and a pet deposit to coexist on the same lease", async () => {
-    const security = await request(app).post("/api/deposits").send({
+    const security = await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: lease.id,
       type: "SECURITY",
       amountHeld: "1800.00",
       dateReceived: "2026-09-01",
     });
-    const pet = await request(app).post("/api/deposits").send({
+    const pet = await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: lease.id,
       type: "PET",
       amountHeld: "300.00",
@@ -160,13 +160,13 @@ describe("deposits routes", () => {
   });
 
   it("rejects a deposit missing required fields", async () => {
-    const res = await request(app).post("/api/deposits").send({ leaseId: lease.id });
+    const res = await request(app).post("/api/deposits").send({ paidBy: "CASH", leaseId: lease.id });
 
     expect(res.status).toBe(400);
   });
 
   it("rejects an invalid type", async () => {
-    const res = await request(app).post("/api/deposits").send({
+    const res = await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: lease.id,
       type: "CLEANING",
       amountHeld: "200.00",
@@ -177,14 +177,14 @@ describe("deposits routes", () => {
   });
 
   it("rejects a second deposit of the same type on the same lease", async () => {
-    await request(app).post("/api/deposits").send({
+    await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: lease.id,
       type: "SECURITY",
       amountHeld: "1800.00",
       dateReceived: "2026-09-01",
     });
 
-    const res = await request(app).post("/api/deposits").send({
+    const res = await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: lease.id,
       type: "SECURITY",
       amountHeld: "1800.00",
@@ -197,7 +197,7 @@ describe("deposits routes", () => {
   it("rejects a deposit on a lease owned by another user", async () => {
     const { otherLease } = await createOtherUsersLease();
 
-    const res = await request(app).post("/api/deposits").send({
+    const res = await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: otherLease.id,
       type: "SECURITY",
       amountHeld: "1500.00",
@@ -208,7 +208,7 @@ describe("deposits routes", () => {
   });
 
   it("rejects an invalid status", async () => {
-    const res = await request(app).post("/api/deposits").send({
+    const res = await request(app).post("/api/deposits").send({ paidBy: "CASH",
       leaseId: lease.id,
       type: "SECURITY",
       amountHeld: "1800.00",

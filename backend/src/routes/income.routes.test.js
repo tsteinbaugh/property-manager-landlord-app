@@ -147,7 +147,7 @@ describe("income routes", () => {
   });
 
   it("allows income with no lease attached", async () => {
-    const res = await request(app).post("/api/income").send({
+    const res = await request(app).post("/api/income").send({ paidBy: "CASH",
       propertyId: property.id,
       category: "OTHER",
       amount: "50.00",
@@ -159,13 +159,13 @@ describe("income routes", () => {
   });
 
   it("rejects income missing required fields", async () => {
-    const res = await request(app).post("/api/income").send({ propertyId: property.id });
+    const res = await request(app).post("/api/income").send({ paidBy: "CASH", propertyId: property.id });
 
     expect(res.status).toBe(400);
   });
 
   it("rejects an invalid category", async () => {
-    const res = await request(app).post("/api/income").send({
+    const res = await request(app).post("/api/income").send({ paidBy: "CASH",
       propertyId: property.id,
       category: "BONUS",
       amount: "50.00",
@@ -178,7 +178,7 @@ describe("income routes", () => {
   it("rejects income under a property owned by another user", async () => {
     const { otherProperty } = await createOtherUsersProperty();
 
-    const res = await request(app).post("/api/income").send({
+    const res = await request(app).post("/api/income").send({ paidBy: "CASH",
       propertyId: otherProperty.id,
       category: "RENT",
       amount: "1800.00",
@@ -199,7 +199,7 @@ describe("income routes", () => {
       },
     });
 
-    const res = await request(app).post("/api/income").send({
+    const res = await request(app).post("/api/income").send({ paidBy: "CASH",
       propertyId: property.id,
       leaseId: otherLease.id,
       category: "RENT",

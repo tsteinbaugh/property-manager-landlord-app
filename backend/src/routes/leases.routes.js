@@ -2541,7 +2541,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     const lease = await settlementLease(req, res);
     if (!lease) return;
     const { date, notes } = req.body || {};
-    const paid = paymentMethodFields(req.body || {});
+    const paid = paymentMethodFields(req.body || {}, { required: !(Number(req.body?.amount) < 0) }); // a correcting entry isn't a payment
     if (paid.error) return res.status(400).json({ error: paid.error });
     const amount = Number(req.body?.amount);
     if (!date || !amount) return res.status(400).json({ error: "Missing required field(s): date, amount" });
@@ -2851,7 +2851,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // prepayment goes.
   router.post("/:id/rent-payments", async (req, res) => {
     const { date, notes } = req.body;
-    const paid = paymentMethodFields(req.body);
+    const paid = paymentMethodFields(req.body, { required: true });
     if (paid.error) return res.status(400).json({ error: paid.error });
     if (!date) {
       return res.status(400).json({ error: "Missing required field(s): date" });
