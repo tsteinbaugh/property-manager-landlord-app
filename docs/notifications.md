@@ -111,13 +111,21 @@ Most places require advance notice before a landlord enters for anything that is
 - **Reminders:** the landlord's To do shows a visit whose notice isn't sent by the latest lawful time, and a past visit not marked done; the tenant gets the notice and a reminder the day before (Notifications part 2's updates).
 - **Later, not in part 5:** regular-service schedules given in advance (Alabama's advance schedule, South Carolina's lease-stated services), the tenant's long absence, and showings during a sale (California's 120-day written notice).
 
-## Receipts (to settle; Taylor, 2026-12-10)
+## Receipts (Taylor, 2026-12-10; settled 2026-12-15, not built)
 
 - **Never automatic:** the landlord confirms a payment before any receipt goes out.
 - **Cash:** a paper receipt, signed and handed over, then scanned and attached to the payment in Rent Tracker; the app offers a printable receipt to fill in and sign. An electronic receipt comes with the Payments feature.
 - **Paid electronically outside the app** (Zelle, Venmo, a bank transfer): a "Send receipt" button on the payment, pressed by the landlord.
 - **Checks and money orders:** a check is usually its own record, but some places require a receipt for some payments, or on the tenant's request. Research needed: each place's receipt rules (which payments, when, what it must say); where a receipt is required the app reminds the landlord.
 - **Paid in the app:** waits for the Payments feature.
+
+**Settled (Taylor, 2026-12-15):**
+
+- **Offered on every payment, reminded only where required:** every recorded payment has the receipt button; the app reminds the landlord only where the place's law requires a receipt for that payment.
+- **Any tenant payment counts:** rent, deposits, late fees and repair charges. Deposit receipts follow their own rules where a place has them.
+- **What it shows:** the amount, the date, how it was paid and what it covered, plus anything the place's law requires; the balance still owed is on by default and can be turned off (Taylor, 2026-12-15; D.C. requires other charges still owed).
+- **The tenant can ask for one in the portal,** since some places require a receipt when the tenant asks.
+- **Rules written 2026-12-15** (`backend/src/lib/receiptRules.js`, all 56 places; research in `~/receipt-research/notes.md`): 26 places have a rule, 30 don't. Still to read again in Chrome: California, D.C., Puerto Rico, the Virgin Islands and Connecticut's 2026 Supplement. **Built 2026-12-15:** the fixed "How was it paid?" list (`paidBy`, with `method` as the detail) on tenant payments and deposits. **Next:** the receipt itself (printed for cash, sent for everything else), then the reminder and the portal request.
 
 ## The delivery log (Taylor, 2026-12-10)
 

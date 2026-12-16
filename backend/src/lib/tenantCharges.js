@@ -37,7 +37,7 @@ function chargeView(request) {
     inspectionItemId: request.inspectionItemId || null,
     paid,
     unpaid: cents(Math.max(0, amount - paid)),
-    payments: payments.map((p) => ({ id: p.id, date: day(p.date), amount: cents(p.amount), method: p.method || null, notes: p.notes || null })),
+    payments: payments.map((p) => ({ id: p.id, date: day(p.date), amount: cents(p.amount), paidBy: p.paidBy || null, method: p.method || null, notes: p.notes || null })),
   };
 }
 

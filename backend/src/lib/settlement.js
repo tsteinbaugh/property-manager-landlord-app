@@ -66,7 +66,7 @@ function computeSettlement({ rows, deposits, settlement, tenantCharges = [] }) {
   const interest = cents(settlement?.depositInterest);
   const payments = (settlement?.payments || [])
     .filter((p) => !p.deleted)
-    .map((p) => ({ id: p.id, date: p.date, amount: cents(p.amount), method: p.method || null, notes: p.notes || null, createdAt: p.createdAt }));
+    .map((p) => ({ id: p.id, date: p.date, amount: cents(p.amount), paidBy: p.paidBy || null, method: p.method || null, notes: p.notes || null, createdAt: p.createdAt }));
   const paymentsTotal = sum(payments, (p) => p.amount);
 
   const net = cents(totalOwed - depositsHeld - interest - paymentsTotal);
@@ -140,7 +140,7 @@ function settlementView({ settlement, live, laterIncomes = [] }) {
     closeOptions: Object.entries(CLOSE_AS).map(([key, label]) => ({ key, label })),
   };
   if (closed) {
-    const since = laterIncomes.map((p) => ({ id: p.id, date: p.date, amount: cents(p.amount), category: p.category, method: p.method || null, notes: p.notes || null }));
+    const since = laterIncomes.map((p) => ({ id: p.id, date: p.date, amount: cents(p.amount), category: p.category, paidBy: p.paidBy || null, method: p.method || null, notes: p.notes || null }));
     const receivedSince = sum(since, (p) => p.amount);
     view.sinceClosing = { entries: since, total: receivedSince, balanceNow: cents(Math.max(0, figures.balanceOwed - receivedSince)) };
   }

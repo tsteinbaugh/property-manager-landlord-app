@@ -1,3 +1,5 @@
+import PaymentMethodField from "../components/PaymentMethodField";
+import { paymentMethodLabel } from "../lib/paymentMethods";
 import { useEffect, useRef, useState } from "react";
 import { LandlordNeedsAttention } from "../components/NeedsAttention";
 import PdfWarnings from "../components/PdfWarnings";
@@ -784,6 +786,8 @@ function depositToForm(deposit) {
   return {
     amountHeld: deposit.amountHeld,
     dateReceived: deposit.dateReceived.slice(0, 10),
+    paidBy: deposit.paidBy || "",
+    method: deposit.method || "",
     storageMethod: deposit.storageMethod || "",
     status: deposit.status,
     returnedAmount: deposit.returnedAmount ?? "",
@@ -794,6 +798,8 @@ function depositToForm(deposit) {
 const EMPTY_DEPOSIT_FORM = {
   amountHeld: "",
   dateReceived: "",
+  paidBy: "",
+  method: "",
   storageMethod: "",
   status: "HELD",
   returnedAmount: "",
@@ -969,6 +975,11 @@ function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed 
                 className="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
               />
             </label>
+            <PaymentMethodField
+              value={form}
+              onChange={(v) => setForm({ ...form, ...v })}
+              className="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
+            />
             <label className="block text-xs">
               <span className="mb-1 block font-medium text-stone-700">Storage method</span>
               <input
@@ -1035,6 +1046,7 @@ function DepositCard({ leaseId, type, label, deposit, onChange, moveOut, closed 
           <div className="mt-2 space-y-1 text-sm">
             <DetailRow label="Amount held" value={money(deposit.amountHeld)} />
             <DetailRow label="Date received" value={formatDay(deposit.dateReceived)} />
+            <DetailRow label="Paid by" value={paymentMethodLabel(deposit)} />
             <DetailRow label="Storage method" value={deposit.storageMethod} />
             <DetailRow label="Status" value={deposit.status.replaceAll("_", " ")} />
             <DetailRow label="Returned amount" value={money(deposit.returnedAmount)} />

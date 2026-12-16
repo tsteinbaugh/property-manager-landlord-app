@@ -914,7 +914,11 @@ model Income {
   category   IncomeCategory
   amount     Decimal        @db.Decimal(10, 2)
   date       DateTime
-  method     String? // free text, e.g. "check", "cash", "bank transfer"
+  // How it was paid: a code from lib/receiptRules.js METHODS, since receipt rules
+  // turn on it (2026-12-15). `method` is the detail ("Zelle"), and all there is
+  // on payments recorded before the list.
+  paidBy     String?
+  method     String?
   notes      String?
 
   // Which calendar month (stored as that month's 1st, e.g. 2026-07-01) this
@@ -1131,6 +1135,9 @@ model Deposit {
   amountHeld     Decimal       @db.Decimal(10, 2)
   dateReceived   DateTime
   storageMethod  String? // e.g. "escrow account"
+  // How it was paid, as on Income (2026-12-15).
+  paidBy         String?
+  method         String?
   status         DepositStatus @default(HELD)
   returnedAmount Decimal?      @db.Decimal(10, 2)
   returnedDate   DateTime?

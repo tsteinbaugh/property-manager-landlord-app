@@ -1,3 +1,5 @@
+import PaymentMethodField from "./PaymentMethodField";
+import { paymentMethodLabel } from "../lib/paymentMethods";
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
@@ -39,7 +41,7 @@ function AddPayment({ base, leaseBase, onDone, closed }) {
   const [error, setError] = useState(null);
   if (!form)
     return (
-      <button type="button" onClick={() => setForm({ toward: "RENT", date: new Date().toLocaleDateString("en-CA"), amount: "", method: "", notes: "" })} className="text-sm text-emerald-700 hover:underline">
+      <button type="button" onClick={() => setForm({ toward: "RENT", date: new Date().toLocaleDateString("en-CA"), amount: "", paidBy: "", method: "", notes: "" })} className="text-sm text-emerald-700 hover:underline">
         {closed ? "Add a payment or a correcting entry" : "Add a payment toward the balance"}
       </button>
     );
@@ -81,7 +83,7 @@ function AddPayment({ base, leaseBase, onDone, closed }) {
       <div className="flex flex-wrap gap-2">
         <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={input} />
         <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="Amount" className={`${input} w-28`} />
-        <input value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} placeholder="How it was paid" className={`${input} w-40`} />
+        <PaymentMethodField value={form} onChange={(v) => setForm({ ...form, ...v })} className={`${input} w-44`} showLabel={false} />
         <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Note" className={`${input} min-w-0 flex-1`} />
       </div>
       <div className="flex gap-2">
@@ -375,7 +377,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
           ))}
           <Line label="Interest on the deposit" amount={f.interest} />
           {f.payments.map((p) => (
-            <Line key={p.id} label={`Paid ${formatDay(p.date)}${p.method ? `, ${p.method}` : ""}`} amount={p.amount} note={p.notes} />
+            <Line key={p.id} label={`Paid ${formatDay(p.date)}${paymentMethodLabel(p) ? `, ${paymentMethodLabel(p)}` : ""}`} amount={p.amount} note={p.notes} />
           ))}
         </div>
       </div>
@@ -392,7 +394,7 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
           ) : (
             <div className="divide-y divide-stone-100">
               {s.sinceClosing.entries.map((p) => (
-                <Line key={p.id} label={`${formatDay(p.date)}${p.method ? `, ${p.method}` : ""}`} amount={p.amount} note={p.notes} />
+                <Line key={p.id} label={`${formatDay(p.date)}${paymentMethodLabel(p) ? `, ${paymentMethodLabel(p)}` : ""}`} amount={p.amount} note={p.notes} />
               ))}
               {f.balanceOwed > 0 && <Line label="Balance now" amount={s.sinceClosing.balanceNow} strong />}
             </div>

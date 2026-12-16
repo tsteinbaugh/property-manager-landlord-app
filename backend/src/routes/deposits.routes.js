@@ -2,6 +2,7 @@ const express = require("express");
 const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const { settlementClosed } = require("../lib/settlement");
+const { paymentMethodFields } = require("../lib/paymentMethods");
 
 // Once the lease's move-out settlement is closed, its deposits are part of
 // the frozen record (Taylor, 2026-12-01).
@@ -24,7 +25,7 @@ const DEPOSIT_TYPES = ["SECURITY", "PET"];
 const DEPOSIT_STATUSES = ["HELD", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED", "TRANSFERRED"];
 
 function pickAssignableFields(body) {
-  return pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS);
+  return { ...pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS), ...paymentMethodFields(body).data };
 }
 
 function validateDepositBody(body) {
@@ -38,7 +39,7 @@ function validateDepositBody(body) {
   if (body.status && !DEPOSIT_STATUSES.includes(body.status)) {
     return `Invalid status. Must be one of: ${DEPOSIT_STATUSES.join(", ")}`;
   }
-  return null;
+  return paymentMethodFields(body).error || null;
 }
 
 const includeDeductions = {
@@ -115,6 +116,8 @@ router.get("/:id", async (req, res) => {
 });
 
 router.put("/:id", async (req, res) => {
+  const paid = paymentMethodFields(req.body);
+  if (paid.error) return res.status(400).json({ error: paid.error });
   if (req.body.status && !DEPOSIT_STATUSES.includes(req.body.status)) {
     return res.status(400).json({
       error: `Invalid status. Must be one of: ${DEPOSIT_STATUSES.join(", ")}`,

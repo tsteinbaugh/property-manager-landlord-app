@@ -6,6 +6,7 @@ const { isFrozen, currentClauses, clausesNeedingReview, frozenError, TEMPLATE_BY
 const { templateIdOf, versionsInUse, snapshotFor } = require("../lib/yourVersions");
 const { tagIn } = require("../lib/stateScopedTags");
 const crypto = require("crypto");
+const { paymentMethodFields } = require("../lib/paymentMethods");
 const prisma = require("../lib/prisma");
 const { applyAddressParts } = require("../lib/address");
 const { pickFields } = require("../lib/pickFields");
@@ -2539,14 +2540,16 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   router.post("/:id/settlement/payments", async (req, res) => {
     const lease = await settlementLease(req, res);
     if (!lease) return;
-    const { date, method, notes } = req.body || {};
+    const { date, notes } = req.body || {};
+    const paid = paymentMethodFields(req.body || {});
+    if (paid.error) return res.status(400).json({ error: paid.error });
     const amount = Number(req.body?.amount);
     if (!date || !amount) return res.status(400).json({ error: "Missing required field(s): date, amount" });
     if (amount < 0 && !notes?.trim()) return res.status(400).json({ error: "A correcting entry (a negative amount) needs a note saying what it corrects." });
     const property = await prisma.property.findUnique({ where: { id: lease.propertyId } });
     const s = await prisma.leaseSettlement.upsert({ where: { leaseId: lease.id }, create: { leaseId: lease.id }, update: {} });
     await prisma.income.create({
-      data: { userId: lease.userId, entityId: property.entityId, propertyId: lease.propertyId, leaseId: lease.id, settlementId: s.id, category: "OTHER", amount, date: new Date(date), method: method || null, notes: notes?.trim() || "Move-out settlement" },
+      data: { userId: lease.userId, entityId: property.entityId, propertyId: lease.propertyId, leaseId: lease.id, settlementId: s.id, category: "OTHER", amount, date: new Date(date), ...paid.data, notes: notes?.trim() || "Move-out settlement" },
     });
     await sendSettlement(res, lease.id, 201);
   });
@@ -2847,7 +2850,9 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
   // extra — the landlord has to say explicitly where an overpayment/
   // prepayment goes.
   router.post("/:id/rent-payments", async (req, res) => {
-    const { date, method, notes } = req.body;
+    const { date, notes } = req.body;
+    const paid = paymentMethodFields(req.body);
+    if (paid.error) return res.status(400).json({ error: paid.error });
     if (!date) {
       return res.status(400).json({ error: "Missing required field(s): date" });
     }
@@ -2897,7 +2902,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       leaseId: lease.id,
       amount: totalAmount,
       date: new Date(date),
-      method: method || null,
+      ...paid.data,
       notes: notes || null,
     };
 

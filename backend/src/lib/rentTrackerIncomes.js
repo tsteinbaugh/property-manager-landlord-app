@@ -20,7 +20,7 @@ async function loadRentTrackerIncomes(leaseId) {
     }),
     prisma.incomeAllocation.findMany({
       where: { income: { leaseId, deleted: false } },
-      include: { income: { select: { date: true, method: true } } },
+      include: { income: { select: { date: true, paidBy: true, method: true } } },
     }),
   ]);
 
@@ -31,6 +31,7 @@ async function loadRentTrackerIncomes(leaseId) {
     amount: a.amount,
     appliesToPeriod: a.period,
     date: a.income.date,
+    paidBy: a.income.paidBy,
     method: a.income.method,
   }));
 

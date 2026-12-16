@@ -4,6 +4,7 @@ const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
+const { paymentMethodFields } = require("../lib/paymentMethods");
 
 // A payment on a lease whose move-out settlement is closed is part of the
 // frozen record: never edited or removed; a correcting entry is added instead
@@ -12,7 +13,7 @@ const FROZEN = { error: "This payment belongs to a closed move-out settlement: i
 
 const REQUIRED_FIELDS = ["propertyId", "category", "amount", "date"];
 
-const ASSIGNABLE_FIELDS = ["category", "amount", "date", "method", "notes"];
+const ASSIGNABLE_FIELDS = ["category", "amount", "date", "notes"];
 
 const DATE_FIELDS = ["date"];
 
@@ -20,7 +21,7 @@ const INCOME_CATEGORIES = ["RENT", "LATE_FEE", "PET_RENT", "DEPOSIT", "OTHER"];
 const ALLOWED_DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
 function pickAssignableFields(body) {
-  return pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS);
+  return { ...pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS), ...paymentMethodFields(body).data };
 }
 
 function validateIncomeBody(body) {
@@ -31,7 +32,7 @@ function validateIncomeBody(body) {
   if (body.category && !INCOME_CATEGORIES.includes(body.category)) {
     return `Invalid category. Must be one of: ${INCOME_CATEGORIES.join(", ")}`;
   }
-  return null;
+  return paymentMethodFields(body).error || null;
 }
 
 function sanitizeFileName(fileName) {
@@ -109,6 +110,8 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
   });
 
   router.put("/:id", async (req, res) => {
+    const paid = paymentMethodFields(req.body);
+    if (paid.error) return res.status(400).json({ error: paid.error });
     if (req.body.category && !INCOME_CATEGORIES.includes(req.body.category)) {
       return res.status(400).json({
         error: `Invalid category. Must be one of: ${INCOME_CATEGORIES.join(", ")}`,

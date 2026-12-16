@@ -6,6 +6,7 @@ const defaultR2 = require("../lib/r2");
 const { pickFields } = require("../lib/pickFields");
 const { SPEC_LINK_FIELDS, validateSpecLinks } = require("../lib/validateSpecLinks");
 const { chargeView, chargeError } = require("../lib/tenantCharges");
+const { paymentMethodFields } = require("../lib/paymentMethods");
 const { settlementClosed } = require("../lib/settlement");
 
 const REQUIRED_FIELDS = ["propertyId", "title"];
@@ -355,6 +356,8 @@ router.post("/:id/tenant-charge/payments", async (req, res) => {
   if (!request.chargeLeaseId) return res.status(409).json({ error: "Charge the repair to a lease first." });
   const amount = Number(req.body?.amount);
   const date = String(req.body?.date || "").slice(0, 10);
+  const paid = paymentMethodFields(req.body || {});
+  if (paid.error) return res.status(400).json({ error: paid.error });
   if (!(amount > 0)) return res.status(400).json({ error: "A payment needs an amount over $0." });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date).getTime())) return res.status(400).json({ error: "date must be a date" });
   if (await settlementClosed(request.chargeLeaseId)) return res.status(409).json({ error: "That lease's move-out settlement is closed: record the payment on the Settlement card." });
@@ -367,7 +370,7 @@ router.post("/:id/tenant-charge/payments", async (req, res) => {
       category: "OTHER",
       amount: Math.round(amount * 100) / 100,
       date: new Date(date),
-      method: req.body?.method ? String(req.body.method).trim() : null,
+      ...paid.data,
       notes: req.body?.notes ? String(req.body.notes).trim() : `Toward the charge for: ${request.title}`,
       maintenanceRequestId: request.id,
     },

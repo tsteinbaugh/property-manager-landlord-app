@@ -1,3 +1,5 @@
+import PaymentMethodField from "../components/PaymentMethodField";
+import { paymentMethodLabel } from "../lib/paymentMethods";
 import { Fragment, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
@@ -12,7 +14,7 @@ function money(amount) {
   return `$${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-const EMPTY_INCOME_FORM = { category: "RENT", amount: "", date: "", method: "", notes: "", leaseId: "" };
+const EMPTY_INCOME_FORM = { category: "RENT", amount: "", date: "", paidBy: "", method: "", notes: "", leaseId: "" };
 const EMPTY_EXPENSE_FORM = { category: "MORTGAGE", amount: "", date: "", payee: "", method: "", paid: true, notes: "", maintenanceRequestId: "" };
 
 export default function PropertyLedgerPage() {
@@ -165,6 +167,7 @@ export default function PropertyLedgerPage() {
         category: entry.category,
         amount: entry.amount,
         date: entry.date.slice(0, 10),
+        paidBy: entry.paidBy || "",
         method: entry.method || "",
         notes: entry.notes || "",
         leaseId: entry.leaseId || "",
@@ -194,7 +197,7 @@ export default function PropertyLedgerPage() {
     setFormError(null);
     try {
       const body = { ...form, amount: Number(form.amount) };
-      if (!body.method) delete body.method;
+      if (formKind === "expense" && !body.method) delete body.method;
       if (!body.notes) delete body.notes;
       if (formKind === "income" && !body.leaseId) delete body.leaseId;
       if (formKind === "expense" && !body.payee) delete body.payee;
@@ -448,15 +451,14 @@ export default function PropertyLedgerPage() {
                   </label>
                 )}
 
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-stone-700">Method</span>
-                  <input
-                    value={form.method}
-                    onChange={(e) => setForm({ ...form, method: e.target.value })}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-                    placeholder="Check, cash, bank transfer"
-                  />
-                </label>
+                {formKind === "income" ? (
+                  <PaymentMethodField value={form} onChange={(v) => setForm({ ...form, ...v })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                ) : (
+                  <label className="block text-sm">
+                    <span className="mb-1 block font-medium text-stone-700">Method</span>
+                    <input value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+                  </label>
+                )}
 
                 {formKind === "expense" && repairs.some((r) => !r.deleted || r.id === form.maintenanceRequestId) && (
                   <label className="block text-sm">
@@ -557,7 +559,7 @@ export default function PropertyLedgerPage() {
                             <span className="block text-xs text-stone-500 sm:hidden">
                               {formatDay(entry.date)}
                               {entry.kind === "expense" && !entry.paid ? " · Unpaid" : ""}
-                              {[entry.payee, entry.method, entry.notes, entry.maintenanceRequestId ? `For: ${repairLabel(entry.maintenanceRequestId)}` : null].filter(Boolean).map((x) => ` · ${x}`).join("")}
+                              {[entry.payee, entry.kind === "income" ? paymentMethodLabel(entry) : entry.method, entry.notes, entry.maintenanceRequestId ? `For: ${repairLabel(entry.maintenanceRequestId)}` : null].filter(Boolean).map((x) => ` · ${x}`).join("")}
                             </span>
                           </td>
                           <td className="hidden px-2 py-2 sm:px-4 text-stone-500 sm:table-cell">
@@ -573,7 +575,7 @@ export default function PropertyLedgerPage() {
                                   .join(" + ")}
                               </span>
                             )}
-                            {[entry.payee, entry.method, entry.notes, entry.maintenanceRequestId ? `For: ${repairLabel(entry.maintenanceRequestId)}` : null].filter(Boolean).join(" · ")}
+                            {[entry.payee, entry.kind === "income" ? paymentMethodLabel(entry) : entry.method, entry.notes, entry.maintenanceRequestId ? `For: ${repairLabel(entry.maintenanceRequestId)}` : null].filter(Boolean).join(" · ")}
                           </td>
                           <td
                             className={`whitespace-nowrap px-2 py-2 sm:px-4 text-right font-medium ${entry.kind === "income" ? "text-emerald-700" : "text-red-700"}`}

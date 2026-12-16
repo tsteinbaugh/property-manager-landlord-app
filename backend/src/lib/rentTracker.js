@@ -238,6 +238,7 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
       incomeId: r.id,
       category: r.category,
       amount: toNumber(r.amount),
+      paidBy: r.paidBy || null,
       method: r.method || null,
     }));
 

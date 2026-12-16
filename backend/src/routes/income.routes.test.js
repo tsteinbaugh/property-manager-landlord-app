@@ -129,14 +129,21 @@ describe("income routes", () => {
       category: "RENT",
       amount: "1800.00",
       date: "2026-09-01",
+      paidBy: "ELECTRONIC",
       method: "bank transfer",
     });
 
     expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ paidBy: "ELECTRONIC", method: "bank transfer" });
     expect(res.body.propertyId).toBe(property.id);
     expect(res.body.leaseId).toBe(lease.id);
     expect(res.body.entityId).toBe(entity.id);
     expect(res.body.category).toBe("RENT");
+  });
+
+  it("refuses a way of paying that isn't on the list", async () => {
+    const res = await request(app).post("/api/income").send({ propertyId: property.id, category: "RENT", amount: "10.00", date: "2026-09-01", paidBy: "BARTER" });
+    expect(res.status).toBe(400);
   });
 
   it("allows income with no lease attached", async () => {

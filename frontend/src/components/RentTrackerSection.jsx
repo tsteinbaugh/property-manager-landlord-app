@@ -1,3 +1,5 @@
+import PaymentMethodField from "./PaymentMethodField";
+import { paymentMethodLabel } from "../lib/paymentMethods";
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { PERIOD_STATUS, monthLabel } from "../lib/rentTrackerStatus";
@@ -7,7 +9,7 @@ function money(amount) {
   return `$${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-const EMPTY_PAY_FORM = { amount: "", date: new Date().toISOString().slice(0, 10), method: "", notes: "" };
+const EMPTY_PAY_FORM = { amount: "", date: new Date().toISOString().slice(0, 10), paidBy: "", method: "", notes: "" };
 
 // Per-property payment history — one row per month of the active lease's
 // term (or, for month-to-month, one row per elapsed month). Distinct from
@@ -153,6 +155,7 @@ export default function RentTrackerSection({ leases, onJumpToPayment, onChange }
         .filter((a) => a.amount > 0);
       await api.post(`/api/leases/${lease.id}/rent-payments`, {
         date: payForm.date,
+        paidBy: payForm.paidBy || undefined,
         method: payForm.method || undefined,
         notes: payForm.notes || undefined,
         allocations,
@@ -216,15 +219,7 @@ export default function RentTrackerSection({ leases, onJumpToPayment, onChange }
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
               />
             </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-stone-700">Method</span>
-              <input
-                value={payForm.method}
-                onChange={(e) => setPayForm({ ...payForm, method: e.target.value })}
-                placeholder="Check, cash, bank transfer"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-              />
-            </label>
+            <PaymentMethodField value={payForm} onChange={(v) => setPayForm({ ...payForm, ...v })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-stone-700">Notes</span>
               <input
@@ -346,7 +341,7 @@ export default function RentTrackerSection({ leases, onJumpToPayment, onChange }
                             title="View this payment in the Ledger"
                           >
                             {money(p.amount)} · {categoryLabel(p.category)}
-                            {p.method ? ` · ${p.method}` : ""}
+                            {paymentMethodLabel(p) ? ` · ${paymentMethodLabel(p)}` : ""}
                           </button>
                         ))}
                       </div>

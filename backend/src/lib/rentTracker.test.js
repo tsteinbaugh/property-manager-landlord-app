@@ -128,8 +128,8 @@ describe("buildRentTracker", () => {
     const rows = buildRentTracker({ lease: baseLease(), incomes, waivers: [], today });
     const jan = rows.find((r) => r.period.startsWith("2026-01"));
     expect(jan.payments).toEqual([
-      { incomeId: "income-a", category: "RENT", amount: 1000, method: "cash" },
-      { incomeId: "income-b", category: "RENT", amount: 2000, method: "check" },
+      { incomeId: "income-a", category: "RENT", amount: 1000, paidBy: null, method: "cash" },
+      { incomeId: "income-b", category: "RENT", amount: 2000, paidBy: null, method: "check" },
     ]);
   });
 

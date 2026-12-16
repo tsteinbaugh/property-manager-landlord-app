@@ -1,3 +1,5 @@
+import PaymentMethodField from "./PaymentMethodField";
+import { paymentMethodLabel } from "../lib/paymentMethods";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import VisitsCard from "./VisitsCard";
@@ -220,7 +222,7 @@ function ChargeCurrentTenants({ api, request, onChange }) {
   const [leaseId, setLeaseId] = useState("");
   const [amount, setAmount] = useState("");
   const [paying, setPaying] = useState(false);
-  const [payment, setPayment] = useState({ amount: "", date: "", method: "" });
+  const [payment, setPayment] = useState({ amount: "", date: "", paidBy: "", method: "" });
   const [error, setError] = useState(null);
   const cost = request.actualCost ?? request.estimatedCost;
 
@@ -269,7 +271,7 @@ function ChargeCurrentTenants({ api, request, onChange }) {
           {c.payments.map((p) => (
             <p key={p.id} className="text-stone-500">
               Paid {money(p.amount)} on {formatDay(p.date)}
-              {p.method ? ` (${p.method})` : ""}
+              {paymentMethodLabel(p) ? `, ${paymentMethodLabel(p)}` : ""}
             </p>
           ))}
           {c.unpaid > 0 && <p className="text-stone-500">Whatever is unpaid when the tenancy ends goes on its Settlement card, where the deposit can cover it.</p>}
@@ -283,7 +285,7 @@ function ChargeCurrentTenants({ api, request, onChange }) {
             >
               <input type="number" step="0.01" min="0.01" required placeholder="Amount" value={payment.amount} onChange={(e) => setPayment({ ...payment, amount: e.target.value })} className={input} aria-label="Amount paid" />
               <input type="date" required value={payment.date} onChange={(e) => setPayment({ ...payment, date: e.target.value })} className={input} aria-label="Date paid" />
-              <input placeholder="How (check, cash...)" value={payment.method} onChange={(e) => setPayment({ ...payment, method: e.target.value })} className={input} aria-label="How it was paid" />
+              <PaymentMethodField value={payment} onChange={(v) => setPayment({ ...payment, ...v })} className={input} showLabel={false} />
               <div className="flex gap-3 sm:col-span-3">
                 <button type="submit" className="rounded bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800">
                   Record payment
