@@ -8,20 +8,10 @@ name: Legal watch (Connecticut)
 # emails a summary if so. Never edits clause content itself -- a hit here
 # means "go verify against primary text," nothing more.
 
+# Manual only: the daily job runs every state once every four months, in the order
+# queue.js gives (legal-watch-daily.yml).
+
 on:
-  # schedule:  (held; see below)
-    # Every other month (February, April and so on), day 12 at 14:00 UTC: Connecticut is state #40, so it shares
-    # day 12 with New Jersey an hour later (rule and order: SCHEDULE_ORDER in
-    # scripts/legal-watch/stateConfig.js).
-    # HELD until after 2028-01-12 so Connecticut's first (self-seeding) run
-    # doesn't land in a month that already has one (IL and ID in November, MO
-    # and IN in December, OK in January, MI in February, IA in March, NM in
-    # April, MT in May, NY in June, WI in July, WA in August, OR in September,
-    # KY in October, WV in November, MD in December, MA in January);
-    # uncomment `schedule:` above and the cron line below then, and the first
-    # run is 2028-02-12
-    # (docs/backlog.md).
-    # - cron: "0 14 12 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

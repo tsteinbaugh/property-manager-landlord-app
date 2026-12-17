@@ -5,13 +5,13 @@
 // asks LegiScan (https://legiscan.com/legiscan, free tier: 10,000 queries a
 // month and about 2 requests a second from 2026-10-01) whether any bill has
 // been enacted that touches that section since we last checked, and emails a
-// summary if anything looks worth a human review. Each state runs every
-// other month (see SCHEDULE_ORDER in stateConfig.js).
+// summary if anything looks worth a human review. Each state runs once
+// every four months, from the daily job's queue (queue.js, legal-watch-daily.yml).
 //
 // When LegiScan's monthly limit runs out, or a run nears the workflow's time
 // limit, the run pauses instead of failing (2026-12-16): what was checked is
 // saved, the checks left are kept in the state file (`paused`), and
-// legal-watch-resume.yml finishes them once the limit resets (or the next day).
+// legal-watch-daily.yml finishes them once the limit resets (or the next day).
 //
 // A bill is re-checked until it is final: every bill seen still pending is
 // kept with LegiScan's change marker, and fetched again only when that marker
@@ -65,6 +65,7 @@
 const fs = require("fs");
 const path = require("path");
 const { STATE_NAMES, STATE_CONFIG } = require("./stateConfig");
+const { roundOf, monthOf } = require("./queue");
 
 if (process.argv.includes("--list-paused")) {
   const dir = path.join(__dirname, "state");
@@ -252,6 +253,7 @@ const FETCH_TIMEOUT_MS = 30000;
 const LEGISCAN_MIN_INTERVAL_MS = 1000;
 const LEGISCAN_RETRY_DELAYS_MS = [2000, 5000, 15000, 30000];
 let lastLegiscanCall = 0;
+let legiscanCalls = 0;
 
 // Set once when the run has to stop asking LegiScan: { reason, until }.
 let pause = null;
@@ -281,6 +283,7 @@ async function legiscanFetch(url) {
     const wait = lastLegiscanCall + LEGISCAN_MIN_INTERVAL_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     lastLegiscanCall = Date.now();
+    legiscanCalls++;
     const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if ((res.status !== 429 && res.status !== 503) || attempt >= LEGISCAN_RETRY_DELAYS_MS.length) return res;
     const retryAfter = Number(res.headers.get("retry-after"));
@@ -453,6 +456,13 @@ async function sendPartialNotice(unchecked) {
     : null;
   const html = `<p>The ${STATE_NAME} legal-watch run finished, but ${unchecked.length} check(s) failed and were not done: ${unchecked.map((u) => `<b>${u}</b>`).join(", ")}.</p><p>Everything else was checked and recorded. The failed ones keep their previous state and are tried again on the next run; a manual re-run now is safe.</p>${runUrl ? `<p>Run log: <a href="${runUrl}">${runUrl}</a></p>` : ""}<p>Ask Claude Code to look at the run log.</p>`;
   await sendEmail(`[Steinoak] Legal watch incomplete: ${STATE_NAME} (${unchecked.length} check(s) failed)`, html);
+}
+
+// A state's first check records bills without alerting, so a search that never
+// matches anything would look fine. Say so once instead (2026-12-16).
+async function sendNothingFoundNotice(count) {
+  const html = `<p>The first ${STATE_NAME} legal-watch run searched ${count} statute sections and found no bill at all for any of them. That usually means the search is worded in a way LegiScan doesn't match, so ${STATE_NAME} may not really be watched.</p><p>Ask Claude Code to check ${STATE_NAME}'s search in stateConfig.js.</p>${ATTRIBUTION}`;
+  await sendEmail(`[Steinoak] Legal watch needs a look: ${STATE_NAME} found no bills`, html);
 }
 
 // The limit ran out partway: not a failure, and nothing for anyone to do.
@@ -902,9 +912,15 @@ async function main() {
     }
   }
 
+  // For the queue: the round this state was checked in, and the month's calls.
+  const runDay = new Date().toISOString().slice(0, 10);
+  if (!RESUME) state.round = roundOf(runDay);
+  const before = state.calls?.month === monthOf(runDay) ? state.calls.n : 0;
+  state.calls = { month: monthOf(runDay), n: before + legiscanCalls };
+
   if (pause) {
     state.paused = { ...pause, left };
-    console.log(`\nPaused until ${pause.until} (${pause.reason === "limit" ? "LegiScan's monthly limit is used up" : "out of time for this run"}): ${left.length} check(s) left, finished by legal-watch-resume.yml.`);
+    console.log(`\nPaused until ${pause.until} (${pause.reason === "limit" ? "LegiScan's monthly limit is used up" : "out of time for this run"}): ${left.length} check(s) left, finished by legal-watch-daily.yml.`);
   } else delete state.paused;
 
   console.log(
@@ -926,6 +942,13 @@ async function main() {
     if (pause?.reason === "limit" && RESEND_API_KEY && ALERT_EMAIL_TO) await sendPausedNotice(state.paused);
   }
 
+  async function checkFirstRun() {
+    const done = Object.values(state.sections);
+    const bills = new Set(done.flatMap((x) => x.billIds || [])).size;
+    console.log(`${done.length} section(s) recorded so far, ${bills} distinct bill(s).`);
+    if (!pause && done.length > 0 && bills === 0 && RESEND_API_KEY && ALERT_EMAIL_TO) await sendNothingFoundNotice(done.length);
+  }
+
   if (SEED_BASELINE || STATE_IS_NEW) {
     if (STATE_IS_NEW && !SEED_BASELINE) console.log("\nFirst run for this state: seeding itself (recording, not emailing).");
     console.log(
@@ -933,6 +956,7 @@ async function main() {
     );
     saveState(state);
     await tellPaused();
+    await checkFirstRun();
     return;
   }
 
@@ -947,6 +971,7 @@ async function main() {
 
   saveState(state);
   await tellPaused();
+  if (RESUME) await checkFirstRun();
 
   if (unchecked.length > 0) {
     console.error(`\n${unchecked.length} check(s) not done this run: ${unchecked.join(", ")}`);

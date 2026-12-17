@@ -4234,13 +4234,9 @@ const STATE_CONFIG = {
   },
 };
 
-// Monthly schedule (2026-09-29; LegiScan's free tier drops to 10,000 queries
-// a month on 2026-10-01). States run in the order they were added: the Nth
-// state runs on day ((N-1) % 28) + 1 of the month, so no day past the 28th is
-// used and every month has every day. When states share a day (the 29th state
-// onward), each later cycle runs an hour later: hour 13 + floor((N-1) / 28)
-// UTC. Add a new state to the END of this list and give its workflow the cron
-// that cronFor() returns; checkConfigIds.js fails if a workflow doesn't match.
+// Jurisdictions in the order they were added (the kickoff scripts read this
+// list); add a new state to the end. It doesn't set when a state runs: since
+// 2026-12-16 the daily job takes states from queue.js, never-checked ones first.
 const SCHEDULE_ORDER = [
   "CO", "WY", "KS", "NE", "MN", "ND", "SD", "OH", "CA", "NV", "TX", "NJ", "FL", "AZ",
   "GA", "NC", "SC", "TN", "VA", "AL", "PA", "UT", "IL", "ID", "MO", "IN", "OK", "MI",
@@ -4248,14 +4244,9 @@ const SCHEDULE_ORDER = [
   "MA", "CT", "RI", "NH", "ME", "VT", "DE", "AK", "HI", "LA", "AR", "MS", "DC",
   "PR", "GU", "VI", "AS", "MP", // territories (2026-11-21): official-source checks, no LegiScan sections
 ];
-function cronFor(code) {
-  const n = SCHEDULE_ORDER.indexOf(code);
-  if (n < 0) throw new Error(`${code} is not in SCHEDULE_ORDER`);
-  // Every other month (Taylor, 2026-12-16: the free LegiScan limit): the odd
-  // numbered states in January, March..., the even ones in February, April...
-  // The territories use no LegiScan sections and stay monthly.
-  const months = STATE_CONFIG[code]?.legiscanSections === false ? "*" : n % 2 ? "2-12/2" : "1-11/2";
-  return `0 ${13 + Math.floor(n / 28)} ${(n % 28) + 1} ${months} *`;
-}
+// Only the territories keep their own monthly day: they read official sites and
+// use almost no LegiScan. A state's workflow has no schedule (null).
+const TERRITORY_DAYS = { PR: 24, GU: 25, VI: 26, AS: 27, MP: 28 };
+const cronFor = (code) => (TERRITORY_DAYS[code] ? `0 14 ${TERRITORY_DAYS[code]} * *` : null);
 
 module.exports = { STATE_NAMES, STATE_CONFIG, SCHEDULE_ORDER, cronFor };

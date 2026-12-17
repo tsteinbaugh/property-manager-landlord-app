@@ -1,0 +1,82 @@
+name: Legal watch (daily)
+
+# Runs the states' legal watch (checkCitations.js) from one queue. Each day:
+# first finish any state whose pause is over (only the checks it left), then
+# start up to two states still due this round, never-checked ones first, then
+# alphabetically (queue.js), while the month's LegiScan budget lasts.
+# The territories have their own monthly workflows.
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # commits the states' "already seen" files
+
+concurrency:
+  group: legal-watch-daily
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Finish paused states, then start the next ones
+        env:
+          LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL_TO: ${{ vars.ALERT_EMAIL_TO }}
+        run: |
+          git config user.name "legal-watch-bot"
+          git config user.email "actions@github.com"
+          cd scripts/legal-watch
+          failed=0
+          begun=$SECONDS
+
+          # run_state <ST> [--resume]: check, then commit its state file.
+          run_state() {
+            echo "== $1 $2"
+            if ! node checkCitations.js --state="$1" $2; then
+              failed=1
+              node checkCitations.js --state="$1" --notify-failure || true
+              return 1
+            fi
+            git add "state/$1.json"
+            git diff --cached --quiet && return 0
+            git commit -m "Legal watch ($1): update seen-bill state [skip ci]"
+            attempt=1
+            until git push; do
+              if [ "$attempt" -ge 5 ]; then echo "git push failed after $attempt attempts"; exit 1; fi
+              git fetch origin main
+              git rebase origin/main
+              attempt=$((attempt + 1))
+              sleep $((RANDOM % 10 + 1))
+            done
+          }
+          # Leave the rest for tomorrow rather than be cut off mid-state.
+          time_left() { [ $((SECONDS - begun)) -lt 17000 ]; }
+
+          for st in $(node checkCitations.js --list-paused); do
+            time_left || break
+            run_state "$st" --resume || true
+          done
+
+          # A state that fails is tried again tomorrow and doesn't block the
+          # next one, but three failures in a day means something wider is wrong.
+          started=0
+          tried=0
+          for st in $(node queue.js); do
+            if [ "$started" -ge 2 ] || [ "$((tried - started))" -ge 3 ]; then break; fi
+            time_left || break
+            node queue.js --can-start || break
+            tried=$((tried + 1))
+            if run_state "$st" ""; then started=$((started + 1)); fi
+          done
+          exit $failed

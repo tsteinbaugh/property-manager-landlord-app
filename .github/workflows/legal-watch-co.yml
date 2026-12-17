@@ -7,11 +7,10 @@ name: Legal watch (Colorado)
 # means "go verify against primary text," nothing more. See
 # scripts/legal-watch/checkCitations.js for the full explanation.
 
+# Manual only: the daily job runs every state once every four months, in the order
+# queue.js gives (legal-watch-daily.yml).
+
 on:
-  schedule:
-    # Every other month (January, March and so on), day 1 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
-    # scripts/legal-watch/stateConfig.js).
-    - cron: "0 13 1 1-11/2 *"
   workflow_dispatch:
     inputs:
       mode:

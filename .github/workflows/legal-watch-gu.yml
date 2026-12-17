@@ -10,8 +10,8 @@ name: Legal watch (Guam)
 
 on:
   schedule:
-    # Monthly, day 25 at 14:00 UTC: Guam is #53 in the schedule (rule
-    # and order: SCHEDULE_ORDER in scripts/legal-watch/stateConfig.js). Not held:
+    # Monthly, day 25 at 14:00 UTC: Guam is #53 in the schedule (cronFor
+    # in scripts/legal-watch/stateConfig.js). Not held:
     # its first (self-seeding) run costs about one LegiScan query, so it can
     # share a month with a state's first run.
     - cron: "0 14 25 * *"

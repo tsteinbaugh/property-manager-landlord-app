@@ -8,11 +8,10 @@ name: Legal watch (California)
 # emails a summary if so. Never edits clause content itself -- a hit here
 # means "go verify against primary text," nothing more.
 
+# Manual only: the daily job runs every state once every four months, in the order
+# queue.js gives (legal-watch-daily.yml).
+
 on:
-  schedule:
-    # Every other month (January, March and so on), day 9 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
-    # scripts/legal-watch/stateConfig.js).
-    - cron: "0 13 9 1-11/2 *"
   workflow_dispatch:
     inputs:
       mode:
