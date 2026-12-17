@@ -52,8 +52,8 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 
 **Gaps in the content**
 1. *(Dropped, Taylor, 2026-12-17: proof is the landlord's evidence, not a research gap.)* The few legal points: what a violation's definition makes the landlord show, a subpoena for a witness such as a police officer, and a court's deadline for exhibits.
-2. **The substantial violation row** leaves out § 13-40-107.5(3)(c) (a crime carrying 180 days or more that is also a declared public nuisance) and the list of felonies; (3)(c) is only in its notes. The lease library has it (`edu-expedited-criminal-eviction-co`).
-3. **The nuisance row** says "adjacent property" where § 13-40-104(1)(j) says "immediately adjacent". Fix the row.
+2. **The substantial violation row** leaves out § 13-40-107.5(3)(c) (a crime carrying 180 days or more that is also a declared public nuisance) and the list of felonies; (3)(c) is only in its notes. The lease library has it (`edu-expedited-criminal-eviction-co`). **Fixed 2026-12-17.**
+3. **The nuisance row** says "adjacent property" where § 13-40-104(1)(j) says "immediately adjacent".  **Fixed 2026-12-17.**
 4. **Which notice comes first changes the second one.** The 10-day repeat notice (§ 13-40-104(1)(e.5)) follows an earlier *lease violation* notice under (1)(e) for the same term; a nuisance notice under (1)(j) isn't named. No row says so, and the app has to know it when the landlord picks the first notice.
 5. **The habitability defense** (§ 38-12-507, with the 96-hour documents rule) is stated only in court rows (Arapahoe, El Paso and others). It's state law and needs a statewide row.
 6. **Taking rent after a notice, retaliation, lockouts and bankruptcy** are in the lease library but not linked from the court research. The tracker must read both.
