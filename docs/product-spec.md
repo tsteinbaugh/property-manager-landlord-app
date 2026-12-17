@@ -25,6 +25,7 @@ Everything else is **v2**. Do not scope creep into v2 during v1.
 - Template library: common clauses pre-populated, landlord edits to match their lease
 
 ### Legal tracker (v2)
+*Design and the three-case research test (2026-12-17): `docs/legal-tracker.md`.*
 - State-specific notice periods and delivery rules (all 50 US states)
 - Action types: demand for payment, cure or quit, eviction complaint, summons, certified mail, court hearing, judgment, writ of restitution
 - Full chronological timeline per case — date, delivery method, document attached

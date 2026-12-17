@@ -1,0 +1,91 @@
+# Legal Tracker: design and the three-case test
+
+*Started 2026-12-17 (Taylor). Design agreed so far; nothing built. Colorado first. Research: `docs/court-research.md`, `legal-tracker/research/`.*
+
+## Agreed with Taylor, 2026-12-17
+- **Issue, then case.** It's an *issue* from the first violation notice and becomes a *case* only when it's filed and has a court case number. Same record and page throughout. ("Issue" is the working word.)
+- **It starts in Notices.** The fix-or-leave notices are new choices under the lease page's "New notice" (same preview, delivery proof and log). Sending one opens the issue on its own page; the notice links to it. If the tenant pays or fixes it, the issue closes and the record stays (a repeat of the same violation depends on it).
+- **A money claim** against a tenant who already left starts from the Settlement card.
+- **Violation and proof are two steps.** Violation: what, when, who, which clause, written once. Proof keeps growing until the hearing; a notice with no proof attached warns. The incident log is designed as part of this, not as its own project.
+- **No rent need be owed.** The violation is asked first; money only where it's the reason.
+- **Steps:** violation → proof → notice → waiting period → mediation if required → filing → service → hearing → judgment → sheriff → collecting.
+- **Ending a tenancy without a violation** (selling, moving in) stays its own notice and opens an issue only if the tenant doesn't leave.
+- Everything warns, nothing blocks. Official forms are linked with what to enter; filling them in is later.
+
+## The test
+Three cases walked through the Colorado rows, each step needing a fact the app could act on. Dates are examples.
+
+### 1. Arapahoe, unpaid rent
+| Step | What the rows give | Enough? |
+|---|---|---|
+| Notice | 10-day demand; contents, languages, delivery (person, resident over 15, or posting after tries on two days) | Yes |
+| Waiting | Served Mon Jan 4, 2027: day 10 is Jan 14; cautious course, file no sooner than 30 days after, Feb 4 | Yes, but only in prose |
+| Mediation | Who, who is exempt, 14 days to schedule, $100 advance | Yes |
+| Filing | Court, forms, attachments, who may appear | Yes, but the fee is only "$95 to $496" |
+| Service | Return 7-14 days after the summons issues, on a Mon, Tue, Thu or Fri at 9:30; serve 7 days before (return Thu Feb 18, serve by Feb 11) | Yes |
+| Hearing | The return isn't a hearing here; trial 7-10 days after an answer | Yes |
+| Judgment | Pay-until-judgment; no money judgment if only posted | Yes |
+| Sheriff | 48 hours, then 10 or 30 days, 49-day writ | Timing yes; **nothing on the Arapahoe sheriff** (no row, no contact) |
+
+### 2. Kiowa, police calls, then drugs, no rent owed
+| Step | What the rows give | Enough? |
+|---|---|---|
+| Violation | Disturbance/nuisance (10 days), lease violation (10), repeat (10), substantial violation (3) | Mostly; see gaps 2-4 |
+| Proof | The landlord's own evidence, not a legal requirement; the app gathers it. The law touches it only in places (see below) | Yes |
+| Notice and waiting | Substantial violation served Mon Jan 4 ends Jan 7; the courthouse posts no Friday hours, so file Mon Jan 11 | Yes |
+| Filing | Clerk, address, phone, hours | Yes |
+| Service, hearing | Return day, sheriff and fees not published; the clerk sets the return for a landlord without a lawyer | Yes: "the clerk sets it" is a usable answer |
+| Hearing | The 7-10 day trial window doesn't apply to a substantial violation | Yes; the app must show "set by the court" |
+| Sheriff | The 30-day wait doesn't apply; sheriff's practice not published | Yes, with a phone number (none on file) |
+
+### 3. Weld, Taylor's small claims case, tenants in Florida
+| Step | What the rows give | Enough? |
+|---|---|---|
+| Which court | Small claims needs a tenant living, working, studying or with an office in the county on the filing date; a rent claim has no such county | Yes: the app would have warned |
+| Other route | County court, up to $25,000: for a nonresident, any Colorado county named in the complaint (Rule 398(c)); an LLC officer may appear up to $15,000 | Yes |
+| Service in Florida | Any non-party adult may serve; same effect as in Colorado | Yes |
+| Time limits | Rent 6 years; damage 2-3; refiling after a venue dismissal | Yes |
+| Collecting in Florida | Nothing | **No** |
+
+## Findings
+**The steps hold up.** Statewide rows (166) carried nearly every step in all three cases.
+
+**Gaps in the content**
+1. *(Dropped, Taylor, 2026-12-17: proof is the landlord's evidence, not a research gap.)* The few legal points: what a violation's definition makes the landlord show, a subpoena for a witness such as a police officer, and a court's deadline for exhibits.
+2. **The substantial violation row** leaves out § 13-40-107.5(3)(c) (a crime carrying 180 days or more that is also a declared public nuisance) and the list of felonies; (3)(c) is only in its notes. The lease library has it (`edu-expedited-criminal-eviction-co`).
+3. **The nuisance row** says "adjacent property" where § 13-40-104(1)(j) says "immediately adjacent". Fix the row.
+4. **Which notice comes first changes the second one.** The 10-day repeat notice (§ 13-40-104(1)(e.5)) follows an earlier *lease violation* notice under (1)(e) for the same term; a nuisance notice under (1)(j) isn't named. No row says so, and the app has to know it when the landlord picks the first notice.
+5. **The habitability defense** (§ 38-12-507, with the 96-hour documents rule) is stated only in court rows (Arapahoe, El Paso and others). It's state law and needs a statewide row.
+6. **Taking rent after a notice, retaliation, lockouts and bankruptcy** are in the lease library but not linked from the court research. The tracker must read both.
+7. **The exact eviction filing fee** by amount claimed.
+8. **Sheriff pages:** 35 counties, Arapahoe (the busiest court) among them.
+9. **A tenant who leaves partway** (after the notice or after filing), and **naming every adult**: only in a few sheriffs' pages.
+10. **Collecting in another state** (registering the judgment there): only Denver's filing page touches it.
+
+**Gaps in the form**
+- Every number is inside a paragraph. The app needs the period, what starts it, whether it counts forward or back, what a weekend does, and the exceptions, each as its own value.
+- **Local rows are 846 of 1,012 and about 514,000 of 532,000 words.** The test used only a handful of facts from each court. About 190 of them mainly record that something isn't published.
+- Little used: transcripts, weapons and device orders, self-help contacts, which-orders-govern rows.
+
+## Proposed: what to collect for every other state
+**Once per state, as values with a quote and citation**
+
+*Start from the lease clause library, which already has verified rows for all 56 places on much of this (nonpayment notice, cure and eviction grounds, criminal activity, for-cause eviction, notice delivery, accepting rent, retaliation, self-help, victim protections, hardship stays, property after eviction, entity representation, attorney fees, time limits, sealing, the CARES Act; `eviction-process` varies in depth). Pull the values out of those rows and their statutes; research only what they lack, mostly from filing on: forms, fees, summons and service dates, answers, trial and writ timing, appeals, and money claims (small claims limits, where a moved tenant can be sued, collecting). How much each state lacks hasn't been checked state by state.*
+
+- For each violation: notice period, whether it can be fixed, what the notice must say, who is exempt, and what it allows next.
+- How days are counted; delivery methods and the tries needed.
+- Each later step: earliest and latest date, what it counts from, exceptions.
+- Forms, fees by amount, who may appear, mediation, remote hearings.
+- The tenant's defenses; what a violation's definition makes the landlord show; subpoenas.
+- Money claims: courts, limits, where a moved tenant can be sued, time limits, collecting, another state's judgment.
+
+**For each court, one short card (about a dozen facts, blank means "the clerk sets it")**
+- Courthouse, address, phone, hours, days closed.
+- How to file without a lawyer.
+- Eviction return days and times; whether the return is a hearing; who picks the date.
+- Money and small claims days.
+- Papers this court adds; remote link.
+- Sheriff: phone, service and eviction fees, how to schedule.
+- Anything where the court's practice differs from state law, with the state rule.
+
+Not collected unless one of those facts needs it: transcripts, weapons and device orders, record rules, lists of which orders govern, and rows saying a thing isn't published (a blank on the card says it). Agreed with Taylor, 2026-12-17; Colorado's full rows stay as the source behind its cards.
