@@ -969,7 +969,7 @@
     "serving": {
       "phone": "719-767-5634",
       "fee": "$35 plus $10 to $50 mileage by town; $10 for each extra paper at the same home; $20 plus mileage if not served",
-      "note": "They ask for 14 business days, which is too slow for most eviction summonses: plan on another server."
+      "note": "They ask for 14 business days. The summons has to be served at least 7 days before the court date, often sooner than that, so you may want a private process server or another adult who isn't part of the case."
     },
     "evicting": {
       "by": "Cheyenne County Sheriff",
@@ -1940,7 +1940,7 @@
       "address": "0885 East Chambers Ave., Eagle, CO 81631",
       "hours": null,
       "fee": "$60 plus mileage to serve the writ, and $125 for the move-out; $40 per deputy for extra time. The $125 comes back if you phone to cancel 24 hours ahead",
-      "bring": "Two copies of the writ. On the day, movers, a locksmith and enough help to finish within two hours. You must be there. The wait can be several weeks"
+      "bring": "Two copies of the writ. On the day, movers, a locksmith and enough help to finish within two hours. The sheriff asks that you be there. The wait can be several weeks"
     },
     "selfHelp": "970-328-7036",
     "differs": [
@@ -2024,7 +2024,7 @@
     "serving": {
       "phone": "719-520-7144",
       "fee": "$35 plus mileage by ZIP code (for example, $2.00 for 80903 and $60.30 for 80833); $10 for each more person at the same address",
-      "note": "They ask for at least 10 business days, which is too slow for most eviction summonses: plan on another server. Paid in advance; no personal checks."
+      "note": "They ask for at least 10 business days. The summons has to be served at least 7 days before the court date, often sooner than that, so you may want a private process server or another adult who isn't part of the case. Paid in advance; no personal checks."
     },
     "evicting": {
       "by": "El Paso County Sheriff, Civil Unit",
@@ -2120,7 +2120,7 @@
     "serving": {
       "phone": "303-621-2027",
       "fee": "$35 plus mileage for each tenant; $20 plus mileage if not served",
-      "note": "Choose option 4. They ask for at least 10 business days, which is too slow for most eviction summonses: plan on another server. Elbert County addresses only, paid in advance, with the Civil Process Information Sheet."
+      "note": "Choose option 4. They ask for at least 10 business days. The summons has to be served at least 7 days before the court date, often sooner than that, so you may want a private process server or another adult who isn't part of the case. Elbert County addresses only, paid in advance, with the Civil Process Information Sheet."
     },
     "evicting": {
       "by": "Elbert County Sheriff",
@@ -2563,7 +2563,7 @@
     "serving": {
       "phone": "970-725-3343",
       "fee": "$35 plus $7.25 to $40.60 mileage by town; $25 more for rush service within seven days; $20 plus mileage if not served",
-      "note": "They usually take about two weeks, so ask for rush service on an eviction summons. Mail, email or fax the papers with the Civil Process Information Sheet. You file the proof of service with the court yourself."
+      "note": "They usually take about two weeks. For an eviction summons, their rush service (within seven days) or a private process server may be the better choice. Mail, email or fax the papers with the Civil Process Information Sheet. You file the proof of service with the court yourself."
     },
     "evicting": {
       "by": "Grand County Sheriff",
@@ -4159,7 +4159,7 @@
     "serving": {
       "phone": "970-824-4495",
       "fee": "$40 in Craig, $45 in Hamilton, $55 in Maybell, $93 in Dinosaur; $20 to $73 if not served",
-      "note": "Service can take up to two weeks, with no rush option, which is often too slow for an eviction: plan on another server. Moffat County addresses only. Pay in advance and include a Civil Information Sheet for each tenant."
+      "note": "Service can take up to two weeks, with no rush option. The summons has to be served at least 7 days before the court date, often sooner than that, so you may want a private process server or another adult who isn't part of the case. Moffat County addresses only. Pay in advance and include a Civil Information Sheet for each tenant."
     },
     "evicting": {
       "by": "Moffat County Sheriff, Civil Service Division",
@@ -5790,7 +5790,7 @@
       "address": "684 CR 63L, Telluride, CO 81435",
       "hours": null,
       "fee": "Call 970-728-4442, option 4, for the cost",
-      "bring": "Two copies of the writ, and enough movers to finish in two hours. You must be there. It can take up to two weeks to schedule"
+      "bring": "Two copies of the writ, and enough movers to finish in two hours. The sheriff asks that you be there. It can take up to two weeks to schedule"
     },
     "selfHelp": "970-252-4312",
     "differs": [

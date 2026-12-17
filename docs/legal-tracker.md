@@ -12,6 +12,33 @@
 - **Ending a tenancy without a violation** (selling, moving in) stays its own notice and opens an issue only if the tenant doesn't leave.
 - Everything warns, nothing blocks. Official forms are linked with what to enter; filling them in is later.
 
+## Proposed: the first screen, the issue page (2026-12-17, for Taylor)
+*Not agreed yet. Example: Arapahoe, unpaid rent, demand served Monday, January 4, 2027.*
+
+**How you get there.** Lease page → Notices → New notice. Five new choices, in plain words: Unpaid rent; Breaking a lease term (can be fixed); Breaking the same term again; Disturbance, nuisance or damage; Serious violation (3 days). "Breaking the same term again" shows a warning if no earlier notice for that term is on file. Picking one asks the violation first (what happened, when, who, which lease clause), then shows the notice preview and delivery as today. Sending it opens the issue page. Unpaid rent fills in what's owed from Rent Tracker; late fees show separately and aren't in the rent owed.
+
+**Top card**
+- Title: "Unpaid rent, 123 Main St". Tag: Issue (becomes Case, with its case number, once filed).
+- One status line: "Notice served January 4. The tenant has until January 14 to pay or move out."
+- Next date, in large print: "Earliest safe day to file: Thursday, February 4." Under it, "Why this date": 10 days by Colorado law, January 14; 30 days if the home is covered by the federal CARES Act, and the app uses 30 unless you've said it isn't covered. If you answer "Not covered", it becomes January 15.
+- Buttons: "Tenant paid or fixed it" (closes the issue; the record stays), "Tenant moved out", "Add proof". "Record the filing" appears once the safe day arrives (it only warns before then).
+
+**Sections** (side menu, like every detail page)
+1. **Steps:** the whole path, each with its date or "set by the court": violation, proof, notice, waiting, mediation (only where it applies), filing, service, hearing, judgment, carrying out the eviction, collecting. Done steps show their date; the next step is highlighted; later ones show their earliest date once it can be worked out.
+2. **Violation:** what, when, who, written once; the lease clause's exact signed wording (magistrates want the clause, not a summary).
+3. **Proof:** photos, videos, messages, police reports, witnesses, each with its date. For unpaid rent, the Rent Tracker ledger is added automatically. A non-rent notice with no proof shows a warning.
+4. **Notice:** the notice as sent, how and when it was delivered, to whom, with a link to it in the Notices log.
+5. **Money** (unpaid rent only): rent owed, late fees separately, payments since the notice. A payment taken after the notice brings up the library's row on accepting rent after a notice.
+6. **Your court:** the court card: when you can file, address, phone, how to file, serving the court papers, carrying out the eviction, and anything where the court differs from state law.
+7. **History:** everything that happened, dated.
+
+**Reminders.** The safe filing day goes on "Needs attention" ("You can file the Main St case from February 4"), and so does each later date.
+
+**Questions for Taylor**
+1. Where the list of issues lives: a "Legal" item in the sidebar listing every open issue, plus a link from the lease page. Recommended.
+2. "Tenant paid or fixed it": when Rent Tracker shows the rent paid in full, ask "Close this issue?" rather than closing it automatically. Recommended.
+3. Which date leads: the safe date (30 days unless you've said the CARES Act doesn't apply) first, with the 10-day date under "Why this date". Recommended, since filing early on a covered home can get the case dismissed.
+
 ## The test
 Three cases walked through the Colorado rows, each step needing a fact the app could act on. Dates are examples.
 
