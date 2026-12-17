@@ -210,6 +210,11 @@ async function checkRequest(access, body) {
     case "PAPER_COPY":
       if (typeof body.what !== "string" || !body.what.trim() || body.what.length > 300) return { error: "Say which document" };
       return { changes: { what: body.what.trim() } };
+    // A receipt for one payment (2026-12-16): making it answers the request.
+    case "RECEIPT": {
+      const { tenantLeases, signedOrOlder } = require("./portalView");
+      return require("./receiptRequests").checkReceiptRequest(access.tenantId, (await tenantLeases(access.tenantId)).filter(signedOrOlder).map((l) => l.id), body);
+    }
     // Stop rent reminders (Taylor, 2026-12-10): the landlord decides.
     case "RENT_REMINDERS_STOP": {
       const t = await prisma.tenant.findUnique({ where: { id: access.tenantId } });
@@ -219,7 +224,7 @@ async function checkRequest(access, body) {
       return { changes: {} };
     }
     default:
-      return { error: "kind must be NAME, BIRTH_DATE, OCCUPANT_ADD, OCCUPANT_REMOVE, PET_ADD, PET_REMOVE, PAPER_COPY or RENT_REMINDERS_STOP" };
+      return { error: "kind must be NAME, BIRTH_DATE, OCCUPANT_ADD, OCCUPANT_REMOVE, PET_ADD, PET_REMOVE, PAPER_COPY, RECEIPT or RENT_REMINDERS_STOP" };
   }
 }
 

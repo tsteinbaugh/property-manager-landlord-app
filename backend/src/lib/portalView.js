@@ -144,7 +144,7 @@ async function leaseView(lease, tenantId) {
       leaseTenants: { where: { role: { not: "GUARANTOR" } }, include: { tenant: { select: { id: true, firstName: true, lastName: true } } } },
       addenda: { where: { stage: { not: "DRAFT" } }, orderBy: { number: "asc" } },
       tenantDocuments: { where: { givenOn: { not: null } }, include: { propertyDocument: { select: { id: true } } } },
-      deposits: true,
+      deposits: { include: { additions: { where: { voidedAt: null }, orderBy: { receivedOn: "asc" } } } },
       moveOut: true,
     },
   });
@@ -193,10 +193,11 @@ async function leaseView(lease, tenantId) {
         };
       })
       .filter(Boolean),
-    deposits: full.deposits.map((d) => ({ type: d.type, amountHeld: num(d.amountHeld), dateReceived: day(d.dateReceived), status: d.status, returnedAmount: num(d.returnedAmount), returnedDate: day(d.returnedDate) })),
+    deposits: full.deposits.map((d) => ({ type: d.type, amountHeld: num(d.amountHeld), received: [{ amount: num(d.amountReceived ?? d.amountHeld), on: day(d.dateReceived) }, ...d.additions.map((a) => ({ amount: num(a.amount), on: day(a.receivedOn) }))], dateReceived: day(d.dateReceived), status: d.status, returnedAmount: num(d.returnedAmount), returnedDate: day(d.returnedDate) })),
     depositHeldAt: text(full.facts?.depositLocation) || (text(full.facts?.depositBankName) ? [full.facts.depositBankName, full.facts.depositBankAddress, full.facts.depositBankCity].map(text).filter(Boolean).join(", ") : null),
     moveOut: full.moveOut ? { tenancyEndsOn: day(full.moveOut.tenancyEndsOn), movedOutOn: day(full.moveOut.movedOutOn) } : null,
     rent: null,
+    payments: [],
     charges: [],
     settlement: null,
   };
@@ -220,6 +221,9 @@ async function leaseView(lease, tenantId) {
       status: r.status,
     }));
     view.charges = (await chargesForLeases([full.id])).map((c) => ({ ref: c.requestId, title: c.title, chargedOn: c.chargedOn, amount: c.amount, paid: c.paid, unpaid: c.unpaid }));
+
+    // Each payment recorded, with its receipt (2026-12-16).
+    view.payments = await require("./receiptRequests").paymentsForTenant(full.id, tenantId);
 
     // The deposit statement, once the landlord has sent it or closed the settlement.
     const sl = await loadSettlementLease(full.id);
@@ -392,6 +396,13 @@ async function fileFor(access, kind, id) {
     if (kind === "document-written") return d.writtenDocumentKey ? { key: d.writtenDocumentKey, name: `${title}.pdf` } : null;
     return d.propertyDocument ? { key: d.propertyDocument.documentKey, name: d.propertyDocument.fileName } : null;
   }
+  // A receipt: the signed copy where there is one.
+  if (kind === "receipt") {
+    const r = await prisma.paymentReceipt.findUnique({ where: { id }, include: { deposit: { select: { leaseId: true } } } });
+    if (!r || ![r.leaseId, r.deposit?.leaseId].some((x) => leaseIds.has(x))) return null;
+    const key = r.signedKey || r.pdfKey;
+    return key ? { key, name: r.signedKey ? r.signedFileName || `Receipt ${r.number}, signed` : `Receipt ${r.number}.pdf` } : null;
+  }
   if (kind === "statement") {
     const l = leases.find((x) => x.id === id);
     if (!l || !signedOrOlder(l)) return null;
@@ -404,4 +415,4 @@ async function fileFor(access, kind, id) {
   return null;
 }
 
-module.exports = { currentEmailLease, rentalView, leaseView, fileFor, isCurrent, noticeOpen, tenantLeases, shownToTenant };
+module.exports = { signedOrOlder, currentEmailLease, rentalView, leaseView, fileFor, isCurrent, noticeOpen, tenantLeases, shownToTenant };

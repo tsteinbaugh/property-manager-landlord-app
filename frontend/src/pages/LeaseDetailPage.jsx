@@ -854,6 +854,52 @@ function RentOverlap({ lease, overlap, onDone }) {
   );
 }
 
+// Money a signed addendum added to the deposit (2026-12-16): its own receipt and void.
+function DepositAddition({ a, depositId, closed, onChange }) {
+  const api = useApi();
+  const [open, setOpen] = useState(null); // "receipt" | "void"
+  return (
+    <div className="space-y-2 border-t border-stone-100 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className={a.voidedAt ? "text-stone-500" : "text-stone-700"}>
+          <span className={a.voidedAt ? "line-through" : ""}>
+            {money(a.amount)} of it added{a.addendum ? ` by Addendum ${a.addendum.number}` : ""}, received {formatDay(a.receivedOn)}, {paymentMethodLabel(a)}
+          </span>
+          {a.voidedAt && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Void</span>}
+        </p>
+        <div className="flex gap-3">
+          <button onClick={() => setOpen(open === "receipt" ? null : "receipt")} className="text-stone-500 hover:underline">
+            Receipt
+          </button>
+          {!a.voidedAt && !closed && (
+            <button onClick={() => setOpen(open === "void" ? null : "void")} className="text-red-600 hover:underline">
+              Void
+            </button>
+          )}
+        </div>
+      </div>
+      {a.voidedAt && (
+        <p className="text-xs text-stone-500">
+          Voided {formatLocalDay(a.voidedAt)}: {a.voidReason}
+        </p>
+      )}
+      {open === "receipt" && <PaymentReceipts api={api} readOnly={Boolean(a.voidedAt)} payment={{ additionId: a.id }} current={{ amount: a.amount, paidOn: a.receivedOn.slice(0, 10), paidBy: a.paidBy }} />}
+      {open === "void" && !a.voidedAt && (
+        <VoidForm
+          help="It comes off the deposit held, and the addendum can record the right payment. If a receipt was given, it's voided too and the tenants are e-mailed this reason."
+          button="Void this payment"
+          onVoid={async (reason) => {
+            await api.post(`/api/deposits/${depositId}/additions/${a.id}/void`, { reason });
+            setOpen(null);
+            onChange();
+          }}
+          onCancel={() => setOpen(null)}
+        />
+      )}
+    </div>
+  );
+}
+
 function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, moveOut, closed }) {
   const api = useApi();
   const [editing, setEditing] = useState(false);
@@ -1077,8 +1123,12 @@ function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, mov
             />
 
             {showReceipt && <div className="pt-2">
-              <PaymentReceipts api={api} payment={{ depositId: deposit.id }} current={{ amount: deposit.amountHeld, paidOn: deposit.dateReceived.slice(0, 10), paidBy: deposit.paidBy }} />
+              <PaymentReceipts api={api} payment={{ depositId: deposit.id }} current={{ amount: deposit.amountReceived ?? deposit.amountHeld, paidOn: deposit.dateReceived.slice(0, 10), paidBy: deposit.paidBy }} />
             </div>}
+
+            {(deposit.additions || []).map((a) => (
+              <DepositAddition key={a.id} a={a} depositId={deposit.id} closed={closed} onChange={onChange} />
+            ))}
 
             <div className="pt-2">
               <p className="text-xs font-semibold text-stone-500">Deductions</p>

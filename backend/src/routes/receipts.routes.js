@@ -6,7 +6,8 @@ const express = require("express");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
-const { loadPayment, draftReceipt, receiptLines, buildReceiptPdf, voidReceipt } = require("../lib/receipts");
+const { depositRef, loadPayment, draftReceipt, receiptLines, buildReceiptPdf, voidReceipt } = require("../lib/receipts");
+const { closeRequests, sameRef } = require("../lib/receiptRequests");
 const { placeToday } = require("../lib/visits");
 const { sendEmail } = require("../lib/mailer");
 
@@ -26,7 +27,7 @@ function createReceiptsRoutes({ r2 = defaultR2 } = {}) {
     const entity = loaded.lease.property.entity || {};
     const receivedBy = clean(body.receivedBy) || req.currentUser.name || entity.legalName || "";
     const receiverTitle = body.receiverTitle === undefined ? "Landlord" : clean(body.receiverTitle);
-    const live = await prisma.paymentReceipt.findFirst({ where: { userId: req.currentUser.id, voidedAt: null, ...(loaded.income ? { incomeId: loaded.income.id } : { depositId: loaded.deposit.id }) }, orderBy: { number: "desc" } });
+    const live = await prisma.paymentReceipt.findFirst({ where: { userId: req.currentUser.id, voidedAt: null, ...loaded.ref }, orderBy: { number: "desc" } });
     const d = await draftReceipt(loaded, { replaces: live?.number || null, balance: body.balance !== false, receivedBy, receiverTitle, today: placeToday(loaded.lease.property.state), how: body.how || null });
     return { loaded, d, receivedBy, receiverTitle };
   }
@@ -53,15 +54,16 @@ function createReceiptsRoutes({ r2 = defaultR2 } = {}) {
 
   const listFor = async (where, userId) => view(await prisma.paymentReceipt.findMany({ where: { ...where, userId }, orderBy: { createdAt: "desc" } }));
 
-  // ?incomeId=, ?depositId= or ?voidedDepositId=
+  // ?incomeId=, ?depositId=, ?additionId= or ?voidedDepositId=
   router.get("/", async (req, res) => {
-    const { incomeId, depositId, voidedDepositId } = req.query;
+    const { incomeId, depositId, additionId, voidedDepositId } = req.query;
     if (voidedDepositId) {
       const v = await prisma.voidedDeposit.findUnique({ where: { id: String(voidedDepositId) } });
       return res.json(v && v.userId === req.currentUser.id ? await listFor({ id: { in: v.receiptIds } }, req.currentUser.id) : []);
     }
+    if (additionId) return res.json(await listFor({ depositAdditionId: String(additionId) }, req.currentUser.id));
     if (!incomeId && !depositId) return res.status(400).json({ error: "incomeId or depositId is required" });
-    res.json(await listFor(incomeId ? { incomeId: String(incomeId) } : { depositId: String(depositId) }, req.currentUser.id));
+    res.json(await listFor(incomeId ? { incomeId: String(incomeId) } : depositRef(String(depositId)), req.currentUser.id));
   });
 
   router.post("/preview", async (req, res) => {
@@ -71,18 +73,18 @@ function createReceiptsRoutes({ r2 = defaultR2 } = {}) {
     res.json({ text, warnings, recipients, suggested, receivedBy: x.receivedBy, receiverTitle: x.receiverTitle });
   });
 
-  // { incomeId | depositId, how: PRINT | SEND, balance, receivedBy, receiverTitle }
+  // { incomeId | depositId | additionId, how: PRINT | SEND, balance, receivedBy, receiverTitle }
   router.post("/", async (req, res) => {
     const { how } = req.body || {};
     if (!["PRINT", "SEND"].includes(how)) return res.status(400).json({ error: "how must be one of: PRINT, SEND" });
     const x = await draft(req, res);
     if (!x) return;
     const { loaded, d } = x;
-    const { lease, income, deposit } = loaded;
+    const { lease } = loaded;
     const to = how === "SEND" ? d.recipients.filter((r) => r.email) : [];
     if (how === "SEND" && !to.length) return res.status(409).json({ error: "No tenant on this lease has an e-mail address. Print the receipt instead." });
 
-    const data = { userId: req.currentUser.id, leaseId: lease.id, incomeId: income?.id || null, depositId: deposit?.id || null, how, text: d.text, payment: d.payment };
+    const data = { userId: req.currentUser.id, leaseId: lease.id, ...loaded.ref, how, text: d.text, payment: d.payment };
     let receipt = null;
     for (let tries = 0; !receipt; tries++) {
       const last = await prisma.paymentReceipt.aggregate({ where: { userId: req.currentUser.id }, _max: { number: true } });
@@ -114,7 +116,8 @@ function createReceiptsRoutes({ r2 = defaultR2 } = {}) {
       sentTo.push({ tenantId: t.tenantId, name: t.name, email: t.email, deliveryId: del.id });
     }
     await prisma.paymentReceipt.update({ where: { id: receipt.id }, data: { pdfKey, sentTo } });
-    res.status(201).json({ id: receipt.id, downloadUrl: how === "PRINT" ? await r2.getDownloadUrl(pdfKey, `Receipt ${receipt.number}.pdf`) : null, receipts: await listFor(income ? { incomeId: income.id } : { depositId: deposit.id }, req.currentUser.id) });
+    await closeRequests(req.currentUser.id, (c) => sameRef(c, loaded.ref), { emailed: sentTo.map((t) => t.tenantId) });
+    res.status(201).json({ id: receipt.id, downloadUrl: how === "PRINT" ? await r2.getDownloadUrl(pdfKey, `Receipt ${receipt.number}.pdf`) : null, receipts: await listFor(loaded.ref, req.currentUser.id) });
   });
 
   async function owned(req, res) {
@@ -134,7 +137,7 @@ function createReceiptsRoutes({ r2 = defaultR2 } = {}) {
     const reason = clean(req.body?.reason, 500);
     if (!reason) return res.status(400).json({ error: "Say why the receipt is void. The tenants will see it." });
     if (!(await voidReceipt(r, reason))) return res.status(409).json({ error: "This receipt is already void." });
-    res.json(await listFor(r.incomeId ? { incomeId: r.incomeId } : r.depositId ? { depositId: r.depositId } : { id: r.id }, req.currentUser.id));
+    res.json(await listFor(r.incomeId ? { incomeId: r.incomeId } : r.depositId ? depositRef(r.depositId, r.depositAdditionId) : { id: r.id }, req.currentUser.id));
   });
 
   router.get("/:id/pdf-url", async (req, res) => {
@@ -161,7 +164,7 @@ function createReceiptsRoutes({ r2 = defaultR2 } = {}) {
     if (!key || !fileName || !String(key).startsWith(`leases/${r.leaseId}/receipts/${r.id}-signed/`)) return res.status(400).json({ error: "Key does not belong to this receipt" });
     if (r.signedKey) return res.status(409).json({ error: "The signed copy is already on file." });
     await prisma.paymentReceipt.update({ where: { id: r.id }, data: { signedKey: key, signedFileName: clean(fileName, 200), signedAt: new Date() } });
-    res.json(await listFor(r.incomeId ? { incomeId: r.incomeId } : r.depositId ? { depositId: r.depositId } : { id: r.id }, req.currentUser.id));
+    res.json(await listFor(r.incomeId ? { incomeId: r.incomeId } : r.depositId ? depositRef(r.depositId, r.depositAdditionId) : { id: r.id }, req.currentUser.id));
   });
 
   router.get("/:id/signed/download-url", async (req, res) => {

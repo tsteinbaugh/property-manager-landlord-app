@@ -3607,3 +3607,9 @@ Taylor (2026-12-07): offer a real California automatic renewal clause like the o
 - Long text laid out for reading: 144 education rows and 27 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
 
 ---
+
+---
+
+## 2026-12-16: receipts and unpaid earlier rent (Claude Code, targeted)
+
+- `edu-rent-receipt-duty-ca`: one paragraph added, telling the landlord to write any unpaid earlier rent on a receipt, from Evid. Code § 636 (read on leginfo 2026-12-16: 'The payment of earlier rent or installments is presumed from a receipt for later rent or installments.'). Civ. Code § 1499 was reread the same day and matches. What it takes to overcome the presumption was not read, and the row doesn't say.

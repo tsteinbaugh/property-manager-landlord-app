@@ -178,6 +178,16 @@ export default function RentalPage() {
       setError(e.message);
     }
   }
+  // "Ask for a receipt" (2026-12-16): answered when the landlord makes it.
+  async function askReceipt(ref) {
+    setError(null);
+    try {
+      await api.post(`/api/portal/rentals/${accessId}/requests`, { kind: "RECEIPT", ...ref });
+      setR(await api.get(`/api/portal/rentals/${accessId}`));
+    } catch (e) {
+      setError(e.message);
+    }
+  }
   const PaperCopy = ({ what }) => {
     const asked = (r?.paperCopies || []).find((p) => p.what === what && p.status !== "DECLINED");
     if (asked) return <span className="text-xs text-stone-500">{asked.status === "APPROVED" ? `Paper copy sent ${formatLocalDay(asked.decidedAt)}` : `Paper copy asked for ${formatLocalDay(asked.at)}`}</span>;
@@ -239,7 +249,7 @@ export default function RentalPage() {
 
       <Link to={`/portal/rentals/${accessId}/details`} className="block space-y-1 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm hover:border-emerald-300">
         <h2 className="text-base font-semibold text-stone-900">My details</h2>
-        <p className="text-stone-600">Your phone, e-mail, emergency contact, renter's insurance, vehicles and household, and and your forwarding address.</p>
+        <p className="text-stone-600">Your phone, e-mail, emergency contact, renter's insurance, vehicles and household, and your forwarding address.</p>
       </Link>
       {r.leases.length > 0 && (
         <Link to={`/portal/rentals/${accessId}/repairs`} className="block space-y-1 rounded-xl border border-stone-200 bg-white p-5 text-sm shadow-sm hover:border-emerald-300">
@@ -257,6 +267,7 @@ export default function RentalPage() {
       {noticeLease && <NoticeCard lease={noticeLease} accessId={accessId} onNotices={(notices) => setR((prev) => ({ ...prev, leases: prev.leases.map((l) => (l.id === noticeLease.id ? { ...l, notices } : l)) }))} />}
       {r.visits?.length > 0 && <VisitsCard accessId={accessId} visits={r.visits} onChange={setR} onOpened={noticeOpened} />}
       {shown && <RentCard lease={shown} ask={ask} />}
+      {shown && <PaymentsCard lease={shown} FileButton={FileButton} askReceipt={askReceipt} />}
       {shown && <DepositCard lease={shown} FileButton={FileButton} ask={ask} />}
       {shown && <DocumentsCard lease={shown} FileButton={FileButton} PaperCopy={PaperCopy} />}
       {r.contacts && <ContactsCard c={r.contacts} />}
@@ -1102,6 +1113,66 @@ function RentCard({ lease: l, ask }) {
   );
 }
 
+// Each payment as the landlord recorded it, with its receipt (2026-12-16).
+function PaymentsCard({ lease: l, FileButton, askReceipt }) {
+  const [all, setAll] = useState(false);
+  if (!l.payments?.length) return null;
+  const shown = all ? l.payments : l.payments.slice(0, 6);
+  return (
+    <Card id="payments" title="Payments and receipts">
+      <p className="text-stone-700">Payments your landlord has recorded.</p>
+      <ul className="divide-y divide-stone-100">
+        {shown.map((p, i) => {
+          const r = p.receipt;
+          return (
+            <li key={p.ref ? Object.values(p.ref).join(":") : `void-${i}`} className="space-y-1 py-2 [overflow-wrap:anywhere]">
+              <p className={`font-medium ${p.ref ? "text-stone-800" : "text-stone-500 line-through"}`}>
+                {money(p.amount)}, {formatDay(p.paidOn)}
+              </p>
+              <p className="text-xs text-stone-500">{[p.covered.join(", "), p.paidBy].filter(Boolean).join(" · ")}</p>
+              {r && (
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <FileButton kind="receipt" id={r.id}>
+                    Receipt No. {r.number}
+                  </FileButton>
+                  {r.void ? (
+                    <span className="text-xs text-red-800">
+                      Void {formatLocalDay(r.void.at)}: {r.void.reason}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-stone-500">
+                      {r.signed ? "Signed copy" : r.onPaper ? "Made on paper" : "E-mailed"}, {formatLocalDay(r.at)}
+                    </span>
+                  )}
+                </div>
+              )}
+              {p.ref && (!r || r.void) && (
+                p.asked?.status === "PENDING" ? (
+                  <p className="text-xs text-stone-500">You asked for a receipt {formatLocalDay(p.asked.at)}</p>
+                ) : p.asked?.status === "APPROVED" && !r ? (
+                  <p className="text-xs text-stone-500">Receipt given {formatLocalDay(p.asked.decidedAt)}</p>
+                ) : (
+                  <>
+                    {p.asked?.status === "DECLINED" && <p className="text-xs text-stone-500">Your landlord declined your request {formatLocalDay(p.asked.decidedAt)}</p>}
+                    <button type="button" onClick={() => askReceipt(p.ref)} className={link}>
+                      Ask for a receipt
+                    </button>
+                  </>
+                )
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {l.payments.length > 6 && (
+        <button type="button" onClick={() => setAll(!all)} className={link}>
+          {all ? "Show fewer" : `Show all ${l.payments.length} payments`}
+        </button>
+      )}
+    </Card>
+  );
+}
+
 function DepositCard({ lease: l, FileButton, ask }) {
   if (!l.deposits.length && !l.settlement && !l.depositHeldAt) return null;
   const s = l.settlement;
@@ -1109,7 +1180,7 @@ function DepositCard({ lease: l, FileButton, ask }) {
     <Card id="deposit" title="Deposit">
       {l.deposits.map((d) => (
         <Row key={d.type} label={DEPOSIT[d.type] || d.type}>
-          {money(d.amountHeld)} received {formatDay(d.dateReceived)}
+          {d.received.length > 1 ? `${money(d.amountHeld)} held: ${d.received.map((x) => `${money(x.amount)} received ${formatDay(x.on)}`).join(", ")}` : `${money(d.amountHeld)} received ${formatDay(d.dateReceived)}`}
           {d.returnedAmount != null ? `; ${money(d.returnedAmount)} returned ${formatDay(d.returnedDate)}` : ""}
         </Row>
       ))}

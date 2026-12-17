@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CardFrame, secondaryButton } from "./PageSections";
 import YesNo from "./YesNo";
 
@@ -67,6 +67,8 @@ function describe(c) {
       return `Remove a pet: ${[x.name, x.type].filter(Boolean).join(", ")}`;
     case "PAPER_COPY":
       return `Get a paper copy of ${x.what}`;
+    case "RECEIPT":
+      return `Get a receipt for the ${x.what}`;
     case "RENT_REMINDERS_STOP":
       return "Stop sending them rent reminders";
     case "RENT_REMINDERS_START":
@@ -239,9 +241,15 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
                 <p className="text-stone-800">
                   {describe(c)} <span className="text-xs text-stone-500">({day(c.createdAt)})</span>
                 </p>
+                {c.kind === "RECEIPT" && c.changes.byLaw && <p className="text-xs text-stone-600">The law here requires a receipt for this payment when the tenant asks.</p>}
                 <div className="flex gap-3">
+                  {c.kind === "RECEIPT" && (
+                    <Link to={c.changes.incomeId ? `/finances/${tenant.propertyId}?receipt=${c.changes.incomeId}` : `/leases/${c.changes.leaseId}#deposits-held`} className="text-sm font-medium text-emerald-800 hover:underline">
+                      Make the receipt
+                    </Link>
+                  )}
                   <button onClick={() => decide(c.id, true)} className="text-sm font-medium text-emerald-800 hover:underline">
-                    {c.kind === "PAPER_COPY" ? "Mark sent" : "Approve"}
+                    {c.kind === "PAPER_COPY" ? "Mark sent" : c.kind === "RECEIPT" ? "Mark given" : "Approve"}
                   </button>
                   <button onClick={() => decide(c.id, false)} className="text-sm text-stone-700 hover:underline">
                     Decline
@@ -250,7 +258,7 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
               </li>
             ))}
           </ul>
-          {pending.some((c) => !["PAPER_COPY", "RENT_REMINDERS_STOP"].includes(c.kind)) && <p className="text-xs text-stone-600">Approving updates this tenant's record. A locked or signed lease keeps what was signed; a later lease or renewal picks up the change.</p>}
+          {pending.some((c) => !["PAPER_COPY", "RECEIPT", "RENT_REMINDERS_STOP"].includes(c.kind)) && <p className="text-xs text-stone-600">Approving updates this tenant's record. A locked or signed lease keeps what was signed; a later lease or renewal picks up the change.</p>}
         </div>
       )}
       {history.length > 0 && (
@@ -260,7 +268,7 @@ export default function TenantPortalStatus({ api, tenant, onChange, onReload }) 
             {history.map((c) => (
               <li key={c.id}>
                 {describe(c)}
-                {DECIDED[c.status] ? `: you ${c.kind === "PAPER_COPY" && c.status === "APPROVED" ? "sent" : DECIDED[c.status]} it` : ""} <span className="text-xs text-stone-500">({day(c.createdAt)})</span>
+                {DECIDED[c.status] ? `: you ${c.status === "APPROVED" && c.kind === "PAPER_COPY" ? "sent" : c.status === "APPROVED" && c.kind === "RECEIPT" ? "gave" : DECIDED[c.status]} it` : ""} <span className="text-xs text-stone-500">({day(c.createdAt)})</span>
               </li>
             ))}
           </ul>

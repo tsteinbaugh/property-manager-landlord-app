@@ -65,6 +65,10 @@ async function landlordTodo(userId, scope = {}) {
     out.push({ key: `question:${q.id}`, kind: "QUESTION", leaseId: q.leaseId, at: q.askedAt, text: `${name(people.get(q.tenantId))} asked about ${q.label}: answer it.`, link: `/leases/${q.leaseId}#charge-questions` });
   }
   for (const c of changes) {
+    if (c.kind === "RECEIPT") {
+      out.push({ key: `change:${c.id}`, kind: "REQUEST", tenantId: c.tenantId, at: c.createdAt, text: `${name(c.tenant)} asked for a receipt for the ${c.changes.what}.${c.changes.byLaw ? " The law here requires one when the tenant asks." : ""}`, link: require("./receiptRequests").receiptLink(c.changes, c.tenant.propertyId) });
+      continue;
+    }
     out.push({ key: `change:${c.id}`, kind: "REQUEST", tenantId: c.tenantId, at: c.createdAt, text: `${name(c.tenant)} asked for ${REQUEST_WHAT[c.kind] || "a change"}: approve or decline it.`, link: `/tenants/${c.tenantId}#tenant-portal` });
   }
   for (const t of prospects) {

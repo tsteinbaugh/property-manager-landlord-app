@@ -381,8 +381,16 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const heldRow = lease.deposits.find((d) => d.type === kind.type);
     await prisma.$transaction([
       heldRow
-        ? prisma.deposit.update({ where: { id: heldRow.id }, data: { amountHeld: Math.round((Number(heldRow.amountHeld) + amount) * 100) / 100 } })
-        : prisma.deposit.create({ data: { userId: lease.userId, entityId: lease.property.entityId, propertyId: lease.propertyId, leaseId: lease.id, type: kind.type, amountHeld: amount, dateReceived: new Date(on), ...paid.data } }),
+        ? prisma.deposit.update({
+            where: { id: heldRow.id },
+            data: {
+              amountHeld: Math.round((Number(heldRow.amountHeld) + amount) * 100) / 100,
+              amountReceived: heldRow.amountReceived ?? heldRow.amountHeld,
+              // Its own date, method and receipt (2026-12-16).
+              additions: { create: { addendumId: a.id, amount, receivedOn: new Date(on), paidBy: paid.data.paidBy, method: paid.data.method || null } },
+            },
+          })
+        : prisma.deposit.create({ data: { userId: lease.userId, entityId: lease.property.entityId, propertyId: lease.propertyId, leaseId: lease.id, type: kind.type, amountHeld: amount, amountReceived: amount, dateReceived: new Date(on), ...paid.data } }),
       prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, depositRecordedOn: on, depositPaidBy: paid.data.paidBy, depositPaidMethod: paid.data.method || null } } }),
     ]);
     await send(res, lease.id);
@@ -404,7 +412,7 @@ function createAddendaRoutes({ r2 = defaultR2 } = {}) {
     const heldRow = lease.deposits.find((d) => d.type === "SECURITY");
     if (!heldRow || Number(heldRow.amountHeld) + 0.004 < Number(t.refundAmount)) return res.status(409).json({ error: "The security deposit held is less than this refund. Record the deposit under Deposits held first." });
     await prisma.$transaction([
-      prisma.deposit.update({ where: { id: heldRow.id }, data: { amountHeld: Math.round((Number(heldRow.amountHeld) - Number(t.refundAmount)) * 100) / 100 } }),
+      prisma.deposit.update({ where: { id: heldRow.id }, data: { amountHeld: Math.round((Number(heldRow.amountHeld) - Number(t.refundAmount)) * 100) / 100, amountReceived: heldRow.amountReceived ?? heldRow.amountHeld } }),
       prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms: { ...t, refundRecordedOn: on } } }),
     ]);
     await send(res, lease.id);

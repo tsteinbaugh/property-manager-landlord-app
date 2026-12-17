@@ -28,9 +28,21 @@ const howPaid = (p) => {
 
 const LEASE = { ...RENT_TRACKER_INCLUDE, property: { include: { entity: true } }, leaseTenants: { include: { tenant: true } } };
 
+const depositRef = (depositId, additionId = null) => ({ depositId, depositAdditionId: additionId });
+// A deposit as the one payment a receipt is about.
+function depositPayment(deposit, addition = null) {
+  if (!addition) return { ...deposit, amountHeld: deposit.amountReceived ?? deposit.amountHeld };
+  return { ...deposit, amountHeld: addition.amount, dateReceived: addition.receivedOn, paidBy: addition.paidBy, method: addition.method, createdAt: addition.createdAt, addedBy: addition.addendum ? `Addendum ${addition.addendum.number}` : "an addendum" };
+}
+
 // The payment a receipt is for, owned by this landlord: {income | deposit, lease} or {error, status}.
-async function loadPayment({ incomeId, depositId }, userId) {
-  if (Boolean(incomeId) === Boolean(depositId)) return { status: 400, error: "Give one payment: incomeId or depositId" };
+// `ref` is how its receipts are found. A deposit's own receipt is for what first
+// came in; money added to it later has its own (additionId).
+async function loadPayment({ incomeId, depositId, additionId }, userId) {
+  if ([incomeId, depositId, additionId].filter(Boolean).length !== 1) return { status: 400, error: "Give one payment: incomeId, depositId or additionId" };
+  const addition = additionId ? await prisma.depositAddition.findUnique({ where: { id: additionId }, include: { addendum: { select: { number: true } } } }) : null;
+  if (additionId && (!addition || addition.voidedAt)) return { status: 404, error: "Payment not found" };
+  if (addition) depositId = addition.depositId;
   const row = incomeId
     ? await prisma.income.findUnique({ where: { id: incomeId }, include: { allocations: { orderBy: { period: "asc" } }, maintenanceRequest: { select: { title: true } } } })
     : await prisma.deposit.findUnique({ where: { id: depositId } });
@@ -39,7 +51,8 @@ async function loadPayment({ incomeId, depositId }, userId) {
   if (incomeId && !(Number(row.amount) > 0)) return { status: 409, error: "A correcting entry has no receipt." };
   const lease = await prisma.lease.findUnique({ where: { id: row.leaseId }, include: LEASE });
   if (!lease || lease.deleted) return { status: 404, error: "Lease not found" };
-  return { lease, ...(incomeId ? { income: row } : { deposit: row }) };
+  if (incomeId) return { lease, income: row, ref: { incomeId } };
+  return { lease, deposit: depositPayment(row, addition), ref: depositRef(depositId, additionId) };
 }
 
 async function trackerRows(lease, today) {
@@ -60,7 +73,7 @@ async function stillOwed(lease, rows, today) {
 
 // What the payment covered, as [label, amount] lines.
 function covered({ income, deposit }, rows) {
-  if (deposit) return [[DEPOSIT[deposit.type], cents(deposit.amountHeld)]];
+  if (deposit) return [[DEPOSIT[deposit.type] + (deposit.addedBy ? `, added by ${deposit.addedBy}` : ""), cents(deposit.amountHeld)]];
   const parts = income.allocations.length ? income.allocations.map((a) => ({ ...a })) : [{ category: income.category, period: income.appliesToPeriod, amount: income.amount }];
   return parts.map((a) => {
     const amount = cents(a.amount);
@@ -270,4 +283,4 @@ async function receiptLock(where, existing, data, fields) {
   return live ? `Receipt No. ${live.number} was given for this payment, so its amount, date and how it was paid can't change. Void the payment and record it again.` : null;
 }
 
-module.exports = { kindOf, owesOtherCharges, CATEGORY, DEPOSIT, receiptLock, LEASE, receiptTenants, loadPayment, draftReceipt, receiptLines, buildReceiptPdf, voidReceipt, voidWithPayment };
+module.exports = { covered, howPaid, depositRef, depositPayment, kindOf, owesOtherCharges, CATEGORY, DEPOSIT, receiptLock, LEASE, receiptTenants, loadPayment, draftReceipt, receiptLines, buildReceiptPdf, voidReceipt, voidWithPayment };

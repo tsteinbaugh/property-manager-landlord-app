@@ -382,25 +382,38 @@ function receiptBy(paidOn, w) {
 }
 async function receiptItems(userId, today) {
   // Loaded here: receipts.js reaches back to this file through formalNotices.js.
-  const { kindOf, owesOtherCharges, CATEGORY, DEPOSIT } = require("./receipts");
+  const { kindOf, owesOtherCharges, CATEGORY, DEPOSIT, depositPayment } = require("./receipts");
   const where = { userId, createdAt: { gte: RECEIPTS_SINCE }, property: { archived: false, state: { in: Object.keys(RECEIPT_RULES) } } };
   const include = { property: true, lease: { select: { deleted: true, leaseTenants: { select: { tenantId: true } } } }, paymentReceipts: { where: { voidedAt: null }, orderBy: { number: "desc" } } };
   const [incomes, deposits] = await Promise.all([
     prisma.income.findMany({ where: { ...where, deleted: false, leaseId: { not: null }, amount: { gt: 0 } }, include }),
-    prisma.deposit.findMany({ where: { ...where, amountHeld: { gt: 0 } }, include }),
+    // Not by createdAt: money can be added to an older deposit.
+    prisma.deposit.findMany({
+      where: { userId, property: where.property, OR: [{ createdAt: where.createdAt }, { additions: { some: { createdAt: where.createdAt, voidedAt: null } } }] },
+      include: { ...include, additions: { where: { voidedAt: null }, include: { addendum: { select: { number: true } } } } },
+    }),
   ]);
+  // A deposit, and each amount added to it, are separate payments.
+  const held = deposits.flatMap((d) => [
+    { deposit: depositPayment(d), key: `deposit:${d.id}`, receipts: d.paymentReceipts.filter((r) => !r.depositAdditionId) },
+    ...d.additions.map((a) => ({ deposit: depositPayment(d, a), key: `addition:${a.id}`, receipts: d.paymentReceipts.filter((r) => r.depositAdditionId === a.id) })),
+  ]);
+  const requests = await prisma.portalChange.findMany({ where: { kind: "RECEIPT", tenant: { userId } }, select: { changes: true, createdAt: true } });
   const out = [];
-  for (const p of [...incomes.map((income) => ({ income })), ...deposits.map((deposit) => ({ deposit }))]) {
+  for (const p of [...incomes.map((income) => ({ income, key: `income:${income.id}`, receipts: income.paymentReceipts })), ...held]) {
     const row = p.income || p.deposit;
     const paidOn = ymd(p.income ? row.date : row.dateReceived);
+    if (row.createdAt < RECEIPTS_SINCE || !(Number(p.income ? row.amount : row.amountHeld) > 0)) continue;
     if (row.lease.deleted || paidOn > today || paidOn < addDays(ymd(row.createdAt), -RECEIPT_BACK_DAYS)) continue;
     const amount = p.income ? row.amount : row.amountHeld;
     const duty = receiptDuty(row.property.state, { method: row.paidBy, kind: kindOf(p), amount, county: row.property.facts?.county });
     const checkBalance = !duty.required && row.paidBy === "PERSONAL_CHECK" && RECEIPT_RULES[row.property.state].personalCheckBalance;
-    const live = row.paymentReceipts;
+    // New York: a tenant's written request covers rent paid by personal check from then on.
+    const standing = !duty.required && duty.onRequest && RECEIPT_RULES[row.property.state].standingRequest && requests.some((c) => c.changes?.leaseId === row.leaseId && ymd(c.createdAt) <= paidOn);
+    const live = p.receipts;
     const signed = live.some((r) => r.how === "PRINT" || r.signedAt);
     if (live.length && (!duty.signed || signed)) continue;
-    if (!duty.required && !(checkBalance && (await owesOtherCharges(row.leaseId, today)))) continue;
+    if (!duty.required && !standing && !(checkBalance && (await owesOtherCharges(row.leaseId, today)))) continue;
     const what = `${money(amount)} ${(p.income ? CATEGORY[row.category] || "payment" : DEPOSIT[row.type]).toLowerCase()}${CATEGORY[row.category] || p.deposit ? " payment" : ""} of ${longDay(paidOn)}`;
     const by = receiptBy(paidOn, duty.within?.otherwise || duty.within);
     const when = duty.within?.inPerson ? `right away if it was paid in person, otherwise by ${longDay(by)}` : by ? `by ${longDay(by)}` : "now";
@@ -409,7 +422,7 @@ async function receiptItems(userId, today) {
         ? `Receipt No. ${live[0].number} was e-mailed, but the ${what} needs a signed one. Print it, sign it and hand it over.`
         : `give a ${duty.signed ? "signed " : ""}receipt for the ${what}, ${when}.`
     }`;
-    const key = `receipt:${p.income ? "income" : "deposit"}:${row.id}`;
+    const key = `receipt:${p.key}`;
     out.push({
       propertyId: row.propertyId, leaseId: row.leaseId, tenantIds: row.lease.leaseTenants.map((t) => t.tenantId),
       link: p.income ? `/finances/${row.propertyId}?receipt=${row.id}` : `/leases/${row.leaseId}#deposits-held`,

@@ -48,6 +48,7 @@ const REQUEST_LABEL = {
   PET_ADD: (c) => `Add a pet: ${[c.name, c.type, c.breed].filter(Boolean).join(", ")}`,
   PET_REMOVE: (c) => `Remove a pet: ${[c.name, c.type].filter(Boolean).join(", ")}`,
   PAPER_COPY: (c) => `A paper copy of ${c.what}`,
+  RECEIPT: (c) => `A receipt for the ${c.what}`,
   RENT_REMINDERS_STOP: () => "Stop sending me rent reminders",
 };
 

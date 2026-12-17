@@ -26,6 +26,8 @@ const month = (n) => {
 };
 
 async function resetDatabase() {
+  await prisma.portalChange.deleteMany();
+  await prisma.portalAccess.deleteMany();
   await prisma.paymentReceipt.deleteMany();
   await prisma.delivery.deleteMany();
   await prisma.income.deleteMany();
@@ -186,6 +188,58 @@ describe("receipts", () => {
     await request(app).post("/api/receipts").send({ depositId: d.id, how: "PRINT" });
     expect((await request(app).put(`/api/deposits/${d.id}`).send({ amountHeld: 1000, storageMethod: "Escrow", status: "HELD" })).status).toBe(200);
     expect((await request(app).put(`/api/deposits/${d.id}`).send({ amountHeld: 900 })).status).toBe(409);
+  });
+
+  it("shows the tenant their payments and receipts, and answers a request by making one", async () => {
+    await setup("CA");
+    const p = await pay({ paidBy: "PERSONAL_CHECK", notes: "private note" });
+    const other = await pay({ paidBy: "CASH", category: "OTHER", amount: 40, notes: "private note" });
+    signedIn = "clerk_t";
+    await request(app).get("/api/portal/me");
+    const user = await prisma.user.findUnique({ where: { clerkId: "clerk_t" } });
+    const link = await prisma.portalLink.create({ data: { propertyId: base.propertyId, token: "tok-receipts" } });
+    const access = await prisma.portalAccess.create({ data: { userId: user.id, tenantId: ana.id, how: "LINK", portalLinkId: link.id } });
+    const as = (who) => {
+      signedIn = who;
+      return request(app);
+    };
+    const url = `/api/portal/rentals/${access.id}`;
+    const payments = async () => {
+      const r = await as("clerk_t").get(url);
+      expect(JSON.stringify(r.body)).not.toContain("private note");
+      return r.body.leases[0].payments;
+    };
+    const mine = async () => (await payments()).find((x) => x.ref?.incomeId === p.id);
+    expect(await mine()).toMatchObject({ amount: 1000, paidBy: "Personal check", receipt: null, asked: null });
+
+    const ask = (body) => as("clerk_t").post(`${url}/requests`).send({ kind: "RECEIPT", ...body });
+    expect((await ask({ incomeId: "nope" })).status).toBe(400);
+    expect((await ask({ incomeId: p.id })).status).toBe(200);
+    expect((await ask({ incomeId: p.id })).status).toBe(400);
+    expect((await mine()).asked.status).toBe("PENDING");
+    const todo = async () => (await as("clerk_a").get("/api/notifications/needs-attention")).body.todo.filter((t) => /receipt/.test(t.text));
+    expect(await todo()).toEqual([expect.objectContaining({ link: `/finances/${base.propertyId}?receipt=${p.id}`, text: expect.stringMatching(/Ana Lopez asked for a receipt for the \$1,000\.00 payment.*requires one when the tenant asks/) })]);
+
+    const made = await as("clerk_a").post("/api/receipts").send({ incomeId: p.id, how: "SEND" });
+    expect(made.status).toBe(201);
+    expect(await todo()).toEqual([]);
+    expect(await mine()).toMatchObject({ asked: { status: "APPROVED" }, receipt: { number: 1, void: null } });
+    expect((await ask({ incomeId: p.id })).status).toBe(400);
+    expect((await as("clerk_t").get(`${url}/files/receipt/${made.body.id}`)).body.url).toContain(made.body.id);
+
+    // Voided with its payment: the receipt stays, marked void.
+    await as("clerk_a").post(`/api/income/${p.id}/void`).send({ reason: "The check bounced" });
+    expect((await payments()).find((x) => x.receipt)).toMatchObject({ ref: null, amount: 1000, receipt: { void: { reason: "The check bounced" } } });
+
+    // A payment voided while a request is open closes it.
+    await ask({ incomeId: other.id });
+    await as("clerk_a").post(`/api/income/${other.id}/void`).send({ reason: "Entered twice" });
+    expect((await prisma.portalChange.findMany({ where: { status: "PENDING" } }))).toEqual([]);
+
+    // Someone else's receipt isn't theirs to open.
+    const stranger = await prisma.lease.create({ data: { userId: base.userId, propertyId: base.propertyId, startDate: month(-20), endDate: month(-10), monthlyRent: 900, rentDueDay: 1, stage: "SIGNED", status: "EXPIRED" } });
+    const theirs = await prisma.paymentReceipt.create({ data: { userId: base.userId, leaseId: stranger.id, number: 99, how: "SEND", text: {}, payment: {}, pdfKey: "x", sentTo: [] } });
+    expect((await as("clerk_t").get(`${url}/files/receipt/${theirs.id}`)).status).toBe(404);
   });
 
   it("voids the receipt with its payment or deposit, and tells the tenants once", async () => {

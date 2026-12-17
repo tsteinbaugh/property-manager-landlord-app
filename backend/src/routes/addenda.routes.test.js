@@ -242,7 +242,25 @@ describe("addenda routes", () => {
     // A second pet addendum adds to the same pet deposit.
     const second = await signed("PET", petTerms({ effectiveDate: "2026-11-15", petRentCharged: false, petDepositCharged: true, petDepositAmount: 50, paymentDueDate: "2026-11-15" }));
     await request(app).post(`${base()}/${second.id}/record-deposit`).send({ paidBy: "CASH", receivedOn: "2026-11-15" });
-    expect(Number((await prisma.deposit.findFirst({ where: { leaseId: lease.id } })).amountHeld)).toBe(250);
+    const dep = await prisma.deposit.findFirst({ where: { leaseId: lease.id }, include: { additions: true } });
+    expect([Number(dep.amountHeld), Number(dep.amountReceived), dep.additions.map((x) => Number(x.amount))]).toEqual([250, 200, [50]]);
+    // The added money has its own receipt, for its own amount and date.
+    const facts = async (body) => Object.fromEntries((await request(app).post("/api/receipts/preview").send(body)).body.text.facts);
+    expect(await facts({ depositId: dep.id })).toMatchObject({ Amount: "$200.00", "Date paid": "October 14, 2026" });
+    expect(await facts({ additionId: dep.additions[0].id })).toMatchObject({ Amount: "$50.00", "Date paid": "November 15, 2026" });
+    await prisma.paymentReceipt.create({ data: { userId: dep.userId, leaseId: lease.id, depositId: dep.id, depositAdditionId: dep.additions[0].id, number: 1, how: "SEND", text: { facts: [] }, payment: {}, sentTo: [] } });
+    expect((await request(app).get(`/api/receipts?depositId=${dep.id}`)).body).toEqual([]);
+    expect((await request(app).get(`/api/receipts?additionId=${dep.additions[0].id}`)).body).toHaveLength(1);
+    // Correcting the deposit corrects what first came in.
+    await request(app).put(`/api/deposits/${dep.id}`).send({ amountHeld: 240 });
+    expect(await facts({ depositId: dep.id })).toMatchObject({ Amount: "$190.00" });
+    // Voiding the added money takes it, and only it, back out; the addendum can record it again.
+    const voidIt = () => request(app).post(`/api/deposits/${dep.id}/additions/${dep.additions[0].id}/void`).send({ reason: "The check bounced" });
+    expect((await voidIt()).body).toMatchObject({ amountHeld: "190", additions: [{ voidReason: "The check bounced" }] });
+    expect((await voidIt()).status).toBe(409);
+    expect((await prisma.paymentReceipt.findFirst({ where: { number: 1 } })).voidedAt).not.toBeNull();
+    expect((await request(app).post(`${base()}/${second.id}/record-deposit`).send({ paidBy: "CASH", receivedOn: "2026-11-20" })).status).toBe(200);
+    expect(Number((await prisma.deposit.findFirst({ where: { leaseId: lease.id } })).amountHeld)).toBe(240);
     // Nothing to record without a deposit.
     const none = await signed("PET", petTerms({ effectiveDate: "2026-12-15", petRentCharged: false }));
     expect((await request(app).post(`${base()}/${none.id}/record-deposit`).send({ paidBy: "CASH", receivedOn: "2026-12-15" })).status).toBe(409);

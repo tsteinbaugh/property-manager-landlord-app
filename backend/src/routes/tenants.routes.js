@@ -16,6 +16,7 @@ const REQUEST_WHAT_TENANT = {
   OCCUPANT_REMOVE: "your request to remove someone from the household",
   PET_ADD: "your request to add a pet",
   PET_REMOVE: "your request to remove a pet",
+  RECEIPT: "your request for a receipt",
   RENT_REMINDERS_STOP: "your request to stop rent reminders",
 };
 
@@ -346,8 +347,8 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
         const what = REQUEST_WHAT_TENANT[c.kind] || "your request";
         await notifyTenantAccess(c.accessId, {
           kind: "REQUEST_ANSWERED",
-          title: c.kind === "PAPER_COPY" ? `Your landlord sent the paper copy you asked for${c.changes?.what ? ` (${c.changes.what})` : ""}.` : `Your landlord ${approve ? "approved" : "declined"} ${what}.`,
-          link: (a) => (c.kind === "PAPER_COPY" ? `/portal/rentals/${a.id}#documents` : `/portal/rentals/${a.id}/details`),
+          title: c.kind === "RECEIPT" && approve ? `Your landlord gave you the receipt you asked for (${c.changes.what}).` : c.kind === "PAPER_COPY" ? `Your landlord sent the paper copy you asked for${c.changes?.what ? ` (${c.changes.what})` : ""}.` : `Your landlord ${approve ? "approved" : "declined"} ${what}.`,
+          link: (a) => (c.kind === "PAPER_COPY" ? `/portal/rentals/${a.id}#documents` : c.kind === "RECEIPT" ? `/portal/rentals/${a.id}#payments` : `/portal/rentals/${a.id}/details`),
           dedupeKey: `request:${c.id}`,
         });
       }

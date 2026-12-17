@@ -1142,6 +1142,9 @@ model Deposit {
   leaseId        String
   type           DepositType
   amountHeld     Decimal       @db.Decimal(10, 2)
+  // What came in on dateReceived: amountHeld also counts later additions and
+  // refunds. Null on records from before 2026-12-16 with nothing added: amountHeld.
+  amountReceived Decimal?      @db.Decimal(10, 2)
   dateReceived   DateTime
   storageMethod  String? // e.g. "escrow account"
   // How it was paid, as on Income (2026-12-15).
@@ -1157,12 +1160,34 @@ model Deposit {
   property        Property           @relation(fields: [propertyId], references: [id])
   lease           Lease              @relation(fields: [leaseId], references: [id])
   deductions      DepositDeduction[]
+  additions       DepositAddition[]
   paymentReceipts PaymentReceipt[]
 
   @@unique([leaseId, type])
   @@index([userId])
   @@index([entityId])
   @@index([propertyId])
+}
+
+// Money added to a deposit already held, by a signed addendum (2026-12-16): its
+// own date, method and receipt. Counted in Deposit.amountHeld until voided.
+model DepositAddition {
+  id         String    @id @default(cuid())
+  depositId  String
+  addendumId String?
+  amount     Decimal   @db.Decimal(10, 2)
+  receivedOn DateTime
+  paidBy     String
+  method     String?
+  voidedAt   DateTime?
+  voidReason String?
+  createdAt  DateTime  @default(now())
+
+  deposit         Deposit          @relation(fields: [depositId], references: [id], onDelete: Cascade)
+  addendum        LeaseAddendum?   @relation(fields: [addendumId], references: [id], onDelete: SetNull)
+  paymentReceipts PaymentReceipt[]
+
+  @@index([depositId])
 }
 
 model DepositDeduction {
@@ -2046,6 +2071,7 @@ model LeaseAddendum {
   updatedAt DateTime @updatedAt
 
   lease             Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  depositAdditions  DepositAddition[]
   moveOuts          LeaseMoveOut[]
   settlementCharges SettlementCharge[]
 
@@ -2632,35 +2658,38 @@ model VisitResponse {
 // part 6, 2026-12-15; lib/receipts.js). Made only when the landlord prints or
 // sends it, then kept as it was: a corrected payment gets a new receipt.
 model PaymentReceipt {
-  id             String    @id @default(cuid())
-  userId         String
-  leaseId        String
-  incomeId       String?
-  depositId      String?
+  id                String    @id @default(cuid())
+  userId            String
+  leaseId           String
+  incomeId          String?
+  depositId         String?
+  // With depositId: money added to that deposit later.
+  depositAdditionId String?
   // Counts up for each landlord.
-  number         Int
+  number            Int
   // PRINT (signed and handed over) or SEND (e-mailed).
-  how            String
+  how               String
   // The text exactly as given, and the payment it was made from.
-  text           Json
-  payment        Json
-  pdfKey         String?
+  text              Json
+  payment           Json
+  pdfKey            String?
   // [{ tenantId, name, email, deliveryId }] when sent.
-  sentTo         Json      @default("[]")
+  sentTo            Json      @default("[]")
   // The signed paper copy, scanned.
-  signedKey      String?
-  signedFileName String?
-  signedAt       DateTime?
+  signedKey         String?
+  signedFileName    String?
+  signedAt          DateTime?
   // Voided (the payment didn't go through, or was recorded wrong): kept, with why
   // and who was told, as sentTo.
-  voidedAt       DateTime?
-  voidReason     String?
-  voidSentTo     Json      @default("[]")
-  createdAt      DateTime  @default(now())
+  voidedAt          DateTime?
+  voidReason        String?
+  voidSentTo        Json      @default("[]")
+  createdAt         DateTime  @default(now())
 
-  lease   Lease    @relation(fields: [leaseId], references: [id], onDelete: Cascade)
-  income  Income?  @relation(fields: [incomeId], references: [id], onDelete: SetNull)
-  deposit Deposit? @relation(fields: [depositId], references: [id], onDelete: SetNull)
+  lease           Lease            @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  income          Income?          @relation(fields: [incomeId], references: [id], onDelete: SetNull)
+  deposit         Deposit?         @relation(fields: [depositId], references: [id], onDelete: SetNull)
+  depositAddition DepositAddition? @relation(fields: [depositAdditionId], references: [id], onDelete: SetNull)
 
   @@unique([userId, number])
   @@index([leaseId])

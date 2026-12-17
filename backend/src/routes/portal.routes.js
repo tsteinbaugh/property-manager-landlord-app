@@ -4,6 +4,7 @@ const crypto = require("crypto");
 // rows: a tenant never reaches another tenant's or another landlord's records.
 const express = require("express");
 const prisma = require("../lib/prisma");
+const { receiptLink } = require("../lib/receiptRequests");
 const { rentalView, leaseView, fileFor, tenantLeases } = require("../lib/portalView");
 const chargeQuestions = require("../lib/chargeQuestions");
 const tenantNotices = require("../lib/tenantNotices");
@@ -232,7 +233,13 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     if (!r.error) {
       const c = await prisma.portalChange.findFirst({ where: { tenantId: access.tenantId, status: "PENDING", kind: req.body.kind }, orderBy: { createdAt: "desc" } });
       if (c) {
-        await notifyLandlordOfTenant(access.tenantId, {
+        await notifyLandlordOfTenant(access.tenantId, c.kind === "RECEIPT" ? {
+          kind: "RECEIPT_REQUEST",
+          title: (name) => `${name} asked for a receipt for the ${c.changes.what}.`,
+          body: c.changes.byLaw ? "The law here requires a receipt for this payment when the tenant asks." : null,
+          link: (name, t) => receiptLink(c.changes, t.propertyId),
+          dedupeKey: `change:${c.id}`,
+        } : {
           kind: c.kind === "PAPER_COPY" ? "PAPER_COPY_REQUEST" : "DETAILS_REQUEST",
           title: (name) => `${name} asked for ${REQUEST_WHAT[c.kind] || "a change"}.`,
           body: c.kind === "PAPER_COPY" ? c.changes?.what || null : null,

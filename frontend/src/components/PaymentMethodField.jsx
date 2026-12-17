@@ -10,7 +10,7 @@ export default function PaymentMethodField({ value, onChange, className, showLab
   return (
     <div className="text-sm">
       <label className="block">
-        {showLabel && <span className="mb-1 block font-medium text-stone-700">How was it paid?</span>}
+        {showLabel && <span className="mb-1 block font-medium text-stone-700">How was it paid?{required ? " *" : ""}</span>}
         <select
           aria-label="How was it paid?"
           required={required}
@@ -18,7 +18,7 @@ export default function PaymentMethodField({ value, onChange, className, showLab
           onChange={(e) => onChange({ paidBy: e.target.value, method: DETAIL[e.target.value] && !paidBy ? method : "" })}
           className={className}
         >
-          <option value="">{showLabel ? "Choose" : "How was it paid?"}</option>
+          <option value="">{showLabel ? "Choose" : `How was it paid?${required ? " *" : ""}`}</option>
           {PAYMENT_METHODS.map(([v, l]) => (
             <option key={v} value={v}>
               {l}

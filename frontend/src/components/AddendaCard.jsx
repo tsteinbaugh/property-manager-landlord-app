@@ -866,7 +866,7 @@ export default function AddendaCard({ lease, data, onChange, onLeaseChanged }) {
       ))}
       {data.canAdd && !closed && (
         <div className="flex flex-wrap items-center gap-2">
-          <select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
+          <select value={kind} onChange={(e) => setKind(e.target.value)} className="min-w-0 max-w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
             <option value="">New addendum...</option>
             {data.kinds.map((k) => (
               <option key={k.key} value={k.key}>

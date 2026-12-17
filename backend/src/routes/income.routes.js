@@ -5,6 +5,7 @@ const { pickFields } = require("../lib/pickFields");
 const defaultR2 = require("../lib/r2");
 const { settlementClosed } = require("../lib/settlement");
 const { paymentMethodFields } = require("../lib/paymentMethods");
+const { closeRequests } = require("../lib/receiptRequests");
 const { voidWithPayment, receiptLock } = require("../lib/receipts");
 
 // A payment on a lease whose move-out settlement is closed is part of the
@@ -149,6 +150,7 @@ function createIncomeRoutes({ r2 = defaultR2 } = {}) {
     const marked = await prisma.income.updateMany({ where: { id: existing.id, deleted: false }, data: { voidedAt: now, voidReason: reason, deleted: true, deletedAt: now } });
     if (!marked.count) return res.status(409).json({ error: "This payment is already void." });
     await voidWithPayment(await prisma.paymentReceipt.findMany({ where: { incomeId: existing.id } }), reason);
+    await closeRequests(existing.userId, (c) => c.incomeId === existing.id, { reason });
 
     res.json(await prisma.income.findUnique({ where: { id: existing.id } }));
   });

@@ -150,6 +150,7 @@ describe("tenant portal, part 2: the rental page", () => {
     ]);
     expect(l.files.signedCopy).toBeTruthy();
     expect(l.deposits[0]).toMatchObject({ type: "SECURITY", amountHeld: 1500 });
+    expect(l.deposits[0].received).toMatchObject([{ amount: 1500 }]);
     const jan = l.rent.find((r) => r.period === "2026-01-01");
     expect(jan).toMatchObject({ expected: 1500, paid: 1500, balance: 0 });
     expect(res.body.contacts.owner).toMatchObject({ name: "Steinbaugh Estates LLC", phone: "970-555-0100" });

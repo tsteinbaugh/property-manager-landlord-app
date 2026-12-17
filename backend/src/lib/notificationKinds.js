@@ -21,6 +21,7 @@ const KINDS = {
   CHARGE_QUESTION: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant asks about a charge" },
   DETAILS_REQUEST: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant asks to change their name, birth date, occupants or pets" },
   PAPER_COPY_REQUEST: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant asks for a paper copy" },
+  RECEIPT_REQUEST: { audience: "LANDLORD", category: "UPDATE", email: "IMMEDIATE", action: true, part: 6, label: "A tenant asks for a receipt" },
   INSPECTION_ANSWER: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "A tenant answers an inspection or returns a form" },
   PROSPECT_JOINED: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: true, part: 1, label: "Someone new connects through a portal link" },
   DETAILS_SAVED: { audience: "LANDLORD", category: "UPDATE", email: "SUMMARY", action: false, part: 1, label: "A tenant updates their contact details or plans to move out" },

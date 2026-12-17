@@ -93,10 +93,24 @@ describe("reminders (notifications part 3)", () => {
     await prisma.paymentReceipt.updateMany({ where: { number: 50 }, data: { signedAt: new Date() } });
     expect(await due()).toEqual([]);
 
+    // New York: a personal check needs one only once a tenant has asked in writing.
+    const ny = await pay("NY", { paidBy: "PERSONAL_CHECK", date: new Date(today) });
+    expect(await due()).toEqual([]);
+    const user = await prisma.user.create({ data: { clerkId: "clerk_ny", email: "ny@example.com", role: "tenant" } });
+    const t = await prisma.tenant.create({ data: { userId: landlord.id, propertyId: ny.propertyId, firstName: "Ny", lastName: "Lee" } });
+    const access = await prisma.portalAccess.create({ data: { userId: user.id, tenantId: t.id, how: "LINK" } });
+    await prisma.portalChange.create({ data: { accessId: access.id, tenantId: t.id, kind: "RECEIPT", status: "APPROVED", createdAt: new Date(day(-3)), changes: { leaseId: ny.leaseId, incomeId: "an-earlier-payment", what: "x" } } });
+    expect((await due()).map((i) => i.key)).toEqual([`receipt:income:${ny.id}`]);
+    await prisma.income.delete({ where: { id: ny.id } });
+
     const ma = await pay("MA");
     expect(await due()).toEqual([]);
     await prisma.deposit.create({ data: { userId: landlord.id, entityId: entity.id, propertyId: ma.propertyId, leaseId: ma.leaseId, type: "SECURITY", amountHeld: 1500, dateReceived: new Date(day(-1)), paidBy: "PERSONAL_CHECK" } });
     expect((await due())[0]).toMatchObject({ link: `/leases/${ma.leaseId}#deposits-held`, text: expect.stringMatching(/give a signed receipt for the \$1,500\.00 security deposit payment/) });
+    // Money added to it later is its own payment.
+    const dep = await prisma.deposit.findFirst({ where: { leaseId: ma.leaseId } });
+    await prisma.deposit.update({ where: { id: dep.id }, data: { amountHeld: 1700, amountReceived: 1500, additions: { create: { amount: 200, receivedOn: new Date(day(-1)), paidBy: "CASH" } } } });
+    expect((await due()).map((i) => i.text.match(/\$[\d,.]+\d/)[0]).sort()).toEqual(["$1,500.00", "$200.00"]);
   });
 
   it("reminds of a lease ending from 60 days out until a renewal is started", async () => {

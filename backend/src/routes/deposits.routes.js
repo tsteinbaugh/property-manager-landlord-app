@@ -3,7 +3,8 @@ const prisma = require("../lib/prisma");
 const { pickFields } = require("../lib/pickFields");
 const { settlementClosed } = require("../lib/settlement");
 const { paymentMethodFields } = require("../lib/paymentMethods");
-const { voidWithPayment, receiptLock } = require("../lib/receipts");
+const { closeRequests } = require("../lib/receiptRequests");
+const { voidWithPayment, receiptLock, depositRef } = require("../lib/receipts");
 
 // Once the lease's move-out settlement is closed, its deposits are part of
 // the frozen record (Taylor, 2026-12-01).
@@ -45,7 +46,15 @@ function validateDepositBody(body) {
 
 const includeDeductions = {
   deductions: true,
+  additions: { orderBy: { createdAt: "asc" }, include: { addendum: { select: { number: true } } } },
 };
+
+// An addendum whose deposit was voided can record the right one.
+const unrecord = (addenda) =>
+  addenda.map((a) => {
+    const { depositRecordedOn, depositPaidBy, depositPaidMethod, ...terms } = a.terms || {};
+    return prisma.leaseAddendum.update({ where: { id: a.id }, data: { terms } });
+  });
 
 const router = express.Router();
 
@@ -79,6 +88,7 @@ router.post("/", async (req, res) => {
       leaseId,
       type,
       ...pickAssignableFields(req.body),
+      amountReceived: req.body.amountHeld,
     },
     include: includeDeductions,
   });
@@ -141,8 +151,10 @@ router.put("/:id", async (req, res) => {
   if (existing.paidBy && req.body.paidBy !== undefined && !req.body.paidBy) return res.status(400).json({ error: "Choose how it was paid." });
 
   const data = pickAssignableFields(req.body);
-  const locked = await receiptLock({ depositId: existing.id }, existing, data, ["amountHeld", "dateReceived", "paidBy", "method"]);
+  const locked = await receiptLock(depositRef(existing.id), existing, data, ["amountHeld", "dateReceived", "paidBy", "method"]);
   if (locked) return res.status(409).json({ error: locked });
+  // A corrected amount corrects what first came in; what was added since stays.
+  if (data.amountHeld !== undefined && existing.amountReceived != null) data.amountReceived = Math.round((Number(existing.amountReceived) + Number(data.amountHeld) - Number(existing.amountHeld)) * 100) / 100;
 
   const deposit = await prisma.deposit.update({
     where: { id: req.params.id },
@@ -169,15 +181,41 @@ router.post("/:id/void", async (req, res) => {
   if (!reason) return res.status(400).json({ error: "Say why the deposit is void." });
 
   const { paymentReceipts, ...record } = existing;
+  const addenda = (await prisma.leaseAddendum.findMany({ where: { leaseId: existing.leaseId, kind: existing.type === "PET" ? "PET" : "ADD_TENANT" } })).filter((a) => a.terms?.depositRecordedOn);
   const [voided] = await prisma.$transaction([
     prisma.voidedDeposit.create({
       data: { userId: existing.userId, leaseId: existing.leaseId, type: existing.type, record: JSON.parse(JSON.stringify(record)), receiptIds: paymentReceipts.map((r) => r.id), reason },
     }),
     prisma.deposit.delete({ where: { id: existing.id } }),
+    ...unrecord(addenda),
   ]);
-  await voidWithPayment(paymentReceipts, reason);
+  // The deposit's own receipt, and one for each amount added to it.
+  for (const id of new Set(paymentReceipts.map((r) => r.depositAdditionId))) await voidWithPayment(paymentReceipts.filter((r) => r.depositAdditionId === id), reason);
+  await closeRequests(existing.userId, (c) => c.depositId === existing.id, { reason });
 
   res.json(voided);
+});
+
+// Void one amount added to a deposit: it comes off what's held, and its
+// addendum can record the right one.
+router.post("/:id/additions/:additionId/void", async (req, res) => {
+  const addition = await prisma.depositAddition.findUnique({ where: { id: req.params.additionId }, include: { deposit: true, addendum: true, paymentReceipts: true } });
+  if (!addition || addition.depositId !== req.params.id || addition.deposit.userId !== req.currentUser.id) return res.status(404).json({ error: "Payment not found" });
+  if (await settlementClosed(addition.deposit.leaseId)) return res.status(409).json(FROZEN);
+  const reason = String(req.body?.reason || "").trim().slice(0, 500);
+  if (!reason) return res.status(400).json({ error: "Say why the payment is void." });
+  if (Number(addition.deposit.amountHeld) + 0.004 < Number(addition.amount)) return res.status(409).json({ error: "The deposit held is less than this payment." });
+
+  const done = await prisma.$transaction(async (tx) => {
+    const marked = await tx.depositAddition.updateMany({ where: { id: addition.id, voidedAt: null }, data: { voidedAt: new Date(), voidReason: reason } });
+    if (marked.count) await tx.deposit.update({ where: { id: addition.depositId }, data: { amountHeld: { decrement: addition.amount } } });
+    return marked.count;
+  });
+  if (!done) return res.status(409).json({ error: "This payment is already void." });
+  if (addition.addendum) await prisma.$transaction(unrecord([addition.addendum]));
+  await voidWithPayment(addition.paymentReceipts, reason);
+  await closeRequests(addition.deposit.userId, (c) => c.depositAdditionId === addition.id, { reason });
+  res.json(await prisma.deposit.findUnique({ where: { id: addition.depositId }, include: includeDeductions }));
 });
 
 router.post("/:id/deductions", async (req, res) => {
