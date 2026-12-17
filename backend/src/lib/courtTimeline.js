@@ -108,7 +108,7 @@ function noticeTimeline(state, violation, servedOn, facts = {}, court = {}) {
   if (employerHousing === true && rule.employer) days = rule.employer;
   else if (exemptAgreement === true && rule.exempt) days = rule.exempt;
   if (federallyCovered === true) days = Math.max(days, rule.federal);
-  const safeDays = rule.federalAlways || federallyCovered !== false ? Math.max(days, rule.federal) : days;
+  const safeDays = federallyCovered !== false ? Math.max(days, rule.federal) : days;
   const opts = { ...court, cautious: true };
   const count = (n) => {
     const ends = roll(state, add(parse(servedOn), n), 1, opts);

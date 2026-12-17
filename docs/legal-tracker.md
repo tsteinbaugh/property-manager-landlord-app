@@ -15,7 +15,7 @@
 ## Proposed: the first screen, the issue page (2026-12-17, for Taylor)
 *Not agreed yet. Example: Arapahoe, unpaid rent, demand served Monday, January 4, 2027.*
 
-**How you get there.** Lease page → Notices → New notice. Four new choices: Unpaid rent; Breaking a lease term; Disturbance, nuisance or damage; Serious violation (3 days). One "Breaking a lease term" (Taylor, 2026-12-17): the landlord picks the term, and the app finds an earlier notice about it (or asks whether one was given outside the app); with one, this notice is the repeat that ends the tenancy and can't be fixed. Questions come first and set the dates, so the issue page shows one date (Taylor): whether the home is covered by the federal CARES Act (saved on the property; Not sure counts as covered), employer housing from the lease, what happened. Unpaid rent asks no coverage question: in Colorado its safe filing day is 30 days after the demand whatever the answer (C.R.S. 38-12-1502(1); crt-co-cares-adopted-state). Then the notice preview and delivery as today; sending it opens the issue page. Clickable mockup: https://claude.ai/artifact/LXhY6Lh6jssEFcWEPLRV3q
+**How you get there.** Lease page → Notices → New notice. Four new choices: Unpaid rent; Breaking a lease term; Disturbance, nuisance or damage; Serious violation (3 days). One "Breaking a lease term" (Taylor, 2026-12-17): the landlord picks the term, and the app finds an earlier notice about it (or asks whether one was given outside the app); with one, this notice is the repeat that ends the tenancy and can't be fixed. Questions come first and set the dates, so the issue page shows one date (Taylor): whether the home is covered by the federal CARES Act (saved on the property; Not sure counts as covered), employer housing from the lease, what happened. Unpaid rent asks the coverage question too. *(Corrected 2026-12-17, at Taylor's question: C.R.S. 38-12-1502(1) keeps the federal 30 days for covered properties only. The act is titled "Concerning protections for tenants who use housing subsidies", and the court's JDF 99 A gives 30 days only for a CARES Act property. A home that isn't covered keeps the 10 days.)* Then the notice preview and delivery as today; sending it opens the issue page. Clickable mockup: https://claude.ai/artifact/LXhY6Lh6jssEFcWEPLRV3q
 
 **Top card**
 - Title: "Unpaid rent, 123 Main St". Tag: Issue (becomes Case, with its case number, once filed).
@@ -36,6 +36,13 @@
 
 **Decided (Taylor, 2026-12-17):** a new "Legal" page in the sidebar lists every issue; the lease page links to its own. "Preview the notice" goes to a preview with Print; printing opens the issue page. The notice stays editable and reprintable until the first delivery or try is logged, then it's locked (Taylor). Delivery is a log, not a choice made beforehand: each try with its date and time (handed to the tenant, left with someone over 15 who lives there, no one home); posting on the door is offered only after no one was home on two separate days (C.R.S. 13-40-108; crt-co-notice-service-methods), with a photo. Every date counts from the day it was delivered. Because the notice must state its deadline (crt-co-demand-contents), the app asks the planned delivery day and counts from it plus one, so a second-day try still fits; later delivery warns that the printed date is too early and offers a reprint. A tenant who told the landlord they are a victim-survivor gets three in-person tries, then posting plus certified mail or courier (same row). The lease-term list is every clause on the tenant's signed lease, by section, plus the property's rules and "Something else". The real screens use the app's own layout (top card, side menu, headed cards); the mockup only shows the flow.
 
+**The notice is the court's form (Taylor, 2026-12-17).** Colorado's Judicial Branch publishes the notices, and the research already holds them and rows built from them (`court-corpus-build/CO/forms/`; `co-form-jdf99a-*`, `crt-co-form-jdf99b-*`):
+- **JDF 99 A, Demand for Compliance** (R: Sept. 4, 2025): unpaid rent, a lease violation, disturbing conduct; more than one can be checked on one notice. Time to comply: 10 days, 5 (exempt agreement), 3 (employer housing) or 30 (CARES Act property).
+- **JDF 99 B, Notice to Terminate Tenancy** (R: May 1, 2025): a repeat violation (10 days, 30 at a CARES Act property, with the date the earlier 99 A was served), a substantial violation (3 days; the form says one try in person is enough before posting), or a lease not renewed.
+- **JDF 99 C, Notice of No-Fault Eviction.**
+- Each has a Service section filled in after delivery (date served, method, failed tries, signature), which is the delivery log; the completed notice is attached to the complaint (JDF 101). Each must be in the tenant's primary language; the court publishes 99 A and 99 B in English and 11 other languages. The forms are an optional resource (a notice with what C.R.S. 13-40-106 requires is enough), but the app uses them.
+- So the app fills in the court's own form, watched for new versions like the shipped "Give the tenant" documents; the questions come from the form's sections.
+
 **Questions for Taylor**
 2. "Tenant paid or fixed it": when Rent Tracker shows the rent paid in full, ask "Close this issue?" rather than closing it automatically. Recommended.
 
@@ -46,7 +53,7 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 | Step | What the rows give | Enough? |
 |---|---|---|
 | Notice | 10-day demand; contents, languages, delivery (person, resident over 15, or posting after tries on two days) | Yes |
-| Waiting | Served Mon Jan 4, 2027: day 10 is Jan 14; cautious course, file no sooner than 30 days after, Feb 4 | Yes, but only in prose |
+| Waiting | Served Mon Jan 4, 2027: day 10 is Jan 14, file from Jan 15; at a CARES Act property 30 days, file from Feb 4 *(corrected 2026-12-17: the 30 days was first applied to every unpaid-rent case)* | Yes, but only in prose |
 | Mediation | Who, who is exempt, 14 days to schedule, $100 advance | Yes |
 | Filing | Court, forms, attachments, who may appear | Yes, but the fee is only "$95 to $496" |
 | Service | Return 7-14 days after the summons issues, on a Mon, Tue, Thu or Fri at 9:30; serve 7 days before (return Thu Feb 18, serve by Feb 11) | Yes |

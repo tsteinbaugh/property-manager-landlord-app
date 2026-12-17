@@ -7,8 +7,8 @@
 // notices: days the tenant gets, by violation. canFix: the notice must offer
 //   the choice to fix it. exempt / employer: the shorter periods for an exempt
 //   residential agreement and employer-provided housing. federal: days at a
-//   property the CARES Act covers; federalAlways: the cautious course uses them
-//   whether or not it is covered.
+//   property the CARES Act covers (Colorado's 38-12-1502(1) keeps them for
+//   unpaid rent there whatever federal law does; covered properties only).
 // steps: from = the date that starts the count.
 //   WAIT      the first day something may happen, once `days` after `from` have passed
 //   (hours: the clock runs from the hour, so the screen says "after" that time)
@@ -27,7 +27,7 @@ module.exports = {
     },
     notices: {
       UNPAID_RENT: {
-        days: 10, exempt: 5, employer: 3, federal: 30, federalAlways: true, canFix: true,
+        days: 10, exempt: 5, employer: 3, federal: 30, canFix: true,
         cite: "C.R.S. 13-40-104(1)(d); C.R.S. 38-12-1502(1); 15 U.S.C. 9058(c)",
         quote: "ten days' notice in writing has been duly served upon the tenant or lessee holding over, requiring in the alternative the payment of the rent or the possession of the premises",
         rowIds: ["crt-co-demand-nonpayment-period", "crt-co-cares-30-day-notice", "crt-co-cares-adopted-state"],

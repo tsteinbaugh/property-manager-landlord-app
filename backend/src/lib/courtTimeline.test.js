@@ -8,6 +8,8 @@ describe("the three-case test (docs/legal-tracker.md)", () => {
     const notice = noticeTimeline("CO", "UNPAID_RENT", "2027-01-04");
     expect(notice).toMatchObject({ days: 10, ends: "2027-01-14", fileFrom: "2027-01-15", canFix: true });
     expect(notice).toMatchObject({ safeDays: 30, safe: { ends: "2027-02-03", fileFrom: "2027-02-04" } });
+    // Not covered by the CARES Act: Colorado's own 10 days (38-12-1502 reaches covered properties only).
+    expect(noticeTimeline("CO", "UNPAID_RENT", "2027-01-04", { federallyCovered: false })).toMatchObject({ safeDays: 10, safe: { fileFrom: "2027-01-15" } });
     expect(stepTimeline("CO", "EVICTION_RETURN_DATE", "2027-02-04")).toMatchObject({ earliest: "2027-02-11", latest: "2027-02-18" });
     expect(stepTimeline("CO", "EVICTION_SERVE_BY", "2027-02-18").latest).toBe("2027-02-11");
     expect(stepTimeline("CO", "EVICTION_TRIAL", "2027-02-18")).toMatchObject({ earliest: "2027-02-25", latest: "2027-03-01", setBy: "COURT" });
