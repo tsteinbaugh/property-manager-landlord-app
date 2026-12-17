@@ -742,6 +742,7 @@ const STATE_CONFIG = {
         [/^Mil\. & Vet\.( Code)?/, "Mil. & Vet. Code"],
         [/^Rev\. & Tax\.( Code)?/, "Rev. & Tax. Code"],
         [/^Veh\. Code/, "Veh. Code"],
+        [/^Evid\. Code/, "Evid. Code"],
       ];
       const out = [];
       for (const part of text.split(";").map((p) => p.trim()).filter(Boolean)) {
@@ -772,6 +773,7 @@ const STATE_CONFIG = {
         "Mil. & Vet. Code": "Military and Veterans Code",
         "Rev. & Tax. Code": "Revenue and Taxation Code",
         "Veh. Code": "Vehicle Code",
+        "Evid. Code": "Evidence Code",
       };
       const i = sectionKey.lastIndexOf(" ");
       return `"Section ${sectionKey.slice(i + 1)}" AND "${NAMES[sectionKey.slice(0, i)]}"`;

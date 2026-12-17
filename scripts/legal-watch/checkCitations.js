@@ -328,7 +328,11 @@ async function legiscanSubjectSearch(query, page) {
 // A last action that may mean the bill became law; only these get a getBill call.
 const ENACTMENT_HINT = /sign|chapter|act no|public act|became law|enact|approved by (the )?governor|effective without|law without|session law/i;
 
+// One bill often matches many of a state's sections: fetch it once a run
+// (2026-12-16; failed fetches aren't kept, so a later section tries again).
+const billCache = new Map();
 async function legiscanGetBill(billId) {
+  if (billCache.has(billId)) return billCache.get(billId);
   const url = `https://api.legiscan.com/?key=${LEGISCAN_API_KEY}&op=getBill&id=${billId}`;
   const res = await legiscanFetch(url);
   if (!res.ok) throw new Error(`LegiScan getBill failed for ${billId}: HTTP ${res.status}`);
@@ -340,6 +344,7 @@ async function legiscanGetBill(billId) {
   if (data.status !== "OK") {
     throw new Error(data.alert?.message || `unexpected LegiScan response for bill ${billId}`);
   }
+  billCache.set(billId, data.bill);
   return data.bill;
 }
 
@@ -581,6 +586,16 @@ async function main() {
         }
       }
 
+      // A section's first run only records, and the search already gives the
+      // change marker, so it costs no getBill (2026-12-16: fetching every bill
+      // of every new section used up November's and December's query limits).
+      // The bill is fetched if it moves later, and enacted ones flagged then.
+      if (seeding) {
+        if (!known) seen.billIds.push(id);
+        seen.pending[id] = marker;
+        continue;
+      }
+
       let bill;
       try {
         bill = await legiscanGetBill(id);
@@ -591,7 +606,7 @@ async function main() {
       }
       if (!bill) continue;
 
-      if (!seeding && ENACTED_STATUSES.has(Number(bill.status))) {
+      if (ENACTED_STATUSES.has(Number(bill.status))) {
         billFindings.push({
           section,
           jurisdiction,
