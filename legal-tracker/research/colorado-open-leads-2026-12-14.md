@@ -26,6 +26,7 @@ Sizes are rows affected, estimated where marked "about".
      - `edu-entity-landlord-court-representation-co`: what part 1 of article 12 covers.
      - `edu-abandoned-property-co`: "signed by the addressee only".
    - Why open: none of the five texts has the change (checked in `lease-clause-library/clauses/CO.csv`), and no commit touches them.
+   - **Status: done 2026-12-17:** all five corrected, each section read first; `lease-clause-decision-log-CO.md`, "2026-12-17: five education rows corrected from the court research".
    - Note: these are lease-library edits, so CLAUDE.md's library rules apply: read the statute first, a byte-exact round trip through `library.py`, `generate.py`, and the CO decision log.
 
 2. **Writ and landlord-lien rows** (8 court rows).

@@ -4423,3 +4423,12 @@ For the lease page's "Will you and the tenants send notices to each other by e-m
 - Rests on this place's VERIFIED last month's rent row (topic `deposit-last-month-rent`); not reread for this change.
 - New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.
 - `due-at-signing`: now says how last month's rent paid in advance fits with the other amounts due; no other words changed.
+
+## 2026-12-17: five education rows corrected from the court research (Claude Code; Taylor's go-ahead)
+
+Each section was read in the 2026 C.R.S. before the edit; the opinion was read from coloradojudicial.gov's copy. Proposed in `legal-tracker/research/decision-log-CO.md` and listed as FIX 1 in `colorado-open-leads-2026-12-14.md`.
+- `edu-for-cause-eviction-co`: the owner-residence exemption is limited to a single-family home, duplex or triplex (§ 38-12-1302(1)(b)(I)-(II)); (1)(f) added.
+- `edu-post-writ-possessions-co`: the unsupported "public right-of-way" sentence removed; 48 hours, Colorado Works, the two exceptions and the victim-survivor rule added (§ 13-40-122(1)(a), (a.5), (b)).
+- `edu-abandoned-property-co`: "signed by the addressee only" (§ 38-20-116(2)).
+- `edu-entity-landlord-court-representation-co`: what part 1 of article 12 covers, and a lawyer where a supreme court rule allows one (§ 13-6-407(2)(a)(II), (2)(b)).
+- `edu-cares-act-notice-co`: Arvada Village Gardens LP v. Garate, 2023 CO 24.
