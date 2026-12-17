@@ -34,8 +34,9 @@
 
 **Reminders.** The safe filing day goes on "Needs attention" ("You can file the Main St case from February 4"), and so does each later date.
 
+**Decided (Taylor, 2026-12-17):** a new "Legal" page in the sidebar lists every issue; the lease page links to its own. "Preview the notice" goes to the usual notice preview and delivery; Send opens the issue page. The lease-term list is every clause on the tenant's signed lease, by section, plus the property's rules and "Something else". The real screens use the app's own layout (top card, side menu, headed cards); the mockup only shows the flow.
+
 **Questions for Taylor**
-1. Where the list of issues lives: a "Legal" item in the sidebar listing every open issue, plus a link from the lease page. Recommended.
 2. "Tenant paid or fixed it": when Rent Tracker shows the rent paid in full, ask "Close this issue?" rather than closing it automatically. Recommended.
 
 ## The test
