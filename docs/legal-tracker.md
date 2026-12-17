@@ -25,7 +25,7 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 | Service | Return 7-14 days after the summons issues, on a Mon, Tue, Thu or Fri at 9:30; serve 7 days before (return Thu Feb 18, serve by Feb 11) | Yes |
 | Hearing | The return isn't a hearing here; trial 7-10 days after an answer | Yes |
 | Judgment | Pay-until-judgment; no money judgment if only posted | Yes |
-| Sheriff | 48 hours, then 10 or 30 days, 49-day writ | Timing yes; **nothing on the Arapahoe sheriff** (no row, no contact) |
+| Sheriff | 48 hours, then 10 or 30 days, 49-day writ | Yes. *(Corrected 2026-12-17: the contact file has the sheriff's civil unit: phone, hours, what to bring, $100 plus mileage, $35 plus mileage more for posting. The first version of this table missed it.)* |
 
 ### 2. Kiowa, police calls, then drugs, no rent owed
 | Step | What the rows give | Enough? |
@@ -54,16 +54,16 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 1. *(Dropped, Taylor, 2026-12-17: proof is the landlord's evidence, not a research gap.)* The few legal points: what a violation's definition makes the landlord show, a subpoena for a witness such as a police officer, and a court's deadline for exhibits.
 2. **The substantial violation row** leaves out § 13-40-107.5(3)(c) (a crime carrying 180 days or more that is also a declared public nuisance) and the list of felonies; (3)(c) is only in its notes. The lease library has it (`edu-expedited-criminal-eviction-co`). **Fixed 2026-12-17.**
 3. **The nuisance row** says "adjacent property" where § 13-40-104(1)(j) says "immediately adjacent".  **Fixed 2026-12-17.**
-4. **Which notice comes first changes the second one.** The 10-day repeat notice (§ 13-40-104(1)(e.5)) follows an earlier *lease violation* notice under (1)(e) for the same term; a nuisance notice under (1)(j) isn't named. No row says so, and the app has to know it when the landlord picks the first notice.
-5. **The habitability defense** (§ 38-12-507, with the 96-hour documents rule) is stated only in court rows (Arapahoe, El Paso and others). It's state law and needs a statewide row.
+4. **Which notice comes first changes the second one.** The 10-day repeat notice (§ 13-40-104(1)(e.5)) follows an earlier *lease violation* notice under (1)(e) for the same term; a nuisance notice under (1)(j) isn't named. No row says so, and the app has to know it when the landlord picks the first notice. **Added 2026-12-17.**
+5. **The habitability defense** (§ 38-12-507, with the 96-hour documents rule) is stated only in court rows (Arapahoe, El Paso and others). It's state law and needs a statewide row. **Added 2026-12-17.**
 6. **Taking rent after a notice, retaliation, lockouts and bankruptcy** are in the lease library but not linked from the court research. The tracker must read both.
-7. **The exact eviction filing fee** by amount claimed.
-8. **Sheriff pages:** 35 counties, Arapahoe (the busiest court) among them.
-9. **A tenant who leaves partway** (after the notice or after filing), and **naming every adult**: only in a few sheriffs' pages.
-10. **Collecting in another state** (registering the judgment there): only Denver's filing page touches it.
+7. **The exact eviction filing fee** by amount claimed: the rows had it only for money cases, with a note that it's the same for an eviction. **Added 2026-12-17.**
+8. **Sheriff pages:** 35 counties (not Arapahoe, as first written here).
+9. **A tenant who leaves partway** (after the notice or after filing), and **naming every adult**: only in a few sheriffs' pages. **Added 2026-12-17.**
+10. **Collecting in another state** (registering the judgment there): only Denver's filing page touches it. **Added 2026-12-17.**
 
 **Gaps in the form**
-- Every number is inside a paragraph. The app needs the period, what starts it, whether it counts forward or back, what a weekend does, and the exceptions, each as its own value.
+- Every number is inside a paragraph. The app needs the period, what starts it, whether it counts forward or back, what a weekend does, and the exceptions, each as its own value. **Done for Colorado 2026-12-17:** `backend/src/lib/courtTimelineRules.js` (the values, each with its citation and research row) and `courtTimeline.js` (the counting); no screen uses them yet. They take the safe side: a wait runs past a doubtful holiday or a court's own closure, and the landlord's own deadline is never stretched by one. Screens lead with the `safe` notice date.
 - **Local rows are 846 of 1,012 and about 514,000 of 532,000 words.** The test used only a handful of facts from each court. About 190 of them mainly record that something isn't published.
 - Little used: transcripts, weapons and device orders, self-help contacts, which-orders-govern rows.
 
