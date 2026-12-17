@@ -15,12 +15,12 @@
 ## Proposed: the first screen, the issue page (2026-12-17, for Taylor)
 *Not agreed yet. Example: Arapahoe, unpaid rent, demand served Monday, January 4, 2027.*
 
-**How you get there.** Lease page → Notices → New notice. Five new choices, in plain words: Unpaid rent; Breaking a lease term (can be fixed); Breaking the same term again; Disturbance, nuisance or damage; Serious violation (3 days). "Breaking the same term again" shows a warning if no earlier notice for that term is on file. Picking one asks the violation first (what happened, when, who, which lease clause), then shows the notice preview and delivery as today. Sending it opens the issue page. Unpaid rent fills in what's owed from Rent Tracker; late fees show separately and aren't in the rent owed.
+**How you get there.** Lease page → Notices → New notice. Four new choices: Unpaid rent; Breaking a lease term; Disturbance, nuisance or damage; Serious violation (3 days). One "Breaking a lease term" (Taylor, 2026-12-17): the landlord picks the term, and the app finds an earlier notice about it (or asks whether one was given outside the app); with one, this notice is the repeat that ends the tenancy and can't be fixed. Questions come first and set the dates, so the issue page shows one date (Taylor): whether the home is covered by the federal CARES Act (saved on the property; Not sure counts as covered), employer housing from the lease, what happened. Unpaid rent asks no coverage question: in Colorado its safe filing day is 30 days after the demand whatever the answer (C.R.S. 38-12-1502(1); crt-co-cares-adopted-state). Then the notice preview and delivery as today; sending it opens the issue page. Clickable mockup: https://claude.ai/artifact/LXhY6Lh6jssEFcWEPLRV3q
 
 **Top card**
 - Title: "Unpaid rent, 123 Main St". Tag: Issue (becomes Case, with its case number, once filed).
 - One status line: "Notice served January 4. The tenant has until January 14 to pay or move out."
-- Next date, in large print: "Earliest safe day to file: Thursday, February 4." Under it, "Why this date": 10 days by Colorado law, January 14; 30 days if the home is covered by the federal CARES Act, and the app uses 30 unless you've said it isn't covered. If you answer "Not covered", it becomes January 15.
+- Next date, in large print: "Earliest safe day to file: Thursday, February 4", with one line saying why.
 - Buttons: "Tenant paid or fixed it" (closes the issue; the record stays), "Tenant moved out", "Add proof". "Record the filing" appears once the safe day arrives (it only warns before then).
 
 **Sections** (side menu, like every detail page)
@@ -37,7 +37,6 @@
 **Questions for Taylor**
 1. Where the list of issues lives: a "Legal" item in the sidebar listing every open issue, plus a link from the lease page. Recommended.
 2. "Tenant paid or fixed it": when Rent Tracker shows the rent paid in full, ask "Close this issue?" rather than closing it automatically. Recommended.
-3. Which date leads: the safe date (30 days unless you've said the CARES Act doesn't apply) first, with the 10-day date under "Why this date". Recommended, since a covered home needs the full 30 days' notice.
 
 ## The test
 Three cases walked through the Colorado rows, each step needing a fact the app could act on. Dates are examples.
