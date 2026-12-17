@@ -79,13 +79,14 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 - The tenant's defenses; what a violation's definition makes the landlord show; subpoenas.
 - Money claims: courts, limits, where a moved tenant can be sued, time limits, collecting, another state's judgment.
 
-**For each court, one short card (about a dozen facts, blank means "the clerk sets it")**
-- Courthouse, address, phone, hours, days closed.
-- How to file without a lawyer.
-- Eviction return days and times; whether the return is a hearing; who picks the date.
-- Money and small claims days.
-- Papers this court adds; remote link.
-- Sheriff: phone, service and eviction fees, how to schedule.
+**For each court, one short card** (agreed with Taylor, 2026-12-17; fields in `legal-tracker/research/court-cards-README.md`)
+- Days and hours you can file, with lunch closings and closures; address, phone; how to file without a lawyer.
+- Whether you go to court on the summons date. Not the court's days and times: the app asks for the date on the landlord's own summons and works from that. The days are listed only where the landlord chooses the eviction date (El Paso, Boulder, Arapahoe and a few more).
+- Papers this court adds; how to attend remotely; self-help number.
+- **Serving the court papers:** the sheriff or a process server is a good choice, since a neutral person's proof of service is harder to dispute; any adult who isn't part of the case can do it (C.R.C.P. 304(c)). Phone and fee where published.
+- **Carrying out the eviction:** who does it there by name (the county sheriff; Broomfield's police; a constable or marshal in other states), fee, what to bring.
 - Anything where the court's practice differs from state law, with the state rule.
+
+Colorado's 64 cards are done (2026-12-17): `court-cards-CO.json`, checked by `scripts/legal-tracker/check-court-cards.py`. The calculator can't yet handle a court open only certain weeks (Hinsdale, the third Friday; Mineral, the second and fourth).
 
 Not collected unless one of those facts needs it: transcripts, weapons and device orders, record rules, lists of which orders govern, and rows saying a thing isn't published (a blank on the card says it). Agreed with Taylor, 2026-12-17; Colorado's full rows stay as the source behind its cards.
