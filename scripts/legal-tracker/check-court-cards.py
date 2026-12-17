@@ -13,7 +13,7 @@ import re
 import sys
 
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "legal-tracker", "research")
-FIELDS = ["court", "county", "locations", "closedWeekdays", "closedDates", "closesEarly", "file", "attend", "pickDate", "wants",
+FIELDS = ["court", "county", "locations", "closedWeekdays", "openWeeks", "closedDates", "closesEarly", "file", "attend", "pickDate", "wants",
           "remote", "serving", "evicting", "selfHelp", "differs", "rowIds", "checked"]
 DAYS = ["MON", "TUE", "WED", "THU", "FRI"]
 

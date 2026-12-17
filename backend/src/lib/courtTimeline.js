@@ -54,7 +54,9 @@ function holidaySets(state, d) {
 const weekend = (d) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
 
 // court: closedWeekdays, the court card's weekdays with no hours (0 Sunday to
-// 6 Saturday), and closedDates, its one-off closures (YYYY-MM-DD).
+// 6 Saturday), and closedDates, its one-off closures (YYYY-MM-DD). openWeeks
+// ({ 5: [3] }: Fridays, the third only) counts for the filing day alone: a
+// court closed most of the month would push every other date weeks out.
 function isClosed(state, d, { cautious, closedWeekdays, closedDates }) {
   const h = holidaySets(state, d);
   return weekend(d) || h.settled || (cautious && (h.unsettled || h.statute
@@ -80,6 +82,17 @@ function addYears(d, n) {
   return day.getUTCMonth() === d.getUTCMonth() ? day : add(day, -1);
 }
 
+// The first day on or after d the clerk can take a filing.
+function filingDay(state, d, opts) {
+  const open = (day) => {
+    const weeks = opts.openWeeks?.[day.getUTCDay()];
+    return !isClosed(state, day, opts) && (!weeks || weeks.includes(Math.ceil(day.getUTCDate() / 7)));
+  };
+  let day = d;
+  for (let i = 0; i < 120 && !open(day); i += 1) day = add(day, 1);
+  return day;
+}
+
 const hasCourtTimeline = (state) => Boolean(RULES[state]);
 
 // The notice a violation calls for, and the first day to file after it. Show
@@ -99,7 +112,7 @@ function noticeTimeline(state, violation, servedOn, facts = {}, court = {}) {
   const opts = { ...court, cautious: true };
   const count = (n) => {
     const ends = roll(state, add(parse(servedOn), n), 1, opts);
-    return { ends: fmt(ends), fileFrom: fmt(roll(state, add(ends, 1), 1, opts)) };
+    return { ends: fmt(ends), fileFrom: fmt(filingDay(state, add(ends, 1), opts)) };
   };
   return { violation, canFix: rule.canFix, days, ...count(days), safeDays, safe: count(safeDays), cite: rule.cite, rowIds: rule.rowIds };
 }

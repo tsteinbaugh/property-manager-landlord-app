@@ -44,6 +44,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's windows.",
@@ -155,6 +156,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -238,6 +240,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the Littleton courthouse. No fax.",
@@ -327,6 +330,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -341,16 +345,16 @@
     "wants": [],
     "remote": "Phone 720-650-7664. The court doesn't say which courtroom code the county judge uses; ask the clerk.",
     "serving": {
-      "phone": null,
-      "fee": null,
+      "phone": "970-264-8430",
+      "fee": "$35; ask about mileage",
       "note": null
     },
     "evicting": {
       "by": "Archuleta County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-264-8430",
+      "address": "85 Harman Park Drive, Pagosa Springs, CO 81147",
       "hours": null,
-      "fee": null,
+      "fee": "$60 listed, up to $200; ask for the total",
       "bring": null
     },
     "selfHelp": "970-385-6179",
@@ -433,6 +437,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -454,15 +459,15 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2594 283 9376 (Judge Gibson)",
     "serving": {
-      "phone": null,
+      "phone": "719-523-4511",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Baca County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
+      "phone": "719-523-4511",
+      "address": "265 E. 2nd Ave, Springfield, CO 81073",
+      "hours": "Records office: Monday to Thursday, 8 a.m. to 4 p.m.",
       "fee": null,
       "bring": null
     },
@@ -544,6 +549,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's office. Don't fax or email: no page says either is accepted.",
@@ -556,16 +562,16 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2592 208 5765 (Judge Clark)",
     "serving": {
-      "phone": null,
-      "fee": null,
+      "phone": "719-456-1363",
+      "fee": "$35 plus $0.53 a mile; $16 if not served",
       "note": null
     },
     "evicting": {
       "by": "Bent County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
-      "fee": null,
+      "phone": "719-456-1363",
+      "address": "11100 County Road GG.5, Las Animas, CO 81054",
+      "hours": "Monday to Thursday, 8:30 a.m. to 5:30 p.m.",
+      "fee": "$60 to serve the writ; no fee is published for the move-out itself",
       "bring": null
     },
     "selfHelp": "719-383-7152",
@@ -627,6 +633,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -742,6 +749,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "On paper at the clerk's window.",
@@ -853,6 +861,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -867,21 +876,22 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2660 472 2860 (Courtroom 1, Judge Bull)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "719-539-2814",
+      "fee": "$35 plus $5 to $33 mileage by area; $20 if not served",
+      "note": "Chaffee County addresses only. Bring or mail the papers with the Civil Request Form and payment."
     },
     "evicting": {
       "by": "Chaffee County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
-      "fee": null,
+      "phone": "719-539-2814",
+      "address": "641 West 3rd Street, Salida, CO 81201",
+      "hours": "Monday to Thursday, 8 a.m. to 5 p.m.",
+      "fee": "$60 to serve the writ, and up to $200 for the move-out",
       "bring": null
     },
     "selfHelp": "719-539-2561 ext. 30434",
     "differs": [
-      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose."
+      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose.",
+      "The sheriff lists $60 to serve the writ and up to $200 for the move-out; state law's limit for both together is $200 plus travel, when the work takes two hours or less."
     ],
     "rowIds": [
       "crt-co-chaffee-clerk-filing",
@@ -935,6 +945,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -956,16 +967,16 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2598 064 5778 (Courtroom A)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "719-767-5634",
+      "fee": "$35 plus $10 to $50 mileage by town; $10 for each extra paper at the same home; $20 plus mileage if not served",
+      "note": "They ask for 14 business days, which is too slow for most eviction summonses: plan on another server."
     },
     "evicting": {
       "by": "Cheyenne County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-767-5634",
+      "address": "91 E. 1st St., Cheyenne Wells, CO 80810",
       "hours": null,
-      "fee": null,
+      "fee": "$100 plus mileage",
       "bring": null
     },
     "selfHelp": "719-336-8929",
@@ -1047,6 +1058,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter. No fax or email.",
@@ -1152,6 +1164,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -1166,14 +1179,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2598 918 0302 (Judge Kelly)",
     "serving": {
-      "phone": null,
+      "phone": "719-376-2196",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Conejos County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-376-2196",
+      "address": "PO Box 37, Conejos, CO 81129",
       "hours": null,
       "fee": null,
       "bring": null
@@ -1257,6 +1270,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -1271,14 +1285,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 920 424 857 (Judge Sullivan)",
     "serving": {
-      "phone": null,
+      "phone": "719-672-0673",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Costilla County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-672-0673",
+      "address": "103 Gasper Street, San Luis, CO 81152",
       "hours": null,
       "fee": null,
       "bring": null
@@ -1361,6 +1375,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's office, where the clerk issues the summons. No fax or email.",
@@ -1373,16 +1388,16 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2595 687 8654 (Division 1)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "719-267-5555",
+      "fee": "$35 plus $0.50 a mile outside Ordway; $10 plus mileage if not served",
+      "note": "Dial extension 2. Bring or mail the papers with payment, a self-addressed, stamped envelope and your phone number."
     },
     "evicting": {
       "by": "Crowley County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-267-5555",
+      "address": "110 East 6th Street, Ordway, CO 81063",
       "hours": null,
-      "fee": null,
+      "fee": "$30 to post the writ and $60 for the move-out, plus mileage; subject to scheduling",
       "bring": null
     },
     "selfHelp": "719-383-7152 or 719-384-4951",
@@ -1446,6 +1461,7 @@
       3,
       5
     ],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -1460,15 +1476,15 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2663 881 9038 (Courtroom 1, Judge Halpin)",
     "serving": {
-      "phone": null,
+      "phone": "719-783-2270",
       "fee": null,
-      "note": null
+      "note": "They serve court papers; call for the fee."
     },
     "evicting": {
       "by": "Custer County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
+      "phone": "719-783-2270",
+      "address": "702 Rosita Avenue, Westcliffe, CO 81252",
+      "hours": "Monday to Friday, 8 a.m. to 5 p.m.",
       "fee": null,
       "bring": null
     },
@@ -1531,6 +1547,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -1620,6 +1637,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "On paper at the clerk's office, Room 135. The court's e-filing is for lawyers.",
@@ -1702,6 +1720,7 @@
       3,
       5
     ],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -1716,14 +1735,14 @@
     "wants": [],
     "remote": "Webex, Courtroom A: code 2590 406 3173 (Judge Tarrin)",
     "serving": {
-      "phone": null,
+      "phone": "970-677-2257",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Dolores County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-677-2257",
+      "address": "409 N. Main Street, Dove Creek, CO 81324",
       "hours": null,
       "fee": null,
       "bring": null
@@ -1789,6 +1808,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the Clerk of Court window. No fax. Once the case is open, you can e-file later papers.",
@@ -1897,6 +1917,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter in Eagle, or at El Jebel during its hours. The court doesn't say which office takes rentals in the Roaring Fork Valley, so call first. No email or fax.",
@@ -1982,6 +2003,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the Clerk's Office, Room S101.",
@@ -2083,6 +2105,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the Clerk of Court window, where the clerk issues the summons. No fax or email.",
@@ -2095,17 +2118,17 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2664 490 0816 (Courtroom A, Judge Devlin)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "303-621-2027",
+      "fee": "$35 plus mileage for each tenant; $20 plus mileage if not served",
+      "note": "Choose option 4. They ask for at least 10 business days, which is too slow for most eviction summonses: plan on another server. Elbert County addresses only, paid in advance, with the Civil Process Information Sheet."
     },
     "evicting": {
       "by": "Elbert County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
-      "fee": null,
-      "bring": null
+      "phone": "303-621-2027",
+      "address": "751 Ute Ave., Kiowa, CO 80117",
+      "hours": "Monday to Friday, 8 a.m. to 4 p.m.",
+      "fee": "$30 plus mileage to serve the writ, and $100 for a two-hour move-out",
+      "bring": "The writ and payment. Choose option 4 to schedule"
     },
     "selfHelp": "720-437-6112",
     "differs": [
@@ -2185,6 +2208,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -2331,6 +2355,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "On paper at the clerk's window in the location for the ZIP code where the first tenant named on the complaint lives. For a ZIP code not listed, ask either clerk.",
@@ -2419,6 +2444,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "On paper at the clerk's counter. No fax or email.",
@@ -2431,14 +2457,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2663 737 7343 (Judge Lane) or 921 283 125 (Magistrate Tims)",
     "serving": {
-      "phone": null,
+      "phone": "303-582-1060",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Gilpin County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "303-582-1060",
+      "address": "2960 Dory Hill Rd, Suite 300, Black Hawk, CO 80422",
       "hours": null,
       "fee": null,
       "bring": null
@@ -2522,6 +2548,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter. Once the case is open, later papers may be emailed to grandclerk@judicial.state.co.us with the case number in the subject line.",
@@ -2534,21 +2561,23 @@
     "wants": [],
     "remote": "Phone 720-650-7664; ask the court for the code for Courtroom 2 (Judge Catanzarite)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-725-3343",
+      "fee": "$35 plus $7.25 to $40.60 mileage by town; $25 more for rush service within seven days; $20 plus mileage if not served",
+      "note": "They usually take about two weeks, so ask for rush service on an eviction summons. Mail, email or fax the papers with the Civil Process Information Sheet. You file the proof of service with the court yourself."
     },
     "evicting": {
       "by": "Grand County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
-      "fee": null,
+      "phone": "970-725-3343",
+      "address": "670 Spring Street, Hot Sulphur Springs, CO 80451",
+      "hours": "Monday to Thursday, 7:30 a.m. to 5:30 p.m.",
+      "fee": "$60 to serve the writ, and $200 for the move-out; more after two hours",
       "bring": null
     },
     "selfHelp": "970-725-3357 ext. 7",
     "differs": [
-      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose."
+      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose.",
+      "The eviction form on the sheriff's site gives a tenant three days; state law now gives most home tenants 10. Use a current notice.",
+      "The sheriff lists $60 to serve the writ and $200 for the move-out; state law's limit for both together is $200 plus travel, when the work takes two hours or less."
     ],
     "rowIds": [
       "crt-co-grand-clerk-filing",
@@ -2604,6 +2633,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -2618,15 +2648,15 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2590 278 4124 (Courtroom B, Judge Schumacher)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-641-1113",
+      "fee": "$40.58, with the first mile; $0.58 a mile after that; $10 for each extra person at the same address",
+      "note": "Gunnison County addresses only, paid in advance, with the Civil Process Cover Sheet. No personal checks. You file the proof of service with the court yourself."
     },
     "evicting": {
       "by": "Gunnison County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
+      "phone": "970-641-1113",
+      "address": "510 Bidwell Avenue, Gunnison, CO 81230",
+      "hours": "Monday to Friday, 8 a.m. to 5 p.m.",
       "fee": null,
       "bring": null
     },
@@ -2670,6 +2700,11 @@
       3,
       4
     ],
+    "openWeeks": {
+      "5": [
+        3
+      ]
+    },
     "closedDates": [
       "2027-06-18"
     ],
@@ -2684,14 +2719,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2598 346 5232 (Judge McDonald, Courtroom C)",
     "serving": {
-      "phone": null,
-      "fee": null,
+      "phone": "970-944-2291",
+      "fee": "$7.50 plus $0.50 a mile; confirm it when you call",
       "note": null
     },
     "evicting": {
       "by": "Hinsdale County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-944-2291",
+      "address": "317 Henson St, Lake City, CO 81235",
       "hours": null,
       "fee": null,
       "bring": null
@@ -2776,6 +2811,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -2797,14 +2833,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 928 365 885 (Courtroom A, Judge Mann)",
     "serving": {
-      "phone": null,
+      "phone": "719-738-1600",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Huerfano County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-738-1600",
+      "address": "500 South Albert Street, Walsenburg, CO 81089",
       "hours": null,
       "fee": null,
       "bring": null
@@ -2863,6 +2899,7 @@
     "closedWeekdays": [
       5
     ],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -2884,14 +2921,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2597 292 7695 (Courtroom 1)",
     "serving": {
-      "phone": null,
+      "phone": "970-723-4242",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Jackson County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-723-4242",
+      "address": "PO Box 565, Walden, CO 80480",
       "hours": null,
       "fee": null,
       "bring": null
@@ -2955,6 +2992,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the first-floor civil window. No email.",
@@ -3065,6 +3103,7 @@
     "closedWeekdays": [
       5
     ],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -3086,21 +3125,22 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 25929054379 (Judge James)",
     "serving": {
-      "phone": null,
-      "fee": null,
+      "phone": "719-438-5411",
+      "fee": "$35 for three tries, plus $0.53 a mile outside Eads",
       "note": null
     },
     "evicting": {
       "by": "Kiowa County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
+      "phone": "719-438-5411",
+      "address": "1305 Goff Street, Eads, CO 81036",
+      "hours": "Monday to Thursday, 8 a.m. to 5 p.m.",
       "fee": null,
       "bring": null
     },
     "selfHelp": "719-336-8929",
     "differs": [
-      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose."
+      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose.",
+      "The sheriff's FAQ says it doesn't handle evictions beyond serving notices; state law has the sheriff carry out the court's writs. Call early to arrange it."
     ],
     "rowIds": [
       "crt-co-kiowa-clerk-filing",
@@ -3178,6 +3218,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -3272,6 +3313,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -3381,6 +3423,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter. No fax or email.",
@@ -3525,6 +3568,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -3644,6 +3688,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -3665,14 +3710,14 @@
     "wants": [],
     "remote": "Phone 415-655-0001, code 2664 599 8642## (Judge Berumen, Courtroom C)",
     "serving": {
-      "phone": null,
+      "phone": "719-846-2211",
       "fee": null,
-      "note": null
+      "note": "They serve court papers; call for the fee."
     },
     "evicting": {
       "by": "Las Animas County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-846-2211",
+      "address": "2309 E. Main Street, Trinidad, CO 81082",
       "hours": null,
       "fee": null,
       "bring": null
@@ -3736,6 +3781,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the Clerk of Court window. No fax. Once the case is open, you can e-file later papers.",
@@ -3748,17 +3794,17 @@
     "wants": [],
     "remote": "Webex room for eviction court dates: 720-650-7664, code 2663 052 7411, then press # twice",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "719-743-2846",
+      "fee": "$35 plus mileage by ZIP code (for example, $18.72 for Limon and $2.00 in Hugo); $10 for each extra paper served at the same time and place",
+      "note": "Dial extension 1. Paid in advance, with the Service Form: cash, check, or card on their website."
     },
     "evicting": {
       "by": "Lincoln County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
-      "fee": null,
-      "bring": null
+      "phone": "719-743-2846",
+      "address": "103 3rd Avenue, Hugo, CO 80821",
+      "hours": "Monday to Friday, 8 a.m. to 4 p.m.",
+      "fee": "$135, plus mileage",
+      "bring": "The writ. They ask you to allow time to talk it through with staff when you bring it"
     },
     "selfHelp": "720-437-6112",
     "differs": [
@@ -3839,6 +3885,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -3931,6 +3978,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "On paper at the clerk's window. Once the case is open, you can e-file or email later papers.",
@@ -4002,6 +4050,12 @@
       3,
       4
     ],
+    "openWeeks": {
+      "5": [
+        2,
+        4
+      ]
+    },
     "closedDates": [
       "2026-12-24"
     ],
@@ -4016,14 +4070,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 920 745 915 (Judge Wheelwright)",
     "serving": {
-      "phone": null,
-      "fee": null,
+      "phone": "719-658-2600",
+      "fee": "$35 in town or $45 outside it, mileage included; $15 if not served",
       "note": null
     },
     "evicting": {
       "by": "Mineral County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-658-2600",
+      "address": "1201 N. Main St, Creede, CO 81130",
       "hours": null,
       "fee": null,
       "bring": null
@@ -4088,6 +4142,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter. Later papers can be emailed to moffatclerk@judicial.state.co.us.",
@@ -4173,6 +4228,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -4283,6 +4339,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -4391,6 +4448,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -4484,6 +4542,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's office, Room 207. Don't email it: the court publishes no address for filing.",
@@ -4585,6 +4644,7 @@
     "closedWeekdays": [
       5
     ],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -4599,15 +4659,15 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2591 416 7917 (Courtroom F, Judge Thomasson)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-325-7272",
+      "fee": "$42.85, with notary and mileage, paid after it's served",
+      "note": "Ouray County addresses only. Bring or email the court-stamped papers."
     },
     "evicting": {
       "by": "Ouray County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
+      "phone": "970-325-7272",
+      "address": "421 6th Ave., Ouray, CO 81427",
+      "hours": "Monday to Thursday, 9 a.m. to 4 p.m.",
       "fee": null,
       "bring": null
     },
@@ -4672,6 +4732,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -4686,16 +4747,16 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2660 762 5286 (Courtroom A, Judge Green)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "719-836-2494",
+      "fee": "$35, with mileage billed afterward; $20 if not served",
+      "note": "Pay the fee first and include the Civil Request Form. The Bailey office also takes papers: 303-838-4441."
     },
     "evicting": {
       "by": "Park County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-836-2494",
+      "address": "1180 CR 16, Fairplay, CO 80440",
       "hours": null,
-      "fee": null,
+      "fee": "$160 listed for the writ; ask for the total, with mileage",
       "bring": null
     },
     "selfHelp": "719-836-2940 ext. 30233",
@@ -4757,6 +4818,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -4776,16 +4838,16 @@
     ],
     "remote": null,
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-854-3644",
+      "fee": "$35 plus $5 to $15 mileage by town, for three tries",
+      "note": "Paid in advance."
     },
     "evicting": {
       "by": "Phillips County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-854-3644",
+      "address": "221 S. Interocean Ave, Holyoke, CO 80734",
       "hours": null,
-      "fee": null,
+      "fee": "$60, with the move-out, plus mileage",
       "bring": null
     },
     "selfHelp": "970-542-5252",
@@ -4868,6 +4930,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter, where the clerk issues the summons. No fax or email.",
@@ -4880,21 +4943,22 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2590 730 5909, then press # twice (Judge Andrews)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-920-5300",
+      "fee": "$35 plus $0.50 a mile for each tenant; $10 for each extra paper served at the same time and place",
+      "note": "Pitkin County addresses only, paid first. Email or mail two sets of the papers and a cover sheet. You file the proof of service with the court yourself."
     },
     "evicting": {
       "by": "Pitkin County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
-      "fee": null,
-      "bring": null
+      "phone": "970-920-5300",
+      "address": "530 E. Main St., Suite 103, Aspen, CO 81611",
+      "hours": "Monday to Friday, 8:30 a.m. to 4:30 p.m.",
+      "fee": "$60 for each tenant to serve the writ, and $200 for the move-out, plus mileage. Paid ahead with two separate checks",
+      "bring": "The writ, a locksmith, and enough movers to empty an apartment in one hour or a house in two. If you or your agent isn't there, the move-out is canceled and you lose the $200"
     },
     "selfHelp": "970-928-3061",
     "differs": [
-      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose."
+      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose.",
+      "The sheriff lists $60 for each tenant to serve the writ and $200 for the move-out; state law's limit for both together is $200 plus travel, when the work takes two hours or less."
     ],
     "rowIds": [
       "crt-co-pitkin-clerk-filing",
@@ -4970,6 +5034,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -4991,15 +5056,15 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2599 570 6021 (Courtroom A, Judge Porter)",
     "serving": {
-      "phone": null,
+      "phone": "719-336-8050",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Prowers County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
+      "phone": "719-336-8050",
+      "address": "103 East Oak Street, Lamar, CO 81052",
+      "hours": "Monday to Friday, 8 a.m. to 5 p.m.",
       "fee": null,
       "bring": null
     },
@@ -5061,6 +5126,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "On paper at the clerk's window.",
@@ -5209,6 +5275,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter in Meeker or Rangely. The court doesn't say which office takes which rentals, so call first. Don't rely on email or fax.",
@@ -5221,21 +5288,24 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 25982249554 in Meeker (Courtroom A, Judge Edwards) or 25911206642 in Rangely (Courtroom 2)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-878-9630",
+      "fee": "$35",
+      "note": "Include a cover letter or the Civil Process Form, and a self-addressed, stamped envelope. Papers that arrive too late are sent back."
     },
     "evicting": {
       "by": "Rio Blanco County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
-      "fee": null,
-      "bring": null
+      "phone": "970-878-9630",
+      "address": "355 4th Street, Meeker, CO 81641",
+      "hours": "Monday to Friday, 7 a.m. to noon and 1 to 5 p.m.",
+      "fee": "$100, with posting and two hours; then $45 an hour for each deputy",
+      "bring": "The writ, and enough movers to finish in two hours. If there aren't enough, it's canceled and rescheduling costs another fee"
     },
     "selfHelp": "970-928-3061",
     "differs": [
-      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose."
+      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose.",
+      "The sheriff's page says the summons is set 5 to 10 days out and served 5 days before; state law says 7 to 14 days out, served at least 7 days before.",
+      "The sheriff's page says a writ can be enforced as soon as it's issued; state law makes the sheriff wait at least 10 days after judgment in a home eviction, and 30 in some cases.",
+      "The sheriff's page says a notice can simply be posted; state law allows posting only after trying in person on two separate days."
     ],
     "rowIds": [
       "crt-co-rio-blanco-clerk-filing",
@@ -5311,6 +5381,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -5325,14 +5396,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2594 004 3624 (Courtroom B, Judge Stenger)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "719-657-4000",
+      "fee": "$22 flat mileage for four tries, plus a service fee the page doesn't list",
+      "note": "Rio Grande County addresses only, paid first by check or exact cash, with a cover letter and a self-addressed, stamped envelope. You file the proof of service with the court yourself."
     },
     "evicting": {
       "by": "Rio Grande County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-657-4000",
+      "address": "640 Cherry St, Del Norte, CO 81132",
       "hours": null,
       "fee": null,
       "bring": null
@@ -5415,6 +5486,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter, after calling for a hearing date. Later papers can be emailed to routtclerk@judicial.state.co.us.",
@@ -5526,6 +5598,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -5540,14 +5613,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2591 360 1018 (Judge Schuenemann)",
     "serving": {
-      "phone": null,
+      "phone": "719-655-2544",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "Saguache County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "719-655-2544",
+      "address": "530 5th Street, Saguache, CO 81149",
       "hours": null,
       "fee": null,
       "bring": null
@@ -5610,6 +5683,7 @@
       3,
       5
     ],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -5624,14 +5698,14 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2594 182 3315 (Courtroom A, Judge Tompkins)",
     "serving": {
-      "phone": null,
+      "phone": "970-387-5531",
       "fee": null,
-      "note": null
+      "note": "Nothing is published about serving court papers, so call first."
     },
     "evicting": {
       "by": "San Juan County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-387-5531",
+      "address": "PO Box 178, Silverton, CO 81433",
       "hours": null,
       "fee": null,
       "bring": null
@@ -5691,6 +5765,7 @@
     "closedWeekdays": [
       5
     ],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -5705,22 +5780,23 @@
     "wants": [],
     "remote": "Phone 720-650-7664, code 2593 279 8685 (Courtroom G, Judge Morgan)",
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-369-8624",
+      "fee": "Send $51.50 for each paper: $35 plus $2 notary and $0.725 a mile, with the difference refunded or billed",
+      "note": "San Miguel County addresses only. Mail or bring the papers with a cover letter and a self-addressed, stamped envelope. No faxes or emails. They serve in the order received."
     },
     "evicting": {
       "by": "San Miguel County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-369-8624",
+      "address": "684 CR 63L, Telluride, CO 81435",
       "hours": null,
-      "fee": null,
-      "bring": null
+      "fee": "Call 970-728-4442, option 4, for the cost",
+      "bring": "Two copies of the writ, and enough movers to finish in two hours. You must be there. It can take up to two weeks to schedule"
     },
     "selfHelp": "970-252-4312",
     "differs": [
       "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose.",
-      "A district order says you can't choose to appear remotely on an eviction's summons date; state law lets either side choose for any proceeding."
+      "A district order says you can't choose to appear remotely on an eviction's summons date; state law lets either side choose for any proceeding.",
+      "The sheriff's page says a notice can simply be posted; state law allows posting only after trying in person on two separate days."
     ],
     "rowIds": [
       "crt-co-san-miguel-clerk-filing",
@@ -5778,6 +5854,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -5797,21 +5874,22 @@
     ],
     "remote": null,
     "serving": {
-      "phone": null,
-      "fee": null,
+      "phone": "970-474-3355",
+      "fee": "$45 plus $5 mileage, for up to four tries, served or not",
       "note": null
     },
     "evicting": {
       "by": "Sedgwick County Sheriff",
-      "phone": null,
-      "address": null,
+      "phone": "970-474-3355",
+      "address": "315 Cedar St, Suite 320, Julesburg, CO 80737",
       "hours": null,
       "fee": null,
       "bring": null
     },
     "selfHelp": "970-526-3978",
     "differs": [
-      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose."
+      "Its pages say you need permission to appear remotely; in a residential eviction, state law lets either side choose.",
+      "The sheriff lists $45 to serve papers; state law's limit is $35 for each person plus mileage, or $20 if not served."
     ],
     "rowIds": [
       "crt-co-sedgwick-clerk-filing",
@@ -5869,6 +5947,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "In person at the clerk's counter. No fax or email.",
@@ -5955,6 +6034,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [
       "2026-12-24"
     ],
@@ -6053,6 +6133,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -6072,15 +6153,15 @@
     ],
     "remote": null,
     "serving": {
-      "phone": null,
-      "fee": null,
-      "note": null
+      "phone": "970-345-6865",
+      "fee": "$35 plus mileage by zone; $20 if not served",
+      "note": "Mail or bring the papers, with the fee paid first. No email or fax."
     },
     "evicting": {
       "by": "Washington County Sheriff",
-      "phone": null,
-      "address": null,
-      "hours": null,
+      "phone": "970-345-6865",
+      "address": "26861 Hwy 34, Akron, CO 80720",
+      "hours": "Monday to Friday, 8 a.m. to 4:30 p.m.",
       "fee": null,
       "bring": null
     },
@@ -6143,6 +6224,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [],
     "file": "On paper at the clerk's windows. No fax or email.",
@@ -6253,6 +6335,7 @@
       }
     ],
     "closedWeekdays": [],
+    "openWeeks": null,
     "closedDates": [],
     "closesEarly": [
       {
@@ -6273,15 +6356,15 @@
     ],
     "remote": "Call the court for the connection details: 970-592-6120",
     "serving": {
-      "phone": "970-332-4806",
+      "phone": "970-332-4805",
       "fee": null,
-      "note": "Nothing is published about serving court papers, so call first."
+      "note": "They serve court papers; call for the fee."
     },
     "evicting": {
       "by": "Yuma County Sheriff",
-      "phone": "970-332-4806",
-      "address": null,
-      "hours": null,
+      "phone": "970-332-4805",
+      "address": "310 Ash Street, Suite G, Wray, CO 80758",
+      "hours": "8 a.m. to 4 p.m.",
       "fee": null,
       "bring": null
     },

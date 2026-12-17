@@ -272,7 +272,6 @@ Taylor wants the clause library to cover Washington, DC, and the five inhabited 
 - **LLT research 2026-12-05, follow-ups (moved at wrap-up, 2026-12-05 evening):**
   - **Custer (unit 48):** stopped at wrap-up after its first fetches (`~/court-corpus-build/CO/courts/custer/`; one half-saved file, `bond-hearing-schedule.html.part`); nothing staged. Restart its fetch-and-draft from those files.
   - **Garfield County (local law):** stopped at wrap-up while OCR-ing county documents (`~/local-corpus-build/CO/garfield-county/`: `fetch-log.tsv`, `ocr/`); nothing in the repo. Restart from those files.
-  - **Sheriff civil pages no official judicial page links:** Bent, Baca, Rio Blanco, Saguache, Yuma, Conejos and Costilla (each unit has statute-only sheriff rows). Find them in Chrome from an official page, never a guessed domain.
   - **District order questions:** `crt-co-16jd-which-orders-govern` (three orders) and `crt-co-15jd-which-orders-govern` (Prowers only); whether Crowley has a firearms order; whether the 12th JD closes the Friday after Thanksgiving (Saguache's and Conejos's rows treat it as closed, safe either way).
   - **Conejos:** the courthouse is closed after a fire (temporary location 603 Main Street, Antonito); when it reopens, recheck the location and returns rows and the contacts.
   - **Costilla:** earlier contacts and a queue line still call Costilla a later unit; tidy them.
@@ -290,7 +289,6 @@ Taylor wants the clause library to cover Washington, DC, and the five inhabited 
   - **Wrap-up shell lesson:** a failed `mv` in a chained command let the following `printf`/`sha256sum` write a README and manifest into the repo root (deleted). Put `cd <dir> &&` before every write, never after a step that can fail.
 - **LLT research 2026-12-04/05, follow-ups (moved at wrap-up, 2026-12-05):**
   - **Round notes in earlier units' rows:** about 130 VERIFIED court rows (4th JD, El Paso, Larimer, Boulder, Pueblo, Montrose and others) still end their notes "Drafted ...; no independent check yet." Their rounds and merges are in `decision-log-CO.md` and the `check-<unit>-*-r1..r3.md` reports. A notes-only fix can append each row's rounds.
-  - **Sheriff sites no official page links:** Chaffee, Las Animas, Rio Grande, Prowers and Grand (each unit has two statute-only sheriff rows). Find them in Chrome from an official page, never a guessed domain.
   - **CJD 05-03 leads (unchecked):**
     - La Plata's local "listening" CD form and fee, measured against VI.D.2 and Appendix A;
     - stale CJD 05-03 section numbers in older 1st, 13th, 14th, 18th and 21st JD orders;

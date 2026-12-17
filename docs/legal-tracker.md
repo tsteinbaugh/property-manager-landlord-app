@@ -36,7 +36,7 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 | Filing | Clerk, address, phone, hours | Yes |
 | Service, hearing | Return day, sheriff and fees not published; the clerk sets the return for a landlord without a lawyer | Yes: "the clerk sets it" is a usable answer |
 | Hearing | The 7-10 day trial window doesn't apply to a substantial violation | Yes; the app must show "set by the court" |
-| Sheriff | The 30-day wait doesn't apply; sheriff's practice not published | Yes, with a phone number (none on file) |
+| Sheriff | The 30-day wait doesn't apply; sheriff's practice not published | Yes. *(Phone 719-438-5411 added 2026-12-17; its FAQ says it doesn't handle evictions beyond serving notices, so call early.)* |
 
 ### 3. Weld, Taylor's small claims case, tenants in Florida
 | Step | What the rows give | Enough? |
@@ -58,7 +58,7 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 5. **The habitability defense** (§ 38-12-507, with the 96-hour documents rule) is stated only in court rows (Arapahoe, El Paso and others). It's state law and needs a statewide row. **Added 2026-12-17.**
 6. **Taking rent after a notice, retaliation, lockouts and bankruptcy** are in the lease library but not linked from the court research. The tracker must read both.
 7. **The exact eviction filing fee** by amount claimed: the rows had it only for money cases, with a note that it's the same for an eviction. **Added 2026-12-17.**
-8. **Sheriff pages:** 35 counties (not Arapahoe, as first written here).
+8. **Sheriff pages:** 35 counties (not Arapahoe, as first written here). **Done 2026-12-17:** the other 34 sheriffs found and read; every county now has a sheriff's phone, and the fees, hours and instructions each one publishes.
 9. **A tenant who leaves partway** (after the notice or after filing), and **naming every adult**: only in a few sheriffs' pages. **Added 2026-12-17.**
 10. **Collecting in another state** (registering the judgment there): only Denver's filing page touches it. **Added 2026-12-17.**
 
@@ -87,6 +87,6 @@ Three cases walked through the Colorado rows, each step needing a fact the app c
 - **Carrying out the eviction:** who does it there by name (the county sheriff; Broomfield's police; a constable or marshal in other states), fee, what to bring.
 - Anything where the court's practice differs from state law, with the state rule.
 
-Colorado's 64 cards are done (2026-12-17): `court-cards-CO.json`, checked by `scripts/legal-tracker/check-court-cards.py`. The calculator can't yet handle a court open only certain weeks (Hinsdale, the third Friday; Mineral, the second and fourth).
+Colorado's 64 cards are done (2026-12-17): `court-cards-CO.json`, checked by `scripts/legal-tracker/check-court-cards.py`. The calculator handles a court open only certain weeks (`openWeeks`: Hinsdale, the third Friday; Mineral, the second and fourth) for the filing day.
 
 Not collected unless one of those facts needs it: transcripts, weapons and device orders, record rules, lists of which orders govern, and rows saying a thing isn't published (a blank on the card says it). Agreed with Taylor, 2026-12-17; Colorado's full rows stay as the source behind its cards.

@@ -31,6 +31,20 @@ describe("the three-case test (docs/legal-tracker.md)", () => {
   });
 });
 
+describe("courts open only certain weeks", () => {
+  const facts = { federallyCovered: false };
+  it("Hinsdale takes filings on the third Friday, and not on June 18, 2027", () => {
+    const court = { closedWeekdays: [1, 2, 3, 4], openWeeks: { 5: [3] }, closedDates: ["2027-06-18"] };
+    // Three days from January 4 end Friday, January 8 (the first open weekday).
+    expect(noticeTimeline("CO", "SUBSTANTIAL_VIOLATION", "2027-01-04", facts, court)).toMatchObject({ ends: "2027-01-08", fileFrom: "2027-01-15" });
+    expect(noticeTimeline("CO", "SUBSTANTIAL_VIOLATION", "2027-06-07", facts, court).fileFrom).toBe("2027-07-16");
+  });
+  it("Mineral takes filings on the second and fourth Fridays", () => {
+    const court = { closedWeekdays: [1, 2, 3, 4], openWeeks: { 5: [2, 4] } };
+    expect(noticeTimeline("CO", "SUBSTANTIAL_VIOLATION", "2027-01-11", facts, court).fileFrom).toBe("2027-01-22");
+  });
+});
+
 describe("notice periods", () => {
   it("uses the shorter periods only on a Yes, and 30 days at a federally covered home", () => {
     const days = (facts) => noticeTimeline("CO", "LEASE_VIOLATION", "2027-01-04", facts);

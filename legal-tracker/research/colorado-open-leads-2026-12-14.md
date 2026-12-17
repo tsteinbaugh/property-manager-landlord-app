@@ -310,7 +310,7 @@ Sizes are rows affected, estimated where marked "about".
 
 ## CHROME (4)
 
-1. **Sheriff civil-process pages for the 35 counties with no sheriff source** (rows: 2 statute-only rows each, plus new rows and a sheriff_civil contact each).
+1. **DONE 2026-12-17 (34 sheriff_civil rows added to court-contacts-CO.csv; Arapahoe already had one).** Sheriff civil-process pages for the 35 counties with no sheriff source (rows: 2 statute-only rows each, plus new rows and a sheriff_civil contact each).
    - The counties, by kind of row today:
      - no sheriff row at all: Arapahoe, Chaffee;
      - `-sheriff-service-not-published` and `-writ-not-published` only (33 counties): Archuleta, Baca, Bent, Cheyenne, Conejos, Costilla, Crowley, Custer, Dolores, Elbert, Gilpin, Grand, Gunnison, Hinsdale, Huerfano, Jackson, Kiowa, Las Animas, Lincoln, Mineral, Ouray, Park, Phillips, Pitkin, Prowers, Rio Blanco, Rio Grande, Saguache, San Juan, San Miguel, Sedgwick, Washington, Yuma.

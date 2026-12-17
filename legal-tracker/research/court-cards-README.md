@@ -11,6 +11,7 @@ One short card per county court, for the Legal Tracker (`docs/legal-tracker.md`;
 | `locations[].hours` | When a person can FILE, by weekday: `{"MON": [["07:30","16:00"]], ...}`, 24-hour, lunch closings split out, a closed weekday left out. Where sources disagree, the hours every source allows |
 | `locations[].hoursNote` | Regular exceptions ("Opens at 8:00 on the fourth Wednesday"), sources that disagree ("Call first"), or null |
 | `closedWeekdays` | Weekdays with no filing hours at any location, 0 Sunday to 6 Saturday, weekends left out |
+| `openWeeks` | For a court open only some weeks: weekday number to the weeks of the month, `{"5": [3]}` for the third Friday; null elsewhere |
 | `closedDates` | One-off full-day closures, YYYY-MM-DD, beyond state holidays |
 | `closesEarly` | One-off early closings: `{"date","at"}` |
 | `file` | How a landlord without a lawyer files an eviction: one or two short sentences |
