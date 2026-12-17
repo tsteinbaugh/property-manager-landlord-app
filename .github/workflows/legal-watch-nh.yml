@@ -10,7 +10,7 @@ name: Legal watch (New Hampshire)
 
 on:
   # schedule:  (held; see below)
-    # Monthly, day 14 at 14:00 UTC: New Hampshire is state #42, so it shares
+    # Every other month (February, April and so on), day 14 at 14:00 UTC: New Hampshire is state #42, so it shares
     # day 14 with Arizona an hour later (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
     # HELD until after 2028-03-14 so New Hampshire's first (self-seeding) run
@@ -20,7 +20,7 @@ on:
     # KY in October, WV in November, MD in December, MA in January, CT in
     # February, RI in March); uncomment `schedule:` above and the cron line
     # below then, and the first run is 2028-04-14 (docs/backlog.md).
-    # - cron: "0 14 14 * *"
+    # - cron: "0 14 14 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

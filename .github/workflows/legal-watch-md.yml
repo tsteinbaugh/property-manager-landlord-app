@@ -10,7 +10,7 @@ name: Legal watch (Maryland)
 
 on:
   # schedule:  (held; see below)
-    # Monthly, day 10 at 14:00 UTC: Maryland is state #38, so it shares
+    # Every other month (February, April and so on), day 10 at 14:00 UTC: Maryland is state #38, so it shares
     # day 10 with Nevada an hour later (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
     # HELD until after 2027-11-10 so Maryland's first (self-seeding) run
@@ -19,7 +19,7 @@ on:
     # April, MT in May, NY in June, WI in July, WA in August, OR in September,
     # KY in October, WV in November); uncomment `schedule:` above and the cron
     # line below then, and the first run is 2027-12-10 (docs/backlog.md).
-    # - cron: "0 14 10 * *"
+    # - cron: "0 14 10 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

@@ -10,7 +10,7 @@ name: Legal watch (Mississippi)
 
 on:
   # schedule:  (held; see below)
-    # Monthly, day 22 at 14:00 UTC: Mississippi is state #50, so it shares
+    # Every other month (February, April and so on), day 22 at 14:00 UTC: Mississippi is state #50, so it shares
     # day 22 with Utah an hour later (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
     # HELD until after 2028-11-22 so Mississippi's first (self-seeding) run
@@ -22,7 +22,7 @@ on:
     # September, LA in October, AR in November);
     # uncomment `schedule:` above and the cron line below then, and the first
     # run is 2028-12-22 (docs/backlog.md).
-    # - cron: "0 14 22 * *"
+    # - cron: "0 14 22 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

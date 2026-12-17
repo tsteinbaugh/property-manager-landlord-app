@@ -10,14 +10,14 @@ name: Legal watch (Michigan)
 
 on:
   # schedule:  (held; see below)
-    # Monthly, day 28 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
+    # Every other month (February, April and so on), day 28 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
     # HELD until after 2027-01-28 so Michigan's first (self-seeding) run
     # doesn't land in November's, December's or January's LegiScan budget
     # (IL and ID run their first in November, MO and IN in December, OK in
     # January); uncomment `schedule:` above and the cron line below then, and
     # the first run is 2027-02-28 (docs/backlog.md).
-    # - cron: "0 13 28 * *"
+    # - cron: "0 13 28 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

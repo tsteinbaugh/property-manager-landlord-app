@@ -743,6 +743,17 @@ const STATE_CONFIG = {
         [/^Rev\. & Tax\.( Code)?/, "Rev. & Tax. Code"],
         [/^Veh\. Code/, "Veh. Code"],
         [/^Evid\. Code/, "Evid. Code"],
+        // Spellings the later research used (2026-12-16: 228 sections went unwatched).
+        [/^Cal\. Civ\. Code/, "Civ. Code"],
+        [/^(Cal\. )?Code Civ\. Proc\./, "CCP"],
+        [/^Health & Saf\. Code/, "H&S"],
+        [/^Pub\. Util\. Code/, "Pub. Util. Code"],
+        [/^Bus\. & Prof\. Code/, "Bus. & Prof. Code"],
+        [/^Fam\. Code/, "Fam. Code"],
+        [/^Ins\. Code/, "Ins. Code"],
+        [/^Lab\. Code/, "Lab. Code"],
+        [/^(Cal\. )?Com\. Code/, "Com. Code"],
+        [/^Prob\. Code/, "Prob. Code"],
       ];
       const out = [];
       for (const part of text.split(";").map((p) => p.trim()).filter(Boolean)) {
@@ -774,6 +785,13 @@ const STATE_CONFIG = {
         "Rev. & Tax. Code": "Revenue and Taxation Code",
         "Veh. Code": "Vehicle Code",
         "Evid. Code": "Evidence Code",
+        "Pub. Util. Code": "Public Utilities Code",
+        "Bus. & Prof. Code": "Business and Professions Code",
+        "Fam. Code": "Family Code",
+        "Ins. Code": "Insurance Code",
+        "Lab. Code": "Labor Code",
+        "Com. Code": "Commercial Code",
+        "Prob. Code": "Probate Code",
       };
       const i = sectionKey.lastIndexOf(" ");
       return `"Section ${sectionKey.slice(i + 1)}" AND "${NAMES[sectionKey.slice(0, i)]}"`;
@@ -4233,7 +4251,11 @@ const SCHEDULE_ORDER = [
 function cronFor(code) {
   const n = SCHEDULE_ORDER.indexOf(code);
   if (n < 0) throw new Error(`${code} is not in SCHEDULE_ORDER`);
-  return `0 ${13 + Math.floor(n / 28)} ${(n % 28) + 1} * *`;
+  // Every other month (Taylor, 2026-12-16: the free LegiScan limit): the odd
+  // numbered states in January, March..., the even ones in February, April...
+  // The territories use no LegiScan sections and stay monthly.
+  const months = STATE_CONFIG[code]?.legiscanSections === false ? "*" : n % 2 ? "2-12/2" : "1-11/2";
+  return `0 ${13 + Math.floor(n / 28)} ${(n % 28) + 1} ${months} *`;
 }
 
 module.exports = { STATE_NAMES, STATE_CONFIG, SCHEDULE_ORDER, cronFor };

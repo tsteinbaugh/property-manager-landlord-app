@@ -10,7 +10,7 @@ name: Legal watch (New Mexico)
 
 on:
   # schedule:  (held; see below)
-    # Monthly, day 2 at 14:00 UTC: New Mexico is state #30, so it shares day 2
+    # Every other month (February, April and so on), day 2 at 14:00 UTC: New Mexico is state #30, so it shares day 2
     # with Wyoming an hour later (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
     # HELD until after 2027-03-02 so New Mexico's first (self-seeding) run
@@ -18,7 +18,7 @@ on:
     # and IN in December, OK in January, MI in February, IA in March);
     # uncomment `schedule:` above and the cron line below then, and the first
     # run is 2027-04-02 (docs/backlog.md).
-    # - cron: "0 14 2 * *"
+    # - cron: "0 14 2 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

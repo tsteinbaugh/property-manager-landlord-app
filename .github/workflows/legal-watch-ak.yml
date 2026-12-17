@@ -10,7 +10,7 @@ name: Legal watch (Alaska)
 
 on:
   # schedule:  (held; see below)
-    # Monthly, day 18 at 14:00 UTC: Alaska is state #46, so it shares
+    # Every other month (February, April and so on), day 18 at 14:00 UTC: Alaska is state #46, so it shares
     # day 18 with Tennessee an hour later (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
     # HELD until after 2028-07-18 so Alaska's first (self-seeding) run
@@ -21,7 +21,7 @@ on:
     # February, RI in March, NH in April, ME in May, VT in June, DE in July);
     # uncomment `schedule:` above and the cron line below then, and the first
     # run is 2028-08-18 (docs/backlog.md).
-    # - cron: "0 14 18 * *"
+    # - cron: "0 14 18 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

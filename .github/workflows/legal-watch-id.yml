@@ -10,9 +10,9 @@ name: Legal watch (Idaho)
 
 on:
   schedule:
-    # Monthly, day 24 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
+    # Every other month (February, April and so on), day 24 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
-    - cron: "0 13 24 * *"
+    - cron: "0 13 24 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

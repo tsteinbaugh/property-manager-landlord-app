@@ -4,7 +4,7 @@
 // extraSectionAliases key that names a renamed row silently drops those
 // sections from monitoring, and a stale clauseIds entry mislabels alerts.
 // Also checks (added 2026-09-29) that every state is in SCHEDULE_ORDER and its
-// workflow's cron matches cronFor(), so the monthly schedule never drifts.
+// workflow's cron matches cronFor(), so the schedule never drifts.
 // Run at every sync, from the repo root:
 //   node scripts/legal-watch/checkConfigIds.js
 const fs = require("fs");
@@ -65,4 +65,4 @@ if (problems) {
   console.log(`FAIL - ${problems} problem(s) in stateConfig.js or the workflows`);
   process.exit(1);
 }
-console.log("ok - every clause id in stateConfig.js exists in its state's citations file, and every workflow runs on its monthly day");
+console.log("ok - every clause id in stateConfig.js exists in its state's citations file, and every workflow runs on its scheduled day");

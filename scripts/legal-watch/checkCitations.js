@@ -5,8 +5,13 @@
 // asks LegiScan (https://legiscan.com/legiscan, free tier: 10,000 queries a
 // month and about 2 requests a second from 2026-10-01) whether any bill has
 // been enacted that touches that section since we last checked, and emails a
-// summary if anything looks worth a human review. Each state runs once a
-// month (see SCHEDULE_ORDER in stateConfig.js).
+// summary if anything looks worth a human review. Each state runs every
+// other month (see SCHEDULE_ORDER in stateConfig.js).
+//
+// When LegiScan's monthly limit runs out, or a run nears the workflow's time
+// limit, the run pauses instead of failing (2026-12-16): what was checked is
+// saved, the checks left are kept in the state file (`paused`), and
+// legal-watch-resume.yml finishes them once the limit resets (or the next day).
 //
 // A bill is re-checked until it is final: every bill seen still pending is
 // kept with LegiScan's change marker, and fetched again only when that marker
@@ -46,6 +51,8 @@
 //                                               LegiScan API key application is still pending)
 //   node checkCitations.js --state=CO --notify-failure -- email a "this run failed" notice via Resend (the
 //                                               workflow calls it when a step fails)
+//   node checkCitations.js --list-paused             -- print the states whose pause is over, one per line
+//   node checkCitations.js --state=CO --resume        -- finish a paused run: only the checks it left
 //   node checkCitations.js --state=CO --seed-baseline -- real LegiScan/eCFR queries, writes state, but never emails.
 //                                               Run this once before ever running a real (unqualified) check
 //                                               for the first time: every bill/regulation LegiScan and eCFR
@@ -58,6 +65,16 @@
 const fs = require("fs");
 const path = require("path");
 const { STATE_NAMES, STATE_CONFIG } = require("./stateConfig");
+
+if (process.argv.includes("--list-paused")) {
+  const dir = path.join(__dirname, "state");
+  const now = new Date().toISOString().slice(0, 10);
+  for (const f of fs.readdirSync(dir).filter((n) => /^[A-Z]{2}\.json$/.test(n)).sort()) {
+    const { paused } = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+    if (paused && paused.until <= now) console.log(f.slice(0, 2));
+  }
+  process.exit(0);
+}
 
 const stateArg = process.argv.find((a) => a.startsWith("--state="));
 const STATE_CODE = stateArg ? stateArg.slice("--state=".length).toUpperCase() : "CO";
@@ -78,6 +95,7 @@ const ALERT_EMAIL_TO = process.env.ALERT_EMAIL_TO;
 const DRY_RUN = process.argv.includes("--dry-run");
 const VERBOSE = process.argv.includes("--verbose");
 const SEED_BASELINE = process.argv.includes("--seed-baseline");
+const RESUME = process.argv.includes("--resume");
 
 // ---------- minimal RFC4180 CSV parser (no dependency needed) ----------
 
@@ -234,7 +252,31 @@ const FETCH_TIMEOUT_MS = 30000;
 const LEGISCAN_MIN_INTERVAL_MS = 1000;
 const LEGISCAN_RETRY_DELAYS_MS = [2000, 5000, 15000, 30000];
 let lastLegiscanCall = 0;
+
+// Set once when the run has to stop asking LegiScan: { reason, until }.
+let pause = null;
+const RUN_STARTED = Date.now();
+// The workflow stops a run at 60 minutes, losing everything it found (Kansas,
+// 2026-12-04), so stop before that. LEGISCAN_MAX_MINUTES is for testing.
+const MAX_RUN_MS = Number(process.env.LEGISCAN_MAX_MINUTES || 45) * 60_000;
+const LIMIT_REACHED = /exceeded maximum query count/i;
+class PausedError extends Error {}
+function pauseRun(reason) {
+  const d = new Date();
+  const until = reason === "limit" ? new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)) : new Date(d.getTime() + 86_400_000);
+  pause ||= { reason, until: until.toISOString().slice(0, 10) };
+  throw new PausedError(reason === "limit" ? "LegiScan's monthly limit is used up" : "out of time for this run");
+}
+// LegiScan's answer, checked: the limit running out pauses the run.
+function checkAnswer(data, what) {
+  if (data.status === "OK") return;
+  const message = data.alert?.message || `unexpected LegiScan response for ${what}`;
+  if (LIMIT_REACHED.test(message)) pauseRun("limit");
+  throw new Error(message);
+}
+
 async function legiscanFetch(url) {
+  if (Date.now() - RUN_STARTED > MAX_RUN_MS) pauseRun("time");
   for (let attempt = 0; ; attempt++) {
     const wait = lastLegiscanCall + LEGISCAN_MIN_INTERVAL_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -289,9 +331,7 @@ async function legiscanSearch(section, jurisdiction = STATE_CODE) {
     console.log(`\n--- raw getSearch(${section}) ---`);
     console.log(JSON.stringify(data, null, 2));
   }
-  if (data.status !== "OK") {
-    throw new Error(data.alert?.message || `unexpected LegiScan response for ${section}`);
-  }
+  checkAnswer(data, `${section}`);
   const result = data.searchresult || {};
   return Object.keys(result)
     .filter((k) => k !== "summary")
@@ -314,9 +354,7 @@ async function legiscanSubjectSearch(query, page) {
     console.log(`\n--- raw getSearch(subject "${query}", page ${page}) ---`);
     console.log(JSON.stringify(data, null, 2));
   }
-  if (data.status !== "OK") {
-    throw new Error(data.alert?.message || `unexpected LegiScan response for subject "${query}"`);
-  }
+  checkAnswer(data, `subject "${query}"`);
   const result = data.searchresult || {};
   const summary = result.summary || {};
   const hits = Object.keys(result)
@@ -341,9 +379,7 @@ async function legiscanGetBill(billId) {
     console.log(`\n--- raw getBill(${billId}) ---`);
     console.log(JSON.stringify(data, null, 2));
   }
-  if (data.status !== "OK") {
-    throw new Error(data.alert?.message || `unexpected LegiScan response for bill ${billId}`);
-  }
+  checkAnswer(data, `bill ${billId}`);
   billCache.set(billId, data.bill);
   return data.bill;
 }
@@ -404,7 +440,7 @@ async function sendFailureNotice() {
   const runUrl = process.env.GITHUB_RUN_ID
     ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
     : null;
-  const html = `<p>The ${STATE_NAME} legal-watch run failed, so this month's check for ${STATE_NAME} did not complete and nothing was recorded.</p>${runUrl ? `<p>Run log: <a href="${runUrl}">${runUrl}</a></p>` : ""}<p>Common causes: the LegiScan monthly allowance is used up, LegiScan or eCFR is down, or the API key changed. Ask Claude Code to look at the run log.</p>`;
+  const html = `<p>The ${STATE_NAME} legal-watch run failed, so this check for ${STATE_NAME} did not complete and nothing was recorded.</p>${runUrl ? `<p>Run log: <a href="${runUrl}">${runUrl}</a></p>` : ""}<p>Common causes: LegiScan or eCFR is down, or the API key changed. Ask Claude Code to look at the run log.</p>`;
   await sendEmail(`[Steinoak] Legal watch failed: ${STATE_NAME}`, html);
 }
 
@@ -415,8 +451,15 @@ async function sendPartialNotice(unchecked) {
   const runUrl = process.env.GITHUB_RUN_ID
     ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
     : null;
-  const html = `<p>The ${STATE_NAME} legal-watch run finished, but ${unchecked.length} check(s) failed and were not done this month: ${unchecked.map((u) => `<b>${u}</b>`).join(", ")}.</p><p>Everything else was checked and recorded. The failed ones keep their previous state and are tried again on the next run; a manual re-run now is safe.</p>${runUrl ? `<p>Run log: <a href="${runUrl}">${runUrl}</a></p>` : ""}<p>Ask Claude Code to look at the run log.</p>`;
+  const html = `<p>The ${STATE_NAME} legal-watch run finished, but ${unchecked.length} check(s) failed and were not done: ${unchecked.map((u) => `<b>${u}</b>`).join(", ")}.</p><p>Everything else was checked and recorded. The failed ones keep their previous state and are tried again on the next run; a manual re-run now is safe.</p>${runUrl ? `<p>Run log: <a href="${runUrl}">${runUrl}</a></p>` : ""}<p>Ask Claude Code to look at the run log.</p>`;
   await sendEmail(`[Steinoak] Legal watch incomplete: ${STATE_NAME} (${unchecked.length} check(s) failed)`, html);
+}
+
+// The limit ran out partway: not a failure, and nothing for anyone to do.
+async function sendPausedNotice({ until, left }) {
+  const day = new Date(`${until}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+  const html = `<p>LegiScan's monthly search limit is used up, so the ${STATE_NAME} legal watch paused with ${left.length} check(s) left. Everything checked before that is saved.</p><p>It finishes by itself after the limit resets on ${day}. You don't need to do anything.</p>${ATTRIBUTION}`;
+  await sendEmail(`[Steinoak] Legal watch paused until ${day}: ${STATE_NAME}`, html);
 }
 
 async function sendAlertEmail({ billFindings = [], cfrFindings = [], reminders = [], subjectFindings = [], sourceFindings = [] }) {
@@ -527,6 +570,13 @@ async function main() {
   const rows = readCitationsRows();
   const sectionMap = buildSectionMap(rows);
   const state = loadState();
+  if (RESUME && !state.paused) {
+    console.log(`${STATE_NAME} isn't paused; nothing to finish.`);
+    return;
+  }
+  // A resumed run does only what the paused one left. A full run replaces it.
+  const onlyLeft = RESUME ? new Set(state.paused.left) : null;
+  const left = [];
 
   let checksAttempted = 0;
   let checksErrored = 0;
@@ -541,6 +591,12 @@ async function main() {
   const unchecked = [];
 
   async function checkLegiscanSection(section, clauseIds, jurisdiction, stateBucket) {
+    const key = `${jurisdiction} ${section}`;
+    if (onlyLeft && !onlyLeft.has(key)) return;
+    if (pause) {
+      left.push(key);
+      return;
+    }
     checksAttempted++;
     // A section never checked before seeds itself: record, don't flag.
     const seeding = !stateBucket[section];
@@ -554,6 +610,10 @@ async function main() {
     try {
       candidates = await legiscanSearch(section, jurisdiction);
     } catch (err) {
+      if (err instanceof PausedError) {
+        left.push(key);
+        return;
+      }
       console.error(`  [${jurisdiction}] ${section}: search error - ${err.message}`);
       checksErrored++;
       legiscanErrored++;
@@ -600,6 +660,10 @@ async function main() {
       try {
         bill = await legiscanGetBill(id);
       } catch (err) {
+        if (err instanceof PausedError) {
+          left.push(key); // the bills already looked at are recorded; the rest wait
+          return;
+        }
         console.error(`  [${jurisdiction}] ${section}: getBill error for ${id} - ${err.message}`);
         unchecked.push(`${jurisdiction} ${section} (bill ${id})`);
         continue;
@@ -655,6 +719,12 @@ async function main() {
     const sectionBills = new Set(Object.values(state.sections).flatMap((s) => s.billIds || []));
     const maxPages = SUBJECT_WATCH.maxPages || 10;
     for (const query of SUBJECT_WATCH.queries) {
+      const key = `subject ${query}`;
+      if (onlyLeft && !onlyLeft.has(key)) continue;
+      if (pause) {
+        left.push(key);
+        continue;
+      }
       checksAttempted++;
       const seeding = !state.subjects[query];
       const bucket = state.subjects[query] || { seen: {}, flagged: [] };
@@ -669,11 +739,15 @@ async function main() {
           hits.push(...r.hits);
           pageTotal = r.pageTotal;
         } catch (err) {
+          failed = true;
+          if (err instanceof PausedError) {
+            left.push(key);
+            break;
+          }
           console.error(`  [subject] "${query}" page ${page}: search error - ${err.message}`);
           checksErrored++;
           legiscanErrored++;
           unchecked.push(`subject "${query}"`);
-          failed = true;
           break;
         }
         page++;
@@ -694,6 +768,11 @@ async function main() {
         try {
           bill = await legiscanGetBill(c.bill_id);
         } catch (err) {
+          if (err instanceof PausedError) {
+            delete bucket.seen[id];
+            left.push(key);
+            break;
+          }
           console.error(`  [subject] getBill error for ${id} - ${err.message}`);
           unchecked.push(`subject "${query}" (bill ${id})`);
           delete bucket.seen[id]; // look again next run
@@ -721,8 +800,11 @@ async function main() {
   // ---- stream 2c: official sources read directly (added 2026-11-21) ----
 
   const sourceFindings = [];
-  if (SOURCE_CHECKS.length) console.log(`\nChecking ${SOURCE_CHECKS.length} official-source check(s)...`);
-  for (const check of SOURCE_CHECKS) {
+  // The paused run already did the checks that don't use LegiScan.
+  const sourceChecks = RESUME ? [] : SOURCE_CHECKS;
+  const cfrChecks = RESUME ? [] : CFR_CHECKS;
+  if (sourceChecks.length) console.log(`\nChecking ${sourceChecks.length} official-source check(s)...`);
+  for (const check of sourceChecks) {
     checksAttempted++;
     let items;
     // `memory` is the check's own state between runs (e.g. bills it is
@@ -766,9 +848,9 @@ async function main() {
 
   // ---- stream 3: federal regulation citations, via eCFR ----
 
-  console.log(`\nChecking ${CFR_CHECKS.length} CFR section(s) via eCFR...`);
+  console.log(`\nChecking ${cfrChecks.length} CFR section(s) via eCFR...`);
   const cfrFindings = [];
-  for (const { title, section, clauseIds } of CFR_CHECKS) {
+  for (const { title, section, clauseIds } of cfrChecks) {
     checksAttempted++;
     const key = `${title}-${section}`;
     let lastAmended;
@@ -812,13 +894,18 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const daysSince = (dateStr) => (Date.now() - new Date(dateStr).getTime()) / 86_400_000;
   const reminders = [];
-  for (const item of MANUAL_RECHECK_ITEMS) {
+  for (const item of RESUME ? [] : MANUAL_RECHECK_ITEMS) {
     const lastReminded = state.manualRecheck[item.id]?.lastReminded;
     if (!lastReminded || daysSince(lastReminded) >= MANUAL_RECHECK_INTERVAL_DAYS) {
       reminders.push(item);
       state.manualRecheck[item.id] = { lastReminded: today };
     }
   }
+
+  if (pause) {
+    state.paused = { ...pause, left };
+    console.log(`\nPaused until ${pause.until} (${pause.reason === "limit" ? "LegiScan's monthly limit is used up" : "out of time for this run"}): ${left.length} check(s) left, finished by legal-watch-resume.yml.`);
+  } else delete state.paused;
 
   console.log(
     `\n${billFindings.length + cfrFindings.length + subjectFindings.length + sourceFindings.length} real finding(s), ${reminders.length} manual-recheck reminder(s) (${checksErrored}/${checksAttempted} live checks errored):`,
@@ -834,12 +921,18 @@ async function main() {
     return;
   }
 
+  // Out of time needs no e-mail: it finishes the next day.
+  async function tellPaused() {
+    if (pause?.reason === "limit" && RESEND_API_KEY && ALERT_EMAIL_TO) await sendPausedNotice(state.paused);
+  }
+
   if (SEED_BASELINE || STATE_IS_NEW) {
     if (STATE_IS_NEW && !SEED_BASELINE) console.log("\nFirst run for this state: seeding itself (recording, not emailing).");
     console.log(
       `\n--seed-baseline: recording ${billFindings.length} bill(s), ${cfrFindings.length} regulation amendment date(s), and ${reminders.length} manual-recheck item(s) as an already-known baseline. NOT emailing -- everything above predates this tool and is already reflected in the current clause library. Future runs will only alert on genuinely new activity from here.`,
     );
     saveState(state);
+    await tellPaused();
     return;
   }
 
@@ -853,6 +946,7 @@ async function main() {
   }
 
   saveState(state);
+  await tellPaused();
 
   if (unchecked.length > 0) {
     console.error(`\n${unchecked.length} check(s) not done this run: ${unchecked.join(", ")}`);

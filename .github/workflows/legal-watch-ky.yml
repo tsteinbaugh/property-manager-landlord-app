@@ -10,7 +10,7 @@ name: Legal watch (Kentucky)
 
 on:
   # schedule:  (held; see below)
-    # Monthly, day 8 at 14:00 UTC: Kentucky is state #36, so it shares day 8
+    # Every other month (February, April and so on), day 8 at 14:00 UTC: Kentucky is state #36, so it shares day 8
     # with Ohio an hour later (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
     # HELD until after 2027-09-08 so Kentucky's first (self-seeding) run
@@ -19,7 +19,7 @@ on:
     # April, MT in May, NY in June, WI in July, WA in August, OR in
     # September); uncomment `schedule:` above and the cron line below then,
     # and the first run is 2027-10-08 (docs/backlog.md).
-    # - cron: "0 14 8 * *"
+    # - cron: "0 14 8 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

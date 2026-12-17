@@ -10,9 +10,9 @@ name: Legal watch (Alabama)
 
 on:
   schedule:
-    # Monthly, day 20 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
+    # Every other month (February, April and so on), day 20 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js).
-    - cron: "0 13 20 * *"
+    - cron: "0 13 20 2-12/2 *"
   workflow_dispatch:
     inputs:
       mode:

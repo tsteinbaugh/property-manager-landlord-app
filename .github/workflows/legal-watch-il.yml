@@ -10,10 +10,10 @@ name: Legal watch (Illinois)
 
 on:
   schedule:
-    # Monthly, day 23 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
+    # Every other month (January, March and so on), day 23 at 13:00 UTC (rule and order: SCHEDULE_ORDER in
     # scripts/legal-watch/stateConfig.js). Schedule enabled 2026-11-12;
     # first (self-seeding) run 2026-11-23.
-    - cron: "0 13 23 * *"
+    - cron: "0 13 23 1-11/2 *"
   workflow_dispatch:
     inputs:
       mode:
