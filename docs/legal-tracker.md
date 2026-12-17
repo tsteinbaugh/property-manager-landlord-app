@@ -37,7 +37,7 @@
 **Questions for Taylor**
 1. Where the list of issues lives: a "Legal" item in the sidebar listing every open issue, plus a link from the lease page. Recommended.
 2. "Tenant paid or fixed it": when Rent Tracker shows the rent paid in full, ask "Close this issue?" rather than closing it automatically. Recommended.
-3. Which date leads: the safe date (30 days unless you've said the CARES Act doesn't apply) first, with the 10-day date under "Why this date". Recommended, since filing early on a covered home can get the case dismissed.
+3. Which date leads: the safe date (30 days unless you've said the CARES Act doesn't apply) first, with the 10-day date under "Why this date". Recommended, since a covered home needs the full 30 days' notice.
 
 ## The test
 Three cases walked through the Colorado rows, each step needing a fact the app could act on. Dates are examples.
