@@ -23,7 +23,7 @@ const FIRST_CHOICE = { PRORATED: "prorated", WAIVED: "free", FULL: "a full month
 const shortDay = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 function firstPeriodNote(fp) {
   const span = `${shortDay(fp.from)} to ${shortDay(fp.to)}`;
-  if (!fp.choice) return `First period ${span}, prorated, ${money(fp.amount)} (answer First month on the lease)`;
+  if (!fp.choice) return `First period ${span}, prorated, ${money(fp.amount)} (answer First and last month on the lease)`;
   const what = fp.choice === "PRORATED" ? `prorated, ${money(fp.amount)}` : FIRST_CHOICE[fp.choice];
   return `First period ${span}, ${what}`;
 }
@@ -330,6 +330,7 @@ export default function RentTrackerSection({ leases, onJumpToPayment, onChange }
                   </td>
                   <td className="px-4 py-2 text-right text-stone-700">
                     {money(row.totalCollected)}
+                    {row.lastMonthCredit > 0 && <div className="text-xs text-stone-500">{money(row.lastMonthCredit)} · Last month's rent, paid in advance</div>}
                     {row.payments.length > 0 && (
                       <div className="mt-1 space-y-0.5">
                         {row.payments.map((p, i) => (

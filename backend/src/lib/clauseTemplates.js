@@ -264,7 +264,79 @@ const CLAUSE_TEMPLATES = [
     states: ["CO", "WY", "KS", "NE", "MN", "ND", "SD", "OH", "NV", "TX", "NJ", "FL", "AZ", "GA", "SC", "TN", "VA", "AL", "PA", "UT", "IL", "ID", "MO", "IN", "OK", "MI", "IA", "NM", "MT", "WI", "KY", "WV", "VT", "DE", "AK", "LA", "AR", "MS", "PR", "VI", "AS", "MP"],
     tag: "RECOMMENDED",
     bodyText:
-      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term.",
+      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term, except that any last month's Rent paid in advance is credited to the last month.",
+  },
+  {
+    id: "last-month-rent",
+    title: "Last Month's Rent Paid in Advance",
+    group: "Rent & Payment",
+    states: ["AL", "AR", "ID", "IL", "IA", "KY", "LA", "MN", "MS", "NM", "OK", "RI", "SC", "SD", "TN", "TX", "UT", "WV", "WY", "PR", "VI", "AS", "MP"],
+    tag: "OPTIONAL",
+    bodyText:
+      "Last Month's Rent. {{last_month_rent_payment}} This payment is Rent for the last month of the tenancy, paid in advance. It is not part of the Security Deposit, and Landlord will use it only for Rent.\n\nLandlord will credit it to the Rent due for the last month of the tenancy. If that month's Rent is more than the amount paid, Tenant will pay the difference when that month's Rent is due. Any part left over, such as when the last month is a partial month, goes back to Tenant. Landlord will refund it with a written accounting by the date applicable law sets for returning a security deposit.\n\nIf this Lease is renewed or the tenancy continues after the Term, any part not yet used carries over. Landlord will keep it for the last month of the tenancy as it then stands.",
+  },
+  {
+    id: "last-month-rent-deposit",
+    title: "Last Month's Rent Paid in Advance",
+    group: "Rent & Payment",
+    states: ["AK", "AZ", "CA", "CO", "CT", "DE", "DC", "GA", "IN", "KS", "MD", "MI", "MO", "MT", "NE", "NV", "NH", "NJ", "NY", "NC", "ND", "OH", "PA", "VT", "WI"],
+    tag: "OPTIONAL",
+    bodyText:
+      "Last Month's Rent. {{last_month_rent_payment}} This payment is Rent for the last month of the tenancy, paid in advance. Landlord will hold it as part of the Security Deposit, in addition to the Security Deposit amount this Lease states. It counts toward any limit on the Security Deposit. Landlord will hold it, account for it and return it as this Lease and applicable law require for the Security Deposit.\n\nLandlord will credit it to the Rent due for the last month of the tenancy. If that month's Rent is more than the amount paid, Tenant will pay the difference when that month's Rent is due. Any part left over is handled like the rest of the Security Deposit.\n\nIf this Lease is renewed or the tenancy continues after the Term, any part not yet used carries over. Landlord will keep it for the last month of the tenancy as it then stands. If another part of this Lease says the Security Deposit may not be used for Rent, that part does not apply to this payment.",
+  },
+  {
+    id: "last-month-rent-fl",
+    title: "Last Month's Rent Paid in Advance",
+    group: "Rent & Payment",
+    states: ["FL"],
+    tag: "OPTIONAL",
+    bodyText:
+      "Last Month's Rent. {{last_month_rent_payment}} This payment is Rent for the last month of the tenancy, paid in advance. Landlord will hold it as advance rent, the way Florida law requires and this Lease states for the Security Deposit. When the last month's Rent is due, Landlord may move it to Landlord's own account. Landlord will use it only for Rent.\n\nLandlord will credit it to the Rent due for the last month of the tenancy. If that month's Rent is more than the amount paid, Tenant will pay the difference when that month's Rent is due. Any part left over, such as when the last month is a partial month, goes back to Tenant. Landlord will refund it with a written accounting by the date applicable law sets for returning a security deposit.\n\nIf this Lease is renewed or the tenancy continues after the Term, any part not yet used carries over. Landlord will keep it for the last month of the tenancy as it then stands.",
+  },
+  {
+    id: "last-month-rent-ma",
+    title: "Last Month's Rent Paid in Advance",
+    group: "Rent & Payment",
+    states: ["MA"],
+    tag: "OPTIONAL",
+    bodyText:
+      "Last Month's Rent. {{last_month_rent_payment}} This payment is Rent for the last month of the tenancy, paid in advance. It is not more than the first month's Rent, and Landlord will give Tenant a receipt for it. Landlord will use it only for Rent for the last month.\n\nInterest. Landlord will pay Tenant interest on it at five percent per year, or at the lesser rate received from the bank where it is held. Interest starts on the first day of the tenancy and does not accrue for the last month. At the end of each year of the tenancy, Landlord will give Tenant a statement of the interest with the interest itself, or a notice that Tenant may deduct it from the next Rent payment. When the tenancy ends, Landlord will pay any interest still owed within 30 days. Tenant will give Landlord a forwarding address where it can be sent.\n\nLandlord will credit it to the Rent due for the last month of the tenancy. If that month's Rent is more than the amount paid, Tenant will pay the difference when that month's Rent is due. Any part left over, such as when the last month is a partial month, goes back to Tenant. Landlord will refund it with a written accounting by the date applicable law sets for returning a security deposit.\n\nIf this Lease is renewed or the tenancy continues after the Term, any part not yet used carries over. Landlord will keep it for the last month of the tenancy as it then stands.",
+  },
+  {
+    id: "last-month-rent-or",
+    title: "Last Month's Rent Paid in Advance",
+    group: "Rent & Payment",
+    states: ["OR"],
+    tag: "OPTIONAL",
+    bodyText:
+      "Last Month's Rent. {{last_month_rent_payment}} This payment is Rent for the last month of the tenancy, paid in advance. Under Oregon law it is a security deposit, held in addition to the Security Deposit amount this Lease states. Landlord will give Tenant a receipt for it.\n\nLandlord will apply it to the Rent for the last month of the tenancy when either party gives a notice ending the tenancy (other than a notice for nonpayment of Rent), when Landlord and Tenant agree to end it, or when a fixed Term ends. If that month's Rent is more than the amount paid, Tenant will pay the difference when that month's Rent is due. Landlord will account for any part left over within 31 days after the tenancy ends and Tenant delivers possession. That accounting is separate from the one for the rest of the Security Deposit.\n\nIf this Lease is renewed or the tenancy continues after the Term, any part not yet used carries over. Landlord will keep it for the last month of the tenancy as it then stands. If another part of this Lease says the Security Deposit may not be used for Rent, that part does not apply to this payment.",
+  },
+  {
+    id: "last-month-rent-va",
+    title: "Last Month's Rent Paid in Advance",
+    group: "Rent & Payment",
+    states: ["VA"],
+    tag: "OPTIONAL",
+    bodyText:
+      "Last Month's Rent. {{last_month_rent_payment}} This payment is Rent for the last month of the tenancy, paid in advance. It is prepaid Rent, not part of the Security Deposit. Landlord will place it in an escrow account by the end of the fifth business day after receiving it. It will stay there until the last month's Rent is due, unless Tenant consents in writing or Landlord becomes entitled to it. Landlord will use it only for Rent.\n\nLandlord will credit it to the Rent due for the last month of the tenancy. If that month's Rent is more than the amount paid, Tenant will pay the difference when that month's Rent is due. Any part left over, such as when the last month is a partial month, goes back to Tenant. Landlord will refund it with a written accounting by the date applicable law sets for returning a security deposit.\n\nIf this Lease is renewed or the tenancy continues after the Term, any part not yet used carries over. Landlord will keep it for the last month of the tenancy as it then stands.",
+  },
+  {
+    id: "last-month-rent-wa",
+    title: "Last Month's Rent Paid in Advance",
+    group: "Rent & Payment",
+    states: ["WA"],
+    tag: "OPTIONAL",
+    bodyText:
+      "Last Month's Rent. {{last_month_rent_payment}} This payment is Rent for the last month of the tenancy, paid in advance. It is not part of the Security Deposit, and Landlord will use it only for Rent. If Tenant asks in writing, Landlord will let Tenant pay it in installments as Washington law provides: three equal monthly installments if the Term is three months or longer, and otherwise two. A schedule signed by Landlord and Tenant will state them.\n\nLandlord will credit it to the Rent due for the last month of the tenancy. If that month's Rent is more than the amount paid, Tenant will pay the difference when that month's Rent is due. Any part left over, such as when the last month is a partial month, goes back to Tenant. Landlord will refund it with a written accounting by the date applicable law sets for returning a security deposit.\n\nIf this Lease is renewed or the tenancy continues after the Term, any part not yet used carries over. Landlord will keep it for the last month of the tenancy as it then stands.",
+  },
+  {
+    id: "partial-first-month",
+    title: "Rent for a Partial First Month",
+    group: "Rent & Payment",
+    states: ["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "PR", "GU", "VI", "AS", "MP"],
+    tag: "RECOMMENDED",
+    bodyText:
+      "Partial First Month. This Lease starts on {{start_date}}, partway through a rent period. {{partial_first_month_terms}}",
   },
   {
     id: "due-at-signing-nc",
@@ -274,7 +346,7 @@ const CLAUSE_TEMPLATES = [
     tag: "OPTIONAL",
     supersedes: "due-at-signing",
     bodyText:
-      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term.",
+      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term, except that any last month's Rent paid in advance is credited to the last month.",
   },
   {
     id: "application-of-payments",
@@ -2361,7 +2433,7 @@ const CLAUSE_TEMPLATES = [
     tag: "OPTIONAL",
     supersedes: "due-at-signing",
     bodyText:
-      "Tenant will pay Landlord the following amounts, at the time specified for each: first month's Monthly Rent ({{monthly_rent}}) due at signing, and the Security Deposit ({{security_deposit}}) due at signing. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term.",
+      "Tenant will pay Landlord the following amounts, at the time specified for each: first month's Monthly Rent ({{monthly_rent}}) due at signing, and the Security Deposit ({{security_deposit}}) due at signing. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term. Any last month's Rent this Lease requires in advance is due as its Last Month's Rent terms state and counts toward the Security Deposit limit.",
   },
   // Default & Termination
   {
@@ -8209,7 +8281,7 @@ const CLAUSE_TEMPLATES = [
     tag: "OPTIONAL",
     supersedes: "due-at-signing",
     bodyText:
-      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term, except that any fee or deposit Tenant paid to hold the property will be credited to the first month's Rent or to the Security Deposit. If Tenant asks in writing, Landlord will let Tenant pay any deposits, nonrefundable fees and last month's Rent in installments: in three consecutive and equal monthly installments beginning at the start of the tenancy if the property is rented for a specified time of three months or longer, and otherwise in two.\n\nInstallments are due when Rent is due, will be set out in a written schedule signed by Landlord and Tenant, and carry no fee, interest or other cost. Landlord need not offer installments if the deposits and nonrefundable fees together do not exceed 25% of the first full month's Rent and last month's Rent is not required at the start of the tenancy.",
+      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term, except that any last month's Rent paid in advance is credited to the last month and any fee or deposit Tenant paid to hold the property will be credited to the first month's Rent or to the Security Deposit. If Tenant asks in writing, Landlord will let Tenant pay any deposits, nonrefundable fees and last month's Rent in installments: in three consecutive and equal monthly installments beginning at the start of the tenancy if the property is rented for a specified time of three months or longer, and otherwise in two.\n\nInstallments are due when Rent is due, will be set out in a written schedule signed by Landlord and Tenant, and carry no fee, interest or other cost. Landlord need not offer installments if the deposits and nonrefundable fees together do not exceed 25% of the first full month's Rent and last month's Rent is not required at the start of the tenancy.",
   },
   {
     id: "late-fee-wa",
@@ -9958,7 +10030,7 @@ const CLAUSE_TEMPLATES = [
     tag: "OPTIONAL",
     supersedes: "due-at-signing",
     bodyText:
-      "Tenant will pay Landlord the first month's Monthly Rent of {{monthly_rent}} and a Security Deposit of {{security_deposit}}, when stated here: {{upfront_due_dates}}. {{#key_equipment_deposit_taken:yes}}Tenant will also pay a deposit of {{key_equipment_deposit}} for {{key_equipment_description}}, refundable as stated in this Lease.{{/key_equipment_deposit_taken}} Neither Landlord nor anyone acting for Landlord will require Tenant to pay any other payment, fee or charge before or at the beginning of the tenancy. That covers any application, processing, administrative or pet fee (other than a fee for a tenant screening report that Connecticut law allows an applicant to be charged).\n\nLandlord will not charge a move-in or move-out fee. Any last month's Rent or other Rent paid in advance beyond the first month, and any deposit Landlord requires because of a pet, is part of the Security Deposit and counts toward its limit.",
+      "Tenant will pay Landlord the first month's Monthly Rent of {{monthly_rent}} and a Security Deposit of {{security_deposit}}, when stated here: {{upfront_due_dates}}. {{#key_equipment_deposit_taken:yes}}Tenant will also pay a deposit of {{key_equipment_deposit}} for {{key_equipment_description}}, refundable as stated in this Lease.{{/key_equipment_deposit_taken}} Neither Landlord nor anyone acting for Landlord will require Tenant to pay any other payment, fee or charge before or at the beginning of the tenancy. That covers any application, processing, administrative or pet fee (other than a fee for a tenant screening report that Connecticut law allows an applicant to be charged).\n\nLandlord will not charge a move-in or move-out fee. Any last month's Rent this Lease requires in advance is due as its Last Month's Rent terms state. Any last month's Rent or other Rent paid in advance beyond the first month, and any deposit Landlord requires because of a pet, is part of the Security Deposit and counts toward its limit.",
   },
   {
     id: "application-of-payments-ct",
@@ -10440,7 +10512,7 @@ const CLAUSE_TEMPLATES = [
     tag: "OPTIONAL",
     supersedes: "due-at-signing",
     bodyText:
-      "Tenant will pay Landlord the first month's Monthly Rent of {{monthly_rent}} and a Security Deposit of {{security_deposit}}, when stated here: {{upfront_due_dates}}. Other amounts due at signing, each of which is also listed with the Rent in this Lease's Rent section: {{other_signing_amounts}}. Any deposit Landlord requires because of a pet, a key or anything else is part of the Security Deposit, except a separate furniture security deposit of up to one month's Monthly Rent that this Lease states for furniture Landlord provides with a replacement value, when this Lease is signed, of $5,000 or more.\n\nNeither Landlord nor anyone acting for Landlord has required or will require Tenant to pay a rental application fee.",
+      "Tenant will pay Landlord the first month's Monthly Rent of {{monthly_rent}} and a Security Deposit of {{security_deposit}}, when stated here: {{upfront_due_dates}}. Other amounts due at signing, each of which is also listed with the Rent in this Lease's Rent section: {{other_signing_amounts}}. Any last month's Rent this Lease requires in advance is due as its Last Month's Rent terms state. Any deposit Landlord requires because of a pet, a key or anything else is part of the Security Deposit, except a separate furniture security deposit of up to one month's Monthly Rent that this Lease states for furniture Landlord provides with a replacement value, when this Lease is signed, of $5,000 or more.\n\nNeither Landlord nor anyone acting for Landlord has required or will require Tenant to pay a rental application fee.",
   },
   {
     id: "utilities-responsibility-ri",
@@ -13535,7 +13607,7 @@ const CLAUSE_TEMPLATES = [
     tag: "OPTIONAL",
     supersedes: "due-at-signing",
     bodyText:
-      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term, except that any holding deposit Tenant paid becomes part of the first month's Rent or the Security Deposit. Before Tenant signed this Lease, Landlord did not charge any fee other than an application fee. The Security Deposit, together with any pet deposit or other amount Landlord holds as security for Tenant's obligations, is not more than one full month's Rent and is charged only once.",
+      "Tenant will pay Landlord the following amounts, at the time specified for each: {{amounts_due_at_signing}}. These amounts are due in addition to, and are not credited against, Rent due for any other month of the Term, except that any last month's Rent paid in advance is credited to the last month and any holding deposit Tenant paid becomes part of the first month's Rent or the Security Deposit. Before Tenant signed this Lease, Landlord did not charge any fee other than an application fee. The Security Deposit, together with any pet deposit or other amount Landlord holds as security for Tenant's obligations, is not more than one full month's Rent and is charged only once.",
   },
   // Default & Termination
   {

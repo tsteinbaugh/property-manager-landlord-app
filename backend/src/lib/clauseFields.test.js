@@ -659,7 +659,7 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
   it("lists the move-in amounts with when each is due", () => {
     const r = d({ facts: { firstRentDue: "SIGNING", depositsDue: "MOVE_IN", firstMonthRent: "PRORATED", firstMonthAmount: 1050 }, fees });
     expect(r.amountsDueAtSigning.value).toBe(
-      "the first month's Rent of $1,050.00, due at signing; the security deposit of $1,500.00, due on or before the start date; the pet deposit of $300.00, due on or before the start date; Application fee of $50.00, due at signing",
+      "prorated Rent for June 10, 2027 through June 30, 2027 of $1,050.00, due at signing; the security deposit of $1,500.00, due on or before the start date; the pet deposit of $300.00, due on or before the start date; Application fee of $50.00, due at signing",
     );
   });
 
@@ -749,7 +749,7 @@ describe("fee lists from the lease's Fees section (Taylor, 2026-11-28)", () => {
   it("uses the worked-out prorated amount when the first month's box is left blank", () => {
     const r = d({ facts: { firstRentDue: "SIGNING", depositsDue: "MOVE_IN", firstMonthRent: "PRORATED" }, fees }, "MN");
     expect(r.proratedRentList.value).toBe("June 10, 2027 through June 30, 2027: $1,050.00; June 1, 2028 through June 20, 2028: $1,000.00");
-    expect(r.amountsDueAtSigning.value).toContain("the first month's Rent of $1,050.00, due at signing");
+    expect(r.amountsDueAtSigning.value).toContain("prorated Rent for June 10, 2027 through June 30, 2027 of $1,050.00, due at signing");
   });
 });
 

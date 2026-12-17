@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { useFactCatalog, helpFor } from "./FactQuestions";
+import YesNo from "./YesNo";
 
-// The lease page's First month and Notices sections (Taylor, 2026-11-22).
+// The lease page's First and last month and Notices sections (Taylor, 2026-11-22).
 // Both save to the lease's Lease questions answers (PUT /api/leases/:id/facts).
 
 const inputClass =
@@ -54,19 +55,23 @@ const RENT_DUE = [
   { value: "MOVE_IN", label: "On or before the start date" },
 ];
 
+// First and last month on one card (Taylor, 2026-12-17). Last month's rent up
+// front is asked only where it may be collected (backend/src/lib/lastMonthRent.js).
 export function FirstMonthSection({ lease, onSaved }) {
   const api = useApi();
   const facts = lease.facts || {};
   const info = firstMonthFacts(lease);
-  const [editing, setEditing] = useState(false);
-  const [choice, setChoice] = useState(facts.firstMonthRent ?? "");
-  const [amount, setAmount] = useState(facts.firstMonthAmount ?? "");
-  const [due, setDue] = useState(facts.firstRentDue ?? "");
+  const last = lease.lastMonth?.offered ? lease.lastMonth : null;
+  const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  if (!info) return null;
-  const suggested = info.startsOnDueDay ? "FULL" : "PRORATED";
+  if (!info && !last) return null;
+  const midPeriod = Boolean(info && !info.startsOnDueDay);
+  const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const ordinal = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+  const day = (d) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  const hasRent = lease.monthlyRent != null && lease.monthlyRent !== "";
+  const num = (v) => (v === "" || v == null ? null : Number(v));
 
   async function save(e) {
     e.preventDefault();
@@ -75,12 +80,19 @@ export function FirstMonthSection({ lease, onSaved }) {
     try {
       await api.put(`/api/leases/${lease.id}/facts`, {
         facts: {
-          firstMonthRent: info.startsOnDueDay ? null : choice || null,
-          firstMonthAmount: !info.startsOnDueDay && choice === "PRORATED" && amount !== "" ? Number(amount) : null,
-          firstRentDue: due || null,
+          ...(info && {
+            firstMonthRent: midPeriod ? draft.choice || null : null,
+            firstMonthAmount: midPeriod && draft.choice === "PRORATED" ? num(draft.amount) : null,
+            firstRentDue: draft.due || null,
+          }),
+          ...(last && {
+            lastMonthRent: draft.last,
+            lastMonthAmount: draft.last === true ? num(draft.lastAmount) : null,
+            lastMonthDue: draft.last === true ? draft.lastDue || null : null,
+          }),
         },
       });
-      setEditing(false);
+      setDraft(null);
       await onSaved();
     } catch (err) {
       setError(err.message);
@@ -90,97 +102,164 @@ export function FirstMonthSection({ lease, onSaved }) {
   }
 
   const current = CHOICES.find((c) => c.value === facts.firstMonthRent);
-  const shownAmount = facts.firstMonthAmount ?? info.prorated;
+  const suggested = CHOICES.find((c) => c.value === "PRORATED");
+  const dueLabel = (v) => RENT_DUE.find((c) => c.value === v)?.label.toLowerCase();
+
+  // What a final partial month leaves over, at the amount typed or saved.
+  function leftOver(amount) {
+    const p = last?.partial;
+    if (!p || amount == null || !(amount > p.rent)) return null;
+    return `The lease ends partway through a rent period. Rent for ${day(p.from)} to ${day(p.to)} is ${money(p.rent)}, so ${money(amount - p.rent)} of this will be left over for the tenant. It shows on the Settlement card at move-out.`;
+  }
+  const DueChoice = ({ value, onPick }) =>
+    RENT_DUE.map((c) => (
+      <label key={c.value} className="flex items-start gap-2">
+        <input type="radio" checked={value === c.value} onChange={() => onPick(c.value)} className="mt-0.5 h-4 w-4 border-stone-300" />
+        <span className="text-stone-700">{c.label}</span>
+      </label>
+    ));
+  const heading = (t) => last && info && <h4 className="font-semibold text-stone-800">{t}</h4>;
+  const typedLast = draft ? num(draft.lastAmount) ?? (hasRent ? Number(lease.monthlyRent) : null) : null;
 
   return (
     <div id="first-month" className="scroll-mt-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm text-sm">
-      <h3 className="mb-2 text-base font-semibold text-stone-900">First month</h3>
+      <h3 className="mb-2 text-base font-semibold text-stone-900">{last ? "First and last month" : "First month"}</h3>
+      {error && <p className="mb-2 text-red-700">{error}</p>}
+      {info && (
         <p className="text-stone-600">
           {info.startsOnDueDay
             ? `The lease starts on ${info.monthName} ${ordinal(info.startDay)}, the day rent is due, so the first month is a full month.`
             : `The lease starts on ${info.monthName} ${ordinal(info.startDay)} and rent is due on the ${ordinal(info.dueDay)}, so the first period runs ${info.days} days, through ${info.lastDay}. The first full month starts ${info.nextDue}.`}
         </p>
-        {editing ? (
-          <form onSubmit={save} className="mt-3 space-y-3">
-            {error && <p className="text-red-700">{error}</p>}
-            {!info.startsOnDueDay && <p className="font-medium text-stone-700">How is the first month's rent handled?</p>}
-            {!info.startsOnDueDay && CHOICES.map((c) => (
-              <label key={c.value} className="flex items-start gap-2">
-                <input type="radio" checked={choice === c.value} onChange={() => setChoice(c.value)} className="mt-0.5 h-4 w-4 border-stone-300" />
-                <span className="text-stone-700">
-                  {c.label}
-                  {c.value === suggested && <span className="ml-2 text-xs text-emerald-700">Suggested</span>}
-                </span>
-              </label>
-            ))}
-            {!info.startsOnDueDay && choice === "PRORATED" && (
-              <label className="block max-w-xs">
-                <span className="mb-1 block font-medium text-stone-700">First month's rent</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder={String(info.prorated)}
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className={inputClass}
-                />
-                <span className="mt-1 block text-xs text-stone-500">
-                  Worked out as {money(lease.monthlyRent)} × {info.days}/{info.periodDays} days = {money(info.prorated)}. Leave it
-                  blank to use that, or enter your own.
-                </span>
-              </label>
-            )}
-            <p className={`${info.startsOnDueDay ? "" : "pt-2 "}font-medium text-stone-700`}>When is the first month's rent due?</p>
-            {RENT_DUE.map((c) => (
-              <label key={c.value} className="flex items-start gap-2">
-                <input type="radio" checked={due === c.value} onChange={() => setDue(c.value)} className="mt-0.5 h-4 w-4 border-stone-300" />
-                <span className="text-stone-700">{c.label}</span>
-              </label>
-            ))}
-            <div className="flex gap-2">
-              <button type="submit" disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
-                {saving ? "Saving..." : "Save"}
-              </button>
-              <button type="button" onClick={() => setEditing(false)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <div>
-              {info.startsOnDueDay ? null : current ? (
-                <p className="text-stone-800">
-                  {current.label}
-                  {current.value === "PRORATED" && `: ${money(shownAmount)}`}
-                </p>
-              ) : (
-                <p className="text-stone-500">
-                  Suggested: {CHOICES.find((c) => c.value === suggested).label.split(":")[0]}
-                  {suggested === "PRORATED" && ` (${money(info.prorated)})`}.
+      )}
+      {draft ? (
+        <form onSubmit={save} className="mt-3 space-y-3">
+          {info && (
+            <>
+              {heading("First month")}
+              {midPeriod && <p className="font-medium text-stone-700">How is the first month's rent handled?</p>}
+              {midPeriod &&
+                CHOICES.map((c) => (
+                  <label key={c.value} className="flex items-start gap-2">
+                    <input type="radio" checked={draft.choice === c.value} onChange={() => set("choice", c.value)} className="mt-0.5 h-4 w-4 border-stone-300" />
+                    <span className="text-stone-700">
+                      {c.label}
+                      {c === suggested && <span className="ml-2 text-xs text-emerald-700">Suggested</span>}
+                    </span>
+                  </label>
+                ))}
+              {midPeriod && draft.choice === "PRORATED" && (
+                <label className="block max-w-xs">
+                  <span className="mb-1 block font-medium text-stone-700">First month's rent</span>
+                  <input type="number" min="0" step="0.01" placeholder={hasRent ? String(info.prorated) : ""} value={draft.amount} onChange={(e) => set("amount", e.target.value)} className={inputClass} />
+                  {hasRent && (
+                    <span className="mt-1 block text-xs text-stone-500">
+                      Worked out as {money(lease.monthlyRent)} × {info.days}/{info.periodDays} days = {money(info.prorated)}. Leave it blank to use that, or enter your own.
+                    </span>
+                  )}
+                </label>
+              )}
+              <p className="pt-2 font-medium text-stone-700">When is the first month's rent due?</p>
+              <DueChoice value={draft.due} onPick={(v) => set("due", v)} />
+            </>
+          )}
+          {last && (
+            <div className={`space-y-3 ${info ? "border-t border-stone-100 pt-3" : ""}`}>
+              {heading("Last month")}
+              <p className="font-medium text-stone-700">Will you collect last month's rent up front?</p>
+              <YesNo name="last-month-rent" value={draft.last} onChange={(v) => set("last", v)} />
+              {last.note && <p className="text-xs text-stone-500">{last.note}</p>}
+              {last.carried != null && (
+                <p className="text-xs text-stone-600">
+                  You hold {money(last.carried)} of last month's rent under the earlier lease. {draft.last === false ? "With a No, it stays with that lease: it pays that lease's final month, or goes back to the tenant." : "It carries over when this lease is signed, so the tenant pays only what's above it."}
                 </p>
               )}
-              {facts.firstRentDue ? (
-                <p className="mt-1 text-stone-800">Due {RENT_DUE.find((c) => c.value === facts.firstRentDue).label.toLowerCase()}</p>
-              ) : (
-                <p className="mt-1 text-amber-700">When it's due: not answered yet</p>
+              {draft.last === true && (
+                <>
+                  <label className="block max-w-xs">
+                    <span className="mb-1 block font-medium text-stone-700">Last month's rent</span>
+                    <input type="number" min="0.01" step="0.01" placeholder={hasRent ? String(Number(lease.monthlyRent)) : ""} value={draft.lastAmount} onChange={(e) => set("lastAmount", e.target.value)} className={inputClass} />
+                    {hasRent && <span className="mt-1 block text-xs text-stone-500">Leave it blank to use the monthly rent, {money(lease.monthlyRent)}. If the rent goes up later, the tenant pays the difference in the final month.</span>}
+                  </label>
+                  {leftOver(typedLast) && <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{leftOver(typedLast)}</p>}
+                  {(last.carried == null || typedLast == null || typedLast > last.carried) && (
+                    <>
+                      <p className="pt-2 font-medium text-stone-700">When is last month's rent due?</p>
+                      <DueChoice value={draft.lastDue} onPick={(v) => set("lastDue", v)} />
+                    </>
+                  )}
+                </>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setChoice(info.startsOnDueDay ? "" : facts.firstMonthRent ?? suggested);
-                setAmount(facts.firstMonthAmount ?? "");
-                setDue(facts.firstRentDue ?? "");
-                setEditing(true);
-              }}
-              className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
-            >
-              {(info.startsOnDueDay ? facts.firstRentDue : current) ? "Edit" : "Answer"}
+          )}
+          <div className="flex gap-2">
+            <button type="submit" disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+              {saving ? "Saving..." : "Save"}
+            </button>
+            <button type="button" onClick={() => setDraft(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
+              Cancel
             </button>
           </div>
-        )}
+        </form>
+      ) : (
+        <div className="mt-3 flex items-start justify-between gap-4">
+          <div className="space-y-3">
+            {info && (
+              <div>
+                {heading("First month")}
+                {!midPeriod ? null : current ? (
+                  <p className="text-stone-800">
+                    {current.label}
+                    {current.value === "PRORATED" && (hasRent || facts.firstMonthAmount != null) && `: ${money(facts.firstMonthAmount ?? info.prorated)}`}
+                  </p>
+                ) : (
+                  <p className="text-stone-500">
+                    Suggested: Prorated{hasRent && ` (${money(info.prorated)})`}.
+                  </p>
+                )}
+                {facts.firstRentDue ? <p className="mt-1 text-stone-800">Due {dueLabel(facts.firstRentDue)}</p> : <p className="mt-1 text-amber-700">When it's due: not answered yet</p>}
+              </div>
+            )}
+            {last && (
+              <div>
+                {heading("Last month")}
+                {facts.lastMonthRent === true ? (
+                  <>
+                    <p className="text-stone-800">Collected up front{last.amount != null && `: ${money(last.amount)}`}</p>
+                    {last.carried != null && <p className="mt-1 text-stone-600">{money(last.carried)} carries over from the earlier lease.</p>}
+                    {last.carried != null && last.amount != null && last.amount <= last.carried ? null : facts.lastMonthDue ? (
+                      <p className="mt-1 text-stone-800">Due {dueLabel(facts.lastMonthDue)}</p>
+                    ) : (
+                      <p className="mt-1 text-amber-700">When it's due: not answered yet</p>
+                    )}
+                    {leftOver(last.amount) && <p className="mt-1 text-xs text-stone-600">{leftOver(last.amount)}</p>}
+                  </>
+                ) : facts.lastMonthRent === false ? (
+                  <p className="text-stone-800">Not collected up front</p>
+                ) : (
+                  <p className="text-amber-700">Collecting last month's rent up front: not answered yet</p>
+                )}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setDraft({
+                choice: midPeriod ? facts.firstMonthRent ?? "PRORATED" : "",
+                amount: facts.firstMonthAmount ?? "",
+                due: facts.firstRentDue ?? "",
+                last: facts.lastMonthRent ?? null,
+                lastAmount: facts.lastMonthAmount ?? "",
+                lastDue: facts.lastMonthDue ?? "",
+              })
+            }
+            className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+          >
+            {facts.firstRentDue || current || facts.lastMonthRent != null ? "Edit" : "Answer"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

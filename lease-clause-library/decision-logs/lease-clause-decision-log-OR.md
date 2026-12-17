@@ -1731,3 +1731,14 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 For the lease page's "Will you and the tenants send notices to each other by e-mail?" (`docs/notifications.md`, "E-mail notice agreement"; per-place delivery rules in `backend/src/lib/noticeDeliveryRules.js`), drafted by Claude Code from the statute reads in `~/notice-delivery-research/` (reads-1.md, reads-2.md, drafting-notes.md) and merged with `merge-delta.py`:
 - New row `electronic-notice-addendum-or` (E-mail Notices Addendum), VERIFIED 2026-12-11; controlling sections and quotes in its notes.
 - ORS 90.155(1)(d)(C): executed after the tenancy begins and the tenant has occupied the premises; the app holds the addendum's lock until the lease's start date.
+
+## 2026-12-17: OAR 333-062-1000, the temporary pool rule ending December 18, 2026 (Claude Code)
+
+- Read on secure.sos.state.or.us 2026-12-17: the rule still shows "Temporary rule language in effect until 12/18/2026" (PH 26-2026). The Health Authority's pool page says the temporary amendment concerns the sign on direct adult supervision of children at lifeguarded pools, that a hearing was held November 17 and comments closed November 30, 2026, and that final rules will be filed afterward. No permanent filing is posted yet.
+- **No row changes.** What `edu-pool-rules-or` tells landlords (five or more living units, the private pool exemption, 6-foot enclosures) rests on OAR 333-060-1000, which is permanent (PH 9-2025, effective April 1, 2025; reread 2026-12-17, matching). The row's note that it relies on the temporary text means only the same definitions repeated there; they also stand in 333-060-1000. `edu-utility-interruption-submeter-or` and `edu-no-sanitary-code-variance-notice-or` name the rule only as a search hit.
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent-or`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, with this place's own rules: added when the landlord answers Yes to collecting last month's rent up front.
+- Read on the official text 2026-12-17: ORS 90.300.
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.

@@ -2697,7 +2697,7 @@ const STATE_CONFIG = {
       {
         id: "or-2026-12-18-oar-333-062",
         label:
-          "December 18, 2026: the temporary amendment to OAR 333-062-1000 ends. Check what replaces it and re-read the rows that cite it (OR log §10)",
+          "OAR 333-062-1000: the permanent rule on lifeguarded-pool supervision signs (comments closed November 30, 2026) replacing the temporary text that ended December 18, 2026. Checked 2026-12-17: nothing the pool row tells landlords rests on it (OR log, 2026-12-17); a quick look once the permanent rule is filed is enough",
         clauseIds: ["edu-pool-rules-or"],
       },
       {

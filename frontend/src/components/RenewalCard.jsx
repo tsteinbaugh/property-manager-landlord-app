@@ -44,6 +44,11 @@ export default function RenewalCard({ lease }) {
           {r.carriedOver === 0 && " No deposit is recorded as held on the earlier lease; record it there under Deposits held if one was paid."}
         </p>
       )}
+      {r.lastMonthHeld != null && (
+        <p className="text-stone-600">
+          Last month's rent held under the earlier lease: {money(r.lastMonthHeld)}. {r.lastMonthCarries ? "It carries over to this lease when it's signed." : "This lease doesn't collect it, so it stays with the earlier lease: it pays that lease's final month, or goes back to the tenant."}
+        </p>
+      )}
       {lease.stage !== "SIGNED" && lease.renewal.owed && <OwedAtRenewal owed={lease.renewal.owed} propertyId={lease.propertyId} />}
       {warnings.length > 0 && (
         <ul className="space-y-1">

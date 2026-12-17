@@ -23,8 +23,8 @@ const ASSIGNABLE_FIELDS = [
 
 const DATE_FIELDS = ["dateReceived", "returnedDate"];
 
-const DEPOSIT_TYPES = ["SECURITY", "PET"];
-const DEPOSIT_STATUSES = ["HELD", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED", "TRANSFERRED"];
+const DEPOSIT_TYPES = ["SECURITY", "PET", "LAST_MONTH"];
+const DEPOSIT_STATUSES = ["HELD", "APPLIED", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED", "TRANSFERRED"];
 
 function pickAssignableFields(body) {
   return { ...pickFields(body, ASSIGNABLE_FIELDS, DATE_FIELDS), ...paymentMethodFields(body).data };
@@ -153,6 +153,8 @@ router.put("/:id", async (req, res) => {
   const data = pickAssignableFields(req.body);
   const locked = await receiptLock(depositRef(existing.id), existing, data, ["amountHeld", "dateReceived", "paidBy", "method"]);
   if (locked) return res.status(409).json({ error: locked });
+  // "Keep holding it": it wasn't used for the month the app credited it to.
+  if (existing.type === "LAST_MONTH" && req.body.appliesToPeriod === null) data.appliesToPeriod = null;
   // A corrected amount corrects what first came in; what was added since stays.
   if (data.amountHeld !== undefined && existing.amountReceived != null) data.amountReceived = Math.round((Number(existing.amountReceived) + Number(data.amountHeld) - Number(existing.amountHeld)) * 100) / 100;
 
@@ -181,7 +183,7 @@ router.post("/:id/void", async (req, res) => {
   if (!reason) return res.status(400).json({ error: "Say why the deposit is void." });
 
   const { paymentReceipts, ...record } = existing;
-  const addenda = (await prisma.leaseAddendum.findMany({ where: { leaseId: existing.leaseId, kind: existing.type === "PET" ? "PET" : "ADD_TENANT" } })).filter((a) => a.terms?.depositRecordedOn);
+  const addenda = existing.type === "LAST_MONTH" ? [] : (await prisma.leaseAddendum.findMany({ where: { leaseId: existing.leaseId, kind: existing.type === "PET" ? "PET" : "ADD_TENANT" } })).filter((a) => a.terms?.depositRecordedOn);
   const [voided] = await prisma.$transaction([
     prisma.voidedDeposit.create({
       data: { userId: existing.userId, leaseId: existing.leaseId, type: existing.type, record: JSON.parse(JSON.stringify(record)), receiptIds: paymentReceipts.map((r) => r.id), reason },

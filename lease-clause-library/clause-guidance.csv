@@ -2377,3 +2377,38 @@ electronic-notice-addendum-or,,You and the tenant agree after move-in to serve w
 electronic-notice-addendum-az,,You and the tenants agree to send each other notices by e-mail.,,
 electronic-notice-addendum-pa,,You and the tenants agree to send each other notices by e-mail.,,
 electronic-notice-addendum-hi,,You and the tenants agree to send each other notices by e-mail.,,
+last-month-rent,,You collect last month's rent up front (the First and last month card).,,
+last-month-rent-deposit,,You collect last month's rent up front (the First and last month card).,,
+last-month-rent-fl,,You collect last month's rent up front (the First and last month card).,,
+last-month-rent-ma,,You collect last month's rent up front (the First and last month card).,,
+last-month-rent-or,,You collect last month's rent up front (the First and last month card).,,
+last-month-rent-va,,You collect last month's rent up front (the First and last month card).,,
+last-month-rent-wa,,You collect last month's rent up front (the First and last month card).,,
+partial-first-month,,The lease starts partway through a rent period.,,
+partial-first-month,AL,,,edu-rent-installments-al
+partial-first-month,AZ,,,edu-rent-installments-az
+partial-first-month,AR,,,edu-no-rent-installments-rule-ar
+partial-first-month,CA,,,edu-rent-installments-ca
+partial-first-month,CO,,,edu-rent-installments-co
+partial-first-month,DE,,,edu-rent-installments-de
+partial-first-month,DC,,,edu-no-rent-installment-rule-dc
+partial-first-month,FL,,,edu-rent-installments-fl
+partial-first-month,IL,,,edu-rent-installments-il
+partial-first-month,KS,,,edu-rent-installments-ks
+partial-first-month,KY,,,edu-rent-installments-ky
+partial-first-month,ME,,,edu-rent-installments-me
+partial-first-month,MD,,,edu-no-rent-installments-md
+partial-first-month,MA,,,edu-no-rent-installment-rule-ma
+partial-first-month,MS,,,edu-no-rent-installments-rule-ms
+partial-first-month,NM,,,edu-rent-installments-nm
+partial-first-month,RI,,,edu-rent-installments-ri
+partial-first-month,SD,,,edu-rent-installments-sd
+partial-first-month,TN,,,edu-rent-installments-tn
+partial-first-month,UT,,,edu-no-rent-installment-rule-ut
+partial-first-month,WV,,,edu-no-rent-installment-rule-wv
+partial-first-month,WI,,,edu-rent-installments-wi
+partial-first-month,PR,,,edu-rent-installments-pr
+partial-first-month,GU,,,edu-rent-installments-gu
+partial-first-month,VI,,,edu-rent-installments-vi
+partial-first-month,AS,,,edu-rent-installments-as
+partial-first-month,MP,,,edu-rent-installments-mp

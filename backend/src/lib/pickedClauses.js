@@ -26,6 +26,14 @@ const DESIGNATED = ["smoking-designated-areas", ...["id", "mo", "mi", "mt", "ny"
 // it and a No hides it. Required and Legal duty clauses in these topics are
 // handled by their own rules.
 const ANSWER_PICKS = [
+  {
+    topic: "deposit-last-month-rent",
+    ids: ["last-month-rent", "last-month-rent-deposit", "last-month-rent-fl", "last-month-rent-ma", "last-month-rent-or", "last-month-rent-va", "last-month-rent-wa"],
+    fact: "lease.lastMonthRent",
+    warning: "You collect last month's rent up front, but the lease has no clause on it.",
+    added: "Added because you collect last month's rent up front.",
+  },
+  { topic: "rent-installments", ids: ["partial-first-month"], fact: "lease.startsMidMonth", warning: "The lease starts partway through a rent period, but has no clause on the rent for those days.", added: "Added because the lease starts partway through a rent period." },
   { topic: "guarantor-renewal", fact: "lease.hasGuarantor", warning: "This lease has a guarantor, but no guaranty clause.", added: "Added because the lease has a guarantor." },
   { topic: "security-deposit-return", fact: "lease.depositTaken", warning: "This lease takes a security deposit, but has no clause on returning it.", added: "Added because the lease takes a security deposit." },
   { topic: "snow-removal", fact: "lease.snowRemoval", warning: "The tenant handles snow removal, but the lease has no snow removal clause.", added: "Added because the tenant handles snow removal." },

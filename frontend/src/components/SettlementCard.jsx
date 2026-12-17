@@ -373,8 +373,13 @@ export default function SettlementCard({ lease, addenda = null, onSaved }) {
         <div className="divide-y divide-stone-100">
           {f.deposits.length === 0 && <Line label="No deposit held" amount={0} />}
           {f.deposits.map((d) => (
-            <Line key={d.id} label={d.type === "PET" ? "Pet deposit held" : "Security deposit held"} amount={d.amountHeld} note={`${money(d.kept)} kept, ${money(d.returned)} back`} />
+            <Line key={d.id} label={d.type === "PET" ? "Pet deposit held" : d.type === "LAST_MONTH" ? "Last month's rent left over" : "Security deposit held"} amount={d.amountHeld} note={`${d.used > 0 ? `${money(d.used)} paid the final month's rent. ` : ""}${money(d.kept)} kept, ${money(d.returned)} back`} />
           ))}
+          {f.lastMonthBeyondRent > 0 && !closed && (
+            <p className="my-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              The lease says last month's rent is used only for rent, and {money(f.lastMonthBeyondRent)} of it would go to other charges here. Send that part back to the tenant, or get their written OK to put it toward what they owe.
+            </p>
+          )}
           <Line label="Interest on the deposit" amount={f.interest} />
           {f.payments.map((p) => (
             <Line key={p.id} label={`Paid ${formatDay(p.date)}${paymentMethodLabel(p) ? `, ${paymentMethodLabel(p)}` : ""}`} amount={p.amount} note={p.notes} />

@@ -32,6 +32,7 @@ const KINDS = {
   RENT_INCREASE_NOTICE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "A scheduled rent increase needs its notice" },
   RENT_OVERDUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 3, label: "Rent is overdue" },
   RECEIPT_DUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 6, label: "A payment needs a receipt by law" },
+  LAST_MONTH_INTEREST_DUE: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: true, part: 6, label: "Interest on last month's rent is due" },
   LATE_FEE_APPLIES: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: false, part: 3, label: "A late fee starts applying" },
   DEPOSIT_STATEMENT_DUE: { audience: "LANDLORD", category: "REMINDER", email: "IMMEDIATE", action: true, part: 3, label: "A deposit statement is due within a week, or late" },
   INSPECTION_WINDOW_CLOSED: { audience: "LANDLORD", category: "REMINDER", email: "SUMMARY", action: false, part: 3, label: "The tenants' time to answer an inspection ran out" },

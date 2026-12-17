@@ -3853,3 +3853,10 @@ The renewal and month-to-month research read this place's statutes against offic
 - Long text laid out for reading: 152 education rows and 31 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
 
 ---
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent-deposit`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, tagged here: added when the landlord answers Yes to collecting last month's rent up front. Treated as part of the security deposit, counted toward any limit and applied first to the final month's rent.
+- Read on the official text 2026-12-17: Wis. Admin. Code ch. ATCP 134.
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.
+- `due-at-signing`: now says how last month's rent paid in advance fits with the other amounts due; no other words changed.

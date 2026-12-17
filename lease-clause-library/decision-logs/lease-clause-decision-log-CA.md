@@ -3613,3 +3613,10 @@ Taylor (2026-12-07): offer a real California automatic renewal clause like the o
 ## 2026-12-16: receipts and unpaid earlier rent (Claude Code, targeted)
 
 - `edu-rent-receipt-duty-ca`: one paragraph added, telling the landlord to write any unpaid earlier rent on a receipt, from Evid. Code § 636 (read on leginfo 2026-12-16: 'The payment of earlier rent or installments is presumed from a receipt for later rent or installments.'). Civ. Code § 1499 was reread the same day and matches. What it takes to overcome the presumption was not read, and the row doesn't say.
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent-deposit`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, tagged here: added when the landlord answers Yes to collecting last month's rent up front. Treated as part of the security deposit, counted toward any limit and applied first to the final month's rent.
+- Read on the official text 2026-12-17: Civ. Code § 1950.5.
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.
+- `due-at-signing-ca`: now says how last month's rent paid in advance fits with the other amounts due; no other words changed.

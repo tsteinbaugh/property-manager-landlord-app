@@ -11,6 +11,14 @@ const { evaluate } = require("./ruleConditions");
 const { CLAUSE_RESEARCH_METADATA } = require("./clauseResearchMetadata");
 
 const PICKER_RULES = {
+  // Last month's rent paid in advance, and a partial first month (Taylor, 2026-12-17).
+  ...Object.fromEntries(
+    ["last-month-rent", "last-month-rent-deposit", "last-month-rent-fl", "last-month-rent-ma", "last-month-rent-or", "last-month-rent-va", "last-month-rent-wa"].map((id) => [
+      id,
+      { condition: { fact: "lease.lastMonthRent", op: "eq", value: true }, note: "when you don't collect last month's rent up front" },
+    ]),
+  ),
+  "partial-first-month": { condition: { fact: "lease.startsMidMonth", op: "eq", value: true }, note: "when the lease starts on the day rent is due" },
   // A renewal's deposit carry-over (2026-12-04): only on a lease made with "Renew this lease".
   "deposit-carryover-renewal": {
     condition: {"fact":"lease.isRenewal","op":"eq","value":true},

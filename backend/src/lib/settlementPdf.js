@@ -92,7 +92,7 @@ function buildStatementPdf(d, opts) {
     doc.font("Helvetica-Bold").fontSize(11).text("Deposits held");
     doc.moveDown(0.3);
     if (!f.deposits.length) row(doc, "No deposit held", 0);
-    for (const dep of f.deposits) row(doc, dep.type === "PET" ? "Pet deposit" : "Security deposit", dep.amountHeld);
+    for (const dep of f.deposits) row(doc, dep.type === "PET" ? "Pet deposit" : dep.type === "LAST_MONTH" ? "Last month's rent paid in advance, left over" : "Security deposit", dep.amountHeld);
     if (f.interest) row(doc, "Interest on the deposit", f.interest);
     doc.moveDown(0.6);
     doc.font("Helvetica-Bold").fontSize(11).text("Deductions");

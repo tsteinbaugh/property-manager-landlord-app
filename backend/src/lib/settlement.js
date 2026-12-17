@@ -57,11 +57,18 @@ function computeSettlement({ rows, deposits, settlement, tenantCharges = [] }) {
   const chargesTotal = sum(charges, (c) => c.amount);
   const totalOwed = cents(rentOwed + lateFeesOwed + chargesTotal);
 
-  // The security deposit is applied first, then the pet deposit.
-  const held = ["SECURITY", "PET"]
-    .map((type) => deposits.find((d) => d.type === type))
-    .filter(Boolean)
-    .map((d) => ({ id: d.id, type: d.type, amountHeld: cents(d.amountHeld) }));
+  // The security deposit is applied first, then the pet deposit, then what's
+  // left of last month's rent once Rent Tracker took that month's rent from it.
+  const lastMonthUsed = sum(rows, (r) => r.lastMonthCredit);
+  const held = ["SECURITY", "PET", "LAST_MONTH"]
+    .flatMap((type) => deposits.filter((d) => d.type === type))
+    .map((d) => {
+      if (d.type !== "LAST_MONTH") return { id: d.id, type: d.type, amountHeld: cents(d.amountHeld) };
+      // One left on an earlier lease carries what that lease's Rent Tracker used (settlementLoad.js).
+      if (d.used !== undefined) return { id: d.id, type: d.type, amountHeld: cents(d.amountHeld - d.used), used: cents(d.used), usedFor: d.usedFor || null };
+      const credited = rows.find((r) => r.lastMonthCredit > 0);
+      return { id: d.id, type: d.type, amountHeld: cents(d.amountHeld - lastMonthUsed), used: lastMonthUsed, usedFor: credited ? credited.period : null };
+    });
   const depositsHeld = sum(held, (d) => d.amountHeld);
   const interest = cents(settlement?.depositInterest);
   const payments = (settlement?.payments || [])
@@ -85,6 +92,8 @@ function computeSettlement({ rows, deposits, settlement, tenantCharges = [] }) {
     chargesTotal,
     totalOwed,
     deposits: applied,
+    // The part of a plain last month's rent payment that would go to something other than rent.
+    lastMonthBeyondRent: cents(applied.filter((d) => d.type === "LAST_MONTH").reduce((n, d) => n + Math.max(0, d.kept - rentOwed), 0)),
     depositsHeld,
     interest,
     payments,
@@ -114,7 +123,7 @@ function depositUpdates(figures, settlement) {
     data: {
       returnedAmount: d.returned,
       returnedDate: d.returned > 0 ? settlement.refundPaidOn || null : null,
-      status: d.returned === 0 ? "FORFEITED" : d.returned === d.amountHeld ? "FULLY_RETURNED" : "PARTIALLY_RETURNED",
+      status: d.returned === 0 && d.used > 0 ? "APPLIED" : d.returned === 0 ? "FORFEITED" : d.returned === d.amountHeld && !(d.used > 0) ? "FULLY_RETURNED" : "PARTIALLY_RETURNED",
     },
   }));
 }

@@ -1119,10 +1119,14 @@ model ExpenseDocument {
 enum DepositType {
   SECURITY
   PET
+  // Last month's rent paid in advance (2026-12-17, lib/lastMonthRent.js).
+  LAST_MONTH
 }
 
 enum DepositStatus {
   HELD
+  // Last month's rent, all of it used for the final month.
+  APPLIED
   // Handed to the buyer when the property was sold with the lease (2026-12-05).
   TRANSFERRED
   PARTIALLY_RETURNED
@@ -1153,6 +1157,9 @@ model Deposit {
   status         DepositStatus @default(HELD)
   returnedAmount Decimal?      @db.Decimal(10, 2)
   returnedDate   DateTime?
+  // LAST_MONTH only: the rent period it paid, once the tenancy went on past it.
+  // Null: the tenancy's final period (lib/lastMonthRent.js).
+  appliesToPeriod DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 

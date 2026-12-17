@@ -302,7 +302,10 @@ export default function LeaseCard({ lease, catalog, card, onSaved, children }) {
     // The state's deposit limit (depositCaps.js): a limit an exception may lift only warns.
     // Colorado's pet rent limit (addenda.js), on the pet rent.
     const warning = k === "securityDepositTaken" ? lease.depositCap?.refuse || lease.depositCap?.warn || null : k === "petRentAmount" ? lease.petRentLimit || null : null;
-    rows.push({ key: k, label: CORE[k].viewLabel || CORE[k].label, shown, wide: CORE[k].wide, warning });
+    // Last month's rent up front, where it counts as part of the deposit (First and last month, 2026-12-17).
+    const lm = k === "securityDepositTaken" && lease.lastMonth?.countsAsDeposit && facts.lastMonthRent === true && lease.lastMonth.amount != null ? lease.lastMonth.amount : null;
+    const counted = lm == null ? undefined : `plus $${lm.toLocaleString("en-US", { minimumFractionDigits: 2 })} of last month's rent, which counts as part of the deposit`;
+    rows.push({ key: k, label: CORE[k].viewLabel || CORE[k].label, shown, wide: CORE[k].wide, warning, note: counted });
   }
   for (const q of cardQuestions(catalog, lease, card, facts)) {
     if (derived[q.id]) {

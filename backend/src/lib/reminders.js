@@ -433,10 +433,45 @@ async function receiptItems(userId, today) {
   return out;
 }
 
+// Massachusetts: interest on last month's rent, with a statement, at the end of
+// each year of the tenancy; after 30 days the tenant may take it from the rent
+// (G.L. c. 186, § 15B(2)(a), read 2026-12-17).
+async function lastMonthInterestItems(userId, today) {
+  const held = await prisma.deposit.findMany({
+    where: { userId, type: "LAST_MONTH", status: "HELD", amountHeld: { gt: 0 }, appliesToPeriod: null, property: { archived: false, state: "MA" }, lease: { deleted: false, moveOut: { is: null } } },
+    include: { property: true, lease: { select: { startDate: true, renewsLeaseId: true, leaseTenants: { select: { tenantId: true } } } } },
+  });
+  const out = [];
+  for (const d of held) {
+    if (!d.lease.startDate) continue;
+    // The tenancy's own years: from the first lease of a chain of renewals.
+    let { startDate, renewsLeaseId } = d.lease;
+    while (renewsLeaseId) {
+      const prior = await prisma.lease.findUnique({ where: { id: renewsLeaseId }, select: { startDate: true, renewsLeaseId: true } });
+      startDate = prior?.startDate || startDate;
+      renewsLeaseId = prior?.renewsLeaseId || null;
+    }
+    const start = ymd(startDate);
+    const years = Number(today.slice(0, 4)) - Number(start.slice(0, 4)) - (today.slice(5) < start.slice(5) ? 1 : 0);
+    if (years < 1) continue;
+    const yearEnd = `${Number(start.slice(0, 4)) + years}${start.slice(4)}`.replace(/^(\d{4})-02-29$/, "$1-03-01");
+    if (ymd(d.dateReceived) >= yearEnd || ymd(d.createdAt) > addDays(yearEnd, 30)) continue;
+    const by = addDays(yearEnd, 30);
+    const key = `last-month-interest:${d.id}:${yearEnd}`;
+    const text = `${placeOf(d.property)}: send the tenant the yearly statement on the last month's rent you hold, and the interest on it (or let them take it off the next rent), by ${longDay(by)}.`;
+    out.push({
+      propertyId: d.propertyId, leaseId: d.leaseId, tenantIds: d.lease.leaseTenants.map((t) => t.tenantId), link: `/leases/${d.leaseId}#deposits-held`,
+      key, kind: "LAST_MONTH_INTEREST_DUE", at: by, urgent: by < today, doneable: true, text,
+      notify: { kind: "LAST_MONTH_INTEREST_DUE", title: text, dedupeKey: key },
+    });
+  }
+  return out;
+}
+
 // Everything for a landlord today, hidden ones included (they only notify).
 async function allReminders(userId, today = ymd(new Date())) {
   const done = await doneKeys(userId);
-  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today), visitItems(userId, today), receiptItems(userId, today)]);
+  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today), visitItems(userId, today), lastMonthInterestItems(userId, today), receiptItems(userId, today)]);
   return groups.flat().filter((it) => !done.has(it.key));
 }
 

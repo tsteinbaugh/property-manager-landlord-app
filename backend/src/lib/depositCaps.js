@@ -16,8 +16,10 @@
 // pet deposit held where the place counts it (`pet: "in"`). Where the law
 // allows a pet deposit beside the limit, `pet` is its own limit ({ months },
 // { dollars }, { perPet }, or { dollars, months } for the greater of the two)
-// with `petWhy`; `pet: "out"` leaves it out with no limit. Prepaid rent isn't
-// stored, so it isn't counted (each reason names it where it counts).
+// with `petWhy`; `pet: "out"` leaves it out with no limit. Last month's rent
+// collected up front counts where lastMonthRent.js says so (2026-12-17).
+
+const { lastMonthAmount, countsTowardLimit } = require("./lastMonthRent");
 
 const DAY = 24 * 60 * 60 * 1000;
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : String(d)).slice(0, 10));
@@ -145,6 +147,11 @@ function depositCapProblem({ lease, property, tenants = [], prior = null, petDep
   const none = { refuse: null, warn: null };
   const rule = CAPS[property?.state];
   const rent = lowestRent(lease);
+  const lastMonth = lastMonthAmount(lease);
+  // G.L. c. 186, § 15B(1)(b)(ii): the last month at the same rate as the first (read 2026-12-17).
+  if (property?.state === "MA" && lastMonth != null && lease.monthlyRent != null && lastMonth > Number(lease.monthlyRent) + 0.004) {
+    return { refuse: `Massachusetts allows last month's rent collected up front to be no more than the first month's rent, ${money(lease.monthlyRent)}.`, warn: null };
+  }
   if (!rule || rent == null || rent <= 0) return none;
   const cap = rule({ lease, property, tenants, prior, rent });
   if (!cap) return none;
@@ -155,7 +162,9 @@ function depositCapProblem({ lease, property, tenants = [], prior = null, petDep
   if (deposit > 0) parts.push(`security deposit of ${money(deposit)}`);
   for (const f of held) parts.push(`refundable ${f.name} of ${money(f.amount)}`);
   if (cap.pet === "in" && pet > 0) parts.push(`pet deposit of ${money(pet)}`);
-  const total = cents(deposit + held.reduce((n, f) => n + Number(f.amount), 0) + (cap.pet === "in" ? pet : 0));
+  const prepaid = countsTowardLimit(property.state) && lastMonth != null ? lastMonth : 0;
+  if (prepaid > 0) parts.push(`last month's rent of ${money(prepaid)}`);
+  const total = cents(deposit + held.reduce((n, f) => n + Number(f.amount), 0) + (cap.pet === "in" ? pet : 0) + prepaid);
   const measured = rent !== Number(lease.monthlyRent) ? ` Measured on the lowest rent this lease states, ${money(rent)}.` : "";
   const what = parts.length === 1 ? `This lease's ${parts[0]} is` : `This lease's ${list(parts)} come to ${money(total)},`;
   const over = (m) => m != null && total > cents(m * rent) + 0.004;

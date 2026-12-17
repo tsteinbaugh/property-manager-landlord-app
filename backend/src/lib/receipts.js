@@ -15,7 +15,7 @@ const { sendEmail } = require("./mailer");
 
 const METHOD_LABELS = { CASH: "Cash", PERSONAL_CHECK: "Personal check", CASHIERS_CHECK: "Cashier's check", MONEY_ORDER: "Money order", ELECTRONIC: "Electronic", OTHER: "Other" };
 const CATEGORY = { RENT: "Rent", PET_RENT: "Pet rent", LATE_FEE: "Late fee" };
-const DEPOSIT = { SECURITY: "Security deposit", PET: "Pet deposit" };
+const DEPOSIT = { SECURITY: "Security deposit", PET: "Pet deposit", LAST_MONTH: "Last month's rent, paid in advance" };
 // Everyone still responsible for the lease gets it (Taylor, 2026-12-15), with one
 // who moved out but wasn't released; never a guarantor.
 const receiptTenants = (lease) => parties(lease.leaseTenants).filter((lt) => lt.role !== "GUARANTOR" && lt.tenant && !lt.tenant.deleted).map((lt) => lt.tenant);
@@ -97,7 +97,7 @@ const within = (w) => {
 };
 
 // What a payment is, to the receipt rules.
-const kindOf = ({ income, deposit }) => (deposit || income.category === "DEPOSIT" ? "DEPOSIT" : ["RENT", "PET_RENT"].includes(income.category) ? "RENT" : "OTHER");
+const kindOf = ({ income, deposit }) => (deposit?.type === "LAST_MONTH" ? "LAST_MONTH" : deposit || income.category === "DEPOSIT" ? "DEPOSIT" : ["RENT", "PET_RENT"].includes(income.category) ? "RENT" : "OTHER");
 
 // Anything but rent still owed on the lease (late fees, repair charges): D.C.
 // wants a receipt even for a personal check then.
@@ -135,7 +135,13 @@ async function draftReceipt(loaded, { balance = true, receivedBy, receiverTitle,
     ["Received by", [receivedBy, receiverTitle].filter(Boolean).join(", ")],
   ].filter(([, v]) => v);
   const notes = [];
-  if (deposit && place.depositHeldAt) {
+  // Massachusetts sets what the receipt for last month's rent says (G.L. c. 186, § 15B(2)(a), read 2026-12-17).
+  if (kind === "LAST_MONTH" && place.lastMonthStatements) {
+    notes.push("This payment will be applied as rent for the last month of the tenancy.");
+    notes.push("The tenant is entitled to interest on this rent payment at the rate of five per cent per year, or the lesser amount of interest received from the bank where it is held.");
+    notes.push("At the end of the tenancy, the tenant should give the landlord a forwarding address where that interest may be given or sent.");
+  }
+  if (kind === "DEPOSIT" && deposit && place.depositHeldAt) {
     if (deposit.storageMethod) facts.push(["Deposit held at", deposit.storageMethod]);
     notes.push("Note any conditions in the home that need repair or correction on this receipt, or give them to the landlord in writing within 5 days of moving in.");
   }
@@ -158,7 +164,7 @@ async function draftReceipt(loaded, { balance = true, receivedBy, receiverTitle,
     if (duty.balance === "REQUIRED") warnings.push("The receipt must show late fees, court costs and other charges still owed. Turn the balance on.");
     else if (duty.balance === "ADVISED") warnings.push("A receipt that leaves out an unpaid balance can be taken to show earlier rent was paid. Turn the balance on.");
   }
-  if (deposit && place.depositHeldAt && !deposit.storageMethod) warnings.push("The receipt must say where the deposit will be held. Add it to the deposit first.");
+  if (kind === "DEPOSIT" && deposit && place.depositHeldAt && !deposit.storageMethod) warnings.push("The receipt must say where the deposit will be held. Add it to the deposit first.");
   if (how !== "PRINT" && (duty.required || duty.onRequest)) {
     if (duty.signed) warnings.push("The law here calls for a signed receipt. Print it, sign it and hand it over, even if you also e-mail it.");
     else {

@@ -39,6 +39,7 @@
 
 const { PROPERTY_FIELDS, LEASE_FIELDS } = require("./clauseFields");
 const { RENT_TABLE_STATES } = require("./rentSchedule");
+const { LAST_MONTH_STATES } = require("./lastMonthRent");
 
 const NONE = { value: "NONE", label: "None", exclusive: true };
 const MULTI_UNIT = ["APARTMENT", "CONDO", "COOP", "TOWNHOUSE"];
@@ -640,6 +641,10 @@ const LEASE = [
     ownSection: true,
     showIf: { id: "firstMonthRent", in: ["PRORATED"] },
   },
+  // Last month's rent, on the same card (Taylor, 2026-12-17; lastMonthRent.js). A blank amount is the monthly rent.
+  { id: "lastMonthRent", section: "This lease", type: "yesno", label: "Will you collect last month's rent up front?", ownSection: true, states: LAST_MONTH_STATES },
+  { id: "lastMonthAmount", section: "This lease", type: "money", label: "Last month's rent collected up front", counts: false, ownSection: true, showIf: { id: "lastMonthRent", in: [true] }, states: LAST_MONTH_STATES },
+  { id: "lastMonthDue", section: "This lease", type: "pickOne", label: "When is last month's rent due?", counts: false, ownSection: true, options: [{ value: "SIGNING", label: "At signing" }, { value: "MOVE_IN", label: "On or before the start date" }], showIf: { id: "lastMonthRent", in: [true] }, states: LAST_MONTH_STATES },
 
   // Parking for this lease; the property page records only what's physically
   // there (Taylor, 2026-11-23).
@@ -907,6 +912,9 @@ const PLACE_BY_ID = {
   systemsListed: "specs.systems",
   firstMonthRent: "lease.firstMonth",
   firstMonthAmount: "lease.firstMonth",
+  lastMonthRent: "lease.firstMonth",
+  lastMonthAmount: "lease.firstMonth",
+  lastMonthDue: "lease.firstMonth",
   noticeAddress: "lease.notices",
   rentPayeeName: "lease.rentPayment",
   rentPaymentAddress: "lease.rentPayment",
@@ -1044,6 +1052,9 @@ const SHORT_LABELS = {
   utilityDeposit: "Utility deposit",
   firstMonthRent: "First month",
   firstMonthAmount: "First month's rent",
+  lastMonthRent: "Last month's rent up front",
+  lastMonthAmount: "Last month's rent",
+  lastMonthDue: "Last month's rent due",
   parkingAssigned: "Parking spaces assigned",
   parkingSpaceNumbers: "Parking spaces",
   parkingCharged: "Parking charged separately",

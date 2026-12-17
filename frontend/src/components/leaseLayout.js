@@ -75,7 +75,7 @@ export const SECTIONS = [
         problems: (lease) => lease.rentScheduleProblems || [],
         ids: ["rentChanges", "rentSchedule", "rentPaidWeekly", "promptPayDiscountDay", "promptPayDiscountAmount", "concessionDescription", "concessionValue", "concessionApplication", "prRentSubsidy"],
       },
-      { kind: "firstMonth", ids: ["firstMonthRent", "firstMonthAmount", "firstRentDue"] },
+      { kind: "firstMonth", ids: ["firstMonthRent", "firstMonthAmount", "firstRentDue", "lastMonthRent", "lastMonthAmount", "lastMonthDue"] },
       { kind: "rentPayment", blanks: ["Rent payee", "Rent payment address", "Phone for rent", "Forms of payment", "In-person payment days and hours"], ids: ["rentPayeeName", "rentPaymentAddress", "rentPayeePhone", "rentPaymentForms", "rentPaymentDaysHours", "nonelectronicPayment", "paymentPortalUrl"] },
       { kind: "fees", anchor: "fees", ids: ["chargesFees", "totalMonthlyPayment"] },
       {

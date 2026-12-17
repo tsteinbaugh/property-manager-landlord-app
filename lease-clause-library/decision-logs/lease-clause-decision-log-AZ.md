@@ -2272,3 +2272,10 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 
 For the lease page's "Will you and the tenants send notices to each other by e-mail?" (`docs/notifications.md`, "E-mail notice agreement"; per-place delivery rules in `backend/src/lib/noticeDeliveryRules.js`), drafted by Claude Code from the statute reads in `~/notice-delivery-research/` (reads-1.md, reads-2.md, drafting-notes.md) and merged with `merge-delta.py`:
 - New row `electronic-notice-addendum-az` (E-mail Notices Addendum), VERIFIED 2026-12-11; controlling sections and quotes in its notes.
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent-deposit`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, tagged here: added when the landlord answers Yes to collecting last month's rent up front. Treated as part of the security deposit, counted toward any limit and applied first to the final month's rent.
+- Read on the official text 2026-12-17: A.R.S. § 33-1321.
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.
+- `due-at-signing`: now says how last month's rent paid in advance fits with the other amounts due; no other words changed.

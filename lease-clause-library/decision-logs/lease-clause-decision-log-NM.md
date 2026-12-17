@@ -2144,3 +2144,10 @@ Taylor's decision 2026-11-29: variable rent, a table of rent changes on the leas
 - Long text laid out for reading: 183 education rows and 36 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
 
 ---
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, tagged here: added when the landlord answers Yes to collecting last month's rent up front. Treated as rent paid in advance, used only for rent, with anything left over refunded.
+- Read on the official text 2026-12-17: NMSA § 47-8-18.
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.
+- `due-at-signing`: now says how last month's rent paid in advance fits with the other amounts due; no other words changed.

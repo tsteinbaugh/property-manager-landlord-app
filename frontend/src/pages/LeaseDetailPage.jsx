@@ -396,6 +396,9 @@ export default function LeaseDetailPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} voided={voidedDeposits.filter((d) => d.type === "SECURITY")} type="SECURITY" label="Security deposit" deposit={deposits.find((d) => d.type === "SECURITY") || null} onChange={load} />
               <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} voided={voidedDeposits.filter((d) => d.type === "PET")} type="PET" label="Pet deposit" deposit={deposits.find((d) => d.type === "PET") || null} onChange={load} />
+              {(lease.facts?.lastMonthRent === true || [...deposits, ...voidedDeposits].some((d) => d.type === "LAST_MONTH")) && (
+                <DepositCard leaseId={id} moveOut={Boolean(lease.moveOut)} closed={Boolean(lease.settlement?.closedAs)} voided={voidedDeposits.filter((d) => d.type === "LAST_MONTH")} type="LAST_MONTH" suggestedAmount={lease.lastMonth?.amount} label="Last month's rent" deposit={deposits.find((d) => d.type === "LAST_MONTH") || null} onChange={load} />
+              )}
             </div>
           </div>
         );
@@ -785,7 +788,7 @@ function DetailRow({ label, value }) {
   );
 }
 
-const DEPOSIT_STATUSES = ["HELD", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED", "TRANSFERRED"];
+const DEPOSIT_STATUSES = ["HELD", "APPLIED", "PARTIALLY_RETURNED", "FULLY_RETURNED", "FORFEITED", "TRANSFERRED"];
 
 function depositToForm(deposit) {
   return {
@@ -900,7 +903,7 @@ function DepositAddition({ a, depositId, closed, onChange }) {
   );
 }
 
-function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, moveOut, closed }) {
+function DepositCard({ suggestedAmount = null, leaseId, voided = [], type, label, deposit, onChange, moveOut, closed }) {
   const api = useApi();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(deposit ? depositToForm(deposit) : EMPTY_DEPOSIT_FORM);
@@ -911,7 +914,7 @@ function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, mov
   const [deductionForm, setDeductionForm] = useState({ description: "", amount: "" });
 
   function startEditing() {
-    setForm(deposit ? depositToForm(deposit) : EMPTY_DEPOSIT_FORM);
+    setForm(deposit ? depositToForm(deposit) : { ...EMPTY_DEPOSIT_FORM, amountHeld: suggestedAmount ?? "" });
     setEditing(true);
   }
 
@@ -937,6 +940,17 @@ function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, mov
       setError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  // Last month's rent the app used for a month the tenant paid another way.
+  async function handleKeepHolding() {
+    setError(null);
+    try {
+      await api.put(`/api/deposits/${deposit.id}`, { appliesToPeriod: null });
+      onChange();
+    } catch (err) {
+      setError(err.message);
     }
   }
 
@@ -1063,7 +1077,7 @@ function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, mov
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
               >
-                {DEPOSIT_STATUSES.map((s) => (
+                {DEPOSIT_STATUSES.filter((s) => s !== "APPLIED" || type === "LAST_MONTH").map((s) => (
                   <option key={s} value={s}>
                     {s.replaceAll("_", " ")}
                   </option>
@@ -1116,6 +1130,16 @@ function DepositCard({ leaseId, voided = [], type, label, deposit, onChange, mov
             <DetailRow label="Paid by" value={paymentMethodLabel(deposit)} />
             <DetailRow label="Storage method" value={deposit.storageMethod} />
             <DetailRow label="Status" value={deposit.status.replaceAll("_", " ")} />
+            {deposit.appliesToPeriod && (
+              <p className="text-xs text-stone-600">
+                Used for {new Date(deposit.appliesToPeriod).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}'s rent.{" "}
+                {!closed && (
+                  <button type="button" onClick={handleKeepHolding} className="text-emerald-700 hover:underline">
+                    It wasn't: keep holding it
+                  </button>
+                )}
+              </p>
+            )}
             <DetailRow label="Returned amount" value={money(deposit.returnedAmount)} />
             <DetailRow
               label="Returned date"

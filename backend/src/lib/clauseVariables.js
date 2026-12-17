@@ -1,4 +1,5 @@
 const { firstPartialPeriod, lastPartialPeriod } = require("./firstMonth");
+const { lastMonthAmount, carriedLastMonth } = require("./lastMonthRent");
 const { PROPERTY_FIELDS, LEASE_FIELDS } = require("./clauseFields");
 const { CLAUSE_TEMPLATES } = require("./clauseTemplates");
 const { isVisible } = require("./factCatalog");
@@ -487,6 +488,36 @@ function firstRentAmount(lease) {
   if (f.firstMonthRent === "PRORATED") return proratedFirstMonth(lease);
   return lease.monthlyRent;
 }
+// The partial first period as the lease states it (2026-12-17), matching what
+// Rent Tracker bills, pet rent included.
+function partialFirstMonthTerms(lease) {
+  const first = firstPartialPeriod(lease);
+  if (!first?.partial || lease.monthlyRent == null) return null;
+  const f = lease.facts || {};
+  const span = `the days from ${longDate(first.start)} through ${longDate(first.lastDay)}`;
+  const due = f.firstRentDue === "SIGNING" ? " when this Lease is signed" : f.firstRentDue === "MOVE_IN" ? ` on or before ${longDate(first.start)}` : "";
+  const pet = Number(lease.petRentAmount) > 0;
+  let terms;
+  if (f.firstMonthRent === "PRORATED") terms = `Rent for ${span} is prorated. Tenant will pay ${money(proratedFirstMonth(lease))} for those days${due}.${pet ? " Any monthly pet rent is prorated by the number of days." : ""}`;
+  else if (f.firstMonthRent === "FULL") terms = `Rent for ${span} is not prorated. Tenant will pay a full month's Rent of ${money(lease.monthlyRent)} for those days${due}.${pet ? " Any monthly pet rent is also due in full." : ""}`;
+  else if (f.firstMonthRent === "WAIVED") terms = `No Rent is due for ${span}.${pet ? " No monthly pet rent is due for those days." : ""}`;
+  else return null;
+  return `${terms} The first full month's Rent is due on ${longDate(first.nextDue)}.`;
+}
+// What the tenant pays toward last month's rent: the whole amount, or on a
+// renewal what the earlier lease's payment doesn't cover.
+function lastMonthPayment(lease) {
+  const amount = lastMonthAmount(lease);
+  if (amount == null) return null;
+  const held = carriedLastMonth(lease);
+  const more = Math.round((amount - (held || 0)) * 100) / 100;
+  const when = { SIGNING: "when this Lease is signed", MOVE_IN: "on or before the date this Lease starts" }[lease.facts?.lastMonthDue];
+  const pays = (n) => (when ? `Tenant will pay Landlord ${money(n)} ${when}.` : null);
+  if (!held) return pays(amount);
+  const carried = `Landlord holds ${money(held)} that Tenant paid as last month's Rent under the earlier lease. It carries over to this Lease.`;
+  if (more <= 0) return carried;
+  return pays(more) && `${carried} ${pays(more).replace("Landlord ", "Landlord another ")}`;
+}
 const longDate = (d) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const MAINE_GIVE = { value: "yes", note: "Maine requires it for this lease: give it to the tenant before signing" };
 function renters(tenants = []) {
@@ -699,6 +730,11 @@ Object.assign(DERIVE, {
     from: "this lease's Security deposit terms",
     get: ({ lease }) => (nonrefundablePart(lease) == null ? null : nonrefundablePart(lease) > 0 ? "charge" : "none"),
   },
+  // Florida's and Wyoming's deposit clauses state the rent held in advance.
+  advanceRent: {
+    from: "this lease's First and last month",
+    get: ({ lease }) => (lastMonthAmount(lease) == null ? null : lastMonthAmount(lease).toFixed(2)),
+  },
   refundableDepositAmount: {
     from: "this lease's security deposit",
     get: ({ lease }) => {
@@ -773,8 +809,15 @@ Object.assign(DERIVE, {
       const items = [];
       const rent = firstRentAmount(src.lease);
       if (rent == null) return null;
-      items.push(`${startsMidPeriod(src.lease) && f.firstMonthRent === "WAIVED" ? "the first full month's Rent" : "the first month's Rent"} of ${money(rent)}, ${DUE_TEXT[f.firstRentDue]}`);
+      const first = firstPartialPeriod(src.lease);
+      const firstName = !first?.partial || f.firstMonthRent === "FULL" ? "the first month's Rent" : f.firstMonthRent === "WAIVED" ? "the first full month's Rent" : `prorated Rent for ${longDate(first.start)} through ${longDate(first.lastDay)}`;
+      items.push(`${firstName} of ${money(rent)}, ${DUE_TEXT[f.firstRentDue]}`);
       if (Number(src.lease.securityDepositAmount) > 0) items.push(`the security deposit of ${money(src.lease.securityDepositAmount)}, ${DUE_TEXT[f.depositsDue]}`);
+      const last = Math.round(((lastMonthAmount(src.lease) || 0) - (carriedLastMonth(src.lease) || 0)) * 100) / 100;
+      if (last > 0) {
+        if (!f.lastMonthDue) return null;
+        items.push(`last month's Rent paid in advance, ${money(last)}, ${DUE_TEXT[f.lastMonthDue]}`);
+      }
       const pet = (src.deposits || []).find((d) => d.type === "PET");
       if (Number(pet?.amountHeld) > 0) items.push(`the pet deposit of ${money(pet.amountHeld)}, ${DUE_TEXT[f.depositsDue]}`);
       for (const x of fees.filter((x) => x.frequency === "ONE_TIME" && ["SIGNING", "MOVE_IN"].includes(x.due))) items.push(`${feeName(x)}, ${dueText(x)}`);
@@ -930,6 +973,11 @@ Object.assign(DERIVE, {
         const first = firstPartialPeriod(src.lease);
         const to = first?.partial ? formatDate(first.lastDay) : null;
         list.unshift(`prorated rent from ${formatDate(src.lease.startDate)} ${to ? `through ${to}` : "to the end of that month"}, ${money(amount)}`);
+      }
+      const last = Math.round(((lastMonthAmount(src.lease) || 0) - (carriedLastMonth(src.lease) || 0)) * 100) / 100;
+      if (last > 0) {
+        if (!f.lastMonthDue) return null;
+        list.unshift(`last month's rent paid in advance, ${money(last)}, ${DUE_TEXT[f.lastMonthDue]}`);
       }
       return list.length ? list.join("; ") : "None";
     },
@@ -1178,7 +1226,7 @@ function registeredAgentFor(entity, property) {
 }
 
 function carriedOver(prior) {
-  const held = (prior?.deposits || []).filter((d) => d.status === "HELD").reduce((n, d) => n + Number(d.amountHeld || 0), 0);
+  const held = (prior?.deposits || []).filter((d) => d.status === "HELD" && d.type !== "LAST_MONTH").reduce((n, d) => n + Number(d.amountHeld || 0), 0);
   return held > 0 ? money(held) : null;
 }
 
@@ -1232,6 +1280,8 @@ function buildVariableContext({ lease, property, entity, tenants, occupants = []
     // holds, which carry over. Blank once none are recorded.
     previous_lease_end_date: formatDate(lease.renews?.endDate),
     deposit_carried_over: carriedOver(lease.renews),
+    last_month_rent_payment: lastMonthPayment(lease),
+    partial_first_month_terms: partialFirstMonthTerms(lease),
     tenant_names: renters.length > 0 ? renters.map(fullName).join(", ") : null,
     // A space for each tenant's initials, one per line (North Dakota's
     // extended notice, N.D.C.C. § 47-16-15(4); 2026-12-07).
@@ -1355,6 +1405,8 @@ function substituteVariables(bodyText, context, { named = false } = {}) {
 // Where the variables that aren't clause fields come from, for the blank list.
 const SOURCE = {
   previous_lease_end_date: ["Earlier lease's end date", "the lease this one renews"],
+  last_month_rent_payment: ["Last month's rent and when it's due", "this lease's First and last month"],
+  partial_first_month_terms: ["Rent for the partial first month", "this lease's First and last month"],
   deposit_carried_over: ["Deposit carried over", "the Deposits held on the lease this one renews"],
   monthly_rent: ["Monthly rent", "this lease"],
   security_deposit: ["Security deposit", "this lease"],

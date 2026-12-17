@@ -10714,3 +10714,10 @@ Taylor's review of the sample PDFs; Minn. Stat. §§ 504B.146 and 504B.116 re-re
 For the lease page's "Will you and the tenants send notices to each other by e-mail?" (`docs/notifications.md`, "E-mail notice agreement"; per-place delivery rules in `backend/src/lib/noticeDeliveryRules.js`), drafted by Claude Code from the statute reads in `~/notice-delivery-research/` (reads-1.md, reads-2.md, drafting-notes.md) and merged with `merge-delta.py`:
 - New row `electronic-notice-mn` (E-mail Notices), VERIFIED 2026-12-11; controlling sections and quotes in its notes.
 - No statute read requires a separate signed document; the separate agreement was the rows' cautious advice. Drafted as a lease clause, and `noticeDeliveryRules.js` MN `email.agreement` set to LEASE_TERM.
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, tagged here: added when the landlord answers Yes to collecting last month's rent up front. Treated as rent paid in advance, used only for rent, with anything left over refunded.
+- Read on the official text 2026-12-17: Minn. Stat. §§ 504B.116, 504B.178.
+- `partial-first-month` is not tagged here: `prorated-rent-mn` (Required, § 504B.146) already states it.
+- `due-at-signing`: now says how last month's rent paid in advance fits with the other amounts due; no other words changed.

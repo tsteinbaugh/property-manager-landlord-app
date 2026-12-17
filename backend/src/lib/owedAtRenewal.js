@@ -28,13 +28,14 @@ function owedRows(rows, today) {
 
 // Each lease's unpaid rent and late fees, due by `today`. Drafts and deleted
 // leases bill nothing; a lease with its own settlement is settled there.
-async function rentOwedFor(leaseIds, { today = new Date() } = {}) {
+async function rentOwedFor(leaseIds, { today = new Date(), lastMonthMoves = [] } = {}) {
   const out = [];
   for (const id of leaseIds) {
     const lease = await prisma.lease.findUnique({ where: { id }, include: { ...RENT_TRACKER_INCLUDE, settlement: { select: { id: true } } } });
     if (!lease || lease.deleted || lease.stage === "DRAFT" || lease.settlement || !lease.startDate) continue;
     const [incomes, waivers] = await Promise.all([loadRentTrackerIncomes(id), prisma.lateFeeWaiver.findMany({ where: { leaseId: id } })]);
-    const rows = buildRentTracker({ lease, incomes, waivers, today });
+    // Last month's rent moving to the renewal doesn't pay this lease's final month.
+    const rows = buildRentTracker({ lease: lastMonthMoves.includes(id) ? { ...lease, deposits: [] } : lease, incomes, waivers, today });
     const periods = owedRows(rows, today);
     if (!periods.length) continue;
     out.push({
@@ -58,7 +59,9 @@ async function rentOwedFor(leaseIds, { today = new Date() } = {}) {
 // final move-out, never carried from lease to lease).
 async function owedAtRenewal(leaseId, { today = new Date() } = {}) {
   const chain = await renewalChain(leaseId);
-  const rentOwed = (await rentOwedFor(chain, { today })).map(({ rows, ...l }) => l);
+  // A renewal being made that takes over last month's rent leaves this lease's final month to be paid.
+  const draft = await prisma.lease.findFirst({ where: { renewsLeaseId: leaseId, deleted: false, stage: { not: "SIGNED" } }, select: { facts: true } });
+  const rentOwed = (await rentOwedFor(chain, { today, lastMonthMoves: draft?.facts?.lastMonthRent === true ? [leaseId] : [] })).map(({ rows, ...l }) => l);
   const charges = (await chargesForLeases(chain))
     .filter((c) => c.unpaid > 0)
     .map((c) => ({ requestId: c.requestId, title: c.title, leaseId: c.leaseId, chargedOn: c.chargedOn, amount: c.amount, paid: c.paid, unpaid: c.unpaid, inspectionItemId: c.inspectionItemId }));

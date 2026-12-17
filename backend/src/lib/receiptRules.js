@@ -144,7 +144,8 @@ function receiptDuty(state, { method = null, kind = "RENT", amount = null, count
     within: rule ? rule.within : null,
     onRequest: (place.onRequest || []).some((r) => applies(r, { method, kind, amount })),
     cautious: !!place.cautious,
-    signed: !!place.signed,
+    // Massachusetts calls for a signature on a deposit's receipt, not last month's rent.
+    signed: !!place.signed && !(kind === "LAST_MONTH" && place.lastMonthStatements),
     content: [...new Set([...(place.content || []), ...(local.content || [])])],
     balance: place.balance || null,
     text: place.text,

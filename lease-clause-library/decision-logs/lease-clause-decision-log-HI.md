@@ -568,3 +568,8 @@ Maui wildfire proclamation updated in `edu-emergency-rent-freeze-hi`, `edu-disas
 
 For the lease page's "Will you and the tenants send notices to each other by e-mail?" (`docs/notifications.md`, "E-mail notice agreement"; per-place delivery rules in `backend/src/lib/noticeDeliveryRules.js`), drafted by Claude Code from the statute reads in `~/notice-delivery-research/` (reads-1.md, reads-2.md, drafting-notes.md) and merged with `merge-delta.py`:
 - New row `electronic-notice-addendum-hi` (E-mail Notices Addendum), VERIFIED 2026-12-11; controlling sections and quotes in its notes.
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- Last month's rent may not be collected at the start of a tenancy here (this place's VERIFIED rows), so the app doesn't ask and no clause is tagged.
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.

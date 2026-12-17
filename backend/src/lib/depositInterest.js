@@ -8,6 +8,8 @@
 //
 // interestInputs: { alreadyPaid, rate (IL), lateMonths: ["YYYY-MM"] (CT) }
 
+const { countsTowardLimit } = require("./lastMonthRent");
+
 const DAY = 86400000;
 const toDay = (d) => (d ? new Date(new Date(d).toISOString().slice(0, 10) + "T00:00:00Z") : null);
 const cents = (n) => Math.round(Number(n || 0) * 100) / 100;
@@ -59,7 +61,8 @@ const ACCOUNT = {
 function depositInterestEstimate({ state, lease, deposits = [], moveOut, settlement, property, asOf }) {
   const inputs = settlement?.interestInputs || {};
   const paid = cents(inputs.alreadyPaid);
-  const held = deposits.filter((d) => d.status !== "TRANSFERRED");
+  // Last month's rent earns it only where the law treats it as a deposit (lastMonthRent.js).
+  const held = deposits.filter((d) => d.status !== "TRANSFERRED" && (d.type !== "LAST_MONTH" || countsTowardLimit(state)));
   const principal = cents(held.reduce((s, d) => s + Number(d.amountHeld || 0), 0));
   const received = held.map((d) => toDay(d.dateReceived)).filter(Boolean).sort((a, b) => a - b)[0] || null;
   const end = toDay(settlement?.refundPaidOn) || toDay(asOf) || toDay(new Date());

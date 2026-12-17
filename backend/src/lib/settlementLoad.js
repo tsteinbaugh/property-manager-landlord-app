@@ -11,6 +11,7 @@ const { refundSplit } = require("./addenda");
 const { confidentialTenants } = require("./victimNotice");
 const { renewalChain, chargesForLeases, settlementTenantCharges } = require("./tenantCharges");
 const { rentOwedFor } = require("./owedAtRenewal");
+const { countsTowardLimit } = require("./lastMonthRent");
 
 const SETTLEMENT_INCLUDE = {
   charges: {
@@ -57,7 +58,16 @@ async function liveSettlementFigures(lease) {
   // a renewal leaves them on the earlier lease's Rent Tracker, and the deposits
   // that would cover them moved here.
   const earlier = await rentOwedFor(chain.slice(1));
-  const figures = computeSettlement({ rows: [...rows, ...earlier.flatMap((l) => l.rows)], deposits, settlement: lease.settlement, tenantCharges });
+  // Last month's rent a renewal didn't take over stays on the earlier lease;
+  // what that lease's final month didn't use is settled here (2026-12-17).
+  for (const d of await prisma.deposit.findMany({ where: { leaseId: { in: chain.slice(1) }, type: "LAST_MONTH", status: "HELD", amountHeld: { gt: 0 } }, include: { deductions: true } })) {
+    const from = await prisma.lease.findUnique({ where: { id: d.leaseId }, include: RENT_TRACKER_INCLUDE });
+    const used = buildRentTracker({ lease: from, incomes: await loadRentTrackerIncomes(d.leaseId), today: new Date() }).find((r) => r.lastMonthCredit > 0);
+    if (Number(d.amountHeld) - (used?.lastMonthCredit || 0) > 0.004) deposits.push({ ...d, used: used?.lastMonthCredit || 0, usedFor: used?.period || null });
+  }
+  const figures = computeSettlement({ rows: [...rows, ...earlier.flatMap((l) => l.rows.map((r) => ({ ...r, lastMonthCredit: 0 })))], deposits, settlement: lease.settlement, tenantCharges });
+  // Where it's held as part of the security deposit, it can cover what the deposit can.
+  if (countsTowardLimit(lease.property?.state)) figures.lastMonthBeyondRent = 0;
   figures.earlierLeases = earlier.map(({ rows: _rows, periods: _periods, ...l }) => l);
   return figures;
 }

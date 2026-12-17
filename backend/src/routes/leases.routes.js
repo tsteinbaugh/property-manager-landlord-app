@@ -154,6 +154,7 @@ const { scheduleProblems, renewalRentProblems, rentOn } = require("../lib/rentSc
 const { renewalGuide, renewalWarnings, renewalDates, LIMITED_NONRENEWAL, withRenewals, renewsMonthly, renewalPeriodWarnings } = require("../lib/renewal");
 const { owedAtRenewal } = require("../lib/owedAtRenewal");
 const { depositCapProblem } = require("../lib/depositCaps");
+const { carriedLastMonth, lastMonthView, pinLastMonth } = require("../lib/lastMonthRent");
 const { addedPetRentOn, petRentProblem, victimCharge, victimOnMoveOut, victimCollectionsWarning } = require("../lib/addenda");
 const { confidentialTenants } = require("../lib/victimNotice");
 const { feeProblem, leaseFeeProblems } = require("../lib/petFees");
@@ -176,7 +177,7 @@ const leaseInclude = {
   },
   // The pet deposit fills its amount; the security deposit's received date
   // answers a receipt clause (2026-11-27).
-  deposits: { where: { type: { in: ["PET", "SECURITY"] } } },
+  deposits: { where: { type: { in: ["PET", "SECURITY", "LAST_MONTH"] } } },
   attachments: { orderBy: { createdAt: "asc" } },
   fees: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
   tenantDocuments: { include: { propertyDocument: { select: { id: true, fileName: true, uploadedAt: true, replacedAt: true } } } },
@@ -185,7 +186,7 @@ const leaseInclude = {
   // Signed addenda: which one added or released a tenant (tenantChanges).
   addenda: { where: { stage: "SIGNED" }, select: { id: true, number: true, kind: true, stage: true, terms: true } },
   // A renewal's earlier lease: its end and the deposits that carry over (2026-12-04).
-  renews: { select: { id: true, endDate: true, deposits: { select: { amountHeld: true, status: true } } } },
+  renews: { select: { id: true, endDate: true, deposits: { select: { type: true, amountHeld: true, status: true, appliesToPeriod: true } } } },
   // The furniture on the move-in inspection fills {{furnishings_inventory}}.
   inspections: { where: { kind: "MOVE_IN" }, select: { items: { where: { specType: "furniture" }, orderBy: { sortOrder: "asc" }, select: { name: true, room: true, condition: true, note: true } } } },
 };
@@ -251,7 +252,8 @@ async function renewedLeaseOf(lease) {
 }
 
 
-const heldTotal = (deposits) => (deposits || []).filter((d) => d.status === "HELD").reduce((n, d) => n + Number(d.amountHeld || 0), 0);
+// Last month's rent is carried, and asked about, on its own.
+const heldTotal = (deposits) => (deposits || []).filter((d) => d.status === "HELD" && d.type !== "LAST_MONTH").reduce((n, d) => n + Number(d.amountHeld || 0), 0);
 
 // A signed renewal takes over the deposits held under the lease it renews
 // (Taylor, 2026-12-04), as its carry-over clause says: each deposit keeps its
@@ -264,6 +266,8 @@ async function carryDepositsOver(renewal) {
   const have = new Set((await prisma.deposit.findMany({ where: { leaseId: renewal.id }, select: { type: true } })).map((d) => d.type));
   for (const d of prior.deposits) {
     if (d.status !== "HELD" || have.has(d.type)) continue;
+    // Last month's rent moves only when the renewal says it carries over (2026-12-17).
+    if (d.type === "LAST_MONTH" && (d.appliesToPeriod || renewal.facts?.lastMonthRent !== true)) continue;
     await prisma.deposit.update({ where: { id: d.id }, data: { leaseId: renewal.id } });
   }
 }
@@ -318,7 +322,7 @@ async function renewalView(leaseIn) {
   }
   if (renews) {
     const carriedOver = lease.stage === "SIGNED" ? 0 : heldTotal(renews.deposits);
-    out.renews = { id: renews.id, startDate: renews.startDate, endDate: renews.endDate, monthlyRent: rentOn(renews, renews.endDate) ?? renews.monthlyRent, carriedOver, depositsMoved: lease.stage === "SIGNED" };
+    out.renews = { id: renews.id, startDate: renews.startDate, endDate: renews.endDate, monthlyRent: rentOn(renews, renews.endDate) ?? renews.monthlyRent, carriedOver, lastMonthHeld: lease.stage === "SIGNED" ? null : carriedLastMonth({ renews }), lastMonthCarries: lease.facts?.lastMonthRent === true, depositsMoved: lease.stage === "SIGNED" };
     out.warnings = renewalWarnings({ state, renewal: lease, prior: { ...renews, monthlyRent: out.renews.monthlyRent }, tenancyStart, carriedOver });
     // The state's own rent limits, read across the two leases (rentSchedule.js).
     if (!(lease.facts?.rentChanges === true)) out.warnings.push(...renewalRentProblems({ ...lease, facts: {} }, state, renews));
@@ -447,6 +451,8 @@ function computeLeaseFields(lease) {
     petRentLimit: petRentProblem({ state: lease.property?.state, lease, totalPetRent: Number(lease.petRentAmount || 0) }),
     // A nonrefundable pet fee against the place's rules (petFees.js), shown on the Fees card.
     feeProblems: leaseFeeProblems(lease, lease.property?.state),
+    // The First and last month card (lastMonthRent.js).
+    lastMonth: lastMonthView(lease, lease.property?.state),
     depositCap: depositCapProblem({
       lease,
       property: lease.property,
@@ -984,7 +990,10 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
     // Answers about this lease only (the holding deposit, the table of rent
     // changes) don't carry over; the "Still true?" checks are asked again.
     const facts = { ...(lease.facts || {}) };
-    for (const k of Object.keys(facts)) if (/^holdingDeposit/.test(k) || ["rentChanges", "rentSchedule"].includes(k)) delete facts[k];
+    for (const k of Object.keys(facts)) if (/^holdingDeposit/.test(k) || ["rentChanges", "rentSchedule", "lastMonthRent", "lastMonthAmount", "lastMonthDue"].includes(k)) delete facts[k];
+    // Last month's rent still held carries over to the renewal (Taylor, 2026-12-17).
+    const lastMonthHeld = carriedLastMonth({ renews: { deposits: await prisma.deposit.findMany({ where: { leaseId: lease.id, type: "LAST_MONTH" } }) } });
+    if (lastMonthHeld) Object.assign(facts, { lastMonthRent: true, lastMonthAmount: lastMonthHeld });
 
     const versions = await versionsInUse(req.currentUser.id);
     const ownClauses = await prisma.clause.findMany({ where: { id: { in: lease.leaseClauses.map((c) => c.sourceClauseId).filter(Boolean) } } });
@@ -1084,6 +1093,9 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       if (problem) return res.status(400).json({ error: problem });
     }
 
+    // Going month to month: last month's rent that paid the old final month stays used on it.
+    if ([answers.data.status, answers.data.leaseType].includes("MONTH_TO_MONTH") && ![existing.status, existing.leaseType].includes("MONTH_TO_MONTH")) await pinLastMonth(existing.id);
+
     let lease = await prisma.lease.update({
       where: { id: req.params.id },
       data: answers.data,
@@ -1110,7 +1122,7 @@ function createLeasesRoutes({ r2 = defaultR2 } = {}) {
       const problems = scheduleProblems({ ...full, property: existing.property, facts: merged }, existing.property?.state, await priorLeaseFor(full));
       if (problems.length > 0) return res.status(400).json({ error: problems.join(" ") });
     }
-    if ("rentSchedule" in facts || "rentChanges" in facts || "seasonal" in facts) {
+    if (["rentSchedule", "rentChanges", "seasonal", "lastMonthRent", "lastMonthAmount"].some((k) => k in facts)) {
       const cap = await depositCapFor({ ...existing, facts: merged });
       if (cap.refuse) return res.status(400).json({ error: cap.refuse });
     }

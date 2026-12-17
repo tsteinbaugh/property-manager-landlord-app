@@ -1022,3 +1022,9 @@ Taylor (2026-12-07): offer an automatic renewal clause wherever it's lawful, ins
 - Long text laid out for reading: 105 education rows and 18 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
 
 ---
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent-ma`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, with this place's own rules: added when the landlord answers Yes to collecting last month's rent up front.
+- Read on the official text 2026-12-17: G.L. c. 186, § 15B(1)(b), (2)(a).
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.

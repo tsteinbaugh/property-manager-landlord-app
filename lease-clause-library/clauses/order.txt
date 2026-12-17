@@ -2,6 +2,14 @@ rent-payment
 late-fee
 returned-payments
 due-at-signing
+last-month-rent
+last-month-rent-deposit
+last-month-rent-fl
+last-month-rent-ma
+last-month-rent-or
+last-month-rent-va
+last-month-rent-wa
+partial-first-month
 due-at-signing-nc
 application-of-payments
 late-fee-limit-co

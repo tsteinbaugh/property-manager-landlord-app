@@ -3834,3 +3834,10 @@ The Rent card's table of rent changes fills `rent-escalation-va`; a Yes picks it
 - Long text laid out for reading: 235 education rows and 43 lease clauses tagged here now break into paragraphs, and a numbered list inside one sentence prints one item per line. Only line breaks (and a "- " list marker in education) were added: each row's words are identical to before once spacing is ignored, checked row by row (uniform shared edit, SOP rule 78). Clauses the law formats or prints separately (`clauseFormatting.js`) were left as they were.
 
 ---
+
+## 2026-12-17: first and last month (Claude Code; Taylor's design)
+
+- New clause `last-month-rent-va`, "Last Month's Rent Paid in Advance", CONDITIONAL/CONSTRAINED, with this place's own rules: added when the landlord answers Yes to collecting last month's rent up front.
+- Read on the official text 2026-12-17: Va. Code Ann. § 55.1-1205.
+- New shared clause `partial-first-month`, "Rent for a Partial First Month", CONDITIONAL/RECOMMENDED: states how the days before the first full month are charged (prorated, full or free). A contract term with no statutory text.
+- `due-at-signing`: now says how last month's rent paid in advance fits with the other amounts due; no other words changed.

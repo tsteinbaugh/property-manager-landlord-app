@@ -12,7 +12,7 @@ import AddressFields, { partsOf, partsBody } from "../components/AddressFields";
 const money = (n) => (n == null ? "" : `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const ordinal = (n) => `${n}${["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]}`;
 const ROLE = { PRIMARY: "Tenant", CO_TENANT: "Co-tenant" };
-const DEPOSIT = { SECURITY: "Security deposit", PET: "Pet deposit" };
+const DEPOSIT = { SECURITY: "Security deposit", PET: "Pet deposit", LAST_MONTH: "Last month's rent, paid in advance" };
 const link = "font-medium text-emerald-800 hover:underline";
 const wrap = "[overflow-wrap:anywhere]";
 

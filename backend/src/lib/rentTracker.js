@@ -85,7 +85,8 @@ const { addedPetRentOn, earlyPossessionRent } = require("./addenda");
 // refuses a lease loaded without them, so no screen can bill from half the
 // facts (the Dashboard missed move-outs until 2026-12-04).
 // The property's state, for Minnesota's last-period proration (firstMonth.js).
-const RENT_TRACKER_INCLUDE = { moveOut: true, sale: true, addenda: { where: { stage: "SIGNED" } }, property: { select: { state: true } } };
+// And last month's rent paid in advance (lastMonthRent.js).
+const RENT_TRACKER_INCLUDE = { moveOut: true, sale: true, deposits: { where: { type: "LAST_MONTH" } }, addenda: { where: { stage: "SIGNED" } }, property: { select: { state: true } } };
 
 function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new Date() }) {
   if (leaseIn.moveOut === undefined || leaseIn.addenda === undefined) {
@@ -100,7 +101,9 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
   // can't say when rent stopped: billing to today would show rent piling up
   // forever. It bills through the last period a payment went to (or the
   // first period), and the lease page asks for the move-out (2026-12-01).
+  let endGuessed = false;
   if (["EXPIRED", "TERMINATED"].includes(lease.status) && !lease.endDate && lease.startDate) {
+    endGuessed = true;
     const lastPaid = relevantIncomes.reduce((m, i) => Math.max(m, monthStart(i.appliesToPeriod).getTime()), monthStart(lease.startDate).getTime());
     const p = new Date(lastPaid);
     const dueDay = lease.rentDueDay || 1;
@@ -186,6 +189,15 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
     }
   }
 
+  const sold = !leaseIn.moveOut && Boolean(require("./leaseSale").saleRentThrough(leaseIn.sale));
+  // Last month's rent paid in advance pays the tenancy's final period
+  // (Taylor, 2026-12-17): the period written on it once the tenancy went on,
+  // else the last one billed when the end is known. A lease that renews itself
+  // has no final period until a move-out (or a sale) ends it.
+  const prepaid = (leaseIn.deposits || []).find((d) => d.type === "LAST_MONTH" && d.status !== "TRANSFERRED" && toNumber(d.amountHeld) > 0);
+  const ending = endDay && !endGuessed && !sold && !(leaseIn.facts?.automaticRenewal === true && lease.status !== "TERMINATED");
+  const finalPeriod = !prepaid ? null : prepaid.appliesToPeriod ? monthStart(prepaid.appliesToPeriod).getTime() : ending && specs.length ? specs[specs.length - 1].period.getTime() : null;
+
   return specs.map(({ period, dueDate, rent: expectedRent, petRent: expectedPetRent, firstPeriod, lastPeriod, earlyPossession = null }) => {
     const periodKey = period.toISOString();
     const forPeriod = (category) =>
@@ -196,14 +208,22 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
     const petRentRows = forPeriod("PET_RENT");
     const lateFeeRows = forPeriod("LATE_FEE");
 
-    const collectedRent = sum(rentRows);
-    const collectedPetRent = sum(petRentRows);
+    const paidRent = sum(rentRows);
+    const paidPetRent = sum(petRentRows);
+    // Rent first, then pet rent; payments for the month reduce what it covers.
+    const prepaidHere = prepaid && period.getTime() === finalPeriod ? toNumber(prepaid.amountHeld) : 0;
+    const creditRent = round(Math.min(prepaidHere, Math.max(0, expectedRent - paidRent)));
+    const creditPetRent = round(Math.min(prepaidHere - creditRent, Math.max(0, expectedPetRent - paidPetRent)));
+    const lastMonthCredit = round(creditRent + creditPetRent);
+    const collectedRent = round(paidRent + creditRent);
+    const collectedPetRent = round(paidPetRent + creditPetRent);
     const collectedLateFeePaid = sum(lateFeeRows);
 
     const deadline = new Date(dueDate.getTime() + graceDays * 24 * 60 * 60 * 1000);
     const isWaived = waivedPeriods.has(periodKey);
 
-    const earlyCollected = sum([...rentRows, ...petRentRows, ...lateFeeRows].filter((r) => new Date(r.date) <= deadline));
+    const creditInTime = lastMonthCredit > 0 && new Date(prepaid.dateReceived) <= deadline ? lastMonthCredit : 0;
+    const earlyCollected = creditInTime + sum([...rentRows, ...petRentRows, ...lateFeeRows].filter((r) => new Date(r.date) <= deadline));
     const deadlinePassed = deadline.getTime() < today.getTime();
     const lateFeeTriggered = !isWaived && deadlinePassed && earlyCollected < expectedRent + expectedPetRent && lateFeeAmount > 0;
 
@@ -261,6 +281,7 @@ function buildRentTracker({ lease: leaseIn, incomes, waivers = [], today = new D
       firstPeriod,
       lastPeriod,
       earlyPossession,
+      lastMonthCredit,
       status,
       daysLate,
       payments,
