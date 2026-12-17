@@ -144,6 +144,21 @@ describe("on a lease", () => {
     expect(made.status).toBe(201);
     const { kindOf } = require("../lib/receipts");
     expect(kindOf({ deposit: made.body })).toBe("LAST_MONTH");
+    // G.L. c. 186, § 15B(2)(a): the amount, date, purpose, who received it and for whom, the premises, and the statements on interest and a forwarding address.
+    const r = await request(app).post("/api/receipts/preview").send({ depositId: made.body.id, how: "PRINT" });
+    expect(r.status).toBe(200);
+    const text = JSON.stringify(r.body.text);
+    for (const part of ["$1,500.00", "January 1, 2026", "1 Elm St", "Steinbaugh Estates LLC", "Received by", "applied as rent for the last month of the tenancy", "interest on this rent payment at the rate of five per cent per year", "forwarding address"]) expect(text).toContain(part);
+  });
+
+  it("reminds of the Massachusetts receipt, even for a check, until it's given", async () => {
+    const l = await make("MA", { stage: "SIGNED" });
+    const today = new Date().toISOString().slice(0, 10);
+    const d = await hold(l, { dateReceived: new Date(today), paidBy: "PERSONAL_CHECK" });
+    const due = async () => (await allReminders(landlord.id, today)).filter((i) => i.kind === "RECEIPT_DUE");
+    expect((await due()).map((i) => i.key)).toEqual([`receipt:deposit:${d.id}`]);
+    expect((await request(app).post("/api/receipts").send({ depositId: d.id, how: "PRINT" })).status).toBe(201);
+    expect(await due()).toEqual([]);
   });
 
   it("carries over to a renewal that says so, when it's signed", async () => {
