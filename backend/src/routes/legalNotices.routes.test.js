@@ -402,13 +402,18 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
   it("e-mails a copy once delivered, into the portal and the lease's Notices log, once", async () => {
     await setup();
     const [ana] = await prisma.tenant.findMany({ where: { propertyId: property.id }, orderBy: { firstName: "asc" } });
-    await prisma.tenant.update({ where: { id: ana.id }, data: { email: "ana@example.com" } });
+    await prisma.tenant.update({ where: { id: ana.id }, data: { email: "ana@example.com", phone: "303-555-0100", phoneTexts: false } });
+    const ben = (await prisma.tenant.findMany({ where: { propertyId: property.id }, orderBy: { firstName: "asc" } }))[1];
+    await prisma.tenant.update({ where: { id: ben.id }, data: { phone: "303-555-0101", phoneTexts: true } });
     const [n] = await make({ reasons: [rent] });
     expect((await request(app).post(`/api/legal-notices/${n.id}/send-copy`)).status).toBe(409);
     await tryOn(n, "2027-01-04T12:00", "HANDED");
     const sent = await request(app).post(`/api/legal-notices/${n.id}/send-copy`);
     expect(sent.status).toBe(201);
-    expect(sent.body.sent).toEqual({ emailed: ["Ana Lopez"], noEmail: ["Ben Lopez"] });
+    expect(sent.body.sent).toEqual({ emailed: ["Ana Lopez"], texted: ["Ben Lopez"], portal: [], none: [] });
+    const text = await prisma.delivery.findFirst({ where: { channel: "PHONE", kind: "LEGAL_NOTICE_TEXT" } });
+    expect(text.toAddress).toBe("303-555-0101");
+    expect(text.text).toMatch(/Demand for Compliance was delivered to your home on .*January 4, 2027/);
     expect(sent.body.answers.copySentAt).toBeTruthy();
     const log = await prisma.sentNotice.findMany({ where: { leaseId: lease.id }, include: { deliveries: true } });
     expect(log.map((x) => [x.kind, x.title])).toEqual([["LEASE_VIOLATION_COPY", "Demand for Compliance (JDF 99 A)"]]);

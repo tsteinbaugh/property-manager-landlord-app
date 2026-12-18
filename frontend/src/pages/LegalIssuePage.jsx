@@ -378,14 +378,26 @@ function NoticeCard({ n, act, api }) {
           {delivered && !n.cancelledAt && (
             <div className="space-y-1 rounded-lg border border-stone-200 bg-stone-50 p-3">
               {n.answers?.copySentAt ? (
-                <p>
-                  A copy was e-mailed to the tenants and put in their portal on {new Date(n.answers.copySentAt).toLocaleString("en-US", { timeZone: "America/Denver", dateStyle: "long", timeStyle: "short" })}. It's in the lease page's Notices log.
-                </p>
+                <>
+                  <p>Tenants notified {new Date(n.answers.copySentAt).toLocaleString("en-US", { timeZone: "America/Denver", dateStyle: "long", timeStyle: "short" })}. The copy is in the lease page's Notices log.</p>
+                  {[
+                    ["E-mailed", n.answers.copySentTo?.emailed],
+                    ["Texted", n.answers.copySentTo?.texted],
+                    ["In their portal", n.answers.copySentTo?.portal],
+                    ["Not reached (no e-mail, texting phone or portal)", n.answers.copySentTo?.none],
+                  ]
+                    .filter(([, names]) => names?.length)
+                    .map(([label, names]) => (
+                      <p key={label} className="text-stone-600">
+                        {label}: {names.join(", ")}
+                      </p>
+                    ))}
+                </>
               ) : (
                 <>
-                  <p>E-mail a copy to the tenants and put it in their portal. It's a courtesy copy for their records: the paper you delivered is the notice.</p>
+                  <p>Let the tenants know: an e-mail with a copy, a text and a portal notification, to each tenant you have them for. The paper you delivered is still the notice.</p>
                   <button type="button" className={small} onClick={() => act(() => api.post(`/api/legal-notices/${n.id}/send-copy`))}>
-                    E-mail a copy to the tenants
+                    Send notification to tenants
                   </button>
                 </>
               )}
@@ -583,7 +595,7 @@ function AttemptForm({ n, onCancel, onSave }) {
           <p className="mt-1 text-xs text-stone-500">Optional, and you can add one later from the delivery log.</p>
         </div>
       )}
-      {outcome === "POSTED" && !n.answers?.victimSurvivor && <p className="text-stone-600">Mailing a copy too isn't required, but it's a good backup: send it by certified mail and keep the receipt.</p>}
+      {outcome === "POSTED" && !n.answers?.victimSurvivor && <p className="text-stone-600">We recommend also mailing a copy by certified mail and keeping the receipt. It isn't required.</p>}
       {outcome === "POSTED" && n.answers?.victimSurvivor && (
         <p className="text-amber-800">For a victim-survivor tenant, also send a copy by certified mail with return receipt (or a commercial carrier with a receipt). The law requires it.</p>
       )}

@@ -688,8 +688,9 @@ async function redoNotice(notice, body) {
   return { noticeId: made.id };
 }
 
-// E-mail a copy of a delivered notice to the tenants and put it in their
-// portal (Taylor, 2026-12-17), through the formal notices' path: listed in the
+// Send notification to tenants (Taylor, 2026-12-17): e-mail a copy of a
+// delivered notice, text them (lib/phone.js), and put it in their portal,
+// through the formal notices' path: listed in the
 // lease's Notices log with the paper delivery recorded. A courtesy copy:
 // the paper delivery is the notice (C.R.S. 13-40-108). Once per notice.
 async function sendCopy(notice, { userId, r2, sendEmail }) {
@@ -715,8 +716,23 @@ async function sendCopy(notice, { userId, r2, sendEmail }) {
   const deliveries = tenants.map((t) => ({ tenantId: t.id, name: fullName(t), email: t.email || null, emailCounts: false, paperNeeded: true, why: "A copy; the notice was delivered on paper." }));
   const sent = await sendNotice({ lease, userId, kind: "LEASE_VIOLATION_COPY", text, fields: { legalNoticeId: notice.id }, pdfBuffer, deliveries, r2, sendEmail });
   await prisma.noticeDelivery.updateMany({ where: { sentNoticeId: sent.id }, data: { paperMethod: posted ? "POSTED" : "HAND", paperOn: notice.servedOn, paperAt: new Date() } });
-  await prisma.legalNotice.update({ where: { id: notice.id }, data: { answers: { ...notice.answers, copySentId: sent.id, copySentAt: new Date().toISOString() } } });
-  return { emailed: deliveries.filter((d) => d.email).map((d) => d.name), noEmail: deliveries.filter((d) => !d.email).map((d) => d.name) };
+  const { sendTenantText } = require("./phone");
+  const from = lease.property?.entity?.legalName || "Your landlord";
+  const accesses = await prisma.portalAccess.findMany({ where: { tenantId: { in: tenants.map((t) => t.id) }, disabledAt: null } });
+  const texted = [];
+  for (const t of tenants) {
+    const where = [t.email && "your e-mail", accesses.some((x) => x.tenantId === t.id) && "your tenant portal"].filter(Boolean);
+    const d = await sendTenantText({ tenant: t, title, text: `${from}: a ${f.name} was delivered to your home on ${longDay(notice.servedOn)}. It asks you to fix the problem or move out by ${longDay(notice.moveOutOn)}.${where.length ? ` A copy is in ${where.join(" and ")}.` : ""}`, kind: "LEGAL_NOTICE_TEXT", leaseId: lease.id });
+    if (d) texted.push(fullName(t));
+  }
+  const result = {
+    emailed: deliveries.filter((d) => d.email).map((d) => d.name),
+    texted,
+    portal: tenants.filter((t) => accesses.some((a) => a.tenantId === t.id)).map(fullName),
+  };
+  result.none = tenants.map(fullName).filter((n) => !result.emailed.includes(n) && !result.texted.includes(n) && !result.portal.includes(n));
+  await prisma.legalNotice.update({ where: { id: notice.id }, data: { answers: { ...notice.answers, copySentId: sent.id, copySentAt: new Date().toISOString(), copySentTo: result } } });
+  return result;
 }
 
 // ---- The court's PDF, filled in ----

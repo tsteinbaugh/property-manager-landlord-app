@@ -37,4 +37,13 @@ async function sendPhoneAlert({ userId = null, to, title, text, link = null, not
   }
 }
 
-module.exports = { sendPhoneAlert, canAlert };
+// A text to a tenant (2026-12-17): kept in the outbox like any phone alert,
+// and in development pushed to Taylor's phone through ntfy (Taylor: build the
+// texts now, send them all to his phone until a texting provider and tenant
+// consent exist). Only to a phone the tenant says can take texts.
+async function sendTenantText({ tenant, title, text, link = null, kind = "TENANT_TEXT", leaseId = null }) {
+  if (!tenant?.phone || tenant.phoneTexts === false) return null;
+  return sendPhoneAlert({ to: tenant.phone, title, text, link, kind, tenantId: tenant.id, leaseId });
+}
+
+module.exports = { sendPhoneAlert, sendTenantText, canAlert };
