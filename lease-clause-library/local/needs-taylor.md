@@ -890,6 +890,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** read these in Taylor's local Chrome (Claude in Chrome, one page at a time, as for Castle Rock, Monument and Woodland Park): 1-82 and 2-381 (penalties) and Appendix C (fee and fine schedule); Chapter 4, Article IV (sales tax, 4-63) and Article VII (lodging tax as codified); Chapter 6, Article I (6-2, 6-3: whether leasing a home for 30 days or more needs a business license); Chapter 7 (dogs 7-131 to 7-160 and the wildlife protection article 7-165 to 7-173, with the Wildlife Protection Guidelines; any nuisance and weed sections); Chapter 10 (10-21, noise); Chapter 11 (any sidewalk snow removal section); Chapter 13, Article II (as codified); Chapter 16 (16-4, 16-203, 16-266, 16-268, Article XXIII 16-487 to 16-493); Chapter 18, Article IV (18-61 to 18-67, wood stoves and fireplaces); the code's currency date.
 - **Depends on it:** closing the cited sections in rows edu-sales-lodging-tax-basalt, edu-short-term-rental-basalt, edu-household-rooms-basalt, edu-wildlife-trash-basalt, edu-dogs-basalt, edu-sidewalk-snow-basalt; possible new rows (wood stoves and fireplaces, noise, weeds). The rows can go through check rounds meanwhile.
 
+## 93. [Local law] Vail town's site refuses the shell (Akamai), 2026-12-18
+- **The block:** www.vailgov.com answered HTTP 301 to www.vail.gov, and www.vail.gov answered the first request (the home page) with an Akamai "Access Denied" (HTTP 403), as Edgewater's site did (item 66). The host was stopped at once; nothing was worked around and Chrome wasn't tried. The address came from Eagle County's saved Code Enforcement page.
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's lists give leads only: the rates workbook lists Vail as self-collected (city 4.5 percent, total 9.4), and DR 1003 lists a 1.40% Vail local marketing district.
+- **Asks, either of:**
+  - Let Claude read www.vail.gov in your Chrome, one page at a time (`/chrome`). Start with the Home Rule Charter, where the Town Code is published, the sales and lodging tax pages (including any short-term rental or housing tax), short-term rental and business licensing, the Vail Local Housing Authority's deed-restriction rules, and the 2026 ordinances.
+  - Or download those files into `~/local-corpus-build/CO/vail/raw/`.
+- **Recommendation:** try Chrome on one page first, in the same session as Edgewater (item 66), since whether Chrome gets past Akamai is still untested. If the Town Code is on Municode, Claude Code reads the chapters in your local Chrome (item 78 update).
+- **Depends on it:** all of the Town of Vail. Eagle County's rows cover unincorporated land only, except its septic row (OWTS 2.D.1 reaches every town in the county).
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
