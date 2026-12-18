@@ -871,6 +871,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** nothing for you if the local Chrome route that read Castle Rock's and Woodland Park's codes on Municode keeps working: a later session reads these chapters there. The 10 rows rest on the town's own sources, so they can close on them if the checkers agree.
 - **Depends on it:** the lodging tax's own exemptions, the utility code's own words on owner responsibility and any lien, the general penalty amounts, and any household, occupancy, ADU, noise, weed, nuisance, animal or parking rule.
 
+## 90. [Local law] Conejos County's website address isn't in any official source saved so far (2026-12-18)
+- **What's stuck:** the routine takes a county's site address only from an official page already saved, never a guess. No saved page links Conejos County's website: court research's Conejos pages link only the Judicial Branch's site, and Alamosa County's pages name Conejos County in text only. So no request was made, and nothing was worked around.
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's lists give leads only: DR 1003 (July 2026) lists a 2 percent Conejos County lodging tax within the county limits, and the state's rate table shows unincorporated Conejos County at 4.9 percent (state 2.9, county 2).
+- **Asks, either of:**
+  - Let Claude find the county's official site in your Chrome (`/chrome`) and read it one page at a time. Start with where the county posts its land use or zoning regulations, then: the lodging tax resolution or ballot question; resolutions and ordinances on dogs, nuisances and junk, weeds, open burning and fire restrictions; building permits and the building code adoption; septic (OWTS) rules; roads and snow; trash; fee schedules; and the Board's 2026 minutes.
+  - Or download those files into `~/local-corpus-build/CO/conejos-county/raw/`.
+- **Recommendation:** do it in the same Chrome session as the state-hosted counties (items 48, 83, 88); if the site turns out to be on Colorado's state platform (*.colorado.gov), the shell would be refused there anyway. If the land use regulations are on Municode, Claude Code reads them in your local Chrome (item 78 update).
+- **Depends on it:** all of Conejos County (unincorporated).
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
