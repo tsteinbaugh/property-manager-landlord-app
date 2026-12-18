@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { CardFrame } from "./PageSections";
 import { NewNoticeForm, SentNotice } from "./FormalNoticesCard";
 import { EmergencyForm, Visit, VisitForm, blank } from "./VisitsCard";
+import LegalNoticeForm from "./LegalNoticeForm";
 
 // The lease page's Notices section (Taylor, 2026-12-14): "Notices sent" and
 // "Visits" in one place. Three cards:
@@ -17,6 +18,9 @@ import { EmergencyForm, Visit, VisitForm, blank } from "./VisitsCard";
 const smallButton = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50";
 const input = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm";
 const ENTRY = { INTENT: "__intent_to_enter", EMERGENCY: "__emergency_entry" };
+// The court's eviction notices (Legal Tracker, 2026-12-17).
+const COURT = "__court_notice";
+const TONE = { todo: "text-amber-800", act: "text-red-700", wait: "text-stone-700", done: "text-stone-500" };
 
 export default function LeaseNotices({ lease }) {
   const api = useApi();
@@ -24,6 +28,7 @@ export default function LeaseNotices({ lease }) {
   const visitsBase = `/api/leases/${lease.id}/visits`;
   const [notices, setNotices] = useState(null);
   const [visitData, setVisitData] = useState(null);
+  const [legal, setLegal] = useState(null);
   const [kind, setKind] = useState("");
   const [initial, setInitial] = useState({});
   const [error, setError] = useState(null);
@@ -35,10 +40,11 @@ export default function LeaseNotices({ lease }) {
 
   const loadNotices = () => api.get(noticesBase).then(setNotices);
   useEffect(() => {
-    Promise.all([api.get(noticesBase), api.get(visitsBase)])
-      .then(([n, v]) => {
+    Promise.all([api.get(noticesBase), api.get(visitsBase), api.get(`/api/leases/${lease.id}/legal-notices`).catch(() => null)])
+      .then(([n, v, lg]) => {
         setNotices(n);
         setVisitData(v);
+        setLegal(lg);
         // "Send the notice" on a reminder: open that notice, filled in.
         if (asked && n.kinds.some((k) => k.key === asked)) {
           setKind(asked);
@@ -87,7 +93,12 @@ export default function LeaseNotices({ lease }) {
   ].sort((a, b) => b.at - a.at);
   const showLog = logOpen || Boolean(justSaved && entries.some((e) => e.visit?.id === justSaved));
 
-  const kinds = [...notices.kinds, { key: ENTRY.INTENT, label: "Notice of intent to enter" }, { key: ENTRY.EMERGENCY, label: "Notice of an emergency entry" }];
+  const kinds = [
+    ...notices.kinds,
+    { key: ENTRY.INTENT, label: "Notice of intent to enter" },
+    { key: ENTRY.EMERGENCY, label: "Notice of an emergency entry" },
+    ...(legal?.offered ? [{ key: COURT, label: "Eviction notice (the court's form): unpaid rent, a broken lease term, conduct" }] : []),
+  ];
   const saved = (visits, visit) => {
     visitsChanged(visits);
     start("");
@@ -108,7 +119,8 @@ export default function LeaseNotices({ lease }) {
         </select>
         {kind === ENTRY.INTENT && <VisitForm key={JSON.stringify(initial)} ctx={ctx} initial={initial} onCancel={() => start("")} onSaved={saved} />}
         {kind === ENTRY.EMERGENCY && <EmergencyForm ctx={ctx} onCancel={() => start("")} onSaved={saved} />}
-        {kind && !Object.values(ENTRY).includes(kind) && (
+        {kind === COURT && <LegalNoticeForm api={api} lease={lease} data={legal} onCancel={() => start("")} />}
+        {kind && !Object.values(ENTRY).includes(kind) && kind !== COURT && (
           <NewNoticeForm
             key={`${kind}:${JSON.stringify(initial)}`}
             api={api}
@@ -125,6 +137,21 @@ export default function LeaseNotices({ lease }) {
           />
         )}
       </CardFrame>
+
+      {legal?.issues?.length > 0 && (
+        <CardFrame id="legal-issues" title="Legal issues" alwaysEditable note="Each violation is tracked on its own. All of them are on the Legal page.">
+          <ul className="divide-y divide-stone-100">
+            {legal.issues.map((i) => (
+              <li key={i.id} className="py-2">
+                <Link to={`/legal/${i.id}`} className="font-medium text-emerald-800 hover:underline">
+                  {i.title}
+                </Link>
+                <p className={TONE[i.tone] || "text-stone-700"}>{i.line}</p>
+              </li>
+            ))}
+          </ul>
+        </CardFrame>
+      )}
 
       <CardFrame id="visits" title="Upcoming visits" alwaysEditable>
         {!upcoming.length ? (

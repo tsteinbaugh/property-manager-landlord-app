@@ -145,6 +145,10 @@ async function draftReceipt(loaded, { balance = true, receivedBy, receiverTitle,
     if (deposit.storageMethod) facts.push(["Deposit held at", deposit.storageMethod]);
     notes.push("Note any conditions in the home that need repair or correction on this receipt, or give them to the landlord in writing within 5 days of moving in.");
   }
+  // While a delivered Notice to Terminate Tenancy is open, every receipt
+  // reserves the landlord's rights (Legal Tracker, Taylor, 2026-12-17).
+  const reservation = await require("./legalNotices").reservationNote(lease.id, { amount, paidOn, appliedTo: covered(loaded, rows).map(([l]) => l).join(", ") || null });
+  if (reservation) notes.push(reservation);
   const text = {
     title: "Receipt for Payment",
     facts,

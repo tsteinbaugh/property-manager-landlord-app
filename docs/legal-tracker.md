@@ -49,6 +49,14 @@
 **Questions for Taylor**
 2. "Tenant paid or fixed it": when Rent Tracker shows the rent paid in full, ask "Close this issue?" rather than closing it automatically. Recommended.
 
+## Built: phase 1 (2026-12-17)
+
+Code: `backend/src/lib/legalNotices.js`, `backend/src/routes/legalNotices.routes.js` (tests in `legalNotices.routes.test.js`), `frontend/src/components/LegalNoticeForm.jsx`, `frontend/src/pages/LegalIssuePage.jsx`, `frontend/src/pages/LegalPage.jsx`. Tables `LegalIssue`, `LegalNotice`, `LegalNoticeIssue`, `NoticeAttempt`; `Property.caresActCovered` (YES, NO, UNSURE; the county stays in the property's answers). The court's forms ship in `backend/assets/court-forms/CO/` (JDF 99 A R: Sept. 4, 2025; JDF 99 B R: May 1, 2025; SHA-256 in `FORMS`).
+
+- Lease page → Notices → New notice → "Eviction notice (the court's form)": check the reasons (rent prefilled from Rent Tracker, rent only; any clause on the signed lease or property rule, or something else; conduct; serious violation), the questions (CARES, employer housing, English, victim-survivor, county, signer, planned delivery day), then a live preview of each notice with its move-out date and why. An earlier delivered 99 A for the same term (same property, a shared tenant) offers the 99 B or another chance; a 99 B with other reasons asks "Notice to Terminate only" or "Both".
+- Time: 10 days; 5 only for a rent-only demand on a lease with `exempt-residential-agreement-notice-co` (the clause shortens only the rent demand); 3 when the landlord says it's employer housing; 30 unless the property is answered No for the CARES Act. Counted from the planned day plus one; 11:59 PM.
+- The issue page (`/legal/:id`): top card with the status line and the earliest safe day to file (the day after the printed move-out date, on a day the county court is open, from `court-cards-CO.json`); Steps, Violation (the clause's signed wording), Notice and delivery (print the court's PDF, edit until the first try, the delivery log, start a new notice with a later date, cancel), Money (rent only), Your court, History. Closing one issue leaves the others open.
+- Receipts carry the reservation of rights while a delivered 99 B has an open issue. "Needs attention": deliver the notice once its day comes, try again, and "time ran out: you can file from".
 ## The test
 Three cases walked through the Colorado rows, each step needing a fact the app could act on. Dates are examples.
 

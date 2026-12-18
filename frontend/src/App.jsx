@@ -21,6 +21,8 @@ import PropertyLedgerPage from "./pages/PropertyLedgerPage";
 import MaintenancePage from "./pages/MaintenancePage";
 import ClauseLibraryPage from "./pages/ClauseLibraryPage";
 import EducationGuidePage from "./pages/EducationGuidePage";
+import LegalPage from "./pages/LegalPage";
+import LegalIssuePage from "./pages/LegalIssuePage";
 import JoinPage from "./portal/JoinPage";
 import PortalHomePage from "./portal/PortalHomePage";
 import RentalPage from "./portal/RentalPage";
@@ -110,6 +112,8 @@ export default function App() {
         <Route path="finances" element={<FinancesPage />} />
         <Route path="finances/:id" element={<PropertyLedgerPage />} />
         <Route path="maintenance" element={<MaintenancePage />} />
+        <Route path="legal" element={<LegalPage />} />
+        <Route path="legal/:id" element={<LegalIssuePage />} />
         <Route path="vendors/:id" element={<VendorDetailPage />} />
         {/* The notifications outbox, development only (2026-12-11). */}
         {import.meta.env.DEV && <Route path="dev/outbox" element={<DevOutboxPage />} />}

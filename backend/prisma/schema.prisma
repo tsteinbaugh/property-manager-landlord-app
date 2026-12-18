@@ -119,6 +119,10 @@ model Property {
   city     String
   state    String // drives legal notice-period rules in v2
   zip      String
+  // Is it covered by the federal CARES Act (a federally backed mortgage, a
+  // federal housing program or a voucher)? YES, NO or UNSURE; blank until
+  // answered (Legal Tracker, Taylor, 2026-12-17). UNSURE counts as covered.
+  caresActCovered String?
 
   // Archiving (2026-08-21) — properties are never hard-deleted (memory
   // project_property_archiving_not_delete). Archived + archivedAt mirrors the
@@ -235,6 +239,7 @@ model Property {
   entryCodes           PropertyEntryCode[]
   portalLinks          PortalLink[]
   visits               Visit[]
+  legalIssues          LegalIssue[]
 
   @@index([userId])
   @@index([entityId])
@@ -533,6 +538,8 @@ model Lease {
   paymentReceipts PaymentReceipt[]
   voidedDeposits  VoidedDeposit[]
   visits          Visit[]
+  legalIssues     LegalIssue[]
+  legalNotices    LegalNotice[]
 
   @@index([userId])
   @@index([propertyId])
@@ -2719,4 +2726,103 @@ model VoidedDeposit {
   lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
 
   @@index([leaseId])
+}
+
+// Legal Tracker, phase 1 (docs/legal-tracker.md, Taylor, 2026-12-17;
+// lib/legalNotices.js). Each violation is its own issue; it becomes a case
+// once filed (phase 2). One court-form notice can serve several issues.
+model LegalIssue {
+  id          String    @id @default(cuid())
+  userId      String
+  propertyId  String
+  leaseId     String
+  // UNPAID_RENT, LEASE_TERM, CONDUCT, SUBSTANTIAL.
+  kind        String
+  // A lease term: its title as picked (a clause, a property rule or the
+  // landlord's own words), and the clause it came from when there is one.
+  term        String?
+  termKey     String?
+  // What happened, in the landlord's words (it goes on the notice).
+  description String?
+  // OPEN or CLOSED; closedHow PAID, FIXED, MOVED_OUT or DROPPED.
+  status      String    @default("OPEN")
+  closedHow   String?
+  closedNote  String?
+  closedAt    DateTime?
+  // A repeat violation: the earlier issue for the same term.
+  repeatOfId  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  property Property           @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  lease    Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  notices  LegalNoticeIssue[]
+
+  @@index([userId])
+  @@index([leaseId])
+}
+
+// A court-form notice (Colorado's JDF 99 A or 99 B), filled in by the app
+// from `answers` on the form version it was made on. Editable and reprintable
+// until the first delivery try is logged (lockedAt), then fixed for good.
+model LegalNotice {
+  id            String    @id @default(cuid())
+  userId        String
+  leaseId       String
+  // JDF_99A or JDF_99B; formVersion is the form's revision date.
+  form          String
+  formVersion   String
+  answers       Json      @default("{}")
+  // The day the landlord plans to deliver it; the move-out date the form states.
+  plannedOn     DateTime  @db.Date
+  moveOutOn     DateTime  @db.Date
+  printedAt     DateTime?
+  lockedAt      DateTime?
+  // The day it was delivered, and how (PERSONAL or POSTING), from the attempts.
+  servedOn      DateTime? @db.Date
+  serviceMethod String?
+  // A victim-survivor tenant posted on: the day it was also mailed.
+  mailedOn      DateTime? @db.Date
+  cancelledAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  lease    Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  issues   LegalNoticeIssue[]
+  attempts NoticeAttempt[]
+
+  @@index([userId])
+  @@index([leaseId])
+}
+
+// Which issues a notice covers, and on what ground (RENT, TERM, CONDUCT,
+// REPEAT, SUBSTANTIAL).
+model LegalNoticeIssue {
+  id       String @id @default(cuid())
+  noticeId String
+  issueId  String
+  ground   String
+
+  notice LegalNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  issue  LegalIssue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@unique([noticeId, issueId])
+  @@index([issueId])
+}
+
+// One try at delivering a notice: when, and what happened (HANDED,
+// LEFT_WITH_RESIDENT, NO_ONE_HOME, POSTED). Kept as logged.
+model NoticeAttempt {
+  id        String   @id @default(cuid())
+  noticeId  String
+  at        DateTime
+  outcome   String
+  // Who took it (LEFT_WITH_RESIDENT), and anything else.
+  person    String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  notice LegalNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@index([noticeId])
 }

@@ -471,7 +471,7 @@ async function lastMonthInterestItems(userId, today) {
 // Everything for a landlord today, hidden ones included (they only notify).
 async function allReminders(userId, today = ymd(new Date())) {
   const done = await doneKeys(userId);
-  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today), visitItems(userId, today), lastMonthInterestItems(userId, today), receiptItems(userId, today)]);
+  const groups = await Promise.all([leaseEndingItems(userId, today), rentItems(userId, today), depositItems(userId), inspectionWindowItems(userId, today), recordItems(userId, today), maintenanceItems(userId, today), visitItems(userId, today), lastMonthInterestItems(userId, today), receiptItems(userId, today), require("./legalNotices").legalReminders(userId, today)]);
   return groups.flat().filter((it) => !done.has(it.key));
 }
 

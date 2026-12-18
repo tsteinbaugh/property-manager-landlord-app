@@ -159,4 +159,8 @@ function stepTimeline(state, stepId, from, facts = {}, court = {}) {
   return { ...out, earliest: after(rule.days) };
 }
 
-module.exports = { hasCourtTimeline, noticeTimeline, stepTimeline };
+// The first day a case can be filed after a day (a notice's printed move-out
+// date, say), at a court with these hours.
+const fileAfter = (state, day, court = {}) => fmt(filingDay(state, add(parse(day), 1), { ...court, cautious: true }));
+
+module.exports = { hasCourtTimeline, noticeTimeline, stepTimeline, fileAfter };
