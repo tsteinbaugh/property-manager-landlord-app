@@ -880,6 +880,11 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** do it in the same Chrome session as the state-hosted counties (items 48, 83, 88); if the site turns out to be on Colorado's state platform (*.colorado.gov), the shell would be refused there anyway. If the land use regulations are on Municode, Claude Code reads them in your local Chrome (item 78 update).
 - **Depends on it:** all of Conejos County (unincorporated).
 
+## 91. [Local law] Buena Vista town's code is on Municode (2026-12-18)
+- **What's stuck:** the town's site (buenavistaco.gov) was read by the shell with no refusal, and 10 rows are drafted from its pages, forms, fee schedule and posted ordinances; the Buena Vista Municipal Code itself is on Municode (library.municode.com/co/buena_vista), which refuses the shell, so the rows cite several sections only as the town's pages or forms quote them.
+- **Recommendation:** read these in Taylor's local Chrome (Claude in Chrome, one page at a time, as for Castle Rock, Monument and Woodland Park): section 1-72 (general penalty) and 2-99, 2-100 (penalty assessments); Chapter 4 (taxes: any lodging tax); Chapter 6, Article II (business licenses: whether leasing a home needs one) and Article VII (6-121 to 6-130, short-term rentals as codified); Chapter 7 (7-2 nuisances, 7-14 or 7-56 snow, 7-15 trash, 7-73 weeds, 7-125 to 7-134 dogs, the noise article, 7-201 and 7-202 camping; the RVs and Camping page links nodeId=1009014); Chapter 8 (8-42 to 8-44 parking and RV storage); Chapter 13 (13-83, 13-103 water billing, shut-off, any lien); Chapter 16 (16.07.7.2 'household living', accessory dwelling unit standards 16.03.3.3.4.A, Table 3.1); the code's currency date.
+- **Depends on it:** closing the cited sections in rows edu-sales-tax-buena-vista, edu-town-water-buena-vista, edu-sidewalk-snow-buena-vista, edu-dogs-animals-buena-vista, edu-rv-camping-buena-vista, edu-code-enforcement-buena-vista; possible new rows (noise, ADUs, weeds, trash). The rows can go through check rounds meanwhile.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
