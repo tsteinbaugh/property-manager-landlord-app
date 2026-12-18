@@ -41,6 +41,7 @@
 - **JDF 99 B, Notice to Terminate Tenancy** (R: May 1, 2025): a repeat violation (10 days, 30 at a CARES Act property, with the date the earlier 99 A was served), a substantial violation (3 days; the form says one try in person is enough before posting), or a lease not renewed.
 - **JDF 99 C, Notice of No-Fault Eviction.**
 - Each has a Service section filled in after delivery (date served, method, failed tries, signature), which is the delivery log; the completed notice is attached to the complaint (JDF 101). Each must be in the tenant's primary language; the court publishes 99 A and 99 B in English and 11 other languages. The forms are an optional resource (a notice with what C.R.S. 13-40-106 requires is enough), but the app uses them.
+- **One notice, several reasons; each reason tracked on its own (Taylor, 2026-12-17).** A 99 A can list several reasons (unpaid rent, one or more lease terms, disturbing conduct); the issue follows that notice. Each reason is recorded separately, so a later 99 B repeat notice for any one of them (say pets, after a 99 A for pets and disturbance) finds that earlier line and fills in the date it was served; nothing blocks. A repeat or serious-violation 99 B goes on its own form, and any other reasons go on a separate 99 A. A repeat notice opens a new issue linked to the earlier one.
 - So the app fills in the court's own form, watched for new versions like the shipped "Give the tenant" documents; the questions come from the form's sections.
 
 **Questions for Taylor**
