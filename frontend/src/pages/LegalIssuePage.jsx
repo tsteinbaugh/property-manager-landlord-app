@@ -288,6 +288,21 @@ function NoticeCard({ n, act, api }) {
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
   const [redo, setRedo] = useState(null);
+  // What the last "Send notification" did, shown until the page changes.
+  const [sentNow, setSentNow] = useState(null);
+  const [sending, setSending] = useState(false);
+  const notify = () =>
+    act(async () => {
+      setSending(true);
+      try {
+        const out = await api.post(`/api/legal-notices/${n.id}/send-copy`);
+        const s = out.sent || {};
+        const done = [["e-mailed", s.emailed], ["texted", s.texted], ["notified in their portal", s.portal]].filter(([, x]) => x?.length).map(([how, x]) => `${how} ${x.join(", ")}`);
+        setSentNow({ ok: done.length > 0, text: done.length ? `Sent: ${done.join("; ")}.` : "Nothing was sent: no tenant has an e-mail, a phone that takes texts, or the portal." });
+      } finally {
+        setSending(false);
+      }
+    });
   const delivered = Boolean(n.servedOn);
   const attempted = n.attempts.length > 0;
   const misses = n.attempts.filter((a) => a.outcome === "NO_ONE_HOME").length;
@@ -377,6 +392,7 @@ function NoticeCard({ n, act, api }) {
           {delivered && <p className="text-xs text-stone-500">The as-delivered copy has the "Date Served" part filled in, with how it was served; sign it there for the court file.</p>}
           {delivered && !n.cancelledAt && (
             <div className="space-y-1 rounded-lg border border-stone-200 bg-stone-50 p-3">
+              {sentNow && <p className={`rounded border px-2 py-1 font-medium ${sentNow.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-900"}`}>{sentNow.text}</p>}
               {n.answers?.copySentAt ? (
                 <>
                   <p>Tenants notified {new Date(n.answers.copySentAt).toLocaleString("en-US", { timeZone: "America/Denver", dateStyle: "long", timeStyle: "short" })}. The copy is in the lease page's Notices log.</p>
@@ -395,8 +411,8 @@ function NoticeCard({ n, act, api }) {
                   {n.answers.copySentTo?.none?.length > 0 && (
                     <>
                       <p className="text-stone-600">Add an e-mail or a phone that takes texts on their tenant page, then send it to them.</p>
-                      <button type="button" className={small} onClick={() => act(() => api.post(`/api/legal-notices/${n.id}/send-copy`))}>
-                        Send to tenants not reached
+                      <button type="button" className={small} disabled={sending} onClick={notify}>
+                        {sending ? "Sending..." : "Send to tenants not reached"}
                       </button>
                     </>
                   )}
@@ -404,8 +420,8 @@ function NoticeCard({ n, act, api }) {
               ) : (
                 <>
                   <p>Let the tenants know: an e-mail with a copy, a text and a portal notification, to each tenant you have them for. The paper you delivered is still the notice.</p>
-                  <button type="button" className={small} onClick={() => act(() => api.post(`/api/legal-notices/${n.id}/send-copy`))}>
-                    Send notification to tenants
+                  <button type="button" className={small} disabled={sending} onClick={notify}>
+                    {sending ? "Sending..." : "Send notification to tenants"}
                   </button>
                 </>
               )}
