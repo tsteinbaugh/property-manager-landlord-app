@@ -3,6 +3,7 @@
 //   /api/legal-notices/:id                one notice: edit until delivered, print, log attempts, cancel, start over
 //   /api/legal-issues                     the Legal page and each issue's page
 const crypto = require("crypto");
+const { sendEmail } = require("../lib/mailer");
 const { STATE_NAMES } = require("../lib/clauseVariables");
 const express = require("express");
 const prisma = require("../lib/prisma");
@@ -133,6 +134,15 @@ function createLegalNoticesRoutes({ r2 = defaultR2 } = {}) {
     const a = n.attempts.find((x) => x.id === req.params.attemptId);
     if (!a) return res.status(404).json({ error: "Attempt not found" });
     res.json(await Promise.all((a.photoKeys || []).map(async (key, i) => ({ key, url: await r2.getDownloadUrl(key, `Attempt photo ${i + 1}${key.slice(key.lastIndexOf("."))}`) }))));
+  });
+
+  // E-mail a copy to the tenants and put it in their portal, once delivered.
+  router.post("/:id/send-copy", async (req, res) => {
+    const n = await load(req, res);
+    if (!n) return;
+    const out = await L.sendCopy(n, { userId: req.currentUser.id, r2, sendEmail });
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await reply(res, n.id, 201, { sent: out });
   });
 
   router.post("/:id/cancel", async (req, res) => {

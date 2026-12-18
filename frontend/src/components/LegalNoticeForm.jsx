@@ -272,7 +272,7 @@ export default function LegalNoticeForm({ api, lease, data, onCancel }) {
             The day you'll deliver it
             <input type="date" value={answers.plannedOn} onChange={(e) => set("plannedOn", e.target.value)} className={`${input} mt-1 block`} />
             <span className="mt-1 block text-xs text-stone-500">
-              The law counts the tenant's time from the day the notice is handed over or posted, and the move-out date has to be on the paper before then, so the app counts it from this day. If no one's home, you pick the next attempt's day and print a new copy with a later move-out date. The form's "Date served" part is for you, after delivery: the app fills it in once you log the delivery.
+              The law counts the tenant's time from the day the notice is handed over or posted, and the move-out date has to be on the paper before then, so the app counts it from this day. If no one's home, you pick the next attempt's day and print a new copy with a later move-out date. The form's "Date Served" is filled in with this day too; how it was served is filled in once you log the delivery.
             </span>
           </label>
         </div>

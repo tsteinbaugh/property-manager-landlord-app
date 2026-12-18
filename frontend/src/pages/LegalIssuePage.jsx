@@ -371,10 +371,26 @@ function NoticeCard({ n, act, api }) {
           </div>
           {!delivered && (
             <p className="text-xs text-stone-500">
-              Sign and date it by hand before delivering. The form's "Date served" part stays blank on this copy: once you log the delivery, the app fills it in and you print it again as delivered, for the court file. You can edit it until it's delivered.
+              Sign and date it by hand before delivering. Its "Date Served" is {longDay(n.plannedOn)}, so deliver it that day. Once you log the delivery, print it again as delivered (with how it was served) for the court file. You can edit it until it's delivered.
             </p>
           )}
-          {delivered && <p className="text-xs text-stone-500">The as-delivered copy has the "Date served" part filled in; sign it there for the court file.</p>}
+          {delivered && <p className="text-xs text-stone-500">The as-delivered copy has the "Date Served" part filled in, with how it was served; sign it there for the court file.</p>}
+          {delivered && !n.cancelledAt && (
+            <div className="space-y-1 rounded-lg border border-stone-200 bg-stone-50 p-3">
+              {n.answers?.copySentAt ? (
+                <p>
+                  A copy was e-mailed to the tenants and put in their portal on {new Date(n.answers.copySentAt).toLocaleString("en-US", { timeZone: "America/Denver", dateStyle: "long", timeStyle: "short" })}. It's in the lease page's Notices log.
+                </p>
+              ) : (
+                <>
+                  <p>E-mail a copy to the tenants and put it in their portal. It's a courtesy copy for their records: the paper you delivered is the notice.</p>
+                  <button type="button" className={small} onClick={() => act(() => api.post(`/api/legal-notices/${n.id}/send-copy`))}>
+                    E-mail a copy to the tenants
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {editing && (
             <EditNotice
               n={n}
@@ -527,12 +543,17 @@ function AttemptForm({ n, onCancel, onSave }) {
       </label>
       <div>
         <p className="text-stone-700">What happened</p>
-        {OUTCOME_OPTIONS.map(([v, label]) => (
-          <label key={v} className="flex items-center gap-2">
-            <input type="radio" checked={outcome === v} onChange={() => setOutcome(v)} className="h-4 w-4" />
-            {label}
-          </label>
-        ))}
+        {OUTCOME_OPTIONS.map(([v, label]) => {
+          // Posting only after the attempts the law requires (Taylor, 2026-12-17).
+          const off = v === "POSTED" && !n.delivery.canPost;
+          return (
+            <label key={v} className={`flex items-center gap-2 ${off ? "text-stone-400" : ""}`}>
+              <input type="radio" disabled={off} checked={outcome === v} onChange={() => setOutcome(v)} className="h-4 w-4" />
+              {label}
+              {off && ` (after ${n.delivery.needed === 1 ? "an attempt" : `${n.delivery.needed} attempts on separate days`} with no one home)`}
+            </label>
+          );
+        })}
       </div>
       {outcome === "HANDED" && n.tenants.length > 1 && (
         <div>
@@ -582,7 +603,7 @@ function AttemptForm({ n, onCancel, onSave }) {
         </p>
       )}
       {delivers && at.slice(0, 10) < n.plannedOn && <p className="text-stone-600">The copy you have was printed for {longDay(n.plannedOn)}. Delivering it earlier is fine: the tenant gets a little more time than the law requires.</p>}
-      {delivers && <p className="text-amber-800">Logging the delivery fixes the notice for good, and fills in the form's "Date served" part.</p>}
+      {delivers && <p className="text-amber-800">Logging the delivery fixes the notice for good, and fills in how it was served.</p>}
       {outcome === "NO_ONE_HOME" && <p className="text-stone-600">After you save, pick the day of your next attempt and print a new copy for it.</p>}
       <div className="flex gap-2">
         <button type="button" disabled={!ready} className={primaryButton} onClick={() => onSave({ at, outcome, tenantId: outcome === "HANDED" ? tenantId : undefined, person: outcome === "LEFT_WITH_RESIDENT" ? person : undefined, note, mailedOn: mailedOn || undefined }, outcome === "POSTED" ? photos : [])}>

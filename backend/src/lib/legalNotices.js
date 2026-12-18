@@ -441,6 +441,16 @@ async function updateNotice(notice, body, today) {
   return {};
 }
 
+// How many attempts on separate days with no one home allow posting (C.R.S.
+// 13-40-108): two, three for a victim-survivor, one for a serious violation
+// (its own rule); and the days so far, up to a day.
+function postingRule(notice, upTo = null) {
+  const serious = notice.form === "JDF_99B" && (notice.answers?.reasons || []).some((r) => r.kind === "SUBSTANTIAL");
+  const needed = serious ? 1 : notice.answers?.victimSurvivor === true ? 3 : 2;
+  const misses = [...new Set((notice.attempts || []).filter((a) => a.outcome === "NO_ONE_HOME").map((a) => ymd(a.at)))].filter((d) => !upTo || d <= upTo);
+  return { needed, misses, canPost: misses.length >= needed };
+}
+
 // Log a delivery attempt. A delivery (handed over, left with someone who lives
 // there, or posted) fixes the notice for good. Handed: which tenant. Left with
 // someone: their name. Photos are added after (the notice on the door).
@@ -459,6 +469,11 @@ async function addAttempt(notice, body) {
   if (body.outcome === "LEFT_WITH_RESIDENT" && !person) return { status: 400, error: "Give the name of the person it was left with." };
   const at = new Date(`${body.at}:00Z`);
   const day = body.at.slice(0, 10);
+  // Posting isn't delivery until the attempts the law requires (Taylor, 2026-12-17).
+  if (body.outcome === "POSTED") {
+    const rule = postingRule(notice, day);
+    if (!rule.canPost) return { status: 400, error: `It can be posted on the door only after ${rule.needed === 1 ? "an attempt" : `${rule.needed} attempts on separate days`} with no one home (${rule.misses.length} so far). Try again in person on another day.` };
+  }
   const data = {};
   if (DELIVERED.includes(body.outcome)) {
     data.lockedAt = new Date();
@@ -525,7 +540,7 @@ function deliveryView(notice) {
       warnings.push(`It was delivered ${longDay(notice.servedOn)}, so the move-out date it states (${longDay(notice.moveOutOn)}) is too early: the law gives the tenant until ${longDay(needs)}. Start a new notice with a later date.`);
     }
   }
-  return { needed, misses, next, needsDay, warnings, late };
+  return { needed, misses, next, needsDay, canPost: misses.length >= needed, warnings, late };
 }
 
 // The issue's state in words, and the earliest safe day to file.
@@ -664,13 +679,44 @@ async function redoNotice(notice, body) {
     for (const l of notice.issues) await tx.legalIssue.update({ where: { id: l.issueId }, data: { status: "OPEN", closedHow: null, closedAt: null, closedNote: null } });
     return tx.legalNotice.create({
       data: {
-        userId: notice.userId, leaseId: notice.leaseId, form: notice.form, formVersion: FORMS[notice.form].version, answers: { ...notice.answers, printedFor: undefined },
+        userId: notice.userId, leaseId: notice.leaseId, form: notice.form, formVersion: FORMS[notice.form].version, answers: { ...notice.answers, printedFor: undefined, copySentId: undefined, copySentAt: undefined },
         plannedOn: new Date(`${body.plannedOn}T00:00:00Z`), moveOutOn: new Date(`${t.moveOutOn}T00:00:00Z`),
         issues: { create: notice.issues.map((l) => ({ issueId: l.issueId, ground: l.ground })) },
       },
     });
   });
   return { noticeId: made.id };
+}
+
+// E-mail a copy of a delivered notice to the tenants and put it in their
+// portal (Taylor, 2026-12-17), through the formal notices' path: listed in the
+// lease's Notices log with the paper delivery recorded. A courtesy copy:
+// the paper delivery is the notice (C.R.S. 13-40-108). Once per notice.
+async function sendCopy(notice, { userId, r2, sendEmail }) {
+  if (!notice.servedOn) return { status: 409, error: "Send a copy once the notice is delivered." };
+  if (notice.cancelledAt) return { status: 409, error: "This notice was cancelled." };
+  if (notice.answers?.copySentId) return { status: 409, error: "A copy was already sent." };
+  const { sendNotice } = require("./formalNotices");
+  const lease = notice.lease;
+  const f = FORMS[notice.form];
+  const posted = notice.serviceMethod === "POSTING";
+  const title = `${f.name} (${f.number})`;
+  const tenants = tenantsOf(lease);
+  const text = {
+    title,
+    to: `To: ${tenants.map(fullName).join(", ")}`,
+    paragraphs: [
+      `This notice was delivered to your home on paper on ${longDay(notice.servedOn)} (${posted ? "posted on the door" : "handed over in person"}). This e-mail is a copy for your records; the paper notice is the one that counts.`,
+      `It asks you to fix the problem or move out by ${longDay(notice.moveOutOn)} at 11:59 PM. Read the attached notice for what it says and your rights.`,
+    ],
+    lines: [],
+  };
+  const pdfBuffer = await fillForm(notice);
+  const deliveries = tenants.map((t) => ({ tenantId: t.id, name: fullName(t), email: t.email || null, emailCounts: false, paperNeeded: true, why: "A copy; the notice was delivered on paper." }));
+  const sent = await sendNotice({ lease, userId, kind: "LEASE_VIOLATION_COPY", text, fields: { legalNoticeId: notice.id }, pdfBuffer, deliveries, r2, sendEmail });
+  await prisma.noticeDelivery.updateMany({ where: { sentNoticeId: sent.id }, data: { paperMethod: posted ? "POSTED" : "HAND", paperOn: notice.servedOn, paperAt: new Date() } });
+  await prisma.legalNotice.update({ where: { id: notice.id }, data: { answers: { ...notice.answers, copySentId: sent.id, copySentAt: new Date().toISOString() } } });
+  return { emailed: deliveries.filter((d) => d.email).map((d) => d.name), noEmail: deliveries.filter((d) => !d.email).map((d) => d.name) };
 }
 
 // ---- The court's PDF, filled in ----
@@ -696,7 +742,9 @@ async function fillForm(notice) {
   const attempts = notice.attempts || [];
   const misses = attempts.filter((x) => x.outcome === "NO_ONE_HOME").map((x) => formDay(x.at));
   const service = () => {
-    if (!notice.servedOn) return;
+    // Before delivery, Date Served is the day this copy is printed for
+    // (Taylor, 2026-12-17); the method and failed attempts wait for the log.
+    if (!notice.servedOn) return text("7.1", formDay(notice.plannedOn));
     text("7.1", formDay(notice.servedOn));
     radio("Group6.0", notice.serviceMethod === "POSTING" ? "By Posting on the property.  Enter the date personal service was attempted in the space provided." : "By Personal Service");
     if (notice.serviceMethod === "POSTING") text("7.2", misses.join(", "));
@@ -809,6 +857,6 @@ module.exports = {
   FORMS, REASONS, ISSUE_KINDS, OUTCOMES, CLOSED_HOW, SIGNERS, SUBSTANTIAL_KINDS, LEASE_INCLUDE, ISSUE_INCLUDE,
   offeredFor, options, plan, createNotices, loadNotice, updateNotice, addAttempt, cancelNotice, redoNotice, fillForm,
   noticeView, issueDetail, listIssues, closeIssue, reservationNote, legalReminders, termsOf, ymd, longDay,
-  addPhoto, photoPrefix, PHOTO_TYPES, FORM_LANGUAGES,
+  addPhoto, photoPrefix, PHOTO_TYPES, FORM_LANGUAGES, sendCopy,
   tenantNames: (lease) => tenantsOf(lease).map(fullName).join(", "),
 };

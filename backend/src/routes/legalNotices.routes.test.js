@@ -37,6 +37,8 @@ async function resetDatabase() {
   await prisma.legalNoticeIssue.deleteMany();
   await prisma.legalNotice.deleteMany();
   await prisma.legalIssue.deleteMany();
+  await prisma.noticeDelivery.deleteMany();
+  await prisma.sentNotice.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.reminderDone.deleteMany();
   await prisma.paymentReceipt.deleteMany();
@@ -211,8 +213,9 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     expect(form.getTextField("0.2").getText()).toBe("01/14/2027");
     expect(form.getTextField("0.3").getText()).toBe("11:59");
     expect(form.getRadioGroup("Group4.0").getSelected()).toBe("PM");
-    // Service and the signature are left for after delivery.
-    expect(form.getTextField("7.1").getText()).toBeUndefined();
+    // Date Served is the day it's printed for; how it was served waits for the log.
+    expect(form.getTextField("7.1").getText()).toBe("01/04/2027");
+    expect(form.getTextField("7.2").getText()).toBeUndefined();
     expect(form.getTextField("6.1").getText()).toBeUndefined();
     // Printing doesn't fix it.
     const fresh = (await request(app).get(`/api/legal-notices/${n.id}`)).body;
@@ -285,10 +288,14 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     expect(form.getTextField("7.1").getText()).toBe("01/05/2027");
     expect(form.getTextField("7.2").getText()).toBe("01/04/2027, 01/05/2027");
 
+    // Posting before the law's attempts isn't allowed (Taylor, 2026-12-17).
     const [b] = await make({ reasons: [{ kind: "CONDUCT", description: "Noise" }] });
+    expect((await tryOn(b, "2027-01-04T17:00", "POSTED")).status).toBe(400);
     await tryOn(b, "2027-01-04T17:30", "NO_ONE_HOME");
+    expect((await request(app).get(`/api/legal-notices/${b.id}`)).body.delivery.canPost).toBe(false);
     const early = await tryOn(b, "2027-01-04T18:00", "POSTED");
-    expect(early.body.warnings.join(" ")).toMatch(/Posting is allowed after 2 attempts on separate days/);
+    expect(early.status).toBe(400);
+    expect(early.body.error).toMatch(/only after 2 attempts on separate days with no one home \(1 so far\)/);
   });
 
   it("warns when it's delivered too late for its move-out date, and starts a new notice for the same issues", async () => {
@@ -390,6 +397,26 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     expect(await note()).toMatch(/payment of \$1,000\.00, received .*, is applied to Rent for .*\. Accepting it does not withdraw or waive the Notice to Terminate Tenancy served January 4, 2027/);
     await request(app).post(`/api/legal-issues/${n.issueIds[0]}/close`).send({ how: "MOVED_OUT" });
     expect(await note()).toBeUndefined();
+  });
+
+  it("e-mails a copy once delivered, into the portal and the lease's Notices log, once", async () => {
+    await setup();
+    const [ana] = await prisma.tenant.findMany({ where: { propertyId: property.id }, orderBy: { firstName: "asc" } });
+    await prisma.tenant.update({ where: { id: ana.id }, data: { email: "ana@example.com" } });
+    const [n] = await make({ reasons: [rent] });
+    expect((await request(app).post(`/api/legal-notices/${n.id}/send-copy`)).status).toBe(409);
+    await tryOn(n, "2027-01-04T12:00", "HANDED");
+    const sent = await request(app).post(`/api/legal-notices/${n.id}/send-copy`);
+    expect(sent.status).toBe(201);
+    expect(sent.body.sent).toEqual({ emailed: ["Ana Lopez"], noEmail: ["Ben Lopez"] });
+    expect(sent.body.answers.copySentAt).toBeTruthy();
+    const log = await prisma.sentNotice.findMany({ where: { leaseId: lease.id }, include: { deliveries: true } });
+    expect(log.map((x) => [x.kind, x.title])).toEqual([["LEASE_VIOLATION_COPY", "Demand for Compliance (JDF 99 A)"]]);
+    expect(log[0].deliveries.map((d) => [d.paperMethod, d.paperOn.toISOString().slice(0, 10)])).toEqual([["HAND", "2027-01-04"], ["HAND", "2027-01-04"]]);
+    expect(log[0].text.paragraphs[0]).toMatch(/delivered to your home on paper on .*January 4, 2027 \(handed over in person\)\. This e-mail is a copy/);
+    const mail = await prisma.delivery.findFirst({ where: { kind: "FORMAL_NOTICE", tenantId: ana.id } });
+    expect(mail).toBeTruthy();
+    expect((await request(app).post(`/api/legal-notices/${n.id}/send-copy`)).status).toBe(409);
   });
 
   it("keeps each landlord's notices to themselves", async () => {

@@ -54,6 +54,8 @@ const OTHER_KINDS = {
   // Visits (part 5, lib/visits.js): before a visit, and after an emergency entry.
   VISIT_NOTICE: { label: "Notice of a visit", title: "Notice of Intent to Enter" },
   VISIT_AFTER: { label: "Notice of an emergency entry", title: "Notice of Entry" },
+  // A copy of a lease violation notice, e-mailed after it was delivered on paper (Legal Tracker, 2026-12-17).
+  LEASE_VIOLATION_COPY: { label: "Copy of a lease violation notice", title: "Lease Violation Notice" },
 };
 const kindLabel = (k) => (KINDS[k] || OTHER_KINDS[k])?.label || k;
 
