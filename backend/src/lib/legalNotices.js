@@ -696,13 +696,17 @@ async function redoNotice(notice, body) {
 async function sendCopy(notice, { userId, r2, sendEmail }) {
   if (!notice.servedOn) return { status: 409, error: "Send a copy once the notice is delivered." };
   if (notice.cancelledAt) return { status: 409, error: "This notice was cancelled." };
-  if (notice.answers?.copySentId) return { status: 409, error: "A copy was already sent." };
+  // Once per tenant: a later send reaches only those not reached before (after
+  // the landlord adds an e-mail or phone, or the tenant joins the portal).
+  const before = notice.answers?.copySentTo;
+  const reached = new Set(before ? [...(before.emailed || []), ...(before.texted || []), ...(before.portal || [])] : []);
   const { sendNotice } = require("./formalNotices");
   const lease = notice.lease;
   const f = FORMS[notice.form];
   const posted = notice.serviceMethod === "POSTING";
   const title = `${f.name} (${f.number})`;
-  const tenants = tenantsOf(lease);
+  const tenants = tenantsOf(lease).filter((t) => !reached.has(fullName(t)));
+  if (!tenants.length) return { status: 409, error: "Every tenant was already notified." };
   const text = {
     title,
     to: `To: ${tenants.map(fullName).join(", ")}`,
@@ -731,7 +735,10 @@ async function sendCopy(notice, { userId, r2, sendEmail }) {
     portal: tenants.filter((t) => accesses.some((a) => a.tenantId === t.id)).map(fullName),
   };
   result.none = tenants.map(fullName).filter((n) => !result.emailed.includes(n) && !result.texted.includes(n) && !result.portal.includes(n));
-  await prisma.legalNotice.update({ where: { id: notice.id }, data: { answers: { ...notice.answers, copySentId: sent.id, copySentAt: new Date().toISOString(), copySentTo: result } } });
+  const merged = before
+    ? { emailed: [...(before.emailed || []), ...result.emailed], texted: [...(before.texted || []), ...result.texted], portal: [...(before.portal || []), ...result.portal], none: result.none }
+    : result;
+  await prisma.legalNotice.update({ where: { id: notice.id }, data: { answers: { ...notice.answers, copySentId: sent.id, copySentAt: new Date().toISOString(), copySentTo: merged } } });
   return result;
 }
 

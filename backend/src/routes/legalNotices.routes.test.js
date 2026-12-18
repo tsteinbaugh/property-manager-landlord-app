@@ -424,6 +424,20 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     expect((await request(app).post(`/api/legal-notices/${n.id}/send-copy`)).status).toBe(409);
   });
 
+  it("sends again only to tenants not reached, once they can be", async () => {
+    await setup();
+    const [n] = await make({ reasons: [rent] });
+    await tryOn(n, "2027-01-04T12:00", "HANDED");
+    const first = await request(app).post(`/api/legal-notices/${n.id}/send-copy`);
+    expect(first.body.sent.none).toEqual(["Ana Lopez", "Ben Lopez"]);
+    const [ana] = await prisma.tenant.findMany({ where: { propertyId: property.id }, orderBy: { firstName: "asc" } });
+    await prisma.tenant.update({ where: { id: ana.id }, data: { phone: "303-555-0100" } });
+    const again = await request(app).post(`/api/legal-notices/${n.id}/send-copy`);
+    expect(again.body.sent).toEqual({ emailed: [], texted: ["Ana Lopez"], portal: [], none: ["Ben Lopez"] });
+    expect(again.body.answers.copySentTo.texted).toEqual(["Ana Lopez"]);
+    expect(again.body.answers.copySentTo.none).toEqual(["Ben Lopez"]);
+  });
+
   it("keeps each landlord's notices to themselves", async () => {
     await setup();
     const [n] = await make({ reasons: [rent] });

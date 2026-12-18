@@ -392,6 +392,14 @@ function NoticeCard({ n, act, api }) {
                         {label}: {names.join(", ")}
                       </p>
                     ))}
+                  {n.answers.copySentTo?.none?.length > 0 && (
+                    <>
+                      <p className="text-stone-600">Add an e-mail or a phone that takes texts on their tenant page, then send it to them.</p>
+                      <button type="button" className={small} onClick={() => act(() => api.post(`/api/legal-notices/${n.id}/send-copy`))}>
+                        Send to tenants not reached
+                      </button>
+                    </>
+                  )}
                 </>
               ) : (
                 <>
