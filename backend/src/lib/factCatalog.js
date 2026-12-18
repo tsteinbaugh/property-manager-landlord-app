@@ -431,6 +431,23 @@ const PROPERTY = [
       },
     },
   },
+  // The federal CARES Act's 30-day notice to vacate (15 U.S.C. 9058(c)) reaches
+  // a "covered property": one in a covered housing program (the voucher,
+  // project-based and tax-credit answers above count) or with a federally backed
+  // mortgage (Legal Tracker, Taylor, 2026-12-17: asked on the property page).
+  {
+    id: "caresActCovered",
+    section: "Program housing",
+    type: "pickOne",
+    label: "Does the property have a federally backed mortgage, or is it in a federal housing program (the CARES Act)?",
+    help: "Federally backed: Fannie Mae, Freddie Mac, FHA, VA or USDA. Your loan servicer can tell you. It decides how much notice an eviction notice gives: 30 days if it's covered or you aren't sure.",
+    options: [
+      { value: "YES", label: "Yes" },
+      { value: "NO", label: "No" },
+      { value: "UNSURE", label: "Not sure" },
+    ],
+    states: ["CO"],
+  },
   // The federal lead disclosure's exception for "housing for the elderly"
   // (households with someone 62 or older at first occupancy) or for people with
   // disabilities (40 C.F.R. § 745.103); "Senior housing" alone may be 55+.
@@ -1069,6 +1086,7 @@ const SHORT_LABELS = {
   foreclosureUnderway: "Foreclosure under way",
   noticeAddress: "Notice address",
   childUnder6: "Child under 6 living in the rental",
+  caresActCovered: "CARES Act property (federally backed mortgage or federal program)",
   elderlyOrDisabledHousing: "Reserved for 62+ or people with disabilities",
   mnExemptSetting: "Minnesota exempt setting (housing with services)",
   prRentSubsidy: "Rent subsidy (older adults or veterans)",

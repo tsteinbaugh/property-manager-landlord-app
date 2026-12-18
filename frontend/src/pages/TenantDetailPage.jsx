@@ -8,6 +8,7 @@ import YesNo from "../components/YesNo";
 import { formatDay } from "../lib/dates";
 import TextsQuestion, { withTexts } from "../components/TextsQuestion";
 import TenantPortalStatus from "../components/TenantPortalStatus";
+import { LANGUAGES, languageName } from "../lib/languages";
 import AddressFields, { AddressBoxes, partsOf, recordParts, columnsOf } from "../components/AddressFields";
 import { CardFrame, SectionedLayout, StatusChip, editButton, primaryButton, secondaryButton, scrollToId } from "../components/PageSections";
 
@@ -90,6 +91,8 @@ function toForm(tenant) {
   form.nonresidentAlien = tenant.nonresidentAlien ?? null;
   form.isStudent = tenant.isStudent ?? null;
   form.phoneTexts = tenant.phoneTexts ?? null;
+  form.primaryLanguage = tenant.primaryLanguage || "";
+  form.primaryLanguageOther = tenant.primaryLanguageOther || "";
   form.emergencyContactPhoneTexts = tenant.emergencyContactPhoneTexts ?? null;
   form.emergencyContactIsDeathContact = tenant.emergencyContactIsDeathContact ?? null;
   form.isServicemember = tenant.isServicemember ?? null;
@@ -348,10 +351,11 @@ export default function TenantDetailPage() {
       key: "contact",
       group: "about",
       title: "Contact",
-      left: tenant.phone && blank(tenant.phoneTexts) ? 1 : 0,
+      left: (tenant.phone && blank(tenant.phoneTexts) ? 1 : 0) + (tenant.primaryLanguage ? 0 : 1),
       rows: [
         <DetailRow key="p" label="Phone" value={withTexts(tenant.phone, tenant.phoneTexts)} />,
         <DetailRow key="e" label="Email" value={tenant.email} />,
+        <DetailRow key="l" label="Primary language" value={languageName(tenant)} />,
         <DetailRow key="m" label="Mailing address" value={tenant.mailingAddress} />,
         // After move-out (2026-12-01), from the lease's Move-out card.
         <DetailRow key="f" label="Forwarding address" value={tenant.forwardingAddress} />,
@@ -378,6 +382,21 @@ export default function TenantDetailPage() {
             <TextsQuestion value={form.phoneTexts} onChange={(v) => setForm({ ...form, phoneTexts: v })} />
           </div>
           {field("email", "Email", { type: "email" })}
+          <div>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-stone-700">Primary language</span>
+              <select value={form.primaryLanguage} onChange={(e) => setForm({ ...form, primaryLanguage: e.target.value })} className={input}>
+                <option value="">Not answered</option>
+                {LANGUAGES.map(([v, label]) => (
+                  <option key={v} value={v}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="mt-1 text-xs text-stone-500">Some notices must be in the tenant's primary language. The tenant can also answer this in the portal.</p>
+            {form.primaryLanguage === "OTHER" && field("primaryLanguageOther", "Which language")}
+          </div>
           <div className="sm:col-span-2">
             {tenant.mailingAddress && !tenant.mailingStreet && <p className="mb-1 text-xs text-stone-500">On file as one line: {tenant.mailingAddress}</p>}
             <AddressFields label="Mailing address, if not the rental" prefix="mailing" value={form} onChange={setForm} />

@@ -1,7 +1,8 @@
 // Legal Tracker, phase 1 (lib/legalNotices.js; Taylor, 2026-12-17).
 //   /api/leases/:leaseId/legal-notices   the New notice form: options, plan, create
-//   /api/legal-notices/:id                one notice: edit until the first try, print, log tries, cancel, start over
+//   /api/legal-notices/:id                one notice: edit until delivered, print, log attempts, cancel, start over
 //   /api/legal-issues                     the Legal page and each issue's page
+const crypto = require("crypto");
 const express = require("express");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
@@ -23,7 +24,7 @@ function createLeaseLegalNoticesRoutes() {
   }
   const offered = (lease, res) => {
     if (L.offeredFor(lease)) return true;
-    res.status(409).json({ error: lease.stage !== "SIGNED" ? "Eviction notices go with a signed lease." : "The court's eviction notices are built for Colorado so far." });
+    res.status(409).json({ error: lease.stage !== "SIGNED" ? "A lease violation notice goes with a signed lease." : "Lease violation notices are built for Colorado so far." });
     return false;
   };
 
@@ -67,9 +68,9 @@ function createLegalNoticesRoutes({ r2 = defaultR2 } = {}) {
     if (!n) res.status(404).json({ error: "Notice not found" });
     return n;
   }
-  const reply = async (res, id, status = 200) => {
+  const reply = async (res, id, status = 200, extra = {}) => {
     const n = await prisma.legalNotice.findUnique({ where: { id }, include: { issues: { include: { issue: true } }, attempts: { orderBy: { at: "asc" } }, lease: { include: L.LEASE_INCLUDE } } });
-    res.status(status).json(L.noticeView(n));
+    res.status(status).json({ ...L.noticeView(n), ...extra });
   };
 
   router.get("/:id", async (req, res) => {
@@ -93,7 +94,8 @@ function createLegalNoticesRoutes({ r2 = defaultR2 } = {}) {
     const pdf = await L.fillForm(n);
     const key = `leases/${n.leaseId}/legal-notices/${n.id}.pdf`;
     await r2.putObject(key, pdf, "application/pdf");
-    if (!n.printedAt) await prisma.legalNotice.update({ where: { id: n.id }, data: { printedAt: new Date() } });
+    // Which delivery day this copy's move-out date was counted for.
+    await prisma.legalNotice.update({ where: { id: n.id }, data: { printedAt: n.printedAt || new Date(), ...(n.servedOn ? {} : { answers: { ...(n.answers || {}), printedFor: L.ymd(n.plannedOn) } }) } });
     const f = L.FORMS[n.form];
     const name = `${f.number}, ${f.name}${n.servedOn ? ", as delivered" : ""}.pdf`;
     res.json({ downloadUrl: await r2.getDownloadUrl(key, name) });
@@ -104,7 +106,32 @@ function createLegalNoticesRoutes({ r2 = defaultR2 } = {}) {
     if (!n) return;
     const out = await L.addAttempt(n, req.body);
     if (out.error) return res.status(out.status).json({ error: out.error });
+    await reply(res, n.id, 201, { attemptId: out.attemptId });
+  });
+
+  // A photo for an attempt: an upload URL, then the key once uploaded.
+  router.post("/:id/attempts/:attemptId/photos/upload-url", async (req, res) => {
+    const n = await load(req, res);
+    if (!n) return;
+    const { fileName, contentType } = req.body || {};
+    if (!fileName || !L.PHOTO_TYPES.includes(contentType)) return res.status(400).json({ error: `Give fileName and a contentType of: ${L.PHOTO_TYPES.join(", ")}` });
+    if (!n.attempts.some((a) => a.id === req.params.attemptId)) return res.status(404).json({ error: "Attempt not found" });
+    const key = `${L.photoPrefix(n, req.params.attemptId)}${crypto.randomUUID()}-${String(fileName).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 100)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+  router.post("/:id/attempts/:attemptId/photos", async (req, res) => {
+    const n = await load(req, res);
+    if (!n) return;
+    const out = await L.addPhoto(n, req.params.attemptId, req.body?.key);
+    if (out.error) return res.status(out.status).json({ error: out.error });
     await reply(res, n.id, 201);
+  });
+  router.get("/:id/attempts/:attemptId/photos", async (req, res) => {
+    const n = await load(req, res);
+    if (!n) return;
+    const a = n.attempts.find((x) => x.id === req.params.attemptId);
+    if (!a) return res.status(404).json({ error: "Attempt not found" });
+    res.json(await Promise.all((a.photoKeys || []).map(async (key, i) => ({ key, url: await r2.getDownloadUrl(key, `Attempt photo ${i + 1}${key.slice(key.lastIndexOf("."))}`) }))));
   });
 
   router.post("/:id/cancel", async (req, res) => {
@@ -138,6 +165,23 @@ function createLegalIssuesRoutes() {
     }
     return issue;
   }
+
+  // The Legal page's New notice: the leases a notice can be given on (signed,
+  // in a place with the court's forms), with their property.
+  router.get("/leases", async (req, res) => {
+    const leases = await prisma.lease.findMany({ where: { userId: req.currentUser.id, deleted: false, stage: "SIGNED", property: { archived: false } }, include: L.LEASE_INCLUDE, orderBy: { startDate: "desc" } });
+    res.json(
+      leases.filter(L.offeredFor).map((l) => ({
+        id: l.id,
+        propertyId: l.propertyId,
+        property: [l.property.name, [l.property.address1, l.property.address2].filter(Boolean).join(", ") + `, ${l.property.city}`].filter(Boolean).join(": "),
+        tenants: L.tenantNames(l),
+        startDate: L.ymd(l.startDate),
+        endDate: l.endDate ? L.ymd(l.endDate) : null,
+        status: l.status,
+      })),
+    );
+  });
 
   // The Legal page: every issue, open first.
   router.get("/", async (req, res) => {

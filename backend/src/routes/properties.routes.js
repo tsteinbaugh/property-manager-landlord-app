@@ -50,8 +50,6 @@ const ATTRIBUTE_FIELDS = [
   // not free text (see the schema comment): the Lease Builder reads it to auto-select between
   // month-to-month-notice-co-exempt and month-to-month-notice-co-covered.
   "forCauseEvictionExemption",
-  // Covered by the federal CARES Act? YES, NO or UNSURE (Legal Tracker, 2026-12-17).
-  "caresActCovered",
 ];
 
 // Kept in sync by hand with the three options presented in
@@ -66,9 +64,6 @@ function validateForCauseEvictionExemption(body) {
     !FOR_CAUSE_EVICTION_EXEMPTION_VALUES.includes(body.forCauseEvictionExemption)
   ) {
     return `forCauseEvictionExemption must be one of: ${FOR_CAUSE_EVICTION_EXEMPTION_VALUES.join(", ")}`;
-  }
-  if (body.caresActCovered !== undefined && body.caresActCovered !== null && !["YES", "NO", "UNSURE"].includes(body.caresActCovered)) {
-    return "caresActCovered must be YES, NO or UNSURE";
   }
   return null;
 }

@@ -5,8 +5,10 @@ const prisma = require("../lib/prisma");
 
 // Legal Tracker, phase 1 (Taylor, 2026-12-17): Colorado's court notices (JDF
 // 99 A and 99 B) filled in from the lease, one issue per violation, delivery
-// tries logged (the first fixes the notice), the reservation of rights on
-// receipts and the reminders.
+// attempts logged (a delivery fixes the notice; after no one's home, the next
+// attempt's day and a new copy), the reservation of rights on receipts and the
+// reminders. The CARES Act and county are the property's answers, employer
+// housing the lease's, and the language each tenant's (2026-12-17).
 let signedIn = "clerk_a";
 const puts = [];
 const app = createApp({
@@ -58,24 +60,29 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     await request(app).get("/api/me");
     user = await prisma.user.findUnique({ where: { clerkId: "clerk_a" } });
     const entity = await prisma.entity.create({ data: { userId: user.id, legalName: "Oak Homes LLC", entityType: "LLC" } });
-    property = await prisma.property.create({ data: { userId: user.id, entityId: entity.id, address1: "123 Main St", address2: "Unit 2", city: "Brighton", state, zip: "80601", facts: { propertyRulesList: ["No grills on the balcony"] } } });
-    const ana = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Ana", lastName: "Lopez", applicationStatus: "APPROVED" } });
-    const ben = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Ben", lastName: "Lopez", applicationStatus: "APPROVED" } });
+    property = await prisma.property.create({ data: { userId: user.id, entityId: entity.id, address1: "123 Main St", address2: "Unit 2", city: "Brighton", state, zip: "80601", facts: { propertyRulesList: ["No grills on the balcony"], caresActCovered: "NO", county: "Adams" } } });
+    const ana = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Ana", lastName: "Lopez", applicationStatus: "APPROVED", primaryLanguage: "ENGLISH" } });
+    const ben = await prisma.tenant.create({ data: { userId: user.id, propertyId: property.id, firstName: "Ben", lastName: "Lopez", applicationStatus: "APPROVED", primaryLanguage: "ENGLISH" } });
     lease = await prisma.lease.create({ data: { userId: user.id, propertyId: property.id, startDate: month(-1), endDate: month(11), monthlyRent: 1000, rentDueDay: 1, stage: "SIGNED", status: "ACTIVE", lateFeeCharged: false, ...leaseData } });
     await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: ana.id, role: "PRIMARY" } });
+    firstTenant = ana.id;
     await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: ben.id, role: "CO_TENANT" } });
     await prisma.leaseClause.create({ data: { leaseId: lease.id, sourceTemplateId: "pets-co", title: "Pets", bodyText: "No pets without written consent.", frozenText: "No pets without the Landlord's written consent.", group: "Pets", order: 1 } });
   }
   const base = () => `/api/leases/${lease.id}/legal-notices`;
-  const rent = { kind: "RENT", amount: 2000, dueDates: ["2026-11-01", "2026-12-01"] };
+  // The amount and due dates come from Rent Tracker: last month's and this month's rent.
+  const rent = { kind: "RENT" };
+  const mdy = (d) => `${String(d.getUTCMonth() + 1).padStart(2, "0")}/01/${d.getUTCFullYear()}`;
+  const setFacts = async (facts) => prisma.property.update({ where: { id: property.id }, data: { facts: { ...(await prisma.property.findUnique({ where: { id: property.id } })).facts, ...facts } } });
   const pets = { kind: "TERM", term: "Pets", termKey: "clause:pets-co", description: "A dog has lived in the home since November 30." };
-  const answers = { caresActCovered: "NO", county: "Adams", englishPrimary: true };
+  const answers = {};
   const make = async (body) => {
     const r = await request(app).post(base()).send({ plannedOn: "2027-01-04", ...answers, ...body });
     expect(r.status).toBe(201);
     return r.body.notices;
   };
-  const tryOn = (n, at, outcome, extra = {}) => request(app).post(`/api/legal-notices/${n.id}/attempts`).send({ at, outcome, ...extra });
+  const tryOn = (n, at, outcome, extra = {}) => request(app).post(`/api/legal-notices/${n.id}/attempts`).send({ at, outcome, ...(outcome === "HANDED" && !extra.tenantId && !extra.noTenant ? { tenantId: firstTenant } : {}), ...extra });
+  let firstTenant;
 
   beforeEach(async () => {
     signedIn = "clerk_a";
@@ -102,21 +109,41 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     expect((await request(app).post(base()).send({ plannedOn: "2027-01-04", reasons: [rent] })).status).toBe(409);
   });
 
-  it("counts the move-out date from the day after the planned delivery, 30 days unless the property isn't covered", async () => {
+  it("counts the move-out date from the planned delivery day, 30 days unless the property page says it isn't covered", async () => {
     await setup();
-    const plan = (cares) => request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent], county: "Adams", caresActCovered: cares });
-    const no = (await plan("NO")).body.notices[0];
+    const plan = async (cares, extra = {}) => {
+      await setFacts({ caresActCovered: cares, ...extra });
+      return (await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent], caresActCovered: "NO" })).body.notices[0];
+    };
+    const no = await plan("NO");
     expect(no.form).toBe("JDF_99A");
     expect(no.days).toBe(10);
-    expect(no.moveOutOn).toBe("2027-01-15");
-    const unsure = (await plan("UNSURE")).body.notices[0];
+    expect(no.moveOutOn).toBe("2027-01-14");
+    const unsure = await plan("UNSURE");
     expect(unsure.days).toBe(30);
-    expect(unsure.moveOutOn).toBe("2027-02-04");
+    expect(unsure.moveOutOn).toBe("2027-02-03");
     expect(unsure.why).toMatch(/aren't sure/);
-    // Unanswered counts as covered, and says to answer it.
-    const blank = (await plan(undefined)).body.notices[0];
+    // Unanswered counts as covered, and says to answer it on the property page.
+    const blank = await plan(undefined);
     expect(blank.days).toBe(30);
-    expect(blank.warnings.join(" ")).toMatch(/CARES Act question/);
+    expect(blank.warnings.join(" ")).toMatch(/CARES Act question on the property page/);
+    // A voucher or other covered program counts as covered.
+    expect((await plan("NO", { programHousing: ["VOUCHER"] })).days).toBe(30);
+  });
+
+  it("warns for a tenant whose language isn't answered or isn't English", async () => {
+    await setup();
+    const [ana, ben] = await prisma.tenant.findMany({ where: { propertyId: property.id }, orderBy: { firstName: "asc" } });
+    await prisma.tenant.update({ where: { id: ana.id }, data: { primaryLanguage: "SPANISH" } });
+    await prisma.tenant.update({ where: { id: ben.id }, data: { primaryLanguage: null } });
+    const w = (await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent] })).body.notices[0].warnings.join(" ");
+    expect(w).toMatch(/Ana Lopez's primary language is Spanish: the notice must be in it\. The court publishes this form in Spanish/);
+    expect(w).toMatch(/Add Ben Lopez's primary language on their page/);
+    // The tenant page saves it, from the list only.
+    expect((await request(app).put(`/api/tenants/${ben.id}`).send({ primaryLanguage: "KLINGON" })).status).toBe(400);
+    expect((await request(app).put(`/api/tenants/${ben.id}`).send({ primaryLanguage: "OTHER", primaryLanguageOther: "Tigrinya" })).body.primaryLanguageOther).toBe("Tigrinya");
+    const w2 = (await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent] })).body.notices[0].warnings.join(" ");
+    expect(w2).toMatch(/Ben Lopez's primary language is Tigrinya: the notice must be in it\. The court doesn't publish this form in that language/);
   });
 
   it("gives 5 days only for a rent demand under the lease's exempt agreement clause, and 3 for employer housing", async () => {
@@ -125,17 +152,19 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     const plan = (body) => request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", ...answers, ...body });
     expect((await plan({ reasons: [rent] })).body.notices[0].days).toBe(5);
     expect((await plan({ reasons: [rent, pets] })).body.notices[0].days).toBe(10);
-    expect((await plan({ reasons: [pets], employerHousing: true })).body.notices[0].days).toBe(3);
+    // Employer housing is the lease's own answer, never asked on the notice.
+    expect((await plan({ reasons: [pets], employerHousing: true })).body.notices[0].days).toBe(10);
+    await prisma.lease.update({ where: { id: lease.id }, data: { facts: { tenantIsEmployee: true, employeeHousingLink: "PART_OF_PAY" } } });
+    expect((await plan({ reasons: [pets] })).body.notices[0].days).toBe(3);
+    await prisma.lease.update({ where: { id: lease.id }, data: { facts: { tenantIsEmployee: true, employeeHousingLink: "NOT_TIED" } } });
+    expect((await plan({ reasons: [pets] })).body.notices[0].days).toBe(10);
   });
 
-  it("puts rent, a lease term and conduct on one 99 A with an issue for each, and saves the property's answers", async () => {
+  it("puts rent, a lease term and conduct on one 99 A with an issue for each", async () => {
     await setup();
     const [n] = await make({ reasons: [rent, pets, { kind: "CONDUCT", description: "Loud music after midnight, three times in December." }] });
     expect(n.form).toBe("JDF_99A");
     expect(n.issueIds).toHaveLength(3);
-    const p = await prisma.property.findUnique({ where: { id: property.id } });
-    expect(p.caresActCovered).toBe("NO");
-    expect(p.facts.county).toBe("Adams");
     const issues = await prisma.legalIssue.findMany({ where: { leaseId: lease.id } });
     expect(issues.map((i) => i.kind).sort()).toEqual(["CONDUCT", "LEASE_TERM", "UNPAID_RENT"]);
   });
@@ -153,14 +182,14 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     expect(form.getRadioGroup("Group3.0").getSelected()).toBe("The tenant had a regular residential agreement.");
     expect(form.getCheckBox("1A.0").isChecked()).toBe(true);
     expect(form.getTextField("1A.1").getText()).toBe("2000.00");
-    expect(form.getTextField("1A.2").getText()).toBe("11/01/2026, 12/01/2026");
+    expect(form.getTextField("1A.2").getText()).toBe(`${mdy(month(-1))}, ${mdy(month(0))}`);
     expect(form.getTextField("1B.1").getText()).toBe("Pets");
     expect(form.getTextField("1B.2").getText()).toMatch(/dog/);
     expect(form.getCheckBox("1C.0").isChecked()).toBe(false);
     expect(form.getTextField("4.1").getText()).toBe("123 Main St, Unit 2");
     expect(form.getTextField("4.3").getText()).toBe("Adams");
     expect(form.getTextField("4.7").getText()).toBe("1000.00");
-    expect(form.getTextField("0.2").getText()).toBe("01/15/2027");
+    expect(form.getTextField("0.2").getText()).toBe("01/14/2027");
     expect(form.getTextField("0.3").getText()).toBe("11:59");
     expect(form.getRadioGroup("Group4.0").getSelected()).toBe("PM");
     // Service and the signature are left for after delivery.
@@ -172,30 +201,62 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     expect(fresh.lockedAt).toBeNull();
   });
 
-  it("stays editable until the first try, then is fixed for good", async () => {
+  it("stays editable until delivered; after no one's home only the next attempt's day changes", async () => {
     await setup();
-    const [n] = await make({ reasons: [rent] });
-    const issueId = n.issueIds[0];
-    const edited = await request(app).patch(`/api/legal-notices/${n.id}`).send({ plannedOn: "2027-01-11", reasons: [{ issueId, amount: 1500 }] });
+    const [n] = await make({ reasons: [rent, pets] });
+    const petsId = n.issueIds[1];
+    const edited = await request(app).patch(`/api/legal-notices/${n.id}`).send({ plannedOn: "2027-01-11", reasons: [{ issueId: petsId, description: "Two dogs." }] });
     expect(edited.status).toBe(200);
-    expect(edited.body.moveOutOn).toBe("2027-01-22");
-    expect(edited.body.reasons[0].amount).toBe(1500);
+    expect(edited.body.moveOutOn).toBe("2027-01-21");
+    expect(edited.body.reasons[0].amount).toBe(2000);
+    expect(edited.body.reasons[1].description).toBe("Two dogs.");
+    await request(app).post(`/api/legal-notices/${n.id}/print`);
     expect((await tryOn(n, "2027-01-11T17:30", "NO_ONE_HOME")).status).toBe(201);
-    const locked = await request(app).patch(`/api/legal-notices/${n.id}`).send({ plannedOn: "2027-01-12" });
-    expect(locked.status).toBe(409);
+    let v = (await request(app).get(`/api/legal-notices/${n.id}`)).body;
+    expect(v.lockedAt).toBeNull();
+    expect(v.delivery.needsDay).toBe(true);
+    expect(v.delivery.next).toMatch(/Pick the day of your next attempt and print a new copy/);
+    expect((await request(app).patch(`/api/legal-notices/${n.id}`).send({ plannedOn: "2027-01-11" })).status).toBe(400);
+    const next = await request(app).patch(`/api/legal-notices/${n.id}`).send({ plannedOn: "2027-01-12", reasons: [{ issueId: petsId, description: "Changed" }] });
+    expect(next.status).toBe(200);
+    expect(next.body.moveOutOn).toBe("2027-01-22");
+    expect(next.body.reasons[1].description).toBe("Two dogs.");
+    expect(next.body.needsReprint).toBe(true);
+    expect(next.body.delivery.next).toMatch(/Next attempt: January 12, 2027/);
+    await request(app).post(`/api/legal-notices/${n.id}/print`);
+    expect((await request(app).get(`/api/legal-notices/${n.id}`)).body.needsReprint).toBe(false);
+    const [ana] = await prisma.tenant.findMany({ where: { propertyId: property.id }, orderBy: { firstName: "asc" } });
+    expect((await tryOn(n, "2027-01-12T17:30", "HANDED", { noTenant: true })).status).toBe(400);
+    const handed = await tryOn(n, "2027-01-12T17:30", "HANDED", { tenantId: ana.id });
+    expect(handed.status).toBe(201);
+    expect(handed.body.attempts[1].tenantName).toBe("Ana Lopez");
+    expect(handed.body.lockedAt).toBeTruthy();
+    expect((await request(app).patch(`/api/legal-notices/${n.id}`).send({ plannedOn: "2027-01-13" })).status).toBe(409);
   });
 
-  it("logs the tries: posting after two days with no one home, warning when posted too soon", async () => {
+  it("logs the attempts: posting after two days with no one home, with a photo, warning when posted too soon", async () => {
     await setup();
     const [a] = await make({ reasons: [rent] });
     await tryOn(a, "2027-01-04T17:30", "NO_ONE_HOME");
+    await request(app).patch(`/api/legal-notices/${a.id}`).send({ plannedOn: "2027-01-05" });
     let v = (await request(app).get(`/api/legal-notices/${a.id}`)).body;
-    expect(v.delivery.next).toMatch(/Try again on another day/);
+    expect(v.delivery.next).toMatch(/If no one's home then, you can post it on the door/);
+    expect(v.moveOutOn).toBe("2027-01-15");
     await tryOn(a, "2027-01-05T09:00", "NO_ONE_HOME");
     v = (await request(app).get(`/api/legal-notices/${a.id}`)).body;
-    expect(v.delivery.next).toMatch(/post it on the door now/);
+    expect(v.delivery.needsDay).toBe(false);
+    expect(v.delivery.next).toMatch(/You can post the copy printed for January 5, 2027 on the door now/);
+    // Left with someone needs their name.
+    expect((await tryOn(a, "2027-01-05T09:05", "LEFT_WITH_RESIDENT")).status).toBe(400);
     const posted = await tryOn(a, "2027-01-05T09:10", "POSTED");
     expect(posted.body.servedOn).toBe("2027-01-05");
+    // A photo of the notice on the door.
+    const up = await request(app).post(`/api/legal-notices/${a.id}/attempts/${posted.body.attemptId}/photos/upload-url`).send({ fileName: "door.jpg", contentType: "image/jpeg" });
+    expect(up.body.key).toMatch(new RegExp(`^leases/${lease.id}/legal-notices/${a.id}/attempts/${posted.body.attemptId}/`));
+    expect((await request(app).post(`/api/legal-notices/${a.id}/attempts/${posted.body.attemptId}/photos`).send({ key: "leases/other/door.jpg" })).status).toBe(400);
+    const withPhoto = await request(app).post(`/api/legal-notices/${a.id}/attempts/${posted.body.attemptId}/photos`).send({ key: up.body.key });
+    expect(withPhoto.body.attempts.at(-1).photoCount).toBe(1);
+    expect((await request(app).get(`/api/legal-notices/${a.id}/attempts/${posted.body.attemptId}/photos`)).body[0].url).toMatch(/door\.jpg/);
     expect(posted.body.serviceMethod).toBe("POSTING");
     expect(posted.body.warnings).toEqual([]);
     expect((await tryOn(a, "2027-01-06T09:00", "HANDED")).status).toBe(409);
@@ -208,13 +269,14 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     const [b] = await make({ reasons: [{ kind: "CONDUCT", description: "Noise" }] });
     await tryOn(b, "2027-01-04T17:30", "NO_ONE_HOME");
     const early = await tryOn(b, "2027-01-04T18:00", "POSTED");
-    expect(early.body.warnings.join(" ")).toMatch(/Posting is allowed after 2 tries on separate days/);
+    expect(early.body.warnings.join(" ")).toMatch(/Posting is allowed after 2 attempts on separate days/);
   });
 
   it("warns when it's delivered too late for its move-out date, and starts a new notice for the same issues", async () => {
     await setup();
     const [n] = await make({ reasons: [rent] });
-    const late = await tryOn(n, "2027-01-08T12:00", "HANDED");
+    const late = await tryOn(n, "2027-01-08T12:00", "LEFT_WITH_RESIDENT", { person: "Sam Lopez" });
+    expect(late.body.attempts[0].person).toBe("Sam Lopez");
     expect(late.body.delivery.late).toBe("2027-01-19");
     expect(late.body.warnings.join(" ")).toMatch(/too early/);
     const redo = await request(app).post(`/api/legal-notices/${n.id}/redo`).send({ plannedOn: "2027-01-11" });
@@ -250,14 +312,14 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     expect(form.getTextField("2C.2").getText()).toBe("01/04/2027");
     expect(form.getCheckBox("2C.1").isChecked()).toBe(false);
     expect(form.getTextField("3.0").getText()).toMatch(/^Lease term violated: Pets\. A dog/);
-    expect(form.getTextField("1.1").getText()).toBe("02/12/2027");
+    expect(form.getTextField("1.1").getText()).toBe("02/11/2027");
   });
 
-  it("puts a serious violation on its own 99 B: 3 days, posting after one try", async () => {
+  it("puts a serious violation on its own 99 B: 3 days, posting after one attempt", async () => {
     await setup();
     const [n] = await make({ reasons: [{ kind: "SUBSTANTIAL", substantialKind: "ENDANGERED", description: "Started a fire in the hallway." }] });
     expect(n.form).toBe("JDF_99B");
-    expect(n.moveOutOn).toBe("2027-01-08");
+    expect(n.moveOutOn).toBe("2027-01-07");
     await tryOn(n, "2027-01-04T17:30", "NO_ONE_HOME");
     expect((await tryOn(n, "2027-01-04T17:40", "POSTED")).body.warnings).toEqual([]);
     await request(app).post(`/api/legal-notices/${n.id}/print`);

@@ -119,10 +119,6 @@ model Property {
   city     String
   state    String // drives legal notice-period rules in v2
   zip      String
-  // Is it covered by the federal CARES Act (a federally backed mortgage, a
-  // federal housing program or a voucher)? YES, NO or UNSURE; blank until
-  // answered (Legal Tracker, Taylor, 2026-12-17). UNSURE counts as covered.
-  caresActCovered String?
 
   // Archiving (2026-08-21) — properties are never hard-deleted (memory
   // project_property_archiving_not_delete). Archived + archivedAt mirrors the
@@ -267,6 +263,11 @@ model Tenant {
   phoneTexts        Boolean? // can receive text messages; null = not known yet
   email             String?
   dateOfBirth       DateTime?
+  // The tenant's primary language (lib/languages.js code), and its name when
+  // OTHER: notices must be in it where the law says so (Legal Tracker, Taylor,
+  // 2026-12-17). Asked on the tenant's page and in the portal.
+  primaryLanguage      String?
+  primaryLanguageOther String?
 
   idVerified            Boolean   @default(false)
   creditCheckStatus     String?
@@ -2810,16 +2811,19 @@ model LegalNoticeIssue {
   @@index([issueId])
 }
 
-// One try at delivering a notice: when, and what happened (HANDED,
+// One attempt at delivering a notice: when, and what happened (HANDED,
 // LEFT_WITH_RESIDENT, NO_ONE_HOME, POSTED). Kept as logged.
 model NoticeAttempt {
   id        String   @id @default(cuid())
   noticeId  String
   at        DateTime
   outcome   String
-  // Who took it (LEFT_WITH_RESIDENT), and anything else.
+  // HANDED: which tenant. LEFT_WITH_RESIDENT: the person's name.
+  tenantId  String?
   person    String?
   note      String?
+  // Photos (the notice posted on the door): R2 keys.
+  photoKeys Json     @default("[]")
   createdAt DateTime @default(now())
 
   notice LegalNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)

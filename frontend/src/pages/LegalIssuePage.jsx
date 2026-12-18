@@ -288,12 +288,31 @@ function NoticeCard({ n, act, api }) {
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
   const [redo, setRedo] = useState(null);
-  const locked = Boolean(n.lockedAt);
-  const status = n.cancelledAt ? "Cancelled" : n.servedOn ? `Delivered ${longDay(n.servedOn)} (${n.serviceMethod === "POSTING" ? "posted on the door" : "in person"})` : locked ? "Delivery tried" : n.printedAt ? "Printed, not delivered yet" : "Not printed yet";
+  const delivered = Boolean(n.servedOn);
+  const attempted = n.attempts.length > 0;
+  const misses = n.attempts.filter((a) => a.outcome === "NO_ONE_HOME").length;
+  const status = n.cancelledAt
+    ? "Cancelled"
+    : delivered
+      ? `Delivered ${longDay(n.servedOn)} (${n.serviceMethod === "POSTING" ? "posted on the door" : "in person"})`
+      : attempted
+        ? `No one home on ${misses} attempt${misses === 1 ? "" : "s"}`
+        : n.printedAt
+          ? "Printed, not delivered yet"
+          : "Not printed yet";
+  // The last attempt's day: after it, the next attempt needs a later day and a new copy.
+  const lastAttempt = attempted ? n.attempts[n.attempts.length - 1].at.slice(0, 10) : null;
+  const needsDay = Boolean(n.delivery.needsDay);
 
   async function print() {
     const { downloadUrl } = await api.post(`/api/legal-notices/${n.id}/print`);
     window.open(downloadUrl, "_blank", "noopener,noreferrer");
+  }
+
+  async function saveAttempt(body, photos) {
+    const out = await api.post(`/api/legal-notices/${n.id}/attempts`, body);
+    for (const file of photos) await uploadPhoto(api, n.id, out.attemptId, file);
+    setLogging(false);
   }
 
   return (
@@ -308,43 +327,64 @@ function NoticeCard({ n, act, api }) {
           </p>
           <p>
             Move out by <strong>{longDay(n.moveOutOn)}, 11:59 PM</strong>
-            {!n.servedOn && <span className="text-stone-600"> · planned delivery {longDay(n.plannedOn)}</span>}
+            {!delivered && !needsDay && <span className="text-stone-600"> · {attempted ? "next attempt" : "planned delivery"} {longDay(n.plannedOn)}</span>}
           </p>
           {n.warnings.map((w) => (
             <p key={w} className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-900">
               {w}
             </p>
           ))}
+          {n.needsReprint && !needsDay && (
+            <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-900">The copy you printed has an earlier move-out date. Print the copy for {longDay(n.plannedOn)} and take that one.</p>
+          )}
           {n.delivery.next && <p className="font-medium text-stone-800">{n.delivery.next}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={small} onClick={() => act(print)}>
-              {n.servedOn ? "Print it as delivered (for the court file)" : n.printedAt ? "Print again" : "Print the court's form"}
-            </button>
-            {!locked && (
+            {needsDay ? (
+              <button type="button" className={primaryButton} onClick={() => setEditing(true)}>
+                Pick the next attempt's day
+              </button>
+            ) : (
+              <button type="button" className={small} onClick={() => act(print)}>
+                {delivered ? "Print it as delivered (for the court file)" : attempted ? `Print the copy for ${longDay(n.plannedOn)}` : n.printedAt ? "Print again" : "Print the court's form"}
+              </button>
+            )}
+            {!delivered && !needsDay && (
               <button type="button" className={small} onClick={() => setEditing((v) => !v)}>
-                Edit
+                {attempted ? "Change the next attempt's day" : "Edit"}
               </button>
             )}
-            {!n.servedOn && (
+            {!delivered && !needsDay && (
               <button type="button" className={small} onClick={() => setLogging((v) => !v)}>
-                Log a delivery try
+                Log a delivery attempt
               </button>
             )}
-            {(n.delivery.late || (locked && !n.servedOn)) && (
+            {n.delivery.late && (
               <button type="button" className={small} onClick={() => setRedo((v) => (v == null ? "" : null))}>
                 Start a new notice with a later date
               </button>
             )}
-            {!locked && (
+            {!delivered && (
               <button type="button" className="px-2 text-sm text-red-600 hover:underline" onClick={() => act(() => api.post(`/api/legal-notices/${n.id}/cancel`))}>
                 Cancel this notice
               </button>
             )}
           </div>
-          {!locked && <p className="text-xs text-stone-500">You can edit and reprint it until you log the first delivery try; then it's fixed. Sign and date it by hand before delivering.</p>}
-          {n.servedOn && <p className="text-xs text-stone-500">The printed copy has the service section filled in; sign it there for the court file.</p>}
-          {editing && <EditNotice n={n} onCancel={() => setEditing(false)} onSave={(body) => act(async () => (await api.patch(`/api/legal-notices/${n.id}`, body), setEditing(false)))} />}
-          {logging && <AttemptForm n={n} onCancel={() => setLogging(false)} onSave={(body) => act(async () => (await api.post(`/api/legal-notices/${n.id}/attempts`, body), setLogging(false)))} />}
+          {!delivered && (
+            <p className="text-xs text-stone-500">
+              Sign and date it by hand before delivering. The form's "Date served" part stays blank on this copy: once you log the delivery, the app fills it in and you print it again as delivered, for the court file. You can edit it until it's delivered.
+            </p>
+          )}
+          {delivered && <p className="text-xs text-stone-500">The as-delivered copy has the "Date served" part filled in; sign it there for the court file.</p>}
+          {editing && (
+            <EditNotice
+              n={n}
+              nextAttempt={attempted}
+              lastAttempt={lastAttempt}
+              onCancel={() => setEditing(false)}
+              onSave={(body) => act(async () => (await api.patch(`/api/legal-notices/${n.id}`, body), setEditing(false)))}
+            />
+          )}
+          {logging && <AttemptForm n={n} onCancel={() => setLogging(false)} onSave={(body, photos) => act(() => saveAttempt(body, photos))} />}
           {redo != null && (
             <div className="flex flex-wrap items-end gap-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
               <label className="text-stone-700">
@@ -358,16 +398,12 @@ function NoticeCard({ n, act, api }) {
           )}
         </>
       )}
-      {n.attempts.length > 0 && (
+      {attempted && (
         <div>
           <p className="font-medium">Delivery log</p>
-          <ul className="space-y-0.5">
+          <ul className="space-y-2">
             {n.attempts.map((a) => (
-              <li key={a.id}>
-                {stamp(a.at)}: {a.outcomeLabel}
-                {a.person ? ` (${a.person})` : ""}
-                {a.note ? <span className="text-stone-600"> · {a.note}</span> : null}
-              </li>
+              <AttemptRow key={a.id} a={a} n={n} api={api} act={act} />
             ))}
           </ul>
         </div>
@@ -376,31 +412,85 @@ function NoticeCard({ n, act, api }) {
   );
 }
 
-function EditNotice({ n, onCancel, onSave }) {
-  const [plannedOn, setPlannedOn] = useState(n.plannedOn);
-  const [reasons, setReasons] = useState(n.reasons.map((r) => ({ issueId: r.issueId, kind: r.kind, label: r.label, term: r.term, description: r.description || "", amount: r.amount ?? "" })));
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp"];
+async function uploadPhoto(api, noticeId, attemptId, file) {
+  const base = `/api/legal-notices/${noticeId}/attempts/${attemptId}/photos`;
+  const { uploadUrl, key } = await api.post(`${base}/upload-url`, { fileName: file.name, contentType: file.type });
+  const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+  if (!put.ok) throw new Error("The photo didn't upload. Try again.");
+  await api.post(base, { key });
+}
+
+// One line of the delivery log, with its photos (the notice on the door).
+function AttemptRow({ a, n, api, act }) {
+  const [urls, setUrls] = useState(null);
+  const who = a.outcome === "HANDED" && a.tenantName ? `Handed to ${a.tenantName}` : a.outcome === "LEFT_WITH_RESIDENT" && a.person ? `Left with ${a.person}, who lives there` : a.outcomeLabel;
+  return (
+    <li className="space-y-1">
+      <p>
+        {stamp(a.at)}: {who}
+        {a.note ? <span className="text-stone-600"> · {a.note}</span> : null}
+      </p>
+      {(a.photoCount > 0 || a.outcome === "POSTED") && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {a.photoCount > 0 &&
+            (urls ? (
+              urls.map((p, i) => (
+                <a key={p.key} href={p.url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline">
+                  Photo {i + 1}
+                </a>
+              ))
+            ) : (
+              <button type="button" className="text-emerald-700 hover:underline" onClick={() => act(async () => setUrls(await api.get(`/api/legal-notices/${n.id}/attempts/${a.id}/photos`)))}>
+                {a.photoCount} photo{a.photoCount === 1 ? "" : "s"}: show
+              </button>
+            ))}
+          {a.outcome === "POSTED" && (
+            <label className="cursor-pointer text-emerald-700 hover:underline">
+              Add a photo
+              <input
+                type="file"
+                accept={PHOTO_TYPES.join(",")}
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  const files = [...e.target.files];
+                  e.target.value = "";
+                  act(async () => {
+                    for (const f of files) await uploadPhoto(api, n.id, a.id, f);
+                    setUrls(null);
+                  });
+                }}
+              />
+            </label>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function EditNotice({ n, nextAttempt, lastAttempt, onCancel, onSave }) {
+  const [plannedOn, setPlannedOn] = useState(nextAttempt && n.plannedOn <= lastAttempt ? "" : n.plannedOn);
+  const [reasons, setReasons] = useState(n.reasons.filter((r) => r.kind !== "RENT").map((r) => ({ issueId: r.issueId, kind: r.kind, label: r.label, term: r.term, description: r.description || "" })));
   const setR = (i, patch) => setReasons((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
       <label className="block text-stone-700">
-        The day you plan to deliver it
-        <input type="date" value={plannedOn} onChange={(e) => setPlannedOn(e.target.value)} className={`${input} mt-1 block`} />
+        {nextAttempt ? "The day of your next attempt" : "The day you plan to deliver it"}
+        <input type="date" value={plannedOn} min={lastAttempt || undefined} onChange={(e) => setPlannedOn(e.target.value)} className={`${input} mt-1 block`} />
+        <span className="mt-1 block text-xs text-stone-500">The move-out date is counted from this day. Print the new copy before you go.</span>
       </label>
-      {reasons.map((r, i) =>
-        r.kind === "RENT" ? (
-          <label key={r.issueId} className="block text-stone-700">
-            Rent owed
-            <input type="number" min="0" step="0.01" value={r.amount} onChange={(e) => setR(i, { amount: e.target.value })} className={`${input} mt-1 block w-40`} />
-          </label>
-        ) : (
+      {!nextAttempt && n.reasons.some((r) => r.kind === "RENT") && <p className="text-stone-600">The rent owed is taken again from Rent Tracker when you save.</p>}
+      {!nextAttempt &&
+        reasons.map((r, i) => (
           <label key={r.issueId} className="block text-stone-700">
             What happened{r.term ? ` (${r.term})` : ""}
             <textarea value={r.description} onChange={(e) => setR(i, { description: e.target.value })} rows={3} className={`${input} mt-1 block w-full`} />
           </label>
-        ),
-      )}
+        ))}
       <div className="flex gap-2">
-        <button type="button" className={primaryButton} onClick={() => onSave({ plannedOn, reasons: reasons.map((r) => (r.kind === "RENT" ? { issueId: r.issueId, amount: r.amount } : { issueId: r.issueId, description: r.description })) })}>
+        <button type="button" disabled={!plannedOn} className={primaryButton} onClick={() => onSave(nextAttempt ? { plannedOn } : { plannedOn, reasons: reasons.map((r) => ({ issueId: r.issueId, description: r.description })) })}>
           Save
         </button>
         <button type="button" className={secondaryButton} onClick={onCancel}>
@@ -412,7 +502,7 @@ function EditNotice({ n, onCancel, onSave }) {
 }
 
 const OUTCOME_OPTIONS = [
-  ["HANDED", "Handed it to the tenant"],
+  ["HANDED", "Handed it to a tenant"],
   ["LEFT_WITH_RESIDENT", "Left it with someone over 15 who lives there"],
   ["NO_ONE_HOME", "No one home, or no one answered"],
   ["POSTED", "Posted it on the door"],
@@ -421,10 +511,13 @@ const OUTCOME_OPTIONS = [
 function AttemptForm({ n, onCancel, onSave }) {
   const [at, setAt] = useState(nowLocal());
   const [outcome, setOutcome] = useState("");
+  const [tenantId, setTenantId] = useState(n.tenants.length === 1 ? n.tenants[0].id : "");
   const [person, setPerson] = useState("");
   const [note, setNote] = useState("");
   const [mailedOn, setMailedOn] = useState("");
-  const first = !n.lockedAt;
+  const [photos, setPhotos] = useState([]);
+  const delivers = ["HANDED", "LEFT_WITH_RESIDENT", "POSTED"].includes(outcome);
+  const ready = at && outcome && (outcome !== "HANDED" || tenantId) && (outcome !== "LEFT_WITH_RESIDENT" || person.trim());
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
       <label className="block text-stone-700">
@@ -440,13 +533,30 @@ function AttemptForm({ n, onCancel, onSave }) {
           </label>
         ))}
       </div>
+      {outcome === "HANDED" && n.tenants.length > 1 && (
+        <div>
+          <p className="text-stone-700">Which tenant?</p>
+          {n.tenants.map((t) => (
+            <label key={t.id} className="flex items-center gap-2">
+              <input type="radio" checked={tenantId === t.id} onChange={() => setTenantId(t.id)} className="h-4 w-4" />
+              {t.name}
+            </label>
+          ))}
+        </div>
+      )}
       {outcome === "LEFT_WITH_RESIDENT" && (
         <label className="block text-stone-700">
-          Who took it
+          Name of the person who took it
           <input value={person} onChange={(e) => setPerson(e.target.value)} className={`${input} mt-1 block w-full`} />
         </label>
       )}
-      {outcome === "POSTED" && <p className="text-stone-600">Take a photo of the notice on the door and keep it.</p>}
+      {outcome === "POSTED" && (
+        <label className="block text-stone-700">
+          Photo of the notice on the door
+          <input type="file" accept={PHOTO_TYPES.join(",")} multiple onChange={(e) => setPhotos([...e.target.files])} className="mt-1 block text-sm" />
+          <span className="mt-1 block text-xs text-stone-500">Optional, and you can add one later from the delivery log.</span>
+        </label>
+      )}
       {outcome === "POSTED" && n.answers?.victimSurvivor && (
         <label className="block text-stone-700">
           Day the certified-mail copy was sent
@@ -457,10 +567,11 @@ function AttemptForm({ n, onCancel, onSave }) {
         Note (optional)
         <input value={note} onChange={(e) => setNote(e.target.value)} className={`${input} mt-1 block w-full`} />
       </label>
-      {first && <p className="text-amber-800">Logging this try fixes the notice: after this it can't be edited or reprinted with changes.</p>}
+      {delivers && <p className="text-amber-800">Logging the delivery fixes the notice for good, and fills in the form's "Date served" part.</p>}
+      {outcome === "NO_ONE_HOME" && <p className="text-stone-600">After you save, pick the day of your next attempt and print a new copy for it.</p>}
       <div className="flex gap-2">
-        <button type="button" disabled={!outcome || !at} className={primaryButton} onClick={() => onSave({ at, outcome, person, note, mailedOn: mailedOn || undefined })}>
-          Save the try
+        <button type="button" disabled={!ready} className={primaryButton} onClick={() => onSave({ at, outcome, tenantId: outcome === "HANDED" ? tenantId : undefined, person: outcome === "LEFT_WITH_RESIDENT" ? person : undefined, note, mailedOn: mailedOn || undefined }, outcome === "POSTED" ? photos : [])}>
+          Save the attempt
         </button>
         <button type="button" className={secondaryButton} onClick={onCancel}>
           Cancel
@@ -470,22 +581,28 @@ function AttemptForm({ n, onCancel, onSave }) {
   );
 }
 
+// Colorado wall time ("YYYY-MM-DDTHH:mm"), the form attempts are logged in.
+const denver = (at) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(at)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+};
+
 function History({ issue }) {
-  const events = [[issue.createdAt, "Issue opened"]];
+  const events = [[denver(issue.createdAt), "Issue opened"]];
   for (const n of issue.notices) {
-    events.push([n.createdAt, `${n.formLabel} made`]);
-    if (n.printedAt) events.push([n.printedAt, `${n.formLabel} first printed`]);
-    for (const a of n.attempts) events.push([`${a.at}:00Z`, `Delivery try: ${a.outcomeLabel.toLowerCase()}`]);
-    if (n.cancelledAt) events.push([n.cancelledAt, `${n.formLabel} cancelled`]);
+    events.push([denver(n.createdAt), `${n.formLabel} made`]);
+    if (n.printedAt) events.push([denver(n.printedAt), `${n.formLabel} first printed`]);
+    for (const a of n.attempts) events.push([a.at, `Delivery attempt: ${a.outcomeLabel.toLowerCase()}`]);
+    if (n.cancelledAt) events.push([denver(n.cancelledAt), `${n.formLabel} cancelled`]);
   }
-  if (issue.closedAt) events.push([issue.closedAt, `Closed: ${issue.closedHow ? { PAID: "tenant paid", FIXED: "tenant fixed it", MOVED_OUT: "tenant moved out", DROPPED: "dropped" }[issue.closedHow] : ""}`]);
-  events.sort((a, b) => new Date(a[0]) - new Date(b[0]));
+  if (issue.closedAt) events.push([denver(issue.closedAt), `Closed: ${issue.closedHow ? { PAID: "tenant paid", FIXED: "tenant fixed it", MOVED_OUT: "tenant moved out", DROPPED: "dropped" }[issue.closedHow] : ""}`]);
+  events.sort((a, b) => a[0].localeCompare(b[0]));
   return (
     <CardFrame id="history-card" title="History" alwaysEditable>
       <ul className="space-y-0.5">
         {events.map(([at, what], i) => (
           <li key={i}>
-            <span className="text-stone-500">{longDay(String(new Date(at).toISOString()).slice(0, 10))}:</span> {what}
+            <span className="text-stone-500">{longDay(at.slice(0, 10))}:</span> {what}
           </li>
         ))}
       </ul>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LANGUAGES } from "../lib/languages";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import PortalLayout from "./PortalLayout";
@@ -17,6 +18,9 @@ const CONTACT = [
   { key: "phone", label: "Phone", type: "tel" },
   { key: "phoneTexts", label: "Can that phone receive text messages?", type: "yesno" },
   { key: "email", label: "E-mail for the landlord to reach you", type: "email" },
+  // Some notices must be in the tenant's primary language (2026-12-17).
+  { key: "primaryLanguage", label: "Your primary language", type: "language" },
+  { key: "primaryLanguageOther", label: "Which language", showIf: (v) => v.primaryLanguage === "OTHER" },
 ];
 const EMERGENCY = [
   { key: "emergencyContactName", label: "Name" },
@@ -64,6 +68,20 @@ function Card({ title, note, children }) {
 
 function Field({ f, value, onChange }) {
   if (f.type === "address") return <AddressBoxes label={f.label} value={value} onChange={onChange} />;
+  if (f.type === "language")
+    return (
+      <label className="block space-y-1">
+        <span className="font-medium text-stone-700">{f.label}</span>
+        <select value={value || ""} onChange={(e) => onChange(e.target.value || null)} className={input}>
+          <option value="">Pick one</option>
+          {LANGUAGES.map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
   if (f.type === "yesno")
     return (
       <div className="space-y-1">
@@ -99,6 +117,7 @@ function FieldsCard({ title, note, fields, values, onSave }) {
     if (f.type === "yesno") return v ? "Yes" : "No";
     if (f.type === "date") return formatDay(v);
     if (f.type === "state") return JURISDICTION_NAMES[v] || v;
+    if (f.type === "language") return Object.fromEntries(LANGUAGES)[v] || v;
     if (f.key === "rentersInsuranceCoverageAmount") return `$${Number(v).toLocaleString()}`;
     return v;
   };
@@ -116,9 +135,11 @@ function FieldsCard({ title, note, fields, values, onSave }) {
     <Card title={title} note={note}>
       {form ? (
         <form onSubmit={save} className="space-y-3">
-          {fields.map((f) => (
-            <Field key={f.key} f={f} value={form[f.key]} onChange={(v) => setForm({ ...form, [f.key]: v })} />
-          ))}
+          {fields
+            .filter((f) => !f.showIf || f.showIf(form))
+            .map((f) => (
+              <Field key={f.key} f={f} value={form[f.key]} onChange={(v) => setForm({ ...form, [f.key]: v })} />
+            ))}
           <div className="flex gap-2">
             <button type="submit" className={primary}>
               Save

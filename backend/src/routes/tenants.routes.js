@@ -39,6 +39,8 @@ const ASSIGNABLE_FIELDS = [
   "phone",
   "phoneTexts",
   "email",
+  "primaryLanguage",
+  "primaryLanguageOther",
   "dateOfBirth",
   "applicationStatus",
   "idVerified",
@@ -109,9 +111,13 @@ function moveOutFieldError(body) {
   return null;
 }
 
+// A primary language is one from lib/languages.js, or blank.
+const languageError = (body) => (body.primaryLanguage != null && body.primaryLanguage !== "" && !require("../lib/languages").isLanguage(body.primaryLanguage) ? "primaryLanguage must be one from the language list" : null);
+
 function validateTenantBody(body) {
   const moveOutError = moveOutFieldError(body);
   if (moveOutError) return moveOutError;
+  if (languageError(body)) return languageError(body);
   const missing = REQUIRED_FIELDS.filter((field) => !body[field]);
   if (missing.length > 0) {
     return `Missing required field(s): ${missing.join(", ")}`;
@@ -227,6 +233,8 @@ function createTenantsRoutes({ r2 = defaultR2 } = {}) {
     }
     const moveOutError = moveOutFieldError(req.body);
     if (moveOutError) return res.status(400).json({ error: moveOutError });
+    if (languageError(req.body)) return res.status(400).json({ error: languageError(req.body) });
+    if (req.body.primaryLanguage === "") req.body.primaryLanguage = null;
     if (("firstName" in req.body && !req.body.firstName) || ("lastName" in req.body && !req.body.lastName)) {
       return res.status(400).json({ error: "firstName and lastName can't be blank" });
     }

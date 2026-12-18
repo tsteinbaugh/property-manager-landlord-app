@@ -97,7 +97,7 @@ export default function LeaseNotices({ lease }) {
     ...notices.kinds,
     { key: ENTRY.INTENT, label: "Notice of intent to enter" },
     { key: ENTRY.EMERGENCY, label: "Notice of an emergency entry" },
-    ...(legal?.offered ? [{ key: COURT, label: "Eviction notice (the court's form): unpaid rent, a broken lease term, conduct" }] : []),
+    ...(legal?.offered ? [{ key: COURT, label: "Lease violation notice: unpaid rent, a broken lease term, nuisance or damage" }] : []),
   ];
   const saved = (visits, visit) => {
     visitsChanged(visits);

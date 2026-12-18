@@ -111,7 +111,7 @@ describe("reminders (notifications part 3)", () => {
     const dep = await prisma.deposit.findFirst({ where: { leaseId: ma.leaseId } });
     await prisma.deposit.update({ where: { id: dep.id }, data: { amountHeld: 1700, amountReceived: 1500, additions: { create: { amount: 200, receivedOn: new Date(day(-1)), paidBy: "CASH" } } } });
     expect((await due()).map((i) => i.text.match(/\$[\d,.]+\d/)[0]).sort()).toEqual(["$1,500.00", "$200.00"]);
-  });
+  }, 20000); // Takes about 7 seconds, over the 5-second default.
 
   it("reminds of a lease ending from 60 days out until a renewal is started", async () => {
     const p = await property("1 Elm St");

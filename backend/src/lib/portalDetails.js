@@ -32,6 +32,9 @@ const SAVED_FIELDS = {
   rentersInsuranceCoverageAmount: "money",
   rentersInsuranceExpirationDate: "date",
   rentersInsuranceLandlordAdditionalInsured: "yesno",
+  // Their primary language (Legal Tracker, Taylor, 2026-12-17).
+  primaryLanguage: "language",
+  primaryLanguageOther: "text",
 };
 // The new address after moving out, in parts (2026-12-09); its one line and
 // the state they live in now follow from them (lib/address.js).
@@ -60,6 +63,9 @@ function checkValue(type, v, label) {
     case "year":
       if (!(Number.isInteger(Number(v)) && Number(v) >= 1900 && Number(v) <= 2100)) return { error: "Year must be a four-digit year" };
       return { value: Number(v) };
+    case "language":
+      if (!require("./languages").isLanguage(v)) return { error: "Pick a language" };
+      return { value: v };
     case "state":
       if (!STATE_CODES.includes(String(v).toUpperCase())) return { error: "Pick a state" };
       return { value: String(v).toUpperCase() };

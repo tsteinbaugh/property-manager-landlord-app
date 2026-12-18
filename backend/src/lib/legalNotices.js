@@ -9,10 +9,13 @@
 //   A repeat of a term an earlier 99 A covered, or a serious (substantial)
 //   violation, goes on its own 99 B; the landlord may add a 99 A for the other
 //   reasons as a backup.
-// - The move-out date is counted from the planned delivery day plus one, so a
-//   second-day try still fits; a later delivery warns and offers a new notice.
-// - The notice stays editable and reprintable until the first delivery try is
-//   logged; then it's fixed for good.
+// - The move-out date is counted from the planned delivery day. After a
+//   no-one-home attempt the landlord picks the next attempt's day and prints a
+//   new copy (Taylor, 2026-12-17); a delivery later than the printed date
+//   warns and offers a new notice.
+// - The notice stays editable until it's delivered (handed over, left with
+//   someone who lives there, or posted); then it's fixed for good. After an
+//   attempt, only the next attempt's day changes.
 // Everything warns; nothing blocks.
 const fs = require("fs");
 const path = require("path");
@@ -21,6 +24,7 @@ const { noticeTimeline, fileAfter } = require("./courtTimeline");
 const { living } = require("./leaseParties");
 const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
 const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
+const { languageName } = require("./languages");
 
 const DAY = 86400000;
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : new Date(d).toISOString()).slice(0, 10));
@@ -43,16 +47,20 @@ const FORMS = {
 const formLabel = (form) => `${FORMS[form].name} (${FORMS[form].number})`;
 // The court's page with the form in other languages.
 const LANGUAGES_PAGE = { JDF_99A: "https://www.coloradojudicial.gov/forms/jdf-99a", JDF_99B: "https://www.coloradojudicial.gov/forms/jdf-99b" };
+// The languages the court publishes each form in (bilingual: English with the
+// translation under each line).
+const COURT_LANGUAGES = ["ENGLISH", "ARABIC", "BURMESE", "CHINESE", "CHUUKESE", "FRENCH", "KOREAN", "NEPALI", "RUSSIAN", "SOMALI", "SPANISH", "VIETNAMESE"];
+const FORM_LANGUAGES = { JDF_99A: COURT_LANGUAGES, JDF_99B: COURT_LANGUAGES };
 
 // Each reason a notice can give. `timeline`: its rule in courtTimelineRules.js.
 const REASONS = {
   RENT: { issueKind: "UNPAID_RENT", timeline: "UNPAID_RENT", form: "JDF_99A", label: "Unpaid rent" },
   TERM: { issueKind: "LEASE_TERM", timeline: "LEASE_VIOLATION", form: "JDF_99A", label: "Breaking a lease term" },
-  CONDUCT: { issueKind: "CONDUCT", timeline: "NUISANCE_OR_DAMAGE", form: "JDF_99A", label: "Disturbing conduct" },
+  CONDUCT: { issueKind: "CONDUCT", timeline: "NUISANCE_OR_DAMAGE", form: "JDF_99A", label: "Nuisance, disturbing neighbors or damaging the home" },
   REPEAT: { issueKind: "LEASE_TERM", timeline: "REPEAT_VIOLATION", form: "JDF_99B", label: "Breaking the same lease term again" },
   SUBSTANTIAL: { issueKind: "SUBSTANTIAL", timeline: "SUBSTANTIAL_VIOLATION", form: "JDF_99B", label: "Serious violation" },
 };
-const ISSUE_KINDS = { UNPAID_RENT: "Unpaid rent", LEASE_TERM: "Lease term", CONDUCT: "Disturbing conduct", SUBSTANTIAL: "Serious violation" };
+const ISSUE_KINDS = { UNPAID_RENT: "Unpaid rent", LEASE_TERM: "Lease term", CONDUCT: "Nuisance, disturbing neighbors or damage", SUBSTANTIAL: "Serious violation" };
 // The 99 B's three kinds of substantial violation, as the form words them.
 const SUBSTANTIAL_KINDS = {
   ENDANGERED: { label: "Willfully and substantially endangered the property or other tenants", option: "Endangered the property or other tenants." },
@@ -60,10 +68,9 @@ const SUBSTANTIAL_KINDS = {
   NUISANCE_CRIME: { label: "Committed a criminal act that was a public nuisance and could mean 180 days or more in jail", option: "The Tenant committed a criminal act that results in in at least 180 days in jail." },
 };
 const SIGNERS = { LANDLORD: "The Landlord", AGENT: "The Landlord's Agent", ATTORNEY: "The Landlord's Attorney" };
-const CARES = ["YES", "NO", "UNSURE"];
-// Delivery tries (C.R.S. 13-40-108).
+// Delivery attempts (C.R.S. 13-40-108).
 const OUTCOMES = {
-  HANDED: "Handed to the tenant",
+  HANDED: "Handed to a tenant",
   LEFT_WITH_RESIDENT: "Left with someone over 15 who lives there",
   NO_ONE_HOME: "No one home (or no one answered)",
   POSTED: "Posted on the door",
@@ -158,10 +165,12 @@ async function options(lease, today) {
     terms: termsOf(lease),
     rent,
     earlier: await earlierDemands(lease),
-    tenants: tenantsOf(lease).map((t) => ({ id: t.id, name: fullName(t) })),
-    caresActCovered: lease.property.caresActCovered || null,
+    tenants: tenantsOf(lease).map((t) => ({ id: t.id, name: fullName(t), language: t.primaryLanguage ? languageName(t) : null })),
+    // Read from the property's and lease's pages, where they're answered.
+    caresActCovered: caresOf(lease.property),
     county: countyOf(lease.property),
-    tenantIsEmployee: lease.facts?.tenantIsEmployee ?? null,
+    employerHousing: employerHousingOf(lease),
+    propertyId: lease.propertyId,
     exemptClause: hasClause(lease, EXEMPT_CLAUSE),
     substantialKinds: Object.fromEntries(Object.entries(SUBSTANTIAL_KINDS).map(([k, v]) => [k, v.label])),
     signers: SIGNERS,
@@ -179,10 +188,9 @@ function readReasons(body) {
     if (!["RENT", "TERM", "CONDUCT", "SUBSTANTIAL"].includes(r?.kind)) return { error: "Each reason's kind must be RENT, TERM, CONDUCT or SUBSTANTIAL." };
     if (r.kind === "RENT") {
       if (out.some((x) => x.kind === "RENT")) return { error: "Unpaid rent is one reason." };
-      const amount = r.amount === "" || r.amount == null ? null : Number(r.amount);
-      if (amount != null && !(amount >= 0)) return { error: "The rent owed must be an amount." };
-      const dueDates = (Array.isArray(r.dueDates) ? r.dueDates : []).filter((d) => DATE_RE.test(d));
-      out.push({ kind: "RENT", amount, dueDates });
+      // The amount and due dates come from Rent Tracker (fillRent), never typed
+      // (Taylor, 2026-12-17).
+      out.push({ kind: "RENT", amount: null, dueDates: [] });
     } else if (r.kind === "TERM") {
       const term = clean(r.term, 300);
       if (!term) return { error: "Pick the lease term that was broken, or write it in." };
@@ -216,6 +224,18 @@ function group(reasons, earlier, backup) {
   return { notices, backupNeeded, dropped: backupNeeded && backup !== "BOTH" ? demand : [] };
 }
 
+// The CARES Act answer: the property's question, or Yes when the property is
+// in a covered housing program (a voucher, project-based subsidy or tax credit).
+const COVERED_PROGRAMS = ["VOUCHER", "PROJECT_SUBSIDY", "LIHTC"];
+function caresOf(property) {
+  const f = property?.facts || {};
+  if ((f.programHousing || []).some((v) => COVERED_PROGRAMS.includes(v))) return "YES";
+  return ["YES", "NO", "UNSURE"].includes(f.caresActCovered) ? f.caresActCovered : null;
+}
+// Employer-provided housing: the lease's "Is the tenant your employee?" with
+// the housing tied to the job.
+const employerHousingOf = (lease) => lease.facts?.tenantIsEmployee === true && ["PART_OF_PAY", "BECAUSE_OF_JOB"].includes(lease.facts?.employeeHousingLink);
+
 // The answers about the home and tenancy that set the time.
 function factsOf(answers, lease, reasons) {
   const cares = answers.caresActCovered;
@@ -230,33 +250,36 @@ function factsOf(answers, lease, reasons) {
 }
 
 // The time a notice gives and the move-out date it states, counted from the
-// day after the planned delivery day.
+// planned delivery day.
 function timing(form, reasons, facts, plannedOn, court) {
-  const served = addDays(plannedOn, 1);
+  const served = plannedOn;
   const lines = reasons.map((r) => noticeTimeline("CO", REASONS[r.kind].timeline, served, facts, court));
   const longest = lines.reduce((a, b) => (b.ends > a.ends ? b : a));
   let why;
-  if (facts.federallyCovered && longest.days >= 30) why = facts.caresAnswer === "YES" ? "30 days: the property is covered by the CARES Act." : "30 days: you aren't sure whether the CARES Act covers the property, so the notice gives the longer time.";
-  else if (facts.employerHousing && longest.days === 3) why = "3 days: the home is employer-provided housing.";
+  if (facts.federallyCovered && longest.days >= 30) why = facts.caresAnswer === "YES" ? "30 days: the property is covered by the CARES Act." : facts.caresAnswer === "UNSURE" ? "30 days: you aren't sure whether the CARES Act covers the property, so the notice gives the longer time." : "30 days: the property page's CARES Act question isn't answered, so the notice gives the longer time.";
+  else if (facts.employerHousing && longest.days === 3) why = "3 days: the lease says the tenant is your employee and the housing is tied to the job.";
   else if (facts.exemptAgreement && longest.days === 5) why = "5 days: the lease is an exempt residential agreement (its five-day rent demand clause).";
   else why = `${longest.days} days${form === "JDF_99B" && reasons[0].kind === "SUBSTANTIAL" ? " for a serious violation" : ""}.`;
   let timeToComply = "The tenant had a regular residential agreement.";
   if (facts.federallyCovered) timeToComply = "The property is a 15 U.S.C. § 9058(a)(2) CARES Act property.";
   else if (facts.employerHousing) timeToComply = "The home was employer-provided housing.";
   else if (facts.exemptAgreement) timeToComply = "The tenant had an exempt residential agreement.";
-  return { days: longest.days, moveOutOn: longest.ends, why: `${why} Counted from the day after ${longDay(plannedOn)}, so a try the next day still fits.`, timeToComply, cite: longest.cite };
+  return { days: longest.days, moveOutOn: longest.ends, why: `${why} Counted from ${longDay(plannedOn)}, the day you plan to deliver it.`, timeToComply, cite: longest.cite };
 }
 
 // Warnings for a plan or a saved notice.
 function warningsFor({ form, reasons, answers, lease }) {
   const w = [];
-  if (answers.englishPrimary === false) w.push(`The notice must be in the tenant's primary language. The court publishes this form in 11 other languages (${LANGUAGES_PAGE[form]}); fill in that version by hand with the same answers.`);
-  if (!answers.county) w.push("Add the county: the form's description of the home asks for it.");
-  if (!answers.caresActCovered) w.push("Answer the CARES Act question. Until you do, the notice gives 30 days.");
+  for (const t of tenantsOf(lease)) {
+    const lang = t.primaryLanguage;
+    if (!lang) w.push(`Add ${fullName(t)}'s primary language on their page: the notice must be in it.`);
+    else if (lang !== "ENGLISH") w.push(`${fullName(t)}'s primary language is ${languageName(t)}: the notice must be in it. ${FORM_LANGUAGES[form]?.includes(lang) ? `The court publishes this form in ${languageName(t)} (${LANGUAGES_PAGE[form]}); until the app fills it, fill that version in by hand with the same answers, in English.` : "The court doesn't publish this form in that language: have it translated."}`);
+  }
+  if (!answers.county) w.push("Add the county on the property page: the form's description of the home asks for it.");
+  if (!answers.caresActCovered) w.push("Answer the CARES Act question on the property page. Until you do, the notice gives 30 days.");
   for (const r of reasons) {
     if (["TERM", "REPEAT", "CONDUCT", "SUBSTANTIAL"].includes(r.kind) && !r.description) w.push(`Describe what happened (${REASONS[r.kind].label.toLowerCase()}): the notice has to say specifically what the tenant did.`);
-    if (r.kind === "RENT" && !(r.amount > 0)) w.push("Enter the rent owed.");
-    if (r.kind === "RENT" && !r.dueDates?.length) w.push("Enter the rent due dates the demand covers.");
+    if (r.kind === "RENT" && !(r.amount > 0)) w.push("Rent Tracker shows no unpaid rent on this lease. Check its payments before giving this notice.");
     if (r.kind === "SUBSTANTIAL" && !r.substantialKind) w.push("Pick which kind of serious violation it was.");
   }
   if (form === "JDF_99A" && reasons.some((r) => r.kind === "RENT") && lease.monthlyRent == null) w.push("The lease has no monthly rent recorded; the form asks for it.");
@@ -273,6 +296,7 @@ async function plan(lease, body, today) {
   const plannedOn = DATE_RE.test(body?.plannedOn) ? body.plannedOn : null;
   if (!plannedOn) return { error: "Give the day you plan to deliver the notice." };
   const answers = answersFrom(body, lease);
+  await fillRent(lease, reasons, today);
   const earlier = await earlierDemands(lease);
   const grouped = group(reasons, earlier, body?.backup);
   const court = courtHours(courtCard(lease.property));
@@ -290,13 +314,24 @@ async function plan(lease, body, today) {
   return { plannedOn, answers, notices, backupNeeded: grouped.backupNeeded, dropped: grouped.dropped.map(reasonView), notes, offers: reasons.filter((r) => r.kind === "TERM").map((r) => ({ term: r.term, earlier: matchEarlier(earlier, r) })).filter((o) => o.earlier) };
 }
 
-// The answers kept on a notice (besides its reasons).
+// The rent a demand covers: what Rent Tracker shows unpaid (rent only).
+async function fillRent(lease, reasons, today) {
+  const r = reasons.find((x) => x.kind === "RENT");
+  if (!r) return;
+  const owed = await rentOwed(lease, today);
+  r.amount = owed.amount;
+  r.dueDates = owed.dueDates;
+}
+
+// The answers kept on a notice (besides its reasons). The property's and
+// lease's answers are read from their pages (Taylor, 2026-12-17) and kept as
+// they were when the notice was made or last edited.
 function answersFrom(body, lease) {
   return {
-    caresActCovered: CARES.includes(body?.caresActCovered) ? body.caresActCovered : lease.property.caresActCovered || null,
-    employerHousing: body?.employerHousing === true ? true : body?.employerHousing === false ? false : null,
-    englishPrimary: body?.englishPrimary === false ? false : body?.englishPrimary === true ? true : null,
-    county: clean(body?.county, 80).replace(/\s+county$/i, "") || countyOf(lease.property),
+    caresActCovered: caresOf(lease.property),
+    employerHousing: employerHousingOf(lease),
+    county: countyOf(lease.property),
+    languages: tenantsOf(lease).map((t) => ({ tenantId: t.id, language: t.primaryLanguage || null, other: t.primaryLanguageOther || null })),
     signer: SIGNERS[body?.signer] ? body.signer : "LANDLORD",
     victimSurvivor: body?.victimSurvivor === true,
   };
@@ -309,12 +344,6 @@ async function createNotices(lease, body, today) {
   if (p.backupNeeded && !["BOTH", "TERMINATE_ONLY"].includes(body?.backup)) return { status: 400, error: "Choose: the Notice to Terminate only, or both notices (the Demand for Compliance as a backup)." };
   const { answers } = p;
   const made = await prisma.$transaction(async (tx) => {
-    // The property's answers are asked once and kept on the property.
-    const facts = lease.property.facts || {};
-    await tx.property.update({
-      where: { id: lease.propertyId },
-      data: { ...(answers.caresActCovered ? { caresActCovered: answers.caresActCovered } : {}), ...(answers.county && !countyOf(lease.property) ? { facts: { ...facts, county: answers.county } } : {}) },
-    });
     const ids = [];
     for (const n of p.notices) {
       const issueIds = [];
@@ -353,53 +382,86 @@ async function loadNotice(id, userId) {
   return n;
 }
 
-// Change an unlocked notice: its delivery day, answers or reasons' details.
+// Change a notice that hasn't been delivered: before any attempt, its day and
+// reasons' details (and the property's, lease's and tenants' answers are read
+// again); after a no-one-home attempt, only the next attempt's day, with the
+// move-out date counted from it (Taylor, 2026-12-17: print a new copy before
+// the next attempt).
 async function updateNotice(notice, body, today) {
-  if (notice.lockedAt) return { status: 409, error: "This notice was delivered or a delivery was tried, so it can't change. Start a new notice instead." };
+  if (notice.lockedAt) return { status: 409, error: "This notice was delivered, so it can't change. Start a new notice instead." };
   if (notice.cancelledAt) return { status: 409, error: "This notice was cancelled." };
   const lease = notice.lease;
   const old = notice.answers || {};
   const plannedOn = DATE_RE.test(body?.plannedOn) ? body.plannedOn : ymd(notice.plannedOn);
+  const attempted = (notice.attempts || []).length > 0;
+  if (attempted) {
+    const last = ymd(notice.attempts[notice.attempts.length - 1].at);
+    if (plannedOn <= last) return { status: 400, error: `Pick a day after the last attempt (${longDay(last)}).` };
+    const t = timing(notice.form, old.reasons || [], factsOf(old, lease, old.reasons || []), plannedOn, courtHours(courtCard(lease.property)));
+    await prisma.legalNotice.update({ where: { id: notice.id }, data: { plannedOn: new Date(`${plannedOn}T00:00:00Z`), moveOutOn: new Date(`${t.moveOutOn}T00:00:00Z`) } });
+    return {};
+  }
   const merged = { ...old, ...answersFrom({ ...old, ...body }, lease) };
   const byIssue = new Map((Array.isArray(body?.reasons) ? body.reasons : []).map((r) => [r.issueId, r]));
   const reasons = (old.reasons || []).map((r) => {
+    // Unpaid rent follows Rent Tracker.
+    if (r.kind === "RENT") return { ...r, amount: null, dueDates: [] };
     const c = byIssue.get(r.issueId);
     if (!c) return r;
     const next = { ...r };
     if (c.description !== undefined) next.description = clean(c.description);
-    if (r.kind === "RENT" && c.amount !== undefined) next.amount = c.amount === "" || c.amount == null ? null : Number(c.amount);
-    if (r.kind === "RENT" && Array.isArray(c.dueDates)) next.dueDates = c.dueDates.filter((d) => DATE_RE.test(d));
     if (r.kind === "SUBSTANTIAL" && c.substantialKind !== undefined) next.substantialKind = SUBSTANTIAL_KINDS[c.substantialKind] ? c.substantialKind : null;
     return next;
   });
+  await fillRent(lease, reasons, today);
   const t = timing(notice.form, reasons, factsOf(merged, lease, reasons), plannedOn, courtHours(courtCard(lease.property)));
   await prisma.$transaction(async (tx) => {
     await tx.legalNotice.update({ where: { id: notice.id }, data: { answers: { ...merged, reasons }, plannedOn: new Date(`${plannedOn}T00:00:00Z`), moveOutOn: new Date(`${t.moveOutOn}T00:00:00Z`) } });
     for (const r of reasons) if (byIssue.has(r.issueId) && r.description !== undefined) await tx.legalIssue.update({ where: { id: r.issueId }, data: { description: r.description || null } });
-    if (merged.caresActCovered && merged.caresActCovered !== lease.property.caresActCovered) await tx.property.update({ where: { id: lease.propertyId }, data: { caresActCovered: merged.caresActCovered } });
   });
   return {};
 }
 
-// Log a delivery try. The first one fixes the notice for good.
+// Log a delivery attempt. A delivery (handed over, left with someone who lives
+// there, or posted) fixes the notice for good. Handed: which tenant. Left with
+// someone: their name. Photos are added after (the notice on the door).
 async function addAttempt(notice, body) {
   if (notice.cancelledAt) return { status: 409, error: "This notice was cancelled." };
   if (notice.servedOn) return { status: 409, error: "This notice was already delivered." };
-  if (!AT_RE.test(body?.at || "")) return { status: 400, error: "Give the day and time of the try." };
+  if (!AT_RE.test(body?.at || "")) return { status: 400, error: "Give the day and time of the attempt." };
   if (!OUTCOMES[body?.outcome]) return { status: 400, error: `outcome must be one of: ${Object.keys(OUTCOMES).join(", ")}` };
+  const tenants = tenantsOf(notice.lease);
+  let tenantId = null;
+  if (body.outcome === "HANDED") {
+    tenantId = tenants.length === 1 && !body.tenantId ? tenants[0].id : body.tenantId;
+    if (!tenants.some((t) => t.id === tenantId)) return { status: 400, error: "Pick the tenant it was handed to." };
+  }
+  const person = clean(body.person, 200) || null;
+  if (body.outcome === "LEFT_WITH_RESIDENT" && !person) return { status: 400, error: "Give the name of the person it was left with." };
   const at = new Date(`${body.at}:00Z`);
   const day = body.at.slice(0, 10);
-  const person = clean(body.person, 200) || null;
-  const data = { lockedAt: notice.lockedAt || new Date() };
+  const data = {};
   if (DELIVERED.includes(body.outcome)) {
+    data.lockedAt = new Date();
     data.servedOn = new Date(`${day}T00:00:00Z`);
     data.serviceMethod = body.outcome === "POSTED" ? "POSTING" : "PERSONAL";
   }
   if (body.outcome === "POSTED" && notice.answers?.victimSurvivor && DATE_RE.test(body.mailedOn || "")) data.mailedOn = new Date(`${body.mailedOn}T00:00:00Z`);
-  await prisma.$transaction([
-    prisma.noticeAttempt.create({ data: { noticeId: notice.id, at, outcome: body.outcome, person, note: clean(body.note, 2000) || null } }),
+  const [attempt] = await prisma.$transaction([
+    prisma.noticeAttempt.create({ data: { noticeId: notice.id, at, outcome: body.outcome, tenantId, person: body.outcome === "LEFT_WITH_RESIDENT" ? person : null, note: clean(body.note, 2000) || null } }),
     prisma.legalNotice.update({ where: { id: notice.id }, data }),
   ]);
+  return { attemptId: attempt.id };
+}
+
+// A photo on an attempt (the notice posted on the door): the key, once uploaded.
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp"];
+const photoPrefix = (notice, attemptId) => `leases/${notice.leaseId}/legal-notices/${notice.id}/attempts/${attemptId}/`;
+async function addPhoto(notice, attemptId, key) {
+  const attempt = (notice.attempts || []).find((a) => a.id === attemptId);
+  if (!attempt) return { status: 404, error: "Attempt not found" };
+  if (typeof key !== "string" || !key.startsWith(photoPrefix(notice, attemptId))) return { status: 400, error: "That file doesn't belong to this attempt." };
+  await prisma.noticeAttempt.update({ where: { id: attemptId }, data: { photoKeys: [...(attempt.photoKeys || []), key] } });
   return {};
 }
 
@@ -414,15 +476,23 @@ function deliveryView(notice) {
   const posted = attempts.find((a) => a.outcome === "POSTED");
   if (posted) {
     const before = misses.filter((d) => d <= ymd(posted.at)).length;
-    if (before < needed) warnings.push(`It was posted after ${before} tr${before === 1 ? "y" : "ies"} with no one home. Posting is allowed after ${needed === 1 ? "one try" : `${needed} tries on separate days`}${serious ? " for a serious violation" : ""}.`);
+    if (before < needed) warnings.push(`It was posted after ${before} attempt${before === 1 ? "" : "s"} with no one home. Posting is allowed after ${needed === 1 ? "one attempt" : `${needed} attempts on separate days`}${serious ? " for a serious violation" : ""}.`);
     if (victim && !notice.mailedOn) warnings.push("For a victim-survivor tenant, also send a copy by certified mail with return receipt (or a commercial carrier with a receipt), and log the day.");
   }
   let next = null;
+  let needsDay = false;
   if (notice.cancelledAt) next = null;
   else if (!notice.servedOn) {
-    if (!attempts.length) next = `Deliver it on ${longDay(notice.plannedOn)}: hand it to the tenant or someone over 15 who lives there, and log each try.`;
-    else if (misses.length >= needed) next = `No one was home ${misses.length === 1 ? "once" : `on ${misses.length} days`}. You can post it on the door now, and log that.`;
-    else next = `No one was home. Try again ${needed - misses.length === 1 ? "on another day" : "on other days"}; after ${needed === 1 ? "one try" : `${needed} tries on separate days`} you can post it on the door.`;
+    const lastDay = attempts.length ? ymd(attempts[attempts.length - 1].at) : null;
+    const planned = ymd(notice.plannedOn);
+    // Enough days with no one home, and the copy in hand is for today: post it.
+    const canPost = misses.length >= needed && lastDay === planned;
+    needsDay = Boolean(lastDay && planned <= lastDay && !canPost);
+    const rule = needed === 1 ? "one attempt" : `${needed} attempts on separate days`;
+    if (!attempts.length) next = `Deliver it on ${longDay(notice.plannedOn)}: hand it to a tenant or someone over 15 who lives there, and log each attempt.`;
+    else if (canPost) next = `No one was home on ${misses.length === 1 ? "one day" : `${misses.length} days`}. You can post the copy printed for ${longDay(notice.plannedOn)} on the door now, and log that.`;
+    else if (needsDay) next = `No one was home on ${longDay(lastDay)}. Pick the day of your next attempt and print a new copy before you go: its move-out date counts from that day.`;
+    else next = `Next attempt: ${longDay(notice.plannedOn)}, with the copy printed for that day. ${misses.length + 1 >= needed ? "If no one's home then, you can post it on the door." : `After ${rule} with no one home, you can post it on the door.`}`;
   }
   // A delivery later than planned can leave too little time.
   let late = null;
@@ -436,7 +506,7 @@ function deliveryView(notice) {
       warnings.push(`It was delivered ${longDay(notice.servedOn)}, so the move-out date it states (${longDay(notice.moveOutOn)}) is too early: the law gives the tenant until ${longDay(needs)}. Start a new notice with a later date.`);
     }
   }
-  return { needed, misses, next, warnings, late };
+  return { needed, misses, next, needsDay, warnings, late };
 }
 
 // The issue's state in words, and the earliest safe day to file.
@@ -468,7 +538,13 @@ function noticeView(n) {
     mailedOn: ymd(n.mailedOn), cancelledAt: n.cancelledAt, createdAt: n.createdAt,
     answers: n.answers, reasons: (n.answers?.reasons || []).map(reasonView),
     issueIds: (n.issues || []).map((l) => l.issueId),
-    attempts: (n.attempts || []).map((a) => ({ id: a.id, at: a.at.toISOString().slice(0, 16), outcome: a.outcome, outcomeLabel: OUTCOMES[a.outcome], person: a.person, note: a.note })),
+    attempts: (n.attempts || []).map((a) => {
+      const t = a.tenantId ? tenantsOf(n.lease).find((x) => x.id === a.tenantId) : null;
+      return { id: a.id, at: a.at.toISOString().slice(0, 16), outcome: a.outcome, outcomeLabel: OUTCOMES[a.outcome], tenantId: a.tenantId, tenantName: t ? fullName(t) : null, person: a.person, note: a.note, photoCount: (a.photoKeys || []).length };
+    }),
+    tenants: tenantsOf(n.lease).map((t) => ({ id: t.id, name: fullName(t) })),
+    // Printed for an earlier day than the one now planned: print a new copy.
+    needsReprint: Boolean(n.printedAt && !n.servedOn && n.answers?.printedFor && n.answers.printedFor !== ymd(n.plannedOn)),
     delivery: d,
     warnings: [...warningsFor({ form: n.form, reasons: n.answers?.reasons || [], answers: n.answers || {}, lease: n.lease }), ...d.warnings],
   };
@@ -542,13 +618,13 @@ async function closeIssue(issue, body) {
   return {};
 }
 
-// Cancel a notice. One never delivered or tried takes its issues with it, unless
+// Cancel a notice. One never delivered takes its issues with it, unless
 // another notice serves them.
 async function cancelNotice(notice) {
   if (notice.cancelledAt) return { status: 409, error: "Already cancelled." };
   await prisma.$transaction(async (tx) => {
     await tx.legalNotice.update({ where: { id: notice.id }, data: { cancelledAt: new Date() } });
-    if (notice.lockedAt) return;
+    if (notice.servedOn) return;
     for (const l of notice.issues) {
       const others = await tx.legalNoticeIssue.count({ where: { issueId: l.issueId, noticeId: { not: notice.id }, notice: { cancelledAt: null } } });
       if (!others) await tx.legalIssue.update({ where: { id: l.issueId }, data: { status: "CLOSED", closedHow: "DROPPED", closedNote: "The notice was cancelled before it was delivered.", closedAt: new Date() } });
@@ -569,7 +645,7 @@ async function redoNotice(notice, body) {
     for (const l of notice.issues) await tx.legalIssue.update({ where: { id: l.issueId }, data: { status: "OPEN", closedHow: null, closedAt: null, closedNote: null } });
     return tx.legalNotice.create({
       data: {
-        userId: notice.userId, leaseId: notice.leaseId, form: notice.form, formVersion: FORMS[notice.form].version, answers: notice.answers,
+        userId: notice.userId, leaseId: notice.leaseId, form: notice.form, formVersion: FORMS[notice.form].version, answers: { ...notice.answers, printedFor: undefined },
         plannedOn: new Date(`${body.plannedOn}T00:00:00Z`), moveOutOn: new Date(`${t.moveOutOn}T00:00:00Z`),
         issues: { create: notice.issues.map((l) => ({ issueId: l.issueId, ground: l.ground })) },
       },
@@ -697,7 +773,7 @@ async function legalReminders(userId, today) {
     if (!n.servedOn) {
       if (!n.attempts.length && ymd(n.plannedOn) > today) continue;
       const key = `legal-deliver:${n.id}:${n.attempts.length}`;
-      const text = !n.attempts.length ? `${place}: deliver the ${name} (planned ${longDay(n.plannedOn)}) and log each try.` : `${place}: ${d.next}`;
+      const text = !n.attempts.length ? `${place}: deliver the ${name} (planned ${longDay(n.plannedOn)}) and log each attempt.` : `${place}: ${d.next}`;
       out.push({ ...base, key, kind: "LEGAL_DELIVER", at: ymd(n.plannedOn), urgent: true, text, notify: { kind: "LEGAL_DELIVER", title: text, dedupeKey: key } });
       continue;
     }
@@ -714,4 +790,6 @@ module.exports = {
   FORMS, REASONS, ISSUE_KINDS, OUTCOMES, CLOSED_HOW, SIGNERS, SUBSTANTIAL_KINDS, LEASE_INCLUDE, ISSUE_INCLUDE,
   offeredFor, options, plan, createNotices, loadNotice, updateNotice, addAttempt, cancelNotice, redoNotice, fillForm,
   noticeView, issueDetail, listIssues, closeIssue, reservationNote, legalReminders, termsOf, ymd, longDay,
+  addPhoto, photoPrefix, PHOTO_TYPES, FORM_LANGUAGES,
+  tenantNames: (lease) => tenantsOf(lease).map(fullName).join(", "),
 };
