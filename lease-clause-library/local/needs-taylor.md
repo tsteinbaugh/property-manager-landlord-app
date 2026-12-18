@@ -899,6 +899,15 @@ Until then, the 9 rows stay NEEDS_REVIEW (their check rounds continue).
 - **Recommendation:** try Chrome on one page first, in the same session as Edgewater (item 66), since whether Chrome gets past Akamai is still untested. If the Town Code is on Municode, Claude Code reads the chapters in your local Chrome (item 78 update).
 - **Depends on it:** all of the Town of Vail. Eagle County's rows cover unincorporated land only, except its septic row (OWTS 2.D.1 reaches every town in the county).
 
+## 94. [Local law] Castle Pines city's website address isn't in any official source saved so far (2026-12-18)
+- **What's stuck:** the routine takes a city's site address only from an official page already saved, never a guess. No saved page links the City of Castle Pines's website: Douglas County's ordinances, Lone Tree's and Parker's pages and court research's pages all name Castle Pines in text only. So no request was made, and nothing was worked around.
+- **Rows:** none drafted (places-CO.csv: COULD_NOT_CHECK). The state's rate table gives a lead only: Castle Pines collects its own sales tax (city 3.75 percent, total 7.75). Douglas County's rows cover unincorporated land only, so none applies in the city.
+- **Asks, either of:**
+  - Let Claude find the city's official site in your Chrome (`/chrome`) and read it one page at a time. Start with the Home Rule Charter and where the Municipal Code is published, then the sales, use and lodging tax pages, business and short-term rental licensing, the 2026 ordinances and any fee schedule.
+  - Or download those files into `~/local-corpus-build/CO/castle-pines/raw/`.
+- **Recommendation:** do it in the same Chrome session as Conejos County (item 90). Once the address is known, the shell can try the site itself (if it doesn't refuse); if the Municipal Code is on Municode, Claude Code reads the chapters in your local Chrome (item 78 update).
+- **Depends on it:** all of the City of Castle Pines.
+
 ## Closed 2026-12-05 (after the 4 AM restart)
 - **Item 34:** Taylor said push; the 60 commits were pushed at the start of the session.
 - **Item 35:** Taylor said keep merging. Units that have finished their check rounds merge while he's away; the routine's line now reads "never push" (`docs/local-law.md`).
