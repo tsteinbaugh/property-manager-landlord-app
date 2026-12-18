@@ -54,7 +54,7 @@ function NewNotice({ api, onCancel }) {
         {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</p>}
         {!leases ? (
           !error && <p className="text-stone-500">Loading...</p>
-        ) : !leases.length ? (
+        ) : !leases.some((l) => !l.whyNot) ? (
           <>
             <p className="text-stone-600">No signed lease can take one yet. A notice is given on a signed lease, in a place where the app has the court's notice forms (Colorado for now).</p>
             <button type="button" onClick={onCancel} className={secondaryButton}>
@@ -67,8 +67,9 @@ function NewNotice({ api, onCancel }) {
             <select value={leaseId} onChange={(e) => setLeaseId(e.target.value)} className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
               <option value="">Pick the lease...</option>
               {leases.map((l) => (
-                <option key={l.id} value={l.id}>
+                <option key={l.id} value={l.id} disabled={Boolean(l.whyNot)}>
                   {l.property} · {l.tenants || "no tenants"} · {longDay(l.startDate)} to {l.endDate ? longDay(l.endDate) : "month to month"}
+                  {l.whyNot ? ` (can't: ${l.whyNot})` : ""}
                 </option>
               ))}
             </select>

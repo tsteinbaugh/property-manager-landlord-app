@@ -978,8 +978,8 @@ const PICKER_RULES = {
     note: "when the unit isn't being converted to a condo",
   },
   "exempt-residential-agreement-notice-co": {
-    condition: {"fact":"property.propertyType","op":"eq","value":"SINGLE_FAMILY"},
-    note: "when the property isn't a single-family home",
+    condition: {"all":[{"fact":"property.propertyType","op":"eq","value":"SINGLE_FAMILY"},{"fact":"owner.fiveOrFewerSingleFamilyCO","op":"eq","value":true}]},
+    note: "when the property isn't a single-family home, or the owner has more than five single-family rental homes",
   },
   "unbundled-parking-co": {
     condition: {"all":[{"fact":"property.parkingTypes","op":"includesAny","value":["GARAGE","DRIVEWAY","ASSIGNED","LOT"]},{"fact":"lease.parkingCharged","op":"eq","value":true}]},

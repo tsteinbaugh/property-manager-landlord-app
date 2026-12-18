@@ -325,6 +325,9 @@ Taylor wants the clause library to cover Washington, DC, and the five inhabited 
 4. In Chrome's PDF viewer the filled-in text shows grey (the viewer's form-field style); check a printed copy looks right.
 5. The 99 B's "Lease not renewed" choice (with the Nonrenewal notice) and JDF 99 C, not built.
 6. Fill the court's translated 99 A and 99 B for a tenant whose primary language is one of the 11 (Taylor agreed 2026-12-17). Downloaded to `~/court-corpus-build/CO/forms/translations-2026-12-17/` with SHA-256. Each needs its own field map (radio options picked by position, since their values are translated) and a render check: every 99 A translation lacks the AM/PM group (`Group4.0`) and most the service dates field (`7.2`); Korean 99 A lacks the 1B and 1C boxes; several split or merge the signer group; Arabic and Spanish 99 B differ, the other nine 99 B match the English fields. The Spanish copy says the forms must be completed in English, so fill in English. Then ship each with its SHA-256, watch them like item 2, and print one copy per language a tenant needs.
+7. Send the notice to the tenants too (Taylor, 2026-12-17): e-mail a copy to each tenant, show it in the portal (like formal notices, through Notifications' outbox and "Needs attention") and a text message once the app sends texts. A courtesy copy only: delivery is still in person or posted (C.R.S. 13-40-108). Say so in the e-mail.
+8. Upload a photo straight from a phone (Taylor, 2026-12-17): for the notice on the door, and likely everywhere the app takes photos (a QR code or link that opens an upload page on the phone, or the phone's own camera when the app is open there).
+9. "What sets the dates" in the notice form shows each answer the app uses, where it's asked, and a link to change it. Taylor likes it, but no other page does this; decide whether it stays only here or becomes a pattern (Taylor, 2026-12-17).
 
 ## 🐛 Known issues / blockers
 

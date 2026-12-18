@@ -1583,4 +1583,4 @@ function derivedFacts(context) {
   return context[DERIVED] || {};
 }
 
-module.exports = { derivedFacts, DERIVE, buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, SOURCE, FIELD_BY_VARIABLE, BLANK_LINE, feeList, storedMonthlyFees, nevadaMonthlyItems, UTILITY_LABELS };
+module.exports = { derivedFacts, DERIVE, buildVariableContext, substituteVariables, clauseBlanks, clauseTerms, blanksHoldingPdf, isRequiredClause, SOURCE, FIELD_BY_VARIABLE, BLANK_LINE, feeList, storedMonthlyFees, nevadaMonthlyItems, UTILITY_LABELS, STATE_NAMES };

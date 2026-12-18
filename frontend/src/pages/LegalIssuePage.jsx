@@ -121,7 +121,7 @@ export default function LegalIssuePage() {
       key: "money",
       title: "Money",
       body: (
-        <CardFrame id="money-card" title="Rent owed now" alwaysEditable note="From Rent Tracker. Rent only: late fees are kept apart and never counted as rent owed.">
+        <CardFrame id="money-card" title="Rent currently owed" alwaysEditable note="From Rent Tracker. Rent only: late fees are kept apart and never counted as rent owed.">
           {issue.money.rows.length ? (
             <ul>
               {issue.money.rows.map((r) => (
@@ -136,7 +136,7 @@ export default function LegalIssuePage() {
               </li>
             </ul>
           ) : (
-            <p className="text-emerald-800">No rent owed now.</p>
+            <p className="text-emerald-800">No rent currently owed.</p>
           )}
           {issue.money.lateFees > 0 && <p className="text-stone-600">Late fees owed, separately: {money(issue.money.lateFees)}</p>}
           <Link to={`/leases/${issue.leaseId}#rent-payment`} className="text-emerald-800 hover:underline">
@@ -471,7 +471,8 @@ function AttemptRow({ a, n, api, act }) {
 }
 
 function EditNotice({ n, nextAttempt, lastAttempt, onCancel, onSave }) {
-  const [plannedOn, setPlannedOn] = useState(nextAttempt && n.plannedOn <= lastAttempt ? "" : n.plannedOn);
+  const dayAfter = (d) => new Date(Date.parse(`${d}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  const [plannedOn, setPlannedOn] = useState(nextAttempt && n.plannedOn <= lastAttempt ? dayAfter(lastAttempt) : n.plannedOn);
   const [reasons, setReasons] = useState(n.reasons.filter((r) => r.kind !== "RENT").map((r) => ({ issueId: r.issueId, kind: r.kind, label: r.label, term: r.term, description: r.description || "" })));
   const setR = (i, patch) => setReasons((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
@@ -551,11 +552,19 @@ function AttemptForm({ n, onCancel, onSave }) {
         </label>
       )}
       {outcome === "POSTED" && (
-        <label className="block text-stone-700">
-          Photo of the notice on the door
-          <input type="file" accept={PHOTO_TYPES.join(",")} multiple onChange={(e) => setPhotos([...e.target.files])} className="mt-1 block text-sm" />
-          <span className="mt-1 block text-xs text-stone-500">Optional, and you can add one later from the delivery log.</span>
-        </label>
+        <div className="text-stone-700">
+          <p>Photo of the notice on the door</p>
+          <label className={`${secondaryButton} mt-1 inline-block cursor-pointer`}>
+            {photos.length ? "Choose different photos" : "Upload a photo"}
+            <input type="file" accept={PHOTO_TYPES.join(",")} multiple onChange={(e) => setPhotos([...e.target.files])} className="hidden" />
+          </label>
+          {photos.length > 0 && <p className="mt-1 text-sm">{photos.map((f) => f.name).join(", ")}: uploaded when you save.</p>}
+          <p className="mt-1 text-xs text-stone-500">Optional, and you can add one later from the delivery log.</p>
+        </div>
+      )}
+      {outcome === "POSTED" && !n.answers?.victimSurvivor && <p className="text-stone-600">Mailing a copy too isn't required, but it's a good backup: send it by certified mail and keep the receipt.</p>}
+      {outcome === "POSTED" && n.answers?.victimSurvivor && (
+        <p className="text-amber-800">For a victim-survivor tenant, also send a copy by certified mail with return receipt (or a commercial carrier with a receipt). The law requires it.</p>
       )}
       {outcome === "POSTED" && n.answers?.victimSurvivor && (
         <label className="block text-stone-700">
@@ -567,6 +576,12 @@ function AttemptForm({ n, onCancel, onSave }) {
         Note (optional)
         <input value={note} onChange={(e) => setNote(e.target.value)} className={`${input} mt-1 block w-full`} />
       </label>
+      {delivers && at.slice(0, 10) > n.plannedOn && (
+        <p className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-700">
+          The copy you have was printed for {longDay(n.plannedOn)}. Delivered on a later day, its move-out date is too early. Don't deliver it: cancel this, change the next attempt's day to the day you'll deliver it, and print a new copy first.
+        </p>
+      )}
+      {delivers && at.slice(0, 10) < n.plannedOn && <p className="text-stone-600">The copy you have was printed for {longDay(n.plannedOn)}. Delivering it earlier is fine: the tenant gets a little more time than the law requires.</p>}
       {delivers && <p className="text-amber-800">Logging the delivery fixes the notice for good, and fills in the form's "Date served" part.</p>}
       {outcome === "NO_ONE_HOME" && <p className="text-stone-600">After you save, pick the day of your next attempt and print a new copy for it.</p>}
       <div className="flex gap-2">
@@ -602,7 +617,10 @@ function History({ issue }) {
       <ul className="space-y-0.5">
         {events.map(([at, what], i) => (
           <li key={i}>
-            <span className="text-stone-500">{longDay(at.slice(0, 10))}:</span> {what}
+            <span className="text-stone-500">
+              {longDay(at.slice(0, 10))}, {new Date(`2000-01-01T${at.slice(11, 16)}:00Z`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" })}:
+            </span>{" "}
+            {what}
           </li>
         ))}
       </ul>

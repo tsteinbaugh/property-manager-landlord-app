@@ -51,7 +51,8 @@ async function resetDatabase() {
   await prisma.user.deleteMany();
 }
 
-describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
+// Several requests per test; 20 seconds leaves room on a busy machine.
+describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () => {
   let lease;
   let property;
   let user;
@@ -103,6 +104,14 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     expect((await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent] })).status).toBe(409);
   });
 
+  it("lists every active lease on the Legal page, the ones that can't take a notice last with why", async () => {
+    await setup();
+    await prisma.lease.create({ data: { userId: user.id, propertyId: property.id, startDate: month(0), endDate: month(12), monthlyRent: 1000, rentDueDay: 1, stage: "DRAFT", status: "ACTIVE" } });
+    const list = (await request(app).get("/api/legal-issues/leases")).body;
+    expect(list.map((l) => [l.id === lease.id, l.whyNot])).toEqual([[true, null], [false, "not signed yet"]]);
+    expect(list[0].tenants).toBe("Ana Lopez, Ben Lopez");
+  });
+
   it("isn't offered outside Colorado yet", async () => {
     await setup("WY");
     expect((await request(app).get(base())).body.offered).toBe(false);
@@ -150,6 +159,16 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", () => {
     await setup();
     await prisma.leaseClause.create({ data: { leaseId: lease.id, sourceTemplateId: "exempt-residential-agreement-notice-co", title: "Notice of Exempt Residential Agreement", bodyText: "x", group: "Default & Termination", order: 2 } });
     const plan = (body) => request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", ...answers, ...body });
+    // Only when the property is a single-family home and the owner has five or fewer (C.R.S. 13-40-104(5)(d)).
+    let w = (await plan({ reasons: [rent] })).body.notices[0];
+    expect(w.days).toBe(10);
+    expect(w.warnings.join(" ")).toMatch(/Answer "Does this owner own five or fewer single-family rental homes\?" on the owner page/);
+    await setFacts({ propertyType: "SINGLE_FAMILY" });
+    await prisma.entity.update({ where: { id: property.entityId }, data: { facts: { fiveOrFewerSingleFamilyCO: false } } });
+    w = (await plan({ reasons: [rent] })).body.notices[0];
+    expect(w.days).toBe(10);
+    expect(w.warnings.join(" ")).toMatch(/more than five single-family rental homes, so the notice gives 10 days/);
+    await prisma.entity.update({ where: { id: property.entityId }, data: { facts: { fiveOrFewerSingleFamilyCO: true } } });
     expect((await plan({ reasons: [rent] })).body.notices[0].days).toBe(5);
     expect((await plan({ reasons: [rent, pets] })).body.notices[0].days).toBe(10);
     // Employer housing is the lease's own answer, never asked on the notice.

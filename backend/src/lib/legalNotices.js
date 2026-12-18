@@ -236,6 +236,19 @@ function caresOf(property) {
 // the housing tied to the job.
 const employerHousingOf = (lease) => lease.facts?.tenantIsEmployee === true && ["PART_OF_PAY", "BECAUSE_OF_JOB"].includes(lease.facts?.employeeHousingLink);
 
+// Colorado's exempt residential agreement (C.R.S. 13-40-104(5)(d)): the
+// lease's notice clause, a single-family home, and an owner with five or fewer
+// single-family rental homes. YES, NO (with why), or null (unanswered).
+function exemptOf(lease) {
+  if (!hasClause(lease, EXEMPT_CLAUSE)) return { status: "NO_CLAUSE" };
+  const type = lease.property?.facts?.propertyType;
+  if (type && type !== "SINGLE_FAMILY") return { status: "NO", why: "the property page doesn't say it's a single-family home" };
+  const owns = lease.property?.entity?.facts?.fiveOrFewerSingleFamilyCO;
+  if (owns === false) return { status: "NO", why: "the owner page says this owner has more than five single-family rental homes" };
+  if (owns !== true || !type) return { status: null };
+  return { status: "YES" };
+}
+
 // The answers about the home and tenancy that set the time.
 function factsOf(answers, lease, reasons) {
   const cares = answers.caresActCovered;
@@ -245,7 +258,8 @@ function factsOf(answers, lease, reasons) {
     caresAnswer: cares || null,
     employerHousing: answers.employerHousing === true,
     // The lease's exempt agreement shortens only the rent demand (its own words).
-    exemptAgreement: onlyRent && hasClause(lease, EXEMPT_CLAUSE),
+    // Only when the property and owner still qualify (the clause alone isn't enough).
+    exemptAgreement: onlyRent && exemptOf(lease).status === "YES",
   };
 }
 
@@ -274,6 +288,11 @@ function warningsFor({ form, reasons, answers, lease }) {
     const lang = t.primaryLanguage;
     if (!lang) w.push(`Add ${fullName(t)}'s primary language on their page: the notice must be in it.`);
     else if (lang !== "ENGLISH") w.push(`${fullName(t)}'s primary language is ${languageName(t)}: the notice must be in it. ${FORM_LANGUAGES[form]?.includes(lang) ? `The court publishes this form in ${languageName(t)} (${LANGUAGES_PAGE[form]}); until the app fills it, fill that version in by hand with the same answers, in English.` : "The court doesn't publish this form in that language: have it translated."}`);
+  }
+  if (reasons.some((r) => r.kind === "RENT")) {
+    const ex = exemptOf(lease);
+    if (ex.status === "NO") w.push(`The lease has the five-day rent demand clause, but ${ex.why}, so the notice gives 10 days.`);
+    if (ex.status === null) w.push("The lease has the five-day rent demand clause. Answer \"Does this owner own five or fewer single-family rental homes?\" on the owner page (and the property type on the property page); until then the notice gives 10 days.");
   }
   if (!answers.county) w.push("Add the county on the property page: the form's description of the home asks for it.");
   if (!answers.caresActCovered) w.push("Answer the CARES Act question on the property page. Until you do, the notice gives 30 days.");

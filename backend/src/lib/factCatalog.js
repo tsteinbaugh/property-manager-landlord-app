@@ -810,6 +810,8 @@ const OWNER = [
   // Each owner, a person or an LLC, has its own Hawaii license (Taylor, 2026-11-28).
   { id: "generalExciseTaxNumber", section: "Tax and license numbers", type: "text", label: "Hawaii general excise tax license number", help: "As it appears on this owner's license from the Hawaii Department of Taxation.", counts: false, states: ["HI"] },
   {"id": "moreThanTenRentalUnits", "section": "Rentals this owner has", "kind": "person", "type": "yesno", "label": "Counting rental units owned by this owner, their spouse and their minor children, do they own more than 10 rental units?", "help": "Count every rental unit, including ones not entered in this app.", "states": ["GA"], "builderOnly": true},
+  // Colorado's exempt residential agreement (C.R.S. 13-40-104(5)(d)): a single-family home leased by a landlord who owns five or fewer single-family rental homes, with the notice in the lease. Read by the five-day rent demand clause and the Legal Tracker (2026-12-17).
+  { id: "fiveOrFewerSingleFamilyCO", section: "Rentals this owner has", type: "yesno", label: "Does this owner own five or fewer single-family rental homes?", help: "Count every single-family home this owner rents out, including any not set up in Steinoak. Colorado lets a lease of a single-family home give 5 days, not 10, to pay unpaid rent when the owner has five or fewer.", states: ["CO"] },
   {"id": "ownsSixPlusUnitsMD", "section": "Rentals this owner has", "type": "yesno", "label": "Does this owner own six or more residential rental units in Maryland?", "help": "Count every unit this owner has in Maryland, including any not set up in Steinoak.", "states": ["MD"], "builderOnly": true},
 ];
 
@@ -1087,6 +1089,7 @@ const SHORT_LABELS = {
   noticeAddress: "Notice address",
   childUnder6: "Child under 6 living in the rental",
   caresActCovered: "CARES Act property (federally backed mortgage or federal program)",
+  fiveOrFewerSingleFamilyCO: "Owns five or fewer single-family rental homes",
   elderlyOrDisabledHousing: "Reserved for 62+ or people with disabilities",
   mnExemptSetting: "Minnesota exempt setting (housing with services)",
   prRentSubsidy: "Rent subsidy (older adults or veterans)",

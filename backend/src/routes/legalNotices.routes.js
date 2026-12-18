@@ -3,6 +3,7 @@
 //   /api/legal-notices/:id                one notice: edit until delivered, print, log attempts, cancel, start over
 //   /api/legal-issues                     the Legal page and each issue's page
 const crypto = require("crypto");
+const { STATE_NAMES } = require("../lib/clauseVariables");
 const express = require("express");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
@@ -92,7 +93,7 @@ function createLegalNoticesRoutes({ r2 = defaultR2 } = {}) {
     const n = await load(req, res);
     if (!n) return;
     const pdf = await L.fillForm(n);
-    const key = `leases/${n.leaseId}/legal-notices/${n.id}.pdf`;
+    const key = `leases/${n.leaseId}/legal-notices/${n.id}${n.servedOn ? "-as-delivered" : ""}.pdf`; // a separate file once delivered, so the earlier copy is never shown by mistake
     await r2.putObject(key, pdf, "application/pdf");
     // Which delivery day this copy's move-out date was counted for.
     await prisma.legalNotice.update({ where: { id: n.id }, data: { printedAt: n.printedAt || new Date(), ...(n.servedOn ? {} : { answers: { ...(n.answers || {}), printedFor: L.ymd(n.plannedOn) } }) } });
@@ -166,21 +167,23 @@ function createLegalIssuesRoutes() {
     return issue;
   }
 
-  // The Legal page's New notice: the leases a notice can be given on (signed,
-  // in a place with the court's forms), with their property.
+  // The Legal page's New notice: every active or month-to-month lease, the
+  // ones a notice can be given on (signed, in a place with the court's forms)
+  // first, the rest with why not.
   router.get("/leases", async (req, res) => {
-    const leases = await prisma.lease.findMany({ where: { userId: req.currentUser.id, deleted: false, stage: "SIGNED", property: { archived: false } }, include: L.LEASE_INCLUDE, orderBy: { startDate: "desc" } });
-    res.json(
-      leases.filter(L.offeredFor).map((l) => ({
-        id: l.id,
-        propertyId: l.propertyId,
-        property: [l.property.name, [l.property.address1, l.property.address2].filter(Boolean).join(", ") + `, ${l.property.city}`].filter(Boolean).join(": "),
-        tenants: L.tenantNames(l),
-        startDate: L.ymd(l.startDate),
-        endDate: l.endDate ? L.ymd(l.endDate) : null,
-        status: l.status,
-      })),
-    );
+    const leases = await prisma.lease.findMany({ where: { userId: req.currentUser.id, deleted: false, status: { in: ["ACTIVE", "MONTH_TO_MONTH"] } }, include: L.LEASE_INCLUDE, orderBy: { startDate: "desc" } });
+    const whyNot = (l) => (l.property.archived ? "the property is archived" : l.property.state !== "CO" ? `not built for ${STATE_NAMES[l.property.state] || l.property.state} yet` : l.stage !== "SIGNED" ? "not signed yet" : null);
+    const rows = leases.map((l) => ({
+      id: l.id,
+      propertyId: l.propertyId,
+      property: [l.property.name, [l.property.address1, l.property.address2].filter(Boolean).join(", ") + `, ${l.property.city}`].filter(Boolean).join(": "),
+      tenants: L.tenantNames(l),
+      startDate: L.ymd(l.startDate),
+      endDate: l.endDate ? L.ymd(l.endDate) : null,
+      status: l.status,
+      whyNot: whyNot(l),
+    }));
+    res.json([...rows.filter((r) => !r.whyNot), ...rows.filter((r) => r.whyNot)]);
   });
 
   // The Legal page: every issue, open first.
