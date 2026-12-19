@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import BackLink from "../components/BackLink";
+import YesNo from "../components/YesNo";
+import NoticeDocuments from "../components/NoticeDocuments";
 import { CardFrame, SectionedLayout, primaryButton, secondaryButton } from "../components/PageSections";
 
 // One issue (Legal Tracker, phase 1; Taylor, 2026-12-17): a violation, its
@@ -345,13 +347,14 @@ function NoticeCard({ n, act, api }) {
             {!delivered && !needsDay && <span className="text-stone-600"> · {attempted ? "next attempt" : "planned delivery"} {longDay(n.plannedOn)}</span>}
           </p>
           {n.warnings.map((w) => (
-            <p key={w} className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-900">
+            <p key={w} className="[overflow-wrap:anywhere] rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-900">
               {w}
             </p>
           ))}
           {n.needsReprint && !needsDay && (
             <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-900">The copy you printed has an earlier move-out date. Print the copy for {longDay(n.plannedOn)} and take that one.</p>
           )}
+          {!delivered && <NoticeDocuments documents={n.documents} />}
           {n.delivery.next && <p className="font-medium text-stone-800">{n.delivery.next}</p>}
           <div className="flex flex-wrap gap-2">
             {needsDay ? (
@@ -373,7 +376,7 @@ function NoticeCard({ n, act, api }) {
                 Log a delivery attempt
               </button>
             )}
-            {n.delivery.late && (
+            {(n.delivery.late || n.delivery.documentsMissing) && (
               <button type="button" className={small} onClick={() => setRedo((v) => (v == null ? "" : null))}>
                 Start a new notice with a later date
               </button>
@@ -483,6 +486,11 @@ function AttemptRow({ a, n, api, act }) {
         {stamp(a.at)}: {who}
         {a.note ? <span className="text-stone-600"> · {a.note}</span> : null}
       </p>
+      {a.documentsGiven?.map((d) => (
+        <p key={d.id} className={d.given ? "text-stone-600" : "text-amber-800"}>
+          {d.title}: {d.given ? "given with it" : "not given with it"}
+        </p>
+      ))}
       {(a.photoCount > 0 || a.outcome === "POSTED") && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {a.photoCount > 0 &&
@@ -569,8 +577,10 @@ function AttemptForm({ n, onCancel, onSave }) {
   const [note, setNote] = useState("");
   const [mailedOn, setMailedOn] = useState("");
   const [photos, setPhotos] = useState([]);
+  const [given, setGiven] = useState({});
   const delivers = ["HANDED", "LEFT_WITH_RESIDENT", "POSTED"].includes(outcome);
-  const ready = at && outcome && (outcome !== "HANDED" || tenantId) && (outcome !== "LEFT_WITH_RESIDENT" || person.trim());
+  const docs = delivers ? n.documents || [] : [];
+  const ready = at && outcome && (outcome !== "HANDED" || tenantId) && (outcome !== "LEFT_WITH_RESIDENT" || person.trim()) && docs.every((d) => !d.required || typeof given[d.id] === "boolean");
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
       <label className="block text-stone-700">
@@ -633,6 +643,15 @@ function AttemptForm({ n, onCancel, onSave }) {
         Note (optional)
         <input value={note} onChange={(e) => setNote(e.target.value)} className={`${input} mt-1 block w-full`} />
       </label>
+      {docs.map((d) => (
+        <div key={d.id}>
+          <p className="text-stone-700">
+            Did the city's "{d.title}" go with it?{d.required ? "" : " (optional)"}
+          </p>
+          <YesNo value={given[d.id]} onChange={(v) => setGiven((g) => ({ ...g, [d.id]: v }))} />
+          {given[d.id] === false && d.required && <p className="mt-1 text-amber-800">{d.why} To be safe, deliver a new notice with it.</p>}
+        </div>
+      ))}
       {delivers && at.slice(0, 10) > n.plannedOn && (
         <p className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-700">
           The copy you have was printed for {longDay(n.plannedOn)}. Delivered on a later day, its move-out date is too early. Don't deliver it: cancel this, change the next attempt's day to the day you'll deliver it, and print a new copy first.
@@ -642,7 +661,7 @@ function AttemptForm({ n, onCancel, onSave }) {
       {delivers && <p className="text-amber-800">Logging the delivery fixes the notice for good, and fills in how it was served.</p>}
       {outcome === "NO_ONE_HOME" && <p className="text-stone-600">After you save, pick the day of your next attempt and print a new copy for it.</p>}
       <div className="flex gap-2">
-        <button type="button" disabled={!ready} className={primaryButton} onClick={() => onSave({ at, outcome, tenantId: outcome === "HANDED" ? tenantId : undefined, person: outcome === "LEFT_WITH_RESIDENT" ? person : undefined, note, mailedOn: mailedOn || undefined }, outcome === "POSTED" ? photos : [])}>
+        <button type="button" disabled={!ready} className={primaryButton} onClick={() => onSave({ at, outcome, tenantId: outcome === "HANDED" ? tenantId : undefined, person: outcome === "LEFT_WITH_RESIDENT" ? person : undefined, note, mailedOn: mailedOn || undefined, documentsGiven: delivers ? given : undefined }, outcome === "POSTED" ? photos : [])}>
           Save the attempt
         </button>
         <button type="button" className={secondaryButton} onClick={onCancel}>

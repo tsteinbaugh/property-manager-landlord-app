@@ -25,6 +25,7 @@ const { living } = require("./leaseParties");
 const { buildRentTracker, RENT_TRACKER_INCLUDE } = require("./rentTracker");
 const { loadRentTrackerIncomes } = require("./rentTrackerIncomes");
 const { languageName } = require("./languages");
+const { NOTICE_DOCUMENTS, noticeDocumentsFor, readGiven } = require("./noticeDocuments");
 
 const DAY = 86400000;
 const ymd = (d) => (d == null ? null : (d instanceof Date ? d.toISOString() : new Date(d).toISOString()).slice(0, 10));
@@ -305,6 +306,20 @@ function warningsFor({ form, reasons, answers, lease }) {
   return w;
 }
 
+// The property's address names a city with papers to give, and the landlord
+// hasn't said whether it's inside the city's limits: listed to be safe.
+function cityWarnings(lease, documents) {
+  if (!documents.length || documents.some((d) => d.cityLimits === true)) return [];
+  return [`The address is in ${lease.property.city}. Answer "Is the property inside the city or town limits?" on the property page. Until you do, the app lists ${documents[0].place.replace(/^the /, "")}'s papers to give with the notice, to be safe.`];
+}
+
+// A delivery logged without a document the city requires with this notice.
+function missingDocuments(notice, documents) {
+  const delivered = (notice.attempts || []).find((a) => DELIVERED.includes(a.outcome));
+  if (!delivered) return [];
+  return documents.filter((d) => d.required && delivered.documentsGiven?.[d.id] === false);
+}
+
 const reasonView = (r) => ({ ...r, label: REASONS[r.kind].label });
 
 // The whole plan for the New notice form's answers: the notices, their dates
@@ -322,7 +337,8 @@ async function plan(lease, body, today) {
   const notices = grouped.notices.map((n) => {
     const facts = factsOf(answers, lease, n.reasons);
     const t = timing(n.form, n.reasons, facts, plannedOn, court);
-    return { form: n.form, formLabel: formLabel(n.form), backup: Boolean(n.backup), reasons: n.reasons.map(reasonView), ...t, warnings: warningsFor({ form: n.form, reasons: n.reasons, answers, lease }) };
+    const documents = noticeDocumentsFor(lease, n.reasons);
+    return { form: n.form, formLabel: formLabel(n.form), backup: Boolean(n.backup), reasons: n.reasons.map(reasonView), ...t, documents, warnings: [...warningsFor({ form: n.form, reasons: n.reasons, answers, lease }), ...cityWarnings(lease, documents)] };
   });
   const notes = [];
   if (grouped.backupNeeded) {
@@ -474,6 +490,15 @@ async function addAttempt(notice, body) {
     const rule = postingRule(notice, day);
     if (!rule.canPost) return { status: 400, error: `It can be posted on the door only after ${rule.needed === 1 ? "an attempt" : `${rule.needed} attempts on separate days`} with no one home (${rule.misses.length} so far). Try again in person on another day.` };
   }
+  // Whether the city's papers went with it (Taylor, 2026-12-18): asked on a
+  // delivery; each one the city requires needs a Yes or No.
+  let documentsGiven = {};
+  if (DELIVERED.includes(body.outcome)) {
+    const docs = noticeDocumentsFor(notice.lease, notice.answers?.reasons || []);
+    documentsGiven = readGiven(body, docs);
+    const unanswered = docs.find((d) => d.required && documentsGiven[d.id] === undefined);
+    if (unanswered) return { status: 400, error: `Say whether you gave the tenant the city's "${unanswered.title}" with the notice.` };
+  }
   const data = {};
   if (DELIVERED.includes(body.outcome)) {
     data.lockedAt = new Date();
@@ -482,7 +507,7 @@ async function addAttempt(notice, body) {
   }
   if (body.outcome === "POSTED" && notice.answers?.victimSurvivor && DATE_RE.test(body.mailedOn || "")) data.mailedOn = new Date(`${body.mailedOn}T00:00:00Z`);
   const [attempt] = await prisma.$transaction([
-    prisma.noticeAttempt.create({ data: { noticeId: notice.id, at, outcome: body.outcome, tenantId, person: body.outcome === "LEFT_WITH_RESIDENT" ? person : null, note: clean(body.note, 2000) || null } }),
+    prisma.noticeAttempt.create({ data: { noticeId: notice.id, at, outcome: body.outcome, tenantId, person: body.outcome === "LEFT_WITH_RESIDENT" ? person : null, note: clean(body.note, 2000) || null, documentsGiven } }),
     prisma.legalNotice.update({ where: { id: notice.id }, data }),
   ]);
   return { attemptId: attempt.id };
@@ -540,7 +565,9 @@ function deliveryView(notice) {
       warnings.push(`It was delivered ${longDay(notice.servedOn)}, so the move-out date it states (${longDay(notice.moveOutOn)}) is too early: the law gives the tenant until ${longDay(needs)}. Start a new notice with a later date.`);
     }
   }
-  return { needed, misses, next, needsDay, canPost: misses.length >= needed, warnings, late };
+  const missing = missingDocuments(notice, noticeDocumentsFor(notice.lease, notice.answers?.reasons || []));
+  for (const d of missing) warnings.push(`The city's "${d.title}" didn't go with the notice. ${d.why} (${d.citation}) To be safe, start a new notice and deliver the city's paper with it.`);
+  return { needed, misses, next, needsDay, canPost: misses.length >= needed, warnings, late, documentsMissing: missing.length > 0 };
 }
 
 // The issue's state in words, and the earliest safe day to file.
@@ -555,6 +582,9 @@ function issueStatus(issue, notice, today) {
   const end = [ymd(notice.moveOutOn), d.late].filter(Boolean).sort().pop();
   const fileFrom = fileAfter("CO", end, court);
   const what = notice.form === "JDF_99B" ? "move out" : issue.kind === "UNPAID_RENT" ? "pay the rent or move out" : "fix it or move out";
+  // A city's paper that didn't go with it leads the line, like the notice card's warning.
+  const missed = d.documentsMissing ? missingDocuments(notice, noticeDocumentsFor(notice.lease, notice.answers?.reasons || [])) : [];
+  if (missed.length) return { tone: "todo", line: `Delivered ${longDay(notice.servedOn)} without the city's ${missed.map((x) => `"${x.title}"`).join(" and ")}. To be safe, start a new notice and deliver the city's paper with it.`, fileFrom, why: `The day after the notice's move-out date${fileFrom !== addDays(end, 1) ? ", on a day the court is open" : ""}.` };
   if (today <= end) return { tone: "wait", line: `Delivered ${longDay(notice.servedOn)}. The tenant has until ${longDay(end)} at 11:59 PM to ${what}.`, fileFrom, why: `The day after the notice's move-out date${fileFrom !== addDays(end, 1) ? ", on a day the court is open" : ""}.` };
   const fixed = notice.form === "JDF_99B" ? "moved out" : issue.kind === "UNPAID_RENT" ? "paid" : "fixed it";
   return { tone: "act", line: `The tenant's time ran out ${longDay(end)}. If they haven't ${fixed}, you can file from ${longDay(fileFrom)}.`, fileFrom, why: "The day after the notice's move-out date, on a day the court is open." };
@@ -566,21 +596,24 @@ const currentNotice = (issue) =>
 
 function noticeView(n) {
   const d = deliveryView(n);
+  const documents = noticeDocumentsFor(n.lease, n.answers?.reasons || []);
   return {
-    id: n.id, form: n.form, formLabel: formLabel(n.form), formVersion: n.formVersion, revised: FORMS[n.form]?.revised,
+    id: n.id, form: n.form, documents, formLabel: formLabel(n.form), formVersion: n.formVersion, revised: FORMS[n.form]?.revised,
     plannedOn: ymd(n.plannedOn), moveOutOn: ymd(n.moveOutOn), printedAt: n.printedAt, lockedAt: n.lockedAt, servedOn: ymd(n.servedOn), serviceMethod: n.serviceMethod,
     mailedOn: ymd(n.mailedOn), cancelledAt: n.cancelledAt, createdAt: n.createdAt,
     answers: n.answers, reasons: (n.answers?.reasons || []).map(reasonView),
     issueIds: (n.issues || []).map((l) => l.issueId),
     attempts: (n.attempts || []).map((a) => {
       const t = a.tenantId ? tenantsOf(n.lease).find((x) => x.id === a.tenantId) : null;
-      return { id: a.id, at: a.at.toISOString().slice(0, 16), outcome: a.outcome, outcomeLabel: OUTCOMES[a.outcome], tenantId: a.tenantId, tenantName: t ? fullName(t) : null, person: a.person, note: a.note, photoCount: (a.photoKeys || []).length };
+      return { id: a.id, at: a.at.toISOString().slice(0, 16), outcome: a.outcome, outcomeLabel: OUTCOMES[a.outcome], tenantId: a.tenantId, tenantName: t ? fullName(t) : null, person: a.person, note: a.note, photoCount: (a.photoKeys || []).length,
+        // The record as made: what was answered at delivery, even if the property's city or limits answer changes later.
+        documentsGiven: Object.entries(a.documentsGiven || {}).filter(([, given]) => typeof given === "boolean").map(([id, given]) => ({ id, title: NOTICE_DOCUMENTS.find((x) => x.id === id)?.title || id, given })) };
     }),
     tenants: tenantsOf(n.lease).map((t) => ({ id: t.id, name: fullName(t) })),
     // Printed for an earlier day than the one now planned: print a new copy.
     needsReprint: Boolean(n.printedAt && !n.servedOn && n.answers?.printedFor && n.answers.printedFor !== ymd(n.plannedOn)),
     delivery: d,
-    warnings: [...warningsFor({ form: n.form, reasons: n.answers?.reasons || [], answers: n.answers || {}, lease: n.lease }), ...d.warnings],
+    warnings: [...warningsFor({ form: n.form, reasons: n.answers?.reasons || [], answers: n.answers || {}, lease: n.lease }), ...(n.servedOn ? [] : cityWarnings(n.lease, documents)), ...d.warnings],
   };
 }
 

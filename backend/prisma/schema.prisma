@@ -253,16 +253,16 @@ enum TenantApplicationStatus {
 // a Lease (via LeaseTenant, which carries the per-lease role). Rejected
 // applicants keep their record for history; they just never get a lease link.
 model Tenant {
-  id                String                  @id @default(cuid())
-  userId            String
-  propertyId        String
-  applicationStatus TenantApplicationStatus @default(PENDING)
-  firstName         String
-  lastName          String
-  phone             String?
-  phoneTexts        Boolean? // can receive text messages; null = not known yet
-  email             String?
-  dateOfBirth       DateTime?
+  id                   String                  @id @default(cuid())
+  userId               String
+  propertyId           String
+  applicationStatus    TenantApplicationStatus @default(PENDING)
+  firstName            String
+  lastName             String
+  phone                String?
+  phoneTexts           Boolean? // can receive text messages; null = not known yet
+  email                String?
+  dateOfBirth          DateTime?
   // The tenant's primary language (lib/languages.js code), and its name when
   // OTHER: notices must be in it where the law says so (Legal Tracker, Taylor,
   // 2026-12-17). Asked on the tenant's page and in the portal.
@@ -1147,29 +1147,29 @@ enum DepositStatus {
 // A lease can hold more than one deposit (e.g. security + pet), each tracked
 // independently — @@unique([leaseId, type]) allows at most one per type.
 model Deposit {
-  id             String        @id @default(cuid())
-  userId         String
-  entityId       String
-  propertyId     String
-  leaseId        String
-  type           DepositType
-  amountHeld     Decimal       @db.Decimal(10, 2)
+  id              String        @id @default(cuid())
+  userId          String
+  entityId        String
+  propertyId      String
+  leaseId         String
+  type            DepositType
+  amountHeld      Decimal       @db.Decimal(10, 2)
   // What came in on dateReceived: amountHeld also counts later additions and
   // refunds. Null on records from before 2026-12-16 with nothing added: amountHeld.
-  amountReceived Decimal?      @db.Decimal(10, 2)
-  dateReceived   DateTime
-  storageMethod  String? // e.g. "escrow account"
+  amountReceived  Decimal?      @db.Decimal(10, 2)
+  dateReceived    DateTime
+  storageMethod   String? // e.g. "escrow account"
   // How it was paid, as on Income (2026-12-15).
-  paidBy         String?
-  method         String?
-  status         DepositStatus @default(HELD)
-  returnedAmount Decimal?      @db.Decimal(10, 2)
-  returnedDate   DateTime?
+  paidBy          String?
+  method          String?
+  status          DepositStatus @default(HELD)
+  returnedAmount  Decimal?      @db.Decimal(10, 2)
+  returnedDate    DateTime?
   // LAST_MONTH only: the rent period it paid, once the tenancy went on past it.
   // Null: the tenancy's final period (lib/lastMonthRent.js).
   appliesToPeriod DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   entity          Entity             @relation(fields: [entityId], references: [id])
   property        Property           @relation(fields: [propertyId], references: [id])
@@ -2814,17 +2814,20 @@ model LegalNoticeIssue {
 // One attempt at delivering a notice: when, and what happened (HANDED,
 // LEFT_WITH_RESIDENT, NO_ONE_HOME, POSTED). Kept as logged.
 model NoticeAttempt {
-  id        String   @id @default(cuid())
-  noticeId  String
-  at        DateTime
-  outcome   String
+  id             String   @id @default(cuid())
+  noticeId       String
+  at             DateTime
+  outcome        String
   // HANDED: which tenant. LEFT_WITH_RESIDENT: the person's name.
-  tenantId  String?
-  person    String?
-  note      String?
+  tenantId       String?
+  person         String?
+  note           String?
   // Photos (the notice posted on the door): R2 keys.
-  photoKeys Json     @default("[]")
-  createdAt DateTime @default(now())
+  photoKeys      Json     @default("[]")
+  // Whether each "Give with this notice" city document went with a delivery
+  // ({ [id]: true | false }; lib/noticeDocuments.js).
+  documentsGiven Json     @default("{}")
+  createdAt      DateTime @default(now())
 
   notice LegalNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
 

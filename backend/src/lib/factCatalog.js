@@ -106,6 +106,19 @@ const PROPERTY = [
   { id: "highRise", section: "The building", type: "yesno", label: "Is the building four or more stories, or taller than 45 feet?", states: ["MD"] },
   { id: "completeSprinklers", section: "The building", type: "yesno", label: "Does the building have a complete sprinkler system?", states: ["MD", "CT"] },
   { id: "county", section: "The building", type: "text", label: "County" },
+  // City rules apply only inside the city's limits, and an address's city is
+  // the mail's, not always the city's (docs/local-law.md: the landlord confirms
+  // it). Read by "Give with this notice" (lib/noticeDocuments.js; Taylor,
+  // 2026-12-18). Not counted: most places add nothing yet.
+  {
+    id: "insideCityLimits",
+    section: "The building",
+    type: "yesno",
+    label: "Is the property inside the city or town limits of the city in its address?",
+    help: "Some addresses use a city's name for mail but sit outside its limits; your county assessor's record shows which. City rules apply only inside them.",
+    states: ["CO"],
+    counts: false,
+  },
   {
     id: "island",
     section: "The building",
@@ -902,6 +915,7 @@ const PLACE_BY_ID = {
   floodZone: "property.flood",
   floodedRecently: "property.flood",
   county: "property.address",
+  insideCityLimits: "property.address",
   island: "property.address",
   waterSource: "property.utilities",
   sewerType: "property.utilities",
@@ -1089,6 +1103,7 @@ const SHORT_LABELS = {
   noticeAddress: "Notice address",
   childUnder6: "Child under 6 living in the rental",
   caresActCovered: "CARES Act property (federally backed mortgage or federal program)",
+  insideCityLimits: "Inside the city limits",
   fiveOrFewerSingleFamilyCO: "Owns five or fewer single-family rental homes",
   elderlyOrDisabledHousing: "Reserved for 62+ or people with disabilities",
   mnExemptSetting: "Minnesota exempt setting (housing with services)",

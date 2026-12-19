@@ -438,6 +438,55 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     expect(again.body.answers.copySentTo.none).toEqual(["Ben Lopez"]);
   });
 
+  // "Give with this notice" (Taylor, 2026-12-18): a city's own paper, kept
+  // separate from the court's form, listed on the notice and recorded at delivery.
+  it("lists Boulder's legal-help notice with every notice there, and records it at delivery", async () => {
+    await setup();
+    await prisma.property.update({ where: { id: property.id }, data: { city: "Boulder" } });
+    const [n] = await make({ reasons: [pets] });
+    expect(n.documents.map((d) => [d.id, d.required])).toEqual([["eviction-legal-help-notice-boulder", true]]);
+    expect(n.documents[0].files[0].file).toBe("/notice-documents/boulder-eviction-legal-help-notice-1.pdf");
+    // The city limits aren't answered yet: listed, with a warning.
+    expect(n.warnings.join(" ")).toMatch(/inside the city or town limits/);
+    await setFacts({ insideCityLimits: true });
+    expect((await request(app).get(`/api/legal-notices/${n.id}`)).body.warnings.join(" ")).not.toMatch(/city or town limits/);
+    // A delivery says whether it went with the notice.
+    const blank = await tryOn(n, "2027-01-04T12:00", "HANDED");
+    expect(blank.status).toBe(400);
+    expect(blank.body.error).toMatch(/Notice of Legal and Rental Assistance/);
+    const done = await tryOn(n, "2027-01-04T12:00", "HANDED", { documentsGiven: { "eviction-legal-help-notice-boulder": false } });
+    expect(done.status).toBe(201);
+    expect(done.body.attempts[0].documentsGiven).toEqual([{ id: "eviction-legal-help-notice-boulder", title: "Notice of Legal and Rental Assistance for Tenants Facing Eviction", given: false }]);
+    expect(done.body.delivery.documentsMissing).toBe(true);
+    const issue = (await request(app).get(`/api/legal-issues/${n.issueIds[0]}`)).body;
+    expect([issue.tone, issue.line]).toEqual(["todo", expect.stringMatching(/without the city's "Notice of Legal and Rental Assistance.*start a new notice/)]);
+    expect(done.body.warnings.join(" ")).toMatch(/didn't go with the notice.*start a new notice/);
+    // The log keeps what was recorded, even after the limits answer changes.
+    await setFacts({ insideCityLimits: false });
+    expect((await request(app).get(`/api/legal-notices/${n.id}`)).body.attempts[0].documentsGiven).toEqual(done.body.attempts[0].documentsGiven);
+    // No-one-home attempts aren't asked.
+    const [m] = await make({ reasons: [rent] });
+    expect((await tryOn(m, "2027-01-04T12:00", "NO_ONE_HOME")).status).toBe(201);
+  });
+
+  it("requires Denver's tenant rights notice with a rent demand only, offers it otherwise, and nothing outside the city", async () => {
+    await setup();
+    await prisma.property.update({ where: { id: property.id }, data: { city: "Denver" } });
+    await prisma.tenant.update({ where: { id: firstTenant }, data: { primaryLanguage: "SPANISH" } });
+    const p = (await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent, pets], backup: "BOTH" })).body.notices;
+    const docs = p[0].documents;
+    expect(docs.map((d) => [d.id, d.required])).toEqual([["tenant-rights-resources-denver", true]]);
+    expect(docs[0].files.map((f) => [f.language, f.forTenant])).toEqual([["ENGLISH", true], ["SPANISH", true]]);
+    const termOnly = (await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [pets] })).body.notices[0].documents[0];
+    expect(termOnly.required).toBe(false);
+    expect(termOnly.why).toMatch(/isn't required/);
+    // Not required: a delivery saves without an answer.
+    const [n] = await make({ reasons: [pets] });
+    expect((await tryOn(n, "2027-01-04T12:00", "HANDED")).status).toBe(201);
+    await setFacts({ insideCityLimits: false });
+    expect((await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent] })).body.notices[0].documents).toEqual([]);
+  });
+
   it("keeps each landlord's notices to themselves", async () => {
     await setup();
     const [n] = await make({ reasons: [rent] });

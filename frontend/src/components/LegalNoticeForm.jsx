@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import YesNo from "./YesNo";
+import NoticeDocuments from "./NoticeDocuments";
 import { primaryButton, secondaryButton } from "./PageSections";
 
 // A lease violation notice (Legal Tracker, phase 1; Taylor, 2026-12-17): pick
@@ -314,10 +315,11 @@ export default function LegalNoticeForm({ api, lease, data, onCancel }) {
               </p>
               <p className="text-stone-600">{n.why}</p>
               {n.warnings.map((w) => (
-                <p key={w} className="text-amber-800">
+                <p key={w} className="[overflow-wrap:anywhere] text-amber-800">
                   {w}
                 </p>
               ))}
+              <NoticeDocuments documents={n.documents} compact />
             </div>
           ))}
           {plan.dropped.length > 0 && <p className="text-stone-600">Not on a notice now: {plan.dropped.map((r) => r.label.toLowerCase()).join(", ")}.</p>}

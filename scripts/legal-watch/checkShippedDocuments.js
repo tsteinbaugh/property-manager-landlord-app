@@ -1,5 +1,5 @@
 // Monthly check of the official forms and pamphlets the app ships for "Give
-// the tenant" (Taylor, 2026-11-30). The app serves its own copies
+// the tenant" (Taylor, 2026-11-30) and "Give with this notice" (2026-12-18). The app serves its own copies
 // (frontend/public/tenant-documents), each recorded in
 // backend/src/lib/tenantDocumentsData.js with the official file it came from
 // (`source`) and its SHA-256 fingerprint. Each month this script:
@@ -11,6 +11,7 @@
 //      the document links on it: a new link can mean a new edition under a
 //      new file name (Virginia's and Maryland's change yearly). The first run
 //      records the links without emailing;
+//      (A notice document's copies are in backend/src/lib/noticeDocuments.js.)
 //   3. emails one summary to the alert address when anything changed or
 //      couldn't be checked.
 // It never replaces a shipped copy itself: on an alert, ask Claude Code to
@@ -28,6 +29,10 @@ const path = require("path");
 const crypto = require("crypto");
 
 const { TENANT_DOCUMENTS } = require("../../backend/src/lib/tenantDocumentsData");
+// The city papers given with a lease violation notice (Taylor, 2026-12-18)
+// are watched the same way.
+const { NOTICE_DOCUMENTS } = require("../../backend/src/lib/noticeDocuments");
+const DOCUMENTS = [...TENANT_DOCUMENTS, ...NOTICE_DOCUMENTS];
 
 const STATE_FILE = path.join(__dirname, "state", "shipped-documents.json");
 const DRY_RUN = process.argv.includes("--dry-run");
@@ -84,7 +89,7 @@ async function main() {
   // Each shipped file's source once, with the documents that use it.
   const sources = new Map();
   const pages = new Map();
-  for (const d of TENANT_DOCUMENTS) {
+  for (const d of DOCUMENTS) {
     // A source whose site refuses plain requests (`browserOnly`) is checked
     // by hand in Chrome instead (docs/backlog.md), so it isn't reported here
     // as unreadable every month.
@@ -160,7 +165,7 @@ async function main() {
   if (newLinks.length)
     html += `<h3>New documents on an official page: maybe a new edition</h3>` + li(newLinks.map((p) => `<li><a href="${escape(p.url)}">${escape(p.label)}</a> (${escape([...p.ids].join(", "))}): ${p.added.map((a) => `<a href="${escape(a)}">${escape(a.split("/").pop())}</a>`).join(", ")}</li>`));
   if (unchecked.length) html += `<h3>Couldn't be checked</h3>` + li(unchecked.map((u) => `<li><a href="${escape(u.url)}">${escape(u.what)}</a>: ${escape(u.why)}</li>`));
-  html += `<p>Ask Claude Code to read the new version, update the shipped copy and its fingerprint in tenantDocumentsData.js, and check the item's text still matches.</p>`;
+  html += `<p>Ask Claude Code to read the new version, update the shipped copy and its fingerprint in tenantDocumentsData.js (or noticeDocuments.js), and check the item's text still matches.</p>`;
   await sendEmail(`[Steinoak] Shipped documents: ${changed.length + newLinks.length} to review`, html);
 }
 
