@@ -11,8 +11,10 @@ const prisma = require("../lib/prisma");
 // housing the lease's, and the language each tenant's (2026-12-17).
 let signedIn = "clerk_a";
 const puts = [];
+const objects = {};
 const app = createApp({
   r2: {
+    getObject: (key) => Promise.resolve(objects[key]),
     getUploadUrl: (key) => Promise.resolve(`https://r2.example.com/upload/${key}`),
     getDownloadUrl: (key) => Promise.resolve(`https://r2.example.com/download/${key}`),
     deleteObject: () => Promise.resolve(),
@@ -34,6 +36,8 @@ const day = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
 
 async function resetDatabase() {
   await prisma.legalProof.deleteMany();
+  await prisma.legalFiling.deleteMany();
+  await prisma.occupant.deleteMany();
   await prisma.benefitsQuestion.deleteMany();
   await prisma.portalAccess.deleteMany();
   await prisma.noticeAttempt.deleteMany();
@@ -618,6 +622,98 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     m = (await request(app).patch(`${url}/benefits-question/mediation`).send({ outcome: "NO_SHOW" })).body;
     expect(m.tone).toBe("act");
     expect(m.complaint).toBeUndefined();
+  });
+
+  it("prepares the filing: the complaint, its attachments, the summons and an affidavit for each defendant (phase 2)", async () => {
+    await setup();
+    const [n] = await make({ plannedOn: day(-30), reasons: [rent, pets] });
+    await tryOn(n, `${day(-30)}T12:00`, "HANDED");
+    const [rentId, petsId] = n.issueIds;
+    // An adult occupant is named too; a child isn't.
+    await prisma.occupant.create({ data: { tenantId: firstTenant, name: "Kim Lopez", dateOfBirth: new Date("1990-05-01") } });
+    await prisma.occupant.create({ data: { tenantId: firstTenant, name: "Lily Lopez", dateOfBirth: new Date(`${new Date().getUTCFullYear() - 6}-05-01`) } });
+    // The signed lease, a PDF.
+    const signed = await PDFDocument.create();
+    signed.addPage();
+    signed.addPage();
+    objects["leases/signed.pdf"] = Buffer.from(await signed.save());
+    await prisma.lease.update({ where: { id: lease.id }, data: { documentKey: "leases/signed.pdf" } });
+
+    const started = await request(app).post(`/api/legal-issues/${rentId}/filing`);
+    expect(started.status).toBe(201);
+    let f = started.body;
+    // Both issues on the notice, every tenant, the adult occupant, "and all other occupants".
+    expect(f.issues.map((i) => [i.id, i.included])).toEqual([[rentId, true], [petsId, true]]);
+    expect(f.defendantLine).toBe("Ana Lopez, Ben Lopez, Kim Lopez, and all other occupants");
+    expect(f.notice).toMatchObject({ form: "JDF_99A", servedOn: day(-30), method: "PERSONAL" });
+    expect(f.money.rentPerDay).toBe(32.88);
+    expect(f.answers.explanation).toMatch(/^Unpaid rent: the Tenants owe \$/);
+    expect(f.answers.explanation).toContain('Lease term violated: Pets. The lease says (Pets): "No pets without the Landlord\'s written consent." What happened: A dog has lived in the home since November 30.');
+    expect(f.warnings.join(" ")).toMatch(/Active-duty servicemember/);
+    expect(f.warnings.join(" ")).toMatch(/Oak Homes LLC is a company/);
+    expect(f.warnings.join(" ")).toMatch(/Mediation isn.t settled yet/);
+    expect((await request(app).get(`/api/legal-issues/${petsId}`)).body.filing.id).toBe(f.id);
+    expect((await request(app).post(`/api/legal-issues/${petsId}/filing`)).status).toBe(409);
+
+    // The answers.
+    await prisma.tenant.updateMany({ where: { leaseTenants: { some: { leaseId: lease.id } } }, data: { isServicemember: false } });
+    await prisma.entity.update({ where: { id: property.entityId }, data: { facts: { fiveOrFewerUnitsTotalCO: true } } });
+    await setFacts({ caresActCovered: "NO", legalSubdivision: "Oak Park", legalLot: "4", legalBlock: "2" });
+    expect((await request(app).patch(`/api/legal-filings/${f.id}`).send({ damages: "lots" })).status).toBe(400);
+    f = (await request(app).patch(`/api/legal-filings/${f.id}`).send({ remote: true, interpreter: false, jury: true, damages: 250, signerName: "Lee Owner" })).body;
+    expect(f.money.total).toBe(Math.round((f.money.rent + f.money.lateFees + 250) * 100) / 100);
+    expect(f.money.fee).toBe(require("../lib/legalFiling").filingFee(f.money.total, "COUNTY", require("../lib/visits").placeToday("CO")) + f.money.jury);
+    expect(f.military).toBe(false);
+    expect(f.mediationBoxes).toEqual(["SMALL_LANDLORD"]);
+
+    // The complaint.
+    const print = async (doc) => {
+      const r = await request(app).post(`/api/legal-filings/${f.id}/print`).send({ doc });
+      expect(r.status).toBe(200);
+      return PDFDocument.load(puts.at(-1).buf);
+    };
+    let pdf = await print("complaint");
+    let form = pdf.getForm();
+    expect(pdf.getPageCount()).toBe(6);
+    expect(form.getTextField("π").getText()).toBe("Oak Homes LLC");
+    expect(form.getTextField("7.0").getText()).toBe("Ana Lopez\nBen Lopez\nKim Lopez\nAnd all other occupants");
+    expect([form.getTextField("7.3").getText(), form.getTextField("7.5").getText(), form.getTextField("7.6").getText()]).toEqual(["Adams", "Oak Park", "4"]);
+    expect(form.getRadioGroup("Group7.8").getSelected()).toBe("No.");
+    expect(form.getRadioGroup("Group8.3").getSelected()).toBe("By personal service under C.R.S. § 13-40-108.");
+    expect(form.getTextField("8.1").getText()).toBe(`${day(-30).slice(5, 7)}/${day(-30).slice(8)}/${day(-30).slice(0, 4)}`);
+    expect([form.getCheckBox("10A.1").isChecked(), form.getCheckBox("10B.1").isChecked(), form.getCheckBox("10B.2").isChecked()]).toEqual([true, true, false]);
+    expect(form.getTextField("11.0").getText()).toContain("The lease says");
+    expect(form.getTextField("12.1").getText()).toBe("250.00");
+    expect(form.getRadioGroup("Group13.1").getSelected()).toBe("No.");
+    expect(form.getCheckBox("14.1").isChecked()).toBe(true);
+    expect([form.getRadioGroup("Group15.1").getSelected(), form.getCheckBox("15.5").isChecked()]).toEqual(["No.  Check why below.", true]);
+    expect(form.getTextField("Sig1_Name").getText()).toBe("Lee Owner");
+    // A long explanation runs onto the additional page.
+    await request(app).patch(`/api/legal-filings/${f.id}`).send({ explanation: "The tenants keep a large dog. ".repeat(120) });
+    pdf = await print("complaint");
+    expect(pdf.getPageCount()).toBe(7);
+    expect(pdf.getForm().getTextField("19.0").getText()).toMatch(/^Section 12, continued:/);
+
+    // Attachments, labeled; the summons; an affidavit for one defendant.
+    pdf = await print("attachment-1");
+    expect(pdf.getPageCount()).toBe(2);
+    pdf = await print("attachment-2");
+    expect(pdf.getForm().getTextField("7.1").getText()).toBe(`${day(-30).slice(5, 7)}/${day(-30).slice(8)}/${day(-30).slice(0, 4)}`);
+    expect((await request(app).post(`/api/legal-filings/${f.id}/print`).send({ doc: "attachment-3" })).status).toBe(404);
+    form = (await print("summons")).getForm();
+    expect([form.getDropdown("Court").getSelected()[0], form.getTextField("∆").getText()]).toEqual(["County Court", "Ana Lopez, Ben Lopez, Kim Lopez, and all other occupants"]);
+    const ben = f.people.find((x) => x.name === "Ben Lopez");
+    form = (await print(`affidavit:${ben.id}`)).getForm();
+    expect(form.getTextField("7.1").getText()).toBe("Ben Lopez");
+
+    // Leaving a defendant out, and cancelling before it's filed.
+    f = (await request(app).patch(`/api/legal-filings/${f.id}`).send({ excluded: [f.people.find((x) => x.name === "Kim Lopez").id], otherOccupants: false })).body;
+    expect(f.defendantLine).toBe("Ana Lopez, Ben Lopez");
+    expect((await request(app).post(`/api/legal-filings/${f.id}/cancel`)).status).toBe(200);
+    expect((await request(app).post(`/api/legal-issues/${petsId}/filing`)).status).toBe(201);
+    signedIn = "clerk_b";
+    expect((await request(app).get(`/api/legal-filings/${f.id}`)).status).toBe(404);
+    signedIn = "clerk_a";
   });
 
   it("keeps each landlord's notices to themselves", async () => {

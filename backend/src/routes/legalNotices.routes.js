@@ -11,6 +11,7 @@ const defaultR2 = require("../lib/r2");
 const L = require("../lib/legalNotices");
 const P = require("../lib/legalProof");
 const M = require("../lib/mediation");
+const F = require("../lib/legalFiling");
 const { placeToday } = require("../lib/visits");
 
 const todayFor = (lease) => placeToday(lease?.property?.state);
@@ -210,7 +211,9 @@ function createLegalIssuesRoutes({ r2 = defaultR2 } = {}) {
 
   const detail = async (issue) => {
     const d = await L.issueDetail(issue, todayFor(issue.lease));
-    return { ...d, proof: await P.proofView(issue, d.notices), mediation: await M.mediationView(issue, todayFor(issue.lease)) };
+    const filing = await F.filingFor(issue);
+    const full = filing && (await F.loadFiling(filing.id, issue.userId));
+    return { ...d, proof: await P.proofView(issue, d.notices), mediation: await M.mediationView(issue, todayFor(issue.lease)), filing: full ? await F.filingView(full, todayFor(issue.lease)) : null };
   };
 
   router.get("/:id", async (req, res) => {
@@ -227,6 +230,16 @@ function createLegalIssuesRoutes({ r2 = defaultR2 } = {}) {
     if (out.error) return res.status(out.status).json({ error: out.error });
     const fresh = await prisma.legalIssue.findUnique({ where: { id: issue.id }, include: L.ISSUE_INCLUDE });
     res.json(await detail(fresh));
+  });
+
+  // Filing (phase 2, part 3, lib/legalFiling.js): start one from this issue.
+  router.post("/:id/filing", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await F.startFiling(issue, req.currentUser.id);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    const f = await F.loadFiling(out.filingId, req.currentUser.id);
+    res.status(201).json(await F.filingView(f, todayFor(f.lease)));
   });
 
   // Mediation (phase 2, lib/mediation.js): ask the tenants, record paper answers and the mediation.
@@ -319,4 +332,63 @@ function createLegalIssuesRoutes({ r2 = defaultR2 } = {}) {
   return router;
 }
 
-module.exports = { createLeaseLegalNoticesRoutes, createLegalNoticesRoutes, createLegalIssuesRoutes };
+// One filing (phase 2, part 3): its answers, its papers, cancel before filing.
+function createLegalFilingsRoutes({ r2 = defaultR2 } = {}) {
+  const router = express.Router();
+  async function load(req, res) {
+    const f = await F.loadFiling(req.params.id, req.currentUser.id);
+    if (!f) res.status(404).json({ error: "Filing not found" });
+    return f;
+  }
+  const view = async (id, userId) => {
+    const f = await F.loadFiling(id, userId);
+    return F.filingView(f, todayFor(f.lease));
+  };
+
+  router.get("/:id", async (req, res) => {
+    const f = await load(req, res);
+    if (f) res.json(await F.filingView(f, todayFor(f.lease)));
+  });
+  router.patch("/:id", async (req, res) => {
+    const f = await load(req, res);
+    if (!f) return;
+    const out = await F.saveAnswers(f, req.body);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    res.json(await view(f.id, req.currentUser.id));
+  });
+  router.post("/:id/cancel", async (req, res) => {
+    const f = await load(req, res);
+    if (!f) return;
+    const out = await F.cancelFiling(f);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    res.json({ cancelled: true });
+  });
+  // One paper, filled in: complaint, summons, attachment-1..3, affidavit:<person id>.
+  router.post("/:id/print", async (req, res) => {
+    const f = await load(req, res);
+    if (!f) return;
+    const v = await F.filingView(f, todayFor(f.lease));
+    const doc = String(req.body?.doc || "");
+    let pdf = null;
+    let name = null;
+    if (doc === "complaint") (pdf = await F.complaintPdf(f, v)), (name = "Eviction Complaint (JDF 101).pdf");
+    else if (doc === "summons") (pdf = await F.summonsPdf(f, v)), (name = "Eviction Summons (JDF 102).pdf");
+    else if (doc.startsWith("affidavit:")) {
+      const person = v.people.find((x) => x.id === doc.slice(10));
+      pdf = await F.affidavitPdf(f, v, doc.slice(10));
+      name = `Affidavit of Service (JDF 98), ${person?.name || "defendant"}.pdf`;
+    } else if (/^attachment-[123]$/.test(doc)) {
+      const out = await F.attachmentPdf(f, v, Number(doc.slice(-1)), r2);
+      if (out.error) return res.status(out.status).json({ error: out.error });
+      pdf = out.pdf;
+      name = `Attachment ${doc.slice(-1)}.pdf`;
+    }
+    if (!pdf) return res.status(400).json({ error: "Pick one of the filing's papers." });
+    const key = `leases/${f.leaseId}/legal-filings/${f.id}/${doc.replace(/[^a-z0-9-]+/gi, "-")}.pdf`;
+    await r2.putObject(key, pdf, "application/pdf");
+    res.json({ downloadUrl: await r2.getDownloadUrl(key, name.replace(/[^A-Za-z0-9 ().,-]/g, "")) });
+  });
+  return router;
+}
+
+module.exports = { createLeaseLegalNoticesRoutes, createLegalNoticesRoutes, createLegalIssuesRoutes, createLegalFilingsRoutes };

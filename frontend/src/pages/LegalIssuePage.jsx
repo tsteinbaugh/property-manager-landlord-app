@@ -6,6 +6,7 @@ import YesNo from "../components/YesNo";
 import NoticeDocuments from "../components/NoticeDocuments";
 import LegalProof from "../components/LegalProof";
 import LegalMediation from "../components/LegalMediation";
+import LegalFiling from "../components/LegalFiling";
 import { CardFrame, SectionedLayout, primaryButton, secondaryButton } from "../components/PageSections";
 
 // One issue (Legal Tracker, phase 1; Taylor, 2026-12-17): a violation, its
@@ -152,6 +153,13 @@ export default function LegalIssuePage() {
         </>
       ),
     },
+    // Filing (phase 2, part 3): once a notice is delivered, or a filing is started.
+    ((open && current?.servedOn) || issue.filing) && {
+      key: "filing",
+      title: "Filing",
+      left: issue.filing ? issue.filing.warnings.length : 0,
+      body: <LegalFiling issue={issue} api={api} onChange={load} />,
+    },
     issue.money && {
       key: "money",
       title: "Money",
@@ -204,7 +212,7 @@ export default function LegalIssuePage() {
           ))}
           {issue.court.file && <p className="text-stone-700">Filing: {issue.court.file}</p>}
           {issue.court.selfHelp && <p className="text-stone-700">Self-help center: {issue.court.selfHelp}</p>}
-          <p className="text-stone-500">Filing the case (the complaint and summons) comes next in the Legal Tracker.</p>
+          <p className="text-stone-500">The complaint and summons are prepared in the Filing section once the notice is delivered.</p>
         </CardFrame>
       ),
     },

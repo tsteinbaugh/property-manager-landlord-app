@@ -461,6 +461,21 @@ const PROPERTY = [
     ],
     states: ["CO"],
   },
+  // The eviction complaint (JDF 101, section 8) asks about the mortgage alone; a
+  // No to the CARES Act question above answers it (Legal Tracker phase 2, 2026-12-18).
+  {
+    id: "federallyBackedMortgage",
+    section: "Program housing",
+    type: "yesno",
+    label: "Does the property have a federally backed mortgage?",
+    help: "Fannie Mae, Freddie Mac, FHA, VA or USDA. Your loan servicer can tell you. The eviction complaint asks.",
+    showIf: { id: "caresActCovered", in: ["YES", "UNSURE"] },
+    states: ["CO"],
+  },
+  // The complaint's legal description (JDF 101, section 8), optional, from the county assessor.
+  { id: "legalSubdivision", section: "Legal description", type: "text", label: "Subdivision", help: "From the county assessor's record of the property. The eviction complaint asks for it if you know it.", counts: false, states: ["CO"] },
+  { id: "legalLot", section: "Legal description", type: "text", label: "Lot", counts: false, states: ["CO"] },
+  { id: "legalBlock", section: "Legal description", type: "text", label: "Block", counts: false, states: ["CO"] },
   // The federal lead disclosure's exception for "housing for the elderly"
   // (households with someone 62 or older at first occupancy) or for people with
   // disabilities (40 C.F.R. § 745.103); "Senior housing" alone may be 55+.
@@ -902,6 +917,7 @@ const PLACE_BY_SECTION = {
   "What you know about the property": "property.disclosures",
   "Known conditions": "property.conditions",
   "Program housing": "property.legal",
+  "Legal description": "property.legal",
   "Property manager": "property.manager",
   Utilities: "property.utilities",
   "This lease": "lease.details",
@@ -1105,6 +1121,10 @@ const SHORT_LABELS = {
   noticeAddress: "Notice address",
   childUnder6: "Child under 6 living in the rental",
   caresActCovered: "CARES Act property (federally backed mortgage or federal program)",
+  federallyBackedMortgage: "Federally backed mortgage",
+  legalSubdivision: "Subdivision",
+  legalLot: "Lot",
+  legalBlock: "Block",
   insideCityLimits: "Inside the city limits",
   fiveOrFewerSingleFamilyCO: "Owns five or fewer single-family rental homes",
   fiveOrFewerUnitsTotalCO: "No more than five rental units in all",

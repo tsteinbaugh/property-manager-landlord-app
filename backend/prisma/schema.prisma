@@ -539,6 +539,7 @@ model Lease {
   paymentReceipts   PaymentReceipt[]
   voidedDeposits    VoidedDeposit[]
   visits            Visit[]
+  legalFilings      LegalFiling[]
   benefitsQuestions BenefitsQuestion[]
   legalIssues       LegalIssue[]
   legalNotices      LegalNotice[]
@@ -2784,6 +2785,32 @@ model BenefitsQuestion {
   mediation    Json     @default("{}")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  @@index([leaseId])
+}
+
+// The eviction case for one or more issues on a lease (Legal Tracker phase 2,
+// parts 3-5; Taylor, 2026-12-18): the filing form's answers (`answers`), the
+// court's papers filled in from them, and once filed, the case (part 4).
+// Editable until filed; never deleted once filed.
+model LegalFiling {
+  id          String    @id @default(cuid())
+  userId      String
+  leaseId     String
+  // The issues it covers (LegalIssue ids).
+  issueIds    Json      @default("[]")
+  answers     Json      @default("{}")
+  // Part 4: the case as filed.
+  filedOn     DateTime? @db.Date
+  caseNumber  String?
+  division    String?
+  returnAt    DateTime?
+  feePaid     Decimal?  @db.Decimal(10, 2)
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
 

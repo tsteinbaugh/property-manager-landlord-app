@@ -913,5 +913,7 @@ module.exports = {
   offeredFor, options, plan, createNotices, loadNotice, updateNotice, addAttempt, cancelNotice, redoNotice, fillForm,
   noticeView, issueDetail, listIssues, closeIssue, reservationNote, legalReminders, termsOf, ymd, longDay,
   addPhoto, photoPrefix, PHOTO_TYPES, FORM_LANGUAGES, sendCopy,
+  // For the filing (lib/legalFiling.js, phase 2).
+  rentOwed, courtCard, countyOf, currentNotice, issueStatus, formDay, tenantsOf, fullName, money, FORMS_DIR, addDays,
   tenantNames: (lease) => tenantsOf(lease).map(fullName).join(", "),
 };
