@@ -1,7 +1,7 @@
 // Legal Tracker, phase 1 (lib/legalNotices.js; Taylor, 2026-12-17).
 //   /api/leases/:leaseId/legal-notices   the New notice form: options, plan, create
 //   /api/legal-notices/:id                one notice: edit until delivered, print, log attempts, cancel, start over
-//   /api/legal-issues                     the Legal page and each issue's page
+//   /api/legal-issues                     the Legal page and each issue's page, and its proof (phase 2)
 const crypto = require("crypto");
 const { sendEmail } = require("../lib/mailer");
 const { STATE_NAMES } = require("../lib/clauseVariables");
@@ -9,6 +9,8 @@ const express = require("express");
 const prisma = require("../lib/prisma");
 const defaultR2 = require("../lib/r2");
 const L = require("../lib/legalNotices");
+const P = require("../lib/legalProof");
+const M = require("../lib/mediation");
 const { placeToday } = require("../lib/visits");
 
 const todayFor = (lease) => placeToday(lease?.property?.state);
@@ -165,7 +167,7 @@ function createLegalNoticesRoutes({ r2 = defaultR2 } = {}) {
   return router;
 }
 
-function createLegalIssuesRoutes() {
+function createLegalIssuesRoutes({ r2 = defaultR2 } = {}) {
   const router = express.Router();
 
   async function load(req, res) {
@@ -206,10 +208,15 @@ function createLegalIssuesRoutes() {
     res.json({ issues, closedHowLabels: L.CLOSED_HOW });
   });
 
+  const detail = async (issue) => {
+    const d = await L.issueDetail(issue, todayFor(issue.lease));
+    return { ...d, proof: await P.proofView(issue, d.notices), mediation: await M.mediationView(issue, todayFor(issue.lease)) };
+  };
+
   router.get("/:id", async (req, res) => {
     const issue = await load(req, res);
     if (!issue) return;
-    res.json({ ...(await L.issueDetail(issue, todayFor(issue.lease))), closedHowLabels: L.CLOSED_HOW, outcomes: L.OUTCOMES, substantialKinds: Object.fromEntries(Object.entries(L.SUBSTANTIAL_KINDS).map(([k, v]) => [k, v.label])), signers: L.SIGNERS });
+    res.json({ ...(await detail(issue)), closedHowLabels: L.CLOSED_HOW, outcomes: L.OUTCOMES, substantialKinds: Object.fromEntries(Object.entries(L.SUBSTANTIAL_KINDS).map(([k, v]) => [k, v.label])), signers: L.SIGNERS });
   });
 
   // Tenant paid, fixed it, moved out, or dropped: closes this issue only.
@@ -219,7 +226,94 @@ function createLegalIssuesRoutes() {
     const out = await L.closeIssue(issue, req.body);
     if (out.error) return res.status(out.status).json({ error: out.error });
     const fresh = await prisma.legalIssue.findUnique({ where: { id: issue.id }, include: L.ISSUE_INCLUDE });
-    res.json(await L.issueDetail(fresh, todayFor(fresh.lease)));
+    res.json(await detail(fresh));
+  });
+
+  // Mediation (phase 2, lib/mediation.js): ask the tenants, record paper answers and the mediation.
+  const mediationReply = async (res, issue, status = 200) => {
+    const fresh = await prisma.legalIssue.findUnique({ where: { id: issue.id }, include: L.ISSUE_INCLUDE });
+    res.status(status).json(await M.mediationView(fresh, todayFor(fresh.lease)));
+  };
+  router.post("/:id/benefits-question", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await M.askTenants(issue, { userId: req.currentUser.id, today: todayFor(issue.lease), r2, sendEmail });
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await mediationReply(res, issue, 201);
+  });
+  router.post("/:id/benefits-question/answers", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await M.landlordAnswer(issue, req.body);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await mediationReply(res, issue);
+  });
+  router.patch("/:id/benefits-question/mediation", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await M.updateMediation(issue, req.body);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await mediationReply(res, issue);
+  });
+
+  // Proof (phase 2): add, edit, remove; files by upload URL, then the key.
+  const proofReply = async (res, issue, status = 200, extra = {}) => {
+    const d = await L.issueDetail(issue, todayFor(issue.lease));
+    res.status(status).json({ ...(await P.proofView(issue, d.notices)), ...extra });
+  };
+  router.post("/:id/proof", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await P.addProof(issue, req.body);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await proofReply(res, issue, 201, { proofId: out.proofId });
+  });
+  router.patch("/:id/proof/:proofId", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await P.updateProof(issue, req.params.proofId, req.body);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await proofReply(res, issue);
+  });
+  router.delete("/:id/proof/:proofId", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await P.removeProof(issue, req.params.proofId);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await proofReply(res, issue);
+  });
+  router.post("/:id/proof/:proofId/files/upload-url", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const { fileName, contentType } = req.body || {};
+    if (!fileName || !P.FILE_TYPE_RE.test(contentType || "")) return res.status(400).json({ error: "Give fileName and the file's type: a photo, video, audio, PDF, text or saved e-mail." });
+    const p = await P.loadProof(issue, req.params.proofId);
+    if (!p) return res.status(404).json({ error: "Proof not found" });
+    const key = `${P.filePrefix(issue, p.id)}${crypto.randomUUID()}-${String(fileName).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 100)}`;
+    res.json({ uploadUrl: await r2.getUploadUrl(key, contentType), key });
+  });
+  router.post("/:id/proof/:proofId/files", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await P.addFile(issue, req.params.proofId, req.body);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await proofReply(res, issue, 201);
+  });
+  router.post("/:id/proof/:proofId/files/remove", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const out = await P.removeFile(issue, req.params.proofId, req.body?.key);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    await proofReply(res, issue);
+  });
+  // A short-lived link to open one file (videos play for minutes).
+  router.post("/:id/proof/:proofId/files/url", async (req, res) => {
+    const issue = await load(req, res);
+    if (!issue) return;
+    const p = await P.loadProof(issue, req.params.proofId);
+    const f = p && (p.files || []).find((x) => x.key === req.body?.key);
+    if (!f) return res.status(404).json({ error: "File not found" });
+    res.json({ url: await r2.getDownloadUrl(f.key, f.name, /^(video|audio)\//.test(f.contentType) ? 3 * 60 * 60 : undefined) });
   });
 
   return router;

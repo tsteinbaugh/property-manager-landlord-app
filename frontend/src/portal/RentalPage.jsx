@@ -31,6 +31,7 @@ const TODO_LINK = {
   EMAIL_NOTICES: (accessId) => ({ link: `/portal/rentals/${accessId}#email-notices`, linkLabel: "Answer" }),
   NOTICE_RECEIVED: (accessId, it) => ({ link: `/portal/rentals/${accessId}#${it.visitId ? `visit-${it.visitId}` : it.noticeId ? `notice-${it.noticeId}` : "notices"}`, linkLabel: "Open it" }),
   VISIT: (accessId, it) => ({ link: `/portal/rentals/${accessId}#${it.visitId ? `visit-${it.visitId}` : "visits"}`, linkLabel: "Answer" }),
+  BENEFITS_QUESTION: (accessId) => ({ link: `/portal/rentals/${accessId}#benefits-question`, linkLabel: "Answer" }),
 };
 
 // "Question this charge" (part 6, 2026-12-09): the questions already asked
@@ -263,6 +264,9 @@ export default function RentalPage() {
           <p className="text-stone-600">The move-in basics form, the move-in and move-out inspections your landlord gives you to review, and your own move-in inspection form where your state has one.</p>
         </Link>
       )}
+      {(r.benefitsQuestions || []).map((q) => (
+        <BenefitsQuestionCard key={q.id} accessId={accessId} q={q} landlord={r.landlordName} onChange={setR} />
+      ))}
       {current && <LeaseCard lease={current} current FileButton={FileButton} PaperCopy={PaperCopy} />}
       {noticeLease && <NoticeCard lease={noticeLease} accessId={accessId} onNotices={(notices) => setR((prev) => ({ ...prev, leases: prev.leases.map((l) => (l.id === noticeLease.id ? { ...l, notices } : l)) }))} />}
       {r.visits?.length > 0 && <VisitsCard accessId={accessId} visits={r.visits} onChange={setR} onOpened={noticeOpened} />}
@@ -545,6 +549,47 @@ function NoticesCard({ accessId, notices, leases, ask, onOpened }) {
 
 // Formal notices by e-mail (2026-12-11): where the law needs the tenant's own
 // consent (after its disclosures), or lets the tenant ask for paper instead.
+// Colorado's question about benefits before an eviction (Legal Tracker phase 2,
+// 2026-12-18): the tenant answers for themselves, in writing; final once sent.
+function BenefitsQuestionCard({ accessId, q, landlord, onChange }) {
+  const api = useApi();
+  const [answer, setAnswer] = useState("");
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  async function send() {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await api.post(`/api/portal/rentals/${accessId}/benefits/${q.id}`, { answer }));
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  }
+  return (
+    <Card id="benefits-question" title="Question from your landlord">
+      <p>
+        Colorado law gives a tenant who receives Supplemental Security Income (SSI), Social Security Disability Insurance (SSDI) or Colorado Works cash assistance the right to mediation with the landlord before the landlord files an eviction case. The mediation costs you nothing. {landlord || "Your landlord"} is asking each tenant, as the law has them do.
+      </p>
+      <p className="font-medium">Do you receive SSI, SSDI or Colorado Works cash assistance?</p>
+      <fieldset className="space-y-2">
+        <legend className="sr-only">Your answer</legend>
+        {q.answers.map((a) => (
+          <label key={a.id} className="flex items-center gap-2">
+            <input type="radio" name={`benefits-${q.id}`} checked={answer === a.id} onChange={() => setAnswer(a.id)} />
+            {a.label}
+          </label>
+        ))}
+      </fieldset>
+      <p className="text-stone-600">Please answer by {new Date(`${q.answerBy}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}. If you don't answer, or choose not to say, the landlord may file an eviction case without mediation. Your answer is sent to your landlord and can't be changed afterward.</p>
+      {error && <p className="text-red-700">{error}</p>}
+      <button type="button" className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50" disabled={!answer || busy} onClick={send}>
+        {busy ? "Sending..." : "Send my answer"}
+      </button>
+    </Card>
+  );
+}
+
 function EmailNoticesCard({ accessId, ask, onChange }) {
   const api = useApi();
   const [error, setError] = useState(null);

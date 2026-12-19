@@ -33,6 +33,9 @@ const DAY = 86400000;
 const day = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
 
 async function resetDatabase() {
+  await prisma.legalProof.deleteMany();
+  await prisma.benefitsQuestion.deleteMany();
+  await prisma.portalAccess.deleteMany();
   await prisma.noticeAttempt.deleteMany();
   await prisma.legalNoticeIssue.deleteMany();
   await prisma.legalNotice.deleteMany();
@@ -366,7 +369,65 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     expect(detail.title).toBe("Lease term: Pets");
     expect(detail.clauseText).toBe("No pets without the Landlord's written consent.");
     expect(detail.court.county).toBe("Adams");
-    expect(detail.proofWarning).toMatch(/proof/);
+    expect(detail.proof.warning).toMatch(/No proof added yet/);
+    // Rent proof is the ledger: no warning, and Rent Tracker listed.
+    const rentDetail = (await request(app).get(`/api/legal-issues/${rentId}`)).body;
+    expect(rentDetail.proof.warning).toBe(null);
+    expect(rentDetail.proof.fromApp.map((x) => x.key)).toEqual(["ledger"]);
+  });
+
+  it("keeps proof by when it happened, never the upload day, with files, and flags a piece with no date (phase 2)", async () => {
+    await setup();
+    const [n] = await make({ reasons: [pets] });
+    const issueId = n.issueIds[0];
+    const proofUrl = `/api/legal-issues/${issueId}/proof`;
+    const text = await request(app).post(proofUrl).send({ kind: "TEXT", happenedOn: "2026-12-02", happenedTime: "21:15", people: "Ana to me", description: "Says the dog is staying.", tenantIds: [firstTenant] });
+    expect(text.status).toBe(201);
+    const visit = await request(app).post(proofUrl).send({ kind: "IN_PERSON", happenedOn: "2026-11-30", people: "Me and Ben", description: "Saw the dog in the yard." });
+    const undated = await request(app).post(proofUrl).send({ kind: "VOICEMAIL", description: "Neighbor's complaint." });
+    expect(undated.status).toBe(201);
+    const view = undated.body;
+    expect(view.items.map((x) => x.kind)).toEqual(["IN_PERSON", "TEXT", "VOICEMAIL"]);
+    expect(view.items[1]).toMatchObject({ happenedOn: "2026-12-02", happenedTime: "21:15", tenantNames: ["Ana Lopez"], warning: null });
+    expect(view.items[2].warning).toMatch(/Add the day/);
+    expect(view.warning).toBe(null);
+    // Dating it later clears the flag.
+    expect((await request(app).patch(`${proofUrl}/${undated.body.proofId}`).send({ happenedOn: "2026-12-05" })).body.items.at(-1).warning).toBe(null);
+    // Bad dates, kinds and tenants are refused.
+    expect((await request(app).post(proofUrl).send({ kind: "TEXT", happenedOn: "Dec 2" })).status).toBe(400);
+    expect((await request(app).post(proofUrl).send({ kind: "SMOKE_SIGNAL" })).status).toBe(400);
+    expect((await request(app).post(proofUrl).send({ kind: "TEXT", tenantIds: ["someone-else"] })).status).toBe(400);
+    // A voicemail's audio file: an upload URL under this proof, then the key.
+    const id = text.body.proofId;
+    const up = await request(app).post(`${proofUrl}/${id}/files/upload-url`).send({ fileName: "voicemail 1.m4a", contentType: "audio/mp4" });
+    expect(up.body.key).toMatch(new RegExp(`^leases/${lease.id}/legal-issues/${issueId}/proof/${id}/.+voicemail_1\\.m4a$`));
+    expect((await request(app).post(`${proofUrl}/${id}/files/upload-url`).send({ fileName: "run.exe", contentType: "application/x-msdownload" })).status).toBe(400);
+    expect((await request(app).post(`${proofUrl}/${id}/files`).send({ key: `leases/${lease.id}/elsewhere.m4a`, name: "x", contentType: "audio/mp4" })).status).toBe(400);
+    const added = await request(app).post(`${proofUrl}/${id}/files`).send({ key: up.body.key, name: "voicemail 1.m4a", contentType: "audio/mp4" });
+    expect(added.body.items.find((x) => x.id === id).files).toEqual([{ key: up.body.key, name: "voicemail 1.m4a", contentType: "audio/mp4" }]);
+    expect((await request(app).post(`${proofUrl}/${id}/files/url`).send({ key: up.body.key })).body.url).toContain(up.body.key);
+    expect((await request(app).post(`${proofUrl}/${id}/files/remove`).send({ key: up.body.key })).body.items.find((x) => x.id === id).files).toEqual([]);
+    // Removed from the list, kept in the database.
+    const left = await request(app).delete(`${proofUrl}/${visit.body.proofId}`);
+    expect(left.body.items.map((x) => x.kind)).toEqual(["TEXT", "VOICEMAIL"]);
+    expect(await prisma.legalProof.count({ where: { issueId } })).toBe(3);
+    // A notice the app sent is picked, dated the day it was sent, and offered only once.
+    const sent = await prisma.sentNotice.create({ data: { leaseId: lease.id, userId: user.id, kind: "OWED", title: "What's owed", text: { paragraphs: [] }, sentAt: new Date("2026-12-01T17:00:00Z") } });
+    expect((await request(app).get(`/api/legal-issues/${issueId}`)).body.proof.sentNotices.map((x) => x.id)).toEqual([sent.id]);
+    const picked = (await request(app).post(proofUrl).send({ kind: "APP_NOTICE", sentNoticeId: sent.id })).body;
+    expect(picked.items[0]).toMatchObject({ kind: "APP_NOTICE", happenedOn: "2026-12-01", happenedTime: "10:00", sentNoticeTitle: "What's owed" });
+    expect(picked.sentNotices).toEqual([]);
+    // Editing its note keeps the notice.
+    expect((await request(app).patch(`${proofUrl}/${picked.items[0].id}`).send({ description: "Sent before the notice." })).body.items[0].sentNoticeId).toBe(sent.id);
+    // The delivery log is listed as the app's own proof.
+    await tryOn(n, "2027-01-04T17:30", "HANDED");
+    const after = (await request(app).get(`/api/legal-issues/${issueId}`)).body.proof;
+    expect(after.fromApp).toHaveLength(1);
+    expect(after.fromApp[0].text).toMatch(/Handed/i);
+    // Another landlord can't see or add to it.
+    signedIn = "clerk_b";
+    expect((await request(app).post(proofUrl).send({ kind: "TEXT" })).status).toBe(404);
+    signedIn = "clerk_a";
   });
 
   it("shows the earliest safe day to file once the tenant's time runs out", async () => {
@@ -376,6 +437,9 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     const issue = (await request(app).get(`/api/legal-issues/${n.issueIds[0]}`)).body;
     expect(issue.tone).toBe("act");
     expect(issue.fileFrom > n.moveOutOn).toBe(true);
+    // Asked after the notice's time has run: 7 days to answer.
+    const coToday = require("../lib/visits").placeToday("CO");
+    expect(issue.mediation.draft.answerBy).toBe(new Date(Date.parse(`${coToday}T00:00:00Z`) + 7 * DAY).toISOString().slice(0, 10));
     const todo = (await request(app).get("/api/notifications/needs-attention")).body.todo || [];
     expect(todo.some((t) => t.kind === "LEGAL_TIME_UP")).toBe(true);
   });
@@ -485,6 +549,75 @@ describe("legal notices (Colorado JDF 99 A and 99 B)", { timeout: 20000 }, () =>
     expect((await tryOn(n, "2027-01-04T12:00", "HANDED")).status).toBe(201);
     await setFacts({ insideCityLimits: false });
     expect((await request(app).post(`${base()}/plan`).send({ plannedOn: "2027-01-04", reasons: [rent] })).body.notices[0].documents).toEqual([]);
+  });
+
+  it("asks the tenants about benefits before filing, answered in the portal or from paper, and records the mediation (phase 2)", async () => {
+    await setup();
+    const [n] = await make({ reasons: [pets] });
+    const issueId = n.issueIds[0];
+    const url = `/api/legal-issues/${issueId}`;
+    // Not asked yet: the draft, and the owner's two questions to answer.
+    let m = (await request(app).get(url)).body.mediation;
+    expect(m).toMatchObject({ tone: "todo", owner: { status: "UNKNOWN" } });
+    expect(m.owner.missing).toEqual(["Does this owner have no more than five rental units in all, counting single-family homes?"]);
+    expect(m.draft.text.paragraphs[1]).toBe("Question: Do you receive SSI, SSDI or Colorado Works cash assistance?");
+    const coToday = require("../lib/visits").placeToday("CO");
+    // They answer by the end of the notice's time: asking adds no wait.
+    expect(m.draft.answerBy).toBe(n.moveOutOn);
+    expect(m.draft.text.paragraphs[2]).toContain(`by ${require("../lib/formalNotices").longDay(n.moveOutOn)}`);
+    // No more than five units in all (which can't hold more than five homes): no mediation.
+    const entity = { id: property.entityId };
+    await prisma.entity.update({ where: { id: entity.id }, data: { facts: { fiveOrFewerUnitsTotalCO: true } } });
+    m = (await request(app).get(url)).body.mediation;
+    expect([m.tone, m.complaint]).toEqual(["done", "SMALL_LANDLORD"]);
+    // More than five single-family homes means more than five units.
+    await prisma.entity.update({ where: { id: entity.id }, data: { facts: { fiveOrFewerSingleFamilyCO: false } } });
+    expect((await request(app).get(url)).body.mediation.owner.status).toBe("NOT_EXEMPT");
+    // Five or fewer homes but more units in all (3 homes and a 4-plex): not exempt.
+    await prisma.entity.update({ where: { id: entity.id }, data: { facts: { fiveOrFewerSingleFamilyCO: true, fiveOrFewerUnitsTotalCO: false } } });
+    // Ana is on the portal, Ben has neither e-mail nor portal: his goes on paper.
+    await prisma.tenant.update({ where: { id: firstTenant }, data: { email: "ana@example.com" } });
+    const anaUser = await prisma.user.create({ data: { clerkId: "clerk_ana", email: "ana@example.com", role: "tenant" } });
+    const access = await prisma.portalAccess.create({ data: { userId: anaUser.id, tenantId: firstTenant, how: "LINK" } });
+    const asked = await request(app).post(`${url}/benefits-question`);
+    expect(asked.status).toBe(201);
+    expect(asked.body.tone).toBe("wait");
+    expect(asked.body.tenants.map((t) => [t.name, t.inPortal, t.emailed, t.paperNeeded])).toEqual([["Ana Lopez", true, true, false], ["Ben Lopez", false, false, true]]);
+    expect((await request(app).post(`${url}/benefits-question`)).status).toBe(409);
+    const sent = await prisma.sentNotice.findFirst({ where: { leaseId: lease.id, kind: "BENEFITS_QUESTION" } });
+    expect(sent.title).toBe("Question About Benefits (Mediation Before an Eviction)");
+    // Ana answers in the portal: it's on her To do until then, and final once given.
+    signedIn = "clerk_ana";
+    let rental = (await request(app).get(`/api/portal/rentals/${access.id}`)).body;
+    expect(rental.needsAttention.todo.some((t) => t.kind === "BENEFITS_QUESTION")).toBe(true);
+    const qid = rental.benefitsQuestions[0].id;
+    expect((await request(app).post(`/api/portal/rentals/${access.id}/benefits/${qid}`).send({ answer: "MAYBE" })).status).toBe(400);
+    rental = (await request(app).post(`/api/portal/rentals/${access.id}/benefits/${qid}`).send({ answer: "NO" })).body;
+    expect(rental.benefitsQuestions).toEqual([]);
+    expect((await request(app).post(`/api/portal/rentals/${access.id}/benefits/${qid}`).send({ answer: "YES" })).status).toBe(409);
+    signedIn = "clerk_a";
+    expect(await prisma.notification.count({ where: { userId: user.id, kind: "BENEFITS_ANSWERED" } })).toBe(1);
+    // Ben hasn't answered: waiting until the answer-by day, then "didn't say".
+    m = (await request(app).get(url)).body.mediation;
+    expect(m.tenants.map((t) => [t.answer, t.by])).toEqual([["NO", "TENANT"], [null, null]]);
+    await prisma.benefitsQuestion.updateMany({ data: { answerBy: new Date(Date.parse(`${coToday}T00:00:00Z`) - DAY) } });
+    m = (await request(app).get(url)).body.mediation;
+    expect([m.tone, m.complaint]).toEqual(["done", "DIDNT_SAY"]);
+    expect(m.line).toMatch(/Ben Lopez didn't say/);
+    // His paper answer comes back Yes: mediation first.
+    expect((await request(app).post(`${url}/benefits-question/answers`).send({ tenantId: firstTenant, answer: "YES" })).status).toBe(409);
+    const ben = m.tenants[1].id;
+    m = (await request(app).post(`${url}/benefits-question/answers`).send({ tenantId: ben, answer: "YES", note: "Returned the page on the door." })).body;
+    expect(m.tone).toBe("todo");
+    expect(m.line).toMatch(/^Ben Lopez receives one of the benefits: mediation comes before filing\. Request it/);
+    m = (await request(app).patch(`${url}/benefits-question/mediation`).send({ requestedOn: day(0), scheduledOn: day(10) })).body;
+    expect(m.line).toMatch(/scheduled for/);
+    expect((await request(app).patch(`${url}/benefits-question/mediation`).send({ outcome: "SHRUG" })).status).toBe(400);
+    m = (await request(app).patch(`${url}/benefits-question/mediation`).send({ heldOn: day(10), outcome: "UNSUCCESSFUL" })).body;
+    expect([m.tone, m.complaint]).toEqual(["done", "MEDIATED"]);
+    m = (await request(app).patch(`${url}/benefits-question/mediation`).send({ outcome: "NO_SHOW" })).body;
+    expect(m.tone).toBe("act");
+    expect(m.complaint).toBeUndefined();
   });
 
   it("keeps each landlord's notices to themselves", async () => {

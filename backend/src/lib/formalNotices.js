@@ -56,6 +56,8 @@ const OTHER_KINDS = {
   VISIT_AFTER: { label: "Notice of an emergency entry", title: "Notice of Entry" },
   // A copy of a lease violation notice, e-mailed after it was delivered on paper (Legal Tracker, 2026-12-17).
   LEASE_VIOLATION_COPY: { label: "Copy of a lease violation notice", title: "Lease Violation Notice" },
+  // Colorado's written question before an eviction (Legal Tracker phase 2, lib/mediation.js, 2026-12-18).
+  BENEFITS_QUESTION: { label: "Question about benefits (mediation)", title: "Question About Benefits (Mediation Before an Eviction)" },
 };
 const kindLabel = (k) => (KINDS[k] || OTHER_KINDS[k])?.label || k;
 

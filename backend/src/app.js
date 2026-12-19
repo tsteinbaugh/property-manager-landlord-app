@@ -95,7 +95,7 @@ function createApp(overrides = {}) {
   app.use("/api/leases/:leaseId/formal-notices", createFormalNoticesRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/legal-notices", createLeaseLegalNoticesRoutes());
   app.use("/api/legal-notices", createLegalNoticesRoutes({ r2: overrides.r2 }));
-  app.use("/api/legal-issues", createLegalIssuesRoutes());
+  app.use("/api/legal-issues", createLegalIssuesRoutes({ r2: overrides.r2 }));
   app.use("/api/leases/:leaseId/visits", createVisitsRoutes({ r2: overrides.r2 }));
   app.use("/api/leases", createLeasesRoutes({ r2: overrides.r2 }));
   app.use("/api/income", createIncomeRoutes({ r2: overrides.r2 }));

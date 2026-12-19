@@ -282,7 +282,9 @@ export default function EntityDetailPage() {
   };
   const factCards = ownerFacts
     ? [
-        { key: "location", title: isPerson ? "Where this owner lives" : "Principal office", places: ["owner.location", "owner.rentals"], intro: isPerson ? "Some states' leases depend on whether the owner lives in the same state, or on the same island, as the rental." : "Some states' leases depend on whether the owner is in the same state, or on the same island, as the rental." },
+        { key: "location", title: isPerson ? "Where this owner lives" : "Principal office", places: ["owner.location"], intro: isPerson ? "Some states' leases depend on whether the owner lives in the same state, or on the same island, as the rental." : "Some states' leases depend on whether the owner is in the same state, or on the same island, as the rental." },
+        // Colorado's two questions together (the five-day rent demand and mediation before an eviction; Taylor, 2026-12-18).
+        ownerFacts.propertyStates.includes("CO") && { key: "rentals", title: "Rentals this owner has", places: ["owner.rentals"], intro: "Count every rental this owner has, including any not set up in Steinoak." },
         ownerFacts.propertyStates.includes("HI") && { key: "tax-numbers", title: "Tax and license numbers", places: ["owner.taxNumbers"], intro: "Numbers that belong to this owner, which some states' leases print." },
       ].filter(Boolean)
     : [];

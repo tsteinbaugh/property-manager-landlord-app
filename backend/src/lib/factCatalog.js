@@ -825,6 +825,8 @@ const OWNER = [
   {"id": "moreThanTenRentalUnits", "section": "Rentals this owner has", "kind": "person", "type": "yesno", "label": "Counting rental units owned by this owner, their spouse and their minor children, do they own more than 10 rental units?", "help": "Count every rental unit, including ones not entered in this app.", "states": ["GA"], "builderOnly": true},
   // Colorado's exempt residential agreement (C.R.S. 13-40-104(5)(d)): a single-family home leased by a landlord who owns five or fewer single-family rental homes, with the notice in the lease. Read by the five-day rent demand clause and the Legal Tracker (2026-12-17).
   { id: "fiveOrFewerSingleFamilyCO", section: "Rentals this owner has", type: "yesno", label: "Does this owner own five or fewer single-family rental homes?", help: "Count every single-family home this owner rents out, including any not set up in Steinoak. Colorado lets a lease of a single-family home give 5 days, not 10, to pay unpaid rent when the owner has five or fewer.", states: ["CO"] },
+  // Mediation before an eviction (C.R.S. 13-40-110(1)(a)(III)(B); Legal Tracker phase 2, 2026-12-18): the statute's "five or fewer single-family rental homes and no more than five total rental units, including any single-family homes" comes down to this one answer, since five units in all can't hold more than five homes.
+  { id: "fiveOrFewerUnitsTotalCO", section: "Rentals this owner has", type: "yesno", label: "Does this owner have no more than five rental units in all, counting single-family homes?", help: "Count every rental unit this owner has, homes and apartments alike, including any not set up in Steinoak. An owner with five or fewer doesn't have to offer mediation before filing an eviction in Colorado.", states: ["CO"] },
   {"id": "ownsSixPlusUnitsMD", "section": "Rentals this owner has", "type": "yesno", "label": "Does this owner own six or more residential rental units in Maryland?", "help": "Count every unit this owner has in Maryland, including any not set up in Steinoak.", "states": ["MD"], "builderOnly": true},
 ];
 
@@ -1105,6 +1107,7 @@ const SHORT_LABELS = {
   caresActCovered: "CARES Act property (federally backed mortgage or federal program)",
   insideCityLimits: "Inside the city limits",
   fiveOrFewerSingleFamilyCO: "Owns five or fewer single-family rental homes",
+  fiveOrFewerUnitsTotalCO: "No more than five rental units in all",
   elderlyOrDisabledHousing: "Reserved for 62+ or people with disabilities",
   mnExemptSetting: "Minnesota exempt setting (housing with services)",
   prRentSubsidy: "Rent subsidy (older adults or veterans)",

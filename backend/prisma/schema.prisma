@@ -535,12 +535,13 @@ model Lease {
   emailNotices       Boolean?
   rentRemindersOff   Boolean             @default(false)
 
-  sentNotices     SentNotice[]
-  paymentReceipts PaymentReceipt[]
-  voidedDeposits  VoidedDeposit[]
-  visits          Visit[]
-  legalIssues     LegalIssue[]
-  legalNotices    LegalNotice[]
+  sentNotices       SentNotice[]
+  paymentReceipts   PaymentReceipt[]
+  voidedDeposits    VoidedDeposit[]
+  visits            Visit[]
+  benefitsQuestions BenefitsQuestion[]
+  legalIssues       LegalIssue[]
+  legalNotices      LegalNotice[]
 
   @@index([userId])
   @@index([propertyId])
@@ -2758,9 +2759,65 @@ model LegalIssue {
   property Property           @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   lease    Lease              @relation(fields: [leaseId], references: [id], onDelete: Cascade)
   notices  LegalNoticeIssue[]
+  proof    LegalProof[]
 
   @@index([userId])
   @@index([leaseId])
+}
+
+// Colorado's written question about benefits before an eviction (C.R.S.
+// 13-40-110(1)(a); Legal Tracker phase 2, Taylor 2026-12-18): sent from an
+// issue as a formal notice, answered by each tenant in the portal or recorded
+// by the landlord from paper. answers: { [tenantId]: { answer YES | NO |
+// DECLINED, at, by TENANT | LANDLORD, note } }, each final once given.
+// mediation, once a tenant says Yes: { requestedOn, scheduledOn, outcome
+// UNSUCCESSFUL | AGREEMENT | NO_SHOW, note }.
+model BenefitsQuestion {
+  id           String   @id @default(cuid())
+  userId       String
+  leaseId      String
+  issueId      String
+  sentNoticeId String?
+  askedOn      DateTime @db.Date
+  answerBy     DateTime @db.Date
+  answers      Json     @default("{}")
+  mediation    Json     @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  lease Lease @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  @@index([leaseId])
+}
+
+// One piece of proof the landlord adds to an issue (Legal Tracker phase 2;
+// Taylor, 2026-12-18): what kind, when it happened or was sent (never the
+// upload date), who it's about, and its files. Proof the app made itself
+// (notice deliveries, Rent Tracker) is listed without a row; a formal notice
+// from the app is added as APP_NOTICE with its sentNoticeId.
+model LegalProof {
+  id           String    @id @default(cuid())
+  issueId      String
+  // lib/legalProof.js PROOF_KINDS.
+  kind         String
+  happenedOn   DateTime? @db.Date
+  // "HH:MM", optional.
+  happenedTime String?
+  description  String?
+  // Who was there, who it was from and to, the witness, the agency (by kind).
+  people       String?
+  // Which of the lease's tenants it's about.
+  tenantIds    Json      @default("[]")
+  // [{ key, name, contentType }], R2.
+  files        Json      @default("[]")
+  sentNoticeId String?
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  issue LegalIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
 }
 
 // A court-form notice (Colorado's JDF 99 A or 99 B), filled in by the app

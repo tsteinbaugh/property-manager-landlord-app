@@ -4,6 +4,8 @@ import { useApi } from "../hooks/useApi";
 import BackLink from "../components/BackLink";
 import YesNo from "../components/YesNo";
 import NoticeDocuments from "../components/NoticeDocuments";
+import LegalProof from "../components/LegalProof";
+import LegalMediation from "../components/LegalMediation";
 import { CardFrame, SectionedLayout, primaryButton, secondaryButton } from "../components/PageSections";
 
 // One issue (Legal Tracker, phase 1; Taylor, 2026-12-17): a violation, its
@@ -110,14 +112,45 @@ export default function LegalIssuePage() {
               ))}
             </div>
           )}
-          {issue.proofWarning && <p className="text-amber-800">{issue.proofWarning}</p>}
         </CardFrame>
       ),
     },
     {
+      key: "proof",
+      title: "Proof",
+      left: (issue.proof.warning ? 1 : 0) + issue.proof.items.filter((p) => p.warning).length,
+      body: <LegalProof issueId={issue.id} proof={issue.proof} api={api} onChange={load} />,
+    },
+    issue.mediation && {
+      key: "mediation",
+      title: "Mediation",
+      left: issue.mediation.tone === "todo" || issue.mediation.tone === "act" ? 1 : 0,
+      body: <LegalMediation issueId={issue.id} leaseId={issue.leaseId} m={issue.mediation} api={api} onChange={load} />,
+    },
+    {
       key: "notice",
       title: "Notice and delivery",
-      body: issue.notices.length ? [...issue.notices].reverse().map((n) => <NoticeCard key={n.id} n={n} act={act} api={api} />) : <p className="text-stone-500">No notice.</p>,
+      body: (
+        <>
+          {/* Ask about benefits the day the notice is delivered (Taylor, 2026-12-18): they answer by the end of the notice's time, so it adds no wait. Not offered to an exempt owner. */}
+          {open && issue.mediation?.draft && current?.servedOn && (
+            <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+              <p>
+                Delivered. Now ask the tenants whether they receive SSI, SSDI or Colorado Works cash assistance: they answer by {longDay(issue.mediation.draft.answerBy)}, the end of the notice's time, so it adds no wait before you can file.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={primaryButton} onClick={() => act(() => api.post(`/api/legal-issues/${issue.id}/benefits-question`))}>
+                  Ask the tenants
+                </button>
+                <a href="#mediation-card" className={secondaryButton}>
+                  See the question
+                </a>
+              </div>
+            </div>
+          )}
+          {issue.notices.length ? [...issue.notices].reverse().map((n) => <NoticeCard key={n.id} n={n} act={act} api={api} />) : <p className="text-stone-500">No notice.</p>}
+        </>
+      ),
     },
     issue.money && {
       key: "money",

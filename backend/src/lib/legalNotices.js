@@ -674,7 +674,6 @@ async function issueDetail(issue, today) {
     money,
     receipts,
     court: card ? { court: card.court, county: card.county, locations: card.locations, file: card.file, selfHelp: card.selfHelp || null } : null,
-    proofWarning: issue.kind !== "UNPAID_RENT" ? "Keep proof of what happened (photos, messages, a neighbor's written account): the court will ask for it." : null,
   };
 }
 

@@ -301,6 +301,17 @@ function createPortalRoutes({ clerkClient, r2 = require("../lib/r2") } = {}) {
     res.json(await rentalView({ ...access, tenant: await prisma.tenant.findUnique({ where: { id: access.tenantId } }) }));
   });
 
+  // Colorado's question about benefits before an eviction (Legal Tracker phase 2, lib/mediation.js).
+  router.post("/rentals/:accessId/benefits/:questionId", async (req, res) => {
+    const access = await ownAccess(req, res);
+    if (!access) return;
+    const ids = [];
+    for (const l of await tenantLeases(access.tenantId)) if ((await leaseView(l, access.tenantId)).signed) ids.push(l.id);
+    const out = await require("../lib/mediation").tenantAnswer(access, req.params.questionId, req.body, ids);
+    if (out.error) return res.status(out.status || 400).json({ error: out.error });
+    res.json(await rentalView({ ...access, tenant: await prisma.tenant.findUnique({ where: { id: access.tenantId } }) }));
+  });
+
   // "Question this charge" (part 6, 2026-12-09): about a rent period, a repair
   // charge or a deposit statement line on one of this tenant's signed leases.
   router.post("/rentals/:accessId/leases/:leaseId/questions", async (req, res) => {
